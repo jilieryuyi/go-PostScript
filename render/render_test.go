@@ -5559,3 +5559,29 @@ func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
 		t.Fatalf("PDF soft-mask references = %d; want 2 (one per unique partial-alpha image)", got)
 	}
 }
+
+
+func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T) {
+	rgb := []byte{0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc}
+	base := pdfImageResourceDigest(2, 1, rgb, nil)
+	cases := []struct {
+		name   string
+		width  int
+		height int
+		alpha  []byte
+	}{
+		{name: "different dimensions", width: 1, height: 2},
+		{name: "different width", width: 3, height: 1},
+		{name: "alpha present", width: 2, height: 1, alpha: []byte{255, 255}},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if got := pdfImageResourceDigest(testCase.width, testCase.height, rgb, testCase.alpha); got == base {
+				t.Fatalf("image digest collided with 2x1 opaque resource for %+v", testCase)
+			}
+		})
+	}
+	if got := pdfImageResourceDigest(2, 1, rgb, nil); got != base {
+		t.Fatal("identical image payload produced a non-deterministic digest")
+	}
+}
