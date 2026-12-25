@@ -3140,3 +3140,43 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 		t.Fatalf("content stream did not use the shared font for both characters: %s", content)
 	}
 }
+
+
+// TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage verifies that
+// image clip paths are captured with the page that owns the image operation.
+func TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 4 4
+newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local image clipping: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		if got := strings.Count(string(page), "<clipPath "); got != 1 {
+			t.Errorf("SVG page %d clipPath count = %d; want 1: %s", index, got, page)
+		}
+		if !bytes.Contains(page, []byte(`clip-path="url(#image-clip-0-0)"`)) {
+			t.Errorf("SVG page %d image is not associated with its page-local clip path: %s", index, page)
+		}
+		if !bytes.Contains(page, []byte("<image ")) || !bytes.Contains(page, []byte("data:image/png;base64,")) {
+			t.Errorf("SVG page %d is missing its embedded image: %s", index, page)
+		}
+	}
+	if bytes.Equal(pages[0], pages[1]) {
+		t.Fatal("SVG pages have identical clipping output; want their distinct clip geometries")
+	}
+}
