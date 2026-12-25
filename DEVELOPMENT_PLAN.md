@@ -1,3 +1,12 @@
+## Increment 4076 — expose the exact PDF image resource validation failure
+
+- The latest user run still reports `ErrInvalidOptions` from `validatePDFImageResources` for two RGB page-builder fixtures even though those fixtures now explicitly set `ImageColorSpaceRGB`. The failure cannot be safely attributed to a particular field from the current wrapped error.
+- Updated the validator to retain `errors.Is(err, ErrInvalidOptions)` compatibility while including the offending image name and the exact invalid condition (name/dimensions, duplicate name, overflow, unsupported color-space numeric value, color sample lengths, or alpha sample length). This is diagnostic hardening, not a relaxation of validation.
+- This should make the next focused run identify whether the test process is seeing an unexpected enum value, stale fixture, or malformed sample buffer. Do not weaken the Unknown-color-space rejection without evidence.
+- Commit: `20e03ba`.
+- Validation: no Go runtime/test execution was available in this repository-editing session. Ask for the focused test output after syncing this commit if the issue persists; then fix the specific invariant it reports.
+- Next: after the two page-builder tests pass, resume checking page-local soft-mask object allocation and dimensions.
+
 ## Increment 4075 — update synthetic PDF RGB fixtures for strict color-space validation
 
 - The reported two page-builder failures were caused by synthetic `pdfImageResource` fixtures that supplied RGB bytes but left the new `ColorSpace` field at its zero/Unknown value. The stricter validator is intentional; the fixtures now explicitly declare `graphics.ImageColorSpaceRGB` for resolved references, valid RGB resources, and page-local RGB/soft-mask resources.
