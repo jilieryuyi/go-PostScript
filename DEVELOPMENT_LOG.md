@@ -15760,3 +15760,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3816: VM scanner and BOS/token cases
 - Added grouped scanner/token/BOS boundary cases for empty/comment input, malformed tokens, binary frame classification, invalid/truncated BOS sequences, and file token stack/readability paths.
 - No new test files and no Go execution in this session. Continue remaining valid BOS and operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3817: VM control-flow operators
+- Added grouped tests for conditional execution, repeat/for/forall scheduling, loop/exit, and stopped/stop boundaries.
+- Kept tests consolidated in `vm/vm_test.go`. No Go tests run in this session; residual continuations and other operator domains remain. CI ignored.

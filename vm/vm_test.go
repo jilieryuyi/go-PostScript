@@ -92722,3 +92722,224 @@ func TestOperatorFileTokenOperandAndStackBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+func newInterpreterForOperatorCoverage(t *testing.T, context *ExecutionContext, executionLimit int) *Interpreter {
+	t.Helper()
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), executionLimit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return interpreter
+}
+
+func TestOperatorIfIfElseRepeatAndForBranches(t *testing.T) {
+	procedure := func(value int64) object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: value},
+		}}
+	}
+	t.Run("if true false and malformed condition", func(t *testing.T) {
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, context, 8)
+		_ = context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		_ = context.OperandStack.Push(procedure(1))
+		if err := operatorIf(context); err != nil || context.ExecutionStack.Len() != 1 {
+			t.Fatalf("if true = %v, execution depth %d", err, context.ExecutionStack.Len())
+		}
+
+		falseContext := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, falseContext, 8)
+		_ = falseContext.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false})
+		_ = falseContext.OperandStack.Push(procedure(2))
+		if err := operatorIf(falseContext); err != nil || falseContext.ExecutionStack.Len() != 0 {
+			t.Fatalf("if false = %v, execution depth %d", err, falseContext.ExecutionStack.Len())
+		}
+
+		bad := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, bad, 8)
+		_ = bad.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: "true"})
+		_ = bad.OperandStack.Push(procedure(3))
+		if err := operatorIf(bad); err == nil {
+			t.Fatal("if accepted malformed boolean payload")
+		}
+	})
+
+	t.Run("ifelse selects and validates both procedures", func(t *testing.T) {
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, context, 8)
+		_ = context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false})
+		_ = context.OperandStack.Push(procedure(1))
+		_ = context.OperandStack.Push(procedure(2))
+		if err := operatorIfElse(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.ExecutionStack.Len() != 1 {
+			t.Fatalf("ifelse scheduled %d objects; want one", context.ExecutionStack.Len())
+		}
+		selected, _ := context.ExecutionStack.Pop()
+		if selected.Value != int64(2) {
+			t.Fatalf("ifelse selected %#v; want false branch value 2", selected)
+		}
+
+		bad := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, bad, 8)
+		_ = bad.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		_ = bad.OperandStack.Push(procedure(1))
+		_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorIfElse(bad); err == nil {
+			t.Fatal("ifelse accepted non-procedure false branch")
+		}
+	})
+
+	t.Run("repeat rejects count and handles zero and positive", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(-1)},
+			{Kind: object.RealKind, Value: 1.5},
+			{Kind: object.IntegerKind, Value: "bad"},
+		} {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			newInterpreterForOperatorCoverage(t, context, 8)
+			_ = context.OperandStack.Push(value)
+			_ = context.OperandStack.Push(procedure(1))
+			if err := operatorRepeat(context); err == nil {
+				t.Errorf("repeat accepted count %#v", value)
+			}
+		}
+		zero := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, zero, 8)
+		_ = zero.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = zero.OperandStack.Push(procedure(1))
+		if err := operatorRepeat(zero); err != nil || zero.ExecutionStack.Len() != 0 {
+			t.Fatalf("repeat zero = %v, execution depth %d", err, zero.ExecutionStack.Len())
+		}
+		positive := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, positive, 8)
+		_ = positive.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		_ = positive.OperandStack.Push(procedure(1))
+		if err := operatorRepeat(positive); err != nil || positive.ExecutionStack.Len() != 2 {
+			t.Fatalf("repeat positive = %v, execution depth %d", err, positive.ExecutionStack.Len())
+		}
+	})
+
+	t.Run("for zero step out of range and valid", func(t *testing.T) {
+		makeContext := func(initial, step, limit int64) *ExecutionContext {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			newInterpreterForOperatorCoverage(t, context, 12)
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: initial})
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: step})
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: limit})
+			_ = context.OperandStack.Push(procedure(7))
+			return context
+		}
+		if err := operatorFor(makeContext(1, 0, 3)); err == nil {
+			t.Fatal("for accepted zero increment")
+		}
+		outOfRange := makeContext(5, 1, 3)
+		if err := operatorFor(outOfRange); err != nil || outOfRange.ExecutionStack.Len() != 0 {
+			t.Fatalf("for out of range = %v, execution depth %d", err, outOfRange.ExecutionStack.Len())
+		}
+		valid := makeContext(1, 1, 3)
+		if err := operatorFor(valid); err != nil {
+			t.Fatal(err)
+		}
+		if valid.ExecutionStack.Len() != 2 || valid.OperandStack.Len() != 1 {
+			t.Fatalf("for valid scheduled execution=%d operands=%d", valid.ExecutionStack.Len(), valid.OperandStack.Len())
+		}
+	})
+}
+
+func TestOperatorForallLoopExitStopAndStoppedBranches(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}}
+	t.Run("forall array dictionary and invalid source", func(t *testing.T) {
+		array, _ := object.NewArray(2)
+		_ = array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = array.Put(1, object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, context, 12)
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		_ = context.OperandStack.Push(procedure)
+		if err := operatorForall(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.ExecutionStack.Len() != 2 || context.OperandStack.Len() != 1 {
+			t.Fatalf("forall array scheduled execution=%d operands=%d", context.ExecutionStack.Len(), context.OperandStack.Len())
+		}
+
+		dictionary, _ := object.NewDictionary(1)
+		_ = dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "k"}, object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		dictContext := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, dictContext, 12)
+		_ = dictContext.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		_ = dictContext.OperandStack.Push(procedure)
+		if err := operatorForall(dictContext); err != nil {
+			t.Fatal(err)
+		}
+		if dictContext.OperandStack.Len() != 2 {
+			t.Fatalf("dictionary forall initial operands = %d; want key/value pair", dictContext.OperandStack.Len())
+		}
+
+		bad := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, bad, 12)
+		_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = bad.OperandStack.Push(procedure)
+		if err := operatorForall(bad); err == nil {
+			t.Fatal("forall accepted integer source")
+		}
+	})
+
+	t.Run("loop and exit", func(t *testing.T) {
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		newInterpreterForOperatorCoverage(t, context, 12)
+		_ = context.OperandStack.Push(procedure)
+		if err := operatorLoop(context); err != nil || context.ExecutionStack.Len() != 2 {
+			t.Fatalf("loop = %v, execution depth %d", err, context.ExecutionStack.Len())
+		}
+		if err := operatorExit(context); err != nil || context.ExecutionStack.Len() != 0 {
+			t.Fatalf("exit = %v, execution depth %d", err, context.ExecutionStack.Len())
+		}
+		if err := operatorExit(context); !errors.Is(err, ErrInvalidExit) {
+			t.Fatalf("exit outside loop = %v; want ErrInvalidExit", err)
+		}
+	})
+
+	t.Run("stop outside stopped, overflow, and success", func(t *testing.T) {
+		outside := newInitializedOperatorCoverageContext(t, 4, 4)
+		newInterpreterForOperatorCoverage(t, outside, 8)
+		if err := operatorStop(outside); !errors.Is(err, ErrInvalidExit) {
+			t.Fatalf("stop outside stopped = %v; want ErrInvalidExit", err)
+		}
+
+		overflow := newInitializedOperatorCoverageContext(t, 1, 4)
+		newInterpreterForOperatorCoverage(t, overflow, 8)
+		_ = overflow.ExecutionStack.Push(markerObject(&executionMarker{kind: markerStopped}))
+		_ = overflow.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorStop(overflow); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("stop full operand stack = %v; want ErrStackOverflow", err)
+		}
+
+		success := newInitializedOperatorCoverageContext(t, 4, 4)
+		newInterpreterForOperatorCoverage(t, success, 8)
+		_ = success.ExecutionStack.Push(markerObject(&executionMarker{kind: markerStopped}))
+		if err := operatorStop(success); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := success.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("stop result = %#v; want true", got)
+		}
+	})
+
+	t.Run("stopped schedules procedure scope", func(t *testing.T) {
+		context := newInitializedOperatorCoverageContext(t, 4, 4)
+		newInterpreterForOperatorCoverage(t, context, 8)
+		_ = context.OperandStack.Push(procedure)
+		if err := operatorStopped(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.ExecutionStack.Len() != 2 {
+			t.Fatalf("stopped scheduled %d execution objects; want marker and body", context.ExecutionStack.Len())
+		}
+	})
+}

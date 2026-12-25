@@ -1504,3 +1504,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue BOS valid-frame decoding, file read/write/flush/close operators, and control-flow/math/random branches.
 - **Progress: 4/5 checklist items complete (80%). Status: SCANNER/TOKEN ERROR PATHS AUTHORED; VALID BOS AND REMAINING DOMAINS OPEN.**
 - No Go tests executed here. User validation remains deferred until the remaining test batches are committed. CI ignored.
+
+
+## Increment 3817 — VM control-flow operator cases
+- [x] Add `if` true/false/malformed condition and `ifelse` branch selection/validation.
+- [x] Add `repeat` invalid count, zero count, and positive scheduling cases.
+- [x] Add `for` zero increment, out-of-range, and valid marker scheduling cases.
+- [x] Add `forall` array/dictionary/invalid source cases.
+- [x] Add `loop`/ `exit`, `stop` outside/overflow/success, and `stopped` scheduling cases.
+- [ ] Review residual marker continuation, stop/unwind and loop overflow branches after fresh coverage.
+- **Progress: 5/6 checklist items complete (83.3%). Status: CONTROL-FLOW OPERATOR CASES AUTHORED; RESIDUAL CONTINUATIONS OPEN.**
+- Go tests remain unexecuted in this session; the user validation checkpoint is deferred until the remaining planned tests are committed. CI ignored.
