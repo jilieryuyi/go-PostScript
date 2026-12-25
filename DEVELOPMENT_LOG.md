@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4040: document multi-page PDF output contract
+
+- Corrected the README's stale PDF capability statement from single-page to multi-page PDF 1.4 output.
+- Clarified the public API distinction between per-page SVG documents and a single PDF document containing multiple pages.
+- Documented preservation of physical PostScript page bounds when raster dimensions are explicitly overridden.
+- User-reported validation baseline on parent HEAD 0d2881ca1e0667cc37f3aea1274912244802b267: go test ./... -json -timeout=300s passed.
+- Documentation-only change; no Go source or tests changed.
+
 ## 2026-12-26 — Increment 3984: remove orphaned graphics encoding test fragment
 
 - Removed the detached duplicate map tail that caused graphics/encoding_test.go:121 to fail parsing.
