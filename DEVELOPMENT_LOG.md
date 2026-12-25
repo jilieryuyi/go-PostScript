@@ -15598,3 +15598,12 @@ The initial inventory note overstated the object package production-file count. 
 - The user's `go test ./... -json -timeout=300s` success is user-reported evidence only; this runtime did not execute it. CI results ignored.
 - No Go source/test edits or additional files. Lexer/Object/Parser/VM exact-100.0% coverage remains unmeasured; Tier-1 fuzz remains gated on coverage closure.
 - Next: obtain runnable source or the four profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`; add only measured-gap tests to existing files, then run six fuzz campaigns after all four gates pass.
+
+
+## 2026-12-25 — Increment 3797: coverage and fuzz gate static audit
+- Reconciled starting live `main` HEAD `038a7f3782d7d4a2b6699576f65854584a1eab98`.
+- Reviewed `coverage.sh`: it gates on the full uncached suite, produces independent Lexer/Object/Parser/VM profiles, retains profiles when requested, continues diagnostics across package failures, and requires exact 100.0% per package.
+- Reviewed `fuzz-tier1.sh`: all six targets are preflighted; campaigns are sequential with parallelism 1 and 30 seconds each; branch/HEAD/worktree stability is checked; only expected fuzz corpus paths may be added.
+- Confirmed Go 1.22 module declaration. No CI result was inspected or used.
+- Static review only: this environment cannot execute the repository's Go commands through the GitHub source API. No test, coverage, or fuzz execution is claimed. No script defect warranted a speculative edit.
+- No Go source/test changes or new files. Next: obtain four current coverprofiles from a runnable exact-main checkout, close measured gaps in existing test files, then run Tier-1 fuzz.
