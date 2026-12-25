@@ -123,6 +123,14 @@ func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
 	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
 	if strings.Contains(pdf, "/Subtype /Image") { t.Fatal("PDF unexpectedly embeds a raster image") }
 }
+func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
+	if !strings.Contains(output.String(), " c\n") { t.Fatalf("PDF did not preserve cubic command: %s", output.String()) }
+	if strings.Contains(output.String(), " l\n") { t.Fatalf("PDF flattened native cubic into lines: %s", output.String()) }
+}
+
 func TestRenderPDFRejectsNilWriter(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	if _, err := RenderPDF(source, nil, Options{}); err == nil { t.Fatal("nil PDF writer accepted") }
