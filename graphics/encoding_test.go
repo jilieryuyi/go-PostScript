@@ -88,6 +88,21 @@ func TestGlyphNameUnicode(t *testing.T) {
 	}
 }
 
+func TestGlyphNameUnicodeStandardEncodingPreviouslyMissing(t *testing.T) {
+	cases := map[string]rune{
+		"fraction": '\u2044',
+		"quotesingle": '\u0027',
+		"guilsinglleft": '\u2039',
+		"guilsinglright": '\u203a',
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != want {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, want)
+		}
+	}
+}
+
 func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions(t *testing.T) {
 	cases := map[string]rune{
 		"A.swash": 'A',
