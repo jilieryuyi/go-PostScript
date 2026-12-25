@@ -26,15 +26,17 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		if path == "" { continue }
 		clipID := ""
 		for clipIndex, clip := range operation.ClipPaths {
-			clipData, err := svgPathData(clip)
+			clipData, err := svgPathData(clip.Path)
 			if err != nil { return info, err }
+			rule := "nonzero"
+			if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
 			id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
 			output.WriteString("<defs>\n")
 			if clipIndex == 0 {
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\"/></clipPath>\n", id, clipData)
+				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\"/></clipPath>\n", id, clipData, rule)
 			} else {
 				previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, previous)
+				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
 			}
 			output.WriteString("</defs>\n")
 			clipID = id
