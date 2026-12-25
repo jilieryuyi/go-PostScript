@@ -3,7 +3,7 @@
 ## Current source snapshot — 2026-12-25
 - Branch: `main`; current implementation includes document parsing, graphics state/path recording, VM graphics operators, raster rendering, SVG output, and a one-page vector PDF backend.
 - PNG/JPEG: raster output entry points and integration tests exist. SVG/PDF: partial vector path output is implemented; text, images, clipping, multi-page output, and complete paint semantics remain outstanding.
-- PostScript `curveto`: implemented through adaptive cubic Bézier flattening in device space (0.25-pixel flatness target; depth cap 12). SVG/PDF currently serialize the resulting line segments rather than native cubic commands.
+- PostScript `curveto`: shared path snapshots now retain both native cubic Bézier commands and adaptive device-space flattening (0.25-pixel target; depth cap 12). SVG emits native `C`; PDF emits native `c`; raster painting continues to consume flattened points.
 - User reported the full Go test suite passed on the preceding main revision before Increment 3855. This exact HEAD has not been executed in a Go environment; gofmt, focused tests, and full-suite validation are pending.
 - This GitHub-only session cannot run gofmt, go test, go vet, or coverage. No independent test result is claimed.
 - Statement coverage is not measured in this session; 100% remains a non-blocking long-term quality goal.
@@ -1657,3 +1657,8 @@ The initial inventory note overstated the object package production-file count. 
 ## Test feedback follow-up — curveto current-point assertion
 - User-reported full-suite failure was an incorrect test setup, not a production defect: the test attempted a second curve after a successful curve, when the current point correctly exists at the prior curve endpoint.
 - Corrected the test to use a fresh path for `ErrNoCurrentPoint`, and added an explicit consecutive-`curveto` success assertion. The user's reported suite failure remains pending rerun on this updated HEAD.
+
+## Increment 3856 — native cubic path preservation
+- Added explicit line/cubic segment records to graphics subpaths while retaining flattened points for raster fill/stroke.
+- SVG/PDF now serialize native cubic operators (`C` / `c`) instead of approximating curves as vector line commands. Legacy point-only subpaths retain their line fallback.
+- Added focused assertions in graphics and render tests. Exact-HEAD gofmt, Go tests, and independent PDF/SVG rendering validation have not been run in this GitHub-only session.
