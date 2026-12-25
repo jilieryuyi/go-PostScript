@@ -281,5 +281,5 @@
 - Raster glyph sampling now synthesizes bold weight by expanding set bitmap columns and synthesizes oblique/italic faces with a glyph-space shear.
 - The style adjustment covers Courier, Helvetica, and Times bold/italic/oblique variants and extends raster bounds to avoid clipping style overhangs. AFM advances and PostScript text positioning remain unchanged.
 - Added a grouped graphics regression that compares regular, bold, and oblique Helvetica glyph pixel buffers.
-- **Validation:** source-only GitHub edits; gofmt and Go tests have not run on this increment. The PDF assertion fix commit's GitHub Actions run is still pending at last inspection.
+- **Validation:** source-only GitHub edits; gofmt and Go tests have not run on this increment. The PDF assertion fix commit's GitHub Actions run was still queued at last inspection; no CI pass is claimed.
 - **Known limitation:** all faces still share approximate 5x7 base glyphs; synthetic styling is not a real font outline or hinting implementation.
