@@ -12,14 +12,11 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
-var (
-	ErrNoCurrentPoint = errors.New("graphics: no current point")
-	ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
-	ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
-	ErrNilSurface = errors.New("graphics: nil raster surface")
-	ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
-)
-
+var ErrNoCurrentPoint = errors.New("graphics: no current point")
+var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
+var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
+var ErrNilSurface = errors.New("graphics: nil raster surface")
+var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
 type Point struct { X, Y float64 }
 
