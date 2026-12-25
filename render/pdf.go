@@ -922,35 +922,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		output.WriteString(content)
 		output.WriteString("endstream\nendobj\n")
 	}
-	// Compress directly into the final PDF buffer. A fixed-width /Length field
-	// lets us patch the compressed byte count after zlib closes, avoiding a
-	// second full-page compressed buffer and its subsequent copy into output.
-	writeCompressedStreamObject := func(number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
-		const lengthWidth = 20
-		offsets[number] = output.Len()
-		fmt.Fprintf(&output, "%d 0 obj\n", number)
-		output.WriteString(dictionaryPrefix)
-		lengthOffset := output.Len()
-		output.WriteString(strings.Repeat("0", lengthWidth))
-		output.WriteString(dictionarySuffix)
-		output.WriteString("\nstream\n")
-		streamOffset := output.Len()
-		compressor := zlib.NewWriter(&output)
-		if _, err := compressor.Write(samples); err != nil {
-			return fmt.Errorf("render: compress PDF stream object %d: %w", number, err)
-		}
-		if err := compressor.Close(); err != nil {
-			return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
-		}
-		compressedLength := output.Len() - streamOffset
-		lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
-		if len(lengthText) != lengthWidth {
-			return ErrInvalidOptions
-		}
-		copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
-		output.WriteString("\nendstream\nendobj\n")
-		return nil
-	}
+
 	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
 	var kids strings.Builder
 	kids.WriteString("[")
@@ -980,12 +952,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 		}
 		imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-		if err := writeCompressedStreamObject(page.imageObject, imageDictionaryPrefix, maskEntry+" >>", page.rgb); err != nil {
+		if err := writeCompressedPDFStreamObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", page.rgb); err != nil {
 			return nil, fmt.Errorf("render: compress PDF page image: %w", err)
 		}
 		if page.maskObject != 0 {
 			maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-			if err := writeCompressedStreamObject(page.maskObject, maskDictionaryPrefix, " >>", page.alpha); err != nil {
+			if err := writeCompressedPDFStreamObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", page.alpha); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 			}
 		}
