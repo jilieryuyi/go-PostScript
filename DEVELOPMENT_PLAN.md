@@ -1,3 +1,11 @@
+## Increment 4167 — lock canonical DOS EPS checksum encoding
+
+- Cross-check the DOS EPS checksum algorithm against the TeX Live epstopdf implementation: XOR the fourteen big-endian 16-bit words from bytes 0..27, and read the checksum word big-endian. Preserve 0xFFFF as the ignore sentinel.
+- Revert the experimental byte-wise/little-endian interpretation from Increment 4166; the implementation and test fixture now use the canonical word-wise algorithm.
+- Add an independent expected checksum of 0x1016 (stored as 10 16) for the standard 30-byte fixture.
+- Validation: GitHub source/test edits only; gofmt and Go tests have not run in this session. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Next: validate against independently generated DOS EPS files with WMF and TIFF previews.
+
 ## Increment 4166 — correct DOS EPS checksum semantics
 
 - Correct the DOS EPS checksum to XOR each byte in header range [0, 28), rather than XORing fourteen 16-bit words.
