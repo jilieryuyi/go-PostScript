@@ -179,7 +179,9 @@ newpath 0 0 moveto 32 0 lineto 32 32 lineto 0 32 lineto closepath fill
 	}
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(cubic clip): %v", err) }
-	if !strings.Contains(pdf.String(), " c\n") || !strings.Contains(pdf.String(), "W\nn\n") {
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatal(err) }
+	if !containsString(operators, "c") || !containsOperatorSequence(operators, "W", "n") {
 		t.Fatalf("PDF did not preserve cubic clipping geometry and nonzero clip operator: %s", pdf.String())
 	}
 }
