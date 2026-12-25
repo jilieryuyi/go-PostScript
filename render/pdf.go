@@ -176,6 +176,33 @@ func validatePDFImageReferences(content []byte, images []pdfImageResource) error
 	}
 	return nil
 }
+
+// validatePDFFontReferences ensures every text font selected by Tf is present
+// in the page-local font resource dictionary. Shared indirect font objects do
+// not make resource names interchangeable between pages.
+func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource) error {
+	fontNames := make(map[string]struct{}, len(fonts))
+	for name := range fonts {
+		fontNames[name] = struct{}{}
+	}
+	tokens := strings.Fields(string(content))
+	for index, token := range tokens {
+		if token != "Tf" {
+			continue
+		}
+		if index < 2 || !strings.HasPrefix(tokens[index-2], "/") {
+			return ErrInvalidOptions
+		}
+		name := strings.TrimPrefix(tokens[index-2], "/")
+		if !validPDFImageResourceName(name) {
+			return ErrInvalidOptions
+		}
+		if _, exists := fontNames[name]; !exists {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
 func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
 	if objectCount < 2 {
 		return ErrInvalidOptions
@@ -632,6 +659,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		if err := validatePDFImageReferences(page.content, page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image reference on page %d: %w", pageIndex+1, err)
+		}
+		if err := validatePDFFontReferences(page.content, page.fonts); err != nil {
+			return nil, fmt.Errorf("render: invalid PDF font reference on page %d: %w", pageIndex+1, err)
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
@@ -1595,6 +1625,9 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		return nil, err
 	}
 	if err := validatePDFImageReferences(content, images); err != nil {
+		return nil, err
+	}
+	if err := validatePDFFontReferences(content, fonts); err != nil {
 		return nil, err
 	}
 
