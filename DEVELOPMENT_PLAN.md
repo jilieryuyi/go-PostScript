@@ -3313,3 +3313,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Run the audit before writing the xref table so missing, duplicate, reordered, or corrupted offsets fail serialization rather than producing a structurally inconsistent PDF.
 - Added focused valid/invalid offset table tests.
 - User reports `go test ./... -json -timeout=300s` passed after Increment 3953. This increment has not yet been run locally.
+
+### Increment 3955 — verify PDF xref table, trailer, and startxref
+
+- Added a final serialized cross-reference audit. It reconstructs the expected xref entries from the recorded object offsets and verifies the exact trailer, `/Size`, root reference, `startxref` byte position, and EOF marker.
+- The vector PDF writer now runs this check after writing the trailer and before returning the generated document.
+- Added positive and negative tests for valid tables, incorrect startxref positions, mismatched object offsets, truncated tables, and out-of-range xref positions.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3954. This increment has not yet been run locally.
