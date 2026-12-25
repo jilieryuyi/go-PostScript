@@ -2337,7 +2337,7 @@ func TestRenderSVGSubstitutesCommonPostScriptFontAliases(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 40\\n/%s findfont 12 scalefont setfont 5 20 moveto (A) show\\n%%%%EOF\\n", tt.name))
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 40\n/%s findfont 12 scalefont setfont 5 20 moveto (A) show\n%%%%EOF\n", tt.name))
 			var output bytes.Buffer
 			if _, err := RenderSVG(source, &output, Options{}); err != nil {
 				t.Fatalf("RenderSVG with %s: %v", tt.name, err)
