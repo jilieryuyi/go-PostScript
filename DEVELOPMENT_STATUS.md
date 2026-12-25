@@ -1390,3 +1390,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added bytesavailable/read/write/writestring/writehexstring/closefile/flushfile tests for normal, error, EOF, short-write, stack-overflow, and operand-preservation paths.
 - Consolidated VM numeric, string, and file additions into `vm/coverage_operators_test.go`; removed intermediate numeric/string test files to keep the file count down.
 - Remaining file lifecycle errors, valid BOS frames, bind, and residual control-flow/math branches remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3824 — VM bind tests added
+- Added executable-name binding, unresolved/literal preservation, malformed name, cyclic procedure, invalid/read-only array, transactional update, and operatorBind access/operand cases.
+- Added to existing grouped `vm/coverage_operators_test.go`; no new test file.
+- Residual interpreter/ExecuteWithOptions admission paths remain open. No Go execution claimed. CI ignored.
