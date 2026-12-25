@@ -836,3 +836,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh`; measure each core package independently and close only actual uncovered statements in the existing seven test files until lexer/object/parser/vm each report exactly 100.0% statement coverage.
 - [ ] Run the six Tier-1 fuzz targets after coverage closure on one clean, pinned revision.
 - **Progress: 1/4 (25%). Status: USER-REPORTED FULL-SUITE PASS; independent execution, measured per-package coverage, and fuzz remain pending.** CI ignored.
+
+
+## Increment 3755 — live-main reconciliation and coverage execution gate (2026-12-25)
+- [x] Reconciled live `main` HEAD: `7a007f369565161b3b08f2262214e473c45209b8` (commit message: `docs: update increment 3754 status`).
+- [x] Confirmed repository default branch is `main` and the connected GitHub account has push permission.
+- [x] Re-read the authoritative `coverage.sh`: it runs the uncached repository test suite and independently requires exactly `100.0%` statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Audited the four package directories: the established seven test files remain consolidated (Lexer 1, Object 2, Parser 1, VM 3); no new test files added.
+- [x] Kept CI/workflow results entirely out of the assessment.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `go test ./... -json -timeout=300s` plus `./coverage.sh` from the module root.
+- [ ] Use actual coverprofiles and uncovered-block diagnostics to close gaps in the existing seven test files only; require every language package to reach exactly `100.0%`.
+- [ ] After all four coverage gates pass, run all six sequential Tier-1 fuzz campaigns from `fuzz-tier1.sh` on one clean, pinned `main` revision.
+- **Status: LIVE MAIN / PLAN / COVERAGE GATE RECONCILED; EXECUTION ENVIRONMENT BLOCKED.** The available GitHub integration provides repository/file operations but no remote shell or Go runner; the local runtime has Go 1.23.2 but no repository checkout or `go.mod`. No independent test, coverage, or fuzz result is claimed. No production/test source changes. CI ignored.
