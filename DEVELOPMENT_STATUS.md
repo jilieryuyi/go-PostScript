@@ -1,3 +1,10 @@
+## Increment 3959 — Adobe glyph-name Unicode resolution (2026-12-25)
+
+- `GlyphNameUnicode` now strips stylistic suffixes (for example, `A.swash`) before lookup, and recognizes Adobe `uniXXXX` and `uXXXXX` names when they encode a valid Unicode scalar.
+- Invalid scalar values, surrogate code points, malformed hex names, and genuinely unknown glyph names remain unmapped.
+- Added graphics-level coverage and PDF-level ToUnicode regressions for suffixed glyphs, BMP and supplementary-plane algorithmic names, plus the existing unknown-glyph preservation behavior.
+- User reports the full Go test suite passed on the previous main revision. No Go test execution was available in this GitHub editing session; this increment requires validation.
+
 ## Increment 3958 — PDF CMap newline parsing fix (2026-12-25)
 
 - Fixed the new regression parser to split on actual newline characters (`\n`) so each `beginbfchar` entry is checked independently.
