@@ -1,3 +1,11 @@
+## Increment 3973 — accented Latin Core 14 metrics (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed after Increment 3972, validating the previous exact Unicode fallback advance assertion.
+- Added `latinAccentMetricCodes` and `glyphMetricCode` in `graphics/font.go` for common precomposed Latin accented glyph names whose Core 14 AFM advance equals the base ASCII letter.
+- Updated `Font.StringWidth` and graphics text painting advances to use AFM metric codes independently from raster glyph codes. The rasterizer still uses '?' for glyphs outside its bitmap repertoire, while text advance uses the known base glyph width.
+- Updated `TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII` to verify supplementary fallback (556 units) plus Aacute (Helvetica A: 667 units), resulting in text position (13.23, 1) at 0.01 scale.
+- **Validation pending:** the user's reported pass predates these production and test changes. The GitHub integration used here can update repository files but does not provide a local Go execution environment; do not claim the current HEAD passed `go test`.
+
 ## Increment 3972 — Unicode fallback advance regression (2026-12-26)
 
 - User reported `go test ./... -json -timeout=300s` passed after Increment 3971, validating the preceding production change that preserves Unicode-mappable glyph names when raster glyphs are unavailable.
