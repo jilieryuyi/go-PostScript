@@ -4357,6 +4357,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontResourceOutsideScope, fontResourceOutsideScopeOffsets, resources, len(fontResourceOutsideScope)); err == nil {
 		t.Fatal("font resource dictionary outside /Resources was accepted")
 	}
+	fakeFontKeyInLiteral, fakeFontKeyInLiteralOffsets := mutatePageObject("/Resources <<", "/Note (/Font) /Resources <<")
+	if err := validatePDFResourceObjectTypes(fakeFontKeyInLiteral, fakeFontKeyInLiteralOffsets, resources, len(fakeFontKeyInLiteral)); err != nil {
+		t.Fatalf("valid page with a fake /Font key in a literal string was rejected: %v", err)
+	}
 	extraImageResource, extraImageResourceOffsets := mutatePageObject("/XObject << /Im1 7 0 R >>", "/XObject << /Im1 7 0 R /Im2 7 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraImageResource, extraImageResourceOffsets, resources, len(extraImageResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra image resource was accepted")
