@@ -1,3 +1,11 @@
+## Increment 4069 — validate DeviceGray soft masks and digest separation
+
+- Extend PDF image digest regressions to prove equal sample bytes in DeviceGray and DeviceRGB have distinct deterministic fingerprints, preventing cross-colorspace resource aliasing.
+- Add a partially transparent DeviceGray image regression that verifies the image XObject retains exactly one gray sample per pixel and references a separate 8-bit DeviceGray soft-mask XObject.
+- Inflate both the grayscale image stream and its soft-mask stream and compare their exact sample payloads, rather than relying only on PDF dictionary text.
+- Validation: the user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The new focused regression and digest assertions have been committed but have not yet been executed in this GitHub editing environment; run `gofmt`, focused PDF image tests, and the full suite in a Go-enabled checkout. No CI wait is required.
+- Next: extend color-space-aware image resource deduplication coverage to repeated gray paints and mixed RGB/gray payloads, then validate page-local image resource numbering and multipage PDF resource isolation.
+
 ## Increment 4068 — emit native DeviceGray PDF image XObjects
 
 - Extend PDF image resources to carry either one-channel grayscale samples or three-channel RGB samples, with the source color space retained explicitly.
