@@ -94,6 +94,14 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 	}
 	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
 }
+func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+	if !strings.Contains(output.String(), " C ") { t.Fatalf("SVG did not preserve cubic command: %s", output.String()) }
+	if strings.Contains(output.String(), " L ") { t.Fatalf("SVG flattened native cubic into lines: %s", output.String()) }
+}
+
 func TestRenderSVGRejectsNilWriter(t *testing.T) {
 	if _, err := RenderSVG([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n"), nil, Options{}); err == nil { t.Fatal("nil SVG writer accepted") }
 }
