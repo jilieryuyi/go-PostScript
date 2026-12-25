@@ -5055,3 +5055,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `c4c6abfc6bd2a7701e67f34029ac4dc584874515`.
 - Validation: the user's full-suite pass was the baseline before these new tests. This environment cannot execute Go tests or gofmt. Run `gofmt -w render/render_test.go`, then `go test ./render -run 'TestRenderVectorBackends(ComposeReflectedShearedFontMatrix|PreserveAShowOriginsWithReflectedFontMatrix)' -count=1`, followed by `go test ./... -json -timeout=300s`.
 - Next: if the targeted cases pass, extend the reflected-font coverage to `widthshow` and verify that character-specific displacement is transformed through the same composed text basis.
+
+## Increment 4128 — align reflection regression with serialized signed zero
+
+- Fixed the `reflect_x` SVG/PDF regression expectations to match the actual serialized matrix values: the zero-valued off-diagonal component inherited from the reflected CTM is emitted as `-0.000000` in the first basis position.
+- The failure report showed the renderer's numeric matrix and glyph output were present; the mismatch was limited to the test's string expectation for signed zero. No rendering behavior was changed.
+- Commit: `e20dd7cb0309068497b94717405a699b14271992`.
+- Validation: the reported failing output was used to correct the expected serialization. This environment cannot execute Go tests or gofmt; rerun `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` and then `go test ./... -json -timeout=300s`.
+- Next: use numeric matrix comparisons for future affine regressions where signed zero is not semantically significant, then proceed with reflected `widthshow` displacement coverage after this suite is green.
