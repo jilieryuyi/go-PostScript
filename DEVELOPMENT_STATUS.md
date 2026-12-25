@@ -1,5 +1,16 @@
 # Development Status
 
+## Latest implementation increment — 3856 (2026-12-25)
+- Product priority is PS/EPS conversion, not full PostScript LanguageLevel conformance.
+- Current backend state: PNG PARTIAL, JPEG PARTIAL, SVG PARTIAL, PDF PARTIAL. The shared render path executes the currently supported graphics subset; SVG/PDF preserve native line and cubic path segments for the supported paint operations. PDF is single-page.
+- Increment 3856 fixed a vector-output semantic mismatch: PostScript fill uses the nonzero winding rule by default, while the SVG backend previously declared even-odd and the PDF backend emitted the even-odd fill operator. SVG now declares `fill-rule="nonzero"`; PDF now emits `f`.
+- Added a render integration regression case with nested same-direction subpaths and updated the PDF output expectation in the existing consolidated test file.
+- Latest source/test change commit: `b3e970113127c093f7eda953363393f69ffdc5ee`. The roadmap was updated afterward in commit `896f638e9acb81fd00c15bf6d9f944f79b13920d`.
+- Validation: this session has no repository checkout. Go 1.23.2 is installed, but `go test ./... -json -timeout=300s`, gofmt, go vet, and coverage could not be run here. The new regression test and full suite require execution on a Go-enabled checkout; no passing result is claimed.
+- Remaining major gaps: text/fonts, images, clipping, advanced color/paint semantics, multi-page PS, and representative real-file visual regression coverage.
+- 100% Go statement coverage remains a non-blocking long-term goal.
+
+
 ## Current source snapshot — 2026-12-25
 - Branch: `main`; current implementation includes document parsing, graphics state/path recording, VM graphics operators, raster rendering, SVG output, and a one-page vector PDF backend.
 - PNG/JPEG: raster output entry points and integration tests exist. SVG/PDF: partial vector path output is implemented; text, images, clipping, multi-page output, and complete paint semantics remain outstanding.
