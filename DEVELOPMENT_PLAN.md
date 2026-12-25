@@ -3731,3 +3731,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep the mixed ligature/ordinary grouping and AFM-based origin assertions in the same focused test.
 - Validation: GitHub source and commit state verified. This environment still has no working route to a Go-enabled checkout (previous clone attempt failed DNS resolution for `github.com`); neither `gofmt` nor the focused tests nor `go test ./... -json -timeout=300s` has been run. No passing result is claimed.
 - Next: run formatting and focused integration/helper tests in a Go-enabled checkout. If the reported end-to-end test still emits a single `ffiffl` node, inspect the exact `TextOperation.Encoding` snapshot and confirm the executing checkout includes the SVG serialization commit before changing decoding again. Then address PDF text advances and `ashow`/`widthshow` semantics.
+
+## Increment 4012 — preserve ligature mappings under character spacing
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4011.
+- Audited the vector text pipeline: `ashow` and `widthshow` dispatch each source byte through graphics-state `Show`, so multi-scalar glyph names must remain intact even when spacing operators split a string into per-glyph operations.
+- Add a cross-backend renderer regression that maps bytes 65/66 to `f_f_i`/`f_f_l`, then exercises both `ashow` and `widthshow`. Assert SVG emits five separately positioned text elements with three `ffi` and two `ffl` sequences; assert PDF emits five text objects and preserves both Differences and ToUnicode sequences with the expected byte draw counts.
+- No production change is made: current state-layer spacing implementation already delegates each byte through `Show`, and the regression targets the boundary between spacing, encoding snapshots, and backend serialization.
+- Validation status: the full suite was reported passing before this new regression was added. The new focused regression and full suite must be run after this commit; no post-change pass is claimed.
+- Next: run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing -count=1`, then `go test ./... -json -timeout=300s`. If green, continue auditing PDF text positioning under rotated/sheared FontMatrix and nonuniform CTM.
