@@ -822,8 +822,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	kidsStart := kidsIndex + len("/Kids")
 	for kidsStart < len(pageTree) && isPDFDelimiter(pageTree[kidsStart]) &&
-		(pageTree[kidsStart] == ' ' || pageTree[kidsStart] == '\\t' ||
-			pageTree[kidsStart] == '\\r' || pageTree[kidsStart] == '\\n') {
+		(pageTree[kidsStart] == ' ' || pageTree[kidsStart] == '\t' ||
+			pageTree[kidsStart] == '\r' || pageTree[kidsStart] == '\n') {
 		kidsStart++
 	}
 	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
@@ -854,8 +854,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return ErrInvalidOptions
 	}
 	countStart := countIndex + len("/Count")
-	for countStart < len(pageTree) && (pageTree[countStart] == ' ' || pageTree[countStart] == '\\t' ||
-		pageTree[countStart] == '\\r' || pageTree[countStart] == '\\n') {
+	for countStart < len(pageTree) && (pageTree[countStart] == ' ' || pageTree[countStart] == '\t' ||
+		pageTree[countStart] == '\r' || pageTree[countStart] == '\n') {
 		countStart++
 	}
 	countEnd := countStart
