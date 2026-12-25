@@ -189,3 +189,8 @@ The raster backend now computes dash progression using the inverse linear compon
 ### Increment 3873 — CTM-aware vector dash runs
 
 Paint operations now retain the stroke-time CTM. A shared `graphics.DashPath` helper computes explicit user-space dash runs from device-space path geometry. SVG and PDF consume these runs rather than attaching the original dash array to transformed path coordinates. Integration tests cover identity and nonuniform x scaling in both vector backends. Dashed Bezier geometry currently follows the existing flattened points, so exact cubic dash boundaries remain open. Increment 3873 runtime validation is pending; the user-reported full-suite pass on HEAD dc2fd54b applies to Increment 3872 only.
+
+
+### Increment 3874 — native cubic Bezier dash splitting
+
+The shared dash path splitter now uses preserved cubic path commands, computes user-space curve length by adaptive numerical integration, locates dash boundaries through bounded parameter inversion, and emits exact cubic subsegments using de Casteljau subdivision. Flattened points are retained for raster painting, while SVG/PDF preserve native cubic commands for each dash run. Numerical arc-length accuracy and singular-CTM fallback remain limitations. Increment 3874 runtime validation is pending.
