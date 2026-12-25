@@ -2714,3 +2714,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Updated `TestRenderEPSGrayscaleImageToPNGAndSVG` to assert embedded source-row samples rather than page-oriented pixels.
 - No production renderer code changed: the failures identified inconsistent test coordinate assumptions, not a demonstrated SVG serialization defect.
 - **Validation:** this session cannot run Go commands. Run `gofmt -w render/render_test.go`, focused tests for the three affected cases, then `go test ./... -json -timeout=300s`. Do not consider this increment validated until those commands pass.
+
+
+
+## Increment 3934 — verify PDF image XObject source-row ordering (2026-12-25)
+
+- User-reported failures were confined to the three packed planar RGB bit-depth subtests. For all three, the decoded PDF RGB stream contained the same rows as the PNG raster expectation but in reverse row order.
+- Inspected `render/pdf.go`: PDF image XObject RGB samples are serialized by iterating `ImageOperation.Pixels` in its original row order. The page content applies a negative Y scale, and the image-to-device matrix is applied separately. Thus the compressed image stream is image-space data, not top-down page-raster data.
+- Updated `TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends`: PNG assertions continue to use top-down raster rows; PDF stream assertions now independently construct expected RGB bytes from the reversed raster rows (source/image-space order). The check still validates every RGB byte for 1-, 2-, and 4-bit planar input.
+- No production code changed: the observed PDF stream ordering matches the renderer's explicit image-space serialization and page transform.
+- **Validation:** no Go tests were run in this editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, and `go test ./... -json -timeout=300s`.
