@@ -1353,7 +1353,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			// nested /Encoding dictionary may independently declare
 			// /Type /Encoding, so counting every /Type token in the
 			// complete object body incorrectly rejects encoded fonts.
-			if err != nil || countPDFTokens(fontBody, []byte("/Type /Font")) != 1 {
+			if err != nil || countPDFDictionaryKeys(fontBody, "Type") != 1 {
 				return fmt.Errorf("font object %d has an invalid or duplicate top-level /Type /Font entry: %w", font.object, ErrInvalidOptions)
 			}
 			if font.toUnicodeObject != 0 {
