@@ -2819,3 +2819,77 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
 	}
 }
+
+
+func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont setfont
+5 45 moveto (A) show
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with separate text runs: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj"+string([]byte{10}), number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], append([]byte{10}, []byte("endobj")...))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+
+	page := objectBody(3)
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resource dictionary is unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	if strings.Count(fontResources, " 0 R") != 1 ||
+		!strings.Contains(fontResources, "/F1 ") {
+		t.Fatalf("same font and encoding should use one resource: %s", fontResources)
+	}
+	fontObject := objectBody(5)
+	if !strings.Contains(fontObject, "/ToUnicode ") {
+		t.Fatalf("font resource has no ToUnicode reference: %s", fontObject)
+	}
+	var cmapObject int
+	if _, err := fmt.Sscanf(fontObject[strings.Index(fontObject, "/ToUnicode "):], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+		t.Fatalf("parse ToUnicode object reference: %v", err)
+	}
+	cmap := objectBody(cmapObject)
+	for _, mapping := range []string{"<41> <0041>", "<42> <0042>"} {
+		if !strings.Contains(cmap, mapping) {
+			t.Errorf("merged ToUnicode CMap is missing %s: %s", mapping, cmap)
+		}
+	}
+	if strings.Count(cmap, "beginbfchar") != 1 ||
+		!strings.Contains(cmap, "2 beginbfchar") {
+		t.Fatalf("expected one two-entry bfchar block after merging runs: %s", cmap)
+	}
+
+	content := objectBody(4)
+	if strings.Count(content, "/F1 1000 Tf") != 2 ||
+		!strings.Contains(content, "<41> Tj") ||
+		!strings.Contains(content, "<42> Tj") {
+		t.Fatalf("content stream did not use the shared font for both characters: %s", content)
+	}
+}
