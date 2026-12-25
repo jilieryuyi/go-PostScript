@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3858: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. Ordinary PostScript `fill` now uses the nonzero winding rule consistently in raster, SVG, and PDF output. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3859: the `document` package detects PS/EPS and parses DSC metadata; the shared graphics state records native line/cubic paths, implements nonzero-winding fill, and now supports raster clipping through the PostScript `clip` operator with `gsave/grestore` preservation. PNG/JPEG remain raster-subset PARTIAL; SVG/PDF remain native-vector-subset PARTIAL and do not yet serialize clipping.
 
 ## Historical record policy
 
@@ -1941,3 +1941,17 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run `gofmt` and `go test ./... -json -timeout=300s` on this exact main HEAD.
 - [ ] Validate SVG/PDF with independent parsers/renderers and compare the vector curve against raster output.
 - **Status: TEST EXPECTATION FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3859 — PostScript clipping state and raster execution
+- [x] Add immutable clipping-path snapshots to graphics state and paint-operation records.
+- [x] Implement `graphics.State.Clip` using the nonzero winding rule; the current path is preserved, matching PostScript `clip` semantics.
+- [x] Apply intersecting clip regions during raster fill and stroke painting; an empty clipping path clips all subsequent painting.
+- [x] Include clipping state in `Save`/`Restore` snapshots and deep-copy clip geometry in paint-operation snapshots.
+- [x] Register the PostScript `clip` operator in the VM.
+- [x] Add grouped graphics tests for clipping bounds, empty clips, current-path preservation, and gsave/grestore restoration; add an end-to-end VM source test.
+- [ ] Implement vector clip serialization in SVG (`clipPath`) and PDF (`W n`) using the captured paint-operation clip snapshots.
+- [ ] Run gofmt, focused tests, and `go test ./... -json -timeout=300s` on this exact main revision.
+- **Format status:** PNG/JPEG clipping is implemented in the raster state; SVG/PDF clipping remains TODO. All four output formats remain PARTIAL overall.
+- **Validation:** Go tests and gofmt could not be run in this session because there is no local repository checkout; no test pass is claimed.
+- **Progress: raster/VM clipping implementation and tests committed; vector backend integration and runtime validation remain.**
