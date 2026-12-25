@@ -1381,6 +1381,64 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 	}
 }
 
+func TestImageMaskOperatorSupportsProcedureDataSource(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		width  int
+		want   map[int]color.RGBA
+	}{
+		{
+			name: "single chunk preserves invocation fill color",
+			source: "1 0 0 setrgbcolor 1 1 true [1 0 0 1 0 0] { 0 0 1 setrgbcolor <80> } imagemask",
+			width: 1,
+			want: map[int]color.RGBA{0: {R: 255, A: 255}},
+		},
+		{
+			name: "nested procedure and repeated short chunks",
+			source: "0 0 1 setrgbcolor 9 1 true [1 0 0 1 0 0] { { <80> } exec } imagemask",
+			width: 9,
+			want: map[int]color.RGBA{0: {B: 255, A: 255}, 8: {B: 255, A: 255}},
+		},
+		{
+			name: "inverse polarity",
+			source: "0 1 0 setrgbcolor 1 1 false [1 0 0 1 0 0] { <00> } imagemask",
+			width: 1,
+			want: map[int]color.RGBA{0: {G: 255, A: 255}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			for x := 0; x < test.width; x++ {
+				want := test.want[x]
+				if got := surface.RGBA().RGBAAt(x, 0); got != want {
+					t.Fatalf("pixel (%d,0) = %+v; want %+v", x, got, want)
+				}
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+			}
+			if test.name == "single chunk preserves invocation fill color" && state.FillColor() != (color.RGBA{B: 255, A: 255}) {
+				t.Fatalf("procedure fill color = %+v; want blue", state.FillColor())
+			}
+		})
+	}
+}
+
 func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
 	tests := []struct {
 		name   string
