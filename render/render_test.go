@@ -1556,3 +1556,30 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 		}
 	}
 }
+
+
+func TestPDFToUnicodeCMapEncodesSupplementaryRunes(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(map[byte]rune{0x41: 'A', 0x42: '\U0001F600'}))
+	for _, fragment := range []string{"2 beginbfchar", "<41> <0041>", "<42> <D83DDE00>"} {
+		if !strings.Contains(cmap, fragment) {
+			t.Errorf("ToUnicode CMap missing %q: %s", fragment, cmap)
+		}
+	}
+}
+
+func TestPDFToUnicodeCMapCountsOnlyValidUnicodeScalars(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(map[byte]rune{0x41: 'A', 0x42: 0xD800, 0x43: 0x110000}))
+	if !strings.Contains(cmap, "1 beginbfchar") || !strings.Contains(cmap, "<41> <0041>") {
+		t.Fatalf("ToUnicode CMap should contain exactly the valid mapping: %s", cmap)
+	}
+	if strings.Contains(cmap, "<42>") || strings.Contains(cmap, "<43>") {
+		t.Fatalf("ToUnicode CMap contains invalid Unicode scalar values: %s", cmap)
+	}
+}
+
+func TestPDFToUnicodeCMapHandlesEmptyMappings(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(nil))
+	if strings.Contains(cmap, "beginbfchar") {
+		t.Fatalf("empty ToUnicode CMap must not declare an empty bfchar section: %s", cmap)
+	}
+}
