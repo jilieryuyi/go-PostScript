@@ -5087,3 +5087,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `b3f0e2b6877dcfb096472b29286028ef2c0fc36c`.
 - Validation: remote source was re-read and the affected Go literals now have valid Go syntax. No Go compiler or test run is available in this environment; run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderVectorBackends(PreserveReflectedTextMatrixAxes|PreserveWidthShowOriginsWithReflectedShearedCTM)' -count=1`, and `go test ./... -json -timeout=300s`.
 - Note: the widthshow regression's expected geometry still requires runtime verification; do not treat the compile fix as a passing behavioral test.
+
+## Increment 4132 — correct reflected SVG marker escape at source level
+
+- The repeated compiler report was traced to the actual remote source still containing two backslashes before the embedded quote. The prior attempted correction had not changed the file content.
+- Replaced the assignment with the valid Go literal `marker = "transform=\\"matrix("` (one source backslash before the embedded quote).
+- Fix commit: `b8a7ccfdea853365d291a3692d8c82d8a068968c`.
+- Validation: fetched `render/render_test.go` again after the commit and confirmed the source line now contains the single-backslash Go escape. No Go compiler/test execution is available here; run `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` followed by `go test ./... -json -timeout=300s`.
