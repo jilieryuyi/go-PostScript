@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4116: reject duplicate top-level PDF font type keys
+
+- Corrected the font object validator after review showed the relaxed `>= 1` key-count condition accepted duplicate top-level `/Type` entries.
+- Restored exact top-level key cardinality (`== 1`) while retaining explicit `/Type /Font` token validation. The dictionary-key scanner accounts for nested dictionaries, so a nested `/Encoding` dictionary's own `/Type /Encoding` does not count as a duplicate font key.
+- Existing `TestValidatePDFResourceObjectTypes` already covers both cases: duplicate font `/Type` must fail, and a nested Encoding `/Type` must pass.
+- Commit: `c6637e562a9cd3bd7c695933c2671ff8f02dc11d`.
+- Validation: Go tests were not executable in this session because the GitHub editing environment has no repository checkout and the container cannot resolve github.com. The 22-failure user report predates this correction; its resolution remains unverified.
+
 ## 2026-12-26 — Increment 4105 compile blockers fixed
 
 - User reports package compilation failures: four malformed multi-character rune literals in `render/pdf.go` and `mutatePageObject` referenced before its local declaration in `render/render_test.go`.
