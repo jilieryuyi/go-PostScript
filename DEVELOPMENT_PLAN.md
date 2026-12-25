@@ -1,3 +1,10 @@
+## Increment 4044 — lazily allocate raster PDF alpha samples
+
+- Extract raster-page pixel serialization into pdfRasterPixelSamples and validate pixel-count multiplication before allocating RGB storage.
+- Allocate an alpha sample buffer only after the first non-opaque pixel is encountered. Backfill preceding pixels as fully opaque so the emitted soft mask remains byte-for-byte semantically correct; opaque pages carry no alpha buffer at all.
+- Add focused coverage for opaque images, transparency appearing after initial opaque samples, row-major RGB order, and non-zero image bounds.
+- User reports the full suite passed on parent HEAD e535670c7dabfa22ebd3fa74d3ea2b811cd5b871; this increment needs gofmt and test execution after synchronization.
+
 ## Increment 4043 — fingerprint PDF images before allocating samples
 
 - Move image resource lookup ahead of RGB/alpha serialization. Compute a deterministic digest directly from the source RGBA pixels using independent RGB and alpha sample hashes plus the fixed-width dimension/alpha header.
