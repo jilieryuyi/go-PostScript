@@ -5373,3 +5373,50 @@ newpath 1 5 moveto 9 5 lineto stroke
 	}
 }
 
+// showpage must preserve line-join and miter-limit parameters. Compare the
+// second page against an equivalent uninterrupted render so the assertion
+// covers the complete rasterized corner, not a hand-picked edge pixel.
+func TestRenderPagesPreservesLineJoinAndMiterLimitAcrossShowPage(t *testing.T) {
+	const drawing = `newpath 3 3 moveto 8 8 lineto 13 3 lineto stroke
+`
+	const style = `4 setlinewidth
+0 setlinejoin
+2 setmiterlimit
+`
+	withPageBreak := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+` + style + `showpage
+` + drawing)
+	withoutPageBreak := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+` + style + drawing)
+	bevelJoin := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+4 setlinewidth
+2 setlinejoin
+2 setmiterlimit
+` + drawing)
+
+	pages, info, err := RenderPages(withPageBreak, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving line join and miter limit: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	reference, _, err := RenderPages(withoutPageBreak, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages uninterrupted miter reference: %v", err)
+	}
+	bevel, _, err := RenderPages(bevelJoin, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages bevel reference: %v", err)
+	}
+	if !bytes.Equal(pages[1].RGBA().Pix, reference[0].RGBA().Pix) {
+		t.Fatal("second page corner differs from uninterrupted render; line join or miter limit was not preserved")
+	}
+	if bytes.Equal(reference[0].RGBA().Pix, bevel[0].RGBA().Pix) {
+		t.Fatal("miter and bevel reference renders are identical; test geometry does not distinguish join styles")
+	}
+}
+
