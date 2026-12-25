@@ -15505,3 +15505,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the compact seven-file test layout remains the constraint; no Go source/test files or speculative tests were added in this increment.
 - No coverprofiles or per-package coverage totals were supplied, so language coverage remains unmeasured here. The next actionable step is obtaining a runnable live-main checkout or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
 - After profile-driven coverage closure, run the six Tier-1 fuzz campaigns. CI results ignored.
+
+
+## 2026-12-25 — Increment 3785: user-reported regression pass and environment check
+- User reports `go test ./... -json -timeout=300s` passed all tests. Recorded as user-provided evidence; no independent pass is claimed.
+- Reconciled `main` at `f6ba38219b4af2783803f45ca14b7aca27284b5b` before recording.
+- Checked the local execution environment: shell starts in `/` and no project checkout or `go.mod` is present, so this environment cannot run the project's Go test command.
+- No source or test files changed. Preserve the seven-file test layout and target only actual uncovered blocks from the four package profiles.
+- Next: obtain a runnable checkout or retained coverage profiles; close Lexer/Object/Parser/VM at 100.0% before Tier-1 fuzz. CI ignored.
