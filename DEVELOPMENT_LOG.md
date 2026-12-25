@@ -15910,3 +15910,8 @@ The initial inventory note overstated the object package production-file count. 
 - Added finite checks for chord vectors, chord lengths, and flatness calculations to reject overflow/non-finite geometry before mutating the current path.
 - Updated graphics and VM tests to accept adaptive point counts, added a collinear-curve test proving a straight Bézier emits only one line segment, an overflow test proving failed flattening does not mutate the current path, and relaxed SVG/PDF integration expectations to assert useful segment output rather than a fixed count.
 - User reported the previous HEAD full suite passing. This exact increment has not been run locally; gofmt and the full suite remain required.
+
+## 2026-12-25 — Follow-up: curveto test current-point semantics
+- Investigated the user-reported `TestCurveToAppendsFiniteBezierPoints` failure. `CurveTo` correctly leaves the current point at its endpoint; a following `curveto` is valid. The old assertion incorrectly expected `ErrNoCurrentPoint` on that same path.
+- Moved the missing-current-point assertion to a newly initialized path and added coverage that consecutive curves succeed and advance the endpoint. No production code change was needed.
+- Awaiting user rerun of gofmt and `go test ./... -json -timeout=300s` on the corrected HEAD.
