@@ -1402,3 +1402,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added nil interpreter/program, guard active/missing, incomplete interpreter fields, identity/guard mismatch, invalid stacks/dictionary metadata, attached/nonempty execution stack, and guard-release cases.
 - Tests are grouped in `vm/coverage_operators_test.go`.
 - Runtime cleanup, recovery, error-handler transaction branches remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3826 — VM type/access/conversion tests added
+- Added type-name, equality, access-attribute, executable/literal conversion, and cvi/cvr/cvn boundary cases.
+- Tests remain grouped in `vm/coverage_operators_test.go`; no new file.
+- ExecuteWithOptions runtime recovery/error-handler transaction branches remain open. No Go execution claimed. CI ignored.
