@@ -118,6 +118,9 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if !ok || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
 				return nil, nil, nil, ErrInvalidOptions
 			}
+			if operation.EncodingSet && !graphics.IsStandardEncoding(operation.Encoding) {
+				return nil, nil, nil, fmt.Errorf("render: PDF output does not support custom font Encoding vectors yet")
+			}
 			for _, value := range []byte(operation.Text) {
 				if value < 32 || value > 126 { return nil, nil, nil, ErrInvalidOptions }
 			}
@@ -275,7 +278,7 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	stream.WriteString("endstream")
 	writeObject(4, stream.Bytes())
 	for index, key := range fontKeys {
-		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /WinAnsiEncoding >>", fonts[key])
+		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /StandardEncoding >>", fonts[key])
 		writeObject(5+index, []byte(fontObject))
 	}
     for _, image := range images {
