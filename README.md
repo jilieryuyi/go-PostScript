@@ -2,7 +2,7 @@
 
 **A Go-based PS/EPS rendering and conversion engine.**
 
-go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The project targets a practical PostScript rendering/conversion engine: it implements the language subset required by supported PS/EPS workloads and provides output support for JPEG, PNG, SVG, and PDF.
+go-PostScript is being developed as a practical PostScript (PS) and Encapsulated PostScript (EPS) rendering and conversion engine, targeting **JPEG, PNG, SVG, and PDF**. The target formats are not all implemented yet; see the current implementation status below.
 
 > **Project status:** Active implementation; not yet production-ready. The immediate product priority is a usable PS/EPS-to-PNG/JPEG/PDF/SVG conversion pipeline. Implement only the PostScript language and graphics features required by practical document workloads; complete LanguageLevel 1/2/3 conformance is not a release prerequisite. Tests are written alongside features; 100% Go statement coverage is a long-term quality objective, never a gate that may block conversion work. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
@@ -290,7 +290,7 @@ _ = hasBounds
 _ = program // *object.Program; ready for VM execution
 ```
 
-`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. `document.LoadProgram` combines metadata parsing, PostScript parsing, and conversion to `object.Program`. It does not execute the program or render output; PNG/JPEG/PDF/SVG conversion remains unimplemented.
+`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. `document.LoadProgram` combines metadata parsing, PostScript parsing, and conversion to `object.Program`. The `raster` package currently provides a bounded RGBA surface and PNG/JPEG encoders, but these are not yet connected to PostScript execution: PS/EPS-to-PNG and PS/EPS-to-JPEG conversion remain unimplemented. PDF and SVG conversion also remain unimplemented.
 
 ## PostScript object model
 
