@@ -62,7 +62,7 @@ Unless PLRM3 explicitly labels a feature Level 2 or Level 3, it belongs to Level
 | L1-FILE-02 | File I/O | read/write, byte and string I/O, token, line and hexadecimal I/O, EOF | Ch. 8 | UNASSESSED |
 | L1-ERR-01 | Errors | Standard error names, error dictionaries, errordict, $error, stop and handleerror conventions | Ch. 3; Ch. 8 | UNASSESSED |
 | L1-ERR-02 | Standard error classification | All 28 standard error names from the PLRM3 operator summary are represented by stable Go sentinels and PostScriptErrorName mappings; errordict installation remains incomplete | Ch. 3 §3.11; Ch. 8 §8.1 | PARTIAL |
-| L1-GS-01 | Graphics state | Current transformation matrix, line parameters, color, clipping, text state, save/restore | Ch. 4–5; Ch. 8 | UNASSESSED |
+| L1-GS-01 | Graphics state | Current transformation matrix, line parameters, color, clipping, text state, save/restore | Ch. 4–5; Ch. 8 | PARTIAL |
 | L1-GS-02 | Coordinate transforms | translate, scale, rotate, concat, matrix operations, currentmatrix/setmatrix, inverse transforms | Ch. 8 | UNASSESSED |
 | L1-PATH-01 | Paths | moveto, lineto, curveto, arc, arcn, closepath, path construction and currentpoint | Ch. 4–5; Ch. 8 | UNASSESSED |
 | L1-PATH-02 | Painting and clipping | stroke, fill, eofill, clip, eoclip, newpath, path consumption and clipping behavior | Ch. 4–5; Ch. 8 | PARTIAL |
@@ -162,3 +162,8 @@ Maintain these independent metrics; do not publish a numeric value until its den
 ### Increment 3868 — painting-rule implementation note
 
 The `eofill` slice is implemented through the VM and shared graphics paint representation: raster uses even-odd crossing parity, SVG emits `fill-rule="evenodd"`, and PDF emits `f*`. Ordinary `fill` retains nonzero winding. The broader Painting and clipping feature remains **PARTIAL**: `stroke`, path construction, clipping interactions, operand/error conformance, and broader real-document behavior are not thereby certified. Runtime tests for this increment are pending.
+
+
+### Increment 3869 — line-cap implementation note
+
+The `setlinecap` slice is implemented for integer values 0 (butt), 1 (round), and 2 (square): state save/restore retains the value, raster stroke endpoints apply the selected cap, SVG emits `stroke-linecap`, and PDF emits `J`. Current-revision runtime tests remain pending. The broader graphics-state feature stays **PARTIAL** because line joins, dash patterns, miter limits, text state, and other graphics parameters are not complete.
