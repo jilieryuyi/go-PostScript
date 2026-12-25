@@ -1,9 +1,16 @@
+## Increment 4175 — preserve EPS aspect ratio for single-dimension raster sizing
+
+- Derive a non-square 100×50-point EPS variant from the repository's public-domain EPS fixture, with a non-zero lower-left origin and a diagonal stroke spanning the page.
+- Exercise width-only (200×100) and height-only (160×80) PNG requests; assert exact page bounds, derived dimensions, and a painted center stroke in each output.
+- Validation: Increment 4174 full-suite result is reported by the user as passing. Increment 4175 is newly added and remains untested; run gofmt, the focused render test, and the full suite.
+- Next: extend real EPS vector-output geometry checks for non-zero origins and non-square page bounds.
+
 ## Increment 4174 — verify real EPS raster scaling at 144 DPI
 
 - Add a focused rendering regression using the existing public-domain `test-simple.eps` fixture at 144 DPI.
 - Decode both PNG and JPEG outputs; assert 200×200 dimensions from the 100×100-point EPS bounds and sample the diagonal stroke to ensure raster scaling preserves actual painted content, not just valid image headers.
-- Validation: user reports `go test ./... -json -timeout=300s` passed after Increment 4173 was committed. Increment 4174 tests are newer and not yet tested; run gofmt, `go test ./render -count=1`, and the full suite.
-- Next: continue real-document conversion checks and inspect EPS behavior under non-default dimensions and page geometry.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4174 was committed. This result applies to the Increment 4174 source/test revision, not later changes.
+- Next: continue real-document conversion checks with non-default dimensions and page geometry.
 
 ## Increment 4173 — exercise DSC parsing against the existing PostScript corpus
 
