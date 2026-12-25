@@ -62,6 +62,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("image stream with a mismatched /Length was accepted")
 	}
 	badMaskStreamLength := mutateObjectLength(8, "4", "3")
+	maskStart, maskEnd := offsets[8], offsets[9]
+	if !bytes.Contains(badMaskStreamLength[maskStart:maskEnd], []byte("/Length 3")) {
+		t.Fatal("soft-mask stream length mutation did not change object 8")
+	}
 	if err := validatePDFResourceObjectTypes(badMaskStreamLength, offsets, resources, len(badMaskStreamLength)); err == nil {
 		t.Fatal("soft-mask stream with a mismatched /Length was accepted")
 	}
