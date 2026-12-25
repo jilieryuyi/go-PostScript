@@ -3863,3 +3863,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add `TestVectorBackendsPreserveStrokeStyleAcrossShowPage`: set line width, cap, and join once, stroke on page 1, then stroke again after `showpage` without resetting those parameters.
 - Verify both SVG page documents retain the same width/square cap/bevel join, and PDF content operators contain one width/cap/join setting for each page.
 - This extends the cross-page graphics-state regression matrix to stroke parameters. The new test is committed but has not yet run in a Go-enabled environment; run the focused test and full suite before treating this increment as verified.
+
+
+## Increment 4027 — verify dash-pattern continuity across showpage
+
+- Record the user's successful full-suite run on the preceding main revision.
+- Add `TestVectorBackendsPreserveStrokeDashAcrossShowPage`: set a nontrivial dash pattern and phase once, stroke on page 1, then stroke on page 2 after `showpage` without resetting the dash state.
+- Verify each SVG page contains the expected explicit dash-run geometry and each PDF page content stream contains the corresponding split path geometry, rather than relying on a page-global native dash operator.
+- Validation: the user's full-suite pass applies to the preceding revision. The new regression is committed but has not been run in a Go-enabled environment; run the focused test and complete suite before marking it verified.
