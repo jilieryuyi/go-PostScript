@@ -94,6 +94,35 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 	}
 	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
 }
+func TestVectorBackendsUsePostScriptNonzeroWindingFill(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+newpath
+1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath
+3 3 moveto 7 3 lineto 7 7 lineto 3 7 lineto closepath
+fill
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG(nonzero fill): %v", err)
+	}
+	if !strings.Contains(svg.String(), `fill-rule="nonzero"`) {
+		t.Fatalf("SVG does not declare PostScript's nonzero winding rule: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF(nonzero fill): %v", err)
+	}
+	if !strings.Contains(pdf.String(), "\\nf\\n") {
+		t.Fatalf("PDF does not use the nonzero winding fill operator: %s", pdf.String())
+	}
+	if strings.Contains(pdf.String(), "\\nf*\\n") {
+		t.Fatalf("PDF unexpectedly uses the even-odd fill operator: %s", pdf.String())
+	}
+}
+
 func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
 	var output bytes.Buffer
@@ -117,7 +146,7 @@ func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if info.Format.String() != "EPS" { t.Fatalf("format = %v; want EPS", info.Format) }
 	pdf := output.String()
-	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f*", "\nS\n", "xref", "startxref", "%%EOF"} {
+	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f", "\nS\n", "xref", "startxref", "%%EOF"} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
 	}
 	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
@@ -136,7 +165,7 @@ func TestRenderPDFRejectsNilWriter(t *testing.T) {
 	if _, err := RenderPDF(source, nil, Options{}); err == nil { t.Fatal("nil PDF writer accepted") }
 }
 func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
-	pdf := buildPDF([]byte("0 0 m\nf*\n"), 10, 20)
+	pdf := buildPDF([]byte("0 0 m\nf\n"), 10, 20)
 	for objectNumber := 1; objectNumber <= 4; objectNumber++ {
 		marker := []byte(fmt.Sprintf("%d 0 obj", objectNumber))
 		if !bytes.Contains(pdf, marker) { t.Fatalf("missing object %d", objectNumber) }
