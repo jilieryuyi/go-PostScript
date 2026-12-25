@@ -86,12 +86,12 @@ func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 }
 
 func TestExtractPostScript(t *testing.T) {
-	ascii := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	ascii := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	got, err := ExtractPostScript(ascii)
 	if err != nil { t.Fatal(err) }
 	if string(got) != string(ascii) { t.Fatalf("ASCII source extraction = %q", got) }
 
-	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n")
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n")
 	binaryEPS := makeDOSHeader(30, uint32(len(ps)), ps)
 	got, err = ExtractPostScript(binaryEPS)
 	if err != nil { t.Fatal(err) }
@@ -118,7 +118,7 @@ func TestParseRepositoryEPSFixture(t *testing.T) {
 }
 
 func TestLoadProgramASCII(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n%%BoundingBox: 0 0 100 100\\n1 2 add\\n")
+	source := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n1 2 add\n")
 	info, program, err := LoadProgram(source)
 	if err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestLoadProgramASCII(t *testing.T) {
 }
 
 func TestLoadProgramDOSBinaryEPS(t *testing.T) {
-	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 2 3 40 50\\nnewpath\\n")
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 2 3 40 50\nnewpath\n")
 	data := makeDOSHeader(30, uint32(len(ps)), ps)
 	info, program, err := LoadProgram(data)
 	if err != nil {
@@ -150,7 +150,7 @@ func TestLoadProgramDOSBinaryEPS(t *testing.T) {
 }
 
 func TestLoadProgramRejectsMalformedPostScript(t *testing.T) {
-	_, program, err := LoadProgram([]byte("%!PS\\n[ 1 2\\n"))
+	_, program, err := LoadProgram([]byte("%!PS\n[ 1 2\n"))
 	if err == nil {
 		t.Fatal("LoadProgram() unexpectedly accepted an unterminated array")
 	}
