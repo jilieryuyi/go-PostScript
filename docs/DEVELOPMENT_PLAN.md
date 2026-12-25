@@ -11352,3 +11352,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the three focused PDF regressions and the complete test suite.
 - **Validation:** code committed; tests have not been executed in this environment.
 - **Commit:** `6be9c602ca5fdbff104288a66ed931868f155fcf`.
+
+
+### Increment 4123 — validate the font's own type without rejecting nested encoding types (2026-12-26)
+- [x] Root cause: the PDF font validator required exactly one `/Type` key across the entire font object body. Fonts with an inline `/Encoding` dictionary legitimately contain both `/Type /Font` and nested `/Type /Encoding`, so valid encoded fonts were rejected.
+- [x] Require the `/Type /Font` declaration while allowing nested dictionary `/Type` entries; retain the font-object read/error check.
+- [ ] Run the ligature/character-spacing, page-local ToUnicode, font-encoding differentiation, and full repository test suites.
+- **Validation:** source and plan committed; Go tests have not been executed in this environment.
+- **Commit:** `58e4ae8113f209ccec8ccf12092b2c9ec507cc3f`.
