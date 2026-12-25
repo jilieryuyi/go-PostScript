@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/jpeg"
 	"image/png"
 	"io"
 	"math"
@@ -473,4 +474,34 @@ func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
 	if _, ok := pdfBaseFont("UnknownFont"); ok { t.Fatal("unknown font unexpectedly mapped to a PDF base font") }
 	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "UnknownFont"}}}, 10, 10, 10, 10); err == nil { t.Fatal("unsupported PDF font was accepted") }
 	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "Helvetica", Origin: graphics.Point{X: math.NaN()}}}}, 10, 10, 10, 10); err == nil { t.Fatal("non-finite text origin was accepted") }
+}
+
+
+func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 30\n/Helvetica findfont 12 scalefont setfont\n1 0 0 setrgbcolor 4 18 moveto (A) show\n%%EOF\n")
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG: %v", err) }
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	pngPixels := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			_, _, _, alpha := pngImage.At(x,y).RGBA()
+			if alpha != 0 { pngPixels++ }
+		}
+	}
+	if pngPixels == 0 { t.Fatal("PNG contains no rendered text pixels") }
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil { t.Fatalf("RenderJPEG: %v", err) }
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil { t.Fatalf("decode JPEG: %v", err) }
+	jpegPixels := 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			r, g, b, _ := jpegImage.At(x,y).RGBA()
+			if r < 0xf000 || g < 0xf000 || b < 0xf000 { jpegPixels++ }
+		}
+	}
+	if jpegPixels == 0 { t.Fatal("JPEG contains no rendered text pixels") }
 }

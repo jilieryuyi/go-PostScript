@@ -261,3 +261,9 @@
 - **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3902 has not been run or gofmt-verified in this environment; no current-revision pass is claimed.
 - **Known limitation:** glyph shapes are approximate 5x7 substitutes, not outlines from the selected Type 1 font; raster font fidelity, end-to-end PNG/JPEG decode tests, and unsupported-glyph policy need follow-up.
 - **Next:** add PNG/JPEG encode/decode regressions and improve glyph coverage/fidelity.
+
+
+### Increment 3902 follow-up — PNG/JPEG encoded-output regressions
+
+- Added an EPS fixture with a red Helvetica text run and tests that encode PNG/JPEG, decode the resulting files, and assert non-transparent/non-white glyph pixels survive the complete output pipeline.
+- These are source-level additions; run the focused and full Go suites on the current main revision before treating them as validated.

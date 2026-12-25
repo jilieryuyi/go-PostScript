@@ -2410,3 +2410,6 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Raster glyph shapes use a compact 5x7 built-in bitmap face; they are approximate substitutes, not actual selected Type 1 font outlines. SVG/PDF retain native text output.
 - **Next:** improve raster font fidelity and add PNG/JPEG encode/decode end-to-end pixel regressions.
+
+
+- [x] Add end-to-end PNG/JPEG encode/decode tests that assert shown text survives into output pixels (Increment 3902 follow-up).
