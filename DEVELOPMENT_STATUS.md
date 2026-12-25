@@ -1668,3 +1668,13 @@
 - Test change commit: 4c8b8b7c48459c62cfb6e8f336df2388883dd643.
 - No Go tests were executed in this editing environment. Verify with gofmt -w graphics/state_test.go, go test ./graphics -run TestDashPathPreservesSubPicometerNativeDashIntervals -count=1 -v, and go test ./... -json -timeout=300s.
 - Next: use any remaining failure's exact subtest and diagnostic geometry to investigate dash traversal; do not alter production dash math to satisfy a mismatched expected count.
+
+
+## Increment 4047 — preserve tiny dash phase across adjacent native cubics
+
+- Added TestDashPathCarriesTinyDashPhaseAcrossNativeCubicSegments. It builds two collinear native cubic segments whose shared boundary falls halfway through a tiny on interval, and asserts the combined path yields 50 painted runs while at least one run contains native cubic pieces from both sides of the boundary.
+- This specifically covers phase/remaining continuity across segment boundaries, separate from the exact-period single-cubic 25/50 run-count tests.
+- Test commit: 552902fd76d7c1747784e516177df174513a6d5e.
+- No Go execution is available in this editing session. Run gofmt -w graphics/state_test.go, then go test ./graphics -run 'TestDashPath(PreservesSubPicometerNativeDashIntervals|CarriesTinyDashPhaseAcrossNativeCubicSegments)' -count=1 -v and go test ./... -json -timeout=300s.
+- The user-provided want-25 failure text is still from a checkout predating Increment 4046; the current main test has explicit 25_periods and 50_periods subtests and includes final-run diagnostics. Do not treat that stale output as validation of the current source.
+- Next: inspect any failure from the new adjacent-cubic test, then continue with tiny dash phase across mixed line/cubic segments and non-axis-aligned cubics.
