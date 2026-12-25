@@ -1,14 +1,13 @@
 # Development Status
 
-## Latest implementation increment — 3865 (2026-12-25)
-- Fixed the user's reported `undefined: operators` compile error in `TestVectorBackendsSerializeNestedClippingPaths`.
-- Root cause: `operators` was referenced in this test without a local declaration; declarations in other test functions are not visible across function scope.
-- The nested clipping test now calls `pdfContentOperators(pdf.String())` locally, checks its error, and then checks the `W n` sequence and `f` fill token.
-- Re-read all `operators` references in `render/render_test.go`; each use is now scoped after a declaration in its own test function.
-- Commit: `adc6549d63a59014d45eecc3b6afa3300eb43f1d` (`test(render): scope PDF operators in nested clipping test`).
-- No Go tests or gofmt were run in this environment. Source inspection confirms the reported undefined identifier is repaired; latest full-suite status is pending user execution.
+## Latest implementation increment — 3866 (2026-12-25)
+- User again reported `undefined: operators` in `TestVectorBackendsSerializeNestedClippingPaths` at local lines 204–205.
+- Re-fetched remote `main`: the prior revision already had a function-local `operators, err := pdfContentOperators(pdf.String())` declaration immediately before its assertions. Thus the supplied compiler output did not match the fetched remote source.
+- Hardened the test by renaming the local parsed slice to the distinctive `nestedClipOperators` and parser error to `parseErr`; both assertions now use `nestedClipOperators`.
+- Commit: `0928b6cfea657e6c77bb868b92cdea514ef9d880` (`test(render): make nested clip operator scope explicit`).
+- No gofmt or Go tests were run in this environment. Source-level fix is verified; runtime validation remains pending.
 - PNG/JPEG/SVG/PDF remain PARTIAL overall; 100% Go statement coverage remains a non-blocking long-term target.
 
 ## Next
-- Run gofmt and focused render tests, then `go test ./... -json -timeout=300s` on the latest main.
-- Continue validating affine Bézier clipping and backend coordinate consistency.
+- Pull and verify the exact main HEAD, then run focused and full Go tests.
+- If the same undefined identifier appears, compare the local file and `git rev-parse HEAD` with remote `main`; do not assume this exact revision is being compiled.
