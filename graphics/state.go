@@ -1163,7 +1163,7 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
+		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, MiterLimit: s.MiterLimit(), DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
 		s.nextOperationSequence++
 	}
 	for _, sub := range s.path {
