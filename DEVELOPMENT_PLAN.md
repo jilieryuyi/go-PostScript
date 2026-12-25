@@ -1,3 +1,11 @@
+## Increment 4045 — validate PDF RGBA backing storage
+
+- Add a shared validator for image.RGBA bounds, stride, row byte count, and required backing-buffer length before pixel access.
+- Apply the validator to both raster PDF serialization and vector-page PDF image fingerprinting so malformed or truncated RGBA storage is rejected rather than panicking during At calls.
+- Guard row-size and total-buffer arithmetic against integer overflow; preserve support for non-zero and negative image origins.
+- Add focused cases for nil/empty pixels, absent storage, undersized stride, truncated rows, and overflowing dimensions.
+- User reports the full suite passed on parent HEAD 64da6d2d9f0c1784a64f26912a1dc116f99dd923; this increment requires gofmt and tests after synchronization.
+
 ## Increment 4044 — lazily allocate raster PDF alpha samples
 
 - Extract raster-page pixel serialization into pdfRasterPixelSamples and validate pixel-count multiplication before allocating RGB storage.
