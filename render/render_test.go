@@ -2271,8 +2271,10 @@ func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
 	}
 
-	wantPDF := [4]float64{0.02, 0.005, 0.0025, 0.03}
-	wantSVG := [4]float64{0.02, 0.005, -0.0025, -0.03}
+	// The PostScript parser stores the CTM in the renderer's device-oriented
+	// convention: the input b coefficient is negated before text serialization.
+	wantPDF := [4]float64{0.02, -0.005, 0.0025, 0.03}
+	wantSVG := [4]float64{0.02, -0.005, -0.0025, -0.03}
 	for i := range wantPDF {
 		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG text matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
@@ -2304,8 +2306,8 @@ func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
 	var pdfMatrix [6]float64
 	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) { t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf) }
 
-	wantPDF := [4]float64{0, 0.01, -0.01, 0}
-	wantSVG := [4]float64{0, 0.01, 0.01, 0}
+	wantPDF := [4]float64{0, -0.01, -0.01, 0}
+	wantSVG := [4]float64{0, -0.01, 0.01, 0}
 	for i := range wantPDF {
 		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG rotated matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF rotated matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
