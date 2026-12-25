@@ -2521,3 +2521,39 @@ func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
 	if err:=state.Stroke();err!=nil{t.Fatal(err)}
 	ops:=state.Operations();if len(ops)!=1||ops[0].MiterLimit!=2{t.Fatalf("recorded miter limit = %+v; want 2",ops)}
 }
+
+
+func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
+	surface, err := raster.NewSurface(17, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(4); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineJoin(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetMiterLimit(1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(3, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(8, 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(13, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(8, 1).A != 0; !got {
+		t.Fatal("miter extending beyond the configured limit was not beveled")
+	}
+}
