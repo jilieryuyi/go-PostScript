@@ -1032,3 +1032,12 @@ The initial inventory note overstated the object package production-file count. 
 - The repository checkout is still unavailable to the local runtime, so the committed script itself has not been executed against Go packages. Actual Lexer/Object/Parser/VM coverage totals and profiles remain unknown.
 - Next: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout and use measured zero-count blocks to add cases to the existing seven test files. CI ignored.
 - **Status: shell/parser smoke checks PASS; full suite PASS (user-reported); language coverage and fuzz not measured/run here.**
+
+
+## Increment 3782 — user-reported full-suite checkpoint (2026-12-25)
+- User reports `go test ./... -json -timeout=300s` passed all tests. Recorded as user-provided evidence; this environment did not independently execute the command.
+- Reconciled the live `main` branch and confirmed the committed coverage workflow still retains per-package profiles and independently checks exact 100.0% statement coverage for Lexer, Object, Parser, and VM.
+- No coverage profiles or per-package percentages were supplied. A passing ordinary test run does not establish the four coverage thresholds.
+- Keep additions within the existing seven consolidated test files; do not add speculative tests without zero-count profile evidence.
+- Next: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` from a runnable checkout, provide the four profiles, and address measured uncovered blocks. Fuzz remains gated on 100.0% coverage for all four packages.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT MEASURED HERE. CI ignored.**
