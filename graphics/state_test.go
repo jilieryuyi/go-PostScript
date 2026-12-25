@@ -1384,3 +1384,28 @@ func TestCore14FontAliasesUseExplicitMetricSubstitutions(t *testing.T) {
 		t.Fatal("unknown font unexpectedly received a Core 14 substitution")
 	}
 }
+
+
+func TestFontEncodingRemapsGlyphMetricsAndRasterOutput(t *testing.T) {
+	surface, err := raster.NewSurface(80, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
+	if err != nil { t.Fatal(err) }
+	encoding := standardEncodingGlyphNames
+	encoding['A'] = "B"
+	font = font.WithEncoding(encoding)
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(2, 25); err != nil { t.Fatal(err) }
+	width, err := font.StringWidth([]byte("A"))
+	if err != nil { t.Fatal(err) }
+	base, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
+	if err != nil { t.Fatal(err) }
+	want, err := base.StringWidth([]byte("B"))
+	if err != nil { t.Fatal(err) }
+	if width != want { t.Fatalf("custom-encoded width = %+v; want glyph B width %+v", width, want) }
+	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+	ops := state.TextOperations()
+	if len(ops) != 1 || ops[0].Text != "A" { t.Fatalf("text operation = %+v; want original encoded byte retained", ops) }
+}
