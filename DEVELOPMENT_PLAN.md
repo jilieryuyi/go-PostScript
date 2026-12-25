@@ -2611,3 +2611,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, the focused `colorimage` tests, `go test ./vm ./graphics`, and the full JSON test suite on this exact revision.
 - **Status: REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported the complete suite passed on the preceding revision; this follow-up test expansion has not yet been executed.
 - **Next:** investigate the interpreter's execution-stack continuation model for procedure-backed image sources; do not invoke procedures recursively from an operator callback or bypass the execution budget.
+
+
+## Increment 3922 — procedure-backed image source execution design
+
+- [x] Trace the active interpreter execution loop, ExecutionContext execution-stack attachment, bounded execution budget, procedure scheduling, and control-marker lifecycle.
+- [x] Establish that procedure sources must be scheduled as ordinary execution work; never recursively invoke a second interpreter or call a procedure directly from a graphics operator callback.
+- [x] Define a continuation contract: retain image parameters and a bounded byte accumulator in an execution-stack marker; invoke the source procedure through normal scheduling; resume only after its procedure body completes; validate each returned readable string and accumulate enough independently byte-aligned scanline data before drawing.
+- [x] Preserve operator operands until source type/access/shape validation succeeds; map malformed or insufficient source output to PostScript language errors and retain graphics state until all bytes have been collected.
+- [ ] Implement the continuation marker and source-procedure scheduling for grayscale image; then reuse the same mechanism for imagemask and RGB colorimage.
+- [ ] Add tests for one-string-per-row procedures, multiple chunks per row, short/empty/non-string returns, execution-budget exhaustion, nested procedure calls, and stack cleanup.
+- **Status: DESIGN CHECKPOINT COMPLETE / IMPLEMENTATION NOT YET COMMITTED.** The user reported the full test suite passing after Increment 3921. No test result is claimed for this design increment.
+- **Next:** implement the smallest grayscale image continuation path, preserving the existing string-source fast path.
