@@ -3880,3 +3880,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Save line width, line cap, line join, and a nontrivial dash array/phase; mutate all four; restore; then verify both the public state accessors and the resulting immutable paint operation contain the original values.
 - This tests the actual PostScript graphics-state stack semantics directly, complementing the vector-backend showpage continuity tests.
 - Validation: the user's full-suite pass applies to the preceding revision. The new unit test has not yet been executed in a Go-enabled environment.
+
+
+## Increment 4029 — correct SVG dash regression coordinates
+
+- Investigate the reported failure in `TestVectorBackendsPreserveStrokeDashAcrossShowPage`.
+- The rendered dash runs were present and correctly phased on both pages. The assertion compared SVG path coordinates against PostScript user-space Y values, overlooking the SVG viewBox's downward-positive Y axis.
+- Correct the SVG expectations: source Y=8 maps to SVG Y=4 on page 1, and source Y=4 maps to SVG Y=8 on page 2. Keep the PDF assertions in PostScript/PDF user-space coordinates unchanged.
+- Validation: the user reported the failing full suite on the preceding revision. The corrected test has not yet been run in a Go-enabled environment.
