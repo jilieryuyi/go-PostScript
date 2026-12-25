@@ -8488,8 +8488,12 @@ func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) 
 		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
 	}
 	imageBody := objectBody(image1)
+	softMaskIndex := strings.Index(imageBody, "/SMask ")
+	if softMaskIndex < 0 {
+		t.Fatalf("shared image object %d has no soft-mask reference: %s", image1, imageBody)
+	}
 	var softMask int
-	if _, err := fmt.Sscanf(imageBody[strings.Index(imageBody, "/SMask "):], "/SMask %d 0 R", &softMask); err != nil || softMask <= 0 {
+	if _, err := fmt.Sscanf(imageBody[softMaskIndex:], "/SMask %d 0 R", &softMask); err != nil || softMask <= 0 {
 		t.Fatalf("shared image has invalid soft-mask reference: %v; object: %s", err, imageBody)
 	}
 	if got := objectBody(softMask); !strings.Contains(got, "/ColorSpace /DeviceGray") {
