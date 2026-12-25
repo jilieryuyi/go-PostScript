@@ -1091,3 +1091,12 @@
 - The fixture uses balanced `gsave`/`grestore`; production renderer unchanged.
 - Test commit: `bb9cfcc5329309d96d6458be5af4d83286b41e3f`.
 - **Validation pending:** run gofmt, the focused PDF clipping test, and `go test ./... -json -timeout=300s`.
+
+
+## Increment 3992 — page-local PDF image transform regression (2026-12-25)
+
+- User reported the complete Go suite passed after Increment 3991.
+- Extended the existing PDF multi-page image clipping regression with distinct image matrices on each page. Assertions verify the exact matrix for each page and reject cross-page matrix leakage.
+- Test commit: `9ddd98ffd5c4ad65003df95344243d19d7e04cf5`.
+- Production code unchanged.
+- **Validation pending:** focused regression and full Go suite have not yet been run on this revision.
