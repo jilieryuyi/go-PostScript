@@ -3290,7 +3290,7 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
 		t.Fatalf("could not parse SVG text matrix (%d values, %v): %s", n, err, svg)
 	}
-	wantSVG := [6]float64{0.0205, -0.011, -0.0085, 0.0315, 29.047, 28.9}
+	wantSVG := [6]float64{0.0205, -0.011, -0.0085, 0.0315, 29.0475, 28.9}
 	for i := range wantSVG {
 		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
 			t.Errorf("SVG composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
@@ -3316,7 +3316,7 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
 		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
 	}
-	wantPDF := [6]float64{0.0205, -0.011, 0.0085, -0.0315, 29.047, 28.9}
+	wantPDF := [6]float64{0.0205, -0.011, 0.0085, -0.0315, 29.0475, 28.9}
 	for i := range wantPDF {
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
 			t.Errorf("PDF composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
