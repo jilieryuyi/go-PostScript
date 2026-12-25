@@ -1775,6 +1775,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Derive a page-to-device matrix from BoundingBox/HiResBoundingBox, including non-zero lower-left origins and PostScript y-up to raster y-down inversion.
 - [x] Add RenderPNG and RenderJPEG convenience APIs with configurable JPEG quality/background.
 - [x] Add end-to-end EPS rectangle rendering tests, PNG pixel verification, JPEG signature verification, missing-bounds/options checks, and y-axis orientation coverage.
+- [x] Align zero-width line handling with PostScript hairline semantics; reject only negative line widths.
 - [ ] Run gofmt and go test ./render ./vm ./graphics ./raster, then go test ./... -json -timeout=300s on this increment.
 - [ ] Expand the supported EPS operator subset (e.g. setgray/rectfill, graphics save/restore, showpage) based on representative samples; add real-file corpus tests.
 - **Status: FIRST END-TO-END PS/EPS-TO-PNG/JPEG RENDERING PATH IMPLEMENTED FOR THE CURRENT PATH/PAINT OPERATOR SUBSET. NOT YET A GENERAL-PURPOSE OR PRODUCTION-READY CONVERTER.**
