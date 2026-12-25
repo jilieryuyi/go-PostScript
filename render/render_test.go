@@ -1395,6 +1395,9 @@ func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 	if firstImage == secondImage || firstMask == secondMask {
 		t.Fatalf("page image resources are shared: images %d/%d, masks %d/%d", firstImage, secondImage, firstMask, secondMask)
 	}
+	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im1 Do") {
+		t.Fatal("both page content streams must paint their own image XObject")
+	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
 	if len(rgbStreams) != 2 {
 		t.Fatalf("decoded RGB image streams = %d; want 2", len(rgbStreams))
