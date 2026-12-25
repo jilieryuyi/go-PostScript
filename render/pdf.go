@@ -537,6 +537,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
+	serializedPages := make([]pdfVectorPage, len(pages))
+	copy(serializedPages, pages)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -546,20 +548,23 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
+		pageFonts := make(map[string]pdfFontResource, len(page.fonts))
 		fontNames := make([]string, 0, len(page.fonts))
 		for name := range page.fonts {
 			fontNames = append(fontNames, name)
+			pageFonts[name] = page.fonts[name]
 		}
+		serializedPages[pageIndex].fonts = pageFonts
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
-			font := page.fonts[name]
+			font := pageFonts[name]
 			fontObject := nextObject
 			nextObject++
 			if len(font.ToUnicode) > 0 {
 				font.ToUnicodeObjectNumber = nextObject
 				nextObject++
 			}
-			page.fonts[name] = font
+			pageFonts[name] = font
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber})
 		}
 		for _, alpha := range pdfAlphaKeys(page.content) {
@@ -627,7 +632,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			return nil, fmt.Errorf("render: write PDF page content: %w", err)
 		}
 	}
-	for index, page := range pages {
+	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
 			font := page.fonts[fontRef.name]
 			encoding := "/Encoding /StandardEncoding"
