@@ -1,3 +1,9 @@
+## Increment 4183 — regression-test corrections and PDF matrix guard (2026-12-26)
+- Updated `TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage` to collect `<image>` elements both at the SVG root and inside the page-local `<g>` transform. The generated SVG shown in the failure already contained the embedded PNG; the previous XML test only searched direct root children and therefore reported a false zero count.
+- Added `TestPDFFormatMatrixNumberCanonicalizesZero`, covering positive zero, negative zero, and six-decimal formatting of a nonzero value. Current `render/pdf.go` already uses the canonical formatter at each page transform site; the user's end-to-end matrix failure still needs confirmation against this exact main revision. Do not treat the helper regression as a substitute for the end-to-end test.
+- Test commit: `54509a1c`.
+- Validation: not run in this GitHub editing environment. Run gofmt, both focused regressions, and `go test ./... -json -timeout=300s`.
+
 ## Increment 4182 — apply page-local geometry to SVG multi-page output (2026-12-26)
 ### Follow-up regression fix — PDF matrix number formatting
 
