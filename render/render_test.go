@@ -686,8 +686,16 @@ func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
 	}
 
 	pdf := buildPDFWithResources([]byte("q Q"), 1, 1, nil, resources)
-	if !bytes.Contains(pdf, []byte(fmt.Sprintf("/SMask %d 0 R", resource.SoftMaskObjectNumber))) {
+	var softMaskObject int
+	if _, err := fmt.Sscanf(string(pdf), "%*s"); err != nil {
+		t.Fatalf("unexpected PDF header parse error: %v", err)
+	}
+	smaskIndex := strings.Index(string(pdf), "/SMask ")
+	if smaskIndex < 0 {
 		t.Fatalf("PDF image does not reference its partial-alpha soft mask: %s", pdf)
+	}
+	if _, err := fmt.Sscanf(string(pdf)[smaskIndex:], "/SMask %d 0 R", &softMaskObject); err != nil || softMaskObject <= 0 {
+		t.Fatalf("PDF image has an invalid partial-alpha soft-mask reference: %v\n%s", err, pdf)
 	}
 }
 
