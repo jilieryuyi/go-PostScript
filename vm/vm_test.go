@@ -92730,6 +92730,10 @@ func newInterpreterForOperatorCoverage(t *testing.T, context *ExecutionContext, 
 	if err != nil {
 		t.Fatal(err)
 	}
+	// These tests invoke operator callbacks directly instead of entering
+	// Interpreter.Execute. Attach the interpreter-owned stack so control-flow
+	// operators exercise the same active-stack contract as normal execution.
+	context.ExecutionStack = interpreter.ExecutionStack
 	return interpreter
 }
 
@@ -93257,9 +93261,11 @@ func TestOperatorCompositeGetPutAndCopyBranches(t *testing.T) {
 		if err := operatorPut(procContext); err != nil {
 			t.Fatal(err)
 		}
-		updated, _ := procContext.OperandStack.Peek(0)
-		if updated.Children[0].Value != int64(8) {
-			t.Fatalf("procedure put value = %#v; want 8", updated.Children[0])
+		if procContext.OperandStack.Len() != 0 {
+			t.Fatalf("procedure put left %d operands; want 0", procContext.OperandStack.Len())
+		}
+		if procedure.Children[0].Value != int64(8) {
+			t.Fatalf("procedure put value = %#v; want 8", procedure.Children[0])
 		}
 
 		stringValue := object.NewString([]byte("a"))
