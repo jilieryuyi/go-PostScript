@@ -198,12 +198,16 @@ func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 	binary.LittleEndian.PutUint32(data[4:8], offset)
 	binary.LittleEndian.PutUint32(data[8:12], length)
 	copy(data[int(offset):], ps)
+	setDOSChecksum(data)
+	return data
+}
+
+func setDOSChecksum(data []byte) {
 	var checksum uint16
 	for i := 0; i < 28; i += 2 {
 		checksum ^= binary.BigEndian.Uint16(data[i : i+2])
 	}
 	binary.BigEndian.PutUint16(data[28:30], checksum)
-	return data
 }
 
 func TestExtractPostScript(t *testing.T) {
@@ -297,6 +301,7 @@ func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
 	data = append(data, preview...)
 	binary.LittleEndian.PutUint32(data[12:16], previewOffset)
 	binary.LittleEndian.PutUint32(data[16:20], uint32(len(preview)))
+	setDOSChecksum(data)
 	if got, err := ExtractPostScript(data); err != nil || string(got) != string(ps) {
 		t.Fatalf("valid non-overlapping preview: source=%q err=%v", got, err)
 	}
@@ -317,6 +322,7 @@ func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
 	withTIFF := append(append([]byte(nil), data...), tiff...)
 	binary.LittleEndian.PutUint32(withTIFF[20:24], tiffOffset)
 	binary.LittleEndian.PutUint32(withTIFF[24:28], uint32(len(tiff)))
+	setDOSChecksum(withTIFF)
 	if got, err := ExtractPostScript(withTIFF); err != nil || string(got) != string(ps) {
 		t.Fatalf("valid TIFF preview: source=%q err=%v", got, err)
 	}
