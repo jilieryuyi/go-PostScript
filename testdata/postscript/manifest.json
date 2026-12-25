@@ -18,7 +18,8 @@
       "assertions": [
         "ParseSource succeeds",
         "at least 100 top-level nodes",
-        "first object is literal name doretreesave",
+        "first object is executable name systemdict",
+        "third object is literal name doretreesave",
         "initial procedure is executable and non-empty",
         "last object is executable name restore",
         "same-length Binary Token substitution preserves AST and source offsets"

@@ -1,4 +1,14 @@
 
+## Increment 4156 — IMPLEMENTED / VALIDATION PENDING
+- [x] Expanded the logical systemdict capacity to allow document-defined persistent prolog names without changing operator registration.
+- [x] Corrected the Dore Tree parser regression to assert the actual systemdict begin /doretreesave prolog and locate Prgb semantically.
+- [x] Synchronized the PostScript corpus manifest assertions; the fixture bytes and recorded Git blob hash remain unchanged.
+- [x] Reused existing VM, parser, and render tests; no new test files.
+- [ ] Run gofmt on vm/vm.go and parser/parser_test.go.
+- [ ] Run the three reported regressions and go test ./... -json -timeout=300s.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No CI wait; local test results remain the acceptance gate.
+
+
 
 ## 2026-12-18 Parser BOS 重复末尾空引用增量 98
 

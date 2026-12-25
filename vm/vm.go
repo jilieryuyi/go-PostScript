@@ -468,7 +468,10 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		{name: "null", value: object.Object{Kind: object.NullKind}},
 		{name: "StandardEncoding", value: standardEncodingObject()},
 	}
-	system, err := object.NewDictionary(len(names) + len(constants) + 1)
+	// Leave room for document prologs that intentionally install persistent
+	// definitions in systemdict (for example, save tokens used after
+	// cleardictstack). The logical capacity is inexpensive until entries are added.
+	system, err := object.NewDictionary(len(names) + len(constants) + 1 + 1024)
 	if err != nil {
 		return err
 	}
