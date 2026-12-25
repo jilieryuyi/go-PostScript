@@ -984,3 +984,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Drive Lexer/Object/Parser/VM to exactly 100.0% statement coverage using measured profiles and tests in the existing seven test files.
 - [ ] Run all six Tier-1 fuzz campaigns after coverage closure.
 - **Status: USER-REPORTED FULL-SUITE PASS; LOCAL EXECUTION BLOCKED BY MISSING CHECKOUT; COVERAGE / FUZZ NOT MEASURED.** No speculative source/test edits. CI ignored.
+
+
+## Increment 3769 — regression checkpoint and execution retry (2026-12-25)
+- [x] Rechecked current main plan/status before proceeding.
+- [x] Recorded the user's latest report: `go test ./... -json -timeout=300s` — all tests passed (user-reported).
+- [x] Retried the exact command in the available container after checking for a module checkout; no `go.mod` was found and Go exits at the module-discovery stage because cwd is `/`.
+- [ ] Obtain/mount a runnable checkout of current main, independently run the full suite and `./coverage.sh`.
+- [ ] Reach exactly 100.0% statement coverage in Lexer/Object/Parser/VM using measured profiles and the existing seven test files.
+- [ ] Run six Tier-1 fuzz campaigns after coverage closure.
+- **Status: USER-REPORTED TEST PASS; LOCAL REPRODUCTION BLOCKED BEFORE PACKAGE DISCOVERY; COVERAGE / FUZZ UNMEASURED.** No source/test changes. CI ignored.
