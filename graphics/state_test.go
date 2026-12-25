@@ -1101,6 +1101,54 @@ func TestCore14LigatureGlyphMetricsMatchAFM(t *testing.T) {
 	}
 }
 
+// TestCore14ExtendedRomanGlyphMetricsMatchAFM verifies face-specific AFM
+// advances for extended Roman glyph names in StandardEncoding.
+func TestCore14ExtendedRomanGlyphMetricsMatchAFM(t *testing.T) {
+	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
+		for glyphName, want := range glyphs {
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
+				if err != nil { t.Fatal(err) }
+				var encoding [256]string
+				encoding['X'] = glyphName
+				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
+				if err != nil { t.Fatalf("StringWidth(%q): %v", glyphName, err) }
+				if got != (Point{X: float64(want)*0.001}) {
+					t.Errorf("Core 14 %s advance for %s = %+v; want %.3f", fontName, glyphName, got, float64(want)*0.001)
+				}
+			})
+		}
+	}
+}
+
+// TestShowUsesCore14ExtendedRomanAFMAdvance verifies text positioning uses
+// the same explicit AFM metrics while raster painting keeps its fallback.
+func TestShowUsesCore14ExtendedRomanAFMAdvance(t *testing.T) {
+	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
+		for glyphName, want := range glyphs {
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				surface, err := raster.NewSurface(32, 16)
+				if err != nil { t.Fatal(err) }
+				state, err := NewState(surface)
+				if err != nil { t.Fatal(err) }
+				font, err := NewFont(fontName, Matrix{A:0.001, D:0.001})
+				if err != nil { t.Fatal(err) }
+				var encoding [256]string
+				encoding['X'] = glyphName
+				if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+				if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+				if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+				position, err := state.TextPosition()
+				if err != nil { t.Fatal(err) }
+				wantX := 1 + float64(want)*0.001
+				if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
+					t.Errorf("text position = %+v; want (%.3f,1)", position, wantX)
+				}
+			})
+		}
+	}
+}
+
 func TestCore14AccentedGlyphMetricsMatchBaseGlyphs(t *testing.T) {
 	fontNames := []string{
 		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
