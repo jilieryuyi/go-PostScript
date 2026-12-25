@@ -1,3 +1,11 @@
+## Increment 3983 — repair malformed glyph Unicode table source
+
+- Fix the graphics package compile regression in graphics/encoding.go before further feature work.
+- Retain one authoritative unicodeByGlyphName table and one copy of GlyphNameUnicodeSequence, GlyphNameUnicode, and IsStandardEncoding.
+- Remove duplicated orphaned map/function fragments appended after the first complete implementation.
+- Ensure quoteright and quotesingle mappings remain present and valid Go rune literals.
+- Run gofmt, graphics package tests, and the full Go test suite after the repair; do not mark validation complete until executed.
+
 ## Increment 3982 — preserve multi-scalar Unicode mappings across PDF text runs
 
 - Add an end-to-end PS/EPS-to-PDF regression that assigns a multi-scalar uniXXXXYYYY glyph name and a supplementary-plane glyph name to separate bytes in one custom Encoding.
