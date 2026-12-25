@@ -1,3 +1,12 @@
+## Increment 4108 — validate serialized PDF image object semantics
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4107.
+- Strengthened `validatePDFResourceObjectTypes` so each page-local image resource must resolve to an Image XObject whose serialized width, height, color space, 8-bit sample depth, FlateDecode filter, and stream boundaries match the source resource metadata.
+- Retained the existing soft-mask reference, grayscale mask, dimensions, and bit-depth checks; this closes the gap where a main image object could have a valid /Subtype marker but contradictory dimensions or color metadata.
+- Expanded the focused PDF resource-object test with malformed dimensions, color space, bit depth, filter, and XObject type regressions. Updated its valid fixture to reflect the actual RGB image dictionary emitted by the serializer.
+- Validation: source, tests, and plan committed to `main`. The GitHub editing connection cannot execute Go commands; the reported full-suite pass predates this increment. Run gofmt and `go test ./... -json -timeout=300s` on the updated checkout.
+- Next: validate serialized stream /Length values against actual byte ranges for image and soft-mask streams, and exercise RGB/Gray/alpha multi-page outputs through the final PDF validator.
+
 ## Increment 4107 — verify page-local PDF XObject names with cross-page image sharing
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4106.

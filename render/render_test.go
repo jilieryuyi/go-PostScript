@@ -4284,7 +4284,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Length 0 >>\nstream\n\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /SMask 8 0 R >>\nstream\n\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
 		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 >>\nstream\n\nendstream",
 		"<< /Length 0 >>\nstream\n\nendstream",
 	}
@@ -4305,6 +4305,26 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
+	}
+	badImageDimensions := bytes.Replace(output.Bytes(), []byte("/Width 1 /Height 1 /ColorSpace /DeviceRGB"), []byte("/Width 2 /Height 1 /ColorSpace /DeviceRGB"), 1)
+	if err := validatePDFResourceObjectTypes(badImageDimensions, offsets, resources, len(badImageDimensions)); err == nil {
+		t.Fatal("image dimensions that differ from the declared resource were accepted")
+	}
+	badImageColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceRGB /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), 1)
+	if err := validatePDFResourceObjectTypes(badImageColorSpace, offsets, resources, len(badImageColorSpace)); err == nil {
+		t.Fatal("image color space that differs from the declared resource was accepted")
+	}
+	badImageBitDepth := bytes.Replace(output.Bytes(), []byte("/BitsPerComponent 8 /Filter /FlateDecode"), []byte("/BitsPerComponent 1 /Filter /FlateDecode"), 1)
+	if err := validatePDFResourceObjectTypes(badImageBitDepth, offsets, resources, len(badImageBitDepth)); err == nil {
+		t.Fatal("image with a non-8-bit sample depth was accepted")
+	}
+	badImageFilter := bytes.Replace(output.Bytes(), []byte("/Filter /FlateDecode"), []byte("/Filter /DCTDecode"), 1)
+	if err := validatePDFResourceObjectTypes(badImageFilter, offsets, resources, len(badImageFilter)); err == nil {
+		t.Fatal("image stream with an unexpected filter was accepted")
+	}
+	badImageType := bytes.Replace(output.Bytes(), []byte("/Type /XObject /Subtype /Image"), []byte("/Type /Font /Subtype /Image"), 1)
+	if err := validatePDFResourceObjectTypes(badImageType, offsets, resources, len(badImageType)); err == nil {
+		t.Fatal("image resource without an XObject type was accepted")
 	}
 	badMaskReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 7 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badMaskReference, offsets, resources, len(badMaskReference)); err == nil {
