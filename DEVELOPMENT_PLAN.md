@@ -3080,3 +3080,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This covers the important interaction between page-local font objects, PostScript glyph-name encoding differences, and Unicode extraction mappings while the local resource name remains `/F1` on both pages.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding HEAD (`134e863`). The strengthened test was committed after that run; fresh execution on the current HEAD is still required. No local Go execution or gofmt/vet was available through the GitHub editing environment.
 - **Next:** test multi-page text emitted from real PostScript programs with encoding changes across `showpage`, then inspect PDF output with an independent parser/reader and validate all XRef offsets.
+
+
+## Increment 3973 — end-to-end multi-page PostScript text encoding isolation
+
+- User reports `go test ./... -json -timeout=300s` passed on Increment 3972 HEAD `6b9e5b3`.
+- Add an end-to-end `RenderPDF` regression using a real two-page PostScript program. Page one changes Helvetica code 65 to `quoteright` and shows that byte; after `showpage`, page two changes Courier code 65 to `Aacute` and shows the same byte.
+- Follow each PDF Page → Font → ToUnicode object reference chain. Assert independent font objects, the correct per-page BaseFont and Encoding Differences, exact Unicode mappings (U+2019 versus U+00C1), distinct CMap streams, and text-show operators in both page content streams.
+- **Validation:** the user's passing test report applies to the preceding HEAD `6b9e5b3`; this new end-to-end test has not yet been run. No local Go test, gofmt, or vet result is claimed.
+- **Next:** exercise multiple encoding changes and repeated font resource names within the same page, then validate generated PDFs with an independent parser/renderer.
