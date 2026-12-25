@@ -4167,3 +4167,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: add an end-to-end corner/join assertion (including miter-limit behavior) and inspect whether raster, SVG, and PDF page APIs consistently expose page dimensions and final-page delivery semantics.
 
+## Increment 4058 — verify line joins and miter limits survive page delivery
+
+- Added `TestRenderPagesPreservesLineJoinAndMiterLimitAcrossShowPage` to `render/render_test.go`.
+- The first page configures a four-unit stroke, miter joins, and a miter limit before `showpage`; the second page draws a corner without resetting those settings.
+- The test compares the complete second-page RGBA buffer with an uninterrupted render using the same style, then confirms that a bevel-join reference produces different pixels. This checks both state retention and that the chosen corner actually distinguishes join styles.
+- Reviewed the existing multi-page paths: raster snapshots are cloned at delivery while the shared graphics state remains attached; SVG/PDF delivery handlers capture page paint events and clear page-local paint operations. The page-size mapping is derived from document bounds in the shared render setup, with raster dimensions derived from the requested output sizing.
+- Test commit: c5ebb783ba7771b2fe2a855eb3c598cb31c7d837.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: add cross-backend checks that page dimensions and page counts remain consistent when explicit raster sizing is combined with multi-page SVG/PDF output, and investigate any intentional differences in their sizing contracts.
+
