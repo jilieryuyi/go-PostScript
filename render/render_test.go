@@ -3730,7 +3730,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
 		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /SMask 8 0 R >>\nstream\n\nendstream",
-		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceGray >>\nstream\n\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 >>\nstream\n\nendstream",
 		"<< /Length 0 >>\nstream\n\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
@@ -3739,7 +3739,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
@@ -3754,6 +3754,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badMaskReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 7 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badMaskReference, offsets, resources, len(badMaskReference)); err == nil {
 		t.Fatal("image soft-mask reference pointing to its RGB image object was accepted")
+	}
+	badMaskDimensions := bytes.Replace(output.Bytes(), []byte("/Width 1 /Height 1 /ColorSpace /DeviceGray"), []byte("/Width 2 /Height 1 /ColorSpace /DeviceGray"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskDimensions, offsets, resources, len(badMaskDimensions)); err == nil {
+		t.Fatal("soft-mask dimensions that differ from the base image were accepted")
+	}
+	badMaskBitDepth := bytes.Replace(output.Bytes(), []byte("/BitsPerComponent 8"), []byte("/BitsPerComponent 1"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskBitDepth, offsets, resources, len(badMaskBitDepth)); err == nil {
+		t.Fatal("soft mask with a non-8-bit sample depth was accepted")
 	}
 	badUnicodeReference := bytes.Replace(output.Bytes(), []byte("/ToUnicode 9 0 R"), []byte("/ToUnicode 4 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badUnicodeReference, offsets, resources, len(badUnicodeReference)); err == nil {
