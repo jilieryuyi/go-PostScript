@@ -3159,3 +3159,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Updated README capability statements to distinguish single-page APIs, per-page raster/SVG APIs, and multi-page PDF output; clarified that DSC page selection remains open.
 - Validation: source and test changes are committed to main; this environment cannot resolve github.com to obtain an executable checkout, so gofmt and Go tests were not run. Do not claim the new API or regression test is verified until executed locally.
 - Next: run gofmt -w render/svg.go render/render_test.go, the focused SVG/PDF page tests, and go test ./... -json -timeout=300s; then add multi-page SVG image/text coverage if the vector-only regression passes.
+
+
+## Increment 3981 — multi-page SVG image clipping isolation
+
+- Added `TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage` to the existing `render/render_test.go` module test file.
+- The two-page PostScript fixture draws a distinct clipped image on each page and verifies that each SVG is well-formed XML, contains exactly one image clip path, associates the image with the page-local clip-path ID, embeds its PNG resource, and retains distinct clip geometry across the page boundary.
+- This complements the existing multi-page SVG vector, text, image-resource, and mixed-content tests; no new test file or production abstraction was introduced.
+- **Validation:** committed to `main`; this GitHub API editing environment cannot execute `gofmt`, focused Go tests, `go test ./...`, or `go vet`. The new regression is therefore **implemented but unverified**. The user's prior full-suite pass applies only to the previously tested revision and is not evidence for this new test.
+- **Next:** run `gofmt -w render/render_test.go`, the focused `TestRenderSVGPages` tests, and `go test ./... -json -timeout=300s` on the exact current HEAD. If they pass, continue with multi-page SVG clip-rule/compound-clip coverage or address any concrete regression; do not repeat the already-covered vector/text/image/mixed-content audit.
