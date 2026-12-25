@@ -92,7 +92,10 @@ func TestGlyphNameUnicodeStandardEncodingPreviouslyMissing(t *testing.T) {
 	cases := map[string]rune{
 		"fraction": '\u2044',
 		"florin": '\u0192',
-		"dollar": '
+		"dollar": '$',
+		"percent": '%',
+		"ampersand": '&',
+		"quoteright": '\u2019',
 		"quotesingle": '\u0027',
 		"guilsinglleft": '\u2039',
 		"guilsinglright": '\u203a',
