@@ -1,3 +1,10 @@
+## Increment 3965 — SVG Core 14 font style attributes (2026-12-26)
+
+- SVG text now separates Core 14 family names from face styling: e.g. Helvetica-BoldOblique becomes `font-family="Helvetica" font-weight="bold" font-style="oblique"`; Times-Italic becomes Times with italic style.
+- Uses `graphics.Core14BaseFont` for canonical names and common aliases. Unknown fonts retain their original family and do not receive invented style metadata.
+- Added table-driven face/alias tests, unknown-font fallback test, and end-to-end bold-oblique SVG serialization test.
+- The user reports `go test ./... -json -timeout=300s` passed immediately before this increment. Tests after these edits have not been run in this editing session.
+
 ## Increment 3964 — SVG glyph-name sequence decoding (2026-12-26)
 
 - Updated `svgTextFromEncoding` to use `graphics.GlyphNameUnicodeSequence` and append every Unicode scalar in a glyph-name sequence.
