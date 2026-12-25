@@ -790,6 +790,20 @@ func TestDashMetricFallsBackForExactlySingularCTM(t *testing.T) {
 	}
 }
 
+func TestDashMetricPreservesDeterminantBelowProductRounding(t *testing.T) {
+	one := 1.0
+	next := math.Nextafter(one, math.Inf(1))
+	nextNext := math.Nextafter(next, math.Inf(1))
+	metric := newDashMetric(Matrix{A: one, B: next, C: next, D: nextNext})
+	if !metric.valid {
+		t.Fatal("nonzero determinant lost when rounded products became equal")
+	}
+	got := metric.vectorLength(1, 1)
+	if math.IsNaN(got) || math.IsInf(got, 0) || got < 1e15 {
+		t.Fatalf("compensated near-singular inverse length = %g, want finite value above 1e15", got)
+	}
+}
+
 func TestDashMetricAvoidsIntermediateOverflowAndUnderflow(t *testing.T) {
 	t.Run("large vector cancellation", func(t *testing.T) {
 		metric := newDashMetric(Matrix{A: 1, B: 1, C: -1, D: 1})
