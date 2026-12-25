@@ -261,16 +261,6 @@ func TestMixedWindingClipIntersectionAndRestore(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	state, err := NewState(surface)
 	if err != nil { t.Fatal(err) }
-	for _, point := range []Point{{1,1},{11,1},{11,11},{1,11}} {
-		if len(state.Path()) == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
-		if err != nil { t.Fatal(err) }
-	}
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	for _, point := range []Point{{3,3},{9,3},{9,9},{3,9}} {
-		if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
-		if point != (Point{3,3}) { /* no-op: keep the contour's first point explicit */ }
-	}
-	state.NewPath()
 	for _, contour := range [][]Point{
 		{{1,1},{11,1},{11,11},{1,11}},
 		{{3,3},{9,3},{9,9},{3,9}},
