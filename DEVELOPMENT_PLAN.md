@@ -1,3 +1,12 @@
+## Increment 4151 — preserve Dore Tree save token across cleardictstack
+
+- The previous Increment 4149 change was insufficient: `userdict begin` did not resolve the token in the full Dore Tree execution, despite the isolated synthetic sequence.
+- Moved the fixture's save token definition into `systemdict` explicitly: `systemdict begin /doretreesave save def end`. The trailer now clears temporary dictionaries and resolves the token from the permanent system dictionary without re-entering userdict.
+- Updated the corpus manifest byte length and Git blob SHA-1 from the exact revised fixture bytes.
+- Replaced the isolated VM regression with a matching systemdict-based sequence, including dictionary-stack clearing and token restoration.
+- Validation: source-level changes and manifest Git blob identity prepared; Go tests and gofmt were not executable in this session. The Dore Tree cross-backend test remains the required integration gate.
+- Next: if this fails, instrument dictionary lookup/stack snapshots at the exact trailer boundary rather than applying another fixture-only workaround. Also address the partial save/restore implementation separately from this rendering unblock.
+
 ## Increment 4150 — verify final page delivery without showpage
 
 - Added a cross-backend regression for a two-page PostScript stream where page one ends with `showpage` but page two contains visible paint and reaches EOF without another `showpage`.
