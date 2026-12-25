@@ -985,24 +985,36 @@ func operatorColorImage(context *ExecutionContext) error {
 	if stack.Len() < 7 {
 		return ErrStackUnderflow
 	}
-	widthObject, _ := stack.Peek(6)
-	heightObject, _ := stack.Peek(5)
-	bitsObject, _ := stack.Peek(4)
-	matrixObject, _ := stack.Peek(3)
-	sourceObject, _ := stack.Peek(2)
 	multiObject, _ := stack.Peek(1)
 	componentsObject, _ := stack.Peek(0)
+	if multiObject.Kind != psobject.BooleanKind {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage requires a boolean multi flag")
+	}
+	multi, multiOK := multiObject.Value.(bool)
+	if !multiOK {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage received a malformed multi flag")
+	}
+	operandOffset := 6
+	if multi {
+		operandOffset = 8
+		if stack.Len() < 9 {
+			return ErrStackUnderflow
+		}
+	}
+	widthObject, _ := stack.Peek(operandOffset)
+	heightObject, _ := stack.Peek(operandOffset - 1)
+	bitsObject, _ := stack.Peek(operandOffset - 2)
+	matrixObject, _ := stack.Peek(operandOffset - 3)
+	sourceObject, _ := stack.Peek(operandOffset - 4)
 	if widthObject.Kind != psobject.IntegerKind || heightObject.Kind != psobject.IntegerKind ||
-		bitsObject.Kind != psobject.IntegerKind || componentsObject.Kind != psobject.IntegerKind ||
-		multiObject.Kind != psobject.BooleanKind {
-		return postScriptLanguageError(ErrTypeCheck, "colorimage requires integer dimensions, bit depth, component count, and a boolean multi flag")
+		bitsObject.Kind != psobject.IntegerKind || componentsObject.Kind != psobject.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage requires integer dimensions, bit depth, and component count")
 	}
 	width, widthOK := widthObject.Value.(int64)
 	height, heightOK := heightObject.Value.(int64)
 	bits, bitsOK := bitsObject.Value.(int64)
 	components, componentsOK := componentsObject.Value.(int64)
-	multi, multiOK := multiObject.Value.(bool)
-	if !widthOK || !heightOK || !bitsOK || !componentsOK || !multiOK {
+	if !widthOK || !heightOK || !bitsOK || !componentsOK {
 		return postScriptLanguageError(ErrTypeCheck, "malformed colorimage operands")
 	}
 	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) ||
