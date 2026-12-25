@@ -1,6 +1,6 @@
 ## Increment 4105 — validate PDF page-tree membership and parent links (2026-12-26)
 
-- **Status:** BLOCKED — user reports 21 full-suite failures after the page-tree change, including ligature and font-encoding PDF cases. Increment 4105 is not verified; diagnostic error context was added to isolate the failing invariant.
+- **Status:** IN_PROGRESS — user reported an initial 21-test regression; subsequent compile run exposed malformed whitespace rune literals and a test helper declaration-order error. Both compile blockers have been corrected; runtime tests remain pending.
 - **Change:** require one `/Kids` array and one `/Count` in the `/Pages` node; require `/Kids` to enumerate exactly the declared page objects in order without duplicates; require `/Count` to equal the page resource count. Catalog `/Pages` and each page `/Parent` reference must point to object 2.
 - **Regression:** reject a non-page `/Kids` reference, duplicate page entry, incorrect/duplicate `/Count`, and incorrect page `/Parent`; accept a valid two-page tree.
 - **Commits:** cbe049056ebf3b579fa212befcbf4af8623c4b82 (validator), 9e6f510a77efe691e9e6a402e66b65114ef58c36 (single-page regressions), 392b6bbe5569ab6e72987b35aabfcf45b868919a (multi-page regression).
