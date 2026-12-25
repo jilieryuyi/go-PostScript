@@ -5108,3 +5108,43 @@ showpage
 		t.Errorf("PDF ToUnicode reference count = %d; want two page-local CMaps", got)
 	}
 }
+
+func TestVectorBackendsSerializeClosedCubicDashSeamAsNativeCurves(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n2 setlinewidth [4 2] 0 setdash newpath 16 12 moveto 16 0 0 0 16 12 curveto closepath stroke\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG closed dashed cubic seam: %v", err)
+	}
+	svgSource := svg.String()
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted an unexpanded dash pattern: %s", svgSource)
+	}
+	svgCurves := strings.Count(svgSource, " C ")
+	if svgCurves < 2 {
+		t.Fatalf("SVG retained only %d native cubic dash pieces across the closed seam: %s", svgCurves, svgSource)
+	}
+	if strings.Contains(svgSource, " Z") {
+		t.Fatalf("SVG marked a partial seam-crossing dash as a closed subpath: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF closed dashed cubic seam: %v", err)
+	}
+	pdfSource := pdf.String()
+	pdfCurves := strings.Count(pdfSource, " c\n")
+	if pdfCurves < 2 {
+		t.Fatalf("PDF retained only %d native cubic dash pieces across the closed seam: %s", pdfCurves, pdfSource)
+	}
+	if pdfCurves != svgCurves {
+		t.Fatalf("SVG/PDF native cubic dash-piece counts differ: SVG=%d PDF=%d", svgCurves, pdfCurves)
+	}
+	if strings.Contains(pdfSource, " h\n") {
+		t.Fatalf("PDF marked a partial seam-crossing dash as a closed subpath: %s", pdfSource)
+	}
+	if strings.Contains(pdfSource, "[4.000000 2.000000] 0.000000 d") {
+		t.Fatalf("PDF emitted an unexpanded dash operator: %s", pdfSource)
+	}
+}
+
