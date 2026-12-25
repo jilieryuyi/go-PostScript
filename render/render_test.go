@@ -2340,6 +2340,9 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 
 func TestPDFContentPreservesMultiScalarGlyphNameFromPostScriptEncoding(t *testing.T) {
 	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
 	encoding[65] = "f_f_i"
 	operation := graphics.TextOperation{
 		Text:        "A",
