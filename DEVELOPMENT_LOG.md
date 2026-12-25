@@ -16219,3 +16219,12 @@ The initial inventory note overstated the object package production-file count. 
 - graphics/encoding.go on main has 254 lines and no duplicate trailing declarations.
 - Avoided an unnecessary source mutation because the reported defect is not present in the current branch. Requested local revision and diff evidence to identify checkout divergence.
 - Tests not executed here.
+
+## 2026-12-26 — Increment 4005: StandardEncoding digit mappings
+
+- User reported ten failures: StandardEncoding codes 48–57 (glyphs zero through nine) lacked Unicode mappings.
+- Confirmed standardEncodingGlyphNames already contained the correct glyph names; unicodeByGlyphName omitted only the digit names identified by the report.
+- Added explicit mappings from zero–nine to U+0030–U+0039.
+- Preserved the existing full StandardEncoding Unicode-coverage regression test.
+- Commit: 77cd0cd550630e569c53443a255324a1935ba237.
+- Tests not run here; user verification required.
