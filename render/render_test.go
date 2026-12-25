@@ -7040,6 +7040,14 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 	ignoredEncodingA.Encoding[65] = "A"
 	ignoredEncodingB := base
 	ignoredEncodingB.Encoding[65] = "B"
+	mapOnlyA := base
+	mapOnlyA.ToUnicodeMap = map[byte]rune{65: 'A'}
+	mapOnlyB := base
+	mapOnlyB.ToUnicodeMap = map[byte]rune{65: 'B'}
+	staleObjectA := base
+	staleObjectA.ToUnicodeObjectNumber = 900
+	staleObjectB := base
+	staleObjectB.ToUnicodeObjectNumber = 901
 
 	tests := []struct {
 		name string
@@ -7050,6 +7058,8 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 		{name: "different Encoding Differences", first: encodingA, second: encodingB},
 		{name: "different ToUnicode bytes", first: base, second: otherCMap},
 		{name: "unused encoding array when EncodingSet is false", first: ignoredEncodingA, second: ignoredEncodingB, wantShared: true},
+		{name: "unserialized ToUnicode lookup maps", first: mapOnlyA, second: mapOnlyB, wantShared: true},
+		{name: "caller object numbers are serialization-local", first: staleObjectA, second: staleObjectB, wantShared: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
