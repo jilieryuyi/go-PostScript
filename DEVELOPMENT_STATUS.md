@@ -1086,3 +1086,11 @@ The initial inventory note overstated the object package production-file count. 
 - Four independent exact 100.0% statement-coverage gates remain open/unmeasured. Preserve the existing seven-file test layout and make no speculative tests.
 - Next: obtain runnable source/profile evidence, close measured gaps in existing tests, then run Tier-1 fuzz.
 - **Status: TREE/EVIDENCE AUDIT COMPLETE; COVERAGE / FUZZ NOT EXECUTED. No source/test changes. CI ignored.**
+
+
+## Increment 3788 — Tier-1 fuzz preflight audit (2026-12-25)
+- Audited `fuzz-tier1.sh` and confirmed each of its six configured target names exists in the current test sources: `FuzzLexerArbitraryByteInputDoesNotPanic`, `FuzzLexerBinaryTokenTruncationAndBounds`, `FuzzDecodeBinaryObjectSequenceBounds`, `FuzzParserArbitraryTokenStreams`, `FuzzParserSharedCyclicBOSRootsAcrossTokens`, and `FuzzParseSourcePublicAPIParity`.
+- The script requires clean `main`, preflights all targets before campaigns, runs sequentially at parallelism 1 for 30 seconds each, and checks that HEAD/branch remain unchanged.
+- This was a static source/script audit only; no fuzz target was executed. The required four exact-100.0% package coverage results are still unavailable, so fuzz execution remains gated.
+- No source/test changes and no new files. Next: obtain runnable checkout/profile evidence, close coverage first, then run all six campaigns on a single clean revision. CI ignored.
+- **Status: FUZZ TARGET DECLARATIONS VERIFIED; FUZZ EXECUTION / COVERAGE UNVERIFIED.**
