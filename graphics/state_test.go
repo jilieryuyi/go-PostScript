@@ -1039,6 +1039,39 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
 }
 
 
+func TestCore14AccentedGlyphMetricsMatchBaseGlyphs(t *testing.T) {
+	fontNames := []string{
+		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
+		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
+		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic",
+	}
+	for glyphName, baseCode := range latinAccentMetricCodes {
+		for _, fontName := range fontNames {
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				font, err := NewFont(fontName, Matrix{A: 1, D: 1})
+				if err != nil {
+					t.Fatal(err)
+				}
+				var encoded [256]string
+				encoded['X'] = glyphName
+				var base [256]string
+				base['X'] = string(rune(baseCode))
+				got, err := font.WithEncoding(encoded).StringWidth([]byte{'X'})
+				if err != nil {
+					t.Fatalf("StringWidth(%q): %v", glyphName, err)
+				}
+				want, err := font.WithEncoding(base).StringWidth([]byte{'X'})
+				if err != nil {
+					t.Fatalf("StringWidth(base %q): %v", string(baseCode), err)
+				}
+				if got != want {
+					t.Errorf("Core 14 %s advance for %s = %+v; want base %q advance %+v", fontName, glyphName, got, string(baseCode), want)
+				}
+			})
+		}
+	}
+}
+
 func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	surface, err := raster.NewSurface(64, 32)
 	if err != nil {
