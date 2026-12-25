@@ -65,6 +65,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
 		{"setlinejoin", operatorSetLineJoin},
+		{"setmiterlimit", operatorSetMiterLimit},
 		{"setdash", operatorSetDash},
 	}
 	for _, entry := range operators {
@@ -774,6 +775,21 @@ func operatorSetLineJoin(context *ExecutionContext) error {
 	state,err:=graphicsState(context,"setlinejoin");if err!=nil{return err}
 	if err:=state.SetLineJoin(int(number));err!=nil{return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("vm: setlinejoin: %v",err))}
 	stack.values=stack.values[:stack.Len()-1]
+	return nil
+}
+
+func operatorSetMiterLimit(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setmiterlimit requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	limit, ok := numeric(value)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: setmiterlimit requires a numeric operand") }
+	if limit <= 0 { return postScriptLanguageError(ErrRangeCheck, "vm: setmiterlimit requires a positive limit") }
+	state, err := graphicsState(context, "setmiterlimit")
+	if err != nil { return err }
+	if err := state.SetMiterLimit(limit); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setmiterlimit: %v", err)) }
+	stack.values = stack.values[:stack.Len()-1]
 	return nil
 }
 
