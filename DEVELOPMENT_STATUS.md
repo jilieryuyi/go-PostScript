@@ -632,3 +632,12 @@
 - Reversed all three widthshow validation fixtures so the string occupies Peek(0), followed by character code, y displacement, and x displacement. This lets the invalid-character case reach ErrRangeCheck, the wrong-kind case reach ErrTypeCheck, and malformed integer payload validation reach its intended branch.
 - This corrects test setup only; no operator behavior changed. The earlier claimed fixture fix was insufficient and is superseded by this increment.
 - Validation not run in the GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, then go test ./... -json -timeout=300s.
+
+
+## Increment 3943 — honor FontMatrix translation during text painting (2026-12-25)
+
+- `graphics.State.Show` previously discarded the FontMatrix TX/TY components when composing the glyph transform. This made translated font coordinate systems render at the text cursor even though FontMatrix is the glyph-space-to-user-space transform.
+- The glyph paint origin now includes the FontMatrix translation transformed as a vector by the current CTM. The CTM's page translation is not applied twice because the text cursor is already stored in device coordinates.
+- Text advance remains based only on the FontMatrix linear components; translation does not alter the text cursor's advance. The translated origin is recorded in `TextOperation`, keeping raster and vector backends aligned.
+- Added a regression checking translated glyph origin, zero translation in the stored linear matrix, and unchanged text advance.
+- Validation is pending: run `gofmt -w graphics/state.go graphics/state_test.go`, `go test ./graphics -run 'TestShow' -count=1`, and `go test ./... -json -timeout=300s` on this exact main revision. No pass is claimed yet.
