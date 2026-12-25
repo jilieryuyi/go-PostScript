@@ -1,3 +1,11 @@
+## Increment 4041 — deduplicate repeated PDF image XObjects per page
+
+- Repeated PostScript image paints can reference identical decoded pixels while using different placement matrices and clipping paths. Previously, PDF emitted a fresh image and soft-mask XObject for every paint.
+- Hash decoded image dimensions, alpha presence, RGB samples, and alpha samples; reuse the first page-local resource name for identical payloads while retaining each paint event's own transform and clip operators.
+- Keep different alpha samples distinct and preserve page-local isolation across showpage.
+- Add a regression for repeated partial-alpha pixels at two different transforms plus a third image with different alpha; assert two unique XObjects/soft masks and all three paint placements.
+- User reports the full test suite passed on parent HEAD cc737fc8416eb05f463c08131aabc10710bd803a. Tests for this increment are pending local execution.
+
 ## Increment 4040 — document multi-page PDF output contract
 
 - The README conversion matrix still described PDF as single-page even though RenderPDF now collects showpage deliveries into a PDF page tree and retains a final undelivered page when it contains paint events or visible raster pixels.
