@@ -854,3 +854,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh` and use its real coverprofile diagnostics to bring `./lexer`, `./object`, `./parser`, and `./vm` individually to exactly 100.0% statement coverage.
 - [ ] After all four measured coverage gates pass, run `./fuzz-tier1.sh` on one clean, immutable `main` revision.
 - **Status: USER-REPORTED FULL-SUITE PASS; INDEPENDENT EXECUTION BLOCKED BY DNS; COVERAGE AND FUZZ EXECUTION PENDING.** No coverage/fuzz claim. CI ignored.
+
+
+## Increment 3762 — language-package source/test inventory audit (2026-12-25)
+- [x] Pinned the static inventory to current `main` HEAD `628052bf2891e7b7832e7e711b069c88a0eddd60` and inspected the production/test Go files for Lexer, Object, Parser, and VM.
+- [x] Confirmed the existing consolidated test layout is substantial: Lexer 387 test functions plus 22 fuzz functions; Object 447 test functions across its two existing test files; Parser 644 test functions plus 94 fuzz functions; VM 1,689 test functions across its three existing test files (counts are declaration inventories, not executed-test or coverage results).
+- [x] Confirmed production surface remains spread across the expected language files, including VM operator implementation; no new test files or broad file splitting are warranted.
+- [x] User reports `go test ./... -json -timeout=300s` passed again; recorded as a user-reported full-suite checkpoint only.
+- [ ] Do not infer coverage from test/function counts. Obtain per-package `go test -coverprofile`/ `coverage.sh` output and target exact uncovered source blocks; the current environment still has no repository checkout and GitHub DNS resolution is unavailable, so execution remains blocked.
+- [ ] Close measured 100.0% statement coverage for Lexer, Object, Parser, VM, then execute the pinned Tier-1 fuzz campaign.
+- **Status: STATIC INVENTORY COMPLETE; FULL SUITE USER-REPORTED PASS; MEASURED COVERAGE AND FUZZ RUNS PENDING.** CI ignored.
