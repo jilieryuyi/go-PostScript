@@ -584,7 +584,7 @@ func TestGraphicsCurrentPointWithoutPathReturnsNoCurrentPoint(t *testing.T) {
 func TestGraphicsPathBBoxReturnsTightUserSpaceBounds(t *testing.T) {
 	for _, test := range []struct{name,source string; want [4]float64}{
 		{name:"line",source:"2 3 moveto 12 18 lineto pathbbox",want:[4]float64{2,3,12,18}},
-		{name:"changed CTM",source:"2 3 moveto 12 18 lineto 2 4 scale pathbbox",want:[4]float64{2,3,12,18}},
+		{name:"changed CTM maps device path into current user space",source:"2 3 moveto 12 18 lineto 2 4 scale pathbbox",want:[4]float64{1,0.75,6,4.5}},
 		{name:"cubic extrema",source:"0 0 moveto 0 10 10 10 10 0 curveto pathbbox",want:[4]float64{0,0,10,7.5}},
 	} {
 		t.Run(test.name,func(t *testing.T){
