@@ -21,7 +21,11 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	var output strings.Builder
 	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", bounds.Dx(), bounds.Dy(), bounds.Dx(), bounds.Dy())
 	for operationIndex, operation := range state.Operations() {
-		path, err := svgPathData(operation.Path)
+		strokePath := operation.Path
+		if operation.Stroke && len(operation.DashArray) > 0 {
+			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+		}
+		path, err := svgPathData(strokePath)
 		if err != nil { return info, err }
 		if path == "" { continue }
 		clipID := ""
@@ -65,12 +69,8 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 				if !finite(dashTotal) { return info, ErrInvalidOptions }
 			}
 			if len(operation.DashArray)>0 && dashTotal==0 { return info, ErrInvalidOptions }
-			dashAttributes := ""
-			if len(operation.DashArray) > 0 {
-				var dash strings.Builder
-				for i, length := range operation.DashArray { if i > 0 { dash.WriteByte(' ') }; fmt.Fprintf(&dash, "%.6f", length) }
-				dashAttributes = fmt.Sprintf(" stroke-dasharray=\"%s\" stroke-dashoffset=\"%.6f\"", dash.String(), operation.DashPhase)
-			}
+			// Dashed runs are emitted explicitly so arbitrary CTMs retain
+			// PostScript user-space dash distances in device-space geometry.
 			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"%s/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], dashAttributes)
 		}
 	}
