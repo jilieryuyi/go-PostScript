@@ -1244,3 +1244,13 @@ The initial inventory note overstated the object package production-file count. 
 - Source ZIP is not required for reading/reviewing repository source. The remaining limitation is execution: this session has no Go-enabled checkout or remote shell, so it cannot independently run `go test`, `coverage.sh`, or fuzz campaigns.
 - Existing committed profile baseline remains Lexer 100.00%, Object 97.35%, Parser 100.00%, VM 85.05%; profile/source revision alignment must be checked before treating old zero-count blocks as current.
 - No Go source/test changes made without executable verification. Continue VM-first; keep tests in existing consolidated files; ignore CI.
+
+## Increment 3803 — VM context defensive-branch tests (2026-12-25)
+- **Starting main HEAD:** `5b4ad70c285318eca41520c166a22faf43e26aeb`.
+- **Test change:** added `TestExecutionContextNilAndCorruptMetadataCoverage` and `TestInitializeDictionariesRejectsNilAndIncompleteContexts` to the existing `vm/vm_test.go`.
+- **Branches targeted:** nil operand-stack Clear; nil execution guard; nil/missing/uninitialized/partial/corrupt permanent dictionary metadata; nil/incomplete initialization contexts and nil operator registry.
+- **Commit:** `01ae905b206824c88ab6ce8015bc86e76b4cdc1b` (`test: cover VM context defensive branches`).
+- **Validation:** not run in this environment. Please run `go test ./... -json -timeout=300s`, then `go test ./vm -coverprofile=vm.cover` and share the result/profile. The committed `coverage-profiles/vm.cover` is historical and is not treated as a fresh measurement for this revision.
+- **Next:** use the actual current VM profile to select the next batch; then continue VM operator/execution paths before Object.
+- **Status:** test-only batch committed; local test/coverage verification pending. CI ignored.
+
