@@ -3871,3 +3871,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add `TestVectorBackendsPreserveStrokeDashAcrossShowPage`: set a nontrivial dash pattern and phase once, stroke on page 1, then stroke on page 2 after `showpage` without resetting the dash state.
 - Verify each SVG page contains the expected explicit dash-run geometry and each PDF page content stream contains the corresponding split path geometry, rather than relying on a page-global native dash operator.
 - Validation: the user's full-suite pass applies to the preceding revision. The new regression is committed but has not been run in a Go-enabled environment; run the focused test and complete suite before marking it verified.
+
+
+## Increment 4028 — verify gsave/grestore stroke-parameter restoration
+
+- Record the user's successful full-suite run on the preceding main revision.
+- Add `TestGraphicsStateRestoreRestoresStrokeParameters` to the graphics state unit tests.
+- Save line width, line cap, line join, and a nontrivial dash array/phase; mutate all four; restore; then verify both the public state accessors and the resulting immutable paint operation contain the original values.
+- This tests the actual PostScript graphics-state stack semantics directly, complementing the vector-backend showpage continuity tests.
+- Validation: the user's full-suite pass applies to the preceding revision. The new unit test has not yet been executed in a Go-enabled environment.
