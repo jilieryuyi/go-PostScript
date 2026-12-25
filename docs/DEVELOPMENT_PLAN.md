@@ -11209,3 +11209,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** fixture correction is committed; tests have not been executed in this GitHub-only session. Await user test output before marking the regression resolved.
 - **Commit:** 97122600d15bc7a112bcd3e46ab1ba558ee34c89.
+
+
+### Increment 4108 — strict page-tree `/Kids` reference parsing (2026-12-26)
+- [x] Replace permissive `strings.Fields` parsing with a dedicated parser for indirect-reference arrays.
+- [x] Accept PDF whitespace and comments between reference tokens while requiring positive object numbers, generation zero, and the `R` marker.
+- [x] Reject non-reference values and nonzero generations in `/Kids` with regression tests.
+- [ ] Run gofmt, focused page-tree/resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and tests are committed; execution is unavailable in this GitHub-only session. The user has not yet reported results for Increment 4107's two-page fixture correction.
+- **Commits:** fe33a9b3e091c87809667e6cc718796b87bcfcad (parser), 54eaa8dfbaae5b3e1557c603820b018392c1ad48 (regressions).
