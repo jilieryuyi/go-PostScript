@@ -3768,3 +3768,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production code change: the failure was caused by incorrect test expectations, not by text matrix composition.
 - Validation status: user-provided failure is addressed in the test source, but the focused tests and full suite must be rerun after this fix. No passing result is claimed.
 - Next: run `gofmt -w render/render_test.go`, both focused transform regressions, then `go test ./... -json -timeout=300s`. If green, continue checking nested graphics-state transform restoration and text origins.
+
+## Increment 4016 — reconcile transform-test results with the current main revision
+
+- The user reports failures whose expected values are positive for shear component B (+0.005) and the D components (+0.03 / -0.03), and positive for the rotated B component (+0.01).
+- Re-fetching `render/render_test.go` from the current default branch (blob `687ddb9af05a582f9faa50e3d85dee232dd4b0fd`) shows materially different expectations in both tests: shear expects B = -0.005, PDF D = +0.03, SVG D = -0.03; rotation expects PDF/SVG B = -0.01. Therefore the reported test output was produced from a checkout whose test source does not match the current main file, or from an uncommitted local modification. The line numbers alone are insufficient to identify the revision.
+- Do not alter production matrix composition or overwrite current main assertions based on a result from a different test source. First reconcile the tested checkout with main and capture its exact state.
+- Ask for: `git rev-parse HEAD`, `git status --short`, `git diff -- render/render_test.go`, and the current numbered test source around lines 2260–2320. Then run the two focused tests on the synchronized revision before the full suite.
+- Validation: current main source and recent commits were fetched and verified; no Go tests were executed in this editing environment. The user's reported failures remain valid for their tested checkout but cannot be attributed to the fetched main source until revisions are reconciled.
+- Next: once the checkout is synchronized, fix only the assertions that fail against the exact committed source; then continue the nested `gsave`/`grestore` text-transform and origin audit.
