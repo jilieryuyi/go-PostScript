@@ -1,3 +1,13 @@
+## Increment 4093 — isolate legacy PDF resource numbering from caller state
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4092.
+- Fixed caller-state mutation in `buildPDFWithFontResourcesErr`: clone the font resource map and image resource slice before assigning serializer-local ToUnicode, image, and soft-mask object numbers.
+- Resource payload slices and nested mapping data remain read-only; the serializer only changes scalar object-number fields on its local copies. This permits callers to reuse the same input resource collections across sequential builds and avoids writes to shared map/slice elements during concurrent builds.
+- Added `TestBuildPDFWithFontResourcesDoesNotMutateCallerResources`: builds twice from the same font/image resources, verifies deterministic output, and asserts the caller's preexisting font ToUnicode object number, image object number, soft-mask object number, and ToUnicode bytes remain unchanged.
+- Validation: committed source and regression test to `main`. The user-reported full-suite pass applies to Increment 4092, not this new change. This environment cannot execute gofmt, Go tests, or the race detector; run focused legacy PDF tests, `go test ./...`, and preferably `go test -race ./render -run 'TestBuildPDFWithFontResources'`.
+- Limitation: the test verifies sequential reuse and unchanged inputs; concurrent safety is inferred from removal of writes to caller-owned map/slice state and should be checked under the race detector. Nested byte slices/maps are not deep-copied because this builder does not mutate their contents.
+- Next: inspect other PDF serializers and shared resource collectors for the same caller-state mutation pattern, then test concurrent reuse under `-race`.
+
 ## Increment 4092 — retain typed errors in the legacy PDF serializer
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4091.
