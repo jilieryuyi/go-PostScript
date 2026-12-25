@@ -1,3 +1,10 @@
+## Increment 4171 — verify byte-count payload boundaries across line endings
+
+- Add table-driven coverage for both `%%BeginBinary` and `%%BeginData: ... Binary Bytes` under LF, CR, and CRLF DSC headers.
+- Use payloads containing fake DSC metadata and mixed internal line endings; assert exact byte skipping preserves the real BoundingBox and resumes metadata parsing after the payload.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on Increment 4170. Increment 4171 test changes have not yet been run; execute gofmt on `document/document_test.go`, `go test ./document -count=1`, and the full suite.
+- Next: validate byte counts at zero-length, EOF, and truncated boundaries against external EPS fixtures.
+
 ## Increment 4170 — support DSC CR, LF, and CRLF line endings
 
 - Add one bounded DSC line-boundary helper that recognizes LF, CR, and CRLF, including a final unterminated line.
