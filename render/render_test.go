@@ -107,7 +107,7 @@ func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if info.Format.String() != "EPS" { t.Fatalf("format = %v; want EPS", info.Format) }
 	pdf := output.String()
-	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f*", " S", "xref", "startxref", "%%EOF"} {
+	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f*", "\nS\n", "xref", "startxref", "%%EOF"} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
 	}
 	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
