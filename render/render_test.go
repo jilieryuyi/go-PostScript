@@ -4323,6 +4323,28 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 
+	mutatePageObject := func(oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("page dictionary mutation %q did not apply", oldValue)
+		}
+		updatedOffsets := append([]int(nil), offsets...)
+		delta := len(mutated) - output.Len()
+		for number := 4; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	duplicateContents, duplicateContentsOffsets := mutatePageObject("/Contents 4 0 R", "/Contents 4 0 R /Contents 4 0 R")
+	if err := validatePDFResourceObjectTypes(duplicateContents, duplicateContentsOffsets, resources, len(duplicateContents)); err == nil {
+		t.Fatal("page dictionary with duplicate /Contents keys was accepted")
+	}
+	duplicateResources, duplicateResourcesOffsets := mutatePageObject("/Resources <<", "/Resources << /Resources <<")
+	if err := validatePDFResourceObjectTypes(duplicateResources, duplicateResourcesOffsets, resources, len(duplicateResources)); err == nil {
+		t.Fatal("page dictionary with duplicate /Resources keys was accepted")
+	}
+
 	duplicateFontNameResources := append([]pdfVectorPageResources(nil), resources...)
 	duplicateFontNameResources[0].fonts = append(append([]pdfFontReference(nil), resources[0].fonts...), resources[0].fonts[0])
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateFontNameResources, output.Len()); err == nil {
