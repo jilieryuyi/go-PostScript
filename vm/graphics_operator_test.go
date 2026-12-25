@@ -224,7 +224,7 @@ func TestGraphicsCurveToOperatorRequiresCurrentPointAtomically(t *testing.T) {
 func TestGraphicsSetLineCapOperator(t *testing.T) {
 	for _,test:=range []struct{name,source string; want int; wantError error}{
 		{name:"butt",source:"0 setlinecap",want:0},{name:"round",source:"1 setlinecap",want:1},{name:"square",source:"2 setlinecap",want:2},
-		{name:"fraction",source:"1.5 setlinecap",wantError:ErrRangeCheck},{name:"out of range",source:"3 setlinecap",wantError:ErrRangeCheck},{name:"wrong type",source:"(round) setlinecap",wantError:ErrTypeCheck},
+		{name:"fraction",source:"1.5 setlinecap",wantError:ErrTypeCheck},{name:"real integer",source:"1.0 setlinecap",wantError:ErrTypeCheck},{name:"out of range",source:"3 setlinecap",wantError:ErrRangeCheck},{name:"wrong type",source:"(round) setlinecap",wantError:ErrTypeCheck},
 	} {
 		t.Run(test.name,func(t *testing.T) {
 			surface,err:=raster.NewSurface(4,4); if err!=nil { t.Fatal(err) }
