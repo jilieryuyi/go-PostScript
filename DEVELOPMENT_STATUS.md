@@ -1,3 +1,10 @@
+## Increment 4174 — real EPS 144-DPI raster scaling (2026-12-26)
+
+- **Status:** IMPLEMENTED — added a high-resolution integration regression for the existing public-domain EPS fixture.
+- **Assertions:** PNG and JPEG both decode to 200×200 pixels at 144 DPI from 100×100-point bounds; a diagonal-stroke sample confirms actual rendered content.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4173 was committed. Increment 4174 tests have not yet run; execute gofmt, `go test ./render -count=1`, and `go test ./... -json -timeout=300s`.
+- **Next:** continue real EPS conversion checks with non-default raster dimensions and page geometry.
+
 ## Increment 4173 — real PostScript corpus parser integration (2026-12-26)
 
 - **Status:** IMPLEMENTED — table-driven tests exercise the existing public-domain EPS, public-domain PostScript, and repository-authored multipage fixtures through `document.Parse`.
