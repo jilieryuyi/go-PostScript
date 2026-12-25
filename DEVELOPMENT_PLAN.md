@@ -2547,3 +2547,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run focused grayscale test, all render tests, and full `go test ./... -json -timeout=300s` after pulling latest main.
 - **Status: FIXTURE EXPECTATIONS CORRECTED / VALIDATION PENDING.**
 - **Next:** once tests pass, add an asymmetric image-matrix regression that distinguishes source scanline order from device-space orientation, then proceed to imagemask.
+
+
+## Increment 3915 — asymmetric EPS image-matrix regression
+
+- [x] Add a 2×2 grayscale fixture with four distinct samples and a non-axis-aligned image matrix so horizontal/vertical flips and transposition are distinguishable.
+- [x] Assert the actual PNG device-space pixel arrangement after the image transform.
+- [x] Assert SVG retains the image-to-device matrix while its embedded PNG preserves the original source sample order.
+- [x] Assert PDF emits the page and image transformation matrices separately, including image pixel dimensions.
+- [ ] Run gofmt, the focused asymmetric-image test, all render tests, and `go test ./... -json -timeout=300s` on this exact main revision.
+- **Status: REGRESSION TEST COMMITTED / RUNTIME VALIDATION PENDING.** GitHub source editing cannot execute Go commands; no test pass is claimed.
+- **Next:** use this orientation/transform regression as the baseline for transparent `imagemask` support across raster, SVG, and PDF without changing the ordered image display-list contract.
