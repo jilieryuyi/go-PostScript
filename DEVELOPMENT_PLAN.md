@@ -1,3 +1,10 @@
+## Increment 4174 — verify real EPS raster scaling at 144 DPI
+
+- Add a focused rendering regression using the existing public-domain `test-simple.eps` fixture at 144 DPI.
+- Decode both PNG and JPEG outputs; assert 200×200 dimensions from the 100×100-point EPS bounds and sample the diagonal stroke to ensure raster scaling preserves actual painted content, not just valid image headers.
+- Validation: user reports `go test ./... -json -timeout=300s` passed after Increment 4173 was committed. Increment 4174 tests are newer and not yet tested; run gofmt, `go test ./render -count=1`, and the full suite.
+- Next: continue real-document conversion checks and inspect EPS behavior under non-default dimensions and page geometry.
+
 ## Increment 4173 — exercise DSC parsing against the existing PostScript corpus
 
 - Add one table-driven document-package integration test over the repository's existing external public-domain EPS fixture (`test-simple.eps`), public-domain Postscript fixture (`doretree.ps`), and repository-authored two-page fixture (`multipage.ps`).
