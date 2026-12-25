@@ -792,6 +792,34 @@ func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
 	}
 }
 
+func TestDashPathNativeCubicZeroLengthGapsRemainContinuous(t *testing.T) {
+	path := []Subpath{{
+		Points: []Point{{X: 0, Y: 0}, {X: 10, Y: 0}},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: 0, Y: 5},
+			Control2: Point{X: 10, Y: 5},
+			End: Point{X: 10, Y: 0},
+		}},
+	}}
+	runs := DashPath(path, []float64{2, 0}, 0, Identity())
+	if len(runs) != 1 {
+		t.Fatalf("zero-length gaps split a native cubic into %d runs; want one continuous run: %+v", len(runs), runs)
+	}
+	if len(runs[0].Segments) < 2 {
+		t.Fatalf("continuous cubic run contains only %d segment(s); want multiple native cubic pieces: %+v", len(runs[0].Segments), runs[0])
+	}
+	for i, segment := range runs[0].Segments {
+		if segment.Command != PathSegmentCubic {
+			t.Fatalf("segment %d command = %v; zero-length gaps must preserve cubic geometry: %+v", i, segment.Command, segment)
+		}
+	}
+	if runs[0].Points[0] != (Point{X: 0, Y: 0}) ||
+		runs[0].Points[len(runs[0].Points)-1] != (Point{X: 10, Y: 0}) {
+		t.Fatalf("continuous run endpoints = %+v..%+v; want original cubic endpoints", runs[0].Points[0], runs[0].Points[len(runs[0].Points)-1])
+	}
+}
+
 func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
 	start := Point{X: 0, Y: 0}
 	end := Point{X: 10, Y: 0}
