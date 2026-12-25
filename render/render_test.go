@@ -3349,7 +3349,7 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 		t.Helper()
 		var marker, values string
 		if backend == "SVG" {
-			marker = "transform=\"matrix("
+			marker = "transform=\"matrix(
 			index := strings.Index(output, marker)
 			if index < 0 {
 				t.Fatalf("SVG text transform missing: %s", output)
