@@ -1257,7 +1257,7 @@ func TestDictionaryKeyValidationMalformedPayloadMatrix(t *testing.T) {
 		{name: "literal name payload", key: Object{Kind: LiteralNameKind, Value: 1}},
 		{name: "immediate name payload", key: Object{Kind: ImmediateNameKind, Value: 1}},
 		{name: "encoded name payload", key: Object{Kind: EncodedNameKind, Value: "encoded"}},
-		{name: "unresolved encoded name", key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 0}}},
+		{name: "unresolved encoded name", key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 226}}},
 		{name: "array", key: Object{Kind: ArrayKind, Value: &Array{}}},
 		{name: "procedure", key: Object{Kind: ProcedureKind}},
 		{name: "operator", key: Object{Kind: OperatorKind, Value: "add"}},
