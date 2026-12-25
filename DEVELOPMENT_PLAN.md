@@ -2413,3 +2413,9 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 
 - [x] Add end-to-end PNG/JPEG encode/decode tests that assert shown text survives into output pixels (Increment 3902 follow-up).
+
+
+## Increment 3902 regression fix — PDF hex text assertion
+
+- [x] Align the PDF native-text test fixture with the renderer's lowercase hexadecimal output (`<413c26> Tj`); PDF hex digits are case-insensitive, so this corrects a test expectation rather than changing serialized PDF bytes.
+- [ ] Re-run the focused PDF test and full Go suite on this exact revision.
