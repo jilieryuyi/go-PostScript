@@ -2602,3 +2602,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/VM image tests, `go test ./render`, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported that the full suite passed immediately before this increment; that result does not validate these new changes.
 - **Next:** add 2/4-bit and multi-row padding regressions, then investigate procedure-backed image sources and PDF interoperability.
+
+
+## Increment 3921 — packed RGB sample-depth and row-padding regressions
+
+- [x] Add intermediate-value assertions for 2-bit and 4-bit RGB samples, not only minimum/maximum channel values.
+- [x] Add two-row 2-bit and 4-bit fixtures to verify each scanline begins on a fresh byte boundary.
+- [ ] Run gofmt, the focused `colorimage` tests, `go test ./vm ./graphics`, and the full JSON test suite on this exact revision.
+- **Status: REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported the complete suite passed on the preceding revision; this follow-up test expansion has not yet been executed.
+- **Next:** investigate the interpreter's execution-stack continuation model for procedure-backed image sources; do not invoke procedures recursively from an operator callback or bypass the execution budget.
