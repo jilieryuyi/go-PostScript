@@ -121,7 +121,7 @@ newpath 1 1 moveto 9 1 lineto 9 5 lineto 1 5 lineto closepath 0 1 0 setrgbcolor 
 
 
 func TestRenderEPSSetGrayRectFill(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0.25 setgray 2 2 6 6 rectfill\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	surface, _, err := Render(source, Options{})
 	if err != nil { t.Fatal(err) }
 	got := surface.RGBA().RGBAAt(5, 5)
@@ -881,7 +881,7 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
 }
 
 func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
 	if !strings.Contains(output.String(), " C ") { t.Fatalf("SVG did not preserve cubic command: %s", output.String()) }
@@ -1618,7 +1618,7 @@ func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 }
 
 func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
 	if !strings.Contains(output.String(), " c\n") { t.Fatalf("PDF did not preserve cubic command: %s", output.String()) }
@@ -1626,7 +1626,7 @@ func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
 }
 
 func TestRenderPDFRejectsNilWriter(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	if _, err := RenderPDF(source, nil, Options{}); err == nil { t.Fatal("nil PDF writer accepted") }
 }
 func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
@@ -1674,7 +1674,7 @@ func (writer failingWriter) Write([]byte) (int, error) {
 }
 
 func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	writeErr := errors.New("destination unavailable")
 	tests := []struct {
 		name string
@@ -1707,7 +1707,7 @@ func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
 }
 
 func TestRenderRasterBackendsReportShortWrites(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	if _, err := RenderPNG(source, shortWriteWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
 		t.Errorf("RenderPNG short-write error = %v; want io.ErrShortWrite", err)
 	}
@@ -1717,7 +1717,7 @@ func TestRenderRasterBackendsReportShortWrites(t *testing.T) {
 }
 
 func TestRenderSVGReportsShortWrites(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	_, err := RenderSVG(source, shortWriteWriter{}, Options{})
 	if !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
@@ -1725,7 +1725,7 @@ func TestRenderSVGReportsShortWrites(t *testing.T) {
 }
 
 func TestRenderPDFReportsShortWrites(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	_, err := RenderPDF(source, shortWriteWriter{}, Options{})
 	if !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
@@ -1733,7 +1733,7 @@ func TestRenderPDFReportsShortWrites(t *testing.T) {
 }
 
 func TestRenderVectorBackendsAcceptBezierCurves(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 32\nnewpath 2 20 moveto 2 2 20 2 20 20 curveto stroke\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(curveto): %v", err) }
 	if !strings.Contains(svg.String(), " C ") { t.Fatalf("SVG curve was not preserved as a native cubic path command: %s", svg.String()) }
@@ -1821,7 +1821,7 @@ func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
 }
 
 func TestVectorDashRunsPreserveOddPatternAndNegativePhaseAcrossCurves(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 24\n2 setlinewidth [5 3 2] -1.5 setdash newpath 2 18 moveto 2 0 28 0 28 18 curveto 2 12 moveto 2 6 28 6 28 12 curveto stroke\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
@@ -1855,7 +1855,7 @@ func TestVectorDashRunsPreserveOddPatternAndNegativePhaseAcrossCurves(t *testing
 
 
 func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
-    source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A&<) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
     var output bytes.Buffer
     if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
     svg := output.String()
@@ -1873,7 +1873,7 @@ func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
 
 
 func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A<&) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
 	pdf := output.String()
@@ -1897,7 +1897,7 @@ func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
 
 
 func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 30\n/Helvetica findfont 12 scalefont setfont\n1 0 0 setrgbcolor 4 18 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG: %v", err) }
 	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
@@ -1997,7 +1997,7 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 
 
 func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
@@ -2908,7 +2908,7 @@ showpage
 }
  
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
 		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
 	var output bytes.Buffer
@@ -3095,7 +3095,7 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 }
 
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
@@ -3223,7 +3223,7 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 // FontMatrix translation is part of the glyph origin, not the text advance.
 // Verify that the VM font dictionary carries it through both vector backends.
 func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0 0 0.001 0.002 0.003] put 10 scalefont setfont 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3269,7 +3269,7 @@ func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
 // FontMatrix shear, non-uniform scale, translation, and the user CTM must
 // compose into one consistent text basis and glyph origin in both backends.
 func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3349,7 +3349,7 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 		t.Helper()
 		var marker, values string
 		if backend == "SVG" {
-			marker = "transform=\\"matrix("
+			marker = "transform=\"matrix("
 			index := strings.Index(output, marker)
 			if index < 0 {
 				t.Fatalf("SVG text transform missing: %s", output)
@@ -3360,7 +3360,7 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 			if index < 0 {
 				t.Fatalf("PDF text matrix missing: %s", output)
 			}
-			lineStart := strings.LastIndex(output[:index], "\\n") + 1
+			lineStart := strings.LastIndex(output[:index], "\n") + 1
 			values = output[lineStart:index]
 		}
 		var got [6]float64
@@ -3492,7 +3492,7 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 }
 
 func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3589,7 +3589,7 @@ grestore
 
 // A quarter-turn CTM must rotate the text basis in both vector backends.
 func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [0 1 -1 0 40 0] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG with rotated CTM: %v", err) }
@@ -3624,7 +3624,7 @@ func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
 	}
 }
 func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 2 (AB) ashow\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3668,7 +3668,7 @@ func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 // Widthshow applies its extra displacement only after matching character
 // codes. The vector backends must retain the resulting per-glyph origins.
 func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n[2 3 4 5 10 20] concat\n/Helvetica findfont 10 scalefont setfont\n1 2 moveto 1 2 (AB) ashow\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3701,9 +3701,9 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 
 
 func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"/Helvetica findfont 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat " +
-		"10 20 moveto 3 2 65 (ABA) widthshow\\n%%EOF\\n")
+		"10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3712,7 +3712,7 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 	svg := svgOutput.String()
 	svgTransforms := make([][6]float64, 0, 3)
 	for remaining := svg; ; {
-		const marker = "transform=\\"matrix("
+		const marker = "transform=\"matrix("
 		index := strings.Index(remaining, marker)
 		if index < 0 {
 			break
@@ -3758,7 +3758,7 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 		if index < 0 {
 			break
 		}
-		lineStart := strings.LastIndex(remaining[:index], "\\n") + 1
+		lineStart := strings.LastIndex(remaining[:index], "\n") + 1
 		values := remaining[lineStart:index]
 		var matrix [6]float64
 		if n, err := fmt.Sscanf(values, "%f %f %f %f %f %f",
@@ -3793,7 +3793,7 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 }
 
 func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3915,7 +3915,7 @@ func TestRenderSVGSubstitutesCommonPostScriptFontAliases(t *testing.T) {
 }
 
 func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica 12 selectfont 5 20 moveto (\\047\\140) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderSVG with StandardEncoding quotes: %v", err)
@@ -3926,7 +3926,7 @@ func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
 }
 
 func TestRenderSVGUsesCustomGlyphNameEncoding(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderSVG with custom Encoding: %v", err)
@@ -6739,7 +6739,7 @@ func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
 }
 
 func TestRenderSVGPreservesCore14BoldItalicAttributes(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 20\n/Helvetica-BoldOblique findfont 12 scalefont setfont 2 5 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderSVG: %v", err)
@@ -6986,7 +6986,7 @@ showpage
 }
 
 func TestVectorBackendsSerializeClosedCubicDashSeamAsNativeCurves(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n2 setlinewidth [4 2] 0 setdash newpath 16 12 moveto 16 0 0 0 16 12 curveto closepath stroke\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
