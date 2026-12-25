@@ -808,6 +808,133 @@ showpage
 	}
 }
 
+func TestRenderMixedContentAcrossAllBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 12 scalefont setfont
+2 8 moveto (A) show
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Courier findfont 12 scalefont setfont
+2 8 moveto (B) show
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages mixed content: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 10, Y: 10}) {
+			t.Errorf("PNG page %d dimensions = %v; want 10x10", index+1, got)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages mixed content: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 10, Y: 10}) {
+			t.Errorf("JPEG page %d dimensions = %v; want 10x10", index+1, got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages mixed content: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for index, page := range svgPages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	for _, fragment := range []string{`fill="#ff0000"`, `font-family="Helvetica"`, `>A</text>`, "<path", "<text", "<image"} {
+		if !strings.Contains(firstSVG, fragment) {
+			t.Errorf("first SVG page missing %q: %s", fragment, firstSVG)
+		}
+	}
+	for _, fragment := range []string{`fill="#0000ff"`, `font-family="Courier"`, `>B</text>`, "<path", "<text", "<image"} {
+		if !strings.Contains(secondSVG, fragment) {
+			t.Errorf("second SVG page missing %q: %s", fragment, secondSVG)
+		}
+	}
+	if strings.Contains(firstSVG, `fill="#0000ff"`) || strings.Contains(firstSVG, `font-family="Courier"`) || strings.Contains(firstSVG, ">B</text>") {
+		t.Errorf("second-page content leaked into first SVG: %s", firstSVG)
+	}
+	if strings.Contains(secondSVG, `fill="#ff0000"`) || strings.Contains(secondSVG, `font-family="Helvetica"`) || strings.Contains(secondSVG, ">A</text>") {
+		t.Errorf("first-page content leaked into second SVG: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF mixed content: %v", err)
+	}
+	if pdfInfo.Pages != 2 || strings.Count(pdfOutput.String(), "/Type /Page /Parent 2 0 R") != 2 {
+		t.Fatalf("PDF page count = %d; want exactly 2 page objects", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	firstPage, secondPage := objectBody(4), objectBody(6)
+	for _, fragment := range []string{"1.000000 0.000000 0.000000 rg", "<41> Tj", "/Im1 Do"} {
+		if !strings.Contains(firstPage, fragment) {
+			t.Errorf("first PDF page content missing %q: %s", fragment, firstPage)
+		}
+	}
+	for _, fragment := range []string{"0.000000 0.000000 1.000000 rg", "<42> Tj", "/Im1 Do"} {
+		if !strings.Contains(secondPage, fragment) {
+			t.Errorf("second PDF page content missing %q: %s", fragment, secondPage)
+		}
+	}
+	if strings.Contains(firstPage, "0.000000 0.000000 1.000000 rg") || strings.Contains(firstPage, "<42> Tj") {
+		t.Errorf("second-page content leaked into first PDF page: %s", firstPage)
+	}
+	if strings.Contains(secondPage, "1.000000 0.000000 0.000000 rg") || strings.Contains(secondPage, "<41> Tj") {
+		t.Errorf("first-page content leaked into second PDF page: %s", secondPage)
+	}
+	for pageNumber, pageObject := range []int{3, 5} {
+		body := objectBody(pageObject)
+		if !strings.Contains(body, "/Font << /F1 ") || !strings.Contains(body, "/XObject << /Im1 ") {
+			t.Errorf("PDF page %d does not bind its own font and image resources: %s", pageNumber+1, body)
+		}
+	}
+}
+
 func pdfContentOperators(source string) ([]string, error) {
 	start := strings.Index(source, "stream\n")
 	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
