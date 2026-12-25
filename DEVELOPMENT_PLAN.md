@@ -1,3 +1,12 @@
+## Increment 4110 — cover multi-page RGB, Gray, and alpha image serialization
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4109.
+- Added a four-page vector-PDF integration regression spanning opaque RGB, opaque DeviceGray, and RGB with an alpha soft mask.
+- The final page repeats the same alpha-bearing image under a different page-local XObject name; the test verifies the image and soft-mask objects are shared while both pages retain their independent names and content-stream operands.
+- Decodes emitted Flate streams and checks exact RGB, grayscale, and alpha sample bytes, plus page count and object-definition counts.
+- Validation: test and plan committed to `main`; GitHub editing tools cannot execute Go. The user's reported full-suite pass predates this new integration test. Run gofmt and `go test ./... -json -timeout=300s` on the updated checkout.
+- Next: extend final PDF stream-length verification to page content and ToUnicode streams, and ensure malformed stream lengths are rejected consistently across all stream-bearing object types.
+
 ## Increment 4109 — verify PDF image and soft-mask stream lengths
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4108.

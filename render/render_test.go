@@ -7080,6 +7080,75 @@ func TestPDFImageResourcesArePageLocal(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T) {
+	rgb := pdfImageResource{
+		Name: "ImRGB", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x10, 0x20, 0x30},
+	}
+	gray := pdfImageResource{
+		Name: "ImGray", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceGray, Gray: []byte{0x44},
+	}
+	alpha := pdfImageResource{
+		Name: "ImAlphaA", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x12, 0x34, 0x56},
+		Alpha: []byte{0x80},
+	}
+	alphaAlias := alpha
+	alphaAlias.Name = "ImAlphaB"
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("/ImRGB Do\n"), images: []pdfImageResource{rgb}},
+		{content: []byte("/ImGray Do\n"), images: []pdfImageResource{gray}},
+		{content: []byte("/ImAlphaA Do\n"), images: []pdfImageResource{alpha}},
+		{content: []byte("/ImAlphaB Do\n"), images: []pdfImageResource{alphaAlias}},
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with RGB, Gray, and alpha images: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
+		t.Fatalf("soft-mask references = %d; want one shared alpha-bearing image", got)
+	}
+	if !bytes.Contains(pdf, []byte("/Count 4")) {
+		t.Fatal("PDF page tree does not retain all four image pages")
+	}
+	for _, name := range []string{"ImRGB", "ImGray", "ImAlphaA", "ImAlphaB"} {
+		if !bytes.Contains(pdf, []byte("/"+name+" Do")) {
+			t.Errorf("page content does not contain /%s Do", name)
+		}
+	}
+	resourceObject := func(name string) string {
+		t.Helper()
+		marker := []byte("/" + name + " ")
+		index := bytes.Index(pdf, marker)
+		if index < 0 {
+			t.Fatalf("missing page-local resource %q", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(marker):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid indirect reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	if first, second := resourceObject("ImAlphaA"), resourceObject("ImAlphaB"); first != second {
+		t.Fatalf("identical alpha-bearing image objects = %s and %s; want shared object", first, second)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 ||
+		!bytes.Equal(rgbStreams[0], rgb.RGB) ||
+		!bytes.Equal(rgbStreams[1], alpha.RGB) {
+		t.Fatalf("decoded RGB image streams = %v; want opaque and alpha-bearing samples", rgbStreams)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 2 ||
+		!bytes.Equal(grayStreams[0], gray.Gray) ||
+		!bytes.Equal(grayStreams[1], alpha.Alpha) {
+		t.Fatalf("decoded DeviceGray streams = %v; want grayscale image and alpha mask samples", grayStreams)
+	}
+}
+
 func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 	validOpaque := pdfRasterPage{
 		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
