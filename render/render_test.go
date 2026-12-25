@@ -4322,6 +4322,17 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
+	// Xref offsets are indexed by object number, but PDF object definitions
+	// may appear in any physical order in the file.
+	outOfOrderOutput := new(bytes.Buffer)
+	outOfOrderOffsets := make([]int, len(offsets))
+	for _, number := range []int{1, 2, 3, 4, 6, 5, 8, 7, 9} {
+		outOfOrderOffsets[number] = outOfOrderOutput.Len()
+		fmt.Fprintf(outOfOrderOutput, "%d 0 obj\\n%s\\nendobj\\n", number, objects[number-1])
+	}
+	if err := validatePDFResourceObjectTypes(outOfOrderOutput.Bytes(), outOfOrderOffsets, resources, outOfOrderOutput.Len()); err != nil {
+		t.Fatalf("valid resource object types serialized out of object-number order rejected: %v", err)
+	}
 	fakeLengthInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>"), []byte("<< /Note (/Length 1) /Length 7 >>"), 1)
 	fakeLengthOffsets := append([]int(nil), offsets...)
 	lengthMutationDelta := len(fakeLengthInLiteralString) - output.Len()
