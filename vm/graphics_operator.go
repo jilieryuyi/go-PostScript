@@ -21,6 +21,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"scalefont", operatorScaleFont},
 		{"setfont", operatorSetFont},
 		{"selectfont", operatorSelectFont},
+		{"currentfont", operatorCurrentFont},
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
 		{"ashow", operatorAShow},
@@ -271,6 +272,29 @@ func operatorSelectFont(context *ExecutionContext) error {
 	_, _ = context.OperandStack.Pop()
 	_, _ = context.OperandStack.Pop()
 	return nil
+}
+
+// operatorCurrentFont pushes a dictionary snapshot for the currently selected font.
+func operatorCurrentFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: currentfont requires an operand stack")
+	}
+	if context.OperandStack.Len() >= context.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
+	state, err := graphicsState(context, "currentfont")
+	if err != nil {
+		return err
+	}
+	font, selected := state.CurrentFont()
+	if !selected {
+		return postScriptLanguageError(ErrInvalidFont, "currentfont requires a selected font")
+	}
+	dictionary, err := fontDictionary(font)
+	if err != nil {
+		return err
+	}
+	return context.OperandStack.Push(psobject.Object{Kind: psobject.DictionaryKind, Value: dictionary})
 }
 
 func operatorSetFont(context *ExecutionContext) error {
