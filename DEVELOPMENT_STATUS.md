@@ -1325,3 +1325,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added `div` arithmetic error/success paths; `load`/ `store` malformed, missing, replacement, and insertion cases; `where` found/missing/overflow atomicity; and current/system/user dictionary access.
 - All cases are in existing `vm/vm_test.go`. Remaining array/string, control-flow, scanner, math/random, and file branches are still planned.
 - No test execution claimed. CI ignored.
+
+
+## Increment 3813 — dictionary/array metadata operator tests
+- Added `maxlength`, `known`, `undef`, `get`, and `put` malformed-container, access, lookup, and range cases.
+- Tests remain in `vm/vm_test.go`; no new files.
+- Array/stack/string/token, control-flow, math/random, and file operator branches remain to be authored. No Go test execution claimed. CI ignored.

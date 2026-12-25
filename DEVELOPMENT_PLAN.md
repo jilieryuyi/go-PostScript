@@ -1465,3 +1465,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue array/string, control-flow, scanner, math/random, and file operator domains.
 - **Progress: 5/6 checklist items complete (83.3%). Status: ARITHMETIC/LOOKUP CASES AUTHORED; REMAINING OPERATOR DOMAINS OPEN.**
 - No Go execution in this session; user validation is still deferred until the remaining test batches are committed. CI ignored.
+
+
+## Increment 3813 — VM dictionary/array metadata and access tests
+- [x] Add `maxlength` malformed and valid capacity cases.
+- [x] Add `known`/ `undef` wrong-container, malformed-payload, found/missing, and read-only mutation cases.
+- [x] Add `get` missing-key, malformed-dictionary, and unsupported-container cases.
+- [x] Add `put` read-only dictionary and invalid string-byte cases.
+- [ ] Continue remaining array/stack/string/token, control-flow, math/random, and file operator branches.
+- **Progress: 4/5 checklist items complete (80%). Status: DICTIONARY/ARRAY METADATA CASES AUTHORED; OTHER DOMAINS OPEN.**
+- Go test execution is deferred until the planned coverage-driven test authoring is complete. CI ignored.
