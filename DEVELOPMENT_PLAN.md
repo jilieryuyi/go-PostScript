@@ -1715,4 +1715,5 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, go test ./document, and go test ./... -json -timeout=300s on the updated main revision. The user's reported full-suite pass applies to the revision before this increment; no local Go execution is available through the GitHub-only session.
 - [ ] Connect this geometry helper to the first shared raster surface and PNG backend.
 - **Status: IMPLEMENTED IN SOURCE/TESTS; RUNTIME VALIDATION PENDING.** This is conversion infrastructure only; PNG/JPEG/PDF/SVG remain TODO.
-- **Commits:** 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388.
+- [x] Round positive subpixel-derived dimensions upward to one pixel and cover the boundary in the existing table-driven test.
+- **Commits:** 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388, 39027b4d28ea646cb704c17c91a19269519d4e1b, b97bf0fdd18f107e5eab51d84f7135e89db5cdb8, 88ab1e7604092e11abe7d16f8b6abe16a85188e3, 3d93e708d146da582b6d7b4643ce6db7de430449.
