@@ -410,6 +410,10 @@ func (s *State) Stroke() error {
 		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap})
 	}
 	for _, sub := range s.path {
+		if len(sub.Points) == 1 {
+			s.drawSegment(img.Bounds(), sub.Points[0], sub.Points[0])
+			continue
+		}
 		for i := 1; i < len(sub.Points); i++ { s.drawSegment(img.Bounds(), sub.Points[i-1], sub.Points[i]) }
 		if sub.Closed && len(sub.Points) > 1 { s.drawSegment(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0]) }
 	}
