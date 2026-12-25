@@ -2243,3 +2243,99 @@ func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T
 		t.Fatalf("second page unexpectedly has %d ExtGState dictionaries", got)
 	}
 }
+
+
+func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T) {
+	firstCMap := []byte("begincmap\n% first-page-map\nendcmap")
+	secondCMap := []byte("begincmap\n% second-page-map\nendcmap")
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/F1 12 Tf\n"),
+			fonts: map[string]pdfFontResource{
+				"F1": {BaseFont: "Helvetica", ToUnicode: firstCMap},
+			},
+		},
+		{
+			content: []byte("/F1 12 Tf\n"),
+			fonts: map[string]pdfFontResource{
+				"F1": {BaseFont: "Courier", ToUnicode: secondCMap},
+			},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	pageFontReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const resource = "/Font << /F1 "
+		start := strings.Index(body, resource)
+		if start < 0 {
+			t.Fatalf("page object %d has no F1 font resource: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(resource):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font reference: %v", pageObject, err)
+		}
+		return number
+	}
+	toUnicodeReference := func(fontObject int) int {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return number
+	}
+
+	firstFont := pageFontReference(3)
+	secondFont := pageFontReference(5)
+	if firstFont == secondFont {
+		t.Fatalf("both pages reference font object %d; want independent page-local fonts", firstFont)
+	}
+	firstFontBody, secondFontBody := objectBody(firstFont), objectBody(secondFont)
+	if !strings.Contains(firstFontBody, "/BaseFont /Helvetica") {
+		t.Fatalf("first page font object %d is not Helvetica: %s", firstFont, firstFontBody)
+	}
+	if !strings.Contains(secondFontBody, "/BaseFont /Courier") {
+		t.Fatalf("second page font object %d is not Courier: %s", secondFont, secondFontBody)
+	}
+	firstCMapObject := toUnicodeReference(firstFont)
+	secondCMapObject := toUnicodeReference(secondFont)
+	if firstCMapObject == secondCMapObject {
+		t.Fatalf("both page fonts reference ToUnicode object %d; want independent CMaps", firstCMapObject)
+	}
+	firstCMapBody, secondCMapBody := objectBody(firstCMapObject), objectBody(secondCMapObject)
+	if !strings.Contains(firstCMapBody, fmt.Sprintf("/Length %d", len(firstCMap))) ||
+		!strings.Contains(firstCMapBody, string(firstCMap)) {
+		t.Fatalf("first page ToUnicode stream does not preserve its CMap: %s", firstCMapBody)
+	}
+	if !strings.Contains(secondCMapBody, fmt.Sprintf("/Length %d", len(secondCMap))) ||
+		!strings.Contains(secondCMapBody, string(secondCMap)) {
+		t.Fatalf("second page ToUnicode stream does not preserve its CMap: %s", secondCMapBody)
+	}
+	if strings.Contains(firstCMapBody, string(secondCMap)) || strings.Contains(secondCMapBody, string(firstCMap)) {
+		t.Fatal("page-local ToUnicode streams contain the other page's CMap")
+	}
+}
