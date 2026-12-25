@@ -542,10 +542,11 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 			position=endPosition
 			remaining-=step
 			if remaining<=1e-12 {
-				wasOn:=index%2==0
 				index=(index+1)%len(pattern); remaining=pattern[index]
-				if wasOn { flush() }
 				advanceZero()
+				// Zero-length off entries do not create a visible gap; keep
+				// the adjacent on-runs joined instead of adding false caps.
+				if index%2==1 { flush() }
 			}
 		}
 	}
