@@ -1,3 +1,15 @@
+## Increment 4139 — repair orphaned reflected FontMatrix fixture continuation (2026-12-26)
+
+- **Status:** IMPLEMENTED — restored the complete `source := []byte(...)` declaration in `TestRenderVectorBackendsComposeReflectedShearedFontMatrix`.
+- **Failure:** `render/render_test.go:3405:75 expected statement, found ')'`.
+- **Root cause:** the fixture declaration had already closed after an unrelated older `widthshow` sample, while the intended `fontSetup` + reflected/sheared CTM continuation remained as an orphaned source line.
+- **Correction:** restored the original 100×100 EPS fixture as a single concatenated byte-string expression containing the custom translated/non-orthogonal FontMatrix and reflected/sheared user CTM. No renderer implementation or expected matrix values were changed.
+- **Evidence:** compared the complete test against pre-regression commit `b3f0e2b6877dcfb096472b29286028ef2c0fc36c`; current test file blob `02d97ab852c6b9d1122eeb6319ea666311094ada`.
+- **Commit:** `1f68154ee874339ad6446a69ac01f8d8ef006bde`.
+- **CI:** Go CI run `51853008318` (run 9076) was queued when checked.
+- **Validation:** static source inspection only; Go tests have not been executed in this environment.
+- **Next:** run the focused reflected/sheared FontMatrix test and full suite; resolve any remaining compiler diagnostics before feature work.
+
 ## Increment 4138 — repair unterminated SVG matrix marker (2026-12-26)
 
 - **Status:** IMPLEMENTED — repaired a Go string literal split by an unintended newline in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`.
