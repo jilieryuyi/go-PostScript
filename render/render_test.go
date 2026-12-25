@@ -8485,3 +8485,33 @@ func TestValidatePDFResourceObjectTypesReportsValidationStage(t *testing.T) {
 		t.Fatalf("validation error lacks its stage context: %v", err)
 	}
 }
+
+
+func TestRenderVectorBackendsPreserveRectStroke(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 0 0 setrgbcolor 2 3 12 9 rectstroke
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG rectstroke: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "stroke=") || !strings.Contains(svg, "#ff0000") {
+		t.Fatalf("SVG did not preserve rectstroke path and color: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF rectstroke: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, " re") && !strings.Contains(pdf, " l\n") {
+		t.Fatalf("PDF rectstroke path geometry missing: %s", pdf)
+	}
+	if !strings.Contains(pdf, " RG") || !strings.Contains(pdf, " S\n") {
+		t.Fatalf("PDF did not preserve rectstroke color and stroke paint: %s", pdf)
+	}
+}
