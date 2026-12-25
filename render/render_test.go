@@ -636,13 +636,13 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 	if firstObject != 0 || objectCount != 7 {
 		t.Fatalf("xref subsection = (%d, %d); want (0, 7)", firstObject, objectCount)
 	}
+	lines := strings.Split(string(xref), "\n")
+	if len(lines) < objectCount+2 {
+		t.Fatalf("xref has %d lines; need at least %d", len(lines), objectCount+2)
+	}
 	for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
-		lineStart := bytes.Index(xref, []byte(fmt.Sprintf("%010d", objectNumber)))
-		if lineStart < 0 {
-			t.Fatalf("xref entry for object %d missing", objectNumber)
-		}
 		var offset int
-		if _, err := fmt.Sscanf(string(xref[lineStart:]), "%d", &offset); err != nil {
+		if _, err := fmt.Sscanf(lines[objectNumber+2], "%d", &offset); err != nil {
 			t.Fatalf("parse object %d xref offset: %v", objectNumber, err)
 		}
 		marker := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
