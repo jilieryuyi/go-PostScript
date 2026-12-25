@@ -3805,6 +3805,51 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 
 // widthshow's matching-character displacement must be composed through
 // a translated, non-orthogonal FontMatrix and a reflected/sheared user CTM.
+// Only matching glyphs receive widthshow's extra displacement. In ABA,
+// the first A advances with the displacement, B advances normally, and the
+// final A begins at the accumulated position.
+func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow\\n%%EOF\\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG mixed reflected FontMatrix widthshow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 3 || strings.Count(svg, ">A</text>") != 2 || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve mixed widthshow glyph sequence: %s", svg)
+	}
+	for _, matrix := range []string{
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 -2.545500 -4.274000)",
+	} {
+		if !strings.Contains(svg, matrix) {
+			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF mixed reflected FontMatrix widthshow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\\n") != 3 || strings.Count(pdf, "<41> Tj") != 2 || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve mixed widthshow glyph sequence: %s", pdf)
+	}
+	for _, matrix := range []string{
+		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 -2.545500 -4.274000 Tm",
+	} {
+		if !strings.Contains(pdf, matrix) {
+			t.Errorf("PDF mixed widthshow missing glyph matrix %q: %s", matrix, pdf)
+		}
+	}
+}
+
 func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
