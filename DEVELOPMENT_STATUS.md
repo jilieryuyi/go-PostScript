@@ -1,3 +1,10 @@
+## Increment 4021 — nested vector-text fixture correction (2026-12-26)
+
+- Updated `render/render_test.go`: changed the outer PostScript fixture from `2 0 scale` to `2 2 scale`. The zero Y scale made the CTM singular, so a later `show` correctly failed with an invalid font matrix.
+- No production renderer code changed.
+- The graphics test assertion on main already expects the verified final cursor (32.23, 23.335); a test log still expecting (31.68, 23.335) comes from an older checkout.
+- Validation pending: run focused graphics and render tests, then `go test ./... -json -timeout=300s`. No test pass is claimed.
+
 ## Increment 4020 — corrected text-cursor expected value (2026-12-26)
 
 - Fixed `graphics/state_test.go` in `TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore`: final text position expectation changed from X=31.68 to X=32.23, retaining Y=23.335.
