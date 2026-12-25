@@ -535,6 +535,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("B*\n") } else { content.WriteString("B\n") }
 		} else {
 			if operation.Fill {
+				writePDFAlpha(&content, operation.FillColor.A)
 				if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
 				if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
 			}
