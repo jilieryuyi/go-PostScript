@@ -58,7 +58,13 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if operation.LineJoin < 0 || operation.LineJoin >= len(lineJoins) { return info, ErrInvalidOptions }
 			if operation.LineCap < 0 || operation.LineCap >= len(lineCaps) { return info, ErrInvalidOptions }
 			if !finite(operation.DashPhase) { return info, ErrInvalidOptions }
-			for _, dashLength := range operation.DashArray { if !finite(dashLength) || dashLength < 0 { return info, ErrInvalidOptions } }
+			var dashTotal float64
+			for _, dashLength := range operation.DashArray {
+				if !finite(dashLength) || dashLength < 0 { return info, ErrInvalidOptions }
+				dashTotal += dashLength
+				if !finite(dashTotal) { return info, ErrInvalidOptions }
+			}
+			if len(operation.DashArray)>0 && dashTotal==0 { return info, ErrInvalidOptions }
 			dashAttributes := ""
 			if len(operation.DashArray) > 0 {
 				var dash strings.Builder
