@@ -1,3 +1,12 @@
+## Increment 4094 — verify concurrent reuse of legacy PDF resources
+
+- Audited the page-oriented PDF serializer, raster-page PDF adapter, and legacy single-page PDF serializer after Increment 4093. The page-oriented path allocates serializer-local page/resource snapshots; the raster adapter builds its image resources from local page data; the legacy builder is the path that accepts caller-owned font maps and image slices, and it now clones the map and slice before assigning object numbers.
+- Added `TestBuildPDFWithFontResourcesSupportsConcurrentCallerResourceReuse`: 16 concurrent builds share the same font map, image slice, and immutable payload buffers; the test checks non-empty deterministic outputs and verifies caller-owned object-number fields and ToUnicode bytes remain unchanged.
+- The test is intended to be run under `go test -race ./render -run 'TestBuildPDFWithFontResourcesSupportsConcurrentCallerResourceReuse'` as well as the focused PDF tests and full suite.
+- Validation: this GitHub editing environment cannot execute Go tooling. The user-reported `go test ./... -json -timeout=300s` pass predates this increment and is not claimed as validation of the new test.
+- Limitation: resource payload byte slices and nested Unicode maps are shared read-only; the serializer currently only reads them. The concurrency test covers current serializer behavior but a race-detector run remains necessary to independently verify the guarantee.
+- Next: inspect the PDF page/resource collector for avoidable per-page resource duplication and test repeated image/font reuse across multiple pages without changing paint order or page-local resource visibility.
+
 ## Increment 4093 — isolate legacy PDF resource numbering from caller state
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4092.
