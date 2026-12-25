@@ -6076,6 +6076,7 @@ func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 		{name: "orphan soft mask reference", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6}}, objectCount: 6, wantErr: true},
 		{name: "aliased indirect objects", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 4}}, objectCount: 4, wantErr: true},
 		{name: "unallocated indirect object", pages: []pdfRasterPage{validOpaque}, objectCount: 6, wantErr: true},
+		{name: "untrusted oversized object count", pages: []pdfRasterPage{validOpaque}, objectCount: int(^uint(0) >> 1) - 1, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
