@@ -4286,3 +4286,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: f9e9c54122f77b95bb70ceb7dcdbea2192bb31cc.
 - Validation: not run locally; a Go execution environment is unavailable in this session. Re-run the focused regression and full requested suite before treating it as verified.
 - Next: once this fixture passes, add a conversion-level PDF image XObject/soft-mask test using representable premultiplied sample values, then continue PS/EPS backend parity work.
+
+
+## Increment 4062 — assert Go's actual 8-bit unpremultiplication result
+
+- The latest failure showed that the previous comment and expected values were still incorrect: converting premultiplied `color.RGBA{20,30,40,128}` through `color.NRGBAModel` yields RGB `39,59,79`, not `40,60,80`, because 8-bit unpremultiplication is quantized.
+- Updated the padded-stride/negative-origin fixture's expected RGB bytes to `[11 22 33 39 59 79]` and corrected the comment to describe quantization rather than claiming an exact round trip. Alpha remains `[255 128]`; poisoned row padding remains unchanged.
+- Test commit: 62e389edff03dde7f4d375125c56eec370a6f8ae.
+- Validation: not executed in this environment; only GitHub repository operations are available, so focused and full Go tests remain required in a Go-enabled checkout.
+- Next: confirm this focused test and full suite pass, then add public PDF conversion assertions for RGB Image XObject and soft-mask alpha data.
