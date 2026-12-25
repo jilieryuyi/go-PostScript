@@ -5,7 +5,7 @@
 - `graphics.DashPath` now detects native `PathSegmentCubic` commands and splits the original cubic curves rather than only splitting their flattened points.
 - Cubic arc length is measured in user space by adaptive Simpson integration of the CTM-adjusted derivative. Dash boundaries are mapped back to curve parameters by bounded bisection and the curve is split with de Casteljau subdivision.
 - Each resulting dash run retains its native cubic command and also carries flattened points for raster painting. SVG/PDF therefore serialize cubic `C/c` commands instead of polyline approximations.
-- Added `TestDashPathPreservesAndSplitsNativeBezierSegments` in `graphics/state_test.go` and `TestVectorDashRunsPreserveBezierCommands` in `render/render_test.go`.
+- Added `TestDashPathPreservesAndSplitsNativeBezierSegments` and `TestCubicSubsegmentMatchesOriginalCurveInterval` in `graphics/state_test.go`, plus `TestVectorDashRunsPreserveBezierCommands` in `render/render_test.go`.
 - Known limitation: arc length is numerical, not a symbolic closed form; parameter inversion uses bounded iterations. Near-singular CTMs retain the device-space fallback.
 - Validation pending for Increment 3874. The user reported `go test ./... -json -timeout=300s` passed on Increment 3873 immediately before this change; that result does not validate Increment 3874.
 
