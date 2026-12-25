@@ -4147,3 +4147,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: cover retained raster CTM and stroke/fill state across `showpage`, then investigate page geometry and document-boundary behavior for actual conversion inconsistencies.
 
+## Increment 4056 — verify raster CTM and fill color survive page delivery
+
+- Added `TestRenderPagesPreservesCTMAndFillColorAcrossShowPage` to `render/render_test.go`.
+- The PostScript program translates the user coordinate system and selects red before delivering an empty first page; the second page paints without re-establishing either setting.
+- Pixel assertions verify the second page's rectangle appears at the translated raster location in opaque red, while an untransformed location and the first page remain transparent.
+- This adds direct raster-backend coverage for two persistent graphics-state components and explicitly distinguishes `showpage` from `initgraphics`.
+- Test commit: e09e29406e465010f9d28a70431992af6e97b699.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: exercise stroke width/cap/join and dash state across raster page delivery, then inspect multi-page document bounds handling for conversion inconsistencies.
+
