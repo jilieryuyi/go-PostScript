@@ -2202,8 +2202,25 @@ func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
 		t.Fatalf("RenderSVG with translated FontMatrix: %v", err)
 	}
 	svg := svgOutput.String()
-	if !strings.Contains(svg, "matrix(0.010000 0.000000 -0.000000 0.010000 10.020000 79.970000)") {
-		t.Fatalf("SVG did not preserve FontMatrix translation in glyph origin: %s", svg)
+	transformStart := strings.Index(svg, `transform="matrix(`)
+	if transformStart < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	matrixText := svg[transformStart+len(`transform="matrix(`):]
+	matrixEnd := strings.Index(matrixText, `)"`)
+	if matrixEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(matrixText[:matrixEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG text transform (%d values, %v): %s", n, err, svg)
+	}
+	wantSVGMatrix := [6]float64{0.01, 0, 0, 0.01, 10.02, 79.97}
+	for i := range wantSVGMatrix {
+		if math.Abs(svgMatrix[i]-wantSVGMatrix[i]) > 1e-6 {
+			t.Fatalf("SVG text transform = %v; want %v: %s", svgMatrix, wantSVGMatrix, svg)
+		}
 	}
 
 	var pdfOutput bytes.Buffer
