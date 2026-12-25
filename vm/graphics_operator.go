@@ -104,7 +104,7 @@ func operatorRotate(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrTypeCheck, "vm: rotate requires a finite numeric angle")
 	}
 	radians := degrees * math.Pi / 180
-	if !finite(radians) {
+	if math.IsNaN(radians) || math.IsInf(radians, 0) {
 		return postScriptLanguageError(ErrRangeCheck, "vm: rotate angle is outside the supported range")
 	}
 	sine, cosine := math.Sincos(radians)

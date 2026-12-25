@@ -154,7 +154,11 @@ func (s *State) SetCTM(m Matrix) error {
 func (s *State) ConcatCTM(m Matrix) error {
 	if s == nil { return ErrNilSurface }
 	if !finite(m.A,m.B,m.C,m.D,m.TX,m.TY) { return ErrInvalidNumber }
-	s.ctm=s.ctm.Multiply(m)
+	combined := s.ctm.Multiply(m)
+	if !finite(combined.A, combined.B, combined.C, combined.D, combined.TX, combined.TY) {
+		return ErrInvalidNumber
+	}
+	s.ctm = combined
 	return nil
 }
 

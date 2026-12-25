@@ -1,5 +1,12 @@
 # Development Status
 
+## Increment 3876 follow-up — affine composition overflow safety (2026-12-25)
+
+- Replaced an undefined finite-check reference in `rotate` with explicit `math.IsNaN`/`math.IsInf` checks, consistent with the VM numeric conversion contract.
+- Hardened `graphics.State.ConcatCTM`: validates the composed matrix as well as the incoming transform and leaves the original CTM unchanged if multiplication overflows.
+- Added a graphics regression for overflow rejection and state atomicity.
+- Runtime validation remains pending; no test pass is claimed.
+
 ## Latest implementation increment — 3876 (2026-12-25)
 
 - Registered PostScript `translate` and `rotate` graphics operators and implemented them as CTM concatenations using the shared affine-matrix path.
