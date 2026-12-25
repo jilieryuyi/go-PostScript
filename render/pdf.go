@@ -185,6 +185,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		pdfObjectExclusive byte = iota + 1
 		pdfObjectImage
 		pdfObjectSoftMask
+		pdfObjectFont
+		pdfObjectToUnicode
 	)
 	owners := make([]byte, objectCount+1)
 	mark := func(number int) error {
@@ -215,11 +217,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			return err
 		}
 		for _, font := range page.fonts {
-			if err := mark(font.object); err != nil {
+			if err := markShared(font.object, pdfObjectFont); err != nil {
 				return err
 			}
 			if font.toUnicodeObject != 0 {
-				if err := mark(font.toUnicodeObject); err != nil {
+				if err := markShared(font.toUnicodeObject, pdfObjectToUnicode); err != nil {
 					return err
 				}
 			}
@@ -561,6 +563,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	serializedPages := make([]pdfVectorPage, len(pages))
 	copy(serializedPages, pages)
 	sharedImages := make(map[[32]byte]pdfImageResource)
+	sharedFonts := make(map[string]pdfFontReference)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -580,6 +583,15 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
 			font := pageFonts[name]
+			key := pdfFontResourceSerializationKey(font)
+			if existing, ok := sharedFonts[key]; ok {
+				font.ToUnicodeObjectNumber = existing.toUnicodeObject
+				pageFonts[name] = font
+				resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{
+					name: name, object: existing.object, toUnicodeObject: existing.toUnicodeObject,
+				})
+				continue
+			}
 			fontObject := nextObject
 			nextObject++
 			if len(font.ToUnicode) > 0 {
@@ -587,7 +599,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				nextObject++
 			}
 			pageFonts[name] = font
-			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber})
+			fontRef := pdfFontReference{name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber}
+			sharedFonts[key] = fontRef
+			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
 		for _, alpha := range pdfAlphaKeys(page.content) {
 			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: nextObject})
@@ -666,8 +680,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 	}
 	writtenImages := make(map[int]bool)
+	writtenFonts := make(map[int]bool)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
+			if writtenFonts[fontRef.object] {
+				continue
+			}
+			writtenFonts[fontRef.object] = true
 			font := page.fonts[fontRef.name]
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
@@ -1420,6 +1439,29 @@ func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
 
 func pdfBaseFont(name string) (string, bool) {
 	return graphics.Core14BaseFont(name)
+}
+
+// pdfFontResourceSerializationKey returns an unambiguous key for every
+// field that affects the emitted Type1 font dictionary or ToUnicode stream.
+// Caller-owned lookup maps and object numbers are deliberately excluded.
+func pdfFontResourceSerializationKey(font pdfFontResource) string {
+	var key strings.Builder
+	writeField := func(value string) {
+		key.WriteString(strconv.Itoa(len(value)))
+		key.WriteByte(':')
+		key.WriteString(value)
+	}
+	writeField(font.BaseFont)
+	if font.EncodingSet {
+		key.WriteByte(1)
+		for _, glyphName := range font.Encoding {
+			writeField(glyphName)
+		}
+	} else {
+		key.WriteByte(0)
+	}
+	writeField(string(font.ToUnicode))
+	return key.String()
 }
 
 func pdfFontResourceKey(baseFont string, encoding [256]string) string {
