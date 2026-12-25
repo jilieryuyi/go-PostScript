@@ -39,7 +39,7 @@ func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 }
 
 func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 10 10\\nnewpath 0 0 moveto 10 0 lineto 10 5 lineto 0 5 lineto closepath 0 1 0 setrgbcolor fill\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 0 0 moveto 10 0 lineto 10 5 lineto 0 5 lineto closepath 0 1 0 setrgbcolor fill\n")
 	surface, _, err := Render(source, Options{})
 	if err != nil {
 		t.Fatal(err)
