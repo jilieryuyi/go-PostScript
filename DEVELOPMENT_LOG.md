@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4119: deterministic ToUnicode CMap boundary coverage
+
+- User reports `go test ./... -json -timeout=300s` passes on the diagnostic implementation at `9c47b6db926f7ce74c6ad95346015cb87e7b24b4`; this verifies Increment 4118 and its diagnostic changes.
+- Added `TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries`: checks source codes 0x00 and 0xFF, a supplementary Unicode scalar, codespace declaration, ascending output order, and byte-identical output for equivalent maps with different insertion orders.
+- Test commits: `b56631828cc70e3caa0f493b9f9715b810f2906d` (initial test), `ae9e4f280233f97002c039b84c0b9d60b347ac15` (repair Go string literals), `f2bc91f15738d747d3274db9a2e0af681e429cd4` (codespace fixture), `6e544e1837c74e9c5992afe64c1485e305dbae1a` (explicit rune-slice literals).
+- Validation: the reported full-suite pass applies to the parent revision before Increment 4119. The new regression has not been executed in this environment; rerun focused and full Go tests on the latest HEAD.
+
 ## 2026-12-26 — Increment 4118: make PDF font validation failures actionable
 
 - User rerun after Increment 4117 still reports 21 failures, including the same ligature, page-local ToUnicode, and differing Encoding tests. The generic `page N font object validation` wrapper concealed which predicate failed.
