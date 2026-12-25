@@ -3847,3 +3847,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verify SVG emits no paint/clip elements for the empty first page but retains and applies the clipping path to the second page. Verify PDF page 1 has no clipping operator while page 2's content stream contains the clip-path operators and fill.
 - This extends the cross-page state matrix beyond font, CTM, and text cursor to include the clipping path, while keeping page output and resources independently scoped.
 - Validation: the user-reported full-suite pass applies to the preceding revision. This new regression is committed but has not yet been run; run the focused test and full suite before treating Increment 4024 as verified.
+
+
+## Increment 4025 — verify fill-color continuity across showpage
+
+- Record the user's successful full-suite run on the preceding main revision.
+- Add `TestVectorBackendsPreserveFillColorAcrossShowPage` to set red once, paint on page 1, call `showpage`, and paint again without resetting the color.
+- Verify both SVG pages retain the red fill and both PDF page content streams encode the red fill operator. This covers another PostScript graphics-state parameter independently from page-local content/resource snapshots.
+- Validation: the user's full-suite pass applies to the preceding revision. The new regression has not yet been executed in a Go-enabled environment; run the focused test and complete suite before marking it verified.
