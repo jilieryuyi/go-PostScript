@@ -3679,3 +3679,9 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Do not make speculative source edits when the reported syntax defect is absent from the current branch. The failure likely came from a stale, modified, or different local checkout; establish the exact tested revision and working-tree contents.
 - Ask the user to capture git rev-parse HEAD, git status --short, git diff -- graphics/encoding_test.go, and numbered lines 112–128 from the actual test directory. Synchronize main and rerun after resolving any local divergence.
 - Validation remains pending in a Go-enabled checkout.
+
+## Increment 4005 — complete StandardEncoding digit Unicode mappings
+
+- Add explicit Adobe glyph-name mappings zero through nine to ASCII digits U+0030–U+0039.
+- Preserve the existing completeness regression test that walks every defined StandardEncoding slot.
+- Verify locally with go test ./graphics and go test ./... -json -timeout=300s in a Go-enabled checkout; remote editing itself does not execute Go tests.
