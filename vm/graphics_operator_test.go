@@ -1229,6 +1229,7 @@ func TestImageOperatorSupportsProcedureDataSources(t *testing.T) {
 		{name: "repeated chunks", source: "2 2 8 [1 0 0 1 0 0] { <00ff> } image", execLimit: 64, wantStack: 0},
 		{name: "nested procedure", source: "2 2 8 [1 0 0 1 0 0] { { <00ff> } exec } image", execLimit: 64, wantStack: 0},
 		{name: "non-string result", source: "2 2 8 [1 0 0 1 0 0] { 42 } image", execLimit: 64, wantErr: ErrTypeCheck, wantStack: 0},
+		{name: "missing result", source: "2 2 8 [1 0 0 1 0 0] { } image", execLimit: 64, wantErr: ErrStackUnderflow, wantStack: 0},
 		{name: "execution budget", source: "2 2 8 [1 0 0 1 0 0] { <> } image", execLimit: 12, wantErr: ErrExecutionLimit, wantStack: 0},
 	}
 	for _, test := range tests {
