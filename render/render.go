@@ -19,6 +19,7 @@ import (
 var (
 	ErrMissingPageBounds = errors.New("render: document has no usable page bounds")
 	ErrInvalidOptions    = errors.New("render: invalid rendering options")
+	ErrUnsupportedImageOutput = errors.New("render: vector backend cannot yet serialize raster image paints")
 )
 
 // Options controls page resolution, output dimensions, and interpreter limits.
