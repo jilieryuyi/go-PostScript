@@ -387,3 +387,15 @@ func TestVectorBackendsPreserveStrokeLineCap(t *testing.T) {
 	operators,err:=pdfContentOperators(pdf.String()); if err!=nil { t.Fatal(err) }
 	if !containsOperatorSequence(operators,"2","J") { t.Fatalf("PDF omitted square line cap operator: %v",operators) }
 }
+
+
+func TestVectorBackendsPreserveStrokeLineJoin(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 16 12\n4 setlinewidth 2 setlinejoin newpath 3 8 moveto 8 3 lineto 13 8 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String(),`stroke-linejoin="bevel"`){t.Fatalf("SVG omitted bevel line join: %s",svg.String())}
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	operators,err:=pdfContentOperators(pdf.String());if err!=nil{t.Fatal(err)}
+	if !containsOperatorSequence(operators,"2","j"){t.Fatalf("PDF omitted bevel line join operator: %v",operators)}
+}
