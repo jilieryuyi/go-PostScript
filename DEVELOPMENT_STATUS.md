@@ -1388,3 +1388,12 @@
 - No production code changed: pdfFontResourceKey already includes the base font name and all 256 Encoding glyph names.
 - Commit: 1c96035895e3d4ae2e8b97244092d574a071b304.
 - Validation remains pending; run the focused render test and full suite in a Go-enabled checkout.
+
+## Increment 4004 — investigate repeated graphics encoding_test.go:121 report (2026-12-26)
+
+- User again reports: graphics/encoding_test.go:121: expected declaration, found ','.
+- Fetched current main directly: graphics/encoding_test.go has 196 lines, line 121 is the start of TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions; no line consists solely of a comma.
+- Fetched current main graphics/encoding.go: 254 lines; no detached comma-only lines or duplicate declarations.
+- The current remote source therefore cannot produce the exact reported parse error at that location. No speculative code change was made.
+- This strongly suggests the local test is running against a stale/different checkout, uncommitted local edits, or a different module directory. Need local HEAD/status/diff and actual numbered source lines to distinguish.
+- Validation not executed in this environment.
