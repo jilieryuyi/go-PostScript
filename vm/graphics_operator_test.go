@@ -1704,3 +1704,69 @@ func TestGraphicsAShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
 	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("ashow type error = %v; want ErrTypeCheck", err) }
 	if context.OperandStack.Len() != 3 { t.Fatalf("ashow type error left %d operands; want 3", context.OperandStack.Len()) }
 }
+
+
+func TestGraphicsWidthShowOperatorUsesSelectedCharacterSpacing(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 1 65 (ABA) widthshow"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("widthshow left %d operands; want 0", context.OperandStack.Len()) }
+	operations := state.TextOperations()
+	if len(operations) != 3 || operations[0].Text != "A" || operations[1].Text != "B" || operations[2].Text != "A" {
+		t.Fatalf("widthshow operations = %+v; want A, B, A", operations)
+	}
+	if math.Abs(operations[1].Origin.X-18.67) > 1e-9 || math.Abs(operations[1].Origin.Y-21) > 1e-9 {
+		t.Fatalf("second glyph origin = %+v; want (18.67,21)", operations[1].Origin)
+	}
+	if math.Abs(operations[2].Origin.X-25.34) > 1e-9 || math.Abs(operations[2].Origin.Y-21) > 1e-9 {
+		t.Fatalf("third glyph origin = %+v; want (25.34,21)", operations[2].Origin)
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-34.01) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
+		t.Fatalf("final text position = %+v; want (34.01,22)", position)
+	}
+}
+
+func TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+		{Kind: object.IntegerKind, Value: int64(256)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	err = NewStandardOperatorRegistry().Execute("widthshow", context)
+	if !errors.Is(err, ErrRangeCheck) { t.Fatalf("widthshow range error = %v; want ErrRangeCheck", err) }
+	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow range error left %d operands; want 4", context.OperandStack.Len()) }
+}
+
+func TestGraphicsWidthShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+		{Kind: object.StringKind, Value: object.StringFromText("not-an-integer")},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	err = NewStandardOperatorRegistry().Execute("widthshow", context)
+	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("widthshow type error = %v; want ErrTypeCheck", err) }
+	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow type error left %d operands; want 4", context.OperandStack.Len()) }
+}
