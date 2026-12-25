@@ -44,7 +44,11 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		clipAttribute := ""
 		if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
 		if operation.Fill {
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"nonzero\" stroke=\"none\"/>\n", path, clipAttribute, svgColor(operation.FillColor))
+			fillRule := "nonzero"
+			if operation.FillRule == graphics.ClipEvenOdd {
+				fillRule = "evenodd"
+			}
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\n", path, clipAttribute, svgColor(operation.FillColor), fillRule)
 		} else if operation.Stroke {
 			width := operation.LineWidth
 			if width == 0 { width = 1 }
