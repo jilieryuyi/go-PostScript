@@ -9339,8 +9339,59 @@ func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
 	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 || !strings.Contains(pdf, "/Count 2") {
 		t.Fatalf("PDF page tree does not contain exactly two pages (info=%d): %s", pdfInfo.Pages, pdf)
 	}
-	if strings.Count(pdf, " rg") < 2 {
-		t.Fatalf("PDF does not preserve both page fill colors: %s", pdf)
+	// Validate each page's own content stream, not merely the aggregate
+	// number of color operators in the complete PDF. This catches a broken
+	// page-to-content reference or paint leaking between page streams.
+	pdfObjectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdfOutput.Bytes()[start : start+end])
+	}
+	pageContent := func(pageObject int) string {
+		t.Helper()
+		body := pdfObjectBody(pageObject)
+		if !strings.Contains(body, "/Type /Page ") {
+			t.Fatalf("PDF object %d is not a page: %s", pageObject, body)
+		}
+		contentIndex := strings.Index(body, "/Contents ")
+		if contentIndex < 0 {
+			t.Fatalf("PDF page object %d has no content reference: %s", pageObject, body)
+		}
+		var contentObject int
+		if _, scanErr := fmt.Sscanf(body[contentIndex:], "/Contents %d 0 R", &contentObject); scanErr != nil {
+			t.Fatalf("parse PDF page %d content reference: %v", pageObject, scanErr)
+		}
+		stream := pdfObjectBody(contentObject)
+		streamIndex := strings.Index(stream, "\\nstream\\n")
+		if streamIndex < 0 {
+			t.Fatalf("PDF content object %d has no stream", contentObject)
+		}
+		stream = stream[streamIndex+len("\\nstream\\n"):]
+		if end := strings.Index(stream, "\\nendstream"); end >= 0 {
+			stream = stream[:end]
+		} else {
+			t.Fatalf("PDF content object %d has no endstream", contentObject)
+		}
+		return stream
+	}
+	firstPageContent := pageContent(3)
+	secondPageContent := pageContent(5)
+	redPDFColor := "1.000000 0.000000 0.000000 rg"
+	bluePDFColor := "0.000000 0.000000 1.000000 rg"
+	if !strings.Contains(firstPageContent, redPDFColor) || strings.Contains(firstPageContent, bluePDFColor) {
+		t.Fatalf("first PDF page content does not isolate red paint: %s", firstPageContent)
+	}
+	if !strings.Contains(secondPageContent, bluePDFColor) || strings.Contains(secondPageContent, redPDFColor) {
+		t.Fatalf("second PDF page content does not isolate blue paint: %s", secondPageContent)
 	}
 }
 
