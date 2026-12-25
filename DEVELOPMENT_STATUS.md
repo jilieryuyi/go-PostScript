@@ -935,3 +935,10 @@
 - Strengthened `TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal`: it now uses `pdfToUnicodeCMap` for two real mappings of code 0x41 (U+00C1 and U+00C5) and page-specific encoding Differences (`/Aacute` and `/Aring`) over a StandardEncoding baseline.
 - Verifies page-local font object references, BaseFont identity, Differences serialization, ToUnicode object references, stream lengths and payloads, and distinct Unicode mappings. The same resource name `/F1` is deliberately reused on both pages.
 - **Validation:** user confirmed the complete Go test suite passed on previous HEAD `134e863`. The strengthened regression is newer and awaits a fresh full-suite run; no local test, gofmt, or vet execution is claimed.
+
+
+## Increment 3973 — end-to-end multi-page PostScript text encoding isolation (2026-12-25)
+
+- Added `TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage` to `render/render_test.go`. The test executes a real two-page PostScript source: Helvetica maps byte 0x41 to `quoteright` on page one; Courier maps the same byte to `Aacute` on page two.
+- Verifies each page's resource dictionary points to its own font object, BaseFont and Differences are page-correct, ToUnicode streams independently map 0x41 to U+2019 and U+00C1, and both content streams retain their text-show operation.
+- **Validation:** user confirmed all tests passed on preceding HEAD `6b9e5b3`. This new integration regression is committed after that run and awaits exact-HEAD execution. No Go execution, gofmt, or vet is claimed from this GitHub editing environment.
