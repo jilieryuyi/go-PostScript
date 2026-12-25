@@ -1859,3 +1859,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused render tests, and the complete Go test suite on this exact revision.
 - [ ] Validate generated files with an independent PDF parser and renderer.
 - **Status: IMPLEMENTED; VALIDATION PENDING.**
+
+## Increment 3852 — reliable SVG writer completion
+- [x] Replace the single SVG writer call with an explicit full-write loop.
+- [x] Return io.ErrShortWrite for zero-progress writes and invalid write counts; preserve underlying writer errors.
+- [x] Add a regression test using a deliberately short-writing io.Writer in the existing render test file.
+- [ ] Run gofmt, focused render tests, and the complete Go suite on this exact main HEAD.
+- **Status: IMPLEMENTED; VALIDATION PENDING.**
