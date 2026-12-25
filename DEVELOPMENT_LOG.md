@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 3971: allow Unicode-mappable glyphs through raster text path
+
+- Reproduced the reported failure: Font.StringWidth rejected `uniD83DDE00` before RenderPDF could serialize the text operation.
+- Added a shared raster glyph-code resolver. Printable ASCII and StandardEncoding glyphs keep their normal bitmap mapping; other glyph names are accepted only when GlyphNameUnicodeSequence can decode them, and are rasterized with a '?' placeholder.
+- PDF still receives the original byte string and font Encoding snapshot, so ToUnicode uses the supplementary scalar rather than the raster placeholder.
+- Added TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII, covering both `uniD83DDE00` and `eacute`.
+- Retained rejection of .notdef and names without Unicode mappings.
+- Full Go tests were not run in the GitHub editing environment.
+
 
 ## 2026-12-26 — Increment 3970 full-suite validation
 - User reports `go test ./... -json -timeout=300s` completed with all tests passing after Increment 3969.
