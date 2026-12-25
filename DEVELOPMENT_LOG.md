@@ -1,3 +1,15 @@
+## 2026-12-26 — Increment 4102 verification
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4102; marked VERIFIED.
+
+## 2026-12-26 — Increment 4103: reject cross-role PDF object aliases
+
+- Added a document-wide object-role registry for catalog, page tree, page, content, font, ToUnicode, ExtGState, image, and soft-mask objects.
+- Reject incompatible role reuse while permitting same-role sharing across pages.
+- Added five cross-role collision regressions.
+- Commits: `fd0b1009a8deafaa5b0a4db5a91a2083c87dec95` (validator), `2868df4c0b8f96d561f33a3e98ea1264cb495fb7` (tests).
+- Validation pending: gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s` on this revision.
+
 ## 2026-12-26 — Increment 4102 token lookup hardening
 
 - Resource dictionary/category lookup now finds the first executable key token rather than trusting the first raw byte substring, so an earlier fake key in a literal string does not mask the real dictionary key.
