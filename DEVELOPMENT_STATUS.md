@@ -1651,3 +1651,7 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 3853 — PDF output writer contract
 - Added a PDF regression test confirming short writes are surfaced as io.ErrShortWrite. PDF uses io.Copy, which already enforces complete writes; this increment locks that behavior in alongside the SVG writer contract.
 - Validation of the exact current HEAD remains pending.
+
+## Increment 3854 — cubic path support
+- Added graphics.State.CurveTo and registered PostScript `curveto`; the curve is transformed to device space and flattened into 24 line segments. Raster, SVG, and PDF consume the same point geometry. This is an approximation, not native cubic Bézier serialization.
+- Added graphics, VM, and SVG/PDF integration tests in existing test files. Exact-HEAD runtime validation remains pending.
