@@ -11054,3 +11054,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** corrected regression committed to `main`; Go tests have not been run in this GitHub-only editing session.
 - **Next:** after green tests, continue auditing content-stream resource discovery and operand semantics.
 - **Commit:** `2716b0d5395e3b62f223e726023487aa62e8aa11`.
+
+
+### Increment 4014 — ignore dictionary operands during PDF content token scanning (2026-12-26)
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passes after Increment 4013.
+- [x] Audit the shared content-stream tokenizer for structured operands. It previously skipped the `<<` and `>>` delimiters but emitted dictionary keys and values as if they were top-level content-stream tokens.
+- [x] Skip complete nested PDF dictionaries, including nested dictionaries, literal strings, hexadecimal strings, and comments, so operator-like values in marked-content property dictionaries cannot be mistaken for executable `Do`, `Tf`, or `gs` operators.
+- [x] Extend `TestPDFContentTokensIgnoreNonExecutableText` with fake image, font, and ExtGState operators inside nested dictionaries while retaining a real font selection after the dictionary.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestPDFContentTokensIgnoreNonExecutableText|TestValidatePDFImageReferences|TestValidatePDFFontReferences|TestValidatePDFAlphaReferences' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression are committed to `main`; the user's full-suite pass is the baseline before this increment. This session cannot execute Go tests, so formatting, compilation, and runtime validation of Increment 4014 remain pending.
+- **Next:** continue reviewing content-stream parsing boundaries and malformed structured operands without imposing assumptions on valid PDF operand-stack behavior.
+- **Commit:** `14845b6c2521fd0278ec92b7ea710478a462315b` (tokenizer), `d4484866ef5e66349b930a584148de56f1634589` (regression).
