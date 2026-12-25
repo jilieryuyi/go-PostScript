@@ -9,7 +9,7 @@ The graphics path is stored in device-space coordinates. Emitting the original P
 ## Implementation
 
 - Preserve the stroke-time CTM in each `graphics.PaintOperation`.
-- Extract the raster dash splitter into `graphics.DashPath(path, pattern, phase, ctm)`.
+- Extract the raster dash splitter into `graphics.DashPath(path, pattern, phase, ctm)` and reject invalid public pattern/phase inputs.
 - Use the same helper in raster, SVG, and PDF output paths.
 - SVG/PDF now receive explicit on-runs as independent subpaths, with line caps/joins applied by the normal stroke operation.
 - Empty dash arrays continue to mean solid strokes; vector validation still rejects invalid/all-zero patterns.
@@ -19,6 +19,7 @@ The graphics path is stored in device-space coordinates. Emitting the original P
 Updated/added in `render/render_test.go`:
 - `TestVectorBackendsPreserveStrokeDash` now checks explicit runs and phase.
 - `TestVectorDashRunsRespectNonUniformCTM` checks x2 horizontal scaling in SVG and PDF.
+- `TestDashPathRejectsInvalidPatternsAndPhase` covers negative, non-finite, and all-zero helper inputs.
 
 ## Known limitations
 
