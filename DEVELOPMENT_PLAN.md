@@ -1,7 +1,7 @@
 ## Increment 4165 — validate DOS EPS header checksum
 
 - Validate the 16-bit checksum as the XOR of the first fourteen big-endian 16-bit header words; honor the format-defined 0xFFFF sentinel that disables checksum checking.
-- Update the shared DOS EPS fixture builder to emit valid checksums and add regressions for the ignored-checksum sentinel and corrupted checksum.
+- Update the shared DOS EPS fixture builder to emit valid checksums; recalculate checksums after valid WMF/TIFF preview header edits; add regressions for the ignored-checksum sentinel and corrupted checksum.
 - Keep checksum failures classified as ErrInvalidEPSHeader; preview section range validation remains unchanged.
 - Validation: GitHub source edits only; this environment cannot execute gofmt or Go tests. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, then go test ./... -json -timeout=300s.
 - Next: execute focused/full tests and inspect whether DOS EPS compatibility requires warning-only handling for malformed checksums before expanding the real EPS corpus.
