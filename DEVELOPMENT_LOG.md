@@ -16141,3 +16141,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: dbb9d7ef053d82c6070e08bf63d416c7da55401e.
 - Validation pending: this environment cannot execute Go tests; run focused graphics tests and go test ./... -json -timeout=300s on the updated HEAD.
 
+
+## 2026-12-26 — Increment 3978: exact extended Roman glyph metrics
+- Retrieved the twelve Adobe Core 14 AFM files and checked exact advances for AE, OE, ae, oe, Oslash, Lslash, germandbls, oslash, and lslash.
+- Added a per-face extended-Roman metric table and integrated it into glyphNameAdvance. This prevents extended letters from incorrectly inheriting an ASCII placeholder or base-letter width.
+- Added 108 StringWidth cases and 108 State.Show text-position cases spanning nine glyph names and twelve Core 14 faces.
+- Confirmed all nine glyph names have Adobe Glyph List Unicode mappings, so the existing text-recording and raster-placeholder path can handle them without changing Encoding behavior.
+- Commits: 2084d0c78568a2cee6ab0d2d54bbf8238dceee3f; 89bed660993dc78599a499f8e894e36fd0209da9.
+- Validation pending: CI run for the previous compile-fix source commit remains queued; no local Go test runner is available here.
+
