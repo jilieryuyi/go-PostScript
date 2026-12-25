@@ -1,3 +1,10 @@
+## Increment 4173 — exercise DSC parsing against the existing PostScript corpus
+
+- Add one table-driven document-package integration test over the repository's existing external public-domain EPS fixture (`test-simple.eps`), public-domain Postscript fixture (`doretree.ps`), and repository-authored two-page fixture (`multipage.ps`).
+- Assert detected format, page bounds, page count, and title where present. This adds real-file parser coverage without duplicating fixture bytes or changing fixture provenance.
+- Validation: user reports `go test ./... -json -timeout=300s` passed after Increment 4172 was committed. Increment 4173 tests are newer and not yet tested; run gofmt, `go test ./document -count=1`, and the full suite.
+- Next: extend end-to-end rendering assertions using the existing public-domain EPS fixture, then broaden EPS output-format coverage.
+
 ## Increment 4172 — cover zero-length, EOF, and truncated DSC byte payloads
 
 - Add boundary regressions for both `%%BeginBinary` and `%%BeginData: ... Binary Bytes`: zero bytes, a payload ending exactly at EOF, and a declared count one byte longer than the remaining source.
