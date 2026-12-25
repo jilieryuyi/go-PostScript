@@ -2,8 +2,8 @@ package document
 
 import (
 	"encoding/binary"
-	"math"
 	"errors"
+	"math"
 	"os"
 	"strings"
 	"testing"
