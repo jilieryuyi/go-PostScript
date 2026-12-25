@@ -960,7 +960,7 @@ func TestStringWidthStandardFontFacesFromSource(t *testing.T) {
 			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
 			if err != nil { t.Fatal(err) }
-			source := fmt.Sprintf("/%s findfont 1 scalefont setfont (A) stringwidth", test.font)
+			source := "/" + test.font + " findfont 1 scalefont setfont (A) stringwidth"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
