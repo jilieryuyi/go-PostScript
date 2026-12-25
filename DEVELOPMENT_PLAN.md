@@ -1,3 +1,12 @@
+## Increment 4083 — stream raster PDF image compression into the final buffer
+
+- Continued the multi-page raster PDF memory audit. The serializer already extracted RGB/alpha samples one page at a time, but then retained an additional full compressed-image buffer before copying those compressed bytes into the final PDF buffer; transparent pages repeated the same pattern for the soft mask.
+- Added a compressed-stream object writer that reserves a fixed-width PDF /Length field, writes zlib output directly into the final PDF buffer, then patches the exact compressed byte count in place after the compressor closes.
+- Switched both DeviceRGB image streams and DeviceGray soft-mask streams to the direct writer. This removes the per-stream compressed bytes.Buffer and its full-payload copy while preserving the existing per-page sample lifetime and PDF object layout.
+- Existing raster-PDF tests decode RGB and alpha FlateDecode streams and validate their payloads; the multi-page benchmark remains available for allocation comparisons. No output-format contract or image sampling behavior was changed.
+- Validation: implementation committed directly to main. The user reports the baseline go test ./... -json -timeout=300s passed before this increment. This GitHub editing environment cannot run the repository's Go tests or gofmt, so the new implementation is not yet independently test-verified. Run gofmt -w render/pdf.go, focused raster PDF alpha/page-reference tests, BenchmarkBuildRasterPagesPDFMultiPage with -benchmem, then the full suite.
+- Next: inspect vector PDF image and soft-mask serialization for the same intermediate-buffer duplication, then profile representative multi-page PNG/JPEG-to-PDF conversion for peak allocations before further memory changes.
+
 ## Increment 4082 — lock down multipage preflight and writer failures
 
 - Extended the pre-parse validation regression coverage to RenderPages, RenderPNGPages, RenderJPEGPages, and RenderSVGPages. Each must return ErrInvalidOptions for malformed input combined with invalid dimensions, proving the shared validation boundary is used by the page APIs.
