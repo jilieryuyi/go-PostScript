@@ -813,25 +813,27 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 		{
 			name: "one-bit two-row component alignment", bits: 1,
 			red: "a040", green: "40a0", blue: "c020",
+			// PostScript image sample rows advance in image-space Y (upward),
+			// so the second source row appears first in the top-down raster.
 			want: [][]color.RGBA{
-				{{R:255,A:255},{G:255,B:255,A:255},{R:255,A:255}},
 				{{G:255,A:255},{R:255,A:255},{G:255,B:255,A:255}},
+				{{R:255,B:255,A:255},{G:255,B:255,A:255},{R:255,A:255}},
 			},
 		},
 		{
 			name: "two-bit two-row component alignment", bits: 2,
 			red: "18e4", green: "e418", blue: "708c",
 			want: [][]color.RGBA{
-				{{G:255,B:85,A:255},{R:85,G:170,B:255,A:255},{R:170,G:85,A:255}},
 				{{R:255,B:170,A:255},{R:170,G:85,A:255},{R:85,G:170,B:255,A:255}},
+				{{G:255,B:85,A:255},{R:85,G:170,B:255,A:255},{R:170,G:85,A:255}},
 			},
 		},
 		{
 			name: "four-bit two-row component alignment", bits: 4,
 			red: "f0801230", green: "0480cde0", blue: "1230f800",
 			want: [][]color.RGBA{
-				{{R:255,B:17,A:255},{G:68,B:34,A:255},{R:136,G:136,B:51,A:255}},
 				{{R:17,G:204,B:255,A:255},{R:34,G:221,B:136,A:255},{R:51,G:238,A:255}},
+				{{R:255,B:17,A:255},{G:68,B:34,A:255},{R:136,G:136,B:51,A:255}},
 			},
 		},
 	}
