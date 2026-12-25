@@ -1613,3 +1613,10 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the graphics-state error declaration syntax found during source review.
 - Commits: `95148c2f266bf43edc0c826b4271dabce6a448bb`, `cbf99d21b14d7a2d76990bbce0505ac473d964c5`, `8af28c8906fc4d15f4f30c1d48aa868f31c9ca22`, `bdd38d29cae6066304c159c0eeb99d9afa830264`.
 - Validation: pending user-run gofmt and full test suite on current main HEAD.
+
+
+## Increment 3848 — graphics package declaration repair
+
+- Rewrote the package-level graphics error values as independent `var` declarations instead of a grouped declaration. This removes the malformed grouped-declaration form reported by the user's compiler and makes the declaration block unambiguous.
+- No runtime behavior changed.
+- Validation: not run locally; request a fresh pull and full test suite.
