@@ -12741,6 +12741,7 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 		"read", "bytesavailable", "write", "closefile", "flushfile", "readhexstring", "readstring", "writestring", "writehexstring", "readline",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
 		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
+		"gsave", "grestore",
 	} {
 		if !registry.Has(name) {
 			t.Errorf("standard registry is missing %q", name)
