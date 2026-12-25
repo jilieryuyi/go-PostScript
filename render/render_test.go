@@ -14,6 +14,7 @@ import (
 	"io"
 	"math"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -2511,6 +2512,58 @@ func TestBuildPDFWithFontResourcesDoesNotMutateCallerResources(t *testing.T) {
 	}
 	if !bytes.Equal(first, second) {
 		t.Fatal("reusing identical caller resources produced different PDF output")
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 77 {
+		t.Fatalf("caller font ToUnicode object number = %d; want unchanged value 77", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller font ToUnicode bytes were modified")
+	}
+	if got := images[0].ObjectNumber; got != 91 {
+		t.Fatalf("caller image object number = %d; want unchanged value 91", got)
+	}
+	if got := images[0].SoftMaskObjectNumber; got != 92 {
+		t.Fatalf("caller image soft-mask object number = %d; want unchanged value 92", got)
+	}
+}
+
+func TestBuildPDFWithFontResourcesSupportsConcurrentCallerResourceReuse(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 77,
+		},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{10, 20, 30}, Alpha: []byte{40},
+		ObjectNumber: 91, SoftMaskObjectNumber: 92,
+	}}
+	content := []byte("/Im1 Do\n")
+	const workers = 16
+	outputs := make([][]byte, workers)
+	var wait sync.WaitGroup
+	wait.Add(workers)
+	for index := range outputs {
+		go func(index int) {
+			defer wait.Done()
+			outputs[index] = buildPDFWithFontResources(content, 10, 10, fonts, images)
+		}(index)
+	}
+	wait.Wait()
+
+	if len(outputs[0]) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	for index, output := range outputs {
+		if len(output) == 0 {
+			t.Fatalf("worker %d returned no PDF output", index)
+		}
+		if !bytes.Equal(output, outputs[0]) {
+			t.Fatalf("worker %d produced non-deterministic PDF output", index)
+		}
 	}
 	if got := fonts["F1"].ToUnicodeObjectNumber; got != 77 {
 		t.Fatalf("caller font ToUnicode object number = %d; want unchanged value 77", got)
