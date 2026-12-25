@@ -795,3 +795,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 fuzz campaigns only after coverage closure.
 - **Status: GO MODULE / COVERAGE / FUZZ GATES AUDITED; EXECUTION STILL BLOCKED BY NETWORK DNS.** No production or test source edits. No test, coverage, or fuzz success is claimed. CI ignored.
 
+
+
+## Increment 3751 — fresh exact-main checkout retry (2026-12-25)
+
+- [x] Reconciled the current `main` HEAD as `16a03c2b14c0781cf9ea95003cd0a77f416b2d8d`.
+- [x] Rechecked the available execution workspace: Go 1.23.2 is installed, but the current directory is `/` and contains no repository checkout or `go.mod`.
+- [x] Retried `git clone --depth 1 https://github.com/jilieryuyi/go-PostScript.git /tmp/go-PostScript`; it failed before transfer because DNS could not resolve `github.com`.
+- [x] Re-read the committed `coverage.sh`: acceptance still requires the full uncached suite and exactly 100.0% statement coverage independently for Lexer, Object, Parser, and VM.
+- [ ] Obtain an executable checkout of this exact revision; run `go test ./... -json -timeout=300s` from the module root and retain the actual JSON result.
+- [ ] Run `./coverage.sh`, then add only evidence-driven tests to the existing seven test files for measured uncovered blocks.
+- [ ] After all four package coverage gates reach 100.0%, run the six Tier-1 fuzz campaigns.
+- **Status: CHECKOUT RETRY BLOCKED BY DNS / TEST COMMAND NOT EXECUTED / COVERAGE UNMEASURED.** No test success, coverage percentage, or fuzz success is claimed. No production/test source changes. CI ignored.
