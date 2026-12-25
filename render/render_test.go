@@ -539,9 +539,11 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if !strings.HasPrefix(imageElement.Href,dataPrefix){t.Fatalf("SVG image href=%q; want embedded PNG data URI",imageElement.Href)}
  imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
  embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
- if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left=%+v",got)}
- if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG bottom-left=%+v",got)}
- if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("embedded SVG bottom-right=%+v",got)}
+ // Embedded PNG rows follow the PostScript image-space sample order.
+ // The image transform maps the last source row to the top of the page.
+ if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG top-left source pixel=%+v",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG bottom-left source pixel=%+v",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
  pdfBytes:=pdfOutput.Bytes()
  for _,fragment:=range []string{"/XObject << /Im1 5 0 R >>","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
