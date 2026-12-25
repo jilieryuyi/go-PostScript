@@ -198,6 +198,11 @@ func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 	binary.LittleEndian.PutUint32(data[4:8], offset)
 	binary.LittleEndian.PutUint32(data[8:12], length)
 	copy(data[int(offset):], ps)
+	var checksum uint16
+	for i := 0; i < 28; i += 2 {
+		checksum ^= binary.BigEndian.Uint16(data[i : i+2])
+	}
+	binary.BigEndian.PutUint16(data[28:30], checksum)
 	return data
 }
 
@@ -212,6 +217,18 @@ func TestExtractPostScript(t *testing.T) {
 	got, err = ExtractPostScript(binaryEPS)
 	if err != nil { t.Fatal(err) }
 	if string(got) != string(ps) { t.Fatalf("DOS EPS source extraction = %q", got) }
+
+	// The format permits 0xFFFF to disable checksum verification.
+	unchecked := append([]byte(nil), binaryEPS...)
+	binary.BigEndian.PutUint16(unchecked[28:30], 0xFFFF)
+	if got, err := ExtractPostScript(unchecked); err != nil || string(got) != string(ps) {
+		t.Fatalf("DOS EPS with ignored checksum: source=%q err=%v", got, err)
+	}
+	corrupt := append([]byte(nil), binaryEPS...)
+	corrupt[29] ^= 0x01
+	if _, err := ExtractPostScript(corrupt); !errors.Is(err, ErrInvalidEPSHeader) {
+		t.Fatalf("corrupt DOS EPS checksum error = %v, want ErrInvalidEPSHeader", err)
+	}
 
 	if _, err := ExtractPostScript([]byte("not PostScript")); !errors.Is(err, ErrUnknownFormat) {
 		t.Fatalf("unknown source error = %v", err)
