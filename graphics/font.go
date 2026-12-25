@@ -2,7 +2,6 @@ package graphics
 
 import (
 	"fmt"
-	"math"
 )
 
 // Font describes the selected PostScript font program and its FontMatrix.
