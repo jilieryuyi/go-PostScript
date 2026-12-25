@@ -1348,14 +1348,15 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 		}
 		return string(pdf[start : start+end])
 	}
-	pageResources := func(pageObject int) (imageObject, contentObject int) {
+	pageResources := func(pageObject int, imageName string) (imageObject, contentObject int) {
 		t.Helper()
 		page := objectBody(pageObject)
-		resourceAt := strings.Index(page, "/XObject << /Im1 ")
+		resourcePattern := fmt.Sprintf("/XObject << /%s ", imageName)
+		resourceAt := strings.Index(page, resourcePattern)
 		if resourceAt < 0 {
-			t.Fatalf("page %d has no Im1 resource: %s", pageObject, page)
+			t.Fatalf("page %d has no %s resource: %s", pageObject, imageName, page)
 		}
-		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /%s %d 0 R", &imageName, &imageObject); err != nil {
 			t.Fatalf("parse page %d image reference: %v", pageObject, err)
 		}
 		contentAt := strings.Index(page, "/Contents ")
@@ -1368,8 +1369,8 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 		return imageObject, contentObject
 	}
 
-	firstImage, firstContent := pageResources(3)
-	secondImage, secondContent := pageResources(7)
+	firstImage, firstContent := pageResources(3, "Im1")
+	secondImage, secondContent := pageResources(7, "Im2")
 	if firstImage != 5 || firstContent != 4 || secondImage != 9 || secondContent != 8 {
 		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 5/4 and 9/8", firstImage, firstContent, secondImage, secondContent)
 	}
@@ -1388,7 +1389,7 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 		t.Fatalf("opaque second-page image has unexpected soft mask: %s", objectBody(secondImage))
 	}
 	if !strings.Contains(objectBody(firstContent), "/Im1 Do") ||
-		!strings.Contains(objectBody(secondContent), "/Im1 Do") {
+		!strings.Contains(objectBody(secondContent), "/Im2 Do") {
 		t.Fatal("each page content stream must paint its own Im1 resource")
 	}
 
