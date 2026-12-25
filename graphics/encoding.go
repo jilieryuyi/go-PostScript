@@ -79,7 +79,8 @@ func StandardEncodingCode(glyphName string) (byte, bool) {
 // unicodeByGlyphName is the compact Adobe glyph-name mapping used for text extraction.
 var unicodeByGlyphName = map[string]rune{
 		"space": ' ', "exclam": '!', "quotedbl": '"', "numbersign": '#',
-		"dollar": ' '(', "parenright": ')', "asterisk": '*', "plus": '+',
+		"dollar": '$', "percent": '%', "ampersand": '&', "quoteright": '\u2019',
+		"parenleft": '(', "parenright": ')', "asterisk": '*', "plus": '+',
 		"comma": ',', "hyphen": '-', "period": '.', "slash": '/',
 		"colon": ':', "semicolon": ';', "less": '<', "equal": '=',
 		"greater": '>', "question": '?', "at": '@', "bracketleft": '[',
