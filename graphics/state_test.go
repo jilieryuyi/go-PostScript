@@ -38,7 +38,8 @@ func TestGraphicsTransformAndErrors(t *testing.T) {
 	if err:=state.MoveTo(1,2);err!=nil{t.Fatal(err)}
 	p:=state.Path()[0].Points[0]
 	if p!=(Point{3,5}){t.Fatalf("transformed point = %+v",p)}
-	if err:=state.SetLineWidth(0);!errors.Is(err,ErrInvalidLineWidth){t.Fatalf("line width error = %v",err)}
+	if err:=state.SetLineWidth(-1);!errors.Is(err,ErrInvalidLineWidth){t.Fatalf("negative line width error = %v",err)}
+	if err:=state.SetLineWidth(0);err!=nil{t.Fatalf("zero-width hairline was rejected: %v",err)}
 	if err:=state.SetRGB(2,0,0);!errors.Is(err,ErrInvalidNumber){t.Fatalf("color error = %v",err)}
 }
 
