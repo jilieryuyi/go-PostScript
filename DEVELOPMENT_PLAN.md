@@ -1566,3 +1566,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add remaining composite-copy error precedence and scanner/BOS/file/control-flow residual branches.
 - **Progress: 5/6 checklist items complete (83.3%). Status: STRING INTERVAL/SEARCH/CONVERSION CASES AUTHORED; RESIDUAL BRANCHES OPEN.**
 - New grouped file `vm/coverage_string_test.go` contains related string-domain tests; no further small files. Go execution deferred. CI ignored.
+
+
+## Increment 3823 — VM general file operator cases and test-file consolidation
+- [x] Add `bytesavailable` valid and invalid operand cases.
+- [x] Add `read` success, EOF, unreadable-file, non-EOF reader error, and stack-overflow byte restoration.
+- [x] Add `write` success, invalid byte/type, and short-write cases.
+- [x] Add `writestring`/`writehexstring` success and malformed string cases.
+- [x] Add `closefile`/`flushfile` success and host failure/operand-preservation cases.
+- [x] Consolidate the VM numeric, string, and file operator additions into one grouped `vm/coverage_operators_test.go`; remove the two intermediate domain files.
+- [ ] Continue residual file lifecycle/error branches, scanner/BOS valid frames, bind and remaining control-flow/math operators.
+- **Progress: 6/7 checklist items complete (85.7%). Status: FILE OPERATOR CASES AUTHORED; RESIDUALS OPEN.**
+- No Go tests executed in this session. CI ignored.

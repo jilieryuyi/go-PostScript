@@ -1384,3 +1384,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added string creation, getinterval/putinterval, search/anchorsearch, cvs/cvrs cases for success, range, access, malformed operands, and stack atomicity.
 - Grouped these domain tests in `vm/coverage_string_test.go`; no proliferation of individual test files.
 - Remaining copy error precedence, scanner/BOS/file/control-flow residuals remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3823 — VM general file operators and consolidation
+- Added bytesavailable/read/write/writestring/writehexstring/closefile/flushfile tests for normal, error, EOF, short-write, stack-overflow, and operand-preservation paths.
+- Consolidated VM numeric, string, and file additions into `vm/coverage_operators_test.go`; removed intermediate numeric/string test files to keep the file count down.
+- Remaining file lifecycle errors, valid BOS frames, bind, and residual control-flow/math branches remain open. No Go execution claimed. CI ignored.

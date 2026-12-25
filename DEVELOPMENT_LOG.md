@@ -15791,3 +15791,9 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3822: VM string intervals/search/conversion
 - Added grouped string creation, interval, search/anchorsearch, cvs/cvrs operator tests in one domain test file.
 - No Go tests executed in this session; continue residual scanner/BOS/file/control-flow cases before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3823: VM general file operators
+- Added general file operator coverage for bytesavailable, read/write, writestring/writehexstring, closefile, and flushfile.
+- Consolidated the new VM domain tests into one `coverage_operators_test.go` file and removed the intermediate domain files.
+- Tests not executed in this session; continue residual lifecycle/BOS/bind/control-flow/math cases before user validation. CI ignored.
