@@ -1,3 +1,11 @@
+## Increment 4041 — per-page PDF image resource deduplication (2026-12-26)
+
+- Updated PDF vector content generation to SHA-256 fingerprint decoded image dimensions, alpha presence, RGB samples, and alpha samples.
+- Repeated identical pixel payloads on one page now share a single XObject name/object while retaining independent placement matrices, clipping, and paint order.
+- Different alpha payloads remain distinct; deduplication is scoped to one page, preserving the existing page-local resource boundary.
+- Added TestPDFReusesIdenticalImageResourcesWithinPage for repeated partial-alpha images at distinct transforms and a distinct-alpha control image.
+- User-reported full-suite baseline on parent HEAD cc737fc8416eb05f463c08131aabc10710bd803a passed; this increment still requires gofmt and targeted/full test execution.
+
 ## Increment 4040 — multi-page PDF support documentation (2026-12-26)
 
 - Updated the README conversion matrix: PDF is a multi-page PDF 1.4 output backend, not single-page-only.
