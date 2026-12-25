@@ -4106,3 +4106,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this addition. Go formatting and test execution are unavailable in this GitHub-only editing session; this new regression remains unverified until run in a Go-enabled checkout.
 - Next: add an SVG/PDF serialization regression for a closed, dashed cubic seam, then return to broader PS/EPS conversion compatibility and execute focused plus full tests in a Go-enabled environment.
 
+## Increment 4052 — verify SVG/PDF serialization of closed cubic dash seams
+
+- Added `TestVectorBackendsSerializeClosedCubicDashSeamAsNativeCurves` to `render/render_test.go`.
+- Exercises the public PostScript-to-SVG and PostScript-to-PDF conversion paths with a closed contour made from one cubic Bézier whose endpoint returns to its start and an explicit dash pattern.
+- Verifies both vector backends expand the dash pattern into explicit geometry, retain multiple native cubic dash pieces, and emit matching cubic-piece counts.
+- Verifies the partial seam-crossing dash is not serialized as a closed subpath (`Z` in SVG or `h` in PDF).
+- Test commit: 3e9d0899054c80f82aa85e373657068a4c8bba8e.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this test was added. This editing environment cannot run Go or gofmt, so the new regression has not been executed here.
+- Next: broaden PS/EPS conversion compatibility work beyond dash handling, prioritizing observable output correctness and paired regression coverage across raster and vector backends.
+
