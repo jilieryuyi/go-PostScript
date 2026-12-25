@@ -15835,4 +15835,4 @@ The initial inventory note overstated the object package production-file count. 
 - Added `document.ExtractPostScript` for ASCII sources and validated DOS EPS embedded PS sections; `Parse` now shares that validation path.
 - Added extraction tests and an integration-style metadata check against `testdata/postscript/test-simple.eps`.
 - No Go commands were run; the added test cases are not yet verified by execution.
-- Commits: dae829f7d090bb2493385dba981bc27ec90b; f5b89d1fa8864729bab2908b269ef3924f547dd0.
+- Commits: dae829f7d090bb2493385fc55dba981bc27ec90b; f5b89d1fa8864729bab2908b269ef3924f547dd0.
