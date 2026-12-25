@@ -1430,3 +1430,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Resume feature/test implementation from the highest-priority measured or source-confirmed language gap; do not claim a feature complete from registration/name presence alone.
 - [ ] Obtain the user's local test/coverage evidence for the latest authored test batches. This environment can read/write GitHub text but cannot execute Go or shell commands; no local execution is claimed.
 - **Status: POLICY RESTORED / IMPLEMENTATION PENDING.** No language-feature or operator coverage percentage is currently established by this increment.
+
+## Increment 3829 — complete PLRM3 standard error-name classification (2026-12-25)
+
+- [x] Cross-checked the standard error-name set against PLRM3 §3.11 and §8.1 (28 names, including VMerror and the special interrupt/timeout names).
+- [x] Added stable VM error sentinels for the previously unrepresented standard categories.
+- [x] Extended PostScriptErrorName to classify all 28 standard error names through wrapped error chains.
+- [x] Added one focused table-driven test file, vm/error_coverage_test.go, for all 28 mappings and rejection of unclassified host errors. The existing vm/vm_test.go is multi-megabyte; the cohesive error-classification suite is kept in one separate file rather than splitting by individual error.
+- [ ] Expand initial errordict from its current 10 installed handlers to the full standard error set, preserving PLRM3 special handling for interrupt and timeout.
+- [ ] Run gofmt and go test ./vm; then run go test ./... -json -timeout=300s.
+- **Status: IMPLEMENTATION AND TESTS COMMITTED; EXECUTION NOT VERIFIED IN THIS SESSION.** Error-name classification is PARTIAL overall until errordict installation and error initiation/stack semantics are completed. No coverage percentage claimed.
+- **Commits:** vm sentinel definitions and classification (see preceding main commits); test suite commit df3db232741b1633d37679756fd8b0f771c15b07.
+- **Normative sources:** Adobe PLRM3 §3.11 and §8.1 (official PDF: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf). The standard error table lists configurationerror, dictfull, dictstackoverflow, dictstackunderflow, execstackoverflow, handleerror, interrupt, invalidaccess, invalidexit, invalidfileaccess, invalidfont, invalidrestore, ioerror, limitcheck, nocurrentpoint, rangecheck, stackoverflow, stackunderflow, syntaxerror, timeout, typecheck, undefined, undefinedfilename, undefinedresource, undefinedresult, unmatchedmark, unregistered, and VMerror.
