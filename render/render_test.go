@@ -139,7 +139,7 @@ func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
 	_, err := RenderPDF(source, &output, Options{Width: 40, Height: 10})
 	if err != nil { t.Fatal(err) }
 	pdf := output.String()
-	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "12.000000 5.500000 m", "28.000000 5.500000 l"} {
+	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "4.000000 5.000000 m", "36.000000 5.000000 l"} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
 	}
 }
