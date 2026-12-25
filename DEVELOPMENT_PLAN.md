@@ -3706,3 +3706,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add a two-page PostScript regression using the same Helvetica base font on both pages but different custom Encoding glyph names: f_f_i on page one and f_f_l on page two.
 - Assert each page's glyph name and multi-scalar UTF-16BE destination are serialized, with separate font resources and ToUnicode CMaps.
 - User reported the full suite passed on the prior revision (after Increment 4007). Re-run the focused test and full suite after this increment.
+
+## Increment 4009 — preserve multi-scalar glyph boundaries in SVG text runs
+
+- Diagnose the reported SVG regression: one PostScript `show` containing bytes A/B was stored as one text operation. Unicode decoding concatenated the `f_f_i` and `f_f_l` glyph sequences into `ffiffl`, losing the source glyph boundary required by vector text serialization.
+- Update `graphics.State.Show` to keep multi-scalar glyphs as independent text operations while retaining adjacent single-scalar glyphs in grouped runs. Each run carries its own device-space origin and exact AFM-derived advance; the final text position is calculated from the prevalidated per-byte advances.
+- Preserve paint ordering, font/Encoding snapshots, clipping snapshots, and compact operations for ordinary text. Existing renderer regression `TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences` exercises SVG and PDF behavior.
+- Validation: source committed directly to `main`. This GitHub editing environment cannot execute `gofmt`, focused Go tests, or `go test ./... -json -timeout=300s`; all runtime validation remains pending. Do not mark the regression fixed until the focused test and full suite pass in a Go-enabled checkout.
+- Next: run the focused ligature test and full suite; if successful, continue with text-run placement regressions covering mixed ordinary/ligature glyphs and character-spacing operators.
