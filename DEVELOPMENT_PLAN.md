@@ -1,3 +1,12 @@
+## Increment 4081 — preflight shared render options before parsing
+
+- Continued the converter API audit and found that the common render pipeline validated DPI, dimensions, pixel limits, and interpreter stack limits only after document.LoadProgram had parsed the input and page bounds had been extracted.
+- Added validateRenderOptions and invoke it at the entry to renderWithPageDelivery. This gives raster, PNG, JPEG, SVG, PDF, and their page-oriented paths one shared early validation boundary; malformed or oversized input is not parsed when caller-supplied options are already invalid.
+- Removed the later duplicate option checks while retaining page-bound-dependent raster dimension validation after document loading.
+- Added TestRenderValidatesOptionsBeforeParsingInput to assert ErrInvalidOptions takes precedence over malformed PostScript consistently for Render, RenderPNG, RenderJPEG, RenderSVG, and RenderPDF.
+- Validation: implementation and regression test committed directly to main. The user's reported full-suite pass applies to the revision before this increment; this GitHub editing session cannot run gofmt or Go tests. Run gofmt -w render/render.go render/render_test.go, the focused preflight test, then go test ./... -json -timeout=300s.
+- Next: extend preflight coverage to page APIs and verify that option-error precedence, nil-writer precedence, and output-writer failures remain consistent across single-page and multipage conversion.
+
 ## Increment 4080 — preflight single-page JPEG quality
 
 - Found an API consistency and resource-use issue: RenderJPEG previously executed the complete PS/EPS input before the raster encoder rejected an out-of-range quality, while RenderJPEGPages already validated quality before parsing or executing the document.
