@@ -5054,6 +5054,19 @@ showpage
 	}
 }
 
+func TestRenderJPEGValidatesQualityBeforeExecutingInput(t *testing.T) {
+	for _, quality := range []int{0, 101} {
+		var output bytes.Buffer
+		_, err := RenderJPEG([]byte("not a PostScript document"), &output, quality, nil, Options{})
+		if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+			t.Errorf("quality %d error = %v; want ErrInvalidJPEGQuality before input parsing", quality, err)
+		}
+		if output.Len() != 0 {
+			t.Errorf("quality %d wrote %d bytes before rejecting the options", quality, output.Len())
+		}
+	}
+}
+
 func TestRenderJPEGPagesValidatesQualityBeforeExecutingInput(t *testing.T) {
 	for _, quality := range []int{0, 101} {
 		_, _, err := RenderJPEGPages([]byte("not a PostScript document"), quality, nil, Options{})
