@@ -7,7 +7,6 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"io"
 	"math"
 	"strconv"
 	"strings"
@@ -178,8 +177,7 @@ func parseDSC(source []byte, info *Info) error {
 		}
 	}
 	if err := scanner.Err(); err != nil {
-		if errors.Is(err, bufio.ErrTooLong) { return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine) }
-		if !errors.Is(err, io.EOF) { return err }
+		return fmt.Errorf("%w: reading DSC metadata: %v", ErrInvalidDSC, err)
 	}
 	return nil
 }
