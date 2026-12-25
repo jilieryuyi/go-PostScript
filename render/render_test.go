@@ -51,3 +51,14 @@ func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
 		t.Fatalf("upper-page pixel = %+v; want transparent", got)
 	}
 }
+
+
+func TestRenderEPSSetGrayRectFill(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0.25 setgray 2 2 6 6 rectfill\n")
+	surface, _, err := Render(source, Options{})
+	if err != nil { t.Fatal(err) }
+	got := surface.RGBA().RGBAAt(5, 5)
+	if got != (color.RGBA{R:64, G:64, B:64, A:255}) {
+		t.Fatalf("gray rectfill pixel = %+v; want opaque 64 gray", got)
+	}
+}
