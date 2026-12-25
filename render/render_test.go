@@ -3266,6 +3266,64 @@ func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
 
 // A non-uniform, sheared CTM must compose with the font matrix in both
 // vector backends without dropping either off-diagonal component.
+// FontMatrix shear, non-uniform scale, translation, and the user CTM must
+// compose into one consistent text basis and glyph origin in both backends.
+func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with composed FontMatrix and CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	svgStart := strings.Index(svg, `transform="matrix(`)
+	if svgStart < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	svgValues := svg[svgStart+len(`transform="matrix(`):]
+	svgEnd := strings.Index(svgValues, `)"`)
+	if svgEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgValues[:svgEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG text matrix (%d values, %v): %s", n, err, svg)
+	}
+	wantSVG := [6]float64{0.0205, -0.011, -0.0085, 0.0315, 29.047, 28.9}
+	for i := range wantSVG {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
+			t.Errorf("SVG composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with composed FontMatrix and CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	marker := strings.Index(pdf, " Tm\n")
+	if marker < 0 {
+		t.Fatalf("PDF text matrix missing: %s", pdf)
+	}
+	lineStart := strings.LastIndex(pdf[:marker], "\n")
+	if lineStart < 0 {
+		lineStart = 0
+	}
+	line := strings.TrimSpace(pdf[lineStart:marker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f",
+		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
+		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
+	}
+	wantPDF := [6]float64{0.0205, -0.011, 0.0085, -0.0315, 29.047, 28.9}
+	for i := range wantPDF {
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
+			t.Errorf("PDF composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
+		}
+	}
+}
+
 func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
 
