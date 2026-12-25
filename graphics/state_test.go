@@ -2,6 +2,7 @@ package graphics
 
 import (
 	"errors"
+	"image"
 	"image/color"
 	"math"
 	"reflect"
