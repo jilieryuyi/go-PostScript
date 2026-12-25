@@ -171,6 +171,7 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 		}
 		pages = append(pages, snapshot)
 	}
+	info.Pages = len(pages)
 	return pages, info, nil
 }
 
