@@ -1,3 +1,11 @@
+## Increment 4150 — verify final page delivery without showpage
+
+- Added a cross-backend regression for a two-page PostScript stream where page one ends with `showpage` but page two contains visible paint and reaches EOF without another `showpage`.
+- The test checks PNG/JPEG/SVG/PDF page counts, raster color samples, vector color isolation, and the PDF page tree. It specifically guards against dropping the final page or accidentally appending it to the preceding page.
+- The existing implementation already contains final-page snapshot logic in raster, SVG, and PDF paths; this increment pins that behavior with an executable regression rather than changing production code without evidence.
+- Validation: source inspection only; Go tests and gofmt were not run in this GitHub-only editing session. Run gofmt, the focused render test, the existing multi-page test, and the full suite after pulling.
+- Next: extend real PS/EPS conversion coverage to mixed vector/text/image content on consecutive pages and verify resources are isolated across page boundaries.
+
 ## Increment 4149 — restore Dore Tree trailer after cleardictstack
 
 - Confirmed the current corpus manifest entry 5 already contains parser tests, render tests, and expected assertions, and the current parser validator already recognizes `repository-authored-integration-fixture`. The reported manifest diagnostics therefore came from a checkout older than the current main source; sync main before rerunning.
