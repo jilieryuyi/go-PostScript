@@ -1,3 +1,11 @@
+## Increment 4024 — clipping-path continuity across showpage (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added `TestVectorBackendsPreserveClipAcrossShowPage` in `render/render_test.go`. It establishes a clip before the first `showpage`, paints only after the page boundary, and checks SVG and PDF retain and apply that clip on page 2.
+- SVG checks the first page remains empty and the second contains a valid clipPath reference. PDF checks page 1 has no clip operator and page 2 has the clipping and fill operators.
+- This checks graphics-state continuity for clipping independently of page-local paint snapshots.
+- New test has not been run in a Go-enabled environment; no post-change pass is claimed.
+
 ## Increment 4023 — showpage graphics-state continuity regression (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the previous main revision.
