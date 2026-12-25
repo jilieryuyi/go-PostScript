@@ -3786,3 +3786,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Production rendering code is unchanged because the reported values are consistent with the existing backend coordinate conversions; this is a regression-test expectation correction.
 - Validation: change committed to main. Tests have not been executed in this environment; the user must rerun the focused shear/rotation tests and the full suite. No pass is claimed.
 - Next: verify the transform regressions pass, then add targeted nested `gsave`/`grestore` tests to ensure text matrix and origin snapshots use the correct restored CTM.
+
+## Increment 4018 — verify text placement across nested graphics-state restores
+
+- Record the user's successful `go test ./... -json -timeout=300s` run on the preceding main revision as the baseline before this regression was added.
+- Add a focused graphics-state regression for a text run painted under a sheared/non-uniform CTM, followed by text after restoring an inner scale CTM and then the outer identity CTM.
+- Assert each recorded glyph retains the linear matrix active at its paint point, later glyph origins continue from the device-space text cursor, and the final cursor and graphics-state depth are correct.
+- Keep the test in the existing `graphics/state_test.go`; no production behavior is changed without a failing behavioral test.
+- Validation: committed directly to `main`. The user's reported full-suite pass predates this added regression; Go execution is not available through the GitHub editing connection, so the new focused test and full suite remain to be run in a Go-enabled checkout. No post-change test pass is claimed.
+- Next: run `gofmt -w graphics/state_test.go`, `go test ./graphics -run TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore -count=1`, then `go test ./... -json -timeout=300s`. If green, add an end-to-end PS-to-SVG/PDF counterpart that verifies emitted text origins and matrices across nested `gsave`/`grestore`.
