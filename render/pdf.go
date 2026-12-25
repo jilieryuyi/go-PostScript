@@ -82,23 +82,31 @@ type pdfVectorPage struct {
 	images []pdfImageResource
 }
 
+type pdfFontReference struct {
+	name   string
+	object int
+}
+
+type pdfVectorPageResources struct {
+	fonts         []pdfFontReference
+	images        []pdfImageResource
+	contentObject int
+	pageObject    int
+}
+
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	type pageResources struct {
-		fonts []struct { name string; object int }
-		images []pdfImageResource
-		contentObject int
-		pageObject int
-	}
-	resources := make([]pageResources, len(pages))
+	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
 	for pageIndex, page := range pages {
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
 		fontNames := make([]string, 0, len(page.fonts))
-		for name := range page.fonts { fontNames = append(fontNames, name) }
+		for name := range page.fonts {
+			fontNames = append(fontNames, name)
+		}
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
 			font := page.fonts[name]
@@ -109,7 +117,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				nextObject++
 			}
 			page.fonts[name] = font
-			resources[pageIndex].fonts = append(resources[pageIndex].fonts, struct { name string; object int }{name, fontObject})
+			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject})
 		}
 		resources[pageIndex].images = append([]pdfImageResource(nil), page.images...)
 		for imageIndex := range resources[pageIndex].images {
@@ -135,19 +143,25 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
 	var kids strings.Builder
 	kids.WriteByte('[')
-	for _, resource := range resources { fmt.Fprintf(&kids, " %d 0 R", resource.pageObject) }
+	for _, resource := range resources {
+		fmt.Fprintf(&kids, " %d 0 R", resource.pageObject)
+	}
 	kids.WriteString(" ]")
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
 	for index, page := range pages {
 		var pageResources strings.Builder
 		if len(resources[index].fonts) > 0 {
 			pageResources.WriteString(" /Font <<")
-			for _, font := range resources[index].fonts { fmt.Fprintf(&pageResources, " /%s %d 0 R", font.name, font.object) }
+			for _, font := range resources[index].fonts {
+				fmt.Fprintf(&pageResources, " /%s %d 0 R", font.name, font.object)
+			}
 			pageResources.WriteString(" >>")
 		}
 		if len(resources[index].images) > 0 {
 			pageResources.WriteString(" /XObject <<")
-			for _, image := range resources[index].images { fmt.Fprintf(&pageResources, " /%s %d 0 R", image.Name, image.ObjectNumber) }
+			for _, image := range resources[index].images {
+				fmt.Fprintf(&pageResources, " /%s %d 0 R", image.Name, image.ObjectNumber)
+			}
 			pageResources.WriteString(" >>")
 		}
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", width, height, pageResources.String(), resources[index].contentObject)
@@ -181,11 +195,17 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		for _, image := range resources[index].images {
 			var compressed bytes.Buffer
 			compressor := zlib.NewWriter(&compressed)
-			if _, err := compressor.Write(image.RGB); err != nil { return nil, fmt.Errorf("render: compress PDF image: %w", err) }
-			if err := compressor.Close(); err != nil { return nil, fmt.Errorf("render: finish PDF image: %w", err) }
+			if _, err := compressor.Write(image.RGB); err != nil {
+				return nil, fmt.Errorf("render: compress PDF image: %w", err)
+			}
+			if err := compressor.Close(); err != nil {
+				return nil, fmt.Errorf("render: finish PDF image: %w", err)
+			}
 			var imageObject bytes.Buffer
 			mask := ""
-			if image.SoftMaskObjectNumber != 0 { mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber) }
+			if image.SoftMaskObjectNumber != 0 {
+				mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
+			}
 			fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, compressed.Len(), mask)
 			imageObject.Write(compressed.Bytes())
 			imageObject.WriteString("\nendstream")
@@ -193,8 +213,12 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if image.SoftMaskObjectNumber != 0 {
 				var alphaCompressed bytes.Buffer
 				alphaWriter := zlib.NewWriter(&alphaCompressed)
-				if _, err := alphaWriter.Write(image.Alpha); err != nil { return nil, fmt.Errorf("render: compress PDF alpha: %w", err) }
-				if err := alphaWriter.Close(); err != nil { return nil, fmt.Errorf("render: finish PDF alpha: %w", err) }
+				if _, err := alphaWriter.Write(image.Alpha); err != nil {
+					return nil, fmt.Errorf("render: compress PDF alpha: %w", err)
+				}
+				if err := alphaWriter.Close(); err != nil {
+					return nil, fmt.Errorf("render: finish PDF alpha: %w", err)
+				}
 				var maskObject bytes.Buffer
 				fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, alphaCompressed.Len())
 				maskObject.Write(alphaCompressed.Bytes())
@@ -205,7 +229,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	xrefOffset := output.Len()
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
-	for number := 1; number <= objectCount; number++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number]) }
+	for number := 1; number <= objectCount; number++ {
+		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
+	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
 	return output.Bytes(), nil
 }
