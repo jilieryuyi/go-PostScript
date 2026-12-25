@@ -2302,3 +2302,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add focused regression tests for rangecheck-before-state ordering and valid operands without a graphics state.
 - [ ] Run gofmt, focused VM tests, and the full test suite on this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
+
+
+### Increment 3893 follow-up — isolate CMYK rangecheck fixture
+
+- [x] Give the existing typecheck/rangecheck table a valid graphics state, so it tests the colorant error rather than failing earlier on missing test setup.
+- [x] Keep the dedicated no-graphics-state regression test to verify rangecheck precedence independently.
+- [ ] Run focused and full Go test suites.
