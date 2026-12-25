@@ -11065,3 +11065,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** implementation and regression are committed to `main`; the user's full-suite pass is the baseline before this increment. This session cannot execute Go tests, so formatting, compilation, and runtime validation of Increment 4014 remain pending.
 - **Next:** continue reviewing content-stream parsing boundaries and malformed structured operands without imposing assumptions on valid PDF operand-stack behavior.
 - **Commit:** `14845b6c2521fd0278ec92b7ea710478a462315b` (tokenizer), `d4484866ef5e66349b930a584148de56f1634589` (regression). A follow-up source reread corrected over-escaped Go rune literals before validation (`ddd0216d0a996b3e49dee707d105fda171f0da7f`).
+
+
+### Increment 4098 — validate PDF resource objects in physical serialization order (2026-12-26)
+- [x] Identify that `validatePDFResourceObjectTypes.objectBody` derived an object's end offset from `offsets[number+1]`, incorrectly assuming physical object order always matches object-number order.
+- [x] Build object extents by sorting all xref offsets physically, reject duplicate/invalid extents, and map the resulting ranges back to object numbers.
+- [x] Add a regression that serializes the valid catalog/page/content/resource fixture in a deliberately different physical order and requires resource validation to accept it.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestValidatePDFResourceObjectTypes|TestValidatePDFObjectReferences|TestValidatePDFWrittenObjects' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** production and regression commits are on `main`; this GitHub editing session cannot execute Go commands. The user's reported full-suite pass is the baseline before this increment; this increment is not yet verified.
+- **Next:** run the focused and full test commands on the exact latest `main) revision. If green, continue strict validation of PDF resource dictionary key/value pairing and duplicate-key ambiguity without rejecting valid PDF object ordering.
+- **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470` (production), `49bab04059bc691c989dd5f5f8a89fa8c883b55b` (regression).
