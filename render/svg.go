@@ -166,7 +166,10 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	if operation.Fill && fillPathData != "" {
 		fillRule := "nonzero"
 		if operation.FillRule == graphics.ClipEvenOdd { fillRule = "evenodd" }
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\n", fillPathData, clipAttribute, svgColor(operation.FillColor), fillRule)
+		fillColor, fillOpacity := svgPaintColor(operation.FillColor)
+		opacityAttribute := ""
+		if fillOpacity < 1 { opacityAttribute = fmt.Sprintf(" fill-opacity=\"%.6f\"", fillOpacity) }
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\"%s fill-rule=\"%s\" stroke=\"none\"/>\n", fillPathData, clipAttribute, fillColor, opacityAttribute, fillRule)
 	}
 	if operation.Stroke {
 		width := operation.LineWidth
@@ -186,7 +189,10 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		if len(operation.DashArray)>0 && dashTotal==0 { return ErrInvalidOptions }
 		// Dashed runs are emitted explicitly so arbitrary CTMs retain
 		// PostScript user-space dash distances in device-space geometry.
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", strokePathData, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
+		strokeColor, strokeOpacity := svgPaintColor(operation.StrokeColor)
+		opacityAttribute := ""
+		if strokeOpacity < 1 { opacityAttribute = fmt.Sprintf(" stroke-opacity=\"%.6f\"", strokeOpacity) }
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", strokePathData, clipAttribute, strokeColor, opacityAttribute, width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 	}
 	return nil
 }
@@ -222,8 +228,16 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 	return path.String(), nil
 }
 
+func svgPaintColor(value color.RGBA) (string, float64) {
+	// color.RGBA stores premultiplied channels; SVG color attributes expect
+	// unassociated RGB with opacity represented independently.
+	straight := color.NRGBAModel.Convert(value).(color.NRGBA)
+	return fmt.Sprintf("#%02x%02x%02x", straight.R, straight.G, straight.B), float64(straight.A) / 255
+}
+
 func svgColor(value color.RGBA) string {
-	return fmt.Sprintf("#%02x%02x%02x", value.R, value.G, value.B)
+	color, _ := svgPaintColor(value)
+	return color
 }
 
 func writeSVG(writer io.Writer, data []byte) error {
