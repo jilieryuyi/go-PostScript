@@ -195,6 +195,24 @@ func (s *State) SetGray(gray float64) error {
 	return s.SetRGB(gray, gray, gray)
 }
 
+// SetCMYK converts a PostScript CMYK color to device RGB and applies it to
+// subsequent stroke and fill operations. The conversion follows the standard
+// subtractive-to-additive formula C' = C*(1-K)+K for each colorant.
+func (s *State) SetCMYK(cyan, magenta, yellow, black float64) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if !finite(cyan, magenta, yellow, black) ||
+		cyan < 0 || cyan > 1 || magenta < 0 || magenta > 1 ||
+		yellow < 0 || yellow > 1 || black < 0 || black > 1 {
+		return ErrInvalidNumber
+	}
+	convert := func(component float64) float64 {
+		return 1 - (component*(1-black) + black)
+	}
+	return s.SetRGB(convert(cyan), convert(magenta), convert(yellow))
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
