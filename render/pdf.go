@@ -646,9 +646,6 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			return ErrInvalidOptions
 		}
 		body := output[start:end]
-		if streamIndex := bytes.Index(body, []byte("stream\n")); streamIndex >= 0 {
-			body = body[:streamIndex]
-		}
 		tokens := make([]string, 0, 16)
 		for index := 0; index < len(body); {
 			value := body[index]
@@ -715,7 +712,14 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				index++
 				continue
 			}
-			tokens = append(tokens, string(body[tokenStart:index]))
+			token := string(body[tokenStart:index])
+			if token == "stream" && index < len(body) && (body[index] == '\\n' || body[index] == '\\r') {
+				// The stream keyword is recognized only as a standalone syntax
+				// token. Stop before its payload so arbitrary binary bytes cannot
+				// be mistaken for indirect object references.
+				break
+			}
+			tokens = append(tokens, token)
 		}
 		for index := 0; index+2 < len(tokens); index++ {
 			if tokens[index+1] != "0" || tokens[index+2] != "R" {
