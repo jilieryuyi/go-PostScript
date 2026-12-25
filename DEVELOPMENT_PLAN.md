@@ -1,3 +1,12 @@
+## Increment 4157 — strengthen real Dore Tree output-content validation
+
+- Replaced the PNG alpha-only assertion: the fixture paints an opaque full-page background, so alpha coverage could pass even if all tree geometry disappeared.
+- Sampled PNG pixels now require at least eight distinct RGB colors and at least 100 samples outside the dominant color. This verifies actual rendered content without pinning fragile exact pixels or requiring a reference renderer.
+- SVG output now requires at least 100 path elements; PDF output requires at least 100 vector fill operators, in addition to the existing document/page checks. These assertions detect accidental output of a shell document or a severely truncated vector scene.
+- Reused TestRenderPublicDomainDoreTreeAcrossBackends; no new test file or fixture changes.
+- Validation: source changes committed through GitHub API. This environment cannot resolve github.com from the local Go runtime, so gofmt and local test execution remain pending; no passing result is claimed.
+- Next: run the focused Dore Tree backend test and the full Go suite; then investigate any remaining VM save/restore/name-lookup failures before expanding the corpus.
+
 ## Increment 4156 — fix Dore Tree systemdict capacity and parser fixture contract
 
 - Addressed two independent regressions reported by the full Go suite.
