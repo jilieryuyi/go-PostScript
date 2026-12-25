@@ -3205,12 +3205,14 @@ showpage
 }
 
 
+// initclip starts an independent page clip; showpage itself preserves graphics state.
 func TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 4 4
 newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
 2 2 8 [1 0 0 -1 0 2] <ff000080> image
 showpage
+initclip
 newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
 2 2 8 [1 0 0 -1 0 2] <008080ff> image
 showpage
