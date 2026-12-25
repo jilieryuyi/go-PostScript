@@ -1,3 +1,11 @@
+## Increment 4168 — DOS EPS preview range regression isolation (2026-12-26)
+
+- **Status:** IMPLEMENTED — overlapping-section, WMF range, and TIFF range malformed fixtures now recompute a valid checksum after changing offsets/lengths.
+- **Why:** these tests previously failed at checksum validation first and therefore did not prove that the section-range checks themselves rejected the malformed fields.
+- **Validation:** not run in this session. Execute gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- **Commit:** test change `48d2728e`; documentation update follows.
+- **Next:** execute focused and full test suites locally; test external DOS EPS-with-preview samples.
+
 ## Increment 4167 — canonical DOS EPS checksum verified against epstopdf (2026-12-26)
 
 - **Status:** IMPLEMENTED — checksum is XOR of fourteen big-endian 16-bit words from header bytes 0..27; checksum word is big-endian; 0xFFFF skips validation.
@@ -6,7 +14,7 @@
 - **Validation:** not run in this session. Execute gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
 - **Next:** compare with external DOS EPS-with-preview samples.
 
-## Increment 4166 — DOS EPS checksum specification correction (2026-12-26)
+## Increment 4166 — SUPERSEDED: incorrect DOS EPS checksum interpretation (2026-12-26)
 
 - **Status:** IMPLEMENTED — header checksum now XORs bytes 0 through 27 and reads/writes the checksum word little-endian; 0xFFFF remains the ignore sentinel.
 - **Regression coverage:** independent fixed expected checksum 0x0006 stored as bytes 06 00, plus valid/ignored/corrupt checksum paths and checksummed WMF/TIFF fixtures.
