@@ -1,3 +1,12 @@
+## Increment 4075 — update synthetic PDF RGB fixtures for strict color-space validation
+
+- The reported two page-builder failures were caused by synthetic `pdfImageResource` fixtures that supplied RGB bytes but left the new `ColorSpace` field at its zero/Unknown value. The stricter validator is intentional; the fixtures now explicitly declare `graphics.ImageColorSpaceRGB` for resolved references, valid RGB resources, and page-local RGB/soft-mask resources.
+- Preserve rejection tests with missing/invalid metadata; do not weaken production validation by treating Unknown as RGB.
+- The grayscale soft-mask fixture now derives its expected translucent gray byte from `color.NRGBAModel.Convert(pixels.At(...))`, matching Go's actual premultiplied-alpha conversion instead of assuming a hard-coded rounding result. It continues to assert one gray sample per pixel and a separate exact alpha stream.
+- Commits: production validation remains in `4dbd709`; tests updated in `c2039a9` and `bd25434`.
+- Validation: the user-provided failure is from the preceding revision. These fixture updates are committed but have not been run in a Go-enabled environment; run the three reported tests first, then `go test ./... -json -timeout=300s`.
+- Next: audit every hand-built `pdfImageResource` fixture and test PDF soft-mask object consistency (matching dimensions, DeviceGray mask data, and non-aliased object numbers) across pages.
+
 ## Increment 4074 — correct premultiplied grayscale fixture rounding
 
 - The latest failing run reports the translucent gray sample as 0x97 while the test expects 0x99. This isolates the remaining mismatch to integer rounding in the test fixture, not to alpha separation or PDF soft-mask serialization: the observed alpha remains 0x80 and the gray sample is near the target.
