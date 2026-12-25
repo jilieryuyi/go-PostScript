@@ -16116,3 +16116,11 @@ The initial inventory note overstated the object package production-file count. 
 - The test verifies that the metric lookup is consistently applied to Courier, Helvetica, and Times variants without changing raster fallback behavior or adding a test file.
 - Test commit: 658231194b5ea79020935861f7f767a84625ff66.
 - Validation of this new test is pending; the user's full-suite pass predates this test addition and the repository integration does not provide local Go execution.
+
+## 2026-12-26 — Increment 3975: exact Core 14 fi/fl ligature advances
+- User reported the complete Go suite passed after Increment 3974, validating the previous accented-metric matrix test.
+- Checked the Adobe Core 14 AFM files and confirmed fi/fl widths are face-specific: Courier faces 600; Helvetica/Oblique 500; Helvetica Bold/BoldOblique 611; Times-Roman/Bold 556; Times-Italic 500; Times-BoldItalic 556.
+- Added an explicit twelve-face fi/fl metric table and a shared glyph-name-aware advance helper. Both StringWidth and graphics text painting now use it, while raster fallback remains unchanged.
+- Added a table-driven regression for exact fi/fl advances across all twelve Core 14 faces.
+- Production commits: 966e497e54554314374bc7ccb5c311ac8e5da373, 1e549181dbceef06ddb843a92f2ee6cdfeab955f; test commit: 5646f77f990465b133f32434a849bc4d0d6b9785.
+- Validation of this increment is pending; the user's full-suite pass predates these modifications and the repository integration does not provide local Go execution.
