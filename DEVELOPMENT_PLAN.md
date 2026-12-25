@@ -2898,8 +2898,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 ## Increment 3958 — PDF font resource key vet correction
 
-- Replaced the `%q` formatting of the `[256]string` PDF font encoding array with a deterministic, NUL-delimited string key built from the base-font name and all 256 glyph-name entries.
-- This avoids passing an array to a string-only `%q` formatting verb, which triggers `go vet` during `go test` format analysis, while preserving distinct PDF font resources for distinct encoding vectors.
+- Replaced the `%q` formatting of the `[256]string` PDF font encoding array with a deterministic key produced by independently quoting the base-font name and all 256 glyph-name entries.
+- This avoids passing an array to a string-only `%q` formatting verb, which triggers `go vet` during `go test` format analysis, while preserving distinct PDF font resources for distinct encoding vectors without NUL delimiters.
 - No rendering semantics or public API changed. PDF output remains PARTIAL.
 - **Validation:** source change committed to `main`; this GitHub-only session has no checked-out worktree, so `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` have not been executed on this exact revision. Do not infer a pass from earlier user-reported runs.
 - **Next:** run the focused PDF text/encoding render tests and the full suite on the updated `main`; then continue multi-page PS handling or real-document conversion fixtures based on the first concrete gap.
+
+
+## Increment 3959 — unambiguous PDF font resource key and regression
+
+- Added `pdfFontResourceKey`, which quotes the base font and each of the 256 glyph-name entries independently. This avoids the vet-invalid array formatting and does not rely on NUL delimiters.
+- Added a grouped render regression proving deterministic keys, separation of different base fonts and encoding vectors, and unambiguous component boundaries.
+- PDF remains PARTIAL. **Validation pending:** this environment cannot resolve GitHub or run Go commands; do not claim gofmt or test success for this revision.
+- **Next:** run the focused PDF font-encoding tests and `go test ./... -json -timeout=300s` on exact `main`; then resume multi-page PS and real-document fixture work.
