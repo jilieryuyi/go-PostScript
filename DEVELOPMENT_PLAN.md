@@ -1,3 +1,11 @@
+## Increment 4122 — correct the CMap 101st-entry regression expectation
+
+- Failure report identifies a fixture assertion defect: source code 0x64 is assigned `rune('A' + 100%26)`, which is U+0057 ('W'), so the expected destination must be `<0057>`, not `<0041>`. The emitted CMap correctly contains `<64> <0057>` in the second one-entry block.
+- Corrected the assertion only; no production serializer change is warranted by this failure.
+- Commit: `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
+- Validation: the user-provided run fails only at this incorrect assertion. Re-run the focused CMap test and full suite on the corrected HEAD before marking Increment 4122 and the dependent CMap regression verified.
+- Increment 4121 sheared-CTM test remains pending an explicit passing run on the current HEAD.
+
 ## Increment 4121 — sheared-CTM text positioning across vector backends
 
 - User confirms `go test ./... -json -timeout=300s` passes on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`; mark Increment 4120 VERIFIED.
