@@ -1558,6 +1558,32 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 }
 
 
+func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
+	var first, second, third [256]string
+	first[0] = "A:B"
+	second[0], second[1] = "A", "B"
+	third = first
+
+	key := pdfFontResourceKey("Helvetica", first)
+	if key != pdfFontResourceKey("Helvetica", third) {
+		t.Fatal("identical font encodings produced different resource keys")
+	}
+	if key == pdfFontResourceKey("Helvetica", second) {
+		t.Fatal("different glyph-name vectors produced the same resource key")
+	}
+	if key == pdfFontResourceKey("Times-Roman", first) {
+		t.Fatal("different base fonts produced the same resource key")
+	}
+
+	// Quoted components must remain unambiguous even when names contain
+	// delimiters that would otherwise be confused with key separators.
+	var delimiterCollision [256]string
+	delimiterCollision[0] = "B\\x00C"
+	if pdfFontResourceKey("A\\x00B", [256]string{}) == pdfFontResourceKey("A", delimiterCollision) {
+		t.Fatal("base-font and encoding boundaries were ambiguous")
+	}
+}
+
 func TestPDFToUnicodeCMapEncodesSupplementaryRunes(t *testing.T) {
 	cmap := string(pdfToUnicodeCMap(map[byte]rune{0x41: 'A', 0x42: '\U0001F600'}))
 	for _, fragment := range []string{"2 beginbfchar", "<41> <0041>", "<42> <D83DDE00>"} {
