@@ -289,7 +289,7 @@ _ = bounds
 _ = hasBounds
 ```
 
-`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.Parse` validates DOS EPS embedded PostScript offsets and reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. Rendering and PNG/JPEG/PDF/SVG conversion are not implemented yet.
+`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. Rendering and PNG/JPEG/PDF/SVG conversion are not implemented yet.
 
 ## PostScript object model
 
