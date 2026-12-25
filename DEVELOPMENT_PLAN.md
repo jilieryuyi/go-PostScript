@@ -5243,3 +5243,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No PDF rendering implementation was changed because the supplied output already contains the expected color and stroke operations.
 - Validation: source and plan updates are committed to `main`; no Go runtime is available in this editing session, so this test has not been executed here. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveRectStroke$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: after the focused regression passes, continue with real PS/EPS fixture compatibility rather than expanding isolated operator-only assertions.
+
+
+## Increment 4140 — correct rectstroke operand indexing
+
+- The new failures exposed an off-by-three error in `operatorRectStroke`: the code treated `Peek` offsets as if the four rectangle operands followed an extra three stack entries. As a result, ordinary four-operand calls and matrix-form calls both read unrelated stack positions and returned `typecheck`.
+- Corrected the top-relative offsets to read x/y/width/height from positions `operandCount-1` through `operandCount-4`. This handles both the standard four-operand form and the optional five-operand matrix form while leaving the matrix at the top for validation.
+- This also restores the intended overflow test path: the four rectangle operands are now recognized, allowing CTM/matrix composition to return the expected `rangecheck`.
+- Validation: no Go runtime is available in this editing session. Run `gofmt -w vm/graphics_operator.go`, `go test ./vm -run 'TestGraphicsRectStroke(MatrixErrorsPreserveOperandsAndCTM|FromSource)$' -count=1`, `go test ./render -run '^TestRenderVectorBackendsPreserveRectStroke$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: after the focused and full suites pass, continue the PS/EPS integration-fixture audit; avoid further rectstroke changes unless runtime tests reveal another concrete defect.
