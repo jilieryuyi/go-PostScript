@@ -1,3 +1,12 @@
+## Increment 4145 — verify multi-page PS delivery across all four backends
+
+- Added the repository-authored `testdata/postscript/multipage.ps` fixture: two 40×30-point pages with distinct vector fill colors and explicit `showpage` boundaries. It is an integration fixture, not counted as an external corpus document.
+- Added `TestRenderMultiPagePSAcrossBackends` covering `RenderPNGPages`, `RenderJPEGPages`, `RenderSVGPages`, and `RenderPDF`.
+- Assertions verify exactly two ordered pages, 40×30 output dimensions, per-page color samples, no raster/SVG paint leakage between pages, SVG vector color preservation, and PDF page-tree/page-object counts.
+- Updated the corpus manifest, fixture provenance notes, and README support summary. No production backend implementation was changed: this increment establishes a cross-backend behavioral contract before changing multi-page rendering internals.
+- Validation: source changes are prepared against main head `9ab0511825d49588a6b5f1f8667e56c3d873ebc7`. This GitHub editing environment cannot run Go or gofmt; no test pass is claimed. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderMultiPagePSAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: fix any backend-specific page-delivery mismatch exposed by this test; after it passes, add a final undelivered-page case to ensure the last page is not dropped or duplicated.
+
 ## Increment 4144 — render a substantial public-domain Level 1 PostScript corpus document
 
 - The user confirmed the full `go test ./... -json -timeout=300s` suite passes after Increment 4143; this closes the previous real-EPS smoke-test validation loop.

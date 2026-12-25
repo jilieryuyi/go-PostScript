@@ -54,6 +54,13 @@ Do not infer the same rights for other Ghostscript examples. The broader Ghostsc
 - These are cross-implementation reference vectors, **not** real-world external PS/EPS documents. The verified native external BOS corpus count remains 0.
 
 
+## multipage.ps
+
+- Origin: original, repository-authored integration fixture created for Increment 4145; no external source is copied.
+- Format: two-page PostScript document with DSC `%%Pages`, `%%BoundingBox`, per-page comments, distinct red/blue vector rectangles, and explicit `showpage` operators.
+- Purpose: exercise ordered multi-page delivery through PNG, JPEG, SVG, and PDF backends, including page dimensions and page isolation.
+- Rights: original project test fixture.
+
 ## Machine-readable manifest
 
 The fixture and reference-vector inventory is also maintained in [manifest.json](manifest.json). Each file-backed entry records its Git blob SHA-1, byte length, source, rights, parser test and expected assertions. The inline BOS reference vectors have no fixture path and are deliberately excluded from document counts. The existing Parser test suite verifies manifest byte identities and category totals.

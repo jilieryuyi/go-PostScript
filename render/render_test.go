@@ -8750,3 +8750,102 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 		t.Fatalf("Dore tree PDF is missing a page or vector fill content")
 	}
 }
+
+
+// TestRenderMultiPagePSAcrossBackends verifies that showpage-delivered pages
+// remain isolated and consistently ordered in every output format.
+func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/multipage.ps")
+	if err != nil {
+		t.Fatalf("read multi-page PostScript fixture: %v", err)
+	}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG page count = info:%d outputs:%d; want 2", pngInfo.Pages, len(pngPages))
+	}
+	decodePNG := func(data []byte) image.Image {
+		t.Helper()
+		decoded, decodeErr := png.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
+			t.Fatalf("PNG page size = %v; want 40x30", got)
+		}
+		return decoded
+	}
+	firstPNG, secondPNG := decodePNG(pngPages[0]), decodePNG(pngPages[1])
+	firstRed := color.RGBAModel.Convert(firstPNG.At(8, 20)).(color.RGBA)
+	secondBlue := color.RGBAModel.Convert(secondPNG.At(30, 14)).(color.RGBA)
+	if firstRed.R < 240 || firstRed.G > 10 || firstRed.B > 10 || firstRed.A < 240 {
+		t.Fatalf("first PNG page sample = %+v; want opaque red", firstRed)
+	}
+	if secondBlue.B < 240 || secondBlue.R > 10 || secondBlue.G > 10 || secondBlue.A < 240 {
+		t.Fatalf("second PNG page sample = %+v; want opaque blue", secondBlue)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(30, 14)).(color.RGBA); got.A != 0 {
+		t.Fatalf("second-page region leaked into first PNG page: %+v", got)
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG page count = info:%d outputs:%d; want 2", jpegInfo.Pages, len(jpegPages))
+	}
+	decodeJPEG := func(data []byte) image.Image {
+		t.Helper()
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
+			t.Fatalf("JPEG page size = %v; want 40x30", got)
+		}
+		return decoded
+	}
+	firstJPEG, secondJPEG := decodeJPEG(jpegPages[0]), decodeJPEG(jpegPages[1])
+	jpegRed := color.RGBAModel.Convert(firstJPEG.At(8, 20)).(color.RGBA)
+	jpegBlue := color.RGBAModel.Convert(secondJPEG.At(30, 14)).(color.RGBA)
+	if jpegRed.R <= jpegRed.G || jpegRed.R <= jpegRed.B {
+		t.Fatalf("first JPEG page sample = %+v; want red-dominant", jpegRed)
+	}
+	if jpegBlue.B <= jpegBlue.R || jpegBlue.B <= jpegBlue.G {
+		t.Fatalf("second JPEG page sample = %+v; want blue-dominant", jpegBlue)
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG page count = info:%d outputs:%d; want 2", svgInfo.Pages, len(svgPages))
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	if !strings.Contains(firstSVG, "width=\"40\"") || !strings.Contains(firstSVG, "height=\"30\"") ||
+		!strings.Contains(firstSVG, "fill=\"#ff0000\"") || strings.Contains(firstSVG, "#0000ff") {
+		t.Fatalf("first SVG page has incorrect geometry or paint isolation: %s", firstSVG)
+	}
+	if !strings.Contains(secondSVG, "width=\"40\"") || !strings.Contains(secondSVG, "height=\"30\"") ||
+		!strings.Contains(secondSVG, "fill=\"#0000ff\"") || strings.Contains(secondSVG, "#ff0000") {
+		t.Fatalf("second SVG page has incorrect geometry or paint isolation: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 || !strings.Contains(pdf, "/Count 2") {
+		t.Fatalf("PDF page tree does not contain exactly two pages (info=%d): %s", pdfInfo.Pages, pdf)
+	}
+	if strings.Count(pdf, " rg") < 2 {
+		t.Fatalf("PDF does not preserve both page fill colors: %s", pdf)
+	}
+}
