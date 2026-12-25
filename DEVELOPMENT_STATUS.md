@@ -1,3 +1,13 @@
+## Increment 4179 — parse page-local DSC geometry (2026-12-26)
+
+- **Status:** IMPLEMENTED — added `document.Page`, `Info.PageDetails`, and `Page.Bounds()`.
+- **Parsing:** captures `%%Page:` labels and positive ordinals, plus `%%PageBoundingBox` and `%%PageHiResBoundingBox` values. Page bounds reuse the existing strict rectangle parser; high-resolution bounds take precedence.
+- **Coverage added:** two pages with different dimensions and origins; high-resolution selection; malformed page ordinal and coordinate rejection; page identity from the repository's actual multi-page PS fixture.
+- **Scope:** document metadata parsing/API and tests only. Renderers still use document-level geometry; this increment does not claim per-page raster/vector sizing.
+- **Validation:** not executed in this GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`. No test-pass claim is made for this increment.
+- **Commits:** `7e584053`, `3cc14f75`, `174b85df`, `0c8d31d0`, `0923d32f`, `f8dcac4d`.
+- **Next:** integrate page-local bounds into the showpage lifecycle and output backends, retaining document-level fallback for pages without page-specific DSC bounds.
+
 ## Increment 4178 — verify per-page PDF content stream isolation (2026-12-26)
 
 - **Status:** IMPLEMENTED — strengthened `TestRenderMultiPagePSAcrossBackends` to resolve each PDF page's `/Contents` object and inspect its actual stream.
