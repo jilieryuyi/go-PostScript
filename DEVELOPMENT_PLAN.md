@@ -1,3 +1,10 @@
+## Increment 4116 — reject duplicate top-level PDF font type keys
+
+- Tightened PDF font-object validation to require exactly one top-level `/Type` key and the `/Type /Font` declaration.
+- Nested dictionaries such as `/Encoding << /Type /Encoding ... >>` remain valid; the existing dictionary-key scanner tracks nested dictionary depth, so nested `/Type` entries do not count as font-level duplicates.
+- Reuses the existing `TestValidatePDFResourceObjectTypes` regressions for both duplicate top-level font `/Type` rejection and acceptance of nested Encoding `/Type`.
+- Validation: implementation committed to `main`; Go tests have not been run in this editing environment. Re-run focused PDF resource validation and the full suite before marking VERIFIED.
+
 ## Increment 4115 — enforce exact soft-mask stream payload boundary
 
 - Reworked the stream-length validator to locate `endstream` and compare its byte offset against `/Length`, permitting only the single optional LF or CRLF separator immediately before the marker.
