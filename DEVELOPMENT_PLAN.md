@@ -1253,3 +1253,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain current four-package coverage profiles from a Go-enabled checkout of the reconciled `main` revision; use measured zero-count blocks to add tests only to existing package test files.
 - [ ] Run the six Tier-1 fuzz campaigns after all four package coverage gates pass.
 - **Progress: full-suite PASS (user-reported); package coverage and fuzz still unverified. No speculative Go changes or new test files. CI ignored.**
+
+
+## Increment 3795 — source inventory and regression checkpoint (2026-12-25)
+- [x] Reconciled live `main` at start: `a96fbee842def6564fd194f0eed9f3ed2eb92199`.
+- [x] Recorded user-reported success for `go test ./... -json -timeout=300s`; no independent test execution is claimed.
+- [x] Re-inspected the recursive tree (2,920 entries; not truncated) and current core source inventory for Lexer, Object, Parser, and VM; confirmed no tracked `.cover`, `.prof`, or `.out` coverage artifacts.
+- [ ] Obtain per-package coverprofiles from this exact main revision and close measured uncovered statements using the existing test files only.
+- [ ] Verify each language package independently at exactly `100.0%` statement coverage; run Tier-1 fuzz campaigns only after all four gates pass.
+- **Progress: source inventory reconciled; full-suite PASS (user-reported); coverage/fuzz pending. No speculative Go changes or new test files. CI ignored.**
