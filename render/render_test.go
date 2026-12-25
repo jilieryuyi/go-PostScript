@@ -3887,3 +3887,12 @@ showpage
 		t.Fatal("RenderJPEGPages accepted invalid quality")
 	}
 }
+
+func TestRenderJPEGPagesValidatesQualityBeforeExecutingInput(t *testing.T) {
+	for _, quality := range []int{0, 101} {
+		_, _, err := RenderJPEGPages([]byte("not a PostScript document"), quality, nil, Options{})
+		if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+			t.Errorf("quality %d error = %v; want ErrInvalidJPEGQuality before input parsing", quality, err)
+		}
+	}
+}
