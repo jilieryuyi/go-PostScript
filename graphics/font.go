@@ -128,6 +128,10 @@ var timesBoldItalicASCIIWidths = [...]uint16{
 type Font struct {
 	Name   string
 	Matrix Matrix
+	// Encoding maps each input byte to a PostScript glyph name. Empty names are .notdef.
+	Encoding [256]string
+	// EncodingSet distinguishes an explicit all-.notdef encoding from a zero-value Font.
+	EncodingSet bool
 }
 
 // NewFont constructs a font value after validating its name and FontMatrix.
@@ -142,7 +146,7 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 	if !finite(determinant) || determinant == 0 {
 		return Font{}, ErrInvalidFontMatrix
 	}
-	return Font{Name: name, Matrix: matrix}, nil
+	return Font{Name: name, Matrix: matrix, Encoding: standardEncodingGlyphNames, EncodingSet: true}, nil
 }
 
 // Core14BaseFont resolves common PostScript font aliases to the closest
@@ -219,23 +223,20 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		return Point{}, ErrUnsupportedFontMetrics
 	}
 	var advance float64
-	switch baseFont {
-	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
-		for _, code := range data {
-			if code < 32 || code > 126 { return Point{}, ErrUnsupportedFontMetrics }
-		}
-		advance = float64(len(data)) * 600
-	default:
-		widths := standardASCIIWidths(baseFont)
-		if len(widths) != 95 {
+	for _, code := range data {
+		glyphName, ok := f.GlyphName(code)
+		if !ok {
 			return Point{}, ErrUnsupportedFontMetrics
 		}
-		for _, code := range data {
-			if code < 32 || code > 126 {
-				return Point{}, ErrUnsupportedFontMetrics
-			}
-			advance += float64(widths[int(code)-32])
+		glyphCode, ok := StandardEncodingCode(glyphName)
+		if !ok || glyphCode < 32 || glyphCode > 126 {
+			return Point{}, ErrUnsupportedFontMetrics
 		}
+		glyphAdvance := glyphAdvance(baseFont, glyphCode)
+		if glyphAdvance <= 0 {
+			return Point{}, ErrUnsupportedFontMetrics
+		}
+		advance += glyphAdvance
 	}
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
 	if !finite(width.X, width.Y) {
@@ -244,6 +245,25 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	return width, nil
 }
 
+
+
+ // GlyphName resolves one character code through this font's Encoding vector.
+ // A false result means the code maps to .notdef.
+ func (f Font) GlyphName(code byte) (string, bool) {
+	name := f.Encoding[int(code)]
+	if !f.EncodingSet {
+		name = standardEncodingGlyphNames[int(code)]
+	}
+	return name, name != ""
+ }
+
+ // WithEncoding returns a copy of the font using the supplied 256-entry
+ // PostScript Encoding vector. Empty entries represent .notdef.
+ func (f Font) WithEncoding(encoding [256]string) Font {
+	f.Encoding = encoding
+	f.EncodingSet = true
+	return f
+ }
 
 // standardASCIIWidths returns exact Adobe Core 14 AFM advances for the
 // printable ASCII subset of a standard Type 1 font.
