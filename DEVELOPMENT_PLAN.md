@@ -3248,3 +3248,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Replaced the complete affected test function with correctly escaped Go literals for PDF object delimiters, clipping operators, and path coordinates. The PostScript fixture and the page-specific matrix assertions are preserved.
 - Fix commit: `4ed5bc1877620d18ca0f6c9bec0adbe6c64cbac8`.
 - **Validation pending:** run gofmt, the focused regression, and the full Go suite on this fix.
+
+
+### Increment 3992 follow-up — ensure newline escapes survive source updates
+
+- A second source inspection caught that the first corrective update still serialized Go newline escapes as literal line breaks. Replaced those sequences using explicit backslash construction and re-fetched the file to verify the PDF object delimiter strings now contain escaped newline sequences.
+- Final correction commit: `8218f4c861f4baff5a15b658cf0e05c1c7d33670`.
+- Runtime validation remains pending.
