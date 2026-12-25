@@ -1351,3 +1351,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] First VM test batch: inspect registry construction and execution-option validation/error paths; add grouped table-driven cases to existing VM tests.
 - [ ] Second VM batch: cover file/string tokenization and binary-object scanning, then equality and dictionary initialization paths.
 - **Note:** this is static source/profile mapping only; it does not claim tests or coverage were rerun. Preserve the profile-derived statement totals above as the baseline until regenerated from a runnable checkout.
+
+
+### Increment 3802-B — uploaded full-suite JSON log reviewed
+- [x] Parsed the uploaded `debug.log` (224,544 JSON event lines; test run window 2026-12-25 16:15:38–16:16:56 +08:00).
+- [x] Confirmed terminal package pass events for all four packages: lexer (49.426s), object (1.026s), parser (2.481s), VM (77.773s).
+- [x] Confirmed zero package/test `fail` events in the uploaded log.
+- [ ] Obtain a runnable source checkout/archive and regenerate the four coverage profiles from the same source revision; this log establishes test success only, not new coverage percentages.
+- **Interpretation:** full-suite behavior is green in the uploaded run; the next priority remains closing the profile-measured VM/Object coverage gaps, not adding redundant pass-only tests.
