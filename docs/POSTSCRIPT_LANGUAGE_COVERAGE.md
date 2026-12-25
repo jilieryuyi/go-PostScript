@@ -184,3 +184,8 @@ The VM now accepts an array of finite nonnegative dash lengths and a finite nume
 ### Increment 3872 — user-space dash metric
 
 The raster backend now computes dash progression using the inverse linear component of the active stroke-time CTM, so nonuniform scaling and shear affect the device-space length of dash runs while the PostScript dash values remain user-space distances. Regression tests cover x2 scaling and shear. Singular/near-singular CTMs currently fall back to device-space distance. SVG/PDF still serialize the original dash array over device-space path geometry, so their nonuniform-transform behavior is not yet equivalent. Increment 3872 runtime validation is pending; the user-reported full-suite pass on HEAD bfca522e applies to Increment 3871 only.
+
+
+### Increment 3873 — CTM-aware vector dash runs
+
+Paint operations now retain the stroke-time CTM. A shared `graphics.DashPath` helper computes explicit user-space dash runs from device-space path geometry. SVG and PDF consume these runs rather than attaching the original dash array to transformed path coordinates. Integration tests cover identity and nonuniform x scaling in both vector backends. Dashed Bezier geometry currently follows the existing flattened points, so exact cubic dash boundaries remain open. Increment 3873 runtime validation is pending; the user-reported full-suite pass on HEAD dc2fd54b applies to Increment 3872 only.
