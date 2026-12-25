@@ -4411,6 +4411,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
 		t.Fatal("font object with duplicate /Type keys was accepted")
 	}
+
+	fontWithNestedEncodingType, fontWithNestedEncodingTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Encoding << /Type /Encoding /BaseEncoding /StandardEncoding >>")
+	if err := validatePDFResourceObjectTypes(fontWithNestedEncodingType, fontWithNestedEncodingTypeOffsets, resources, len(fontWithNestedEncodingType)); err != nil {
+		t.Fatalf("font object with a nested Encoding /Type was rejected: %v", err)
+	}
 	duplicateExtGStateType, duplicateExtGStateTypeOffsets := mutateObject(6, "/Type /ExtGState", "/Type /ExtGState /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateExtGStateType, duplicateExtGStateTypeOffsets, resources, len(duplicateExtGStateType)); err == nil {
 		t.Fatal("ExtGState object with duplicate /Type keys was accepted")
