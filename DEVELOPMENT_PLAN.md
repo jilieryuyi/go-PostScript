@@ -3759,3 +3759,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation status: the full suite was reported passing before this new regression was added. The new focused test and post-change full suite have not been run; no post-change pass is claimed.
 - Next: run `gofmt -w render/render_test.go`, focused tests for `TestRenderVectorBackendsPreserveRotatedTextBasis` and `TestRenderVectorBackendsComposeShearedNonUniformTextMatrix`, then `go test ./... -json -timeout=300s`. If green, inspect text origin preservation when CTM changes inside nested `gsave`/`grestore` scopes.
 - Follow-up correction in this increment: backend matrix coefficients are not byte-for-byte identical because SVG text serialization negates C and D for SVG's Y-down text coordinate system, while PDF applies its page-coordinate flip outside `Tm`. The assertions now compare each backend against its correct equivalent basis instead of incorrectly requiring identical C/D signs.
+
+## Increment 4015 — correct transformed text matrix expectations
+
+- User-reported failure: `TestRenderVectorBackendsComposeShearedNonUniformTextMatrix` found the emitted linear components differed from the original assertions: SVG `(A,B,C,D) = (0.02,-0.005,-0.0025,-0.03)` and PDF `(0.02,-0.005,0.0025,0.03)`.
+- Root cause: the test treated the PostScript matrix operand's `b` coefficient as positive in the renderer's device-oriented convention. The parser's CTM convention negates that component before text serialization. SVG additionally negates C and D for its Y-down text basis; this is an intentional backend coordinate conversion, not a renderer regression.
+- Correct the shear/non-uniform expectations to the observed, convention-consistent values. Also update the quarter-turn expectations using the same CTM convention, retaining separate SVG/PDF basis expectations.
+- No production code change: the failure was caused by incorrect test expectations, not by text matrix composition.
+- Validation status: user-provided failure is addressed in the test source, but the focused tests and full suite must be rerun after this fix. No passing result is claimed.
+- Next: run `gofmt -w render/render_test.go`, both focused transform regressions, then `go test ./... -json -timeout=300s`. If green, continue checking nested graphics-state transform restoration and text origins.
