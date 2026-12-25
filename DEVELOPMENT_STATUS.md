@@ -1,6 +1,15 @@
-## Increment 4100 — reject duplicate page resource names (2026-12-26)
+## Increment 4101 — enforce page dictionary key cardinality (2026-12-26)
 
 - **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
+- **Change:** count executable page dictionary keys while ignoring text in literal strings/comments; require exactly one `/Contents` and `/Resources` key and require `/Font`, `/ExtGState`, and `/XObject` categories to appear exactly when their declared resource lists are non-empty.
+- **Regression:** duplicate `/Contents` and duplicate `/Resources` page dictionary keys must be rejected.
+- **Commits:** 362bca18d19fd21711fafc890760c6791f38452c (validator), 8db11a4605746d2838edb183393c07c160da414f (tests).
+- **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4100.
+- **Next:** strengthen dictionary structure parsing and compare exact nested resource-name/reference sets rather than relying on required-token presence.
+
+## Increment 4100 — reject duplicate page resource names (2026-12-26)
+
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** reject duplicate font, ExtGState, and XObject resource names in a page's declared resource slices; validate font names with the same lexical rule as image resource names.
 - **Regression:** added duplicate-name cases for fonts, alpha/ExtGState, and images.
 - **Commits:** 5a5ffb6dc39b4929b292f24a70dd3a238f239237 (validator), 95c41de21847a30122923de4d0970f5edd53deae (tests), 528e76acf7468d14f0aa321be97d8497641f85a6 (font-name validation).
