@@ -1,3 +1,11 @@
+## Increment 3953 — validate PDF resource dictionary targets
+
+- Strengthen the active multi-page PDF structural validator so every page-local Font, ExtGState, and XObject dictionary entry points to the exact object allocated for that resource, not merely to some existing object number.
+- Verify that Type1 font dictionaries reference their allocated ToUnicode stream and that RGB image XObjects reference their allocated DeviceGray soft-mask object when transparency is present.
+- Add focused negative regressions for a page font entry redirected to an ExtGState object and an image soft mask redirected to its RGB image object.
+- User reports go test ./... -json -timeout=300s passed after Increment 3952 and the PDF reference diagnostic change. This increment has not yet been run locally; validation is pending.
+- This hardens output integrity without changing valid PDF bytes or the supported PostScript language subset.
+
 ## Increment 3952 — verify PDF image Do operators resolve within their page
 
 - Validate each image-paint `Do` operator in a vector page content stream against that same page's XObject image resource names before assigning PDF objects.
