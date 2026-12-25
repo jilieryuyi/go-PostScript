@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 3984: remove orphaned graphics encoding test fragment
+
+- Removed the detached duplicate map tail that caused graphics/encoding_test.go:121 to fail parsing.
+- Verified the current main versions of graphics/encoding.go and graphics/encoding_test.go no longer contain duplicate top-level function declarations or detached comma/map entries.
+- The user's reported encoding.go line numbers 254/426/598 are inconsistent with the current GitHub main file (254 lines total); ensure the local checkout is updated from origin/main to avoid retesting stale or divergent contents.
+- Commit: 79bb809a1bb679ad52da81814eba8ff1fefa84e9.
+- Tests not executed by the GitHub editing environment.
+
 ## 2026-12-26 — Increment 3983: repair graphics encoding source corruption
 
 - Fixed the user-reported graphics package compile failure by removing duplicated orphaned Unicode glyph map and function fragments from graphics/encoding.go.
