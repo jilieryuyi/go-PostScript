@@ -1,3 +1,10 @@
+## Increment 4042 — make PDF image fingerprints unambiguous
+
+- Refine the per-page PDF image deduplication key to use a fixed-width binary header for image dimensions and alpha presence before hashing RGB/alpha samples.
+- Avoid formatting dimensions into a temporary string for every image paint; keep sample hashing streaming without building a combined pixel buffer.
+- Add direct regression coverage that identical payloads remain deterministic while dimensions and opaque-versus-alpha resource shape produce distinct keys.
+- User reports the full suite passed on parent HEAD 443c16daf11c3c2661a4223e610c96657a84d599. This increment requires gofmt and test execution after synchronization.
+
 ## Increment 4041 — deduplicate repeated PDF image XObjects per page
 
 - Repeated PostScript image paints can reference identical decoded pixels while using different placement matrices and clipping paths. Previously, PDF emitted a fresh image and soft-mask XObject for every paint.
