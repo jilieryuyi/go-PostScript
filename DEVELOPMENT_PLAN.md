@@ -4096,3 +4096,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before these additions. This session has GitHub source access but no Go execution environment; gofmt and focused/full Go tests remain unverified for the new regression.
 - Next: run the focused and full Go suites in a Go-enabled checkout; then test closed paths whose seam lies inside a cubic rather than at a cubic endpoint, including SVG/PDF vector serialization of the merged run.
 
+## Increment 4051 — test the closed seam inside a single native cubic
+
+- Added `TestDashPathMergesClosedSingleCubicSeamWithinOneCurve` to `graphics/state_test.go`.
+- The regression represents a closed loop as one cubic Bézier segment whose endpoint returns to its start, so the close-path seam is within the same source curve rather than between adjacent cubic commands.
+- Uses a sheared, non-uniform CTM and the measured transformed cubic arc length to choose a period whose terminal phase remains inside an active on interval.
+- Verifies the seam-crossing first/last dash fragments merge into one run, the expected run count is retained, both sides remain native cubic segments, and the partial dash is not falsely marked closed or left with a duplicate seam endpoint.
+- Test commit: f61ca15c2144f7bfb4f5a575b73e5bfaad09df13.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this addition. Go formatting and test execution are unavailable in this GitHub-only editing session; this new regression remains unverified until run in a Go-enabled checkout.
+- Next: add an SVG/PDF serialization regression for a closed, dashed cubic seam, then return to broader PS/EPS conversion compatibility and execute focused plus full tests in a Go-enabled environment.
+
