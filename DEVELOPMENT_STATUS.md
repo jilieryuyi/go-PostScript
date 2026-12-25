@@ -1,3 +1,14 @@
+## Increment 4181 — apply page-local geometry to vector PDF output (2026-12-26)
+
+- **Status:** IMPLEMENTED — `RenderPDF` now resolves the effective bounds independently for each delivered page.
+- **PDF geometry:** each page receives its own `/MediaBox` based on its effective page bounds. The content stream maps shared device-space coordinates back into page-local point coordinates, applying the document-to-page lower-left origin offset and the document upper-edge to page lower-edge Y translation.
+- **Compatibility:** pages without page-local DSC metadata continue to use document-level bounds. Existing PDF page-builder callers retain their document-sized fallback when page dimensions are not supplied.
+- **Regression coverage:** added `TestRenderPDFPagesUsePageLocalBoundingBoxes` with two pages of different sizes and non-zero origins; it checks each page object's MediaBox and its referenced stream's translation and device-space path coordinates.
+- **Scope limitation:** this is PDF vector output only. SVG and PNG/JPEG multi-page raster snapshots still use shared document-level geometry; per-page rendering is not yet complete.
+- **Validation:** not executed in this GitHub editing environment. User reports `go test ./... -json -timeout=300s` passed on the preceding revision; this increment has not been tested. Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestRenderPDFPagesUsePageLocalBoundingBoxes -count=1 -v`, and the full suite.
+- **Commits:** `fa45909d`, `56f3693e`, `53992795`.
+- **Next:** apply page-local viewBox and coordinate translation to SVG, then redesign raster page delivery to allocate each page at its own dimensions and CTM.
+
 ## Increment 4180 — resolve effective page geometry and raster sizing (2026-12-26)
 
 - **Status:** IMPLEMENTED — added `Info.PageBoundsAt(index)` and `Info.RasterDimensionsAt(index, dpi, width, height)`.
