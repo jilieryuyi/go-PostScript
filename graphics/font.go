@@ -383,6 +383,25 @@ var core14LigatureMetricAdvances = map[string]map[string]uint16{
 	"Times-Bold": {"fi": 556, "fl": 556},
 	"Times-Italic": {"fi": 500, "fl": 500},
 	"Times-BoldItalic": {"fi": 556, "fl": 556},
+
+}
+
+// core14ExtendedRomanMetricAdvances stores exact AFM advances for extended
+// Roman glyphs present in the Adobe StandardEncoding vector. The values are
+// face-specific; raster rendering may still use the '?' bitmap placeholder.
+var core14ExtendedRomanMetricAdvances = map[string]map[string]uint16{
+	"Courier": {"AE":600,"OE":600,"ae":600,"oe":600,"Oslash":600,"Lslash":600,"germandbls":600,"oslash":600,"lslash":600},
+	"Courier-Bold": {"AE":600,"OE":600,"ae":600,"oe":600,"Oslash":600,"Lslash":600,"germandbls":600,"oslash":600,"lslash":600},
+	"Courier-Oblique": {"AE":600,"OE":600,"ae":600,"oe":600,"Oslash":600,"Lslash":600,"germandbls":600,"oslash":600,"lslash":600},
+	"Courier-BoldOblique": {"AE":600,"OE":600,"ae":600,"oe":600,"Oslash":600,"Lslash":600,"germandbls":600,"oslash":600,"lslash":600},
+	"Helvetica": {"AE":1000,"OE":1000,"ae":889,"oe":944,"Oslash":778,"Lslash":556,"germandbls":611,"oslash":611,"lslash":222},
+	"Helvetica-Bold": {"AE":1000,"OE":1000,"ae":889,"oe":944,"Oslash":778,"Lslash":611,"germandbls":611,"oslash":611,"lslash":278},
+	"Helvetica-Oblique": {"AE":1000,"OE":1000,"ae":889,"oe":944,"Oslash":778,"Lslash":556,"germandbls":611,"oslash":611,"lslash":222},
+	"Helvetica-BoldOblique": {"AE":1000,"OE":1000,"ae":889,"oe":944,"Oslash":778,"Lslash":611,"germandbls":611,"oslash":611,"lslash":278},
+	"Times-Roman": {"AE":889,"OE":889,"ae":667,"oe":722,"Oslash":722,"Lslash":611,"germandbls":500,"oslash":500,"lslash":278},
+	"Times-Bold": {"AE":1000,"OE":1000,"ae":722,"oe":722,"Oslash":778,"Lslash":667,"germandbls":556,"oslash":500,"lslash":278},
+	"Times-Italic": {"AE":889,"OE":944,"ae":667,"oe":667,"Oslash":722,"Lslash":556,"germandbls":500,"oslash":500,"lslash":278},
+	"Times-BoldItalic": {"AE":944,"OE":944,"ae":722,"oe":722,"Oslash":722,"Lslash":611,"germandbls":500,"oslash":500,"lslash":278},
 }
 
 // glyphNameAdvance returns an exact Core 14 AFM advance for a glyph name
@@ -390,6 +409,11 @@ var core14LigatureMetricAdvances = map[string]map[string]uint16{
 // printable-ASCII metric lookup and its documented Unicode placeholder.
 func glyphNameAdvance(fontName, glyphName string) float64 {
 	if widths, ok := core14LigatureMetricAdvances[fontName]; ok {
+		if width, ok := widths[glyphName]; ok {
+			return float64(width)
+		}
+	}
+	if widths, ok := core14ExtendedRomanMetricAdvances[fontName]; ok {
 		if width, ok := widths[glyphName]; ok {
 			return float64(width)
 		}
