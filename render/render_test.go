@@ -1877,15 +1877,13 @@ showpage
 	pdf := output.Bytes()
 	objectBody := func(number int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj
-", number))
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
 		start := bytes.Index(pdf, header)
 		if start < 0 {
 			t.Fatalf("PDF object %d is missing", number)
 		}
 		start += len(header)
-		relativeEnd := bytes.Index(pdf[start:], []byte("
-endobj"))
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
 		if relativeEnd < 0 {
 			t.Fatalf("PDF object %d has no endobj marker", number)
 		}
@@ -1893,22 +1891,16 @@ endobj"))
 	}
 	firstPage, secondPage := objectBody(4), objectBody(6)
 	for index, content := range []string{firstPage, secondPage} {
-		if !strings.Contains(content, "W
-n
-") || !strings.Contains(content, "/Im1 Do") {
+		if !strings.Contains(content, "W\nn\n") || !strings.Contains(content, "/Im1 Do") {
 			t.Errorf("PDF page %d content is missing its image clip or paint: %s", index, content)
 		}
 	}
-	if !strings.Contains(firstPage, "1.000000 0.000000 l
-") ||
-		strings.Contains(firstPage, "2.000000 0.000000 l
-") {
+	if !strings.Contains(firstPage, "1.000000 0.000000 l\n") ||
+		strings.Contains(firstPage, "2.000000 0.000000 l\n") {
 		t.Errorf("first PDF page does not retain only its narrow image clip: %s", firstPage)
 	}
-	if !strings.Contains(secondPage, "2.000000 0.000000 l
-") ||
-		strings.Contains(secondPage, "1.000000 0.000000 l
-") {
+	if !strings.Contains(secondPage, "2.000000 0.000000 l\n") ||
+		strings.Contains(secondPage, "1.000000 0.000000 l\n") {
 		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
 	}
 	firstImageMatrix := "2.000000 0.000000 0.000000 2.000000 0.000000 2.000000 cm"
