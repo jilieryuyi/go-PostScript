@@ -4184,6 +4184,20 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 }
 
 
+func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
+	content := []byte("/Im1 Do % /Comment Do\n(Note /Literal Do (nested) and \\(escaped\\)) Tj <2F486578446F> Tj /F1 12 Tf /GS128 gs")
+	want := []string{"/Im1", "Do", "Tj", "/F1", "12", "Tf", "/GS128", "gs"}
+	got := pdfContentTokens(content)
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
 func TestValidatePDFAlphaReferences(t *testing.T) {
 	tests := []struct {
 		name    string
