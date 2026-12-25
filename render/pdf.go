@@ -1437,6 +1437,15 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		return nil, err
 	}
 
+	// Object numbers are serialization-local state. Never write them back into
+	// caller-owned maps or slices, which may be reused by later or concurrent renders.
+	fontResources := make(map[string]pdfFontResource, len(fonts))
+	for name, resource := range fonts {
+		fontResources[name] = resource
+	}
+	fonts = fontResources
+	images = append([]pdfImageResource(nil), images...)
+
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	fontKeys := make([]string, 0, len(fonts))
