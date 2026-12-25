@@ -1,6 +1,15 @@
+## Increment 4105 — validate PDF page-tree membership and parent links (2026-12-26)
+
+- **Status:** IN_PROGRESS — page-tree validation and regressions committed; runtime verification pending.
+- **Change:** require one `/Kids` array and one `/Count` in the `/Pages` node; require `/Kids` to enumerate exactly the declared page objects in order without duplicates; require `/Count` to equal the page resource count. Catalog `/Pages` and each page `/Parent` reference must point to object 2.
+- **Regression:** reject a non-page `/Kids` reference, duplicate page entry, incorrect/duplicate `/Count`, and incorrect page `/Parent`; accept a valid two-page tree.
+- **Commits:** cbe049056ebf3b579fa212befcbf4af8623c4b82 (validator), 9e6f510a77efe691e9e6a402e66b65114ef58c36 (single-page regressions), 392b6bbe5569ab6e72987b35aabfcf45b868919a (multi-page regression).
+- **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4104.
+- **Next:** validate page-tree array syntax/cardinality more strictly and ensure all emitted page objects are reachable exactly once; then audit orphan indirect objects.
+
 ## Increment 4104 — validate PDF resource object dictionary semantics (2026-12-26)
 
-- **Status:** IN_PROGRESS — stricter object dictionary checks and regressions committed; runtime verification pending.
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** require exactly one executable `/Type` key for font and ExtGState objects, exactly one `/Type` and `/Subtype` for image objects, and validate ToUnicode stream dictionary length/stream structure. Require exactly one `/ToUnicode` when declared and none when omitted; require exactly one `/SMask` when a soft mask is declared.
 - **Regression:** duplicate `/Type` on fonts and ExtGState, duplicate `/Subtype` on images, and duplicate `/SMask` references are rejected.
 - **Commits:** a620ff97250411918f1c1767368b219a3ec97ad3 (validator), af860c7120c029ee634c0ce336b3beb2c5b06627 (tests).
