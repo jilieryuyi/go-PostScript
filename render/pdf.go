@@ -238,7 +238,7 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 	fmt.Fprintf(&expected, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
-		if offset < 0 || offset > 9999999999 {
+		if offset < 0 || int64(offset) > 9999999999 {
 			return ErrInvalidOptions
 		}
 		fmt.Fprintf(&expected, "%010d 00000 n \n", offset)
