@@ -1578,3 +1578,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue residual file lifecycle/error branches, scanner/BOS valid frames, bind and remaining control-flow/math operators.
 - **Progress: 6/7 checklist items complete (85.7%). Status: FILE OPERATOR CASES AUTHORED; RESIDUALS OPEN.**
 - No Go tests executed in this session. CI ignored.
+
+
+## Increment 3824 — VM bind recursion/access/transaction tests
+- [x] Add binding of executable operator names while preserving literal, non-executable, and unresolved names.
+- [x] Add malformed executable-name, nil-context, and missing-dictionary-stack cases.
+- [x] Add cyclic procedure identity, malformed/nil executable array, and read-only executable-array rejection.
+- [x] Verify nested reference-backed array updates are transactional when a later sibling fails validation.
+- [x] Add `bind` operand, dictionary-stack, procedure-type, read-only access, and success cases.
+- [ ] Continue residual execution/interpreter admission paths and verify exact coverage from a fresh user profile.
+- **Progress: 5/6 checklist items complete (83.3%). Status: BIND RECURSION/ACCESS CASES AUTHORED; RESIDUAL EXECUTION PATHS OPEN.**
+- All cases remain grouped in `vm/coverage_operators_test.go`; no additional test file. Go execution deferred. CI ignored.
