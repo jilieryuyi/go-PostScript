@@ -1094,22 +1094,28 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		for _, font := range page.fonts {
 			fontBody, err := objectBody(font.object)
-			if err != nil || !containsPDFTokens(fontBody, []byte("/Type /Font")) {
+			if err != nil || countPDFTokens(fontBody, []byte("/Type")) != 1 ||
+				!containsPDFTokens(fontBody, []byte("/Type /Font")) {
 				return ErrInvalidOptions
 			}
 			if font.toUnicodeObject != 0 {
-				if !containsPDFTokens(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
+				if countPDFTokens(fontBody, []byte("/ToUnicode")) != 1 ||
+					!containsPDFTokens(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
 					return ErrInvalidOptions
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
-				if err != nil || validateStreamLength(cmap) != nil {
+				if err != nil || countPDFTokens(cmap, []byte("/Length")) != 1 ||
+					!bytes.Contains(cmap, []byte("stream")) || validateStreamLength(cmap) != nil {
 					return ErrInvalidOptions
 				}
+			} else if countPDFTokens(fontBody, []byte("/ToUnicode")) != 0 {
+				return ErrInvalidOptions
 			}
 		}
 		for _, alpha := range page.alphas {
 			body, err := objectBody(alpha.object)
-			if err != nil || !containsPDFTokens(body, []byte("/Type /ExtGState")) {
+			if err != nil || countPDFTokens(body, []byte("/Type")) != 1 ||
+				!containsPDFTokens(body, []byte("/Type /ExtGState")) {
 				return ErrInvalidOptions
 			}
 		}
@@ -1120,6 +1126,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				colorSpace = "/DeviceGray"
 			}
 			if err != nil ||
+				countPDFTokens(body, []byte("/Type")) != 1 ||
+				countPDFTokens(body, []byte("/Subtype")) != 1 ||
 				!containsPDFTokens(body, []byte("/Type /XObject")) ||
 				!containsPDFTokens(body, []byte("/Subtype /Image")) ||
 				!containsPDFTokens(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
@@ -1130,7 +1138,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if !containsPDFTokens(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
+				if countPDFTokens(body, []byte("/SMask")) != 1 ||
+					!containsPDFTokens(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
 					return ErrInvalidOptions
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
