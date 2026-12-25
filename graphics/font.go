@@ -43,18 +43,12 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	// the constructor's invariants here so malformed or singular matrices
 	// cannot silently produce plausible-looking text advances.
 	if _, err := NewFont(f.Name, f.Matrix); err != nil {
-		if errors.Is(err, ErrInvalidFontMatrix) || errors.Is(err, ErrInvalidNumber) {
-			return Point{}, err
-		}
 		return Point{}, err
 	}
 	switch f.Name {
 	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
 	default:
 		return Point{}, ErrUnsupportedFontMetrics
-	}
-	if f.Name == "" || !finite(f.Matrix.A, f.Matrix.B, f.Matrix.C, f.Matrix.D, f.Matrix.TX, f.Matrix.TY) {
-		return Point{}, ErrInvalidNumber
 	}
 	advance := float64(len(data)) * 600
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
