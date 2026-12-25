@@ -515,6 +515,22 @@ func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number 
 	return nil
 }
 
+
+ // writePDFStreamObject writes an uncompressed stream without constructing an
+ // intermediate object buffer.
+func writePDFStreamObject(output *bytes.Buffer, offsets []int, number int, dictionary string, payload []byte) error {
+	if output == nil || number <= 0 || number >= len(offsets) {
+		return ErrInvalidOptions
+	}
+	offsets[number] = output.Len()
+	fmt.Fprintf(output, "%d 0 obj\n", number)
+	output.WriteString(dictionary)
+	output.WriteString("\nstream\n")
+	output.Write(payload)
+	output.WriteString("\nendstream\nendobj\n")
+	return nil
+}
+
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -606,11 +622,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", width, height, pageResources.String(), resources[index].contentObject)
 		writeObject(resources[index].pageObject, []byte(pageObject))
-		var stream bytes.Buffer
-		fmt.Fprintf(&stream, "<< /Length %d >>\nstream\n", len(page.content))
-		stream.Write(page.content)
-		stream.WriteString("\nendstream")
-		writeObject(resources[index].contentObject, stream.Bytes())
+		contentDictionary := fmt.Sprintf("<< /Length %d >>", len(page.content))
+		if err := writePDFStreamObject(&output, offsets, resources[index].contentObject, contentDictionary, page.content); err != nil {
+			return nil, fmt.Errorf("render: write PDF page content: %w", err)
+		}
 	}
 	for index, page := range pages {
 		for _, fontRef := range resources[index].fonts {
@@ -625,11 +640,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			writeObject(fontRef.object, []byte(body))
 			if font.ToUnicodeObjectNumber != 0 {
-				var cmap bytes.Buffer
-				fmt.Fprintf(&cmap, "<< /Length %d >>\nstream\n", len(font.ToUnicode))
-				cmap.Write(font.ToUnicode)
-				cmap.WriteString("\nendstream")
-				writeObject(font.ToUnicodeObjectNumber, cmap.Bytes())
+				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode))
+				if err := writePDFStreamObject(&output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode); err != nil {
+					return nil, fmt.Errorf("render: write PDF ToUnicode CMap: %w", err)
+				}
 			}
 		}
 		for _, alpha := range resources[index].alphas {
