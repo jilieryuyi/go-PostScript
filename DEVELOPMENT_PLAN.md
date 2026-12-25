@@ -1,3 +1,10 @@
+## Increment 3952 — verify PDF image Do operators resolve within their page
+
+- Validate each image-paint `Do` operator in a vector page content stream against that same page's XObject image resource names before assigning PDF objects.
+- Reject missing operands, unsafe resource operands, and references to names absent from the page's image resource list. This prevents valid-looking content streams from producing unresolved XObject references and catches cross-page resource leakage at the serialization boundary.
+- Add negative tests for missing resources/operands and malformed names, plus a positive resolved-reference test.
+- User reports the full Go test suite passed after Increment 3951. This increment has not yet been run locally.
+
 ## Increment 3951 — constrain PDF image resource names to safe PDF name tokens
 
 - Extend image XObject preflight validation to reject resource names containing PDF delimiters, whitespace/control bytes, or non-ASCII bytes. The serializer writes names directly into page resource dictionaries and content-stream operands, so accepting arbitrary names could produce malformed or ambiguous PDF syntax.
