@@ -2339,3 +2339,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add grouped tests covering all eight Helvetica/Times faces.
 - [ ] Run gofmt, focused graphics/VM tests, and the full suite.
 - **Status: IMPLEMENTED FOR PRINTABLE ASCII IN ALL EIGHT HELVETICA/TIMES FACES / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3897 — VM source-level AFM integration coverage
+
+- [x] Exercise `findfont`, `scalefont`, `setfont`, and `stringwidth` together from parsed PostScript source for all eight Helvetica/Times faces.
+- [x] Assert exact proportional advances for the same printable glyph across regular, bold, oblique, and italic faces.
+- [x] Keep the integration cases grouped in the existing VM graphics operator test file.
+- [ ] Run gofmt, focused VM tests, and the full suite on this increment.
+- **Status: TEST COVERAGE ADDED / RUNTIME VALIDATION PENDING.**
