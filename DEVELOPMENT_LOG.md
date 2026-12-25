@@ -1,4 +1,10 @@
 
+## 2026-12-26 — Increment 3965 SVG Core 14 face styling
+- SVG text output now maps Core 14 face variants to family plus explicit weight/style attributes, rather than treating names such as Helvetica-BoldOblique as independent font families.
+- Common Nimbus/Arial/Times New Roman/Courier New aliases share the existing Core 14 canonicalization; unsupported custom family names remain untouched.
+- Added focused unit and end-to-end regression tests in render/render_test.go.
+- Source/test/doc commits are recorded in the GitHub commit history. User's full-suite pass predates this increment; post-change Go validation remains pending.
+
 
 ## 2026-12-20 — Increment 1374 implementation
 - 新增 `ascii85DecodedCapacity`，使用先除后乘的容量估算，并检查 MaxInt 上界，避免 32 位架构下的 int 乘加溢出。
