@@ -1,3 +1,14 @@
+## Increment 4100 — deduplicate identical PDF font resources across pages
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4099.
+- Added serialization-semantic font keys covering BaseFont, whether Encoding Differences are emitted, all 256 glyph-name entries when EncodingSet is true, and exact ToUnicode stream bytes. Unused Encoding arrays are ignored when EncodingSet is false; resource names, caller lookup maps, and object numbers are excluded.
+- Identical font dictionaries and ToUnicode streams now reuse the same indirect objects across pages while each page retains its own font resource name. The writer emits each shared font/CMap object once.
+- Extended object allocation ownership validation to permit reuse only within the font-object or ToUnicode-object class, without weakening collision checks against page/content/alpha/image/mask objects.
+- Reset ToUnicodeObjectNumber in the serializer-local font copy before assigning numbers, so stale caller-supplied object numbers cannot leak into output and caller resources remain untouched.
+- Added regressions for cross-page sharing with distinct page-local names, and for non-merging when BaseFont, Encoding Differences, or ToUnicode bytes differ. Also verifies unused Encoding arrays do not prevent sharing.
+- Validation: implementation and tests committed. This environment cannot execute Go tests; the user's full-suite pass predates Increment 4100. Run gofmt, the focused new font tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: expand PDF font resource validation around object reuse and deterministic serialization, then continue vector/raster conversion fidelity work.
+
 ## Increment 4099 — make PDF allocation ownership explicit
 
 - The user reproduced `TestValidatePDFObjectAllocations/duplicate_object_number` after the prior guard change. Replaced the ambiguous boolean/shared-map bookkeeping with an explicit per-object ownership table: unallocated, exclusive, shared image, or shared soft mask.
