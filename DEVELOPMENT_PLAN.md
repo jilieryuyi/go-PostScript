@@ -3334,3 +3334,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The audit runs after indirect-reference validation and before the xref table is emitted, ensuring allocated references resolve to objects of the expected structural kind.
 - Added focused valid/invalid object-type tests.
 - User reports `go test ./... -json -timeout=300s` passed after Increment 3956. Increment 3957 is pending local verification.
+
+### Increment 3958 — fix false-positive PDF indirect-reference scanning
+
+- Fixed the indirect-reference validator to tokenize PDF syntax instead of scanning arbitrary digit sequences. PDF names, literal strings, hexadecimal strings, and comments are now excluded from reference detection; array and dictionary references remain checked.
+- This prevents glyph names and other names ending in digits (for example `/Glyph0`) from being misread as object references when followed by a separate `0 R` sequence.
+- Added regressions for numeric-suffixed PDF names and reference-like literal strings.
+- User reports `go test ./... -json -timeout=300s` failed after Increment 3957, with 46 render tests affected by the reference validator. This increment addresses the shared false-positive path; local test execution remains pending.
