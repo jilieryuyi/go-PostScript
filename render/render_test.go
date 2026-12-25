@@ -6396,6 +6396,7 @@ func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.
 	pdf := pdfOutput.String()
 	for _, expected := range []string{
 		"/Differences [ 65 /f_f_i /f_f_l ]",
+		"/Differences [ 65 /f_f_i /f_f_l ] >> /ToUnicode",
 		"<41> <006600660069>",
 		"<42> <00660066006C>",
 	} {
@@ -6547,7 +6548,9 @@ showpage
 	pdf := output.String()
 	for _, expected := range []string{
 		"/Differences [ 65 /f_f_i ]",
+		"/Differences [ 65 /f_f_i ] >> /ToUnicode",
 		"/Differences [ 65 /f_f_l ]",
+		"/Differences [ 65 /f_f_l ] >> /ToUnicode",
 		"<41> <006600660069>",
 		"<41> <00660066006C>",
 	} {
@@ -7843,6 +7846,16 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 			}
 			if got := strings.Count(string(pdf), "/Type /Font"); got != wantDefinitions {
 				t.Fatalf("font object definitions = %d; want %d", got, wantDefinitions)
+			}
+			if test.first.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /A ]")) {
+				if !bytes.Contains(pdf, []byte("/Differences [ 65 /A ] >> /ToUnicode")) {
+					t.Fatal("first font's /Encoding dictionary was not closed before its sibling /ToUnicode key")
+				}
+			}
+			if test.second.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /B ]")) {
+				if !bytes.Contains(pdf, []byte("/Differences [ 65 /B ] >> /ToUnicode")) {
+					t.Fatal("second font's /Encoding dictionary was not closed before its sibling /ToUnicode key")
+				}
 			}
 		})
 	}
