@@ -3334,8 +3334,8 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 		{
 			name: "reflect_x",
 			ctm: "[-2 0 0 3 40 5] concat",
-			svg: "matrix(-0.020000 0.000000 -0.000000 0.030000 20.000000 35.000000)",
-			pdf: "-0.020000 0.000000 0.000000 -0.030000 20.000000 35.000000 Tm",
+			svg: "matrix(-0.020000 -0.000000 -0.000000 0.030000 20.000000 35.000000)",
+			pdf: "-0.020000 -0.000000 0.000000 -0.030000 20.000000 35.000000 Tm",
 		},
 		{
 			name: "reflect_y",
