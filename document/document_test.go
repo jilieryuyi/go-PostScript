@@ -3,6 +3,7 @@ package document
 import (
 	"encoding/binary"
 	"errors"
+	"os"
 	"testing"
 )
 
@@ -81,4 +82,36 @@ func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 	binary.LittleEndian.PutUint32(data[8:12], length)
 	copy(data[int(offset):], ps)
 	return data
+}
+
+func TestExtractPostScript(t *testing.T) {
+	ascii := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	got, err := ExtractPostScript(ascii)
+	if err != nil { t.Fatal(err) }
+	if string(got) != string(ascii) { t.Fatalf("ASCII source extraction = %q", got) }
+
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n")
+	binaryEPS := makeDOSHeader(30, uint32(len(ps)), ps)
+	got, err = ExtractPostScript(binaryEPS)
+	if err != nil { t.Fatal(err) }
+	if string(got) != string(ps) { t.Fatalf("DOS EPS source extraction = %q", got) }
+
+	if _, err := ExtractPostScript([]byte("not PostScript")); !errors.Is(err, ErrUnknownFormat) {
+		t.Fatalf("unknown source error = %v", err)
+	}
+	if _, err := ExtractPostScript([]byte{0xC5,0xD0,0xD3,0xC6}); !errors.Is(err, ErrInvalidEPSHeader) {
+		t.Fatalf("truncated DOS EPS error = %v", err)
+	}
+}
+
+func TestParseRepositoryEPSFixture(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil { t.Fatal(err) }
+	info, err := Parse(source)
+	if err != nil { t.Fatal(err) }
+	if info.Format != FormatEPS { t.Fatalf("fixture format = %v", info.Format) }
+	if got, ok := info.PageBounds(); !ok || got != (Box{0,0,100,100}) {
+		t.Fatalf("fixture bounds = %+v, %v", got, ok)
+	}
+	if info.Title != "Simple epstopdf test" { t.Fatalf("fixture title = %q", info.Title) }
 }
