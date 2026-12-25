@@ -419,3 +419,13 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if !strings.Contains(pdf.String(),"2.000000 6.000000 m\n6.000000 6.000000 l\n10.000000 6.000000 m\n14.000000 6.000000 l") { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
 }
+
+func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 24\n2 setlinewidth [5 3] 0 setdash newpath 2 18 moveto 2 0 28 0 28 18 curveto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String()," C "){t.Fatalf("SVG dashed curve was flattened to line segments: %s",svg.String())}
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(pdf.String()," c\n"){t.Fatalf("PDF dashed curve was flattened to line segments: %s",pdf.String())}
+}
