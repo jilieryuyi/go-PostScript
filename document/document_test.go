@@ -291,6 +291,7 @@ func TestExtractPostScriptRejectsOverlappingDOSSections(t *testing.T) {
 			data := makeDOSHeader(30, uint32(len(ps)), ps)
 			binary.LittleEndian.PutUint32(data[12:16], tt.previewOffset)
 			binary.LittleEndian.PutUint32(data[16:20], tt.previewLength)
+			setDOSChecksum(data)
 			if _, err := ExtractPostScript(data); !errors.Is(err, ErrInvalidEPSHeader) {
 				t.Fatalf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
 			}
@@ -315,6 +316,7 @@ func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
 		bad := append([]byte(nil), data...)
 		binary.LittleEndian.PutUint32(bad[12:16], fields[0])
 		binary.LittleEndian.PutUint32(bad[16:20], fields[1])
+		setDOSChecksum(bad)
 		if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
 			t.Errorf("WMF preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
 		}
@@ -336,6 +338,7 @@ func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
 		bad := append([]byte(nil), withTIFF...)
 		binary.LittleEndian.PutUint32(bad[20:24], fields[0])
 		binary.LittleEndian.PutUint32(bad[24:28], fields[1])
+		setDOSChecksum(bad)
 		if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
 			t.Errorf("TIFF preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
 		}
