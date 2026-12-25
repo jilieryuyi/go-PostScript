@@ -1,3 +1,11 @@
+## Increment 3978 — exact Core 14 extended Roman glyph metrics
+
+- Add AFM advances for StandardEncoding extended Roman glyph names: `AE`, `OE`, `ae`, `oe`, `Oslash`, `Lslash`, `germandbls`, `oslash`, and `lslash`.
+- Store values per Core 14 face. Do not approximate these glyphs with ASCII base letters; Helvetica, Times, and Courier have materially different AFM widths.
+- Reuse the existing glyph-name-aware advance path so StringWidth and raster text positioning share the same values; unsupported bitmap glyphs retain the visible '?' placeholder.
+- Add table-driven exact StringWidth and State.Show position tests across all twelve Core 14 faces.
+- Run focused graphics tests and the full Go suite on the resulting HEAD before marking this increment verified.
+
 ## Increment 3977 — fix StringWidth compile regression
 
 - Resolve the compile-time failure reported at `graphics/font.go:254`: a stale duplicate error branch referenced the removed local variable `glyphCode`.
