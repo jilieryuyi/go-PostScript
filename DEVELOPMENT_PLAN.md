@@ -1223,3 +1223,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain a runnable exact-`main` checkout or retained package profiles; execute the coverage gate and add only measured-gap cases to existing test files.
 - [ ] After all four package gates pass, execute and record the six Tier-1 fuzz campaigns.
 - **Progress: full suite PASS (user-reported); measured coverage and mutation fuzz remain unverified. No source/test changes. CI ignored.**
+
+
+## Increment 3792 — user-reported full-suite checkpoint; coverage evidence gate retained (2026-12-25)
+- [x] Reconciled live `main` at start: `7bb751a4f1b87c1545b535216e09a832fb99478d`.
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` passed all tests. This is user-reported evidence, not an independently executed command in this runtime.
+- [x] Reconfirmed the four independent language-package statement-coverage acceptance gates: Lexer, Object, Parser, and VM must each report exactly `100.0%`.
+- [x] Preserved the existing seven consolidated Go test files; no additional test files or speculative test cases were added.
+- [ ] Obtain a runnable checkout of this exact `main` revision or current retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- [ ] Use measured zero-count profile blocks to add focused tests only in the existing module test files, then independently close all four package coverage gates.
+- [ ] Run the six Tier-1 fuzz campaigns only after all four language coverage gates reach exactly `100.0%`.
+- **Progress: live-main reconciliation and user-reported full-suite checkpoint recorded; actual per-package coverage and fuzz remain unverified. No Go source/test changes. CI ignored.**
