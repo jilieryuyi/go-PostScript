@@ -1,3 +1,10 @@
+## Increment 3984 — remove malformed orphaned encoding test fragment
+
+- Repair the package-test syntax error in graphics/encoding_test.go by deleting the detached map tail after TestGlyphNameUnicodeStandardEncodingPreviouslyMissing.
+- Preserve the actual test case table and all following distinct tests.
+- Recheck graphics/encoding.go and graphics/encoding_test.go on main for duplicate declarations and detached top-level fragments.
+- Run gofmt, graphics tests, and the complete suite in a Go-enabled checkout; do not infer execution success from GitHub source inspection.
+
 ## Increment 3983 — repair malformed glyph Unicode table source
 
 - Fix the graphics package compile regression in graphics/encoding.go before further feature work.
