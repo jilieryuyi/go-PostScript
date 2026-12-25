@@ -521,20 +521,37 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 	flush := func() { if len(current)>1 { runs=append(runs,Subpath{Points:current}) }; current=nil }
 	points:=append([]Point(nil),sub.Points...)
 	if sub.Closed { points=append(points,sub.Points[0]) }
+	// Paths are stored in device space, while PostScript dash lengths are
+	// measured in the user space active when the path is stroked. Convert each
+	// device-space segment vector through the inverse CTM to obtain its dash
+	// traversal length; retain device-space interpolation for emitted points.
+	m:=s.ctm
+	determinant:=m.A*m.D-m.B*m.C
+	inverseValid:=finite(determinant)&&math.Abs(determinant)>1e-15
 	for segment:=1; segment<len(points); segment++ {
 		a,b:=points[segment-1],points[segment]
 		dx,dy:=b.X-a.X,b.Y-a.Y
-		length:=math.Hypot(dx,dy)
-		if length==0 { continue }
-		if !finite(length) { flush(); continue }
+		deviceLength:=math.Hypot(dx,dy)
+		if deviceLength==0 { continue }
+		if !finite(deviceLength) { flush(); continue }
+		userLength:=deviceLength
+		if inverseValid {
+			ux:=(m.D*dx-m.C*dy)/determinant
+			uy:=(-m.B*dx+m.A*dy)/determinant
+			userLength=math.Hypot(ux,uy)
+			if !finite(userLength) { flush(); continue }
+		}
+		if userLength==0 { continue }
 		position:=0.0
-		for position<length-1e-12 {
+		for position<userLength-1e-12 {
 			advanceZero()
-			step:=math.Min(remaining,length-position)
+			step:=math.Min(remaining,userLength-position)
 			if step<=1e-12 { advanceZero(); continue }
-			start:=Point{X:a.X+dx*(position/length),Y:a.Y+dy*(position/length)}
+			startRatio:=position/userLength
+			start:=Point{X:a.X+dx*startRatio,Y:a.Y+dy*startRatio}
 			endPosition:=position+step
-			end:=Point{X:a.X+dx*(endPosition/length),Y:a.Y+dy*(endPosition/length)}
+			endRatio:=endPosition/userLength
+			end:=Point{X:a.X+dx*endRatio,Y:a.Y+dy*endRatio}
 			if index%2==0 {
 				if len(current)==0 { current=append(current,start) }
 				if current[len(current)-1]!=end { current=append(current,end) }
