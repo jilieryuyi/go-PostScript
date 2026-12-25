@@ -650,6 +650,23 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return count
 	}
+	findPDFToken := func(body, expected []byte) int {
+		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
+			index := bytes.Index(body[searchFrom:], expected)
+			if index < 0 {
+				return -1
+			}
+			index += searchFrom
+			end := index + len(expected)
+			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
+			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
+			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, index) {
+				return index
+			}
+			searchFrom = index + 1
+		}
+		return -1
+	}
 	validateStreamLength := func(body []byte) error {
 		lengthMarker := []byte("/Length ")
 		lengthIndex := -1
@@ -797,8 +814,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
-		keyIndex := bytes.Index(parent, marker)
-		if keyIndex < 0 || !isPDFSyntaxPosition(parent, keyIndex) {
+		keyIndex := findPDFToken(parent, marker)
+		if keyIndex < 0 {
 			return nil, ErrInvalidOptions
 		}
 		index := keyIndex + len(marker)
@@ -876,8 +893,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
-		keyIndex := bytes.Index(pageBody, key)
-		if keyIndex < 0 || !isPDFSyntaxPosition(pageBody, keyIndex) {
+		keyIndex := findPDFToken(pageBody, key)
+		if keyIndex < 0 {
 			return nil, ErrInvalidOptions
 		}
 		index := keyIndex + len(key)
