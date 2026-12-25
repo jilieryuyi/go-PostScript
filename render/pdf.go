@@ -1077,7 +1077,7 @@ func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
 func pdfImageResourceDigestWithColorSpace(width, height int, colorSpace graphics.ImageColorSpace, samples, alpha []byte) [32]byte {
 	sampleDigest := sha256.Sum256(samples)
 	alphaDigest := sha256.Sum256(alpha)
-	base := pdfImageResourceDigestParts(width, height, alpha != nil, sampleDigest, alphaDigest)
+	base := pdfImageResourceDigestParts(width, height, len(alpha) > 0, sampleDigest, alphaDigest)
 	if colorSpace == graphics.ImageColorSpaceRGB {
 		return base
 	}
