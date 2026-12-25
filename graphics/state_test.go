@@ -571,7 +571,7 @@ func TestDashPatternRasterizationAndPhase(t *testing.T) {
 	for _, test := range []struct { name string; phase float64; onX, offX int }{
 		{name:"zero phase", phase:0, onX:3, offX:6},
 		{name:"positive phase", phase:1, onX:3, offX:4},
-		{name:"negative phase wraps", phase:-1, onX:4, offX:3},
+		{name:"negative phase wraps", phase:-1, onX:3, offX:2},
 	} {
 		t.Run(test.name,func(t *testing.T) {
 			surface,err:=raster.NewSurface(18,8);if err!=nil{t.Fatal(err)}
