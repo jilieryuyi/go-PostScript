@@ -1,4 +1,12 @@
 ## Increment 4182 — apply page-local geometry to SVG multi-page output (2026-12-26)
+### Follow-up regression fix — PDF matrix number formatting
+
+- Fixed a compatibility regression in the page-local PDF transform serializer: exact zero translation components are emitted as the canonical token `0`, rather than `0.000000`. Non-zero values retain six-decimal precision.
+- Applied consistently to image, text, and vector paint transforms, preserving the expected PDF content syntax while retaining per-page offsets.
+- User-reported failure: `TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale` expected `0.500000 0 0 -2.000000 0 20.000000 cm`.
+- Fix commit: `001da9ab`.
+- Validation: not run in the GitHub editing environment; rerun the focused stroke-width test, the page-local PDF test, and the full suite locally.
+
 
 - **Status:** IMPLEMENTED — `RenderSVGPages` resolves effective page bounds for every showpage-delivered and final undelivered page.
 - **SVG geometry:** each page receives a viewport sized from its own DSC box while preserving the document render's X/Y pixel scale. A page-local group translation compensates for non-zero lower-left origins and the difference between document and page upper edges.
