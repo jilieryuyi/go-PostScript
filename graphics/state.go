@@ -451,7 +451,7 @@ func (s *State) ClosePath() error {
 
 
  // DrawImage paints a grayscale PostScript image from a string data source.
- // imageMatrix maps image sample coordinates to user space; samples are packed
+ // imageMatrix maps user-space coordinates to image sample space; samples are packed
  // MSB-first and each row is padded to a byte boundary.
  func (s *State) DrawImage(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte) error {
   if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
@@ -461,7 +461,8 @@ func (s *State) ClosePath() error {
   rowBytes:=(rowBits+7)/8;if int64(height)>int64(^uint64(0)>>1)/rowBytes{return ErrInvalidImageDimensions}
   if rowBytes*int64(height)>int64(len(data)){return ErrInvalidImageData}
   if !finite(imageMatrix.A,imageMatrix.B,imageMatrix.C,imageMatrix.D,imageMatrix.TX,imageMatrix.TY){return ErrInvalidImageMatrix}
-  imageToDevice:=s.ctm.Multiply(imageMatrix);deviceToImage,ok:=inverseAffine(imageToDevice);if !ok{return ErrInvalidImageMatrix}
+  inverseCTM,ok:=inverseAffine(s.ctm);if !ok{return ErrInvalidImageMatrix}
+  deviceToImage:=imageMatrix.Multiply(inverseCTM);imageToDevice,ok:=inverseAffine(deviceToImage);if !ok{return ErrInvalidImageMatrix}
   corners:=[4]Point{imageToDevice.Transform(Point{}),imageToDevice.Transform(Point{X:float64(width)}),imageToDevice.Transform(Point{Y:float64(height)}),imageToDevice.Transform(Point{X:float64(width),Y:float64(height)})}
   minX,maxX,minY,maxY:=corners[0].X,corners[0].X,corners[0].Y,corners[0].Y
   for _,p:=range corners{if !finite(p.X,p.Y){return ErrInvalidImageMatrix};minX,maxX=math.Min(minX,p.X),math.Max(maxX,p.X);minY,maxY=math.Min(minY,p.Y),math.Max(maxY,p.Y)}
