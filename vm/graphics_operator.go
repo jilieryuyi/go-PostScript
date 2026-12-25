@@ -21,6 +21,10 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"concat", operatorConcat},
 		{"currentmatrix", operatorCurrentMatrix},
 		{"setmatrix", operatorSetMatrix},
+		{"transform", operatorTransform},
+		{"itransform", operatorInverseTransform},
+		{"dtransform", operatorDTransform},
+		{"idtransform", operatorInverseDTransform},
 		{"grestore", operatorGRestore},
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
@@ -521,6 +525,104 @@ func operatorCurrentMatrix(context *ExecutionContext) error {
 // operatorShowPage is a page-delivery marker for the single-page raster
 // backend. The in-memory target is retained rather than erased, so Render can
 // return the completed page. Multi-page separation is handled by a future API.
+
+func inverseGraphicsMatrix(matrix graphics.Matrix) (graphics.Matrix, error) {
+	determinant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(determinant) || determinant == 0 {
+		return graphics.Matrix{}, postScriptLanguageError(ErrUndefinedResult, "vm: cannot invert a singular transformation matrix")
+	}
+	inverse := graphics.Matrix{
+		A: matrix.D / determinant, B: -matrix.B / determinant,
+		C: -matrix.C / determinant, D: matrix.A / determinant,
+	}
+	inverse.TX = -(inverse.A*matrix.TX + inverse.C*matrix.TY)
+	inverse.TY = -(inverse.B*matrix.TX + inverse.D*matrix.TY)
+	if !finite(inverse.A, inverse.B, inverse.C, inverse.D, inverse.TX, inverse.TY) {
+		return graphics.Matrix{}, postScriptLanguageError(ErrUndefinedResult, "vm: inverse transformation matrix is outside the supported range")
+	}
+	return inverse, nil
+}
+
+func transformPoint(matrix graphics.Matrix, x, y float64, delta bool) (float64, float64, error) {
+	if delta {
+		x, y = matrix.A*x+matrix.C*y, matrix.B*x+matrix.D*y
+	} else {
+		x, y = matrix.A*x+matrix.C*y+matrix.TX, matrix.B*x+matrix.D*y+matrix.TY
+	}
+	if !finite(x, y) {
+		return 0, 0, postScriptLanguageError(ErrRangeCheck, "vm: transformed coordinates are outside the supported range")
+	}
+	return x, y, nil
+}
+
+func operatorTransform(context *ExecutionContext) error {
+	return matrixPointOperator(context, "transform", false, false)
+}
+
+func operatorInverseTransform(context *ExecutionContext) error {
+	return matrixPointOperator(context, "itransform", false, true)
+}
+
+func matrixPointOperator(context *ExecutionContext, name string, delta, inverse bool) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: %s requires an operand stack", name) }
+	stack := context.OperandStack
+	if stack.Len() < 3 { return ErrStackUnderflow }
+	xObject, _ := stack.Peek(2)
+	yObject, _ := stack.Peek(1)
+	matrixObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	if !xOK || !yOK { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric coordinates", name)) }
+	matrix, _, err := matrixFromArray(matrixObject)
+	if err != nil { return err }
+	if inverse {
+		matrix, err = inverseGraphicsMatrix(matrix)
+		if err != nil { return err }
+	}
+	x, y, err = transformPoint(matrix, x, y, delta)
+	if err != nil { return err }
+	stack.values = stack.values[:stack.Len()-3]
+	stack.values = append(stack.values,
+		psobject.Object{Kind: psobject.RealKind, Value: x},
+		psobject.Object{Kind: psobject.RealKind, Value: y},
+	)
+	return nil
+}
+
+func operatorDTransform(context *ExecutionContext) error {
+	return currentMatrixPointOperator(context, "dtransform", true)
+}
+
+func operatorInverseDTransform(context *ExecutionContext) error {
+	return currentMatrixPointOperator(context, "idtransform", false)
+}
+
+func currentMatrixPointOperator(context *ExecutionContext, name string, forward bool) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: %s requires an operand stack", name) }
+	stack := context.OperandStack
+	if stack.Len() < 2 { return ErrStackUnderflow }
+	xObject, _ := stack.Peek(1)
+	yObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	if !xOK || !yOK { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric coordinates", name)) }
+	state, err := graphicsState(context, name)
+	if err != nil { return err }
+	matrix := state.CTM()
+	if !forward {
+		matrix, err = inverseGraphicsMatrix(matrix)
+		if err != nil { return err }
+	}
+	x, y, err = transformPoint(matrix, x, y, true)
+	if err != nil { return err }
+	stack.values = stack.values[:stack.Len()-2]
+	stack.values = append(stack.values,
+		psobject.Object{Kind: psobject.RealKind, Value: x},
+		psobject.Object{Kind: psobject.RealKind, Value: y},
+	)
+	return nil
+}
+
 func operatorShowPage(_ *ExecutionContext) error {
 	return nil
 }

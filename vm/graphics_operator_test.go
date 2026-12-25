@@ -467,3 +467,41 @@ func TestGraphicsCurrentMatrixRequiresWritableArray(t *testing.T) {
 	if err := NewStandardOperatorRegistry().Execute("currentmatrix", context); !errors.Is(err, ErrInvalidAccess) { t.Fatalf("currentmatrix error = %v; want invalidaccess", err) }
 	if context.OperandStack.Len() != 1 { t.Fatalf("currentmatrix consumed array on failure; depth=%d", context.OperandStack.Len()) }
 }
+
+func TestGraphicsCoordinateTransformOperators(t *testing.T) {
+	for _, test := range []struct{name, source string; wantX, wantY float64}{
+		{name:"transform", source:"3 4 [2 0 0 3 10 20] transform", wantX:16, wantY:32},
+		{name:"itransform", source:"16 32 [2 0 0 3 10 20] itransform", wantX:3, wantY:4},
+		{name:"dtransform", source:"2 3 scale 3 4 dtransform", wantX:6, wantY:12},
+		{name:"idtransform", source:"2 3 scale 6 12 idtransform", wantX:3, wantY:4},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 2 { t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len()) }
+			xObject, _ := context.OperandStack.Peek(1); yObject, _ := context.OperandStack.Peek(0)
+			x, xOK := numeric(xObject); y, yOK := numeric(yObject)
+			if !xOK || !yOK || math.Abs(x-test.wantX)>1e-12 || math.Abs(y-test.wantY)>1e-12 {
+				t.Fatalf("transformed coordinates = (%v, %v); want (%v, %v)", xObject.Value, yObject.Value, test.wantX, test.wantY)
+			}
+		})
+	}
+}
+
+func TestGraphicsInverseTransformRejectsSingularMatrixAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8); if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("1 2 [1 2 2 4 0 0] itransform")); if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefinedResult) { t.Fatalf("Execute error = %v; want undefinedresult", err) }
+	if context.OperandStack.Len() != 3 { t.Fatalf("failed itransform consumed operands; stack depth=%d", context.OperandStack.Len()) }
+}

@@ -2149,3 +2149,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Group source-execution tests with existing graphics operator tests, including malformed arrays and read-only currentmatrix targets.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on Increment 3876; that result predates this increment.
+
+
+## Increment 3878 — coordinate transformation operators
+
+- [x] Register `transform` and `itransform` for point coordinates with explicit matrix arrays.
+- [x] Register `dtransform` and `idtransform` for displacement vectors using the current CTM's linear component (excluding translation).
+- [x] Implement affine matrix inversion, singular matrix handling via `undefinedresult`, and finite-result validation.
+- [x] Preserve operands on errors and add grouped source-level tests for forward/inverse point and delta transforms.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite on this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3877; that result predates this increment.

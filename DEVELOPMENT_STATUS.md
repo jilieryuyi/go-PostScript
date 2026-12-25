@@ -1,32 +1,36 @@
 # Development Status
 
+## Increment 3878 — coordinate transformation operators (2026-12-25)
+
+- Added standard `transform` and `itransform` operators for explicit six-element matrix arrays, plus `dtransform` and `idtransform` using the current CTM's linear component.
+- Implemented affine inversion with singular/non-finite result detection and finite transformed-coordinate checks. Operators replace inputs only after all validation succeeds.
+- Added grouped source-level tests for forward/inverse point and delta transforms and singular-matrix failure atomicity.
+- User reports `go test ./... -json -timeout=300s` passed on Increment 3877. Increment 3878 has not been run locally in this session; validation is pending.
+
 ## Increment 3877 — affine matrix array operators (2026-12-25)
 
 - Registered PostScript `concat`, `currentmatrix`, and `setmatrix` in the standard graphics operator set.
 - Implemented six-element matrix-array conversion with numeric/length/type/access validation. `concat` uses atomic CTM concatenation; `setmatrix` replaces CTM; `currentmatrix` writes the current six elements into a writable array and leaves that array on the operand stack as required.
 - Added grouped VM source-execution tests for matrix concatenation, replacement, currentmatrix round-trip, malformed arrays, type errors, and read-only output arrays.
-- User reports `go test ./... -json -timeout=300s` passed on the preceding revision (Increment 3876). This new increment has not been run locally in this session; validation is pending.
+- User reports the full suite passed on the preceding revision (Increment 3876); this increment was committed afterward and was not tested at commit time.
 
-## Increment 3876 follow-up — affine composition overflow safety (2026-12-25)
+## Recent implementation history
 
-- Replaced an undefined finite-check reference in `rotate` with explicit `math.IsNaN`/`math.IsInf` checks, consistent with the VM numeric conversion contract.
-- Hardened `graphics.State.ConcatCTM`: validates the composed matrix as well as the incoming transform and leaves the original CTM unchanged if multiplication overflows.
-- Added a graphics regression for overflow rejection and state atomicity.
-- User-reported full-suite validation passed on the preceding revision before this follow-up; no test pass is claimed for this follow-up.
+- 3876: `translate` and `rotate` operators; CTM composition overflow safety.
+- 3875: SVG dash-run serialization spacing and `scale` registration.
+- 3874: native cubic Bezier dash splitting for vector output.
+- 3873: CTM-aware vector dash runs.
+- 3872: user-space dash metric for raster strokes.
+- 3871: `setdash` state, VM operator, and backend support.
 
-## Latest implementation increment — 3876 (2026-12-25)
+## Product status
 
-- Registered PostScript `translate` and `rotate` graphics operators and implemented them as CTM concatenations using the shared affine-matrix path.
-- Added source-level tests for transforms, composition, stack behavior, underflow, and type errors.
-- Runtime validation was pending before the user's latest full-suite pass.
-
-## Previous implementation increment — 3875
-
-- Fixed SVG explicit dash-run path separation and registered the `scale` operator.
-- The user subsequently reported the full test suite passed after synchronizing main, validating the previous outstanding dash/scale regressions.
+- PS/EPS to PNG, JPEG, PDF, and SVG remains **PARTIAL** overall. Continue validating each output with real document fixtures and backend behavior.
+- Remaining priorities: text/font rendering, image operators, singular CTM behavior in stroking/clipping, multi-page PS handling, and real-document compatibility.
+- 100% Go statement coverage remains a continuous quality objective, not a feature-development gate.
 
 ## Next
 
-1. Run gofmt and focused VM/graphics/render tests, followed by `go test ./... -json -timeout=300s`, for Increment 3877.
-2. Continue font selection/scaling and text operators (`show`, `stringwidth`) with actual backend output.
-3. Add representative real-document PS/EPS conversion fixtures; keep output-format status PARTIAL until rendering behavior is verified.
+1. Run gofmt, focused VM/graphics/render tests, and the full suite for Increment 3878.
+2. Continue font selection and text operators with actual raster/vector backend output.
+3. Add representative real-document PS/EPS conversion fixtures.
