@@ -3472,3 +3472,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This prevents glyph names and other names ending in digits (for example `/Glyph0`) from being misread as object references when followed by a separate `0 R` sequence.
 - Added regressions for numeric-suffixed PDF names and reference-like literal strings.
 - User reports `go test ./... -json -timeout=300s` failed after Increment 3957, with 46 render tests affected by the reference validator. This increment addresses the shared false-positive path; local test execution remains pending.
+
+## Increment 3993 — guard Unicode-mappable custom glyphs at the graphics boundary
+
+- Add a focused graphics-state regression for custom Encoding entries Aacute and uniD83DDE00.
+- Verify Font.StringWidth uses the documented placeholder advance for glyphs outside the bitmap repertoire, State.Show paints the placeholder, and the immutable text operation retains the original glyph name/encoding for SVG/PDF backends.
+- This directly covers the lower-level boundary implicated by the reported PDF failures, independently of PDF object serialization.
+- The current main source already contains the Unicode-aware rasterGlyphCode fallback; the new test makes the contract explicit and detects regressions in its call chain.
+- Validation: not run in the GitHub editing environment. Run gofmt -w graphics/state_test.go, the focused graphics test, both reported PDF regressions, and go test ./... -json -timeout=300s.
+- Next: if the graphics test passes but either PDF regression still fails, trace the VM font/Encoding handoff and ensure the font passed to State.Show carries the page-local Encoding vector; do not weaken unsupported-glyph diagnostics for genuinely unmapped names.
