@@ -1740,3 +1740,17 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Inspect the VM's operator registration, execution context, object types, and parser program representation before defining a graphics-state integration API.
 - [ ] Implement and test the first graphics-state/path primitives in the existing architecture; then connect painting operations to raster.Surface.
 - **Status: SOURCE-LEVEL COMPILER FIX COMMITTED; USER REVALIDATION PENDING.** Do not mark the build green until the user reruns tests against the latest main HEAD.
+
+
+## Increment 3840 — device-independent graphics state and path painting
+
+- [x] Add affine Matrix operations and CTM state.
+- [x] Add transformed move-to/line-to path construction and closepath.
+- [x] Add RGB stroke/fill color state and line width.
+- [x] Add raster stroke with clipped line stepping.
+- [x] Add even-odd polygon fill, including implicit closure of open contours.
+- [x] Add grouped graphics tests for transform, path errors, stroke pixels, fill pixels, and path consumption.
+- [ ] Run gofmt and all Go tests on latest main; the runtime cannot resolve github.com, so compilation is unverified.
+- [ ] Connect graphics state to vm.ExecutionContext and register newpath/moveto/lineto/closepath/stroke/fill/setrgbcolor/setlinewidth operators.
+- [ ] Add PS/EPS rectangle-fill to PNG end-to-end test.
+- **Status: GRAPHICS PRIMITIVES IMPLEMENTED AS AN INDEPENDENT PACKAGE; VM/DOCUMENT PIPELINE INTEGRATION PENDING.**
