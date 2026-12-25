@@ -200,6 +200,33 @@ func (s *State) LineTo(x,y float64) error {
 	s.path[s.current].Points=append(s.path[s.current].Points,p); return nil
 }
 
+// CurveTo appends a cubic Bézier segment, approximated by 24 line segments
+// in device space so raster and current vector backends share the same geometry.
+func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(x1, y1, x2, y2, x3, y3) { return ErrInvalidNumber }
+	if s.current < 0 || s.current >= len(s.path) || len(s.path[s.current].Points) == 0 { return ErrNoCurrentPoint }
+	start := s.path[s.current].Points[len(s.path[s.current].Points)-1]
+	control1 := s.ctm.Transform(Point{x1, y1})
+	control2 := s.ctm.Transform(Point{x2, y2})
+	end := s.ctm.Transform(Point{x3, y3})
+	if !finite(control1.X, control1.Y, control2.X, control2.Y, end.X, end.Y) { return ErrInvalidNumber }
+	const steps = 24
+	points := make([]Point, steps)
+	for i := 1; i <= steps; i++ {
+		t := float64(i) / steps
+		u := 1 - t
+		point := Point{
+			X: u*u*u*start.X + 3*u*u*t*control1.X + 3*u*t*t*control2.X + t*t*t*end.X,
+			Y: u*u*u*start.Y + 3*u*u*t*control1.Y + 3*u*t*t*control2.Y + t*t*t*end.Y,
+		}
+		if !finite(point.X, point.Y) { return ErrInvalidNumber }
+		points[i-1] = point
+	}
+	s.path[s.current].Points = append(s.path[s.current].Points, points...)
+	return nil
+}
+
 // ClosePath closes the current subpath.
 func (s *State) ClosePath() error {
 	if s==nil{return ErrNilSurface}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
