@@ -2488,6 +2488,26 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildPDFWithFontResourcesRejectsUnsafeFontNames(t *testing.T) {
+	tests := []struct {
+		name  string
+		fonts map[string]pdfFontResource
+	}{
+		{name: "font resource name contains delimiter", fonts: map[string]pdfFontResource{"F/1": {BaseFont: "Helvetica"}}},
+		{name: "font resource name contains whitespace", fonts: map[string]pdfFontResource{"F 1": {BaseFont: "Helvetica"}}},
+		{name: "font resource name is empty", fonts: map[string]pdfFontResource{"": {BaseFont: "Helvetica"}}},
+		{name: "base font name contains delimiter", fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica/Bad"}}},
+		{name: "base font name contains whitespace", fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica Bad"}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if pdf := buildPDFWithFontResources(nil, 10, 10, test.fonts, nil); len(pdf) != 0 {
+				t.Fatal("unsafe font resource name produced a PDF")
+			}
+		})
+	}
+}
+
 func TestBuildPDFWithFontResourcesWritesStreamsDirectly(t *testing.T) {
 	content := []byte("/Im1 Do\n")
 	cmap := []byte("/CIDInit /ProcSet findresource begin\n% legacy serializer CMap\nend\n")
