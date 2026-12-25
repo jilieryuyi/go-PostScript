@@ -2517,6 +2517,45 @@ func TestPDFToUnicodeMapsExtendedAdobeGlyphNames(t *testing.T) {
 	}
 }
 
+func TestPDFToUnicodeMapsMultiScalarGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "f_f_i"
+	encoding[0x42] = "uni00660069"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "AB",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with multi-scalar glyph names: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]string{0x41: "ffi", 0x42: "fi"}
+	if len(font.ToUnicodeSequences) != len(want) {
+		t.Fatalf("ToUnicode sequences = %v; want %v", font.ToUnicodeSequences, want)
+	}
+	for code, value := range want {
+		if got := string(font.ToUnicodeSequences[code]); got != value {
+			t.Errorf("ToUnicode sequence[%02X] = %q; want %q", code, got, value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <006600660069>", "<42> <00660069>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing multi-scalar mapping %q: %s", fragment, pdf)
+		}
+	}
+}
+
 func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 	var first, second, third [256]string
 	first[0] = "A:B"
