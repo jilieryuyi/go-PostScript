@@ -4307,19 +4307,35 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
 	}
-	badContentStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 7 >>\\nstream\\ncontent\\nendstream"), []byte("/Length 6 >>\\nstream\\ncontent\\nendstream"), 1)
+	mutateObjectLength := func(objectNumber int, oldLength, newLength string) []byte {
+		mutated := append([]byte(nil), output.Bytes()...)
+		start := offsets[objectNumber]
+		end := len(mutated)
+		if objectNumber+1 < len(offsets) {
+			end = offsets[objectNumber+1]
+		}
+		object := mutated[start:end]
+		oldEntry := []byte("/Length " + oldLength)
+		if !bytes.Contains(object, oldEntry) {
+			t.Fatalf("object %d does not contain expected length entry %q", objectNumber, oldEntry)
+		}
+		updated := bytes.Replace(object, oldEntry, []byte("/Length "+newLength), 1)
+		copy(mutated[start:end], updated)
+		return mutated
+	}
+	badContentStreamLength := mutateObjectLength(4, "7", "6")
 	if err := validatePDFResourceObjectTypes(badContentStreamLength, offsets, resources, len(badContentStreamLength)); err == nil {
 		t.Fatal("page content stream with a mismatched /Length was accepted")
 	}
-	badToUnicodeStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 4 >>\\nstream\\ncmap\\nendstream"), []byte("/Length 3 >>\\nstream\\ncmap\\nendstream"), 1)
+	badToUnicodeStreamLength := mutateObjectLength(9, "4", "3")
 	if err := validatePDFResourceObjectTypes(badToUnicodeStreamLength, offsets, resources, len(badToUnicodeStreamLength)); err == nil {
 		t.Fatal("ToUnicode CMap stream with a mismatched /Length was accepted")
 	}
-	badImageStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 14 /SMask"), []byte("/Length 13 /SMask"), 1)
+	badImageStreamLength := mutateObjectLength(7, "14", "13")
 	if err := validatePDFResourceObjectTypes(badImageStreamLength, offsets, resources, len(badImageStreamLength)); err == nil {
 		t.Fatal("image stream with a mismatched /Length was accepted")
 	}
-	badMaskStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
+	badMaskStreamLength := mutateObjectLength(8, "0", "1")
 	if err := validatePDFResourceObjectTypes(badMaskStreamLength, offsets, resources, len(badMaskStreamLength)); err == nil {
 		t.Fatal("soft-mask stream with a mismatched /Length was accepted")
 	}
