@@ -5079,3 +5079,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `086133b1e17b930a8ef592ee08447c77b12240f5`.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been executed in this environment; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: if the new test passes, cover reflected `ashow` with a non-orthogonal FontMatrix and character spacing; if it fails, correct the expected geometry or renderer behavior based on the actual matrices rather than weakening assertions.
+
+## Increment 4131 — repair malformed Go string escaping
+
+- Fixed the malformed quote escaping in the reflected-matrix test marker that caused the compiler error at `render_test.go:3352`.
+- Also corrected newline and quote literals in the adjacent reflected-widthshow regression so its PostScript input contains actual line breaks and its SVG/PDF parsers search actual output line boundaries.
+- Commit: `b3f0e2b6877dcfb096472b29286028ef2c0fc36c`.
+- Validation: remote source was re-read and the affected Go literals now have valid Go syntax. No Go compiler or test run is available in this environment; run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderVectorBackends(PreserveReflectedTextMatrixAxes|PreserveWidthShowOriginsWithReflectedShearedCTM)' -count=1`, and `go test ./... -json -timeout=300s`.
+- Note: the widthshow regression's expected geometry still requires runtime verification; do not treat the compile fix as a passing behavioral test.
