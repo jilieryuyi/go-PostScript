@@ -1,31 +1,31 @@
 # Development Status
 
-## Latest implementation increment — 3873 (2026-12-25)
+## Latest implementation increment — 3874 (2026-12-25)
 
-- Added `StrokeCTM` to immutable graphics paint-operation snapshots.
-- Extracted the shared CTM-aware dash splitter as `graphics.DashPath`; raster and vector backends now use the same user-space distance metric and phase restart per subpath. The exported helper rejects negative/non-finite patterns, all-zero patterns, and non-finite phases.
-- SVG and PDF now emit explicit dash runs in transformed device-space geometry rather than serializing the original dash array against already transformed paths.
-- Updated existing render tests to assert explicit dash-run geometry and added nonuniform CTM integration coverage for both SVG and PDF. Added graphics-level invalid-input tests for the exported helper.
-- Known limitation: dashed vector paths use flattened points, so Bezier dash boundaries are approximated by the path flattener. Singular/near-singular CTMs fall back to device-space dash lengths. This does not change stroke-width or general CTM semantics.
-- Validation pending for Increment 3873. The user reported `go test ./... -json -timeout=300s` passed on HEAD `dc2fd54b` immediately before this increment; that result validates Increment 3872 only.
+- `graphics.DashPath` now detects native `PathSegmentCubic` commands and splits the original cubic curves rather than only splitting their flattened points.
+- Cubic arc length is measured in user space by adaptive Simpson integration of the CTM-adjusted derivative. Dash boundaries are mapped back to curve parameters by bounded bisection and the curve is split with de Casteljau subdivision.
+- Each resulting dash run retains its native cubic command and also carries flattened points for raster painting. SVG/PDF therefore serialize cubic `C/c` commands instead of polyline approximations.
+- Added `TestDashPathPreservesAndSplitsNativeBezierSegments` in `graphics/state_test.go` and `TestVectorDashRunsPreserveBezierCommands` in `render/render_test.go`.
+- Known limitation: arc length is numerical, not a symbolic closed form; parameter inversion uses bounded iterations. Near-singular CTMs retain the device-space fallback.
+- Validation pending for Increment 3874. The user reported `go test ./... -json -timeout=300s` passed on Increment 3873 immediately before this change; that result does not validate Increment 3874.
 
 ## Recent implementation history
 
-- **3872 — user-space raster dash metric:** raster dash lengths now use the inverse stroke-time CTM; tests cover nonuniform scaling, shear, and small uniform scale. User-reported full-suite pass on HEAD `dc2fd54b`.
+- **3873 — CTM-aware vector dash runs:** shared user-space dash splitting for Raster/SVG/PDF, with explicit vector runs and invalid-input validation. User-reported full-suite pass immediately before Increment 3874.
+- **3872 — user-space raster dash metric:** inverse stroke-time CTM for raster dash lengths; tests cover nonuniform scaling, shear, and small uniform scale.
 - **3871 — `setdash`:** graphics-state dash array/phase, save/restore, VM operator, raster splitting, and vector serialization.
 - **3870 — `setlinejoin`:** miter/round/bevel joins, raster geometry, VM operator, SVG/PDF serialization.
 - **3869 — `setlinecap`:** butt/round/square caps, bounded segment rasterization, VM operator, SVG/PDF serialization.
 - **3868 — `eofill`:** even-odd raster fill and SVG/PDF preservation.
-- The earlier VM `undefined: object` compile issue is resolved in the user-tested checkout: the full-suite pass on HEAD `bfca522e` included the explicit `psobject` alias fix.
 
 ## Product status
 
-- PS/EPS to PNG, JPEG, PDF, and SVG remains **PARTIAL** overall. Continue validating each output with integration tests and real rendered behavior, not merely successful writes.
-- Remaining priorities include exact dashed Bezier handling, singular CTM semantics, text/font rendering, image operators, multi-page PS handling, and real-document compatibility.
-- 100% Go statement coverage remains a continuous quality objective, not a feature gate.
+- PS/EPS to PNG, JPEG, PDF, and SVG remains **PARTIAL** overall. Continue validating each output with integration tests and real rendered behavior.
+- Remaining priorities include text/font rendering, image operators, singular CTM semantics, multi-page PS handling, and real-document compatibility.
+- 100% Go statement coverage remains a continuous quality objective, not a feature-development gate.
 
 ## Next
 
-1. Pull the latest main and run gofmt plus focused graphics/render tests and the full suite for Increment 3873.
-2. Improve dashed Bezier output to preserve cubic geometry while locating dash boundaries along the curve.
-3. Continue the text/font rendering pipeline and end-to-end PS/EPS conversion coverage.
+1. Pull the latest main and run gofmt plus focused graphics/render tests and the full suite for Increment 3874.
+2. Continue the text/font rendering pipeline, beginning with font lookup/scaling/selection and text-show/string-width operators.
+3. Add end-to-end conversion fixtures for real PS/EPS documents and inspect rendered output quality.
