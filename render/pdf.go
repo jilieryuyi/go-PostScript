@@ -68,10 +68,12 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
                 return nil, nil, nil, ErrInvalidOptions
             }
             bounds := operation.Pixels.Bounds()
-            if int64(bounds.Dx())*int64(bounds.Dy()) > int64(^uint(0)>>1)/3 {
+            width64, height64 := int64(bounds.Dx()), int64(bounds.Dy())
+            maxInt := int64(^uint(0) >> 1)
+            if width64 <= 0 || height64 <= 0 || width64 > maxInt/3/height64 {
                 return nil, nil, nil, ErrInvalidOptions
             }
-            rgb := make([]byte, bounds.Dx()*bounds.Dy()*3)
+            rgb := make([]byte, int(width64*height64*3))
             offset := 0
             for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
                 for x := bounds.Min.X; x < bounds.Max.X; x++ {
