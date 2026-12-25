@@ -499,3 +499,10 @@
 - Added per-plane scanline alignment and packed 1/2/4/8-bit planar-to-interleaved RGB conversion with combined allocation limits.
 - Added grouped VM regressions for all-procedure, mixed-source, nested/repeated chunks, packed 4-bit multi-row data, and failure atomicity.
 - User-reported baseline before this increment: `go test ./... -json -timeout=300s` passed. Increment 3926 has not been formatted or tested in this connected session.
+
+
+### Increment 3927 — planar RGB EPS output integration (2026-12-25)
+
+- Added a procedure-backed planar colorimage true 3 EPS fixture and exercised PNG, JPEG, SVG, and PDF.
+- PNG and SVG embedded PNG samples are checked pixel-for-pixel; JPEG dimensions and aggregate RGB channel content are checked; PDF DeviceRGB image stream is decompressed and compared against exact RGB bytes.
+- User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3927 requires gofmt and post-change focused/full test execution.
