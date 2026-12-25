@@ -5094,3 +5094,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Replaced the assignment with the valid Go literal `marker = "transform=\\"matrix("` (one source backslash before the embedded quote).
 - Fix commit: `b8a7ccfdea853365d291a3692d8c82d8a068968c`.
 - Validation: fetched `render/render_test.go` again after the commit and confirmed the source line now contains the single-backslash Go escape. No Go compiler/test execution is available here; run `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` followed by `go test ./... -json -timeout=300s`.
+
+## Increment 4133 — restore truncated rectfill test input
+
+- The new compile report at line 125 exposed an unrelated accidental truncation in `TestRenderEPSSetGrayRectFill`: its PostScript source literal and closing continuation had been overwritten during the previous broad line-based escape correction.
+- Restored the complete original test input (`0.25 setgray 2 2 6 6 rectfill`) and retained its pixel assertion.
+- Commit: `16270dca6da259cbe403b94b22773743ebf1924a`.
+- Validation: fetched the updated file and confirmed the complete test function is restored. The reflected SVG marker remains a valid Go escaped-quote literal. No local Go compilation/test was run; run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s`.
