@@ -1589,3 +1589,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue residual execution/interpreter admission paths and verify exact coverage from a fresh user profile.
 - **Progress: 5/6 checklist items complete (83.3%). Status: BIND RECURSION/ACCESS CASES AUTHORED; RESIDUAL EXECUTION PATHS OPEN.**
 - All cases remain grouped in `vm/coverage_operators_test.go`; no additional test file. Go execution deferred. CI ignored.
+
+
+## Increment 3825 — ExecuteWithOptions admission and guard tests
+- [x] Cover nil interpreter/program, nil guard, active guard, and successful guard release.
+- [x] Cover missing interpreter context/registry/execution stack and context identity mismatch.
+- [x] Cover context identity/guard mismatch, nil operand/dictionary stacks, invalid dictionary entries, incomplete permanent metadata, attached execution stack, and nonempty execution stack.
+- [ ] Continue ExecuteWithOptions runtime cleanup/recovery/error-handler transaction branches and re-evaluate residual coverage.
+- **Progress: 3/4 checklist items complete (75%). Status: ADMISSION/GUARD CASES AUTHORED; EXECUTION TRANSACTION RESIDUALS OPEN.**
+- Tests remain in grouped `vm/coverage_operators_test.go`. Go execution deferred. CI ignored.

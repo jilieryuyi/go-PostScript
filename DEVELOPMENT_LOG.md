@@ -15802,3 +15802,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3824: VM bind recursion/access
 - Added grouped tests for executable-name binding, cycle detection, malformed/read-only composites, transactional array binding, and operatorBind validation.
 - No new test file and no Go test execution in this session. Continue residual interpreter paths before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3825: ExecuteWithOptions admission
+- Added admission and guard lifecycle tests for incomplete/mutated interpreter and context state.
+- Preserved grouped VM coverage test file. No Go tests executed; runtime cleanup/recovery branches remain planned. CI ignored.
