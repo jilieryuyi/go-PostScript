@@ -3,7 +3,7 @@
 - User reported `go test ./... -json -timeout=300s` passed after Increment 3974, validating the preceding cross-family accented metric regression.
 - Added `core14LigatureMetricAdvances` and `glyphNameAdvance` in `graphics/font.go`. The explicit AFM widths for `fi` and `fl` now cover all twelve Core 14 faces; widths vary by face and are not inferred from component letters.
 - Updated `Font.StringWidth` and graphics text painting to use the same glyph-name-aware advance helper. Rasterization continues to use the existing '?' placeholder for glyphs outside the bitmap repertoire.
-- Added `TestCore14LigatureGlyphMetricsMatchAFM`, checking both ligatures and exact widths for all twelve faces.
+- Added `TestCore14LigatureGlyphMetricsMatchAFM` for exact `StringWidth` values and `TestShowUsesCore14LigatureAFMAdvance` for rendered text-position advances across both ligatures and all twelve faces.
 - **Validation pending:** the user's reported pass predates these production and test changes. The GitHub integration does not expose a local Go test runner; no fresh test result is claimed.
 
 ## Increment 3974 — Core 14 accented metric matrix (2026-12-26)
