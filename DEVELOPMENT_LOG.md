@@ -15960,3 +15960,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added VM callback tests and end-to-end multi-page raster tests.
 - Documented current limits: shared DSC page geometry, raster-only snapshots, no inferred blank trailing page, and no multi-page vector/PDF output yet.
 - CI for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6` was queued; it had not completed when this log entry was written.
+
+
+## 2026-12-25 — Increment 3963: multi-page PDF serialization
+- Connected `RenderPDF` to the multi-page snapshot pipeline. Multi-page documents now produce a PDF Pages tree with one page object/content stream/image resource per `showpage` snapshot.
+- Preserved native vector serialization for single-page output. Multi-page raster serialization includes alpha soft masks and generated xref/trailer data.
+- Updated `document.Info.Pages` to report actual rendered output page count.
+- Added multipage structure, page metadata, and alpha-mask regression tests.
+- Multi-page PDF remains raster-based and uses shared document-level DSC bounds; native vector multipage output and per-page bounds remain planned.
+- User-reported full-suite pass applies to the preceding source revision; no new test pass is claimed until CI completes.
