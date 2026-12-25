@@ -4175,6 +4175,15 @@ func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
 	}
 }
 
+func TestPDFAlphaResourceDiscoveryIgnoresCommentsAndStrings(t *testing.T) {
+	content := []byte("% /GS001 gs\n(Note /GS002 gs (nested /GS003 gs)) Tj <2F4753303034206773> /GS128 gs")
+	got := pdfAlphaKeys(content)
+	want := []uint8{128}
+	if len(got) != len(want) || got[0] != want[0] {
+		t.Fatalf("pdfAlphaKeys() = %v, want %v; content %q", got, want, content)
+	}
+}
+
 func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
 	want := []uint8{0, 255}
