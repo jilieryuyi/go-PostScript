@@ -626,3 +626,14 @@ func TestDashedClosedPathAndOddPattern(t *testing.T) {
 	runs:=odd.dashedSubpaths(Subpath{Points:[]Point{{0,0},{12,0}}})
 	if len(runs)<2{t.Fatalf("odd dash pattern produced %d runs; want alternating on runs",len(runs))}
 }
+
+func TestDashPatternZeroLengthGapsRemainContinuous(t *testing.T) {
+	surface,err:=raster.NewSurface(16,8);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{3,0},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(2,4);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(14,4);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	for x:=3;x<13;x++{if got:=surface.RGBA().RGBAAt(x,4).A;got==0{t.Fatalf("zero-length gaps introduced a false break at x=%d",x)}}
+}
