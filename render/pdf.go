@@ -617,7 +617,13 @@ func boolPDFTokenCount(present bool) int {
 	return 0
 }
 
-func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int) error {
+func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int) (validationErr error) {
+	validationStage := "initial PDF object table validation"
+	defer func() {
+		if validationErr != nil {
+			validationErr = fmt.Errorf("PDF resource validation stage %q: %w", validationStage, validationErr)
+		}
+	}()
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
 	}
@@ -966,6 +972,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		objectExtentByNumber[extent.number] = *extent
 	}
+	validationStage = "indirect object extent and body parsing"
 	objectBody := func(number int) ([]byte, error) {
 		extent, exists := objectExtentByNumber[number]
 		if !exists {
@@ -987,6 +994,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return body, nil
 	}
+	validationStage = "catalog dictionary validation"
 	catalog, err := objectBody(1)
 	if err != nil || countPDFDictionaryKeys(catalog, "Type") != 1 ||
 		!containsPDFTokens(catalog, []byte("/Type /Catalog")) ||
@@ -994,6 +1002,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		!containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
 		return fmt.Errorf("invalid catalog dictionary: %w", ErrInvalidOptions)
 	}
+	validationStage = "page-tree dictionary validation"
 	pageTree, err := objectBody(2)
 	if err != nil || countPDFDictionaryKeys(pageTree, "Type") != 1 ||
 		!containsPDFTokens(pageTree, []byte("/Type /Pages")) ||
@@ -1051,6 +1060,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// Object numbers may be shared by pages only when they represent the
 	// same resource role (for example, a font reused on multiple pages).
 	// Cross-role aliasing makes the PDF object graph ambiguous.
+	validationStage = "indirect object role ownership validation"
 	objectRoles := make(map[int]string)
 	claimObjectRole := func(object int, role string) error {
 		if object <= 0 || object >= len(offsets) {
@@ -1296,6 +1306,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return nil, ErrInvalidOptions
 	}
+	validationStage = "page resource and object-role validation"
 	for _, page := range resources {
 		if err := claimObjectRole(page.pageObject, "page"); err != nil {
 			return err
@@ -1349,6 +1360,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			imageNames[image.Name] = struct{}{}
 		}
+		validationStage = fmt.Sprintf("page %d dictionary validation", page.pageObject)
 		body, err := objectBody(page.pageObject)
 		if err != nil {
 			return fmt.Errorf("read page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
@@ -1366,6 +1378,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				page.pageObject, pageTypeKeys, pageTypeToken, pageParentKeys, pageParentToken,
 				pageContentsKeys, pageContentsToken, pageResourcesKeys, ErrInvalidOptions)
 		}
+		validationStage = fmt.Sprintf("page %d Font resource dictionary validation", page.pageObject)
 		fontEntries, err := parseResourceDictionary(body, "Font")
 		if err != nil || len(fontEntries) != len(page.fonts) {
 			return ErrInvalidOptions
@@ -1375,6 +1388,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 		}
+		validationStage = fmt.Sprintf("page %d ExtGState resource dictionary validation", page.pageObject)
 		alphaEntries, err := parseResourceDictionary(body, "ExtGState")
 		if err != nil && len(page.alphas) != 0 || len(alphaEntries) != len(page.alphas) {
 			return ErrInvalidOptions
@@ -1384,6 +1398,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 		}
+		validationStage = fmt.Sprintf("page %d XObject resource dictionary validation", page.pageObject)
 		imageEntries, err := parseResourceDictionary(body, "XObject")
 		if err != nil && len(page.images) != 0 || len(imageEntries) != len(page.images) {
 			return ErrInvalidOptions
@@ -1393,10 +1408,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 		}
+		validationStage = fmt.Sprintf("page %d content stream validation", page.pageObject)
 		content, err := objectBody(page.contentObject)
 		if err != nil || validateStreamLength(content) != nil {
 			return ErrInvalidOptions
 		}
+		validationStage = fmt.Sprintf("page %d font object validation", page.pageObject)
 		for _, font := range page.fonts {
 			fontBody, err := objectBody(font.object)
 			// /Type belongs to the font dictionary itself. A valid
@@ -1420,6 +1437,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 		}
+		validationStage = fmt.Sprintf("page %d ExtGState object validation", page.pageObject)
 		for _, alpha := range page.alphas {
 			body, err := objectBody(alpha.object)
 			if err != nil || countPDFDictionaryKeys(body, "Type") != 1 ||
@@ -1427,6 +1445,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 		}
+		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
 		for _, image := range page.images {
 			body, err := objectBody(image.ObjectNumber)
 			colorSpace := "/DeviceRGB"
