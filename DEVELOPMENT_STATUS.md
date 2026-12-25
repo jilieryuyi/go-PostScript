@@ -1173,3 +1173,13 @@ The initial inventory note overstated the object package production-file count. 
 - **Execution evidence:** static review only. No Go tests, coverage command, or fuzz campaign executed; no CI results used. User-reported full-suite PASS remains separately classified as user-reported.
 - **Changes:** documentation only; no Go source/test edits and no new files.
 - **Next:** acquire four current package coverprofiles from a runnable exact-main checkout; add tests for measured gaps, then fuzz after all four 100.0% gates pass.
+
+
+## Increment 3798 — 2026-12-25
+- **Starting main HEAD:** `fdd19e9dc5a8861f9ac56deede69477c27ea7c65`.
+- **Regression:** user reports `go test ./... -json -timeout=300s` completed with all tests passing. This runtime did not independently execute it; recorded as user-reported only.
+- **CI:** ignored, as requested.
+- **Coverage:** no new four-package coverage profiles or measured percentages available. Full-suite PASS is not treated as proof of 100.0% statement coverage.
+- **Fuzz:** six Tier-1 campaigns remain gated on independently verified 100.0% coverage in Lexer, Object, Parser, and VM.
+- **Changes:** documentation only; no Go source/test edits and no additional test files.
+- **Next:** obtain four current profiles from a runnable checkout of exact main, close measured gaps in existing test files, then fuzz.
