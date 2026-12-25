@@ -133,8 +133,8 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath 1 0 0 setrgbco
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(clipping): %v", err) }
 	if got := strings.Count(svg.String(), "<clipPath "); got != 2 { t.Fatalf("SVG clipPath count = %d; want 2: %s", got, svg.String()) }
-	if !strings.Contains(svg.String(), "clip-path=\\"url(#clip-") { t.Fatalf("SVG paint does not reference its clipping path: %s", svg.String()) }
-	if !strings.Contains(svg.String(), "clip-rule=\\"nonzero\\"") { t.Fatalf("SVG clipping path does not use nonzero winding: %s", svg.String()) }
+	if !strings.Contains(svg.String(), "clip-path=\"url(#clip-") { t.Fatalf("SVG paint does not reference its clipping path: %s", svg.String()) }
+	if !strings.Contains(svg.String(), "clip-rule=\"nonzero\"") { t.Fatalf("SVG clipping path does not use nonzero winding: %s", svg.String()) }
 
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(clipping): %v", err) }
