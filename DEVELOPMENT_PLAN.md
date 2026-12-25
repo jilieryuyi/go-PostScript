@@ -3062,3 +3062,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Also verifies the ExtGState dictionary is scoped to the first page only. This protects page-local resource dictionaries while object numbers are allocated globally across the PDF document.
 - **Validation:** regression committed to `main`; Go tests, gofmt, and vet cannot be executed through the GitHub API editing environment. No test pass is claimed for this HEAD.
 - **Next:** run the full Go suite on the exact HEAD, then extend PDF stream-length and page-resource checks to mixed text/vector/image pages and test output with an independent PDF reader when available.
+
+
+## Increment 3971 — page-local PDF fonts and ToUnicode CMaps
+
+- Added a two-page vector-PDF regression where both pages use the same local font resource name (`/F1`) but have different BaseFonts (Helvetica and Courier) and distinct ToUnicode CMap streams.
+- The test follows each Page object's font reference, checks the resolved font dictionary, follows each font's indirect `/ToUnicode` reference, and verifies the exact page-specific CMap payload and declared stream length. It also asserts that font and CMap indirect objects are not shared across the pages.
+- This exercises global object-number allocation across page/content objects and page-local font/CMap resources without relying on hard-coded resource object numbers.
+- **Validation:** user reports the full `go test ./... -json -timeout=300s` suite passed on the preceding HEAD (`49c98b5`). This new regression is committed after that run and therefore still requires a fresh test run. No result is claimed for the new HEAD.
+- **Next:** validate font dictionaries and CMap stream offsets through XRef entries, then exercise a real multi-page PostScript file that changes font encoding between pages.
