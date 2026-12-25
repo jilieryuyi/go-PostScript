@@ -511,7 +511,7 @@ func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
 
 
 func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
- source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\nnewpath 0 0 moveto 1 0 lineto stroke\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\nnewpath 0 1 moveto 1 1 lineto stroke\n%%EOF\n")
+ source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\nnewpath 3 3 moveto 4 3 lineto stroke\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\nnewpath 3 4 moveto 4 4 lineto stroke\n%%EOF\n")
  var pngOutput bytes.Buffer;if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
  decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
  if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("top-left=%+v",got)}
@@ -585,9 +585,12 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  pdfBytes:=pdfOutput.Bytes()
  imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
  if imageMarker<0{t.Fatalf("RGB PDF image object missing")}
- streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\n"))
- if streamMarker<0{t.Fatalf("RGB PDF image stream missing")}
- streamStart:=imageMarker+streamMarker+len("stream\n")
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream"))
+ if streamMarker<0{t.Fatalf("RGB PDF image stream missing: %s",pdfText)}
+ streamStart:=imageMarker+streamMarker+len("stream")
+ if streamStart<len(pdfBytes)&&pdfBytes[streamStart]=='\\r'{streamStart++}
+ if streamStart>=len(pdfBytes)||pdfBytes[streamStart]!='\\n'{t.Fatalf("RGB PDF image stream has no line ending: %s",pdfText)}
+ streamStart++
  streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
  if streamEnd<0{t.Fatalf("RGB PDF image stream terminator missing")}
  reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEnd]));if err!=nil{t.Fatalf("open RGB PDF image stream: %v",err)}
