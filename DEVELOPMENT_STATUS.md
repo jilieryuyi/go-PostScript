@@ -491,3 +491,11 @@
 - Snapshotted fill color at imagemask invocation and used it explicitly at deferred render time, so source procedures may change graphics color without recoloring the mask.
 - Added VM regressions for nested and repeated chunks, inverse polarity, fill-color snapshot, and operand-stack cleanup.
 - User-reported validation baseline before this increment: `go test ./... -json -timeout=300s` passed. Increment 3925 has not yet been run through gofmt or Go tests in this connected session; post-change validation is pending.
+
+
+## Increment 3926 — planar RGB colorimage sources (2026-12-25)
+
+- Added `colorimage` `true 3` with three independent string/procedure sources and sequential execution-stack continuations for procedure-backed planes.
+- Added per-plane scanline alignment and packed 1/2/4/8-bit planar-to-interleaved RGB conversion with combined allocation limits.
+- Added grouped VM regressions for all-procedure, mixed-source, nested/repeated chunks, packed 4-bit multi-row data, and failure atomicity.
+- User-reported baseline before this increment: `go test ./... -json -timeout=300s` passed. Increment 3926 has not been formatted or tested in this connected session.
