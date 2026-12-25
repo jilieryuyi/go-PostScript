@@ -1,3 +1,11 @@
+## Increment 4132 — repair escaped newlines in widthshow regression fixtures
+
+- User-reported full-suite failure identified that Increment 4130's EPS source used literal backslash-plus-n characters instead of Go newline escapes, so the EPS parser could not read its BoundingBox and SVG rendering returned `document has no usable page bounds`.
+- Corrected the newline escapes in both the Increment 4130 non-matching-character fixture and Increment 4131 mixed-sequence fixture. The same latent fixture defect affected both tests.
+- Fix commit: `5b864083412f3b3edf20542ecfc5a33a076e3e09`.
+- Validation: the reported failure is attributable to malformed test input, not a rendering regression. The corrected tests still require a focused run and a fresh full-suite run; neither is claimed as passed yet.
+- Next: ask for/rerun the focused Increment 4130 and 4131 tests, then full suite. Once verified, proceed with repeated matching characters and then prioritize converter-level PS/EPS compatibility.
+
 ## Increment 4131 — mixed matching/non-matching reflected widthshow sequence
 
 - Added `TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix` for the sequence `ABA` with comparison code 65 ('A'), a translated non-orthogonal FontMatrix, and a reflected/sheared CTM.
