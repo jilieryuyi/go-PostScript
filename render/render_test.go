@@ -4476,7 +4476,6 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
-}
 	nonzeroGeneration := []byte("1 0 obj\n<< /Pages 2 1 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	nonzeroGenerationOffsets := []int{
 		0,
