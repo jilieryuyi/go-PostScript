@@ -901,7 +901,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	for _, event := range events {
 		if event.image != nil {
 			operation := *event.image
-			if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
+			if !validPDFRGBAPixelBuffer(operation.Pixels) ||
 				!finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
 				return nil, nil, nil, ErrInvalidOptions
 			}
