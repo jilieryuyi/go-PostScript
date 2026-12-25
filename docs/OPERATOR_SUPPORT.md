@@ -729,3 +729,8 @@ Normative behavior: Adobe PLRM3 describes an empty array as solid, nonempty arra
 | `image` | PARTIAL | Bounded string sources, 1/2/4/8-bit grayscale samples | Procedure sources are not supported |
 | `colorimage` | PARTIAL | Interleaved 8-bit RGB string source, `multi=false`, three components | Procedure sources, planar/multi-source data, and other component layouts are not supported |
 | `imagemask` | PARTIAL | One-bit, byte-aligned string source; both polarity values; current fill color; clipping and affine image matrix | Procedure sources are not supported; PDF SMask output is not implemented and transparent images are rejected explicitly |
+
+
+### PDF image transparency — Increment 3918
+
+Transparent image resources are serialized as RGB image XObjects with an associated 8-bit DeviceGray soft-mask XObject referenced through `/SMask`. Opaque images omit the soft mask. Procedure-backed image data sources and broader PDF interoperability validation remain incomplete.
