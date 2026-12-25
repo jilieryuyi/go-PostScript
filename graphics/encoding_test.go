@@ -114,6 +114,9 @@ func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
 		"uni00660069": "fi",
 		"f_f_i.alt": "ffi",
 		"uni03A903B1": "\u03a9\u03b1",
+		"uniD83DDE00": "\\U0001f600",
+		"uniD83DDE000061": "\\U0001f600a",
+		"f_uniD83DDE00_i": "f\\U0001f600i",
 	}
 	for name, want := range cases {
 		got, ok := GlyphNameUnicodeSequence(name)
@@ -121,7 +124,7 @@ func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
 		}
 	}
-	for _, name := range []string{"f__i", "uni0066ZZZZ", "uniD8000061", "unknown_part"} {
+	for _, name := range []string{"f__i", "uni0066ZZZZ", "uniD8000061", "uniD83D", "uniDE00", "uniDE00D83D", "uniD83D0061", "unknown_part"} {
 		if _, ok := GlyphNameUnicodeSequence(name); ok {
 			t.Errorf("GlyphNameUnicodeSequence(%q) unexpectedly succeeded", name)
 		}
