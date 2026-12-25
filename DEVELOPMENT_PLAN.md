@@ -1,3 +1,11 @@
+## Increment 4141 — expose rectstroke operand shape on typecheck failures
+
+- The user-reported rerun still reaches the same rectstroke typecheck branch for both four-operand and optional-matrix source forms after Increment 4140's offset correction.
+- Confirmed from vm/vm.go that Peek(0) is the top item and higher depths move toward the bottom; the corrected offset arithmetic is therefore consistent with the documented stack API, so another speculative offset change is not justified.
+- Added non-mutating diagnostic context to the rectstroke typecheck error: stack depth, whether the matrix signature was detected, and the four selected operand kinds. This will distinguish a stale/extra stack item, a matrix-detection mismatch, and a true numeric conversion problem on the next focused run.
+- Validation: source inspection only; no local Go runtime is available. The diagnostic change is not a fix claim. Run focused VM and render rectstroke tests, then the full suite.
+- Next: use the reported operand shape to correct the actual dispatch/stack-layout defect; remove or retain the diagnostic only if it adds lasting error value.
+
 ## Increment 4138 — cover matrix rectstroke failure atomicity
 
 - Added VM-level regressions for an optional matrix with the wrong number of elements, a nonnumeric matrix component, and a finite matrix whose concatenation overflows the supported CTM range.
