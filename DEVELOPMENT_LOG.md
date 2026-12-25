@@ -16102,3 +16102,10 @@ The initial inventory note overstated the object package production-file count. 
 - Kept coverage in graphics/state_test.go; no separate test file or production behavior change.
 - Test commit: 975d4b756097119c7f21b3fee9070962fe2e9797.
 - Validation of the new assertion is pending; the reported full-suite pass applies to the preceding HEAD only.
+
+## 2026-12-26 — Increment 3973: accented Latin Core 14 advances
+- User reported `go test ./... -json -timeout=300s` passed after Increment 3972, validating the prior exact text-position regression.
+- Added a limited, explicit glyph-name-to-base-letter metric map for common precomposed Latin accents. AFM text advances are now calculated independently of the bitmap raster placeholder: e.g. Aacute uses Helvetica A's 667-unit advance while its visual bitmap remains a '?' placeholder.
+- Applied the metric mapping consistently to Font.StringWidth and graphics text painting. Unknown Unicode glyphs continue to use '?' metrics; unmapped glyph names remain unsupported.
+- Strengthened the existing graphics-state regression with supplementary Unicode plus Aacute, expecting a total 1223-unit advance (13.23 user units at 0.01 scale).
+- Validation of this increment is pending; the user's full-suite pass predates these changes. Repository integration did not expose a local Go test runner.
