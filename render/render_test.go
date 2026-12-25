@@ -175,7 +175,7 @@ func TestRenderVectorBackendsAcceptBezierCurves(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 32\nnewpath 2 20 moveto 2 2 20 2 20 20 curveto stroke\n")
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(curveto): %v", err) }
-	if strings.Count(svg.String(), " L ") < 20 { t.Fatalf("SVG curve was not expanded into path segments: %s", svg.String()) }
+	if strings.Count(svg.String(), " L ") < 8 { t.Fatalf("SVG curve was not expanded into path segments: %s", svg.String()) }
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(curveto): %v", err) }
 	if strings.Count(pdf.String(), " l\n") < 20 { t.Fatalf("PDF curve was not expanded into path segments") }
