@@ -267,3 +267,10 @@
 
 - Added an EPS fixture with a red Helvetica text run and tests that encode PNG/JPEG, decode the resulting files, and assert non-transparent/non-white glyph pixels survive the complete output pipeline.
 - These are source-level additions; run the focused and full Go suites on the current main revision before treating them as validated.
+
+
+### Regression fix — PDF text hex assertion (2026-12-25)
+
+- Corrected TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder to expect the renderer's lowercase hexadecimal literal `<413c26> Tj`. The reported PDF stream already contained the correct bytes; the test failed only because it expected uppercase A-F.
+- No PDF serialization behavior changed.
+- Runtime validation of this test-only correction is pending.
