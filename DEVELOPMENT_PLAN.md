@@ -4086,3 +4086,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is recorded as the baseline before this test was added. This editing session cannot execute Go commands; gofmt, the focused test, and the full suite remain unverified after this change.
 - Next: use a Go-enabled checkout to run gofmt and focused/full tests; if green, continue with closed-path seam continuity for curved cubics under non-identity CTMs, then resume higher-level PS/EPS conversion compatibility work.
 
+## Increment 4050 — preserve curved dash continuity across closed-path seams
+
+- Added `TestDashPathMergesCurvedRunsAcrossClosedSeamUnderShearedCTM` to `graphics/state_test.go`.
+- The regression builds a closed contour from two native cubic segments that return to the starting point, under a sheared and non-uniformly scaled CTM.
+- It computes the transformed curve perimeter with the same dash metric and chooses a dash period that makes the path end one quarter-period into an active on interval. With phase zero, the first and last on-runs must therefore be merged across the closed seam.
+- Verifies the exact 20-run count after seam merging, native cubic command preservation on both sides of the seam, and that a partial seam-crossing dash is not incorrectly marked as a fully closed subpath.
+- Test commits: 45decb709a44a11d0cfab657efad43869a1fe4e6 and 7c82748a2ad62c40565b78c5ed9c351068e7729f (the latter tightens the seam-side assertions).
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before these additions. This session has GitHub source access but no Go execution environment; gofmt and focused/full Go tests remain unverified for the new regression.
+- Next: run the focused and full Go suites in a Go-enabled checkout; then test closed paths whose seam lies inside a cubic rather than at a cubic endpoint, including SVG/PDF vector serialization of the merged run.
+
