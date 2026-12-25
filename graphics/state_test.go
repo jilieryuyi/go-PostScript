@@ -952,6 +952,19 @@ func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
 	}
 }
 
+func TestCubicParameterAtLengthResolvesTinyRelativeDistances(t *testing.T) {
+	metric := newDashMetric(Identity())
+	p0 := Point{}
+	p1 := Point{X: 1.0 / 3}
+	p2 := Point{X: 2.0 / 3}
+	p3 := Point{X: 1}
+	const distance = 1e-14
+	got := cubicParameterAtLength(metric, p0, p1, p2, p3, distance, 1)
+	if math.Abs(got-distance) > distance*1e-3 {
+		t.Fatalf("tiny relative arc distance mapped to parameter %g, want %g", got, distance)
+	}
+}
+
 func TestCubicSubsegmentMatchesOriginalCurveInterval(t *testing.T) {
 	p0,p1,p2,p3:=Point{X:1,Y:2},Point{X:3,Y:14},Point{X:17,Y:14},Point{X:19,Y:2}
 	q0,q1,q2,q3:=cubicSubsegment(p0,p1,p2,p3,0.2,0.8)
