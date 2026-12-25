@@ -896,3 +896,11 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close actual zero-count source blocks in existing tests until all four package gates reach 100.0%.
 - [ ] Run all six Tier-1 fuzz campaigns after coverage closure.
 - **Status: USER-REPORTED TEST PASS; COVERAGE / FUZZ UNMEASURED; LOCAL EXECUTION BLOCKED BY DNS.** CI ignored.
+
+
+## Increment 3766 — executable test/coverage continuation
+- Latest inspected main documentation history includes Increment 3765.
+- User-reported `go test ./... -json -timeout=300s` pass remains accepted as a regression checkpoint, not independent execution evidence.
+- Go 1.23.2 is installed, but the execution container has no repository checkout or module root; a fresh GitHub remote lookup fails because `github.com` DNS cannot resolve.
+- The 100.0% coverage gate for Lexer/Object/Parser/VM remains unmeasured; six Tier-1 fuzz campaigns remain unrun.
+- Preserve the existing seven test files; no speculative source/test changes. Next action is to obtain a runnable main checkout, run the full suite and `./coverage.sh`, then add only profile-driven tests before fuzzing. CI ignored.
