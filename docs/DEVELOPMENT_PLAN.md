@@ -11184,3 +11184,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add diagnostic context to catalog, `/Kids`, `/Count`, and page-dictionary rejection paths.
 - **Validation:** BLOCKED by user-reported failures; do not treat the Increment 4105 tests as passing.
 - **Diagnostic commit:** `12130826a61156ef3cd406fd30465303a38339b8`.
+
+
+### Increment 4105 — compile blocker correction
+- [x] Correct malformed whitespace rune literals in PDF page-tree parsing.
+- [x] Move `mutatePageObject` test helper before its first use.
+- [ ] Run gofmt and the focused PDF regression tests.
+- [ ] Run `go test ./... -json -timeout=300s`; prior runtime regression must be retested.
