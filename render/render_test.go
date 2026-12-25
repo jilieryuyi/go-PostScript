@@ -2281,6 +2281,57 @@ func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
 	}
 }
+// Nested gsave/grestore must preserve the matrix and device-space origin of
+// each text run when serialized by both vector backends.
+func TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont 10 scalefont setfont
+5 20 moveto
+gsave
+2 0 scale
+gsave
+[1 0.5 0.25 3 10 -4] setmatrix
+(A) show
+grestore
+(B) show
+grestore
+(C) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with nested graphics-state restores: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<text "); got != 3 {
+		t.Fatalf("SVG text element count = %d; want 3: %s", got, svg)
+	}
+	for _, glyph := range []string{">A</text>", ">B</text>", ">C</text>"} {
+		if !strings.Contains(svg, glyph) {
+			t.Errorf("SVG output is missing text run %q: %s", glyph, svg)
+		}
+	}
+	if got := strings.Count(svg, `transform="matrix(`); got != 3 {
+		t.Fatalf("SVG text matrix count = %d; want 3: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with nested graphics-state restores: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, " Tm\n"); got != 3 {
+		t.Fatalf("PDF text matrix count = %d; want 3: %s", got, pdf)
+	}
+	for _, glyph := range []string{"<41> Tj", "<42> Tj", "<43> Tj"} {
+		if !strings.Contains(pdf, glyph) {
+			t.Errorf("PDF output is missing text run %q: %s", glyph, pdf)
+		}
+	}
+}
+
 // A quarter-turn CTM must rotate the text basis in both vector backends.
 func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [0 1 -1 0 40 0] concat 10 20 moveto (A) show\n%%EOF\n")
