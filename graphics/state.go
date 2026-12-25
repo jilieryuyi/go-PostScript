@@ -176,7 +176,7 @@ func clipLine(a,b *Point,xmin,ymin,xmax,ymax float64)bool{
 func (s *State) Fill() error {
 	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
 	bounds:=s.surface.RGBA().Bounds(); edges:=make([][2]Point,0)
-	for _,sub:=range s.path { if len(sub.Points)<3{continue}; for i:=0;i<len(sub.Points);i++ { if i==len(sub.Points)-1&&!sub.Closed{continue}; a,b:=sub.Points[i],sub.Points[(i+1)%len(sub.Points)]; if a.Y!=b.Y{edges=append(edges,[2]Point{a,b})} } }
+	for _,sub:=range s.path { if len(sub.Points)<3{continue}; for i:=0;i<len(sub.Points);i++ { a,b:=sub.Points[i],sub.Points[(i+1)%len(sub.Points)]; if a.Y!=b.Y{edges=append(edges,[2]Point{a,b})} } }
 	for y:=bounds.Min.Y;y<bounds.Max.Y;y++ { scan:=float64(y)+0.5; xs:=make([]float64,0,len(edges)); for _,e:=range edges { a,b:=e[0],e[1]; if (a.Y<=scan&&b.Y>scan)||(b.Y<=scan&&a.Y>scan){x:=a.X+(scan-a.Y)*(b.X-a.X)/(b.Y-a.Y);xs=append(xs,x)} }; sort.Float64s(xs); for i:=0;i+1<len(xs);i+=2 { left:=int(math.Ceil(xs[i]-0.5));right:=int(math.Floor(xs[i+1]-0.5));if left<bounds.Min.X{left=bounds.Min.X};if right>=bounds.Max.X{right=bounds.Max.X-1};for x:=left;x<=right;x++{s.surface.RGBA().SetRGBA(x,y,s.fillColor)} } }
 	s.NewPath(); return nil
 }
