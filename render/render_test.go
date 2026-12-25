@@ -537,7 +537,21 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
  embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
  if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left=%+v",got)}
- if _,err:=RenderPDF(source,&pdfOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("PDF error=%v",err)}
+ if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
+ pdfBytes:=pdfOutput.Bytes()
+ for _,fragment:=range []string{"/XObject << /Im1 5 0 R >>","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
+  if !bytes.Contains(pdfBytes,[]byte(fragment)){t.Fatalf("PDF missing %q: %s",fragment,pdfBytes)}
+ }
+ imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\\n"))
+ if imageMarker<0||streamMarker<0{t.Fatalf("PDF image stream missing: %s",pdfBytes)}
+ streamStart:=imageMarker+streamMarker+len("stream\\n")
+ streamEndRelative:=bytes.Index(pdfBytes[streamStart:],[]byte("\\nendstream"))
+ if streamEndRelative<0{t.Fatalf("PDF image stream terminator missing")}
+ reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEndRelative]));if err!=nil{t.Fatalf("open PDF image zlib stream: %v",err)}
+ decodedRGB,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
+ wantRGB:=[]byte{255,255,255,0,0,0,0,0,0,128,128,128}
+ if !bytes.Equal(decodedRGB,wantRGB){t.Fatalf("PDF grayscale image RGB samples=%v; want %v",decodedRGB,wantRGB)}
 }
 
 
