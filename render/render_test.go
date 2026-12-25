@@ -5148,3 +5148,73 @@ func TestVectorBackendsSerializeClosedCubicDashSeamAsNativeCurves(t *testing.T) 
 	}
 }
 
+func TestMultiPageRasterBackendsIncludeFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 1 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 0 1 setrgbcolor fill
+`)
+
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+		{B: 255, A: 255},
+	}
+	surfaces, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages: %v", err)
+	}
+	if len(surfaces) != len(want) {
+		t.Fatalf("RenderPages returned %d pages; want %d including final undelivered page", len(surfaces), len(want))
+	}
+	for index, surface := range surfaces {
+		got := color.RGBAModel.Convert(surface.At(8, 8)).(color.RGBA)
+		if got != want[index] {
+			t.Errorf("raster page %d center = %+v; want %+v", index+1, got, want[index])
+		}
+	}
+
+	pngPages, _, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if len(pngPages) != len(want) {
+		t.Fatalf("RenderPNGPages returned %d pages; want %d", len(pngPages), len(want))
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+		if got != want[index] {
+			t.Errorf("PNG page %d center = %+v; want %+v", index+1, got, want[index])
+		}
+	}
+
+	jpegPages, _, err := RenderJPEGPages(source, 100, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(jpegPages) != len(want) {
+		t.Fatalf("RenderJPEGPages returned %d pages; want %d", len(jpegPages), len(want))
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+		channel := []uint8{got.R, got.G, got.B}
+		if channel[index] < 240 || channel[(index+1)%3] > 15 || channel[(index+2)%3] > 15 {
+			t.Errorf("JPEG page %d center = %+v; want dominant %v channel", index+1, got, []string{"red", "green", "blue"}[index])
+		}
+	}
+}
+
