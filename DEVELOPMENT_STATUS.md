@@ -166,3 +166,12 @@
 
 
 - **Increment 3893 follow-up:** corrected the existing CMYK error-table fixture to attach a valid graphics state. That table now isolates type/range validation; the dedicated regression test remains responsible for asserting rangecheck precedence without a graphics state. Runtime validation is still pending.
+
+
+## Increment 3894 — validate exported font values during measurement (2026-12-25)
+
+- Added `ErrInvalidFontMatrix` and return it when a font matrix is singular.
+- `Font.StringWidth` now revalidates the exported Font value through `NewFont`, preventing direct struct construction from bypassing finite/invertible matrix invariants.
+- Added grouped graphics tests for singular and non-finite matrices; existing Courier metrics and unsupported-font behavior remain unchanged.
+- **Validation:** source and tests committed to main. gofmt and Go tests have not been run in this environment.
+- **Next:** integrate licensed standard-font AFM metrics and implement a shared text-run representation before exposing `show` to render backends.
