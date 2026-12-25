@@ -11,9 +11,9 @@ go-PostScript is being developed as a practical PostScript (PS) and Encapsulated
 | Output | Status | Verified implementation boundary |
 | --- | --- | --- |
 | PNG | PARTIAL | Single-page PS/EPS raster surface and PNG encoding; vector paths, fills, strokes, clipping and supported colors. Text runs are recorded but not yet painted; image painting is not yet represented. |
-| JPEG | PARTIAL | Shares the PNG raster pipeline and composites transparency over a configurable background; text and image painting are not yet represented. |
-| SVG | PARTIAL | Native line/cubic path serialization, fill/stroke, clipping rules, colors and dash-run geometry. Text and image elements are not yet represented. |
-| PDF | PARTIAL | Single-page PDF 1.4 output with native path operators, clipping, fill/stroke and page bounds. Text and image resources are not yet represented. |
+| JPEG | PARTIAL | Shares the PNG raster pipeline and composites transparency over a configurable background; text runs are recorded but not yet painted; image painting is not yet represented. |
+| SVG | PARTIAL | Native line/cubic path serialization, fill/stroke, clipping rules, colors and dash-run geometry. Text runs are recorded but not yet serialized; image elements are not yet represented. |
+| PDF | PARTIAL | Single-page PDF 1.4 output with native path operators, clipping, fill/stroke and page bounds. Text runs are recorded but not yet serialized; image resources are not yet represented. |
 
 The renderer currently produces one page per call. Multi-page PostScript document iteration, text glyph painting from recorded runs, image operators/resources, and broad real-world corpus validation remain open. These boundaries are intentionally explicit: a valid container or encoded file does not imply complete document fidelity.
 
