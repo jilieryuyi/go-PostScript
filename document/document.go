@@ -10,6 +10,9 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/jilieryuyi/go-PostScript/object"
+	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
 type Format uint8
@@ -134,6 +137,29 @@ func Parse(data []byte) (Info, error) {
 		return info, err
 	}
 	return info, nil
+}
+
+// LoadProgram extracts, parses, and converts a PS/EPS document into the
+// object model consumed by the VM. DSC metadata is returned alongside the
+// program so callers can configure page geometry before execution.
+func LoadProgram(data []byte) (Info, *object.Program, error) {
+	info, err := Parse(data)
+	if err != nil {
+		return info, nil, err
+	}
+	source, err := ExtractPostScript(data)
+	if err != nil {
+		return info, nil, err
+	}
+	syntax, err := parser.ParseSource(source)
+	if err != nil {
+		return info, nil, fmt.Errorf("document: parse PostScript source: %w", err)
+	}
+	program, err := object.Convert(syntax)
+	if err != nil {
+		return info, nil, fmt.Errorf("document: convert PostScript objects: %w", err)
+	}
+	return info, program, nil
 }
 
 // PageBounds returns the most precise available document bounds.
