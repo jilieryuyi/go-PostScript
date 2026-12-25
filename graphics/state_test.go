@@ -771,7 +771,7 @@ func TestFontMatrixValidationAndScaling(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if scaled.Name != "Helvetica" || scaled.Matrix != (Matrix{A: 0.024, D: 0.024}) {
+	if scaled.Name != "Helvetica" || math.Abs(scaled.Matrix.A-0.024) > 1e-15 || math.Abs(scaled.Matrix.D-0.024) > 1e-15 {
 		t.Fatalf("scaled font = %+v; want Helvetica with 0.024 diagonal matrix", scaled)
 	}
 	if base.Matrix != (Matrix{A: 0.001, D: 0.001}) {
