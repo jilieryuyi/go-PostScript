@@ -266,13 +266,21 @@ func TestMixedWindingClipIntersectionAndRestore(t *testing.T) {
 		if err != nil { t.Fatal(err) }
 	}
 	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	for _, point := range []Point{{3,3},{9,3},{9,9},{3,9}} { if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }; if point != (Point{3,3}) { /* MoveTo intentionally starts a separate contour only once below. */ } }
-	// Rebuild the second contour as a connected closed subpath.
+	for _, point := range []Point{{3,3},{9,3},{9,9},{3,9}} {
+		if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
+		if point != (Point{3,3}) { /* no-op: keep the contour's first point explicit */ }
+	}
 	state.NewPath()
-	for _, point := range []Point{{1,1},{11,1},{11,11},{1,11}} { if len(state.Path()) == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }; if err != nil { t.Fatal(err) } }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	for _, point := range []Point{{3,3},{9,3},{9,9},{3,9}} { if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) } }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	for _, contour := range [][]Point{
+		{{1,1},{11,1},{11,11},{1,11}},
+		{{3,3},{9,3},{9,9},{3,9}},
+	} {
+		for i, point := range contour {
+			if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
+			if err != nil { t.Fatal(err) }
+		}
+		if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	}
 	if err := state.ClipEvenOdd(); err != nil { t.Fatal(err) }
 	if err := state.Save(); err != nil { t.Fatal(err) }
 	state.NewPath()
