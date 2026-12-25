@@ -913,3 +913,11 @@
 - The test now extracts the indirect object number from the `/Im1` resource reference and checks that the reference resolves to the image object's header, then continues decoding the Flate stream and checking exact RGB samples.
 - No production PDF code changed; the emitted resource dictionary and image stream shown in the failure were internally consistent.
 - **Validation:** committed test correction only. Go tests, gofmt, and vet were not executable through the GitHub API editing environment; exact-HEAD runtime validation is pending. Do not claim the full suite passes until rerun locally.
+
+
+## Increment 3970 — page-local PDF image and soft-mask references (2026-12-25)
+
+- Added `TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal`: builds two vector PDF pages with identical local XObject names but different image data; the first image is transparent and the second opaque.
+- The regression resolves each page's indirect image reference, proves the references point to distinct objects, verifies the soft mask is linked only from the transparent image and is DeviceGray, decodes the actual RGB/alpha Flate streams, and checks the ExtGState resource dictionary is page-local.
+- **Validation:** source/test committed; no local Go execution or gofmt/vet is available in this GitHub editing session. Exact-HEAD runtime validation remains pending.
+- **PDF scope:** this strengthens serializer-level multi-page resource validation; it does not claim external-reader interoperability or full per-page geometry support.
