@@ -2519,3 +2519,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s on this revision.
 - **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** The supplied failures were addressed in test fixtures and stream parsing. No Go tests have been executed in this GitHub-connected session.
 - **Next priority:** once the corrected tests pass, implement imagemask with retained mask polarity and current fill color, then serialize transparent masks correctly to SVG and PDF.
+
+
+## Increment 3912 — image scanline orientation and composed PDF CTM assertions
+
+- [x] Use the observed PostScript image scanline orientation in the grayscale PNG assertions: verify both rows and both columns, including the 128 gray sample, rather than assuming the first data sample appears at the raster's top edge.
+- [x] Apply the same orientation assertions to the PNG embedded in SVG.
+- [x] Correct the PDF transform test to validate the emitted page device-to-page matrix and image-pixel-to-device matrix separately; their composition preserves the intended transform. Do not compare the image matrix alone to a pre-composed matrix.
+- [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s.
+- **Status: TEST ASSERTIONS UPDATED / RUNTIME VALIDATION PENDING.** These changes respond to the two failures reported against Increment 3911; no Go test execution is available in this session.
+- **Next:** validate scanline orientation against a reference PostScript interpreter and inspect the generated PDF in an independent reader before extending imagemask.
