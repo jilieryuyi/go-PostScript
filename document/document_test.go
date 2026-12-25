@@ -289,7 +289,27 @@ func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
 		binary.LittleEndian.PutUint32(bad[12:16], fields[0])
 		binary.LittleEndian.PutUint32(bad[16:20], fields[1])
 		if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
-			t.Errorf("preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
+			t.Errorf("WMF preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
+		}
+	}
+
+	// A TIFF preview may follow the PostScript and WMF sections, but it must
+	// have a complete in-bounds range and must not overlap either section.
+	tiff := []byte("TIFF!")
+	tiffOffset := uint32(len(data))
+	withTIFF := append(append([]byte(nil), data...), tiff...)
+	binary.LittleEndian.PutUint32(withTIFF[20:24], tiffOffset)
+	binary.LittleEndian.PutUint32(withTIFF[24:28], uint32(len(tiff)))
+	if got, err := ExtractPostScript(withTIFF); err != nil || string(got) != string(ps) {
+		t.Fatalf("valid TIFF preview: source=%q err=%v", got, err)
+	}
+
+	for _, fields := range [][2]uint32{{tiffOffset, 0}, {0, uint32(len(tiff))}, {30, 4}, {uint32(len(withTIFF)+1), uint32(len(tiff))}} {
+		bad := append([]byte(nil), withTIFF...)
+		binary.LittleEndian.PutUint32(bad[20:24], fields[0])
+		binary.LittleEndian.PutUint32(bad[24:28], fields[1])
+		if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
+			t.Errorf("TIFF preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
 		}
 	}
 }
