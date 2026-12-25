@@ -1,3 +1,12 @@
+## Increment 3981 — restore Unicode mappings and complete StandardEncoding coverage (2026-12-26)
+
+- Inspected HEAD `273dafd4172275de140a634019b392c7c8505687` and found the Unicode map's dollar entry truncated, with percent, ampersand, and quoteright absent from the damaged line. Repaired the map and added regression cases for all four.
+- Added the missing StandardEncoding glyph mapping `florin` → U+0192 and exact AFM advances for all twelve Core 14 faces (Courier family 600, Helvetica family 556, Times family 500).
+- Added `TestStandardEncodingGlyphsHaveUnicodeMappings`, which requires every defined slot in the StandardEncoding vector to resolve through `GlyphNameUnicode`.
+- Existing table-driven Core 14 AFM tests now include florin for StringWidth and Show.
+- Commits: `8cbca24b` / `35711ad5` (encoding repair and restoration), `aabaaf24` (florin AFM metrics), `54e9ccf5` / `a96ac9af` (Unicode regression tests).
+- **Validation pending:** no Go test execution is available through the GitHub repository connector. Run `go test ./... -json -timeout=300s` against this HEAD before treating the increment as verified.
+
 ## Increment 3980 — remaining StandardEncoding Unicode mappings (2026-12-26)
 
 - User reported `go test ./... -json -timeout=300s` fully passing after Increment 3979; recorded as user-reported validation for HEAD `c06c47df15672d12372d5de05426a8c7901a9ab4`.
