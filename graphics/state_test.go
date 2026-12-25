@@ -925,8 +925,13 @@ func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
 	// Positive dash intervals below the geometric integration tolerance are
 	// still real intervals and must not be treated as zero-length entries.
 	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
-	if len(runs) != 25 {
-		t.Fatalf("tiny positive dash intervals produced %d runs; want 25", len(runs))
+	// A 5e-11 path contains 50 complete 1e-12 dash periods, hence 50 on-runs.
+	if len(runs) != 50 {
+		if len(runs) > 0 {
+			last := runs[len(runs)-1]
+			t.Fatalf("tiny positive dash intervals produced %d runs; want 50; last run points=%d segments=%d start=%+v end=%+v", len(runs), len(last.Points), len(last.Segments), last.Points[0], last.Segments[len(last.Segments)-1].End)
+		}
+		t.Fatalf("tiny positive dash intervals produced %d runs; want 50", len(runs))
 	}
 	for i, run := range runs {
 		if len(run.Segments) == 0 || run.Segments[0].Command != PathSegmentCubic {
