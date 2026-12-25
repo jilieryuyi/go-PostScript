@@ -16170,3 +16170,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: d0a5e8fd405a0341cc8940a6d23d1b6b2fa730dd; 8e647bc7d31a53f613d8e9e6d787d6d861fcda05; c86896750e501e8f1fc4824c0179c88bf59b4de4.
 - Validation pending: the reported passing test run applies to the previous HEAD; this increment still requires focused and full Go tests.
 
+
+## 2026-12-26 — Increment 3981: restore glyph mappings and close StandardEncoding coverage
+- Found and repaired a truncated `dollar` mapping in `unicodeByGlyphName`; restored adjacent `percent`, `ampersand`, and `quoteright` mappings.
+- Added the missing `florin` → U+0192 mapping and verified its AFM advance in all twelve Core 14 faces (600 Courier, 556 Helvetica, 500 Times).
+- Added explicit regression coverage for the restored mappings and a completeness test requiring every defined StandardEncoding glyph to have a Unicode mapping.
+- The existing table-driven AFM tests now exercise florin metrics through StringWidth and State.Show.
+- Commits: 8cbca24b5b1d60b3dbd51e6fc0d629e33c35bc11; 35711ad540c14f5749e3d20ca8c02cd9e9b20bbf; aabaaf243b6304d947cb515310356fb864e263e9; 54e9ccf5646bd68531d2a58dad3a97a475c9d4ed; a96ac9af4f93c98c107e9737a5c50b91baa95e71.
+- Validation pending: Go tests have not been executed on this HEAD; verify with the full suite.
+
