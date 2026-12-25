@@ -1102,26 +1102,63 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				if index+1 < len(pageBody) && pageBody[index+1] == '>' {
 					depth--
 					if depth == 0 {
-						fields := strings.Fields(string(pageBody[start:index]))
-						if len(fields)%4 != 0 {
-							return nil, ErrInvalidOptions
+						// Resource entries are PDF name/reference tuples. Skip PDF
+						// whitespace and comments explicitly; strings.Fields does not
+						// implement the complete PDF whitespace/comment rules.
+						nextToken := func(position int) (string, int) {
+							for position < index {
+								value := pageBody[position]
+								if value == 0 || value == '\t' || value == '\n' ||
+									value == '\f' || value == '\r' || value == ' ' {
+									position++
+									continue
+								}
+								if value == '%' {
+									for position < index && pageBody[position] != '\n' && pageBody[position] != '\r' {
+										position++
+									}
+									continue
+								}
+								break
+							}
+							if position >= index {
+								return "", position
+							}
+							tokenStart := position
+							for position < index && !isPDFDelimiter(pageBody[position]) {
+								position++
+							}
+							if position == tokenStart {
+								return string(pageBody[position : position+1]), position + 1
+							}
+							return string(pageBody[tokenStart:position]), position
 						}
-						entries := make(map[string]int, len(fields)/4)
-						for field := 0; field < len(fields); field += 4 {
-							name := fields[field]
-						if len(name) < 2 || name[0] != '/' || !validPDFImageResourceName(name[1:]) ||
-							fields[field+2] != "0" || fields[field+3] != "R" {
+						entries := make(map[string]int)
+						position := start
+						for position < index {
+							name, next := nextToken(position)
+							position = next
+							if len(name) < 2 || name[0] != '/' || !validPDFImageResourceName(name[1:]) {
 								return nil, ErrInvalidOptions
 							}
-						objectNumber, parseErr := strconv.Atoi(fields[field+1])
-						if parseErr != nil || objectNumber <= 0 {
-							return nil, ErrInvalidOptions
+							objectToken, next := nextToken(position)
+							position = next
+							generationToken, next := nextToken(position)
+							position = next
+							referenceToken, next := nextToken(position)
+							position = next
+							if objectToken == "" || generationToken != "0" || referenceToken != "R" {
+								return nil, ErrInvalidOptions
+							}
+							objectNumber, parseErr := strconv.Atoi(objectToken)
+							if parseErr != nil || objectNumber <= 0 {
+								return nil, ErrInvalidOptions
+							}
+							if _, exists := entries[name[1:]]; exists {
+								return nil, ErrInvalidOptions
+							}
+							entries[name[1:]] = objectNumber
 						}
-						if _, exists := entries[name[1:]]; exists {
-							return nil, ErrInvalidOptions
-						}
-						entries[name[1:]] = objectNumber
-					}
 						return entries, nil
 					}
 					index += 2
