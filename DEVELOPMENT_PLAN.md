@@ -3805,3 +3805,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep production code unchanged unless this integration test demonstrates a backend defect; do not infer a fix from test-only evidence.
 - Validation: test source committed directly to `main`; Go execution is not available through the GitHub editing connection. Run `gofmt -w render/render_test.go`, the focused test, and `go test ./... -json -timeout=300s` on the resulting HEAD. No post-change pass is claimed.
 - Product priority reaffirmed: PS/EPS-to-PNG/JPEG/SVG/PDF conversion remains above language-completeness and 100% coverage work. All four backends remain PARTIAL until real-file fidelity and broader compatibility are demonstrated.
+
+
+## Increment 4020 — correct Helvetica text-cursor regression expectation
+
+- Correct the final cursor assertion in `TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore`: the actual final position is X=32.23, Y=23.335.
+- The three glyph runs start at the already-verified origins (5,20), (11.67,23.335), and (25.01,23.335). The final cursor is after the final C glyph and must include that glyph's own advance; it is not equal to the final glyph origin.
+- This is a stale expected value in the test, not evidence of a production CTM/restore defect. Preserve the existing exact matrix and origin assertions.
+- Validation remains pending because this GitHub editing environment cannot execute Go tests. Run the focused graphics regression and full `go test ./... -json -timeout=300s` locally; no pass is claimed.
