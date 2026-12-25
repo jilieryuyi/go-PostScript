@@ -690,3 +690,12 @@
 - Added source-level coverage for `/Helvetica 18 selectfont currentfont`, including reconstruction of the selected font and its scaled matrix, plus a no-current-font error test. Added `currentfont` to the standard operator registration test.
 - No Go tests were executed in this editing environment. Validate with `gofmt -w vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestGraphicsCurrentFont' -count=1`, and `go test ./... -json -timeout=300s`.
 - The returned dictionary is a snapshot of the renderer's current font metadata; it does not yet preserve arbitrary document-defined font dictionary entries or custom encodings.
+
+
+## Increment 3950 — reconcile README with the implemented conversion pipeline (2026-12-25)
+
+- Audited the current render entry points and document metadata handling against the README's final API section.
+- Replaced the obsolete initial raster rendering description, which incorrectly claimed that clipping, curves, text, images, SVG, and PDF were not implemented. The README now documents the four actual public conversion entry points: RenderPNG, RenderJPEG, RenderSVG, and RenderPDF.
+- Clarified that all four formats remain PARTIAL, rendering is one page per call, HiResBoundingBox takes precedence over BoundingBox, PNG retains surface alpha, and JPEG composites onto the selected background.
+- This is a documentation correction only; no production code or tests changed. No Go commands were run and no test pass is claimed.
+- Next implementation priority: improve real-font fidelity and encoding support, while keeping the text limitations explicit; then expand representative PS/EPS integration fixtures and multi-page document handling.
