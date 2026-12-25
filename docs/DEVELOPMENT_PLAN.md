@@ -11246,6 +11246,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Skip PDF whitespace bytes (NUL, TAB, LF, FF, CR, SPACE) and `%` comments between resource-name/reference tokens.
 - [x] Preserve strict resource-name validation, positive object numbers, generation-zero references, `R` markers, and duplicate-name rejection.
 - [x] Add a positive regression with an inline comment, TAB, and form-feed between resource reference tokens.
-- [ ] Run gofmt, focused resource-object validation tests, and `go test ./... -json -timeout=300s`.
-- **Validation:** Increment 4111 changes are committed but have not been executed. The latest full-suite pass was user-reported after Increment 4110.
+- [x] User reports `go test ./... -json -timeout=300s` passes after Increment 4111.
+- **Validation:** full-suite pass user-reported.
 - **Commits:** `b9d8199df8c9a5735480734858033409134de8d9` (PDF-aware resource tokenization), `729e12fc6b5b6f494e2984f0491aef750a01ac0b` (resource-name token recognition), `96e2f8b8de7278439c4d0b2de46839c4d7da08a4` (regression), `aaa59b64884062658db32e3b72b7097a9d00d75b` (whitespace fixture correction).
+
+
+### Increment 4112 — scope PDF dictionary-key validation correctly (2026-12-26)
+- [x] Add a top-level dictionary-key counter that skips comments, literal strings, hex strings, nested dictionaries, and array values.
+- [x] Apply top-level key counting to Catalog, PageTree, Page, resource dictionaries, Font, ExtGState, Image, and stream dictionary key checks.
+- [x] Ensure nested `/Type` entries (for example inside a page's custom nested dictionary or a font's Encoding dictionary) do not count as duplicate top-level keys.
+- [x] Add a positive regression proving a nested `/Type` key does not invalidate an otherwise valid page dictionary; existing duplicate top-level key tests remain in place.
+- [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** Increment 4112 changes are committed but have not been executed. The latest full-suite pass was user-reported after Increment 4111.
+- **Commits:** `6ca5d721980c9eee6b80a26181192c7b1a0d9775` (top-level dictionary key counting), `bbbd86de1e85de36b4d9eb9a880f020fad1230ad` (nested-key regression), `744eb72af446f58948237e6f3b8100b847386890` (font type scope).
