@@ -1,3 +1,9 @@
+## Increment 3967 — supplementary glyph-name backend regression (2026-12-26)
+
+- Added a render-layer regression proving `uniD83DDE00` flows through SVG text decoding as 😀 and PDF ToUnicode CMap serialization as `<D83DDE00>`.
+- This closes the integration gap between the shared UTF-16 glyph-name decoder and both text-output backends.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; tests after this change have not been executed in this session.
+
 ## Increment 3966 — Adobe uni glyph names with UTF-16 pairs (2026-12-26)
 
 - Fixed `graphics.GlyphNameUnicodeSequence`: Adobe `uniXXXX...` names now decode UTF-16 code units and combine valid surrogate pairs into supplementary Unicode scalars.
