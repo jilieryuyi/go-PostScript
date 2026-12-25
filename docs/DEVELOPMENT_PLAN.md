@@ -10835,3 +10835,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused PDF ligature extraction test and `go test ./... -json -timeout=300s`.
 - **Validation:** fixture correction committed to `main`; runtime tests have not yet been executed in this environment.
 - **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** PDF Differences serialization remains unchanged.
+
+
+### Increment 3991 — cover PDF encoding-name escaping boundaries
+- [x] Extend `pdfDifferences` regression coverage across PDF name delimiters (`#`, parentheses, angle/square brackets, slash, percent), embedded whitespace, and non-ASCII UTF-8 bytes.
+- [x] Keep the test at the serialization boundary: expected output verifies byte-wise `#XX` escaping without changing production encoding behavior.
+- [ ] Run the focused `TestPDFDifferences*` tests and `go test ./... -json -timeout=300s`.
+- **Validation:** test committed to `main`; no executable Go workspace is available in this session, so runtime validation remains pending.
+- **Status: TEST COVERAGE COMMITTED / RUNTIME VALIDATION PENDING.**
