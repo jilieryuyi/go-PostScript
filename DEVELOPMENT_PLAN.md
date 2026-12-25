@@ -1,3 +1,12 @@
+## Increment 4087 — unify raster and vector PDF compressed-stream serialization
+
+- The user confirmed the full test suite passed after Increment 4086. Consolidated the two previously duplicated implementations of in-place FlateDecode stream serialization into the package-level writeCompressedPDFStreamObject helper.
+- Replaced the raster PDF backend's local compression closure with the shared helper for both DeviceRGB page images and DeviceGray alpha soft masks. The vector backend already uses this helper for RGB/Gray image resources and soft masks.
+- Both backends now share the same fixed-width /Length reservation and patching, zlib close handling, object-offset recording, and stream/object terminators. Per-page raster sample extraction and release behavior is unchanged; vector resource color spaces and /SMask references are unchanged.
+- No additional regression test was necessary for this refactor: the existing raster PDF stream-length/payload tests exercise the raster call sites, and TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads plus existing vector soft-mask tests exercise vector call sites against the same helper.
+- Validation: refactor committed to main and the resulting source was re-read. The user's all-packages test result applies to Increment 4086 before this refactor; this environment cannot run gofmt or Go tests, so rerun gofmt -w render/pdf.go and go test ./... -json -timeout=300s for Increment 4087.
+- Next: inspect remaining PDF stream writers (content streams, font programs, ToUnicode CMaps) for avoidable whole-payload copies, prioritizing cases with large embedded data and preserving exact /Length and xref semantics.
+
 ## Increment 4086 — stream vector PDF image and soft-mask compression in place
 
 - Resumed the PDF image serialization audit after the user confirmed the previous full-suite run passed. The vector PDF backend still compressed each RGB/Gray image and alpha soft mask into a temporary bytes.Buffer, copied that payload into a second image-object buffer, and then copied the completed object into the final PDF buffer.
