@@ -3,7 +3,8 @@
 - User reports the complete `go test ./... -json -timeout=300s` suite passes on the preceding revision.
 - Hardened `validatePDFResourceObjectTypes` for vector-page PDFs: an image with a soft-mask reference must carry alpha samples; its mask object must be an image XObject with DeviceGray, 8 bits per component, a stream, and exactly the same width and height as the base image. Conversely, alpha-bearing resources may not silently omit their soft-mask object reference.
 - Extended `TestValidatePDFResourceObjectTypes` with valid 1×1 alpha/mask metadata and negative cases for mismatched mask dimensions and non-8-bit mask samples. Existing object-allocation validation continues to reject aliased/reused object numbers.
-- Commits: `e47138b` (validation), `a73da14` (coverage), `1cf4192` (precise bit-depth mutation in test).
+- Commits: `e47138b` (validation), `a73da14` (coverage), `1cf4192` (precise bit-depth mutation in test), `d4ef95c` (tighten dictionary matching).
+  - Follow-up hardening: compare width and height as one dictionary token sequence (avoids prefix matches such as width 1 matching width 10) and require an actual newline after `stream`; commit `d4ef95c`.
 - Validation: the user's full-suite pass applies to the preceding revision; this increment has not been executed in a Go runtime here. Run `go test ./render -run '^TestValidatePDFResourceObjectTypes$' -count=1`, then the full suite.
 - Next: audit the parallel non-vector PDF image serializer so both PDF output paths enforce equivalent alpha/soft-mask invariants.
 
