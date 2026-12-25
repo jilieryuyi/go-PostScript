@@ -4437,3 +4437,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 816861941e7b908b3fa74291fded1c13119f320c.
 - Validation: the user-provided full-suite output identified these two failures; the corrected focused test and full suite have not been executed in this session. Run gofmt and the focused test, then the full suite.
 - Next: after confirming the regression passes, continue tracing whether source image color-space metadata can be retained across the VM-to-graphics image operation boundary before considering a DeviceGray PDF optimization.
+
+## Increment 4078 — validate raster PDF image and soft-mask resource invariants
+
+- Audited the non-vector `buildRasterPagesPDF` serializer alongside the vector PDF resource validators. The raster path already emitted DeviceRGB image XObjects and optional DeviceGray `/SMask` streams, but it did not validate its page payload/object graph before serialization.
+- Added `validatePDFRasterPages` and invoke it before writing raster PDF objects. It checks positive dimensions and overflow-safe pixel counts, exact RGB/alpha sample lengths, the one-to-one relationship between alpha samples and soft-mask references, unique indirect-object numbers, and complete object allocation without gaps.
+- Added an early page-count/object-number overflow guard before allocating raster page/object tables.
+- Added `TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants` in the existing `render/render_test.go`, covering valid opaque and alpha pages plus malformed dimensions, truncated RGB/alpha payloads, missing/orphan masks, aliased objects, and unallocated object numbers.
+- Commits: `6f34b38` (raster PDF validation), `c79b28a` (regression matrix), plan update follows.
+- Validation: the user reports `go test ./... -json -timeout=300s` passes on the baseline preceding this increment. This GitHub API editing session cannot execute Go or gofmt, so the new code and test are not independently verified here; run gofmt on `render/pdf.go` and `render/render_test.go`, then the focused test and full suite.
+- Next: audit the raster PDF writer's serialized page/resource dictionaries and xref/object-reference checks against the vector writer, then add end-to-end decoded-stream and reference validation where a real defect or missing assertion is identified. Continue prioritizing PS/EPS conversion correctness over unrelated language coverage.
+
