@@ -360,3 +360,5 @@
 - Updated the RGB PDF image-stream test to locate the stream token independently of its line-ending convention, accept LF or CRLF, and include the generated PDF in failure diagnostics if the stream marker or delimiter is absent.
 - **Validation:** the user reported two failures on Increment 3910. This increment adjusts the test fixture and parser; focused and full Go tests have not yet been run.
 - **Next:** validate the corrected suite, then implement imagemask with correct transparency/polarity across raster, SVG, and PDF.
+
+- Follow-up hardening: corrected escaped newline literals in the PDF vector-order assertion and the RGB stream delimiter check so they compare actual LF/CR bytes rather than backslash text.
