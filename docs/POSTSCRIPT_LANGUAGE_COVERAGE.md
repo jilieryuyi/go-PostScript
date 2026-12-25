@@ -65,7 +65,7 @@ Unless PLRM3 explicitly labels a feature Level 2 or Level 3, it belongs to Level
 | L1-GS-01 | Graphics state | Current transformation matrix, line parameters, color, clipping, text state, save/restore | Ch. 4–5; Ch. 8 | UNASSESSED |
 | L1-GS-02 | Coordinate transforms | translate, scale, rotate, concat, matrix operations, currentmatrix/setmatrix, inverse transforms | Ch. 8 | UNASSESSED |
 | L1-PATH-01 | Paths | moveto, lineto, curveto, arc, arcn, closepath, path construction and currentpoint | Ch. 4–5; Ch. 8 | UNASSESSED |
-| L1-PATH-02 | Painting and clipping | stroke, fill, eofill, clip, eoclip, newpath, path consumption and clipping behavior | Ch. 4–5; Ch. 8 | UNASSESSED |
+| L1-PATH-02 | Painting and clipping | stroke, fill, eofill, clip, eoclip, newpath, path consumption and clipping behavior | Ch. 4–5; Ch. 8 | PARTIAL |
 | L1-COLOR-01 | Basic color | DeviceGray, DeviceRGB, DeviceCMYK, setgray/setrgbcolor/setcmykcolor, current color | Ch. 4–5; Ch. 8 | UNASSESSED |
 | L1-TEXT-01 | Text state and showing | Fonts, character spacing, word spacing, leading, text matrices, show/ashow/widthshow and positioning | Ch. 5; Ch. 8 | UNASSESSED |
 | L1-FONT-01 | Font model | Font dictionaries, definefont, findfont, scalefont, makefont, setfont, encoding vectors | Ch. 5; Ch. 8 | UNASSESSED |
@@ -157,3 +157,8 @@ Maintain these independent metrics; do not publish a numeric value until its den
 ## Revision history
 
 - 2026-12-25: Initial normative feature-domain inventory established. Rows remain UNASSESSED unless explicitly marked otherwise; the standard error-name classification row is PARTIAL after Increment 3829. No coverage percentage is claimed.
+
+
+### Increment 3868 — painting-rule implementation note
+
+The `eofill` slice is implemented through the VM and shared graphics paint representation: raster uses even-odd crossing parity, SVG emits `fill-rule="evenodd"`, and PDF emits `f*`. Ordinary `fill` retains nonzero winding. The broader Painting and clipping feature remains **PARTIAL**: `stroke`, path construction, clipping interactions, operand/error conformance, and broader real-document behavior are not thereby certified. Runtime tests for this increment are pending.
