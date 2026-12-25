@@ -1,7 +1,14 @@
+## Increment 4173 — real PostScript corpus parser integration (2026-12-26)
+
+- **Status:** IMPLEMENTED — table-driven tests exercise the existing public-domain EPS, public-domain PostScript, and repository-authored multipage fixtures through `document.Parse`.
+- **Assertions:** input format, page bounds, page count, and available title metadata.
+- **Validation:** user reports the full suite passed on Increment 4172. Increment 4173 tests have not yet run; execute gofmt, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`.
+- **Next:** exercise EPS fixture rendering and expand output-format integration coverage.
+
 ## Increment 4172 — DSC byte-count boundary coverage (2026-12-26)
 
 - **Status:** IMPLEMENTED — added zero-length, exact-EOF, and truncated-byte-count cases for both BeginBinary and BeginData binary-byte declarations.
-- **Validation:** user reports the full suite passed on Increment 4171. Increment 4172 tests have not yet run; execute gofmt, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4172 was committed. Increment 4173 corpus tests are newer and not yet tested.
 - **Next:** validate against real-world EPS samples and external producer output.
 
 ## Increment 4171 — byte payload boundary regression coverage (2026-12-26)
