@@ -1,3 +1,12 @@
+## Increment 4123 — align sheared-CTM regression expectations with backend output
+
+- Latest reported output demonstrates SVG's serialized text transform is `matrix(0.020000 -0.030000 -0.040000 0.050000 ...)`; the negative Y terms are the renderer's SVG page-axis inversion.
+- PDF content applies the page flip with an enclosing `cm`, so the text matrix itself is `0.020000 -0.030000 0.040000 -0.050000 x y Tm`, with the SVG/PDF output origins reflected in the reported content stream.
+- Updated only the four expected matrix fragments in `TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM`; production rendering code was not changed because the actual matrices and glyph origins match the composed transform.
+- Commit: `52c414b783d70cc9200b3bc2c876f48c3250b823`.
+- Validation: user-reported run predates this expectation correction; rerun focused sheared-CTM and full suite on current HEAD.
+- The same run reports the CMap check failed while printing the exact expected `<64> <0057>` entry. The current tracked test source already checks for that exact fragment; this contradiction needs a fresh focused run on current HEAD before changing serializer or weakening the assertion.
+
 ## Increment 4122 — correct the CMap 101st-entry regression expectation
 
 - Failure report identifies a fixture assertion defect: source code 0x64 is assigned `rune('A' + 100%26)`, which is U+0057 ('W'), so the expected destination must be `<0057>`, not `<0041>`. The emitted CMap correctly contains `<64> <0057>` in the second one-entry block.
