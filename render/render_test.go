@@ -4322,6 +4322,22 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
+
+	duplicateFontNameResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateFontNameResources[0].fonts = append(append([]pdfFontReference(nil), resources[0].fonts...), resources[0].fonts[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateFontNameResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate font resource names was accepted")
+	}
+	duplicateAlphaValueResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateAlphaValueResources[0].alphas = append(append([]pdfAlphaReference(nil), resources[0].alphas...), resources[0].alphas[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateAlphaValueResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate ExtGState resource names was accepted")
+	}
+	duplicateImageNameResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateImageNameResources[0].images = append(append([]pdfImageResource(nil), resources[0].images...), resources[0].images[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateImageNameResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate image resource names was accepted")
+	}
 	// Xref offsets are indexed by object number, but PDF object definitions
 	// may appear in any physical order in the file.
 	outOfOrderOutput := new(bytes.Buffer)
