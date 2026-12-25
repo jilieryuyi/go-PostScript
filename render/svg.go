@@ -117,39 +117,15 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		}
 		operation := *event.paint
 		operationIndex := eventIndex
-		strokePath := operation.Path
-		if operation.Stroke && len(operation.DashArray) > 0 {
-			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
-		}
-		path, err := svgPathData(strokePath)
-		if err != nil { return info, err }
-		if path == "" { continue }
-		clipID := ""
-		for clipIndex, clip := range operation.ClipPaths {
-			clipData, err := svgPathData(clip.Path)
-			if err != nil { return info, err }
-			rule := "nonzero"
-			if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
-			id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
-			output.WriteString("<defs>\n")
-			if clipIndex == 0 {
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
-			} else {
-				previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
-			}
-			output.WriteString("</defs>\n")
-			clipID = id
-		}
-		clipAttribute := ""
-		if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
+		fillPathData := ""
 		if operation.Fill {
 			fillRule := "nonzero"
 			if operation.FillRule == graphics.ClipEvenOdd {
 				fillRule = "evenodd"
 			}
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\n", path, clipAttribute, svgColor(operation.FillColor), fillRule)
-		} else if operation.Stroke {
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\\n", fillPathData, clipAttribute, svgColor(operation.FillColor), fillRule)
+		}
+		if operation.Stroke {
 			width := operation.LineWidth
 			if width == 0 { width = 1 }
 			if math.IsNaN(width) || math.IsInf(width, 0) || width < 0 { return info, ErrInvalidOptions }
@@ -167,7 +143,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if len(operation.DashArray)>0 && dashTotal==0 { return info, ErrInvalidOptions }
 			// Dashed runs are emitted explicitly so arbitrary CTMs retain
 			// PostScript user-space dash distances in device-space geometry.
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\\n", strokePathData, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 		}
 	}
 	output.WriteString("</svg>\n")
