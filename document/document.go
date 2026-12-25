@@ -71,6 +71,17 @@ type Page struct {
 
 // Info contains the input classification and the DSC fields needed to set up
 // a page before interpreting its PostScript program.
+// Bounds returns the most precise available page-local bounds.
+func (p Page) Bounds() (Box, bool) {
+	if p.HiResBoundingBox != nil {
+		return *p.HiResBoundingBox, true
+	}
+	if p.BoundingBox != nil {
+		return *p.BoundingBox, true
+	}
+	return Box{}, false
+}
+
 type Info struct {
 	Format Format
 	BoundingBox *Box
