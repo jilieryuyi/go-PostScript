@@ -137,14 +137,11 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if resourceName == "" {
 				resourceName = fmt.Sprintf("F%d", len(fontNames)+1)
 				fontNames[resourceKey] = resourceName
-				fontResources[resourceName] = pdfFontResource{BaseFont: baseFont, Encoding: encoding, EncodingSet: !graphics.IsStandardEncoding(encoding), ToUnicode: pdfToUnicodeCMap(used)}
+				fontResources[resourceName] = pdfFontResource{BaseFont: baseFont, Encoding: encoding, EncodingSet: !graphics.IsStandardEncoding(encoding), ToUnicodeMap: clonePDFUnicodeMap(used)}
 			} else {
 				resource := fontResources[resourceName]
-				for code, unicodeValue := range used {
-					if !bytes.Contains(resource.ToUnicode, []byte(fmt.Sprintf("<%02X> <%04X>", code, unicodeValue))) {
-						resource.ToUnicode = pdfToUnicodeCMap(used)
-					}
-				}
+				if resource.ToUnicodeMap == nil { resource.ToUnicodeMap = make(map[byte]rune) }
+				for code, unicodeValue := range used { resource.ToUnicodeMap[code] = unicodeValue }
 				fontResources[resourceName] = resource
 			}
 			content.WriteString("q\n")
@@ -203,7 +200,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		} else { content.WriteString("S\n") }
 		content.WriteString("Q\n")
 	}
-	return content.Bytes(), fontResources, imageResources, nil
+	for name, resource := range fontResources { resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap); fontResources[name] = resource }\n	return content.Bytes(), fontResources, imageResources, nil
 }
 
 func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
@@ -386,3 +383,5 @@ func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
 	out.WriteString("endcmap\\nCMapName currentdict /CMap defineresource pop\\nend\\nend")
 	return []byte(out.String())
 }
+
+func clonePDFUnicodeMap(source map[byte]rune) map[byte]rune {\n\tresult := make(map[byte]rune, len(source))\n\tfor code, value := range source { result[code] = value }\n\treturn result\n}\n
