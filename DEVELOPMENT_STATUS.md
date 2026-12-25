@@ -1,3 +1,11 @@
+## Increment 3961 — multi-scalar glyph extraction and PDF ToUnicode (2026-12-25)
+
+- Added `graphics.GlyphNameUnicodeSequence` for underscore-separated Adobe glyph names and multi-scalar `uniXXXXYYYY` names. Invalid components, malformed sequences, and surrogate code points are rejected without partial mappings.
+- PDF text encoding now retains full rune sequences per source byte and writes each sequence as UTF-16BE in ToUnicode CMaps, including supplementary scalars through the existing UTF-16 encoder.
+- Preserved `GlyphNameUnicode` and `ToUnicodeMap` single-rune compatibility; legacy font resources still use the original CMap path when no sequence map is supplied.
+- Added graphics tests for `f_f_i`, `uni00660069`, Greek sequences, suffixes, and malformed names; added PDF regression coverage for multi-character extraction mappings.
+- User reported the full Go suite passed on the previous increment. This increment was not run with Go in this GitHub editing session and requires local validation.
+
 ## Increment 3960 — expanded Adobe glyph-name mappings (2026-12-25)
 
 - Expanded `GlyphNameUnicode` coverage with common accented Latin and Latin Extended names, Greek names, Euro/trademark and mathematical symbols, in addition to the existing StandardEncoding subset.
