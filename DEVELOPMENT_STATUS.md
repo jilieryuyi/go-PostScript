@@ -72,3 +72,11 @@
 1. Run gofmt, focused VM/graphics/render tests, and the full suite for Increment 3878.
 2. Continue font selection and text operators with actual raster/vector backend output.
 3. Add representative real-document PS/EPS conversion fixtures.
+
+## Increment 3883 — currentpoint Pop return-value compile correction (2026-12-25)
+
+- Re-read the latest `main` implementation of `vm/graphics_operator.go` around `operatorCurrentPoint`.
+- The rollback after a failed second operand push now correctly handles the two-result stack API with `_, _ = context.OperandStack.Pop()`; the reported one-variable assignment mismatch is not present in the current remote source.
+- The grouped currentpoint tests in `vm/graphics_operator_test.go` cover identity, changed, and translated CTMs, plus the no-current-point error. They do not replace execution of the latest full suite.
+- **Validation:** this session has GitHub source access but no Go execution environment. No gofmt, focused test, or full-suite pass is claimed. The user's compiler output therefore indicates a local checkout that does not yet contain the corrected remote source (or has a conflicting local edit).
+- **Next action:** sync the local `main` checkout to the latest remote `main`, confirm the rollback line is `_, _ = context.OperandStack.Pop()`, then run `gofmt -w vm/graphics_operator.go`, `go test ./vm`, and `go test ./... -json -timeout=300s`.
