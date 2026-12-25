@@ -3809,9 +3809,11 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 // the first A advances with the displacement, B advances normally, and the
 // final A begins at the accumulated position.
 func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
-		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
-		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow\n%%EOF\n")
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow
+%%EOF
+`)
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3893,9 +3895,11 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 // A non-matching widthshow character must not add the requested
 // displacement, even when the font and user transforms are non-orthogonal.
 func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFontMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
-		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
-		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 67 (AB) widthshow\n%%EOF\n")
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 67 (AB) widthshow
+%%EOF
+`)
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
