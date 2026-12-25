@@ -352,8 +352,12 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
 `)
 	var output bytes.Buffer
-	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
 		t.Fatal(err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("rendered PDF page count = %d; want 2", info.Pages)
 	}
 	pdf := output.String()
 	for _, fragment := range []string{
