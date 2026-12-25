@@ -1617,9 +1617,12 @@ func TestShowUsesUnicodeFallbackForCustomGlyphNames(t *testing.T) {
 	for _, test := range []struct {
 		name string
 		glyph string
+		wantWidth float64
 	}{
-		{name: "accented BMP glyph", glyph: "Aacute"},
-		{name: "supplementary Unicode glyph", glyph: "uniD83DDE00"},
+		// Aacute has a known Core 14 AFM advance equal to Helvetica A (667).
+		// Supplementary glyphs without an explicit metric retain the '?' advance (556).
+		{name: "accented BMP glyph with known AFM metric", glyph: "Aacute", wantWidth: 6.67},
+		{name: "supplementary Unicode glyph using placeholder metric", glyph: "uniD83DDE00", wantWidth: 5.56},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(32, 24)
@@ -1635,8 +1638,8 @@ func TestShowUsesUnicodeFallbackForCustomGlyphNames(t *testing.T) {
 			if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
 			width, err := font.StringWidth([]byte("A"))
 			if err != nil { t.Fatalf("StringWidth(%q): %v", test.glyph, err) }
-			if math.Abs(width.X-5.56) > 1e-9 || width.Y != 0 {
-				t.Fatalf("fallback width = %+v; want Helvetica '?' advance (5.56, 0)", width)
+			if math.Abs(width.X-test.wantWidth) > 1e-9 || width.Y != 0 {
+				t.Fatalf("width for %s = %+v; want (%.2f, 0)", test.glyph, width, test.wantWidth)
 			}
 			if err := state.Show([]byte("A")); err != nil { t.Fatalf("Show(%q): %v", test.glyph, err) }
 			operations := state.TextOperations()
