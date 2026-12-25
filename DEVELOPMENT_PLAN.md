@@ -940,3 +940,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] After all four coverage gates pass, run the six Tier-1 mutation campaigns on one clean, immutable `main` revision.
 - **Progress: 4/7 (57%). Status: REVISION / COVERAGE GATE / TEST LAYOUT RECONFIRMED; EXECUTABLE CHECKOUT BLOCKED BY DNS; COVERAGE AND FUZZ REMAIN UNMEASURED / NOT RUN.**
 - No production or test source changes are made in this checkpoint. No independent Go test, coverage, or fuzz result is claimed. User-reported ordinary-suite results remain separate from coverage evidence. CI results are ignored.
+
+
+## Increment 3765 — user-reported full-suite regression checkpoint (2026-12-25)
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing; record as a user-reported result, not an independently reproduced execution.
+- [x] Re-read the current `coverage.sh` acceptance gate: it runs the uncached full suite and independently requires exactly `100.0%` statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Preserve the existing seven-file module test layout; no redundant test files added.
+- [x] Retried checkout access from the available Go 1.23.2 runtime; `git ls-remote` still fails because DNS cannot resolve `github.com`. No executable repository checkout is available here.
+- [ ] Obtain a runnable checkout of the current `main` revision; independently run the requested full test command and `./coverage.sh`, retaining each package's coverprofile.
+- [ ] Add tests only for measured uncovered source blocks in existing module test files until all four language packages report exactly `100.0%`.
+- [ ] After coverage closure, run the six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
+- **Status: USER-REPORTED FULL-SUITE PASS; INDEPENDENT EXECUTION BLOCKED BY DNS; COVERAGE AND FUZZ REMAIN UNMEASURED / NOT RUN.** No source/test changes. CI ignored.
