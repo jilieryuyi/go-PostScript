@@ -181,24 +181,28 @@ func finite(values ...float64) bool {
 // execution order. Backends must consume this stream rather than painting all
 // paths before all text, which would change overlapping paint semantics.
 type paintEvent struct {
-    sequence uint64
-    paint *graphics.PaintOperation
-    text *graphics.TextOperation
+	sequence uint64
+	paint    *graphics.PaintOperation
+	text     *graphics.TextOperation
 }
 
 func orderedPaintEvents(state *graphics.State) []paintEvent {
-    if state == nil { return nil }
-    paints := state.Operations()
-    texts := state.TextOperations()
-    events := make([]paintEvent, 0, len(paints)+len(texts))
-    for i := range paints {
-        operation := paints[i]
-        events = append(events, paintEvent{sequence:operation.Sequence, paint:&operation})
-    }
-    for i := range texts {
-        operation := texts[i]
-        events = append(events, paintEvent{sequence:operation.Sequence, text:&operation})
-    }
-    sort.SliceStable(events, func(i,j int) bool { return events[i].sequence < events[j].sequence })
-    return events
+	if state == nil {
+		return nil
+	}
+	paints := state.Operations()
+	texts := state.TextOperations()
+	events := make([]paintEvent, 0, len(paints)+len(texts))
+	for i := range paints {
+		operation := paints[i]
+		events = append(events, paintEvent{sequence: operation.Sequence, paint: &operation})
+	}
+	for i := range texts {
+		operation := texts[i]
+		events = append(events, paintEvent{sequence: operation.Sequence, text: &operation})
+	}
+	sort.SliceStable(events, func(i, j int) bool {
+		return events[i].sequence < events[j].sequence
+	})
+	return events
 }
