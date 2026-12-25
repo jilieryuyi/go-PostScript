@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"strings"
 )
 
 func TestDetect(t *testing.T) {
@@ -114,4 +115,49 @@ func TestParseRepositoryEPSFixture(t *testing.T) {
 		t.Fatalf("fixture bounds = %+v, %v", got, ok)
 	}
 	if info.Title != "Simple epstopdf test" { t.Fatalf("fixture title = %q", info.Title) }
+}
+
+func TestLoadProgramASCII(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\\n%%BoundingBox: 0 0 100 100\\n1 2 add\\n")
+	info, program, err := LoadProgram(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Format != FormatPostScript {
+		t.Fatalf("format = %v, want PostScript", info.Format)
+	}
+	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 100}) {
+		t.Fatalf("page bounds = %+v, %v", got, ok)
+	}
+	if program == nil || len(program.Objects) != 3 {
+		t.Fatalf("object program = %+v, want three top-level objects", program)
+	}
+}
+
+func TestLoadProgramDOSBinaryEPS(t *testing.T) {
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 2 3 40 50\\nnewpath\\n")
+	data := makeDOSHeader(30, uint32(len(ps)), ps)
+	info, program, err := LoadProgram(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Format != FormatEPS || info.PSOffset != 30 || info.PSLength != uint32(len(ps)) {
+		t.Fatalf("document info = %+v", info)
+	}
+	if program == nil || len(program.Objects) != 1 {
+		t.Fatalf("object program = %+v, want one top-level object", program)
+	}
+}
+
+func TestLoadProgramRejectsMalformedPostScript(t *testing.T) {
+	_, program, err := LoadProgram([]byte("%!PS\\n[ 1 2\\n"))
+	if err == nil {
+		t.Fatal("LoadProgram() unexpectedly accepted an unterminated array")
+	}
+	if program != nil {
+		t.Fatalf("program = %+v, want nil on parse error", program)
+	}
+	if !strings.Contains(err.Error(), "parse PostScript source") {
+		t.Fatalf("error = %v, want parse-stage context", err)
+	}
 }
