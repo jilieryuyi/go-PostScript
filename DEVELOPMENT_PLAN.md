@@ -1,3 +1,18 @@
+## Increment 4130 — ignore non-matching widthshow character under reflected FontMatrix
+
+- Added `TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFontMatrix`.
+- Exercises a translated, non-orthogonal FontMatrix composed with a reflected/sheared CTM and uses comparison code 67 ('C') while showing "AB"; neither glyph matches, so the additional widthshow displacement must not be applied.
+- Asserts both SVG and PDF retain both glyphs and that the second glyph origin is (11.961, 22.563), distinct from the matching-character case (10.461, 16.063).
+- Test commit: `1bca8c22804869989934c8b0683ac47f80ef0196`.
+- Validation: user reports the full `go test ./... -json -timeout=300s` suite passed on the preceding main revision (including Increment 4129). Increment 4130 is newly added and remains unverified until the focused and full suites are rerun.
+- Next: validate Increment 4130, then cover mixed matching/non-matching sequences (including repeated matches) to ensure the displacement is applied only after matching glyphs. Continue to prioritize practical PS/EPS conversion compatibility after these focused text-advance regressions.
+
+## Increment 4129 — reflected FontMatrix widthshow glyph origins
+
+- User confirms `go test ./... -json -timeout=300s` passes after the reflected FontMatrix `widthshow` second-glyph assertions were committed.
+- Mark Increment 4129 VERIFIED: SVG and PDF both preserve two glyphs and the expected second origin for the matching-character displacement.
+- Test commits: `80c1fcbc83db78dc4bb2f6019f10ce34b5dbc9a6` and fixture correction `51d48fa1685f8b67259398f17ed7f01f7b95ea40`; plan commit: `5d43ba718f0898bb305d5937eae2779517ae85df`.
+
 ## Increment 4129 — reflected FontMatrix widthshow glyph origins
 
 - Added `TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix` for `widthshow` with a translated, non-orthogonal FontMatrix composed with a reflected/sheared user CTM.
