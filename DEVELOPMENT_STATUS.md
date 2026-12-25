@@ -1,6 +1,16 @@
 # Development Status
 
+## Increment 3881 — pathbbox operator (2026-12-25)
+
+- Registered `pathbbox`; it returns the path's tight axis-aligned bounds in current user space.
+- Bounds use native line/cubic commands and solve cubic derivative roots, avoiding the approximation introduced by raster flattening.
+- Stored device-space geometry is mapped back through the inverse current CTM. Empty paths and singular CTMs return `undefinedresult` without changing the operand stack.
+- Added grouped source-execution tests for line bounds, CTM changes after path construction, cubic extrema, empty paths, and singular transforms.
+- User reports `go test ./... -json -timeout=300s` passed on HEAD `1f64cc5` after Increment 3880. Increment 3881 is pending runtime validation.
+
 ## Increment 3880 — currentpoint operator (2026-12-25)
+
+- User reports `go test ./... -json -timeout=300s` passed on HEAD `1f64cc5` after Increment 3880.
 
 - Added `graphics.State.CurrentPoint` to expose the current subpath endpoint in device coordinates without exposing mutable path storage.
 - Registered the PostScript `currentpoint` operator. It maps the stored device-space endpoint back through the current CTM, so changing the CTM after path construction reports coordinates in the current user space.

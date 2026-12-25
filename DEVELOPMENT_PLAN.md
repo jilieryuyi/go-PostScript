@@ -2178,3 +2178,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Preserve the operand stack on no-current-point and singular-CTM errors; add grouped source-level tests for identity and changed CTMs.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3879; that result predates this increment.
+
+
+## Increment 3881 — pathbbox operator
+
+- [x] Register PostScript `pathbbox` and return lower-left / upper-right bounds in current user space.
+- [x] Compute cubic Bezier extrema from native path commands rather than relying on flattened raster points.
+- [x] Convert stored device-space path geometry through the inverse current CTM; reject empty paths and singular transforms without modifying the operand stack.
+- [x] Add grouped source-level tests for line bounds, post-construction CTM changes, cubic extrema, empty paths, and singular CTMs.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports `go test ./... -json -timeout=300s` passed on HEAD `1f64cc5` after Increment 3880; that result predates this increment.

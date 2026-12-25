@@ -33,6 +33,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
 		{"currentpoint", operatorCurrentPoint},
+		{"pathbbox", operatorPathBBox},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
 		{"curveto", operatorCurveTo},
@@ -157,6 +158,103 @@ func graphicsMatrixOperator(context *ExecutionContext, name string, matrix func(
 	return nil
 }
 
+
+
+func operatorPathBBox(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: pathbbox requires an operand stack")
+	}
+	state, err := graphicsState(context, "pathbbox")
+	if err != nil { return err }
+	path := state.Path()
+	if len(path) == 0 {
+		return postScriptLanguageError(ErrUndefinedResult, "vm: pathbbox requires a non-empty current path")
+	}
+	inverse, err := inverseGraphicsMatrix(state.CTM())
+	if err != nil { return err }
+	bounds, ok := pathBoundsInUserSpace(path, inverse)
+	if !ok {
+		return postScriptLanguageError(ErrUndefinedResult, "vm: pathbbox could not determine finite path bounds")
+	}
+	values := []float64{bounds[0], bounds[1], bounds[2], bounds[3]}
+	for _, value := range values {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return postScriptLanguageError(ErrRangeCheck, "vm: pathbbox produced non-finite bounds")
+		}
+	}
+	for _, value := range values {
+		if err := context.OperandStack.Push(psobject.Object{Kind:psobject.RealKind, Value:value}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// pathBoundsInUserSpace computes tight axis-aligned bounds from the native
+// line and cubic commands after mapping their device-space coordinates back
+// through the current CTM.
+func pathBoundsInUserSpace(path []graphics.Subpath, inverse graphics.Matrix) ([4]float64, bool) {
+	bounds := [4]float64{math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)}
+	hasPoint := false
+	include := func(p graphics.Point) {
+		if p.X < bounds[0] { bounds[0] = p.X }
+		if p.Y < bounds[1] { bounds[1] = p.Y }
+		if p.X > bounds[2] { bounds[2] = p.X }
+		if p.Y > bounds[3] { bounds[3] = p.Y }
+		hasPoint = true
+	}
+	mapPoint := func(p graphics.Point) graphics.Point { return inverse.Transform(p) }
+	for _, subpath := range path {
+		if len(subpath.Points) == 0 { continue }
+		start := mapPoint(subpath.Points[0])
+		if !finiteGraphicsValues(start.X, start.Y) { return [4]float64{}, false }
+		include(start)
+		current := start
+		for _, segment := range subpath.Segments {
+			end := mapPoint(segment.End)
+			if !finiteGraphicsValues(end.X, end.Y) { return [4]float64{}, false }
+			if segment.Command == graphics.PathSegmentCubic {
+				c1, c2 := mapPoint(segment.Control1), mapPoint(segment.Control2)
+				if !finiteGraphicsValues(c1.X,c1.Y,c2.X,c2.Y) { return [4]float64{}, false }
+				includeCubicBounds(current,c1,c2,end,include)
+			} else {
+				include(end)
+			}
+			current = end
+		}
+	}
+	return bounds, hasPoint
+}
+
+func includeCubicBounds(p0,p1,p2,p3 graphics.Point, include func(graphics.Point)) {
+	include(p3)
+	for _, axis := range []bool{true,false} {
+		v0,v1,v2,v3:=p0.Y,p1.Y,p2.Y,p3.Y
+		if axis { v0,v1,v2,v3=p0.X,p1.X,p2.X,p3.X }
+		a:=-v0+3*v1-3*v2+v3
+		b:=2*(v0-2*v1+v2)
+		c:=v1-v0
+		roots:=make([]float64,0,2)
+		if math.Abs(a)<1e-15 {
+			if math.Abs(b)>=1e-15 { roots=append(roots,-c/b) }
+		} else {
+			discriminant:=b*b-4*a*c
+			if discriminant>=0 {
+				sqrt:=math.Sqrt(discriminant)
+				roots=append(roots,(-b+sqrt)/(2*a),(-b-sqrt)/(2*a))
+			}
+		}
+		for _,t:=range roots {
+			if t<=0||t>=1 { continue }
+			u:=1-t
+			p:=graphics.Point{
+				X:u*u*u*p0.X+3*u*u*t*p1.X+3*u*t*t*p2.X+t*t*t*p3.X,
+				Y:u*u*u*p0.Y+3*u*u*t*p1.Y+3*u*t*t*p2.Y+t*t*t*p3.Y,
+			}
+			include(p)
+		}
+	}
+}
 
 func operatorCurrentPoint(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
