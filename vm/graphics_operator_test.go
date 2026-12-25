@@ -2202,3 +2202,53 @@ func TestGraphicsSetMiterLimitOperator(t *testing.T) {
 		})
 	}
 }
+
+
+// TestStandardRegistryPublishesMiterLimitInSystemDictionary guards the full
+// registry-to-systemdict path used by render.RenderPages.
+func TestStandardRegistryPublishesMiterLimitInSystemDictionary(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	if !registry.Has("setmiterlimit") {
+		t.Fatal("standard operator registry does not contain setmiterlimit")
+	}
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved, found, err := context.DictionaryStack.Lookup(object.Object{Kind: object.LiteralNameKind, Value: "setmiterlimit"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !found || resolved.Kind != object.OperatorKind || resolved.Value != "setmiterlimit" {
+		t.Fatalf("systemdict setmiterlimit = (%#v, found=%v); want executable operator", resolved, found)
+	}
+	parsed, err := parser.ParseSource([]byte("2 setmiterlimit"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute systemdict setmiterlimit: %v", err)
+	}
+	if got := state.MiterLimit(); got != 2 {
+		t.Fatalf("miter limit after systemdict dispatch = %v; want 2", got)
+	}
+}
