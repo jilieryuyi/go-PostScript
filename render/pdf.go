@@ -39,7 +39,7 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 	return content, err
 }
 
-type pdfImageResource struct {
+type pdfFontResource struct {\n\tBaseFont string\n\tEncoding [256]string\n\tEncodingSet bool\n\tToUnicode []byte\n\tToUnicodeObjectNumber int\n}\n\ntype pdfImageResource struct {
 	Name string
 	Width int
 	Height int
@@ -54,13 +54,13 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 	return content, fonts, err
 }
 
-func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]string, []pdfImageResource, error) {
+func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight, pageWidth, pageHeight) || pixelWidth <= 0 || pixelHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, nil, nil, ErrInvalidOptions
 	}
 	scaleX, scaleY := pageWidth/pixelWidth, pageHeight/pixelHeight
 	var content bytes.Buffer
-	fontResources := make(map[string]string)
+	fontResources := make(map[string]pdfFontResource)
     imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
 	for _, event := range events {
@@ -118,17 +118,34 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if !ok || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
 				return nil, nil, nil, ErrInvalidOptions
 			}
-			if operation.EncodingSet && !graphics.IsStandardEncoding(operation.Encoding) {
-				return nil, nil, nil, fmt.Errorf("render: PDF output does not support custom font Encoding vectors yet")
+			encoding := operation.Encoding
+			if !operation.EncodingSet {
+				for code := 0; code < 256; code++ {
+					encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+				}
 			}
+			used := make(map[byte]rune)
 			for _, value := range []byte(operation.Text) {
-				if value < 32 || value > 126 { return nil, nil, nil, ErrInvalidOptions }
+				name := encoding[int(value)]
+				if name == "" { return nil, nil, nil, fmt.Errorf("render: PDF text contains .notdef at code %d", value) }
+				unicodeValue, ok := graphics.GlyphNameUnicode(name)
+				if !ok { return nil, nil, nil, fmt.Errorf("render: PDF has no Unicode mapping for glyph %q", name) }
+				used[value] = unicodeValue
 			}
-			resourceName := fontNames[baseFont]
+			resourceKey := baseFont + "\\x00" + strings.Join(encoding[:], "\\x00")
+			resourceName := fontNames[resourceKey]
 			if resourceName == "" {
 				resourceName = fmt.Sprintf("F%d", len(fontNames)+1)
-				fontNames[baseFont] = resourceName
-				fontResources[resourceName] = baseFont
+				fontNames[resourceKey] = resourceName
+				fontResources[resourceName] = pdfFontResource{BaseFont: baseFont, Encoding: encoding, EncodingSet: !graphics.IsStandardEncoding(encoding), ToUnicode: pdfToUnicodeCMap(used)}
+			} else {
+				resource := fontResources[resourceName]
+				for code, unicodeValue := range used {
+					if !bytes.Contains(resource.ToUnicode, []byte(fmt.Sprintf("<%02X> <%04X>", code, unicodeValue))) {
+						resource.ToUnicode = pdfToUnicodeCMap(used)
+					}
+				}
+				fontResources[resourceName] = resource
 			}
 			content.WriteString("q\n")
 			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
@@ -233,13 +250,13 @@ func buildPDFWithFonts(content []byte, width, height float64, fonts map[string]s
     return buildPDFWithResources(content, width, height, fonts, nil)
 }
 
-func buildPDFWithResources(content []byte, width, height float64, fonts map[string]string, images []pdfImageResource) []byte {
+func buildPDFWithResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	fontKeys := make([]string, 0, len(fonts))
 	for key := range fonts { fontKeys = append(fontKeys, key) }
 	sort.Strings(fontKeys)
-	nextObjectNumber := 5 + len(fontKeys)
+	nextObjectNumber := 5 + len(fontKeys)\n\tfor _, key := range fontKeys { resource := fonts[key]; resource.ToUnicodeObjectNumber = nextObjectNumber; fonts[key] = resource; nextObjectNumber++ }
 	for index := range images {
 		images[index].SoftMaskObjectNumber = 0
 		images[index].ObjectNumber = nextObjectNumber
@@ -278,8 +295,16 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	stream.WriteString("endstream")
 	writeObject(4, stream.Bytes())
 	for index, key := range fontKeys {
-		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /StandardEncoding >>", fonts[key])
+		resource := fonts[key]
+		encoding := "/StandardEncoding"
+		if resource.EncodingSet { encoding = pdfDifferences(resource.Encoding) }
+		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >> /ToUnicode %d 0 R >>", resource.BaseFont, encoding, resource.ToUnicodeObjectNumber)
 		writeObject(5+index, []byte(fontObject))
+		var cmapObject bytes.Buffer
+		fmt.Fprintf(&cmapObject, "<< /Length %d >>\\nstream\\n", len(resource.ToUnicode))
+		cmapObject.Write(resource.ToUnicode)
+		cmapObject.WriteString("\\nendstream")
+		writeObject(resource.ToUnicodeObjectNumber, cmapObject.Bytes())
 	}
     for _, image := range images {
         var compressed bytes.Buffer
@@ -315,4 +340,49 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
 	return output.Bytes()
+}
+
+
+func pdfDifferences(encoding [256]string) string {
+	var out strings.Builder
+	out.WriteByte('[')
+	for code := 0; code < len(encoding); {
+		if encoding[code] == standardEncodingNameAt(code) { code++; continue }
+		fmt.Fprintf(&out, " %d", code)
+		for code < len(encoding) && encoding[code] != standardEncodingNameAt(code) {
+			name := encoding[code]
+			if name == "" { name = ".notdef" }
+			fmt.Fprintf(&out, " /%s", name)
+			code++
+		}
+	}
+	out.WriteString(" ]")
+	return out.String()
+}
+
+func standardEncodingNameAt(code int) string {
+	name, _ := graphics.StandardEncodingGlyphName(byte(code))
+	return name
+}
+
+func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
+	codes := make([]int, 0, len(mapping))
+	for code := range mapping { codes = append(codes, int(code)) }
+	sort.Ints(codes)
+	var out strings.Builder
+	out.WriteString("/CIDInit /ProcSet findresource begin\\n12 dict begin\\nbegincmap\\n")
+	out.WriteString("/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\\n/CMapName /Adobe-Identity-UCS def\\n/CMapType 2 def\\n")
+	out.WriteString("1 begincodespacerange\\n<00> <FF>\\nendcodespacerange\\n")
+	for start := 0; start < len(codes); start += 100 {
+		end := start + 100
+		if end > len(codes) { end = len(codes) }
+		fmt.Fprintf(&out, "%d beginbfchar\\n", end-start)
+		for _, code := range codes[start:end] {
+			value := mapping[byte(code)]
+			if value <= 0xFFFF { fmt.Fprintf(&out, "<%02X> <%04X>\\n", code, value) }
+		}
+		out.WriteString("endbfchar\\n")
+	}
+	out.WriteString("endcmap\\nCMapName currentdict /CMap defineresource pop\\nend\\nend")
+	return []byte(out.String())
 }
