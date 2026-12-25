@@ -1,3 +1,12 @@
+## Increment 3976 — correct accented BMP metric expectation (2026-12-26)
+
+- User reported one failing test on the prior HEAD: `TestShowUsesUnicodeFallbackForCustomGlyphNames/accented_BMP_glyph`, actual width 6.67 versus expected 5.56.
+- Root cause: the test still expected every non-ASCII raster fallback to use Helvetica '?'. Since Increment 3973, `Aacute` has an explicit Core 14 AFM mapping to base `A`, whose Helvetica advance is 667 units (6.67 at 0.01 scale). Only glyphs without an explicit metric, such as the supplementary test glyph, should use '?' (556 units / 5.56).
+- Updated the table-driven test to assert per-glyph expected advances: Aacute 6.67; supplementary Unicode placeholder 5.56. Existing checks still verify source encoding preservation and visible raster painting.
+- Removed a duplicate comment in `graphics/font.go`.
+- Commits: `4eb35ea39dfeb665ded6f21643ffece0a687a208` (test), `5fd6d72bc2ce191a745f2a2159e9af9a70d2addb` (comment cleanup).
+- **Validation pending:** the reported failure was on the prior HEAD. No fresh Go test execution is available through the GitHub repository integration; do not mark this correction passed until focused and full tests run on this HEAD.
+
 ## Increment 3975 — exact Core 14 fi/fl ligature metrics (2026-12-26)
 
 - User reported `go test ./... -json -timeout=300s` passed after Increment 3974, validating the preceding cross-family accented metric regression.
