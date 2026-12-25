@@ -1,3 +1,10 @@
+## Increment 4022 — isolate nested vector CTM regression (2026-12-26)
+
+- Updated `render/render_test.go` to reselect Helvetica after each nested `grestore`, keeping the test focused on restored CTM and SVG/PDF text output rather than relying on font-state restoration in the same integration case.
+- The outer transform remains invertible (`2 2 scale`); the inner transform remains sheared and non-uniform.
+- No production code changed. The reported failure may come from a checkout that predates the fixture update; current main must be retested before drawing that conclusion.
+- Go tests remain unexecuted in this GitHub editing environment. No passing result is claimed.
+
 ## Increment 4021 — nested vector-text fixture correction (2026-12-26)
 
 - Updated `render/render_test.go`: changed the outer PostScript fixture from `2 0 scale` to `2 2 scale`. The zero Y scale made the CTM singular, so a later `show` correctly failed with an invalid font matrix.
