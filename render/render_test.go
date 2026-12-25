@@ -4517,6 +4517,58 @@ func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
 	}
 }
 
+// Spacing operators must preserve custom multi-scalar glyph mappings while
+// recording each glyph at its independently advanced text origin.
+func TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put dup 66 /f_f_l put pop
+12 scalefont setfont
+5 45 moveto 2 1 (AB) ashow
+5 20 moveto 3 2 65 (ABA) widthshow
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with spaced ligatures: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<text "); got != 5 {
+		t.Fatalf("SVG text element count = %d; want five independently positioned glyphs: %s", got, svg)
+	}
+	if got := strings.Count(svg, ">ffi</text>"); got != 3 {
+		t.Errorf("SVG ffi glyph count = %d; want three: %s", got, svg)
+	}
+	if got := strings.Count(svg, ">ffl</text>"); got != 2 {
+		t.Errorf("SVG ffl glyph count = %d; want two: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with spaced ligatures: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "BT\n/F1 1000 Tf"); got != 5 {
+		t.Fatalf("PDF text object count = %d; want five independently positioned glyphs: %s", got, pdf)
+	}
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i /f_f_l ]",
+		"<41> <006600660069>",
+		"<42> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF spaced ligature output is missing %q: %s", expected, pdf)
+		}
+	}
+	if got := strings.Count(pdf, "<41> Tj"); got != 3 {
+		t.Errorf("PDF ffi source-byte draw count = %d; want three", got)
+	}
+	if got := strings.Count(pdf, "<42> Tj"); got != 2 {
+		t.Errorf("PDF ffl source-byte draw count = %d; want two", got)
+	}
+}
+
 func TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
