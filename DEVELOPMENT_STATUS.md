@@ -1,3 +1,12 @@
+## Increment 4038 — curved cubic arc-distance inversion round trips (2026-12-26)
+
+- Added `TestCubicParameterAtLengthRoundTripsCurvedArcDistances` to validate the full arc-length/inverse-parameter pipeline on a genuinely curved cubic under a non-uniform, sheared CTM metric.
+- The test samples six parameters from 0.01 through 0.999, computes each partial arc length with the production integrator, inverts it with `cubicParameterAtLength`, and checks recovery within 2e-7.
+- This complements Increment 4037's tiny-relative-distance test: one checks resolution near zero on a linear cubic, the other checks consistency across a curved path and transformed metric.
+- No production code change in this increment.
+- Regression commit: `e2d4c627fcd07ccb45bf81deda34f818003bddde`.
+- Validation pending for Increments 4037–4038. Run gofmt, both parameter-inversion tests and the cubic scale-invariance test, then the full suite on latest main. The user's full-suite pass predates Increment 4037.
+
 ## Increment 4037 — resolve very small relative cubic arc distances (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, validating Increments 4034–4036, including the scale-relative cubic integration, anisotropic invertible CTM, near-singular shear, and exactly singular fallback regressions.
