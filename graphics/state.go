@@ -17,6 +17,7 @@ var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be fini
 var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
 var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
 var ErrInvalidLineJoin = errors.New("graphics: line join must be 0, 1, or 2")
+var ErrInvalidDashPattern = errors.New("graphics: dash lengths must be finite, non-negative, and have a positive finite total")
 var ErrNilSurface = errors.New("graphics: nil raster surface")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
@@ -91,6 +92,8 @@ type PaintOperation struct {
 	LineWidth float64
 	LineCap int
 	LineJoin int
+	DashArray []float64
+	DashPhase float64
 }
 
 // savedGraphicsState contains only the PostScript graphics-state parameters.
@@ -102,6 +105,8 @@ type savedGraphicsState struct {
 	lineWidth float64
 	lineCap int
 	lineJoin int
+	dashArray []float64
+	dashPhase float64
 	clipPaths []ClipRegion
 }
 
@@ -117,6 +122,8 @@ type State struct {
 	lineWidth float64
 	lineCap int
 	lineJoin int
+	dashArray []float64
+	dashPhase float64
 	stack []savedGraphicsState
 	clipPaths []ClipRegion
 	operations []PaintOperation
@@ -211,6 +218,29 @@ func (s *State) LineJoin() int {
 	return s.lineJoin
 }
 
+// SetDash selects a PostScript dash pattern. An empty pattern selects a solid stroke.
+// The phase is measured from the beginning of the repeated pattern.
+func (s *State) SetDash(pattern []float64, phase float64) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(phase) { return ErrInvalidNumber }
+	var total float64
+	for _, length := range pattern {
+		if !finite(length) || length < 0 { return ErrInvalidDashPattern }
+		total += length
+		if !finite(total) { return ErrInvalidDashPattern }
+	}
+	if len(pattern) > 0 && total == 0 { return ErrInvalidDashPattern }
+	s.dashArray = append([]float64(nil), pattern...)
+	s.dashPhase = phase
+	return nil
+}
+
+// Dash returns a detached copy of the active dash pattern and its phase.
+func (s *State) Dash() ([]float64, float64) {
+	if s == nil { return nil, 0 }
+	return append([]float64(nil), s.dashArray...), s.dashPhase
+}
+
 // Save pushes the current graphics-state parameters. The current path is not
 // part of the graphics state and is therefore neither copied nor cleared.
 func (s *State) Save() error {
@@ -224,6 +254,8 @@ func (s *State) Save() error {
 		lineWidth: s.lineWidth,
 		lineCap: s.lineCap,
 		lineJoin: s.lineJoin,
+		dashArray: append([]float64(nil), s.dashArray...),
+		dashPhase: s.dashPhase,
 		clipPaths: cloneClipPaths(s.clipPaths),
 	})
 	return nil
@@ -248,6 +280,8 @@ func (s *State) Restore() error {
 	s.lineWidth = saved.lineWidth
 	s.lineCap = saved.lineCap
 	s.lineJoin = saved.lineJoin
+	s.dashArray = append([]float64(nil), saved.dashArray...)
+	s.dashPhase = saved.dashPhase
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	return nil
 }
@@ -360,6 +394,7 @@ func (s *State) Operations() []PaintOperation {
 		out[i] = operation
 		out[i].Path = cloneSubpaths(operation.Path)
 		out[i].ClipPaths = cloneClipPaths(operation.ClipPaths)
+		out[i].DashArray = append([]float64(nil), operation.DashArray...)
 	}
 	return out
 }
@@ -427,22 +462,104 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin})
+		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase})
 	}
 	for _, sub := range s.path {
-		if len(sub.Points) == 1 {
-			s.drawSegment(img.Bounds(), sub.Points[0], sub.Points[0])
+		if len(s.dashArray) == 0 {
+			s.strokeSubpath(img.Bounds(), sub)
 			continue
 		}
-		for i := 1; i < len(sub.Points); i++ { s.drawSegment(img.Bounds(), sub.Points[i-1], sub.Points[i]) }
-		if sub.Closed && len(sub.Points) > 1 { s.drawSegment(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0]) }
-		if len(sub.Points) > 2 {
-			for i := 1; i < len(sub.Points)-1; i++ { s.drawJoin(img.Bounds(), sub.Points[i-1], sub.Points[i], sub.Points[i+1]) }
-			if sub.Closed { s.drawJoin(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0], sub.Points[1]); s.drawJoin(img.Bounds(), sub.Points[len(sub.Points)-2], sub.Points[len(sub.Points)-1], sub.Points[0]) }
-		}
+		for _, run := range s.dashedSubpaths(sub) { s.strokeSubpath(img.Bounds(), run) }
 	}
 	s.NewPath()
 	return nil
+}
+
+// strokeSubpath rasterizes one continuous on-run, preserving joins between its segments.
+func (s *State) strokeSubpath(bounds image.Rectangle, sub Subpath) {
+	if len(sub.Points) == 1 { s.drawSegment(bounds, sub.Points[0], sub.Points[0]); return }
+	if len(sub.Points) < 2 { return }
+	for i := 1; i < len(sub.Points); i++ { s.drawSegment(bounds, sub.Points[i-1], sub.Points[i]) }
+	if sub.Closed { s.drawSegment(bounds, sub.Points[len(sub.Points)-1], sub.Points[0]) }
+	if len(sub.Points) > 2 {
+		for i := 1; i < len(sub.Points)-1; i++ { s.drawJoin(bounds, sub.Points[i-1], sub.Points[i], sub.Points[i+1]) }
+		if sub.Closed {
+			s.drawJoin(bounds, sub.Points[len(sub.Points)-1], sub.Points[0], sub.Points[1])
+			s.drawJoin(bounds, sub.Points[len(sub.Points)-2], sub.Points[len(sub.Points)-1], sub.Points[0])
+		}
+	}
+}
+
+// dashedSubpaths splits a flattened path into continuous painted runs. Pattern
+// phase restarts at each subpath, and odd-length patterns are repeated twice.
+func (s *State) dashedSubpaths(sub Subpath) []Subpath {
+	if len(sub.Points) < 2 || len(s.dashArray) == 0 { return nil }
+	pattern := append([]float64(nil), s.dashArray...)
+	if len(pattern)%2 == 1 { pattern = append(pattern, s.dashArray...) }
+	var total float64
+	for _, value := range pattern { total += value }
+	if total <= 0 || !finite(total) { return nil }
+	phase := math.Mod(s.dashPhase, total)
+	if phase < 0 { phase += total }
+	index, remaining := 0, pattern[0]
+	for phase > 0 {
+		if remaining == 0 { index = (index+1)%len(pattern); remaining = pattern[index]; continue }
+		step := math.Min(phase, remaining)
+		phase -= step
+		remaining -= step
+		if remaining <= 1e-12 { index = (index+1)%len(pattern); remaining = pattern[index] }
+	}
+	advanceZero := func() {
+		for n:=0; n<len(pattern) && remaining<=1e-12; n++ {
+			index=(index+1)%len(pattern)
+			remaining=pattern[index]
+		}
+	}
+	advanceZero()
+	var runs []Subpath
+	var current []Point
+	flush := func() { if len(current)>1 { runs=append(runs,Subpath{Points:current}) }; current=nil }
+	points:=append([]Point(nil),sub.Points...)
+	if sub.Closed { points=append(points,sub.Points[0]) }
+	for segment:=1; segment<len(points); segment++ {
+		a,b:=points[segment-1],points[segment]
+		dx,dy:=b.X-a.X,b.Y-a.Y
+		length:=math.Hypot(dx,dy)
+		if length==0 { continue }
+		if !finite(length) { flush(); continue }
+		position:=0.0
+		for position<length-1e-12 {
+			advanceZero()
+			step:=math.Min(remaining,length-position)
+			if step<=1e-12 { advanceZero(); continue }
+			start:=Point{X:a.X+dx*(position/length),Y:a.Y+dy*(position/length)}
+			endPosition:=position+step
+			end:=Point{X:a.X+dx*(endPosition/length),Y:a.Y+dy*(endPosition/length)}
+			if index%2==0 {
+				if len(current)==0 { current=append(current,start) }
+				if current[len(current)-1]!=end { current=append(current,end) }
+			} else { flush() }
+			position=endPosition
+			remaining-=step
+			if remaining<=1e-12 {
+				wasOn:=index%2==0
+				index=(index+1)%len(pattern); remaining=pattern[index]
+				if wasOn { flush() }
+				advanceZero()
+			}
+		}
+	}
+	flush()
+	// A dash crossing the close-path seam is one continuous run; join its
+	// pieces so the seam does not acquire artificial end caps.
+	if sub.Closed && len(runs)>1 && len(runs[0].Points)>0 && len(runs[len(runs)-1].Points)>0 &&
+		runs[0].Points[0]==sub.Points[0] && runs[len(runs)-1].Points[len(runs[len(runs)-1].Points)-1]==sub.Points[0] {
+		last:=runs[len(runs)-1].Points
+		merged:=append(append([]Point(nil),last...),runs[0].Points[1:]...)
+		runs[0].Points=merged
+		runs=runs[:len(runs)-1]
+	}
+	return runs
 }
 
 // drawSegment rasterizes a stroked segment using PostScript line-cap values:
