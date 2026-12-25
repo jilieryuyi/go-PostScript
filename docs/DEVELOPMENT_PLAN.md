@@ -11110,3 +11110,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** pending; Increment 4100 full-suite pass was user-reported.
 - **Next:** parse nested resource dictionaries and compare exact resource-name/reference sets.
 - **Commits:** `362bca18d19fd21711fafc890760c6791f38452c` (validator), `8db11a4605746d2838edb183393c07c160da414f` (tests).
+
+
+### Increment 4101 verification
+- [x] Record user-reported successful `go test ./... -json -timeout=300s` run after Increment 4101.
+
+### Increment 4102 — compare exact nested PDF resource mappings (2026-12-26)
+- [x] Parse nested resource category dictionaries.
+- [x] Compare exact font, ExtGState, and XObject name-to-object mappings.
+- [x] Accept omitted empty categories; reject undeclared entries and mismatched references.
+- [x] Add regressions for extra font, wrong font reference, and extra image resource.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** pending; Increment 4101 full-suite pass was user-reported.
+- **Next:** scope extraction to `/Resources` and validate malformed/nested dictionary structure.
+- **Commits:** `3d375b5d05ddd68e79fb9b9587c3f720f9d69a50`, `1ef561d59c606668442f9e2e5be721e8184ec03e`, `6bd49aa5a0df1990400c169448d9c595e447c5cb`.
