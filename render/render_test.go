@@ -465,7 +465,7 @@ func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
 	textIndex := strings.Index(pdf, "BT\n/F1 1000 Tf")
 	secondPath := strings.LastIndex(pdf, " m\n")
 	if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex { t.Fatalf("PDF path/text paint order is incorrect: %s", pdf) }
-	for _, fragment := range []string{"/Font << /F1 5 0 R >>", "/Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding", "BT\n/F1 1000 Tf", "<413c26> Tj", "10.000000 80.000000 Tm"} {
+	for _, fragment := range []string{"/Font << /F1 5 0 R >>", "/Subtype /Type1 /BaseFont /Helvetica /Encoding /StandardEncoding", "BT\n/F1 1000 Tf", "<413c26> Tj", "10.000000 80.000000 Tm"} {
 		if !strings.Contains(strings.ToLower(pdf), strings.ToLower(fragment)) { t.Errorf("PDF missing %q (hex text comparison is case-insensitive): %s", fragment, pdf) }
 	}
 }
@@ -1508,10 +1508,41 @@ func TestRenderPDFSubstitutesCommonPostScriptFontAliases(t *testing.T) {
 		t.Fatalf("RenderPDF with ArialMT: %v", err)
 	}
 	pdf := output.String()
-	if !strings.Contains(pdf, "/BaseFont /Helvetica /Encoding /WinAnsiEncoding") {
+	if !strings.Contains(pdf, "/BaseFont /Helvetica /Encoding /StandardEncoding") {
 		t.Fatalf("PDF did not substitute ArialMT with Helvetica base font: %s", pdf)
 	}
 	if !strings.Contains(pdf, "<4156> Tj") {
 		t.Fatalf("PDF text bytes missing: %s", pdf)
+	}
+}
+
+
+func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica 12 selectfont 5 20 moveto (\\047\\140) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with StandardEncoding quotes: %v", err)
+	}
+	if !strings.Contains(output.String(), "’‘") {
+		t.Fatalf("SVG did not map StandardEncoding quoteright/quoteleft to Unicode punctuation: %s", output.String())
+	}
+}
+
+func TestRenderSVGUsesCustomGlyphNameEncoding(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with custom Encoding: %v", err)
+	}
+	if !strings.Contains(output.String(), "’") {
+		t.Fatalf("SVG did not use custom glyph name for code A: %s", output.String())
+	}
+}
+
+func TestRenderPDFRejectsCustomFontEncodingUntilDifferencesAreSupported(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err == nil || !strings.Contains(err.Error(), "custom font Encoding") {
+		t.Fatalf("RenderPDF custom Encoding error = %v; want explicit unsupported-encoding error", err)
 	}
 }
