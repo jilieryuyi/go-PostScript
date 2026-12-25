@@ -2556,3 +2556,104 @@ func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T
 		t.Fatalf("second page CMap does not map code 0x41 to U+00C5: %s", secondCMapBody)
 	}
 }
+
+
+func TestRenderPDFReusesFontResourceWhenEncodingIsRestored(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 45 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /C put pop
+12 scalefont setfont 5 30 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with restored font encoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj
+", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("
+endobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+
+	page := objectBody(3)
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resource dictionary is unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	fields := strings.Fields(strings.NewReplacer("<<", " ", ">>", " ").Replace(fontResources))
+	fontRefs := make(map[string]int)
+	for index := 0; index+2 < len(fields); index++ {
+		if !strings.HasPrefix(fields[index], "/F") {
+			continue
+		}
+		var objectNumber int
+		if _, err := fmt.Sscanf(fields[index+1], "%d", &objectNumber); err == nil && fields[index+2] == "0" {
+			fontRefs[fields[index]] = objectNumber
+		}
+	}
+	if len(fontRefs) != 2 {
+		t.Fatalf("font resources = %v; want exactly two resources for B and C encodings: %s", fontRefs, page)
+	}
+	first, firstOK := fontRefs["/F1"]
+	second, secondOK := fontRefs["/F2"]
+	if !firstOK || !secondOK || first == second {
+		t.Fatalf("expected distinct F1/F2 resources, got %v", fontRefs)
+	}
+
+	fontEncoding := func(fontObject int, expectedDifference, expectedUnicode string) {
+		t.Helper()
+		body := objectBody(fontObject)
+		if !strings.Contains(body, "/BaseFont /Helvetica") ||
+			!strings.Contains(body, expectedDifference) {
+			t.Fatalf("font object %d does not retain expected encoding %q: %s", fontObject, expectedDifference, body)
+		}
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		cmap := objectBody(cmapObject)
+		if !strings.Contains(cmap, expectedUnicode) {
+			t.Fatalf("font object %d ToUnicode stream lacks %q: %s", fontObject, expectedUnicode, cmap)
+		}
+	}
+	fontEncoding(first, "/Differences [ 65 /B ]", "<41> <0042>")
+	fontEncoding(second, "/Differences [ 65 /C ]", "<41> <0043>")
+
+	content := objectBody(4)
+	if strings.Count(content, "BT
+") != 3 ||
+		strings.Count(content, "/F1 1000 Tf") != 2 ||
+		strings.Count(content, "/F2 1000 Tf") != 1 ||
+		strings.Count(content, "<41> Tj") != 3 {
+		t.Fatalf("content stream did not reuse F1 after restoring its encoding: %s", content)
+	}
+}
