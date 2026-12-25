@@ -1,3 +1,12 @@
+## Increment 4144 — render a substantial public-domain Level 1 PostScript corpus document
+
+- The user confirmed the full `go test ./... -json -timeout=300s` suite passes after Increment 4143; this closes the previous real-EPS smoke-test validation loop.
+- Added `TestRenderPublicDomainDoreTreeAcrossBackends` using the existing 137 KB `testdata/postscript/doretree.ps` corpus document. Its source explicitly dedicates the work to the public domain, and the corpus README records independent provenance and rights corroboration.
+- The new integration test sends this real Level 1 PostScript program through PNG, JPEG, SVG, and PDF. It checks decodability, 612×612 page dimensions, sampled non-transparent raster output, vector path/fill markup, and PDF page/fill content.
+- This moves the real-file conversion corpus beyond a minimal EPS line into a sizeable scene containing many colored vector primitives; no production implementation was changed in this increment.
+- Validation: the existing suite was reported passing before this change. This environment cannot execute Go, so the new test itself is not yet verified; run `gofmt -w render/render_test.go`, the focused test, then the full suite.
+- Next: if this real Level 1 scene passes all four backends, add a multi-page external PS/EPS corpus fixture or target the first unsupported operator exposed by broader real-world samples.
+
 ## Increment 4143 — exercise a real EPS fixture across all output backends
 
 - Added an end-to-end rendering regression using the provenance-tracked public-domain `testdata/postscript/test-simple.eps` fixture, rather than an inline synthetic source.
