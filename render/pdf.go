@@ -966,8 +966,10 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		content.WriteString("Q\n")
 	}
 	for name, resource := range fontResources {
-		if len(resource.ToUnicodeMap) > 0 {
+		if len(resource.ToUnicodeSequences) > 0 {
 			resource.ToUnicode = pdfToUnicodeCMapSequences(resource.ToUnicodeSequences)
+		} else if len(resource.ToUnicodeMap) > 0 {
+			resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap)
 		}
 		fontResources[name] = resource
 	}
