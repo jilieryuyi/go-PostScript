@@ -55,9 +55,10 @@ func TestVMStringCreationIntervalsAndSearchOperators(t *testing.T) {
 		if err := operatorGetInterval(stringContext); err != nil {
 			t.Fatal(err)
 		}
-		if got, _ := stringContext.OperandStack.Peek(0); got.Value.(*object.String).Text() != "bc" {
-			text, _ := got.Value.(*object.String).Text()
-			t.Fatalf("string getinterval = %q; want bc", text)
+		gotInterval, _ := stringContext.OperandStack.Peek(0)
+		intervalText, intervalErr := gotInterval.Value.(*object.String).Text()
+		if intervalErr != nil || intervalText != "bc" {
+			t.Fatalf("string getinterval = %q, %v; want bc", intervalText, intervalErr)
 		}
 
 		for _, tc := range []struct {
@@ -192,9 +193,10 @@ func TestVMConvertToStringOperators(t *testing.T) {
 		if err := operatorCVS(context); err != nil {
 			t.Fatal(err)
 		}
-		if got, _ := context.OperandStack.Peek(0); got.Value.(*object.String).Text() != "42" {
-			text, _ := got.Value.(*object.String).Text()
-			t.Fatalf("cvs result = %q; want 42", text)
+		cvsResult, _ := context.OperandStack.Peek(0)
+		cvsText, cvsErr := cvsResult.Value.(*object.String).Text()
+		if cvsErr != nil || cvsText != "42" {
+			t.Fatalf("cvs result = %q, %v; want 42", cvsText, cvsErr)
 		}
 		bad, _ := NewExecutionContext(4, 4, 20)
 		_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
@@ -221,9 +223,10 @@ func TestVMConvertToStringOperators(t *testing.T) {
 		if err := operatorCVRS(context); err != nil {
 			t.Fatal(err)
 		}
-		if got, _ := context.OperandStack.Peek(0); got.Value.(*object.String).Text() != "ff" {
-			text, _ := got.Value.(*object.String).Text()
-			t.Fatalf("cvrs result = %q; want ff", text)
+		cvrsResult, _ := context.OperandStack.Peek(0)
+		cvrsText, cvrsErr := cvrsResult.Value.(*object.String).Text()
+		if cvrsErr != nil || cvrsText != "ff" {
+			t.Fatalf("cvrs result = %q, %v; want ff", cvrsText, cvrsErr)
 		}
 	})
 }
