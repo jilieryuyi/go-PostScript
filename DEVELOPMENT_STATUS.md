@@ -406,3 +406,11 @@
 - Added grouped EPS integration assertions for both polarities, raster PNG alpha, SVG embedded PNG alpha, and explicit PDF rejection.
 - PDF currently serializes image resources as opaque RGB. It now rejects any transparent image sample with `ErrUnsupportedImageOutput` instead of silently destroying the mask transparency. Soft-mask (SMask) PDF resources are the next required backend task.
 - **Validation:** source and integration tests committed to `main`; this session cannot execute Go commands. gofmt, focused tests, and full `go test ./... -json -timeout=300s` remain pending. No passing result is claimed.
+
+
+## Increment 3917 — SVG signed-zero transform assertion (2026-12-25)
+
+- Fixed `TestRenderEPSAsymmetricImageMatrixAcrossBackends`: the SVG transform is now parsed into six floating-point components and compared numerically with a tolerance.
+- Positive and negative zero are treated as equivalent, as required for affine matrix semantics. Expected rotation, axis orientation, scale, and translation remain explicitly asserted; PNG and PDF assertions are unchanged.
+- **Validation:** the user-reported failure is addressed in the test source and committed to `main`. This connected session cannot execute Go commands, so gofmt, the focused test, and full `go test ./... -json -timeout=300s` remain pending. No passing result is claimed.
+- **Next:** verify this regression locally, then implement PDF image soft masks (`/SMask`) to preserve transparent `imagemask` paints.
