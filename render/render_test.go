@@ -4725,7 +4725,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 73}},
 		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
 		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
-		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\\n<< /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Kids [3 0 R] >>\\nendobj\\n3 0 obj\\n<< /Parent 2 0 R >>\\nendobj\\n4 0 obj\\n<<>>\\nendobj\\n"), offsets: []int{0, 0, 34, 69, 106}, wantErr: true},
+		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\\n<< /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Kids [3 0 R] >>\\nendobj\\n3 0 obj\\n<< /Parent 2 0 R >>\\nendobj\\n4 0 obj\\n<<>>\\nendobj\\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
