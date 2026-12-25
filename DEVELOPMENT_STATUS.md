@@ -1603,4 +1603,13 @@ The initial inventory note overstated the object package production-file count. 
 - Registered `gsave` and `grestore`; unmatched grestore maps to the PostScript `stackunderflow` error.
 - Added graphics and VM source-execution tests for state restoration, current-path preservation, paint colors, line width, stack depth, and unmatched restore.
 - Commits: `4aa71a5156dc2b3612b31c4e559fc2230cc73948`, `e3c5533b5ac8adf8f1f66fccd09a83a7c8ab81c5`, `e18ec31d892756e178c0f22438fe213e84d8e180`, `b2002a99c42ab8bb794926cba586b53c6ba535bf`, `b21ff8ec12a2f3ec7effb15ec77731e259260e53`, `81cd21ce787f7ebcf7b99e65bf9c5067473204d3`, `13128b2f687f7ebcf7b99e65bf9c506730a40760`, `45757bac879346e34986ffdeeb34bca44bc2ff32`, `a9defb7bc7eb1e3a00a8efb0e81988b64907a691`.
-- Validation: not executed in this environment; fresh user-run gofmt and full-suite results are pending.
+- Validation: user reported `go test ./... -json -timeout=300s` passed after this increment.
+
+
+## Increment 3847 — single-page showpage handling
+
+- Registered `showpage` as a single-page raster delivery marker. It intentionally retains the completed in-memory raster instead of erasing it; multi-page separation remains outside the current `Render` API and is explicitly tracked as follow-up work.
+- Added VM coverage for registration and operand-stack neutrality, plus an EPS end-to-end test with a real multiline DSC header and `showpage`.
+- Corrected the graphics-state error declaration syntax found during source review.
+- Commits: `95148c2f266bf43edc0c826b4271dabce6a448bb`, `cbf99d21b14d7a2d76990bbce0505ac473d964c5`, `8af28c8906fc4d15f4f30c1d48aa868f31c9ca22`, `bdd38d29cae6066304c159c0eeb99d9afa830264`.
+- Validation: pending user-run gofmt and full test suite on current main HEAD.
