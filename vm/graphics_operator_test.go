@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"math"
 	"image/color"
 	"reflect"
 	"testing"
@@ -339,4 +340,68 @@ func TestGraphicsScaleOperatorConcatenatesCTM(t *testing.T) {
 		t.Fatalf("scale type error = %v; want typecheck", err)
 	}
 	if got := context.OperandStack.Len(); got != 2 { t.Fatalf("failed scale consumed operands: %d; want 2", got) }
+}
+
+
+func TestGraphicsTranslateAndRotateOperators(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		source string
+		want graphics.Matrix
+	}{
+		{name: "translate", source: "10 20 translate", want: graphics.Matrix{A: 1, D: 1, TX: 10, TY: 20}},
+		{name: "rotate", source: "90 rotate", want: graphics.Matrix{B: 1, C: -1}},
+		{name: "translate then rotate", source: "10 20 translate 90 rotate", want: graphics.Matrix{B: 1, C: -1, TX: 10, TY: 20}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(16, 16)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			got := state.CTM()
+			values := []struct{name string; got, want float64}{
+				{"A", got.A, test.want.A}, {"B", got.B, test.want.B},
+				{"C", got.C, test.want.C}, {"D", got.D, test.want.D},
+				{"TX", got.TX, test.want.TX}, {"TY", got.TY, test.want.TY},
+			}
+			for _, value := range values {
+				if math.Abs(value.got-value.want) > 1e-12 {
+					t.Errorf("CTM.%s = %.15g; want %.15g (matrix %+v)", value.name, value.got, value.want, got)
+				}
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestGraphicsTranslateAndRotateRejectInvalidOperandsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, test := range []struct{name, operator string; values []object.Object; want error}{
+		{name: "translate underflow", operator: "translate", want: ErrStackUnderflow},
+		{name: "translate type", operator: "translate", values: []object.Object{{Kind: object.StringKind, Value: object.NewString([]byte("x"))}, {Kind: object.IntegerKind, Value: int64(1)}}, want: ErrTypeCheck},
+		{name: "rotate underflow", operator: "rotate", want: ErrStackUnderflow},
+		{name: "rotate type", operator: "rotate", values: []object.Object{{Kind: object.StringKind, Value: object.NewString([]byte("x"))}}, want: ErrTypeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			for _, value := range test.values { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+			if err := registry.Execute(test.operator, context); !errors.Is(err, test.want) {
+				t.Fatalf("%s error = %v; want %v", test.operator, err, test.want)
+			}
+			if got := context.OperandStack.Len(); got != len(test.values) {
+				t.Fatalf("%s consumed operands on failure: depth %d; want %d", test.operator, got, len(test.values))
+			}
+		})
+	}
 }

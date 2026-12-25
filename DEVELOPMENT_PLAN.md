@@ -69,6 +69,15 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 - **Known limitation:** full PLRM stroke edge behavior, non-default miter-limit operator support, and dash patterns remain incomplete.
 
 
+## Increment 3876 — CTM translation and rotation operators
+
+- [x] Register PostScript `translate` and `rotate` operators.
+- [x] Concatenate translation and counterclockwise degree-based rotation matrices onto the current CTM using shared affine state.
+- [x] Add source-level tests for individual transforms, composition order, operand consumption, underflow, and type errors.
+- [ ] Run gofmt, focused VM/render tests, and the complete Go suite on this exact revision.
+- **Status: SOURCE IMPLEMENTATION AND REGRESSION TESTS ADDED / RUNTIME VALIDATION PENDING.**
+- **Conversion impact:** supports common PS/EPS page positioning and rotation; complete matrix operators and broader transform semantics remain outstanding.
+
 ## Increment 3875 — SVG dash-run boundaries and CTM scale operator
 
 - [x] Fix SVG path serialization so adjacent explicit dash runs retain separate move-command boundaries in serialized path data.
