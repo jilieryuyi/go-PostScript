@@ -4495,7 +4495,7 @@ func TestValidatePDFWrittenObjects(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid sequential objects", output: valid, offsets: []int{0, 9, 29, 49}},
-		{name: "valid objects serialized out of object-number order", output: []byte("%PDF-1.4\\n2 0 obj\\n<<>>\\nendobj\\n1 0 obj\\n<<>>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n"), offsets: []int{0, 29, 9, 49}},
+		{name: "valid objects serialized out of object-number order", output: []byte("%PDF-1.4\n2 0 obj\n<<>>\nendobj\n1 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 29, 9, 49}},
 		{name: "missing offset", output: valid, offsets: []int{0, 9, 0, 49}, wantErr: true},
 		{name: "duplicate offset", output: valid, offsets: []int{0, 9, 9, 49}, wantErr: true},
 		{name: "offset points outside output", output: valid, offsets: []int{0, 9, 29, len(valid)}, wantErr: true},
