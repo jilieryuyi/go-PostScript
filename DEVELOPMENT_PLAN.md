@@ -1,4 +1,4 @@
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Multi-row planar RGB fixtures exercise all four backends. Increment 3931 fixes an SVG-only coordinate-system mismatch by vertically flipping detached embedded PNG scanlines for SVG's y-down image grid while retaining the PostScript image-to-device transform. The fix has not yet been run through gofmt or Go tests; the latest user-reported failures are pending focused and full-suite validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Multi-row planar RGB fixtures exercise all four backends. The SVG image resource must preserve PostScript image-space sample order because the emitted image-to-device matrix already has a negative Y scale to map into the top-down SVG page. Increment 3931's row-flip implementation was incorrect and is superseded by Increment 3932; focused and full-suite validation are pending.
 
 > Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3928 adds 1/2/4-bit multi-row planar RGB integration coverage across all four output backends. Increment 3929 adds procedure-backed planar RGB integration coverage. Increment 3930 corrects the multi-row fixtures to account for PostScript image-space Y increasing upward while raster rows are top-down; no renderer implementation change is made because the reported pixels match the expected coordinate-system conversion.
 
@@ -2696,3 +2696,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Corrected the expected top-down pixel rows for 1-bit, 2-bit, and 4-bit fixtures. The expected PDF RGB byte sequence is derived from the same raster-order expectations.
 - No renderer code changed: the failure was an expectation/coordinate convention mismatch, not evidence of a planar decoder defect.
 - User-reported full-suite result for the previous revision had three failures in these expectation assertions. Increment 3930 requires focused and full post-change test execution.
+
+
+## Increment 3932 — preserve SVG image-space sample order (2026-12-25)
+
+- Re-examined the SVG failure against the shared graphics image transform and the page CTM in `render/render.go`.
+- Confirmed the page CTM already maps PostScript Y-up into device Y-down with a negative Y scale. `ImageOperation.Matrix` retains that transform, and SVG emits it on the `<image>` element.
+- Reverted Increment 3931's embedded-row flip: retaining original image-space scanline order is necessary because the SVG transform performs the orientation conversion. Flipping the PNG resource as well would apply the conversion twice.
+- Corrected the packed planar integration assertion to compare the embedded resource in source-row order against the corresponding top-down PNG raster rows, and added a check that the SVG image retains a negative Y scale.
+- **Validation:** no Go runtime is available through the GitHub editing session. Run gofmt and the focused/full test commands recorded in DEVELOPMENT_STATUS.md before treating this increment as validated.
