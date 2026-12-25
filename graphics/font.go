@@ -10,6 +10,34 @@ import (
 var ErrUnsupportedFontMetrics = errors.New("graphics: unsupported font metrics")
 var ErrInvalidFontMatrix = errors.New("graphics: font matrix must be finite and invertible")
 
+// Adobe StandardEncoding AFM widths (glyph space units) for printable ASCII,
+// indexed by byte-32. Extended encodings are intentionally not guessed.
+var helveticaASCIIWidths = [...]uint16{
+	278, 278, 355, 556, 556, 889, 667, 191, 333, 333,
+	389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+	556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
+	584, 556, 1015, 667, 667, 722, 722, 667, 611, 778,
+	722, 278, 500, 667, 556, 833, 722, 778, 667, 778,
+	722, 667, 611, 722, 667, 944, 667, 667, 611, 278,
+	278, 278, 469, 556, 333, 556, 556, 500, 556, 556,
+	278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+	556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
+	500, 334, 260, 334, 584,
+}
+
+var timesRomanASCIIWidths = [...]uint16{
+	250, 333, 408, 500, 500, 833, 778, 180, 333, 333,
+	500, 564, 250, 333, 250, 278, 500, 500, 500, 500,
+	500, 500, 500, 500, 500, 500, 278, 278, 564, 564,
+	564, 444, 921, 722, 667, 667, 722, 611, 556, 722,
+	722, 333, 389, 722, 611, 889, 722, 722, 556, 722,
+	667, 556, 611, 722, 722, 944, 722, 722, 611, 333,
+	278, 333, 469, 500, 333, 444, 500, 444, 500, 444,
+	333, 500, 500, 278, 278, 500, 278, 778, 500, 500,
+	500, 500, 333, 389, 278, 500, 500, 722, 500, 500,
+	444, 480, 200, 480, 541,
+}
+
 // Font describes the selected PostScript font program and its FontMatrix.
 // Matrix maps glyph-space coordinates into the current user coordinate system.
 // Font values are immutable snapshots; scalefont returns a new value.
@@ -39,18 +67,30 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 // fonts require their AFM metrics and are deliberately rejected rather than
 // returning an inaccurate estimate.
 func (f Font) StringWidth(data []byte) (Point, error) {
-	// Font is an exported value and may be constructed without NewFont. Reuse
-	// the constructor's invariants here so malformed or singular matrices
-	// cannot silently produce plausible-looking text advances.
 	if _, err := NewFont(f.Name, f.Matrix); err != nil {
 		return Point{}, err
 	}
+	var advance float64
 	switch f.Name {
 	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
+		advance = float64(len(data)) * 600
+	case "Helvetica":
+		for _, code := range data {
+			if code < 32 || code > 126 {
+				return Point{}, ErrUnsupportedFontMetrics
+			}
+			advance += float64(helveticaASCIIWidths[int(code)-32])
+		}
+	case "Times-Roman":
+		for _, code := range data {
+			if code < 32 || code > 126 {
+				return Point{}, ErrUnsupportedFontMetrics
+			}
+			advance += float64(timesRomanASCIIWidths[int(code)-32])
+		}
 	default:
 		return Point{}, ErrUnsupportedFontMetrics
 	}
-	advance := float64(len(data)) * 600
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
 	if !finite(width.X, width.Y) {
 		return Point{}, ErrInvalidNumber
