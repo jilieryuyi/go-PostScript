@@ -570,4 +570,10 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  if !strings.Contains(svgOutput.String(), "<image ") || !strings.Contains(svgOutput.String(), "data:image/png;base64,") {
   t.Fatalf("RGB colorimage was not embedded in SVG: %s",svgOutput.String())
  }
+ var pdfOutput bytes.Buffer
+ if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF(colorimage): %v",err)}
+ pdfText:=pdfOutput.String()
+ if !strings.Contains(pdfText,"/XObject << /Im1 5 0 R >>")||!strings.Contains(pdfText,"/Subtype /Image /Width 3 /Height 1 /ColorSpace /DeviceRGB")||!strings.Contains(pdfText,"/Im1 Do") {
+  t.Fatalf("RGB colorimage PDF XObject missing: %s",pdfText)
+ }
 }
