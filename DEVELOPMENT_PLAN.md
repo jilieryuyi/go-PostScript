@@ -1,3 +1,12 @@
+## Increment 4067 — retain source image color-space metadata
+
+- Preserve the PostScript source color-space distinction in the graphics display list before grayscale and RGB samples are normalized into RGBA pixels.
+- Mark PostScript grayscale image operations as DeviceGray, colorimage operations as DeviceRGB, and imagemask paints as RGB because their visible samples are painted with the active fill color.
+- Carry the metadata through detached ImageOperations snapshots and add a focused graphics regression for all three operation kinds and snapshot isolation.
+- This is the required VM-to-graphics foundation for a later PDF DeviceGray XObject path; do not infer source color space in the PDF writer from equal RGB channels.
+- Validation: user reports go test ./... -json -timeout=300s passed on the preceding main HEAD. This source/test change has not been executed in the GitHub editing environment; run gofmt, focused graphics tests, render image tests, and the full suite in a Go-enabled checkout.
+- Next: use the retained metadata in PDF image-resource construction and deduplication so opaque grayscale image paints can emit DeviceGray samples, while preserving RGB paint semantics and soft-mask behavior for imagemask and other transparent images.
+
 ## Increment 4046 — preserve valid padded RGBA layouts
 
 - Add a focused regression for valid image.RGBA values with negative, non-zero origins and row padding.
