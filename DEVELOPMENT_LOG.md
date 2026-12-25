@@ -16124,3 +16124,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added table-driven regressions for exact fi/fl StringWidth values and State.Show text-position advances across all twelve Core 14 faces.
 - Production commits: 966e497e54554314374bc7ccb5c311ac8e5da373, 1e549181dbceef06ddb843a92f2ee6cdfeab955f; test commit: 5646f77f990465b133f32434a849bc4d0d6b9785.
 - Validation of this increment is pending; the user's full-suite pass predates these modifications and the repository integration does not provide local Go execution.
+
+## 2026-12-26 — Increment 3976: reconcile accented glyph metric expectation
+- User reported TestShowUsesUnicodeFallbackForCustomGlyphNames/accented_BMP_glyph failing: actual width 6.67, expected 5.56.
+- Root cause was a stale test expectation, not a production width regression. Aacute is explicitly mapped to base A in latinAccentMetricCodes, so Helvetica's AFM advance is 667 units (6.67 at 0.01 scale); the generic '?' placeholder is 556 units and remains correct for supplementary glyphs without an explicit metric.
+- Updated the test cases with per-glyph expected advances and retained checks for original encoding preservation and visible raster placeholder painting.
+- Removed a duplicate glyphAdvance documentation comment.
+- Commits: 4eb35ea39dfeb665ded6f21643ffece0a687a208; 5fd6d72bc2ce191a745f2a2159e9af9a70d2addb.
+- Validation pending: the user's failure report applies to the prior HEAD; this correction has not yet been executed under Go tests.
+
