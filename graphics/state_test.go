@@ -196,6 +196,56 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	if len(state.Path()) != 0 { t.Fatal("fill did not consume current path") }
 }
 
+func TestClipRestrictsPaintingAndIsSavedByGraphicsState(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	for _, point := range []Point{{2, 2}, {8, 2}, {8, 8}, {2, 8}} {
+		if len(state.Path()) == 0 {
+			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
+		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
+	}
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	before := state.Path()
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(state.Path(), before) { t.Fatal("clip consumed or changed the current path") }
+
+	state.NewPath()
+	for _, point := range []Point{{0, 0}, {11, 0}, {11, 11}, {0, 11}} {
+		if len(state.Path()) == 0 {
+			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
+		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
+	}
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(4, 4).A; got != 255 { t.Fatalf("inside clip alpha = %d; want 255", got) }
+	if got := surface.RGBA().RGBAAt(1, 1).A; got != 0 { t.Fatalf("outside clip alpha = %d; want 0", got) }
+
+	if err := state.Restore(); err != nil { t.Fatal(err) }
+	state.NewPath()
+	for _, point := range []Point{{0, 0}, {11, 0}, {11, 11}, {0, 11}} {
+		if len(state.Path()) == 0 {
+			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
+		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
+	}
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(1, 1).A; got != 255 { t.Fatalf("pixel outside restored clip alpha = %d; want 255", got) }
+}
+
+func TestClipWithEmptyPathProducesEmptyClip(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	if err := state.RectFill(0, 0, 4, 4); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(1, 1).A; got != 0 { t.Fatalf("empty clip painted alpha %d; want 0", got) }
+}
+
 func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	surface, err := raster.NewSurface(32, 32)
 	if err != nil { t.Fatal(err) }
