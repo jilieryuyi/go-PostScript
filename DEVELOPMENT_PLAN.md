@@ -2894,3 +2894,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Encode ToUnicode destinations as UTF-16BE, including surrogate pairs for supplementary-plane Unicode values.
 - Filter invalid Unicode scalar values before declaring CMap entry counts, and omit empty `beginbfchar` sections.
 - Regression tests cover BMP, supplementary-plane, invalid, and empty mappings.
+
+
+## Increment 3958 — PDF font resource key vet correction
+
+- Replaced the `%q` formatting of the `[256]string` PDF font encoding array with a deterministic, NUL-delimited string key built from the base-font name and all 256 glyph-name entries.
+- This avoids passing an array to a string-only `%q` formatting verb, which triggers `go vet` during `go test` format analysis, while preserving distinct PDF font resources for distinct encoding vectors.
+- No rendering semantics or public API changed. PDF output remains PARTIAL.
+- **Validation:** source change committed to `main`; this GitHub-only session has no checked-out worktree, so `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` have not been executed on this exact revision. Do not infer a pass from earlier user-reported runs.
+- **Next:** run the focused PDF text/encoding render tests and the full suite on the updated `main`; then continue multi-page PS handling or real-document conversion fixtures based on the first concrete gap.
