@@ -1,3 +1,12 @@
+## Increment 4116 — PDF font dictionary key cardinality (2026-12-26)
+
+- **Status:** IN_PROGRESS — source correction committed; focused and full Go test verification pending.
+- **Change:** PDF font objects must contain exactly one top-level `/Type` key and declare `/Type /Font`. Nested `/Encoding` dictionaries may independently declare `/Type /Encoding`.
+- **Regression coverage:** existing `TestValidatePDFResourceObjectTypes` exercises duplicate top-level font `/Type` rejection and nested Encoding `/Type` acceptance.
+- **Commit:** `c6637e562a9cd3bd7c695933c2671ff8f02dc11d`.
+- **Validation limitation:** Go tests were not run in this session. The user-reported 22 failures predating this correction must be rerun on the new HEAD; do not mark this increment VERIFIED yet.
+- **Next:** run `go test ./render -run 'TestValidatePDFResourceObjectTypes|TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing|TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage' -count=1`, then `go test ./... -json -timeout=300s`. Investigate any remaining failure from its exact diagnostic rather than relaxing object validation.
+
 ## Increment 4105 — validate PDF page-tree membership and parent links (2026-12-26)
 
 - **Status:** IN_PROGRESS — user reported an initial 21-test regression; subsequent compile run exposed malformed whitespace rune literals and a test helper declaration-order error. Both compile blockers have been corrected; runtime tests remain pending.
