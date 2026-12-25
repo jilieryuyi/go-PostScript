@@ -214,20 +214,6 @@ func hasVisiblePixels(surface *raster.Surface) bool {
 	return false
 }
 
-// completeWriteWriter enforces io.Writer's full-write contract for image
-// encoders that otherwise accept a short write when the writer returns nil.
-type completeWriteWriter struct {
-	io.Writer
-}
-
-func (writer completeWriteWriter) Write(data []byte) (int, error) {
-	n, err := writer.Writer.Write(data)
-	if err == nil && n != len(data) {
-		return n, io.ErrShortWrite
-	}
-	return n, err
-}
-
 // RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
 func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
@@ -237,8 +223,12 @@ func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, e
 	if err != nil {
 		return info, err
 	}
-	if err := surface.EncodePNG(completeWriteWriter{Writer: writer}); err != nil {
+	var encoded bytes.Buffer
+	if err := surface.EncodePNG(&encoded); err != nil {
 		return info, fmt.Errorf("render: encode PNG: %w", err)
+	}
+	if _, err := io.Copy(writer, bytes.NewReader(encoded.Bytes())); err != nil {
+		return info, fmt.Errorf("render: write PNG: %w", err)
 	}
 	return info, nil
 }
@@ -261,8 +251,12 @@ func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Col
 	if err != nil {
 		return info, err
 	}
-	if err := surface.EncodeJPEG(completeWriteWriter{Writer: writer}, quality, background); err != nil {
+	var encoded bytes.Buffer
+	if err := surface.EncodeJPEG(&encoded, quality, background); err != nil {
 		return info, fmt.Errorf("render: encode JPEG: %w", err)
+	}
+	if _, err := io.Copy(writer, bytes.NewReader(encoded.Bytes())); err != nil {
+		return info, fmt.Errorf("render: write JPEG: %w", err)
 	}
 	return info, nil
 }
