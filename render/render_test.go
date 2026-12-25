@@ -9028,6 +9028,61 @@ func TestRenderRepositoryEPSFixtureAtHighResolution(t *testing.T) {
 	}
 }
 
+
+ // TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension checks
+ // that a non-square EPS retains its page aspect ratio when only one output
+ // dimension is supplied, including translation from a non-zero page origin.
+func TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	eps := strings.Replace(string(source),
+		"%%BoundingBox: 0 0 100 100",
+		"%%BoundingBox: 10 20 110 70", 1)
+	eps = strings.Replace(eps,
+		"0 0 moveto\n100 100 lineto",
+		"10 20 moveto\n110 70 lineto", 1)
+	if eps == string(source) || !strings.Contains(eps, "10 20 moveto\n110 70 lineto") {
+		t.Fatal("failed to construct non-square EPS variant from repository fixture")
+	}
+
+	tests := []struct {
+		name       string
+		options    Options
+		wantWidth  int
+		wantHeight int
+	}{
+		{name: "width only", options: Options{Width: 200}, wantWidth: 200, wantHeight: 100},
+		{name: "height only", options: Options{Height: 80}, wantWidth: 160, wantHeight: 80},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPNG([]byte(eps), &output, tt.options)
+			if err != nil {
+				t.Fatalf("RenderPNG with %s: %v", tt.name, err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok || bounds != (document.Box{LLX: 10, LLY: 20, URX: 110, URY: 70}) {
+				t.Fatalf("EPS page bounds = %+v, present=%v; want non-zero-origin 100x50 bounds", bounds, ok)
+			}
+			decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG with %s: %v", tt.name, err)
+			}
+			if got := decoded.Bounds().Size(); got != (image.Point{X: tt.wantWidth, Y: tt.wantHeight}) {
+				t.Fatalf("PNG dimensions with %s = %v; want %dx%d", tt.name, got, tt.wantWidth, tt.wantHeight)
+			}
+			stroke := color.RGBAModel.Convert(decoded.At(tt.wantWidth/2, tt.wantHeight/2)).(color.RGBA)
+			if stroke.A == 0 || stroke.R > 32 || stroke.G > 32 || stroke.B > 32 {
+				t.Fatalf("center diagonal sample with %s = %+v; want opaque black stroke", tt.name, stroke)
+			}
+		})
+	}
+}
+
 func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
 	if err != nil {
