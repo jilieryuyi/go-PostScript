@@ -693,3 +693,44 @@ func TestGraphicsCurrentPointRollsBackWhenOperandStackOverflows(t *testing.T) {
 		t.Fatalf("currentpoint left %d operands after failed second push; want 0", got)
 	}
 }
+
+
+func TestFontSelectionOperatorsFindScaleAndSetFont(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 24 scalefont setfont"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("font operators left %d operands", context.OperandStack.Len()) }
+	font, ok := state.CurrentFont()
+	if !ok { t.Fatal("setfont did not select a font") }
+	if font.Name != "Helvetica" { t.Fatalf("selected font = %q; want Helvetica", font.Name) }
+	if math.Abs(font.Matrix.A-0.024) > 1e-15 || math.Abs(font.Matrix.D-0.024) > 1e-15 {
+		t.Fatalf("selected FontMatrix = %+v; want 0.024 diagonal", font.Matrix)
+	}
+}
+
+func TestFindFontRejectsUnknownAndNonNameOperands(t *testing.T) {
+	for _, source := range []string{" /NotAStandardFont findfont", "42 findfont"} {
+		context, err := NewExecutionContext(8, 8, 100)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil { t.Fatal(err) }
+		parsed, err := parser.ParseSource([]byte(source))
+		if err != nil { t.Fatal(err) }
+		program, err := object.Convert(parsed)
+		if err != nil { t.Fatal(err) }
+		if err := interpreter.Execute(program); err == nil {
+			t.Fatalf("source %q unexpectedly succeeded", source)
+		}
+	}
+}
