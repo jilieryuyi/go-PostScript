@@ -1,3 +1,12 @@
+## Increment 4102 — reuse identical PDF transparency graphics states across pages
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4101.
+- Multi-page PDF serialization now allocates one ExtGState object per distinct alpha byte across all pages, while retaining a page-local `/ExtGState` resource dictionary and `/GSnnn` name on each page.
+- The writer emits each shared alpha graphics-state object once. Allocation validation permits alpha-object reuse only when the reused object has the same alpha value; collisions with exclusive page/content objects and other object classes remain invalid.
+- Added tests for shared alpha object identity/definition counts across pages, distinct alpha values, and rejection/acceptance of shared alpha allocations with mismatched/matching values.
+- Validation: implementation and tests committed. This environment cannot execute Go tests; the user's full-suite pass predates Increment 4102. Run gofmt, focused alpha/allocation tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: review cross-page image/font/alpha resource reuse as a unified object graph and continue conversion fidelity improvements.
+
 ## Increment 4101 — validate shared PDF font linkage and deterministic allocation
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4100.
