@@ -204,3 +204,14 @@
 - Kept the cases in the existing `vm/graphics_operator_test.go`; no new test file was created.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding revision. The new integration test has not yet been executed in this environment.
 - **Next:** use the verified AFM metrics in an actual text-show/render pipeline; keep SVG, PDF, and raster output behavior explicit rather than treating width calculation as rendered text.
+
+
+## Increment 3898 — conversion support matrix and text-rendering priority (2026-12-25)
+
+- Reconciled the project plan's stale active checkpoint (3874) with latest main source history (3897).
+- Confirmed from the current VM registry and graphics/render source that font selection and `stringwidth` are implemented, but `show` is not registered and no text-run data is emitted to any backend.
+- Recorded the format boundaries: PNG/JPEG rasterize the existing path subset; SVG/PDF serialize the existing vector path subset; none currently paint text or images. All four formats remain PARTIAL.
+- Recorded that the current renderer executes one document/page per conversion call; multi-page PS handling is not complete.
+- Updated README and the authoritative plan with these explicit limitations and the next implementation milestone.
+- **Validation:** documentation/source reconciliation only. This environment cannot execute Go, so no gofmt, focused tests, full-suite pass, visual comparison, or coverage percentage is claimed.
+- **Next:** implement shared text-run capture and PostScript `show` semantics, then connect raster, SVG, and PDF output with grouped VM/graphics/render tests.
