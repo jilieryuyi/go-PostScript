@@ -682,6 +682,145 @@ func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name string
+		bits int
+		red, green, blue string
+		want [][]color.RGBA
+	}{
+		{
+			name: "one-bit two-row component alignment", bits: 1,
+			red: "a040", green: "40a0", blue: "c020",
+			want: [][]color.RGBA{
+				{{R:255,A:255},{G:255,B:255,A:255},{R:255,A:255}},
+				{{G:255,A:255},{R:255,A:255},{G:255,B:255,A:255}},
+			},
+		},
+		{
+			name: "two-bit two-row component alignment", bits: 2,
+			red: "18e4", green: "e418", blue: "708c",
+			want: [][]color.RGBA{
+				{{G:255,B:85,A:255},{R:85,G:170,B:255,A:255},{R:170,G:85,A:255}},
+				{{R:255,B:170,A:255},{R:170,G:85,A:255},{R:85,G:170,B:255,A:255}},
+			},
+		},
+		{
+			name: "four-bit two-row component alignment", bits: 4,
+			red: "f0801230", green: "0480cde0", blue: "1230f800",
+			want: [][]color.RGBA{
+				{{R:255,B:17,A:255},{G:68,B:34,A:255},{R:136,G:136,B:51,A:255}},
+				{{R:17,G:204,B:255,A:255},{R:34,G:221,B:136,A:255},{R:51,G:238,A:255-255,A:255}},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 3 2\n3 2 %d [1 0 0 1 0 0] <%s> <%s> <%s> true 3 colorimage\n%%%%EOF\n",
+				test.bits, test.red, test.green, test.blue))
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if decodedPNG.Bounds().Dx() != 3 || decodedPNG.Bounds().Dy() != 2 {
+				t.Fatalf("PNG bounds = %v; want 3x2", decodedPNG.Bounds())
+			}
+			var wantRGB []byte
+			for y, row := range test.want {
+				for x, want := range row {
+					got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
+					if got != want {
+						t.Fatalf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+					}
+					wantRGB = append(wantRGB, want.R, want.G, want.B)
+				}
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.Black, Options{}); err != nil {
+				t.Fatalf("RenderJPEG: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			if decodedJPEG.Bounds().Dx() != 3 || decodedJPEG.Bounds().Dy() != 2 {
+				t.Fatalf("JPEG bounds = %v; want 3x2", decodedJPEG.Bounds())
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			svgText := svgOutput.String()
+			hrefMarker := "href=\"data:image/png;base64,"
+			hrefStart := strings.Index(svgText, hrefMarker)
+			if hrefStart < 0 {
+				t.Fatalf("SVG has no embedded PNG data URI: %s", svgText)
+			}
+			hrefStart += len(hrefMarker)
+			hrefEnd := strings.IndexByte(svgText[hrefStart:], '"')
+			if hrefEnd < 0 {
+				t.Fatalf("SVG embedded PNG data URI is unterminated: %s", svgText)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(svgText[hrefStart : hrefStart+hrefEnd])
+			if err != nil {
+				t.Fatalf("decode embedded SVG PNG: %v", err)
+			}
+			embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode SVG PNG: %v", err)
+			}
+			for y, row := range test.want {
+				for x, want := range row {
+					if got := color.RGBAModel.Convert(embeddedPNG.At(x, y)).(color.RGBA); got != want {
+						t.Fatalf("SVG embedded pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+					}
+				}
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdfBytes := pdfOutput.Bytes()
+			imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
+			if imageMarker < 0 {
+				t.Fatalf("PDF image object is missing: %s", pdfOutput.String())
+			}
+			streamMarker := bytes.Index(pdfBytes[imageMarker:], []byte("stream\n"))
+			if streamMarker < 0 {
+				t.Fatalf("PDF image stream is missing: %s", pdfOutput.String())
+			}
+			streamStart := imageMarker + streamMarker + len("stream\n")
+			streamEnd := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+			if streamEnd < 0 {
+				t.Fatalf("PDF image stream terminator is missing: %s", pdfOutput.String())
+			}
+			reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart : streamStart+streamEnd]))
+			if err != nil {
+				t.Fatalf("open PDF RGB stream: %v", err)
+			}
+			pdfRGB, err := io.ReadAll(reader)
+			closeErr := reader.Close()
+			if err != nil {
+				t.Fatalf("decode PDF RGB stream: %v", err)
+			}
+			if closeErr != nil {
+				t.Fatalf("close PDF RGB stream: %v", closeErr)
+			}
+			if !bytes.Equal(pdfRGB, wantRGB) {
+				t.Fatalf("PDF RGB samples = %v; want %v", pdfRGB, wantRGB)
+			}
+		})
+	}
+}
+
 func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage\n%%EOF\n")
  var pngOutput bytes.Buffer
