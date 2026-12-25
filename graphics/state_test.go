@@ -710,3 +710,19 @@ func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
 		})
 	}
 }
+
+func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
+	surface,err:=raster.NewSurface(32,24);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{5,3},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(2,18);err!=nil{t.Fatal(err)}
+	if err:=state.CurveTo(2,0,28,0,28,18);err!=nil{t.Fatal(err)}
+	runs:=DashPath(state.Path(),[]float64{5,3},0,Identity())
+	if len(runs)<2{t.Fatalf("expected multiple dash runs along cubic, got %d",len(runs))}
+	for i,run:=range runs{
+		if len(run.Segments)!=1||run.Segments[0].Command!=PathSegmentCubic{t.Fatalf("run %d did not preserve a cubic command: %+v",i,run.Segments)}
+		if len(run.Points)<2{t.Fatalf("run %d has no flattened geometry",i)}
+		segment:=run.Segments[0]
+		if segment.Control1==run.Points[0]&&segment.Control2==segment.End{t.Fatalf("run %d appears not to contain a real cubic segment: %+v",i,segment)}
+	}
+}
