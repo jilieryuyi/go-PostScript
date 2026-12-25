@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3860: the `document` package detects PS/EPS and parses DSC metadata; the shared graphics state supports native line/cubic paths, nonzero-winding fill, and raster clipping through `clip` with `gsave/grestore` preservation. SVG now serializes nested clips as chained `clipPath` definitions; PDF emits intersecting clipping paths with `W n`. PNG/JPEG remain raster-subset PARTIAL; SVG/PDF remain native-vector-subset PARTIAL.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3861: the shared graphics state now models clipping paths with explicit nonzero/even-odd winding rules; `clip` and `eoclip` are registered VM operators. Raster clipping applies the selected rule, SVG emits `clip-rule` and PDF emits `W n`/`W* n`; nested clips are intersected and saved/restored. PNG/JPEG/SVG/PDF remain PARTIAL overall.
 
 ## Historical record policy
 
@@ -1968,3 +1968,17 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Format status:** raster clipping is available in PNG/JPEG execution; SVG/PDF now serialize captured clipping regions. PNG/JPEG/SVG/PDF remain PARTIAL overall because other PostScript features are unsupported.
 - **Validation:** repository source was re-read after commits, but this session has no local Go checkout; gofmt and Go tests were not run. No test pass is claimed.
 - **Progress: SVG/PDF clipping serialization and regression coverage committed; external validation remains.**
+
+
+## Increment 3861 — even-odd clipping and robust PDF operator assertions
+- [x] Replace the fragile PDF `\n` substring check with token-based inspection of the actual PDF content stream; assert the exact `f` operator exists and `f*` does not. This avoids false negatives caused by stream whitespace/line-ending representation and excludes unrelated `f` tokens in the xref table.
+- [x] Introduce typed clipping regions carrying `ClipNonZero` or `ClipEvenOdd`, including deep-copy behavior in graphics-state save/restore and paint snapshots.
+- [x] Implement even-odd point-in-path clipping while preserving nonzero winding behavior for ordinary `clip`.
+- [x] Register the PostScript `eoclip` VM operator.
+- [x] Serialize even-odd clipping in SVG with `clip-rule="evenodd"`; serialize it in PDF with `W* n`. Existing nonzero clips continue to use `clip-rule="nonzero"` and `W n`.
+- [x] Add grouped graphics, VM source-execution, and SVG/PDF integration tests for same-direction nested contours creating an even-odd hole.
+- [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
+- [ ] Validate generated SVG/PDF with external parsers/viewers and visual fixtures, including combinations of nested nonzero/even-odd clip regions.
+- **Format status:** PNG/JPEG raster clipping and SVG/PDF nonzero/even-odd clipping serialization are implemented for supported paths; all four formats remain PARTIAL overall.
+- **Validation:** source and regression-test changes were re-read from GitHub after commits. No local Go checkout is available in this session; gofmt and Go tests were not run, and no pass is claimed.
+- **Progress: eoclip semantics, VM registration, vector serialization, and focused regression coverage committed; runtime validation remains.**
