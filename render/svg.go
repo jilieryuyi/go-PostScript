@@ -55,7 +55,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if math.IsNaN(width) || math.IsInf(width, 0) || width < 0 { return info, ErrInvalidOptions }
 			lineCaps := [...]string{"butt", "round", "square"}
 			if operation.LineCap < 0 || operation.LineCap >= len(lineCaps) { return info, ErrInvalidOptions }
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\"/>\\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap])
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\"/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap])
 		}
 	}
 	output.WriteString("</svg>\n")
