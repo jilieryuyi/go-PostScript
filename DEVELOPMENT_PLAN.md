@@ -1,3 +1,10 @@
+## Increment 4138 — cover matrix rectstroke failure atomicity
+
+- Added VM-level regressions for an optional matrix with the wrong number of elements, a nonnumeric matrix component, and a finite matrix whose concatenation overflows the supported CTM range.
+- Each case asserts the expected PostScript error, preservation of all five operands, and an unchanged CTM. This protects the failure path before graphics painting begins.
+- Validation: regression and plan committed; local Go execution is unavailable in this session. Run the focused VM test and full suite before marking verified.
+- Next: check CI results, then move from operator-specific coverage to representative real-world PS/EPS conversion fixtures and fix the highest-impact compatibility gap.
+
 ## Increment 4137 — verify matrix rectstroke in vector converters
 
 - Added an end-to-end regression that renders the optional matrix form of Level 2 `rectstroke` through both SVG and PDF backends.
