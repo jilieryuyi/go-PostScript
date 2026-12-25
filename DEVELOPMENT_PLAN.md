@@ -1889,7 +1889,8 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Update graphics, VM, and vector-backend regression expectations for adaptive segment counts; add a straight/collinear curve minimal-segment case.
 - [x] Fix regression assertion: test missing-current-point behavior on a fresh path, and explicitly verify consecutive `curveto` calls remain valid.
 - [ ] Run gofmt, focused tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
-- [ ] Follow-up: preserve native cubic commands in the shared path representation and serialize SVG `C` / PDF `c` operators without flattening.
+- [x] Follow-up: preserve native cubic commands in the shared path representation and serialize SVG `C` / PDF `c` operators without flattening.
+- [ ] Run gofmt, focused tests, and full-suite validation on the corrected follow-up HEAD.
 - **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
 
 
