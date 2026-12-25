@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4123: correct sheared-CTM matrix expectations
+
+- User reports failures in `TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM`. The output shows SVG matrices with page-flip terms `-0.030000` and `0.050000`, and PDF Tm values `0.020000 -0.030000 0.040000 -0.050000` at the actual glyph origins.
+- Updated the four expected SVG/PDF matrix fragments to match the emitted transforms and their page-axis inversion.
+- No production code changed; reported glyph origins (20,67) and (43.34,33.99) agree with the output geometry.
+- Commit: `52c414b783d70cc9200b3bc2c876f48c3250b823`.
+- The same report claims the CMap assertion failed while showing `<64> <0057>`. The current source already tests for this exact entry, so that failure is internally inconsistent and requires a clean focused rerun on current HEAD.
+- Validation: this correction has not been executed in this environment.
+
 ## 2026-12-26 — Increment 4122: correct CMap fixture expectation
 
 - User reports one failing test: `TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes`.
