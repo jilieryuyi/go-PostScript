@@ -554,9 +554,9 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  decodedRGB,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
  wantRGB:=[]byte{255,255,255,0,0,0,0,0,0,128,128,128}
  if !bytes.Equal(decodedRGB,wantRGB){t.Fatalf("PDF grayscale image RGB samples=%v; want %v",decodedRGB,wantRGB)}
- firstPath:=bytes.Index(pdfBytes,[]byte(" m\\n"))
+ firstPath:=bytes.Index(pdfBytes,[]byte(" m\n"))
  imagePaint:=bytes.Index(pdfBytes,[]byte("/Im1 Do"))
- lastPath:=bytes.LastIndex(pdfBytes,[]byte(" m\\n"))
+ lastPath:=bytes.LastIndex(pdfBytes,[]byte(" m\n"))
  if firstPath<0||imagePaint<=firstPath||lastPath<=imagePaint{t.Fatalf("PDF image/vector paint order is wrong: %s",pdfBytes)}
 }
 
@@ -588,8 +588,8 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream"))
  if streamMarker<0{t.Fatalf("RGB PDF image stream missing: %s",pdfText)}
  streamStart:=imageMarker+streamMarker+len("stream")
- if streamStart<len(pdfBytes)&&pdfBytes[streamStart]=='\\r'{streamStart++}
- if streamStart>=len(pdfBytes)||pdfBytes[streamStart]!='\\n'{t.Fatalf("RGB PDF image stream has no line ending: %s",pdfText)}
+ if streamStart<len(pdfBytes)&&pdfBytes[streamStart]=='\r'{streamStart++}
+ if streamStart>=len(pdfBytes)||pdfBytes[streamStart]!='\n'{t.Fatalf("RGB PDF image stream has no line ending: %s",pdfText)}
  streamStart++
  streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
  if streamEnd<0{t.Fatalf("RGB PDF image stream terminator missing")}
