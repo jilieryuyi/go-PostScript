@@ -121,7 +121,7 @@ newpath 1 1 moveto 9 1 lineto 9 5 lineto 1 5 lineto closepath 0 1 0 setrgbcolor 
 
 
 func TestRenderEPSSetGrayRectFill(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0.25 setgray 2 2 6 6 rectfill\n")
 	surface, _, err := Render(source, Options{})
 	if err != nil { t.Fatal(err) }
 	got := surface.RGBA().RGBAAt(5, 5)
