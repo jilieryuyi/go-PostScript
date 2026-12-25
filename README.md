@@ -480,7 +480,7 @@ render.RenderSVG(source, svgWriter, render.Options{})
 render.RenderPDF(source, pdfWriter, render.Options{})
 ```
 
-All four output backends are **PARTIAL**, not production-complete. Raster output supports the implemented graphics subset; SVG and PDF preserve supported vector paths, clipping, text runs, and image resources where implemented. Text rendering remains limited to the documented built-in Core 14 printable-ASCII metrics and approximate raster glyphs. Unsupported fonts, encodings, operators, or graphics features can fail explicitly. The renderer currently produces one page per call; multi-page PostScript document iteration and broad real-world corpus validation remain open.
+All four output backends are **PARTIAL**, not production-complete. Raster output supports the implemented graphics subset; SVG and PDF preserve supported vector paths, clipping, text runs, and image resources where implemented. Text rendering remains limited to built-in Core 14 printable-ASCII metrics and approximate 5x7 raster glyphs. Common Arial/ArialMT, TimesNewRomanPS, and CourierNewPS names are explicitly substituted to the corresponding Helvetica, Times, or Courier Core 14 metrics; this is a metric/base-font fallback, not embedding or reproducing the original font program. Other unsupported fonts and non-ASCII encodings can fail explicitly. The renderer currently produces one page per call; multi-page PostScript document iteration and broad real-world corpus validation remain open.
 
 
 
