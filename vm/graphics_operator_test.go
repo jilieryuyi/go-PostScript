@@ -620,3 +620,46 @@ func TestGraphicsPathBBoxRejectsEmptyPathAndSingularCTM(t *testing.T) {
 		})
 	}
 }
+
+func TestGraphicsReversePathReversesLinesAndCubicCommands(t *testing.T) {
+	for _, test := range []struct{name,source string; wantX,wantY float64; wantSegments int}{
+		{name:"line",source:"1 2 moveto 5 7 lineto reversepath currentpoint",wantX:1,wantY:2,wantSegments:1},
+		{name:"cubic",source:"0 0 moveto 0 10 10 10 10 0 curveto reversepath currentpoint",wantX:0,wantY:0,wantSegments:1},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(32,32);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(test.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+			if context.OperandStack.Len()!=2{t.Fatalf("stack depth=%d; want 2",context.OperandStack.Len())}
+			xObject,_:=context.OperandStack.Peek(1);yObject,_:=context.OperandStack.Peek(0)
+			x,xok:=numeric(xObject);y,yok:=numeric(yObject)
+			if !xok||!yok||math.Abs(x-test.wantX)>1e-12||math.Abs(y-test.wantY)>1e-12{t.Fatalf("currentpoint=(%v,%v); want (%v,%v)",xObject.Value,yObject.Value,test.wantX,test.wantY)}
+			path:=state.Path()
+			if len(path)!=1||len(path[0].Segments)!=test.wantSegments{t.Fatalf("reversed path=%+v",path)}
+			if test.name=="cubic"{
+				segment:=path[0].Segments[0]
+				if segment.Command!=graphics.PathSegmentCubic||segment.Control1!=(graphics.Point{X:10,Y:10})||segment.Control2!=(graphics.Point{X:0,Y:10}){t.Fatalf("reversed cubic controls=%+v",segment)}
+			}
+		})
+	}
+}
+
+func TestGraphicsReversePathPreservesClosedSubpathsAndBounds(t *testing.T) {
+	surface,err:=raster.NewSurface(32,32);if err!=nil{t.Fatal(err)}
+	state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1,2);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(8,2);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(8,9);err!=nil{t.Fatal(err)}
+	if err:=state.ClosePath();err!=nil{t.Fatal(err)}
+	before:=state.Path()
+	if err:=state.ReversePath();err!=nil{t.Fatal(err)}
+	after:=state.Path()
+	if len(after)!=1||!after[0].Closed{t.Fatalf("closed state lost: %+v",after)}
+	if after[0].Points[0]!=before[0].Points[len(before[0].Points)-1]{t.Fatalf("start point not reversed: %+v",after[0].Points)}
+	if after[0].Points[len(after[0].Points)-1]!=before[0].Points[0]{t.Fatalf("end point not reversed: %+v",after[0].Points)}
+}
