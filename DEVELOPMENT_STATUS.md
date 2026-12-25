@@ -990,3 +990,12 @@
 - Added `TestRenderPDFAccumulatesToUnicodeAcrossTextRuns`: two separate Helvetica/StandardEncoding text operations (`A`, then `B`) must share one page font resource and accumulate both byte-to-Unicode mappings in that resource's ToUnicode CMap.
 - Assertions cover the single F1 resource, both mappings (0x41→U+0041 and 0x42→U+0042), a single two-entry bfchar block, and F1 selection for both text runs.
 - User confirmed the full suite passed on prior HEAD `e162240`; the new regression is pending execution on this commit.
+
+
+## Increment 3980 — multi-page vector-preserving SVG output (2026-12-25)
+
+- Added RenderSVGPages to return one SVG byte document per showpage-delivered page and include a final undelivered page when it contains paint.
+- Shared SVG serialization between RenderSVG and RenderSVGPages, preserving vector paths, text, clipping, and embedded PNG image resources.
+- Added a three-page integration regression checking showpage isolation, final-page inclusion, page count, and vector (not raster) path output.
+- README now documents the actual API boundaries: single-page Render/PNG/JPEG/SVG calls, per-page raster and SVG outputs, and multi-page PDF output.
+- Validation BLOCKED: git clone https://github.com/jilieryuyi/go-PostScript.git failed because this environment cannot resolve github.com. No gofmt, focused tests, or full-suite result is claimed.
