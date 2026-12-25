@@ -3442,6 +3442,38 @@ func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 
 // Widthshow applies its extra displacement only after matching character
 // codes. The vector backends must retain the resulting per-glyph origins.
+func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n[2 3 4 5 10 20] concat\n/Helvetica findfont 10 scalefont setfont\n1 2 moveto 1 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sheared CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		"matrix(0.020000 0.030000 -0.040000 -0.050000 20.000000 67.000000)",
+		"matrix(0.020000 0.030000 -0.040000 -0.050000 43.340000 33.990000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sheared CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, fragment := range []string{
+		"0.020000 0.030000 0.040000 0.050000 20.000000 33.000000 Tm",
+		"0.020000 0.030000 0.040000 0.050000 43.340000 66.010000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF sheared ashow output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
 func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
 
