@@ -265,6 +265,26 @@ func (i Info) PageBounds() (Box, bool) {
 	return Box{}, false
 }
 
+
+// dscLineBounds returns the end of a DSC line and the first byte after its
+// terminator. It recognizes LF, CR, and CRLF; an unterminated final line ends
+// at len(source) and is still a line.
+func dscLineBounds(source []byte, start int) (lineEnd, next int) {
+	lineEnd = start
+	for lineEnd < len(source) && source[lineEnd] != '\n' && source[lineEnd] != '\r' {
+		lineEnd++
+	}
+	next = lineEnd
+	if next < len(source) {
+		if source[next] == '\r' && next+1 < len(source) && source[next+1] == '\n' {
+			next += 2
+		} else {
+			next++
+		}
+	}
+	return lineEnd, next
+}
+
 func parseDSC(source []byte, info *Info) error {
 	// DSC comments may be followed by arbitrary binary payloads. A normal
 	// line scanner would interpret payload bytes that happen to begin with
@@ -273,21 +293,12 @@ func parseDSC(source []byte, info *Info) error {
 	// declared byte count exactly.
 	for offset := 0; offset < len(source); {
 		lineStart := offset
-		lineEnd := bytes.IndexByte(source[offset:], '\n')
-		hasNewline := lineEnd >= 0
-		if hasNewline {
-			lineEnd += offset
-		} else {
-			lineEnd = len(source)
-		}
+		lineEnd, nextOffset := dscLineBounds(source, lineStart)
 		if lineEnd-lineStart > maxDSCLine {
 			return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine)
 		}
-		line := strings.TrimSuffix(string(source[lineStart:lineEnd]), "\r")
-		offset = lineEnd
-		if hasNewline {
-			offset++
-		}
+		line := string(source[lineStart:lineEnd])
+		offset = nextOffset
 		if !strings.HasPrefix(line, "%%") {
 			continue
 		}
@@ -341,11 +352,11 @@ func parseDSC(source []byte, info *Info) error {
 				offset += int(count)
 			} else {
 				for line := uint64(0); line < count; line++ {
-					next := bytes.IndexByte(source[offset:], '\n')
-					if next < 0 {
+					if offset >= len(source) {
 						return fmt.Errorf("%w: BeginData: line count exceeds remaining source", ErrInvalidDSC)
 					}
-					offset += next + 1
+					_, nextOffset := dscLineBounds(source, offset)
+					offset = nextOffset
 				}
 			}
 		case "BoundingBox":
