@@ -15904,3 +15904,9 @@ The initial inventory note overstated the object package production-file count. 
 - Registered VM `curveto` with six numeric operands, non-consuming failure behavior, and PostScript `nocurrentpoint` classification.
 - Added tests to graphics/state_test.go, vm/graphics_operator_test.go, and render/render_test.go. Both SVG and PDF receive the flattened path geometry; documentation explicitly records this approximation and tracks native cubic serialization as follow-up.
 - User reported the prior HEAD full Go suite passed. This exact increment has not been run locally; gofmt and the full suite remain required.
+
+## 2026-12-25 — Increment 3855: adaptive Bézier flattening
+- Replaced fixed 24-step cubic sampling with recursive De Casteljau subdivision, using a 0.25-device-pixel control-point-to-chord tolerance and a depth-12 ceiling (maximum 4096 output segments).
+- Added finite checks for chord vectors, chord lengths, and flatness calculations to reject overflow/non-finite geometry before mutating the current path.
+- Updated graphics and VM tests to accept adaptive point counts, added a collinear-curve test proving a straight Bézier emits only one line segment, and relaxed SVG/PDF integration expectations to assert useful segment output rather than a fixed count.
+- User reported the previous HEAD full suite passing. This exact increment has not been run locally; gofmt and the full suite remain required.
