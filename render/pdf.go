@@ -906,7 +906,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		fmt.Fprintf(&output, "%d 0 obj\n", number)
 		fmt.Fprintf(&output, "<< /Length %d >>\nstream\n", len(content))
 		output.WriteString(content)
-		output.WriteString("\nendstream\nendobj\n")
+		output.WriteString("endstream\nendobj\n")
 	}
 	writeStreamObject := func(number int, dictionary string, stream []byte) {
 		offsets[number] = output.Len()
