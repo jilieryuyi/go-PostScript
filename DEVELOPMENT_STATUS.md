@@ -1,3 +1,18 @@
+## Increment 4121 — sheared-CTM text positioning across vector backends (2026-12-26)
+
+- **Status:** IN_PROGRESS — integration regression committed; test execution pending.
+- **Coverage:** non-axis-aligned CTM composition, `ashow` displacement, first/second glyph origins, SVG y-axis inversion, and PDF text matrix values.
+- **Commit:** `34b1aadac45961c63f1c1c3cf839a29a3228d0f8`.
+- **Validation:** user-reported full suite pass on parent HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484` verifies Increment 4120 only. New test and full suite have not been run here.
+- **Next:** test non-orthogonal FontMatrix and FontMatrix translation composition.
+
+## Increment 4120 — ToUnicode CMap block limits and invalid scalars (2026-12-26)
+
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`.
+- **Coverage:** 101 valid source-code mappings split into 100-entry and 1-entry CMap blocks; final valid mapping retained; invalid surrogate scalar omitted.
+- **Commit:** `d1fd60a39e18328f6436b48f11e6ea1b1fa6ded7`.
+
+
 ## Increment 4120 — ToUnicode CMap block limits and invalid scalars (2026-12-26)
 
 - **Status:** IN_PROGRESS — regression committed; test execution pending.
