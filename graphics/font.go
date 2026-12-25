@@ -304,7 +304,15 @@ func (f Font) Scale(scale float64) (Font, error) {
 		C: f.Matrix.C * scale, D: f.Matrix.D * scale,
 		TX: f.Matrix.TX * scale, TY: f.Matrix.TY * scale,
 	}
-	return NewFont(f.Name, matrix)
+	scaled, err := NewFont(f.Name, matrix)
+	if err != nil {
+		return Font{}, err
+	}
+	if f.EncodingSet {
+		scaled.Encoding = f.Encoding
+		scaled.EncodingSet = true
+	}
+	return scaled, nil
 }
 
 
