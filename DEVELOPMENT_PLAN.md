@@ -4295,3 +4295,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 62e389edff03dde7f4d375125c56eec370a6f8ae.
 - Validation: not executed in this environment; only GitHub repository operations are available, so focused and full Go tests remain required in a Go-enabled checkout.
 - Next: confirm this focused test and full suite pass, then add public PDF conversion assertions for RGB Image XObject and soft-mask alpha data.
+
+
+## Increment 4063 — verify vector PDF image XObjects and soft masks end to end
+
+- Added `TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage` to the existing `render/render_test.go` module test file; no new test file was introduced.
+- The test drives two independent RGBA image paint events through `pdfContentOrderedWithImages` and `buildVectorPagesPDF`, exercising the vector PDF image-resource path rather than only the raster-page PDF builder.
+- It decodes the Flate streams and asserts exact RGB samples and DeviceGray alpha soft-mask samples, verifies each page's image XObject references its own soft-mask object, checks the page content streams actually paint their image, and ensures image/mask objects are not accidentally shared across pages.
+- Fixtures use canonical premultiplied RGBA byte sequences for a half-alpha primary-color pixel and an opaque secondary-color pixel, avoiding ambiguous NRGBA round-trip expectations.
+- Test commits: 11c636b1162a80a7c104f8ec391884bbf88e4c91 and a081aa03c39a200f81e685e27b4dd2fb6a9b1224.
+- Validation: not run in this environment; the repository is accessible through GitHub APIs but no Go execution environment is available. Run gofmt on `render/render_test.go`, then the focused test and full `go test ./... -json -timeout=300s` suite in a Go-enabled checkout.
+- Next: add a public `RenderPDF` regression for image paint events with non-opaque source pixels if the PostScript execution path can produce such an image; otherwise document the distinction between vector-image soft masks and raster-page soft masks and continue cross-backend image semantics.
