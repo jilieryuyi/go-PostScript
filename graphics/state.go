@@ -358,9 +358,9 @@ func (s *State) Save() error {
 		fillColor: s.fillColor,
 		lineWidth: s.lineWidth,
 		lineCap: s.lineCap,
-\t\tlineJoin: s.lineJoin,
-	\tmiterLimit: s.miterLimit,
-	\tdashArray: append([]float64(nil), s.dashArray...),
+		lineJoin: s.lineJoin,
+		miterLimit: s.miterLimit,
+		dashArray: append([]float64(nil), s.dashArray...),
 		dashPhase: s.dashPhase,
 		clipPaths: cloneClipPaths(s.clipPaths),
 		font: s.font,
@@ -387,6 +387,7 @@ func (s *State) Restore() error {
 	s.lineWidth = saved.lineWidth
 	s.lineCap = saved.lineCap
 	s.lineJoin = saved.lineJoin
+	s.miterLimit = saved.miterLimit
 	s.dashArray = append([]float64(nil), saved.dashArray...)
 	s.dashPhase = saved.dashPhase
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
