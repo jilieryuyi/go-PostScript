@@ -962,3 +962,11 @@ The initial inventory note overstated the object package production-file count. 
 - Coverage remains unmeasured in this runtime; do not claim 100.0% from a full-suite pass. Six Tier-1 fuzz campaigns remain unrun.
 - Next: obtain/mount a runnable checkout of main, run the full-suite command and `./coverage.sh`, then close measured gaps in the existing seven test files. CI ignored.
 - No production or test files changed.
+
+
+## Increment 3774 — repeated full-suite checkpoint and coverage evidence handoff
+- User again reports `go test ./... -json -timeout=300s` passes all tests; recorded as user-reported evidence only.
+- Reconfirmed `coverage.sh` requires measured 100.0% statement coverage independently for Lexer, Object, Parser, and VM after uncached full-suite tests.
+- Reconfirmed six Tier-1 fuzz campaigns are gated on a clean, pinned main checkout.
+- The current execution runtime still has no project checkout and cannot resolve GitHub DNS; it cannot generate coverprofiles or independently run Go tests. No source/test files changed.
+- Next action is to obtain a runnable checkout or the exact `./coverage.sh` output, then add tests only for measured zero-count blocks in existing test files. Coverage remains unmeasured; fuzz not run. CI ignored.
