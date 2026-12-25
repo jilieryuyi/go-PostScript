@@ -1,3 +1,11 @@
+## Increment 3982 — preserve multi-scalar Unicode mappings across PDF text runs
+
+- Add an end-to-end PS/EPS-to-PDF regression that assigns a multi-scalar uniXXXXYYYY glyph name and a supplementary-plane glyph name to separate bytes in one custom Encoding.
+- Paint the two bytes in separate text operations so the active PDF font-resource aggregation path must accumulate both complete Unicode sequences.
+- Assert the Differences array, UTF-16BE ToUnicode destinations (00650301 and the emoji surrogate pair), one shared font resource, and one-page output.
+- Keep the regression in render/render_test.go; no production change is made unless the integration test exposes a defect.
+- The user's reported full-suite pass is the baseline before this added regression. Run gofmt, the focused test, and go test ./... -json -timeout=300s on the resulting HEAD.
+
 ## Increment 3981 — restore glyph mappings and close StandardEncoding coverage
 
 - Repair the truncated Unicode map entry introduced during the previous encoding-map update; restore dollar, percent, ampersand, and quoteright mappings.
