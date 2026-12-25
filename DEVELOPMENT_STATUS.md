@@ -1,3 +1,12 @@
+## Increment 4100 — reject duplicate page resource names (2026-12-26)
+
+- **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
+- **Change:** reject duplicate font, ExtGState, and XObject resource names in a page's declared resource slices; validate font names with the same lexical rule as image resource names.
+- **Regression:** added duplicate-name cases for fonts, alpha/ExtGState, and images.
+- **Commits:** 5a5ffb6dc39b4929b292f24a70dd3a238f239237 (validator), 95c41de21847a30122923de4d0970f5edd53deae (tests), 528e76acf7468d14f0aa321be97d8497641f85a6 (font-name validation).
+- **Validation:** pending gofmt, focused PDF tests, and full go test ./... -json -timeout=300s. The passing full-suite result reported by the user applies to Increment 4099, not this newer increment.
+- **Next:** validate page-level dictionary reference cardinality and compare serialized resource dictionaries with the exact declared resource slices.
+
 ## Increment 4099 — reject ambiguous PDF stream length entries (2026-12-26)
 
 - **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
