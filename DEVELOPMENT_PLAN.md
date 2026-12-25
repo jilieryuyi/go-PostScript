@@ -1,3 +1,10 @@
+## Increment 3965 — preserve Core 14 font faces in SVG
+
+- Normalize recognized PostScript Core 14 face names to stable SVG font families (Courier, Helvetica, Times) and express bold/italic/oblique variants with `font-weight` and `font-style`.
+- Reuse `graphics.Core14BaseFont` so common aliases (Nimbus, Arial, Times New Roman, Courier New) resolve consistently with the renderer's existing Core 14 support.
+- Preserve unknown/non-Core-14 font names unchanged without synthesizing style attributes.
+- Add table-driven coverage for all Core 14 faces and aliases, unknown-font fallback, and end-to-end SVG serialization of a bold-oblique face. User reports the full suite passed before this increment; the new changes need validation.
+
 ## Increment 3964 — decode SVG text with complete glyph-name sequences
 
 - Align SVG text extraction with the existing Adobe glyph-name sequence decoder used by PDF ToUnicode generation.
