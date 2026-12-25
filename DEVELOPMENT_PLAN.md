@@ -1652,3 +1652,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Implement the shared graphics model and PNG renderer, then JPEG, PDF, and SVG backends.
 - **Status: INPUT/DSC FOUNDATION IMPLEMENTED; RENDERING AND ALL FOUR OUTPUT CONVERTERS REMAIN TODO.**
 - **Commits:** `18eb8996143e6c4858c0555d68162d4eee2abf4c`, `8971bd36d09ca7fabef27f3281b8a74a158eaae0`, `69f659418e981d84c182b87705d111ccb1e6fe58`, `35e63ec3e845917b7eed9a3e5e80300f62c515d3`.
+
+
+## Increment 3831 — repair VM random-state test compile failure (2026-12-25)
+
+- [x] Reproduced the reported compile diagnosis by inspecting the exact test assertions and production declarations.
+- [x] Confirmed `executionContext.randomState` is `uint32`, while `randomStateMask` is intentionally `uint64` for the LCG arithmetic.
+- [x] Corrected both test comparisons with an explicit `uint32(randomStateMask)` conversion; no production behavior or random-number arithmetic changed.
+- [ ] User to rerun `go test ./... -json -timeout=300s`; no Go compiler/test execution is available through the GitHub-only repository environment.
+- **Status: COMPILE-ERROR FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+- **Commit:** `3da6ea8eb5c73123acaa08958afefe0269955b75`.
