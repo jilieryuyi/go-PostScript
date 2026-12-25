@@ -1,3 +1,11 @@
+## Increment 4099 — make PDF allocation ownership explicit
+
+- The user reproduced `TestValidatePDFObjectAllocations/duplicate_object_number` after the prior guard change. Replaced the ambiguous boolean/shared-map bookkeeping with an explicit per-object ownership table: unallocated, exclusive, shared image, or shared soft mask.
+- Ordinary page/content/font/ToUnicode/alpha objects now claim exclusive ownership; an image or mask reference can reuse an allocation only when its existing owner kind matches. This rejects image-to-content collisions and image-to-mask aliases while retaining cross-page image and mask deduplication.
+- The existing `duplicate_object_number` regression remains in place and exercises content/image collision; the image/soft-mask collision regression also remains.
+- Validation: changes are committed, but Go tests cannot be executed in this GitHub editing environment. Re-run `go test ./render -run 'TestValidatePDFObjectAllocations|TestBuildVectorPagesPDF'` and `go test ./... -json -timeout=300s` against the latest main commit.
+- Next: verify the allocation fix passes before resuming PDF font resource deduplication.
+
 ## Increment 4098 — restore strict PDF object allocation validation
 
 - The user reported a full-suite failure in `TestValidatePDFObjectAllocations/duplicate_object_number`: the shared-image allocation validator incorrectly accepted an image object number colliding with the page content object.
