@@ -3939,3 +3939,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verify that dash arc-length calculations retain equivalent relative accuracy for small and ordinary geometry.
 - The preceding user-reported full-suite pass includes Increment 4033 but predates this change. Run gofmt, focused scale/tiny-cubic tests, and the full suite on latest main.
 
+
+
+## Increment 4035 — highly anisotropic CTM dash metric
+
+- Status: IN_PROGRESS (inverse-metric guard and regression committed; Go validation pending).
+- Do not classify finite, nonzero normalized determinants as singular merely because their magnitude is below an arbitrary epsilon.
+- Add a regression proving that a strongly compressed but invertible axis is mapped back to user-space dash distance.
+- Verify focused CTM/cubic tests and the full suite on latest main; inspect overflow and true-singularity fallback behavior separately.
+
