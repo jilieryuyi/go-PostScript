@@ -753,8 +753,8 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 	for i, code := range data {
 		glyphName, ok := s.font.GlyphName(code)
 		if !ok { return ErrUnsupportedFontMetrics }
-		glyphCode, ok := StandardEncodingCode(glyphName)
-		if !ok || glyphCode < 32 || glyphCode > 126 { return ErrUnsupportedFontMetrics }
+		glyphCode, ok := rasterGlyphCode(glyphName)
+		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
 		advance := glyphAdvance(s.font.Name, glyphCode)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
