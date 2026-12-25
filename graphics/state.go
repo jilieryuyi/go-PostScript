@@ -47,6 +47,7 @@ const (
 )
 
 // PathSegment stores one native vector path command.
+type PathSegment struct {
 	Command byte
 	Control1 Point
 	Control2 Point
