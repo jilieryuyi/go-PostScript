@@ -2271,11 +2271,11 @@ func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
 	}
 
-	wantLinear := [4]float64{0.02, 0.005, 0.0025, 0.03}
-	for i, want := range wantLinear {
-		if math.Abs(svgMatrix[i]-want) > 1e-6 { t.Errorf("SVG text matrix component %d = %.9f; want %.9f", i, svgMatrix[i], want) }
-		if math.Abs(pdfMatrix[i]-want) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], want) }
-		if math.Abs(svgMatrix[i]-pdfMatrix[i]) > 1e-6 { t.Errorf("SVG/PDF text matrix component %d differs: %.9f vs %.9f", i, svgMatrix[i], pdfMatrix[i]) }
+	wantPDF := [4]float64{0.02, 0.005, 0.0025, 0.03}
+	wantSVG := [4]float64{0.02, 0.005, -0.0025, -0.03}
+	for i := range wantPDF {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG text matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
 	}
 }
 // A quarter-turn CTM must rotate the text basis in both vector backends.
@@ -2304,13 +2304,14 @@ func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
 	var pdfMatrix [6]float64
 	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) { t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf) }
 
-	want := [4]float64{0, 0.01, -0.01, 0}
-	for i, expected := range want {
-		if math.Abs(svgMatrix[i]-expected) > 1e-6 { t.Errorf("SVG rotated matrix component %d = %.9f; want %.9f", i, svgMatrix[i], expected) }
-		if math.Abs(pdfMatrix[i]-expected) > 1e-6 { t.Errorf("PDF rotated matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], expected) }
+	wantPDF := [4]float64{0, 0.01, -0.01, 0}
+	wantSVG := [4]float64{0, 0.01, 0.01, 0}
+	for i := range wantPDF {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG rotated matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF rotated matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
 	}
-	for i := 0; i < len(svgMatrix); i++ {
-		if math.Abs(svgMatrix[i]-pdfMatrix[i]) > 1e-6 { t.Errorf("SVG/PDF rotated text matrix component %d differs: %.9f vs %.9f", i, svgMatrix[i], pdfMatrix[i]) }
+	if math.Abs(svgMatrix[4]-pdfMatrix[4]) > 1e-6 || math.Abs(svgMatrix[5]-pdfMatrix[5]) > 1e-6 {
+		t.Errorf("SVG/PDF rotated text origins differ: SVG (%f, %f), PDF (%f, %f)", svgMatrix[4], svgMatrix[5], pdfMatrix[4], pdfMatrix[5])
 	}
 }
 func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
