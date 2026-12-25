@@ -454,7 +454,7 @@ showpage
 		t.Fatalf("both pages share font object %d; want independent page-local resources", firstFont)
 	}
 	firstFontBody, secondFontBody := objectBody(firstFont), objectBody(secondFont)
-	for _, check := range []struct {
+	for index, check := range []struct {
 		name, body, baseFont, difference, unicode string
 	}{
 		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /quoteright ]", "<41> <2019>"},
@@ -463,7 +463,11 @@ showpage
 		if !strings.Contains(check.body, check.baseFont) || !strings.Contains(check.body, check.difference) {
 			t.Errorf("%s font dictionary lost its base font or encoding: %s", check.name, check.body)
 		}
-		cmap := toUnicode(map[bool]int{true: firstFont, false: secondFont}[check.name == "first page"])
+		fontObject := firstFont
+		if index == 1 {
+			fontObject = secondFont
+		}
+		cmap := toUnicode(fontObject)
 		if !strings.Contains(cmap, check.unicode) {
 			t.Errorf("%s ToUnicode stream is missing %q: %s", check.name, check.unicode, cmap)
 		}
