@@ -1449,7 +1449,7 @@ func (m dashMetric) cubicLength(p0,p1,p2,p3 Point,t float64) float64 {
 func cubicParameterAtLength(metric dashMetric,p0,p1,p2,p3 Point,distance,total float64)float64{
 	if distance<=0{return 0};if distance>=total{return 1}
 	lo,hi:=0.0,1.0
-	for i:=0;i<40;i++{mid:=(lo+hi)/2;if metric.cubicLength(p0,p1,p2,p3,mid)<distance{lo=mid}else{hi=mid}}
+	for i:=0;i<64;i++{mid:=lo+(hi-lo)/2;if mid<=lo||mid>=hi{break};if metric.cubicLength(p0,p1,p2,p3,mid)<distance{lo=mid}else{hi=mid}}
 	return (lo+hi)/2
 }
 func lerpPoint(a,b Point,t float64)Point{return Point{X:a.X+(b.X-a.X)*t,Y:a.Y+(b.Y-a.Y)*t}}
