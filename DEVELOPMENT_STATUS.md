@@ -1,6 +1,6 @@
 ## Increment 4099 — reject ambiguous PDF stream length entries (2026-12-26)
 
-- **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** stream validation now rejects duplicate executable `/Length` keys and malformed/indirect-reference-shaped length values.
 - **Regression:** covers duplicate `/Length`, indirect `/Length`, and retains acceptance of fake `/Length` text inside literal strings.
 - **Commits:** `5bed363818d4da1c101f0607c47745b0c63191dc` (validator), `ccae92b964c1d9dd30c48a2d10761d58ebc9c418` (tests), `e0d0995f767df35616fc737d497425c7f7856ff9` (formatting).
