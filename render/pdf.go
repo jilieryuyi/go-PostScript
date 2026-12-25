@@ -372,7 +372,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return value == 0 || value == ' ' || value == 0x09 || value == 0x0A ||
 			value == 0x0C || value == 0x0D ||
 			value == '(' || value == ')' || value == '<' || value == '>' ||
-			value == '[' || value == ']' || value == '/' || value == '%'
+			value == '[' || value == ']' || value == '{' || value == '}' ||
+			value == '/' || value == '%'
 	}
 	containsPDFTokens := func(body, expected []byte) bool {
 		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
