@@ -526,8 +526,15 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 	// device-space segment vector through the inverse CTM to obtain its dash
 	// traversal length; retain device-space interpolation for emitted points.
 	m:=s.ctm
-	determinant:=m.A*m.D-m.B*m.C
-	inverseValid:=finite(determinant)&&math.Abs(determinant)>1e-15
+	matrixScale:=math.Max(math.Max(math.Abs(m.A),math.Abs(m.B)),math.Max(math.Abs(m.C),math.Abs(m.D)))
+	na,nb,nc,nd:=0.0,0.0,0.0,0.0
+	normalizedDeterminant:=0.0
+	inverseValid:=finite(matrixScale)&&matrixScale>0
+	if inverseValid {
+		na,nb,nc,nd=m.A/matrixScale,m.B/matrixScale,m.C/matrixScale,m.D/matrixScale
+		normalizedDeterminant=na*nd-nb*nc
+		inverseValid=finite(normalizedDeterminant)&&math.Abs(normalizedDeterminant)>1e-15
+	}
 	for segment:=1; segment<len(points); segment++ {
 		a,b:=points[segment-1],points[segment]
 		dx,dy:=b.X-a.X,b.Y-a.Y
@@ -536,8 +543,8 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 		if !finite(deviceLength) { flush(); continue }
 		userLength:=deviceLength
 		if inverseValid {
-			ux:=(m.D*dx-m.C*dy)/determinant
-			uy:=(-m.B*dx+m.A*dy)/determinant
+			ux:=((nd*dx-nc*dy)/normalizedDeterminant)/matrixScale
+			uy:=((-nb*dx+na*dy)/normalizedDeterminant)/matrixScale
 			userLength=math.Hypot(ux,uy)
 			if !finite(userLength) { flush(); continue }
 		}
