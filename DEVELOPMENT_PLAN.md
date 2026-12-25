@@ -1028,3 +1028,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual zero-count coverage blocks to add tests only in the existing seven test files until all four packages report 100.0%.
 - [ ] Run the six Tier-1 fuzz campaigns after coverage closure on one clean, pinned `main` revision; preserve any generated corpus.
 - **Progress: 4/7 (57%). Status: COVERAGE AND FUZZ GATE CONTRACTS VERIFIED; EXECUTABLE CHECKOUT IS STILL BLOCKED BY UNAVAILABLE GITHUB DNS / NO LOCAL MODULE TREE. No production/test changes and no coverage percentage inferred. CI ignored.**
+
+
+## Increment 3773 — full-suite regression checkpoint and checkout retry (2026-12-25)
+- [x] Reconciled live `main` at start: `1dc01bb8ddd6486e48ded4a5a5540bf9c252b93a`.
+- [x] Recorded the user's explicit report: `go test ./... -json -timeout=300s` — all tests passed. This is user-reported regression evidence.
+- [x] Retried acquiring a runnable checkout with `git clone --depth 1 --branch main`; clone failed before checkout because this runtime cannot resolve `github.com` (DNS). No Go test process could start in this runtime.
+- [ ] Acquire/mount a runnable checkout of the current `main` revision; independently rerun the exact full-suite command and `./coverage.sh`.
+- [ ] Capture real coverprofiles and zero-count blocks; add focused cases only to the existing seven test files until Lexer/Object/Parser/VM each report exactly 100.0%.
+- [ ] Run all six Tier-1 fuzz campaigns on one clean, immutable `main` revision after coverage closure.
+- **Progress: 4/7 (57%). Status: USER-REPORTED FULL-SUITE PASS RECORDED; INDEPENDENT EXECUTION BLOCKED BEFORE CHECKOUT BY GITHUB DNS. Coverage remains unmeasured; fuzz campaigns not run; no source/test changes. CI ignored.**
