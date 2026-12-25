@@ -132,7 +132,15 @@ func validatePDFImageResources(images []pdfImageResource) error {
 			return ErrInvalidOptions
 		}
 		pixels := width * height
-		gray := image.ColorSpace == graphics.ImageColorSpaceGray
+		gray := false
+		switch image.ColorSpace {
+		case graphics.ImageColorSpaceGray:
+			gray = true
+		case graphics.ImageColorSpaceRGB:
+			// RGB resources carry three color samples per pixel.
+		default:
+			return ErrInvalidOptions
+		}
 		if gray {
 			if int64(len(image.Gray)) != pixels || len(image.RGB) != 0 {
 				return ErrInvalidOptions
