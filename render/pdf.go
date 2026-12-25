@@ -791,7 +791,83 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if err != nil || !containsPDFTokens(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
+	extractPDFDictionary := func(parent []byte, key string) ([]byte, error) {
+		marker := []byte("/" + key)
+		keyCount := countPDFTokens(parent, marker)
+		if keyCount != 1 {
+			return nil, ErrInvalidOptions
+		}
+		keyIndex := bytes.Index(parent, marker)
+		if keyIndex < 0 || !isPDFSyntaxPosition(parent, keyIndex) {
+			return nil, ErrInvalidOptions
+		}
+		index := keyIndex + len(marker)
+		for index < len(parent) && (parent[index] == ' ' || parent[index] == '\t' || parent[index] == '\r' || parent[index] == '\n') {
+			index++
+		}
+		if index+2 > len(parent) || !bytes.Equal(parent[index:index+2], []byte("<<")) {
+			return nil, ErrInvalidOptions
+		}
+		start := index + 2
+		depth := 1
+		for index = start; index < len(parent); {
+			switch parent[index] {
+			case '%':
+				for index < len(parent) && parent[index] != '\n' && parent[index] != '\r' {
+					index++
+				}
+			case '(':
+				stringDepth := 1
+				index++
+				for index < len(parent) && stringDepth > 0 {
+					switch parent[index] {
+					case '\\':
+						index += 2
+					case '(':
+						stringDepth++
+						index++
+					case ')':
+						stringDepth--
+						index++
+					default:
+						index++
+					}
+				}
+			case '<':
+				if index+1 < len(parent) && parent[index+1] == '<' {
+					depth++
+					index += 2
+				} else {
+					index++
+					for index < len(parent) && parent[index] != '>' {
+						index++
+					}
+					if index < len(parent) {
+						index++
+					}
+				}
+			case '>':
+				if index+1 < len(parent) && parent[index+1] == '>' {
+					depth--
+					if depth == 0 {
+						return parent[start:index], nil
+					}
+					index += 2
+				} else {
+					index++
+				}
+			default:
+				index++
+			}
+		}
+		return nil, ErrInvalidOptions
+	}
 	parseResourceDictionary := func(pageBody []byte, category string) (map[string]int, error) {
+		resourceBody, scopeErr := extractPDFDictionary(pageBody, "Resources")
+		if scopeErr != nil {
+			return nil, scopeErr
+		}
+		pageBody = resourceBody
 		key := []byte("/" + category)
 		keyCount := countPDFTokens(pageBody, key)
 		if keyCount == 0 {
