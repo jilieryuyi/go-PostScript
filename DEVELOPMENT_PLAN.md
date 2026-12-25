@@ -1,3 +1,11 @@
+## Increment 3940 — PDF soft-mask RGB fixture validity
+
+- The failing regression constructed an invalid `image.RGBA` pixel with `SetRGBA(color.RGBA{R:255, A:128})`. The standard-library RGBA API requires premultiplied channels; this fixture violated that invariant and caused the RGB sample to round-trip as 253 rather than 255.
+- Corrected the fixture to use `Set(..., color.NRGBA{R:255, A:128})`, which accepts straight-alpha input and stores valid premultiplied bytes. Added an explanatory comment; production PDF soft-mask serialization is unchanged.
+- The PDF test still checks the decoded RGB stream and alpha soft mask independently.
+- Runtime validation is pending: this GitHub API session cannot execute `go test`; do not interpret the source-level correction as a test pass.
+- **Status: TEST FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+
 > Current implementation checkpoint: the renderer has shared ordered path, text, and image display records; PostScript `show`, `ashow` (including trailing character displacement), and `widthshow`; approximate 5x7 printable-ASCII raster glyphs; Core 14 AFM metrics with explicit Arial/Times New Roman/Courier New and URW Nimbus Sans/Roman/Mono PS alias substitution; SVG native text; PDF Type 1 base-font text; grayscale and RGB `image`/`colorimage` including packed 1/2/4/8-bit and procedure-backed sources; one-bit `imagemask`; PDF soft masks; and planar three-source RGB `colorimage`. SVG embeds image pixels in source/image-space order and uses the saved image-to-device matrix for placement. The user reported the full suite passing after Increment 3938; Increment 3939 is awaiting exact-HEAD execution. All four output formats remain PARTIAL; multi-page PS and higher-fidelity font outlines/encoding support remain open.
 
 ## Overall priority (authoritative product update 2026-12-25)
