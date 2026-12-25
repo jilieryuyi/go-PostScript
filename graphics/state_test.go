@@ -1457,7 +1457,7 @@ func TestFontScalePreservesCustomEncoding(t *testing.T) {
 	if name, ok := scaled.GlyphName('A'); !ok || name != "B" {
 		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
 	}
-	if scaled.Matrix.A != 0.012 || scaled.Matrix.D != 0.012 {
+	if math.Abs(scaled.Matrix.A-0.012) > 1e-12 || math.Abs(scaled.Matrix.D-0.012) > 1e-12 {
 		t.Fatalf("scaled FontMatrix = %+v; want 0.012 diagonal", scaled.Matrix)
 	}
 	if name, ok := font.GlyphName('A'); !ok || name != "B" {
