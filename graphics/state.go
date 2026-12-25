@@ -427,6 +427,12 @@ func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 	if radius == 0 { radius = 0.5 }
 	extension := 0.0
 	if s.lineCap != 0 { extension = radius }
+	margin := radius + extension
+	if !clipLine(&a, &b, float64(bounds.Min.X)-margin, float64(bounds.Min.Y)-margin, float64(bounds.Max.X-1)+margin, float64(bounds.Max.Y-1)+margin) {
+		return
+	}
+	dx, dy = b.X-a.X, b.Y-a.Y
+	lengthSquared = dx*dx + dy*dy
 	left := int(math.Floor(math.Min(a.X, b.X) - extension - radius))
 	right := int(math.Ceil(math.Max(a.X, b.X) + extension + radius))
 	top := int(math.Floor(math.Min(a.Y, b.Y) - extension - radius))
