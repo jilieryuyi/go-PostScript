@@ -64,6 +64,42 @@ func PostScriptErrorName(err error) (string, bool) {
 		return "undefinedresult", true
 	case errors.Is(err, ErrUnmatchedMark):
 		return "unmatchedmark", true
+	case errors.Is(err, ErrConfigurationError):
+		return "configurationerror", true
+	case errors.Is(err, ErrDictStackOverflow):
+		return "dictstackoverflow", true
+	case errors.Is(err, ErrDictStackUnderflow):
+		return "dictstackunderflow", true
+	case errors.Is(err, ErrExecStackOverflow):
+		return "execstackoverflow", true
+	case errors.Is(err, ErrHandleError):
+		return "handleerror", true
+	case errors.Is(err, ErrInterrupt):
+		return "interrupt", true
+	case errors.Is(err, ErrInvalidFileAccess):
+		return "invalidfileaccess", true
+	case errors.Is(err, ErrInvalidFont):
+		return "invalidfont", true
+	case errors.Is(err, ErrInvalidRestore):
+		return "invalidrestore", true
+	case errors.Is(err, ErrIOError):
+		return "ioerror", true
+	case errors.Is(err, ErrLimitCheck):
+		return "limitcheck", true
+	case errors.Is(err, ErrNoCurrentPoint):
+		return "nocurrentpoint", true
+	case errors.Is(err, ErrSyntaxError):
+		return "syntaxerror", true
+	case errors.Is(err, ErrTimeout):
+		return "timeout", true
+	case errors.Is(err, ErrUndefinedFilename):
+		return "undefinedfilename", true
+	case errors.Is(err, ErrUndefinedResource):
+		return "undefinedresource", true
+	case errors.Is(err, ErrUnregistered):
+		return "unregistered", true
+	case errors.Is(err, ErrVMError):
+		return "VMerror", true
 	default:
 		return "", false
 	}
