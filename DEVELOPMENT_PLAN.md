@@ -3299,3 +3299,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user reproduced the same compiler diagnostic at the PDF object header despite the preceding source correction. To eliminate any dependence on escaped-newline serialization, changed the test to construct line-feed delimiters with `string(byte(10))` rather than embedding newline escapes in ordinary Go string literals.
 - Commit: `d68254a2e97424eabfc1283782bff572d9cdfa8f`.
 - Validation remains pending; the current source was re-fetched and checked after the change.
+
+### Increment 3953 — validate PDF indirect-object allocation and xref coverage
+
+- Added a pre-serialization allocation audit for vector-page PDFs. Page/content streams, fonts, ToUnicode maps, graphics states, image XObjects, and soft masks must each own a unique object number in the allocated range.
+- The audit rejects reserved/out-of-range IDs, duplicate assignments, and holes in the object-number range, preventing dangling references and incomplete xref entries.
+- Extended font allocation metadata to explicitly track each ToUnicode object's assigned number and added table-driven validation tests.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3952. This increment has not yet been run locally.
