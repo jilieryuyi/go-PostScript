@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
-	"github.com/jilieryuyi/go-PostScript/object"
 )
 
 func registerGraphicsOperators(registry *OperatorRegistry) error {
@@ -122,7 +121,3 @@ func operatorSetLineWidth(context *ExecutionContext) error {
 	stack.values = stack.values[:stack.Len()-1]
 	return nil
 }
-
-// Ensure the object model remains the only operand representation consumed by
-// these operators; this compile-time reference also guards accidental API drift.
-var _ = object.Object{}
