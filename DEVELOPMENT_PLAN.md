@@ -3983,3 +3983,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added TestDashPathPreservesSubPicometerNativeDashIntervals using a 5e-11-unit native cubic and 5e-13-unit positive on/off intervals; it requires 25 separate native cubic dash runs.
 - Reuses the shared native cubic dash splitter; no backend-specific dash implementation was added.
 - **Validation pending:** this GitHub editing environment cannot run gofmt or Go tests. Run gofmt -w graphics/state.go graphics/state_test.go, the focused tiny-dash/tiny-cubic tests, and go test ./... -json -timeout=300s on the resulting main HEAD. No post-change pass is claimed.
+
+
+## Increment 4040 — preserve sub-picometer native path segments
+
+- Removed the remaining absolute 1e-12 minimum-length cutoff from native dash processing for line segments, cubic segments, and closed-path closing edges. Only zero-length or non-finite geometry is now skipped; every finite positive metric length is eligible for dash splitting.
+- Added TestDashPathPreservesSubPicometerNativeSegments covering both a native line and a native cubic of length 5e-13, below the former cutoff. Each must remain one native segment under a dash interval larger than the geometry.
+- Production change commit: c23036788a3eb1cd806424414f1e8439857558f9. Regression commit: e7954dcf7c99c35d030a9e7e7e72a1d6c65aca06.
+- The user reported the full suite passing on the preceding revision (Increment 4039). This new production change and regression are **not yet validated**; run gofmt -w graphics/state.go graphics/state_test.go, focused tiny-segment/dash-metric tests, then go test ./... -json -timeout=300s on current main.
+- Next: exercise extreme but finite CTM inverse metrics for overflow/underflow and compare vector backend dash geometry against the shared graphics splitter.
