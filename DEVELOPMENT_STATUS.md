@@ -1,24 +1,17 @@
 # Development Status
 
 ## Current source snapshot — 2026-12-25
-- Branch: main; inspected HEAD before Increment 3849: 531264423c11162755343b3928b2cf1f6955f230.
-- Implemented packages include document, graphics, raster, and render, with VM graphics operators.
-- PNG/JPEG: callable raster entry points and integration tests exist; latest exact-HEAD full-suite validation is pending.
-- PDF: TODO; no PDF backend exists.
-- SVG: PARTIAL in Increment 3849; native path fill/stroke output is authored, but exact-revision tests and external visual validation are pending.
-- Multi-page PS: PARTIAL/TODO; showpage is currently a single-page marker and does not split output pages.
+- Branch: `main`; current implementation includes document parsing, graphics state/path recording, VM graphics operators, raster rendering, SVG output, and a one-page vector PDF backend.
+- PNG/JPEG: raster output entry points and integration tests exist. SVG/PDF: partial vector path output is implemented; text, images, clipping, multi-page output, and complete paint semantics remain outstanding.
+- PostScript `curveto`: implemented through adaptive cubic Bézier flattening in device space (0.25-pixel flatness target; depth cap 12). SVG/PDF currently serialize the resulting line segments rather than native cubic commands.
+- User reported the full Go test suite passed on the preceding main revision before Increment 3855. This exact HEAD has not been executed in a Go environment; gofmt, focused tests, and full-suite validation are pending.
 - This GitHub-only session cannot run gofmt, go test, go vet, or coverage. No independent test result is claimed.
-- Statement coverage is not measured against this source snapshot; 100% remains a non-blocking long-term goal.
-
+- Statement coverage is not measured in this session; 100% remains a non-blocking long-term quality goal.
 
 ## Current repository
-- Branch: `main`
 - Product priority: practical PS/EPS rendering and conversion to PNG, JPEG, PDF, and SVG; complete LanguageLevel 1/2/3 conformance is not a prerequisite.
-- Existing implementation packages confirmed in the current tree: lexer, parser, object, and vm. There is no graphics, renderer, devices, runtime, or converter package yet.
-- Go statement coverage: **not measured in this session**; 100% is a long-term quality target, not a feature gate.
-- New `document` package: PS/EPS format detection, validated DOS EPS source extraction, DSC metadata parsing, and a real EPS fixture test are authored; validation is pending a Go-enabled execution.
-- Output support status: PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No output format is claimed as supported.
-- Active quality rule: add focused tests alongside features, group tests by module, and report user-run test results separately from independently executed commands. CI ignored.
+- Implemented packages include lexer, parser, object, vm, document, graphics, raster, and render.
+- Active quality rule: add focused tests alongside features, group tests by module, and distinguish user-reported test results from independently executed commands. CI is not a gate.
 
 ## Latest user-reported validation — 2026-12-25 (compile failure repaired)
 - User reported `go test ./... -json -timeout=300s` failed during compilation with two mismatched-width comparisons in `vm/coverage_operators_test.go`; zero test cases failed because the package did not compile.
