@@ -16021,3 +16021,9 @@ The initial inventory note overstated the object package production-file count. 
 - Undashed combined paths use PDF `B`/`B*`; fill and stroke colors remain independent. Dashed paths use separate fill-original-path and stroke-dashed-path passes to preserve established dash semantics.
 - Added focused tests for nonzero/even-odd fill rules, independent RGB colors, stroke width/cap/join, and dashed path behavior.
 - Production and test changes committed on `main`; this increment awaits focused and full-suite runtime validation.
+
+## 2026-12-25 — Increment 3943: SVG combined fill/stroke
+- Implemented SVG serialization of combined fill-and-stroke paint records using separate SVG path elements so fill and stroke colors remain independent.
+- Kept fill geometry tied to the original path and stroke geometry tied to the dashed path when dash patterns are active; retained clipping and line style metadata.
+- Extracted a focused paint serializer and added tests for even-odd fill, colors, width/cap/join, and dashed-path geometry.
+- Updated development plan and status. Runtime validation is pending because this session cannot execute Go tests.
