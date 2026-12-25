@@ -2773,3 +2773,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Updated graphics and VM source-level regressions: for `10 20 moveto 2 2 (AB) ashow` at the existing 10-point Helvetica fixture, the second glyph begins at `(18.67, 22)` and the final text position is `(27.34, 24)`.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed after Increment 3938. Increment 3939 changes production code and expected test values after that report; exact-HEAD focused and full tests are still required. No current-revision test pass is claimed.
 - **Reason for correction:** the previous implementation added spacing only between glyphs, which produced the right subsequent glyph origins but an incorrect final text cursor. This is a semantic correction, not a change to raster/SVG/PDF glyph rendering.
+
+
+## Increment 3940 — correct widthshow error-test operand order (2026-12-25)
+
+- Traced the reported ErrTypeCheck failure to the unit-test fixture, not the widthshow operator implementation.
+- PostScript operand order is wx wy char string; because the operand stack is last-in-first-out, tests must push those operands in that order so the string is on top when the operator executes.
+- Corrected both invalid-character-code and wrong-character-type fixtures in the existing vm/graphics_operator_test.go. The tests now reach the intended character validation branch and continue to assert that all four operands remain on the stack after failure.
+- No production behavior was changed; the end-to-end widthshow execution test already exercises the correct source operand order.
+- Validation: not run in this GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, and go test ./... -json -timeout=300s. Do not treat this increment as validated until those commands pass on this exact main revision.
