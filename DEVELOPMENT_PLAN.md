@@ -1,3 +1,18 @@
+## Increment 4131 — mixed matching/non-matching reflected widthshow sequence
+
+- Added `TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix` for the sequence `ABA` with comparison code 65 ('A'), a translated non-orthogonal FontMatrix, and a reflected/sheared CTM.
+- The expected behavior is asymmetric by glyph: the first A receives the extra `widthshow` displacement before B; B advances normally; the final A begins at the accumulated position without an extra displacement after B.
+- Asserts three independent SVG and PDF glyph origins: (24.9675, 29.9), (10.461, 16.063), and (-2.5455, -4.274).
+- Test commit: `a44be34a22e555c21e90af9c16064d3298caa86d`.
+- Validation: Increment 4131 is newly added and remains unverified until focused and full tests are rerun.
+- Next: if verified, cover consecutive repeated matches and then return to converter-level PS/EPS compatibility and real-world document fixtures.
+
+## Increment 4130 — ignore non-matching widthshow character under reflected FontMatrix
+
+- User confirms `go test ./... -json -timeout=300s` passes with Increment 4130 included. Mark VERIFIED.
+- Regression uses comparison code 67 ('C') with string `AB`, asserting that the non-matching character does not add the requested displacement in either SVG or PDF.
+- Test commit: `1bca8c22804869989934c8b0683ac47f80ef0196`; plan commit: `557d62fcdb433d59d41f87d4bd7c02c389734b08`.
+
 ## Increment 4130 — ignore non-matching widthshow character under reflected FontMatrix
 
 - Added `TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFontMatrix`.
