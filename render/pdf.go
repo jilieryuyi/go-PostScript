@@ -244,6 +244,7 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	sort.Strings(fontKeys)
 	nextObjectNumber := 5 + len(fontKeys)
 	for index := range images {
+		images[index].SoftMaskObjectNumber = 0
 		images[index].ObjectNumber = nextObjectNumber
 		nextObjectNumber++
 		if len(images[index].Alpha) > 0 {
