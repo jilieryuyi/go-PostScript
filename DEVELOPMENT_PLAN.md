@@ -2856,3 +2856,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added source-level coverage for `/Helvetica 18 selectfont currentfont`, including reconstruction of the selected font and its scaled matrix, plus a no-current-font error test. Added `currentfont` to the standard operator registration test.
 - No Go tests were executed in this editing environment. Validate with `gofmt -w vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestGraphicsCurrentFont' -count=1`, and `go test ./... -json -timeout=300s`.
 - The returned dictionary is a snapshot of the renderer's current font metadata; it does not yet preserve arbitrary document-defined font dictionary entries or custom encodings.
+
+
+## Increment 3953 — StandardEncoding data model
+
+- Added the Adobe StandardEncoding 256-slot glyph-name vector and reverse lookup APIs in `graphics`.
+- Tests cover the full printable ASCII range, representative extended glyph names and ligatures, reverse lookup, and `.notdef` slots.
+- This increment does not yet route encoded bytes through `show`, `stringwidth`, SVG, or PDF; it is a foundation for VM/font integration.
