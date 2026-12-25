@@ -1,3 +1,12 @@
+## Increment 4097 — cover opaque cross-page image reuse
+
+- The user reports \`go test ./... -json -timeout=300s\` passed after Increment 4096.
+- Added regression coverage for identical opaque DeviceGray and DeviceRGB image payloads on separate pages; each pair must share one image XObject.
+- Added a negative regression proving byte-similar samples in DeviceGray and DeviceRGB do not share an XObject.
+- Normalized the image digest's alpha-presence bit to \`len(alpha) > 0\`, matching serializer/validator semantics: nil and empty alpha slices both mean an opaque image and must fingerprint identically.
+- Validation: this GitHub editing environment cannot execute Go tooling. The reported full-suite pass predates these changes. Run gofmt, the focused cross-page image tests, \`go test -race ./render\`, and the full suite.
+- Next: investigate font resource deduplication across pages using full serialized font semantics, including BaseFont, Encoding differences, and ToUnicode stream bytes; retain page-local resource names and verify distinct mappings remain distinct.
+
 ## Increment 4096 — deduplicate identical PDF image resources across pages
 
 - The user reports \`go test ./... -json -timeout=300s\` passed after Increment 4095.
