@@ -583,6 +583,14 @@ func operatorSetCMYKColor(context *ExecutionContext) error {
 			return postScriptLanguageError(ErrTypeCheck, "vm: setcmykcolor requires four finite numeric operands")
 		}
 	}
+	// Validate the colorant domain before consulting graphics state. This
+	// preserves PostScript rangecheck precedence even in partially configured
+	// execution contexts and guarantees no state or stack mutation on failure.
+	for _, value := range values {
+		if value < 0 || value > 1 {
+			return postScriptLanguageError(ErrRangeCheck, "vm: setcmykcolor colorants must be within [0,1]")
+		}
+	}
 	state, err := graphicsState(context, "setcmykcolor")
 	if err != nil {
 		return err
