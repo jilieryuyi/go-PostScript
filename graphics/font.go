@@ -250,9 +250,6 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if advanceForGlyph <= 0 {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 		}
-		if advanceForGlyph <= 0 {
-			return Point{}, fmt.Errorf("%w: no advance for font %q glyph %q (code 0x%02x)", ErrUnsupportedFontMetrics, f.Name, glyphName, glyphCode)
-		}
 		advance += advanceForGlyph
 	}
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
