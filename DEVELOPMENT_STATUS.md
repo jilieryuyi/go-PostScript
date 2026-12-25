@@ -144,3 +144,13 @@
 - Added `TestScaleFontResultRemainsExtensible`, complementing the existing `TestScaleFontPreservesCustomDictionaryEntries` regression.
 - **Validation:** source changes and regression tests committed to main. No Go runtime is available through the GitHub editing action, so gofmt and test execution are not claimed; user should rerun focused and full tests.
 - **Next:** inspect and improve font dictionary/FontMatrix behavior and continue actual text-show rendering support.
+
+
+## Increment 3892 — initial PostScript stringwidth metrics (2026-12-25)
+
+- Added 600-unit fixed advance metrics for the four standard Courier faces, covering all 8-bit string bytes. The advance vector is transformed by the selected FontMatrix's A/B components.
+- Registered VM `stringwidth`; it returns the PostScript x/y width pair, checks string read access and font selection, and leaves operands intact on all validation/metric errors.
+- Added grouped graphics and VM regression tests for scaling, non-horizontal FontMatrix advances, empty strings, Courier variants, unsupported metrics, wrong operand types, missing selected font, and stack atomicity.
+- **Scope:** Helvetica, Times, Symbol, and ZapfDingbats are not assigned guessed widths. Until their AFM data is integrated, `stringwidth` returns `invalidfont` for those fonts rather than silently producing incorrect layout.
+- **Validation:** source and tests committed to main. Go is available locally but the repository checkout is not; the network is unavailable for cloning, so gofmt and test execution could not be performed on this revision.
+- **Next:** integrate licensed Adobe AFM metrics for the remaining standard 14 fonts, then implement text-run recording and show/ashow/widthshow.
