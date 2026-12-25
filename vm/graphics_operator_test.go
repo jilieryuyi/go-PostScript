@@ -172,6 +172,20 @@ func TestDeliverPageRejectsNilContext(t *testing.T) {
 	}
 }
 
+func TestDeliverPageRejectsCounterOverflow(t *testing.T) {
+	context, err := NewExecutionContext(1, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.pagesDelivered = ^uint64(0)
+	if err := context.DeliverPage(); err == nil {
+		t.Fatal("page counter overflow was not reported")
+	}
+	if got := context.PagesDelivered(); got != ^uint64(0) {
+		t.Fatalf("delivered pages after overflow = %d; want maximum uint64", got)
+	}
+}
+
 func TestEOClipOperatorFromSourceUsesEvenOddRule(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }
