@@ -1387,8 +1387,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return fmt.Errorf("page %d /Font resource count %d does not match expected %d: %w", page.pageObject, len(fontEntries), len(page.fonts), ErrInvalidOptions)
 		}
 		for _, font := range page.fonts {
-			if fontEntries[font.name] != font.object {
-				return ErrInvalidOptions
+			actualObject, exists := fontEntries[font.name]
+			if !exists || actualObject != font.object {
+				return fmt.Errorf("page %d /Font entry /%s resolves to object %d (present=%t), expected object %d: %w", page.pageObject, font.name, actualObject, exists, font.object, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState resource dictionary validation", page.pageObject)
@@ -1400,8 +1401,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return fmt.Errorf("page %d /ExtGState resource count %d does not match expected %d: %w", page.pageObject, len(alphaEntries), len(page.alphas), ErrInvalidOptions)
 		}
 		for _, alpha := range page.alphas {
-			if alphaEntries[fmt.Sprintf("GS%03d", alpha.value)] != alpha.object {
-				return ErrInvalidOptions
+			name := fmt.Sprintf("GS%03d", alpha.value)
+			actualObject, exists := alphaEntries[name]
+			if !exists || actualObject != alpha.object {
+				return fmt.Errorf("page %d /ExtGState entry /%s resolves to object %d (present=%t), expected object %d: %w", page.pageObject, name, actualObject, exists, alpha.object, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d XObject resource dictionary validation", page.pageObject)
