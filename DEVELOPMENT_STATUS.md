@@ -740,3 +740,12 @@
 - Added graphics and VM tests for metric/raster remapping, Encoding round trips through font dictionaries and scalefont, malformed Encoding rejection, and preservation by the public Font.Scale API.
 - User reported `go test ./... -json -timeout=300s` passing on the immediately preceding main revision. This increment has not been run through gofmt or Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.
 - SVG/PDF output still serializes original text bytes without custom Differences/ToUnicode; non-ASCII glyph metrics and outlines remain unsupported.
+
+
+## Increment 3955 — vector backend glyph-name encoding (2026-12-25)
+
+- TextOperation snapshots now preserve the selected font's Encoding vector.
+- SVG converts encoded bytes through glyph names into Unicode for supported names, including StandardEncoding quoteleft/quoteright and common Latin symbols/ligatures. Unknown glyph names and .notdef fail explicitly.
+- PDF resources now declare StandardEncoding instead of WinAnsiEncoding so StandardEncoding punctuation codes address the intended glyphs. PDF currently rejects custom Encoding vectors explicitly; Differences and ToUnicode generation remain future work.
+- Added renderer regression tests for StandardEncoding punctuation, custom Encoding SVG output, and PDF custom-encoding rejection.
+- User reported the full Go test suite passing on the immediately preceding revision. This increment has not been gofmt'd or tested in the GitHub editing environment; no current-HEAD test pass is claimed.
