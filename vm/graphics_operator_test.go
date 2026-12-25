@@ -2,8 +2,8 @@ package vm
 
 import (
 	"errors"
-	"math"
 	"image/color"
+	"math"
 	"reflect"
 	"testing"
 
