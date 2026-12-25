@@ -4066,3 +4066,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No Go execution is available in this editing session. Run gofmt -w graphics/state_test.go, then go test ./graphics -run 'TestDashPath(PreservesSubPicometerNativeDashIntervals|CarriesTinyDashPhaseAcrossNativeCubicSegments)' -count=1 -v and go test ./... -json -timeout=300s.
 - The user-provided want-25 failure text is still from a checkout predating Increment 4046; the current main test has explicit 25_periods and 50_periods subtests and includes final-run diagnostics. Do not treat that stale output as validation of the current source.
 - Next: inspect any failure from the new adjacent-cubic test, then continue with tiny dash phase across mixed line/cubic segments and non-axis-aligned cubics.
+
+## Increment 4048 — preserve tiny dash phase across mixed line/cubic geometry
+
+- Added `TestDashPathCarriesTinyDashPhaseAcrossLineAndCubicSegments` in the existing graphics state test file.
+- The regression uses a tiny line followed by a collinear native cubic; their shared boundary falls halfway through an on interval in a 50-period dash pattern.
+- Asserted the exact 50 painted-run count and that the crossing run retains both native line and cubic commands, covering phase continuity and vector-command preservation across mixed segment types.
+- Test commit: a4175c55debf78eacf56bce269e618f5d230af9a.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this test was added. This editing session has GitHub source access but no Go execution environment; gofmt, focused tests, and the full suite remain unexecuted here and must not be inferred as passing.
+- Next: extend the same boundary/phase regression to non-axis-aligned cubic geometry under a non-identity CTM, then run focused and full Go tests in a Go-enabled checkout.
+
