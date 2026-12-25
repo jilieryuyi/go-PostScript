@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4105 compile blockers fixed
+
+- User reports package compilation failures: four malformed multi-character rune literals in `render/pdf.go` and `mutatePageObject` referenced before its local declaration in `render/render_test.go`.
+- Corrected whitespace rune literals to actual tab/CR/LF rune values.
+- Moved the local page-object mutation helper before its first use.
+- Commits: `ab78cdf12a0d097c00bc42a958627551f94fc33b` (source), `3e792d111189ba76154616f01d91120cc26b75e2` (tests).
+- Full test suite has not yet been rerun; earlier runtime regressions from Increment 4105 remain unresolved until verified.
+
 ## 2026-12-26 — Increment 4105 test failure and diagnosis
 
 - User reports 21 failures in `go test ./... -json -timeout=300s`; representative failures are PDF vector ligature/ToUnicode and font-encoding cases, all returning `invalid PDF resource object type`.
