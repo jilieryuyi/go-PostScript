@@ -1023,3 +1023,12 @@ The initial inventory note overstated the object package production-file count. 
 - The user's `go test ./... -json -timeout=300s` all-pass result is user-reported. No local repository checkout is available here, so `sh -n`, the Go test command, and coverage execution were not independently run.
 - Next: validate the corrected script in a runnable checkout, obtain four profiles, and add tests only for measured uncovered blocks in the existing seven test files.
 - **Status: parser defect fixed in main; actual coverage percentages remain unmeasured. CI ignored.**
+
+
+## Increment 3781 — shell-gate smoke validation and user test checkpoint (2026-12-25)
+- Re-read live `main`; the coverage parser now extracts field 2 from the `total:` row.
+- Local POSIX `sh -n` syntax check on a standalone mirror of the committed script structure passed. A smoke test of the `total: 100.0%` row returned `100.0%`.
+- User reports `go test ./... -json -timeout=300s` passes all tests; this is not represented as an independently executed repository test.
+- The repository checkout is still unavailable to the local runtime, so the committed script itself has not been executed against Go packages. Actual Lexer/Object/Parser/VM coverage totals and profiles remain unknown.
+- Next: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout and use measured zero-count blocks to add cases to the existing seven test files. CI ignored.
+- **Status: shell/parser smoke checks PASS; full suite PASS (user-reported); language coverage and fuzz not measured/run here.**
