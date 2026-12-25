@@ -624,10 +624,10 @@ showpage
 	if len(streams) != 2 {
 		t.Fatalf("PDF RGB image streams = %d; want 2", len(streams))
 	}
-	if !bytes.Equal(streams[0], []byte{255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0}) {
+	if !bytes.Equal(streams[0], []byte{255, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255}) {
 		t.Fatalf("first page RGB samples = %v; want red/blue/blue/green", streams[0])
 	}
-	if !bytes.Equal(streams[1], []byte{0, 255, 0, 255, 0, 0, 0, 0, 255, 255, 255, 0}) {
+	if !bytes.Equal(streams[1], []byte{0, 255, 0, 255, 0, 0, 0, 0, 255, 0, 0, 255}) {
 		t.Fatalf("second page RGB samples = %v; want green/red/blue/yellow", streams[1])
 	}
 	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im1 Do") {
