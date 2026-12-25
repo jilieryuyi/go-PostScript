@@ -316,7 +316,7 @@ showpage
 		t.Errorf("empty first SVG page unexpectedly contains clipping or paint elements: %s", firstSVG)
 	}
 	if !strings.Contains(secondSVG, "<clipPath ") ||
-		!strings.Contains(secondSVG, "clip-path=\\"url(#clip-0-0)\\"") ||
+		!strings.Contains(secondSVG, `clip-path="url(#clip-0-0)"`) ||
 		!strings.Contains(secondSVG, "<path ") {
 		t.Errorf("second SVG page did not retain and apply the first-page clipping path: %s", secondSVG)
 	}
@@ -335,33 +335,33 @@ showpage
 	pdf := pdfOutput.Bytes()
 	contentObject := func(number int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
 		start := bytes.Index(pdf, header)
 		if start < 0 {
 			t.Fatalf("PDF content object %d is missing", number)
 		}
 		start += len(header)
-		end := bytes.Index(pdf[start:], []byte("\\nendobj"))
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
 		if end < 0 {
 			t.Fatalf("PDF content object %d is unterminated", number)
 		}
 		body := string(pdf[start : start+end])
-		stream := strings.Index(body, "stream\\n")
+		stream := strings.Index(body, "stream\n")
 		if stream < 0 {
 			t.Fatalf("PDF object %d has no content stream: %s", number, body)
 		}
-		stream += len("stream\\n")
+		stream += len("stream\n")
 		streamEnd := strings.Index(body[stream:], "endstream")
 		if streamEnd < 0 {
 			t.Fatalf("PDF object %d has no endstream marker: %s", number, body)
 		}
 		return body[stream : stream+streamEnd]
 	}
-	if strings.Contains(contentObject(4), "W\\n") {
+	if strings.Contains(contentObject(4), "W\n") {
 		t.Errorf("first PDF page unexpectedly contains a clipping operator: %s", contentObject(4))
 	}
 	secondContent := contentObject(6)
-	if !strings.Contains(secondContent, "W\\nn\\n") || !strings.Contains(secondContent, "f\\n") {
+	if !strings.Contains(secondContent, "W\nn\n") || !strings.Contains(secondContent, "f\n") {
 		t.Errorf("second PDF page did not retain and apply the clipping path: %s", secondContent)
 	}
 }
