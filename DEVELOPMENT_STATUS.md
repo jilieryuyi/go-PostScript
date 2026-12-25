@@ -1107,3 +1107,11 @@
 - Corrected expected matrices using the coordinate convention already covered by `TestRenderPDFImageRetainsClipAndImageTransform`: PDF image placement flips the PostScript Y axis and adjusts translation.
 - Corrected test commit: `0736cd4edc24f111a7cec34bf5bf8d8b83717d7e`.
 - Focused and full-suite validation remain pending.
+
+
+## Increment 3992 follow-up — repair malformed Go string literals (2026-12-25)
+
+- Fixed the reported package compile error in `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` (unterminated string literal at the PDF object header).
+- Rewrote the affected test function with escaped newline sequences in ordinary Go strings; retained the distinct per-page clipping and image-matrix checks.
+- Commit: `4ed5bc1877620d18ca0f6c9bec0adbe6c64cbac8`.
+- **Validation pending:** no Go execution is available in this session. The compile fix must be verified with gofmt, the focused test, and the full suite.
