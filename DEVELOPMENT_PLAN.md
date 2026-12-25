@@ -3966,3 +3966,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add a linear cubic regression where a 1e-14 arc fraction must map to the corresponding parameter.
 - Run gofmt, focused cubic parameter/integration tests, and the full suite on latest main.
 
+
+
+## Increment 4038 — curved cubic arc-distance inversion round trips
+
+- Status: IN_PROGRESS (round-trip regression committed; Go validation pending).
+- Test multiple arc fractions on a curved cubic using a non-uniform sheared CTM metric.
+- Verify that integration followed by inverse parameter lookup recovers each original parameter within a tolerance appropriate to the adaptive integrator.
+- Run gofmt, focused inversion/scale tests, and the full suite on latest main.
+
