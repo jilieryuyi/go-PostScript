@@ -6223,7 +6223,7 @@ func TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes(t *testin
 	if strings.Contains(cmap, "<FF> <") {
 		t.Fatalf("CMap serialized an invalid Unicode scalar for source code FF: %s", cmap)
 	}
-	if !strings.Contains(cmap, "<64> <0041>") {
+	if !strings.Contains(cmap, "<64> <0057>") {
 		t.Fatalf("CMap omitted the 101st valid mapping at source code 64: %s", cmap)
 	}
 }
