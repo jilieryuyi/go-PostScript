@@ -1292,3 +1292,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added one table-driven case per built-in operator name to force every duplicate-registration error path, including `cleardictstack`.
 - Added coverage for the panic wrapper and nil/scope registry helpers.
 - Test source is committed but not executed here. Remaining VM operator domains are still being authored; no user validation requested yet. CI ignored.
+
+
+## Increment 3808 — Object file boundary tests added
+- Added `BytesAvailable` cases for deferred data-EOF state with and without queued pushback.
+- Added `Flush` missing-writer and missing-reader endpoint cases.
+- The previously reported Object blocks now have targeted tests authored across composite access, dictionary key validation/equality, conversion, availability, and flush paths. Fresh coverage is still required to identify any residual/unreachable blocks.
+- No Go tests executed here; do not treat the coverage target as closed until user-run results confirm it. CI ignored.

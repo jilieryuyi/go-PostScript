@@ -35434,3 +35434,39 @@ func TestFileBytesAvailableDeferredNonEOFErrorBranches(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFileBytesAvailableDeferredDataEOFAndPushbackBranches(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		hasPending bool
+		want       int64
+	}{
+		{name: "deferred data EOF without pushback", hasPending: false, want: -1},
+		{name: "deferred data EOF with pushback", hasPending: true, want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file := &File{
+				reader:         bytes.NewBufferString("unread"),
+				access:         FileReadOnly,
+				eof:            true,
+				pendingErr:     errors.New("deferred non-EOF terminal marker"),
+				hasPending:     tc.hasPending,
+				pendingDataEOF: false,
+			}
+			got, err := file.BytesAvailable()
+			if err != nil || got != tc.want {
+				t.Fatalf("BytesAvailable() = %d, %v; want %d, nil", got, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestFileFlushRejectsMissingReadableOrWritableEndpoints(t *testing.T) {
+	if err := (&File{access: FileWriteOnly}).Flush(); err == nil {
+		t.Fatal("Flush accepted a writable file without a writer")
+	}
+	if err := (&File{access: FileReadOnly}).Flush(); err == nil {
+		t.Fatal("Flush accepted a readable file without a reader")
+	}
+}
