@@ -175,3 +175,13 @@
 - Added grouped graphics tests for singular and non-finite matrices; existing Courier metrics and unsupported-font behavior remain unchanged.
 - **Validation:** source and tests committed to main. gofmt and Go tests have not been run in this environment.
 - **Next:** integrate licensed standard-font AFM metrics and implement a shared text-run representation before exposing `show` to render backends.
+
+
+## Increment 3895 — standard-font ASCII AFM advances (2026-12-25)
+
+- Added glyph-space advance tables for printable ASCII (bytes 32–126) in Helvetica and Times-Roman, using the Adobe standard-font AFM widths.
+- `Font.StringWidth` now sums actual per-glyph advances for these two faces and transforms the result through FontMatrix A/B. Courier remains fixed-width.
+- Unsupported font faces and non-printable/extended bytes continue to return `ErrUnsupportedFontMetrics`; the implementation does not guess missing encoding metrics.
+- Added grouped graphics tests for "Hello", punctuation, empty strings, and unsupported encodings; updated the VM unsupported-font fixture.
+- **Validation:** user reports the full suite passed on the prior revision. This increment has not been run through gofmt or Go tests in the current environment.
+- **Next:** extend AFM coverage to the remaining Helvetica/Times faces and implement a shared text-run representation for actual output backends.
