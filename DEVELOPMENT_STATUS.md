@@ -746,7 +746,7 @@
 
 - TextOperation snapshots now preserve the selected font's Encoding vector.
 - SVG converts encoded bytes through glyph names into Unicode for supported names, including StandardEncoding quoteleft/quoteright and common Latin symbols/ligatures. Unknown glyph names and .notdef fail explicitly.
-- PDF resources now declare StandardEncoding instead of WinAnsiEncoding so StandardEncoding punctuation codes address the intended glyphs. PDF currently rejects custom Encoding vectors explicitly; Differences and ToUnicode generation remain future work.
+- PDF resources now declare StandardEncoding instead of WinAnsiEncoding so StandardEncoding punctuation codes address the intended glyphs. Increment 3956 supersedes this limitation: PDF now emits custom Encoding Differences and ToUnicode CMaps for supported glyph-name mappings.
 - Added renderer regression tests for StandardEncoding punctuation, custom Encoding SVG output, PDF custom-encoding rejection, glyph-name Unicode mappings, and StandardEncoding identity detection.
 - User reported the full Go test suite passing on the immediately preceding revision. This increment has not been gofmt'd or tested in the GitHub editing environment; no current-HEAD test pass is claimed.
 
