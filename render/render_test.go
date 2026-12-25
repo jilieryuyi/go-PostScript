@@ -68,7 +68,10 @@ func TestRenderEPSSetGrayRectFill(t *testing.T) {
 
 
 func TestRenderEPSShowPageKeepsCompletedRasterPage(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 10 10\\n1 0 0 setrgbcolor 2 2 6 6 rectfill showpage\\n")
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 2 2 6 6 rectfill showpage
+`)
 	surface, _, err := Render(source, Options{})
 	if err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(5, 5); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("pixel after showpage = %+v; want retained opaque red page", got) }
