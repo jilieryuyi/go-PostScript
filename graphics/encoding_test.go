@@ -67,6 +67,17 @@ func TestStandardEncodingNotdefAndUnknownGlyph(t *testing.T) {
 }
 
 
+func TestStandardEncodingGlyphsHaveUnicodeMappings(t *testing.T) {
+	for code, name := range standardEncodingGlyphNames {
+		if name == "" {
+			continue
+		}
+		if _, ok := GlyphNameUnicode(name); !ok {
+			t.Errorf("StandardEncoding code %d glyph %q has no Unicode mapping", code, name)
+		}
+	}
+}
+
 func TestGlyphNameUnicode(t *testing.T) {
 	cases := map[string]rune{
 		"A": 'A',
