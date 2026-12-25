@@ -166,7 +166,13 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) (err 
 
 // NewStandardOperatorRegistryWithError creates the core operator set and reports invalid built-in registrations.
 func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
-	registry := NewOperatorRegistry()
+	return newStandardOperatorRegistryWithError(NewOperatorRegistry())
+}
+
+func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*OperatorRegistry, error) {
+	if registry == nil {
+		return nil, fmt.Errorf("vm: nil operator registry")
+	}
 	if err := registry.Register("dup", operatorDup); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -501,7 +507,10 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 // constructor is used internally so invalid built-in definitions cannot be
 // silently ignored. A failure indicates a programming error in this fixed set.
 func NewStandardOperatorRegistry() *OperatorRegistry {
-	registry, err := NewStandardOperatorRegistryWithError()
+	return mustStandardOperatorRegistry(NewStandardOperatorRegistryWithError())
+}
+
+func mustStandardOperatorRegistry(registry *OperatorRegistry, err error) *OperatorRegistry {
 	if err != nil {
 		panic(err)
 	}

@@ -91294,3 +91294,70 @@ func TestNewInterpreterRejectsMalformedConstructionInputs(t *testing.T) {
 		t.Fatal("NewInterpreter accepted incomplete permanent dictionary metadata")
 	}
 }
+
+
+// TestStandardOperatorRegistryRejectsEveryDuplicateBuiltinRegistration
+// exercises each constructor registration failure path with an injected
+// pre-existing name while preserving the public fresh-registry constructor.
+func TestStandardOperatorRegistryRejectsEveryDuplicateBuiltinRegistration(t *testing.T) {
+	if _, err := newStandardOperatorRegistryWithError(nil); err == nil {
+		t.Fatal("internal standard registry constructor accepted nil registry")
+	}
+	names := []string{"dup", "exch", "pop", "clear", "count", "countdictstack", "dictstack", "cleardictstack", "countexecstack", "execstack", "add", "sub", "mul", "div", "idiv", "mod", "dict", "def", "begin", "end", "currentdict", "load", "store", "where", "systemdict", "userdict", "exec", "cvs", "cvrs", "bind", "if", "ifelse", "repeat", "loop", "exit", "stop", "stopped", "for", "forall", "array", "length", "maxlength", "known", "undef", "get", "put", "aload", "astore", "copy", "index", "roll", "mark", "cleartomark", "counttomark", "string", "token", "read", "bytesavailable", "write", "closefile", "flushfile", "readhexstring", "readstring", "writestring", "writehexstring", "readline", "getinterval", "putinterval", "search", "anchorsearch", "eq", "ne", "lt", "le", "gt", "ge", "and", "or", "xor", "not", "bitshift", "neg", "abs", "ceiling", "floor", "round", "truncate", "sqrt", "ln", "log", "sin", "cos", "atan", "exp", "rand", "srand", "rrand", "type", "readonly", "executeonly", "noaccess", "xcheck", "rcheck", "wcheck", "cvx", "cvlit", "cvi", "cvr", "cvn"}
+	for _, name := range names {
+		t.Run(name, func(t *testing.T) {
+			registry := NewOperatorRegistry()
+			if err := registry.Register(name, func(*ExecutionContext) error { return nil }); err != nil {
+				t.Fatalf("pre-register %q: %v", name, err)
+			}
+			got, err := newStandardOperatorRegistryWithError(registry)
+			if err == nil {
+				t.Fatalf("standard registration accepted duplicate built-in %q", name)
+			}
+			if got != nil {
+				t.Fatalf("failed standard registration returned registry %#v", got)
+			}
+			if !strings.Contains(err.Error(), name) {
+				t.Fatalf("duplicate registration error %q does not identify %q", err, name)
+			}
+		})
+	}
+}
+
+func TestMustStandardOperatorRegistryFailureAndSuccess(t *testing.T) {
+	registry := NewOperatorRegistry()
+	if got := mustStandardOperatorRegistry(registry, nil); got != registry {
+		t.Fatalf("mustStandardOperatorRegistry returned %#v, want original registry", got)
+	}
+	func() {
+		defer func() {
+			if recovered := recover(); recovered == nil {
+				t.Fatal("mustStandardOperatorRegistry did not panic on constructor error")
+			}
+		}()
+		_ = mustStandardOperatorRegistry(nil, errors.New("synthetic registration failure"))
+	}()
+}
+
+func TestOperatorRegistryNilAndScopeRegistrationBranches(t *testing.T) {
+	var nilRegistry *OperatorRegistry
+	if err := nilRegistry.Register("custom", func(*ExecutionContext) error { return nil }); err == nil {
+		t.Fatal("nil registry Register succeeded")
+	}
+	if err := nilRegistry.registerScopeOperator("custom", func(*ExecutionContext) error { return nil }); err == nil {
+		t.Fatal("nil registry registerScopeOperator succeeded")
+	}
+	if nilRegistry.isScopeOperator("custom") {
+		t.Fatal("nil registry reported a scope operator")
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.registerScopeOperator("scope", func(*ExecutionContext) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if !registry.isScopeOperator("scope") || registry.isScopeOperator("ordinary") {
+		t.Fatal("scope-operator membership was not maintained")
+	}
+	if err := registry.registerScopeOperator("scope", func(*ExecutionContext) error { return nil }); err == nil {
+		t.Fatal("duplicate scope operator registration succeeded")
+	}
+}
