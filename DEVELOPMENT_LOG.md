@@ -15740,3 +15740,8 @@ The initial inventory note overstated the object package production-file count. 
 - Added grouped tests for division type/range behavior and dictionary load/store/where semantics, including stack-overflow atomicity.
 - Added currentdict/systemdict/userdict initialization and identity checks.
 - Preserved the existing VM test file; Go tests not run in this session. Continue remaining operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3813: VM dictionary/array metadata operators
+- Added grouped coverage for maxlength, known, undef, get, and put error/success boundaries, including read-only dictionary and byte-range checks.
+- Preserved the consolidated VM test file. No Go test execution in this runtime; continue the remaining operator domains before user validation. CI ignored.

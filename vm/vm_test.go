@@ -92193,3 +92193,130 @@ func TestOperatorArithmeticAndDictionaryLookupBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOperatorDictionaryArrayMetadataAndAccessBranches(t *testing.T) {
+	t.Run("maxlength malformed and valid", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.DictionaryKind, Value: "bad"},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(value)
+			if err := operatorMaxLength(context); err == nil {
+				t.Errorf("maxlength accepted %#v", value)
+			}
+		}
+		context, _ := NewExecutionContext(4, 4, 20)
+		dictionary, _ := object.NewDictionary(7)
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		if err := operatorMaxLength(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Value != int64(7) {
+			t.Fatalf("maxlength result = %#v; want 7", got)
+		}
+	})
+
+	t.Run("known and undef dictionary errors and success", func(t *testing.T) {
+		for _, operator := range []struct {
+			name string
+			run  func(*ExecutionContext) error
+		}{
+			{name: "known", run: operatorKnown},
+			{name: "undef", run: operatorUndef},
+		} {
+			t.Run(operator.name+" wrong container", func(t *testing.T) {
+				context, _ := NewExecutionContext(4, 4, 20)
+				_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+				_ = context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"})
+				if err := operator.run(context); err == nil {
+					t.Fatal("operator accepted non-dictionary container")
+				}
+			})
+			t.Run(operator.name+" malformed container", func(t *testing.T) {
+				context, _ := NewExecutionContext(4, 4, 20)
+				_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: "bad"})
+				_ = context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"})
+				if err := operator.run(context); err == nil {
+					t.Fatal("operator accepted malformed dictionary payload")
+				}
+			})
+		}
+
+		dictionary, _ := object.NewDictionary(2)
+		key := object.Object{Kind: object.LiteralNameKind, Value: "present"}
+		_ = dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		known, _ := NewExecutionContext(4, 4, 20)
+		_ = known.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		_ = known.OperandStack.Push(key)
+		if err := operatorKnown(known); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := known.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("known result = %#v; want true", got)
+		}
+
+		absent, _ := NewExecutionContext(4, 4, 20)
+		_ = absent.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		_ = absent.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "absent"})
+		if err := operatorKnown(absent); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := absent.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("known missing result = %#v; want false", got)
+		}
+
+		readOnly, _ := object.NewDictionary(1)
+		_ = readOnly.SetAccess(object.ReadOnly)
+		undef, _ := NewExecutionContext(4, 4, 20)
+		_ = undef.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: readOnly})
+		_ = undef.OperandStack.Push(key)
+		if err := operatorUndef(undef); err == nil {
+			t.Fatal("undef modified a read-only dictionary")
+		}
+	})
+
+	t.Run("get dictionary and malformed container branches", func(t *testing.T) {
+		dictionary, _ := object.NewDictionary(1)
+		_ = dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "x"}, object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		_ = context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "missing"})
+		if err := operatorGet(context); err == nil {
+			t.Fatal("get accepted missing dictionary key")
+		}
+		malformed, _ := NewExecutionContext(4, 4, 20)
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: "bad"})
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"})
+		if err := operatorGet(malformed); err == nil {
+			t.Fatal("get accepted malformed dictionary payload")
+		}
+		unsupported, _ := NewExecutionContext(4, 4, 20)
+		_ = unsupported.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = unsupported.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		if err := operatorGet(unsupported); err == nil {
+			t.Fatal("get accepted unsupported container")
+		}
+	})
+
+	t.Run("put dictionary access and string byte range", func(t *testing.T) {
+		readOnly, _ := object.NewDictionary(1)
+		_ = readOnly.SetAccess(object.ReadOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: readOnly})
+		_ = context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorPut(context); err == nil {
+			t.Fatal("put modified read-only dictionary")
+		}
+		stringContext, _ := NewExecutionContext(4, 4, 20)
+		str := object.NewString([]byte("a"))
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(256)})
+		if err := operatorPut(stringContext); err == nil {
+			t.Fatal("put accepted string byte outside [0,255]")
+		}
+	})
+}
