@@ -2102,7 +2102,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 ## Increment 3873 — CTM-aware vector dash runs
 
 - [x] Preserve the stroke-time CTM in each immutable graphics paint operation.
-- [x] Expose a shared `graphics.DashPath` helper that applies the same user-space dash metric used by raster strokes, restarting phase per subpath.
+- [x] Expose a shared `graphics.DashPath` helper that applies the same user-space dash metric used by raster strokes, restarting phase per subpath, and safely rejects invalid public pattern/phase inputs.
 - [x] Update SVG and PDF backends to emit explicit dash path runs rather than applying raw dash arrays to already transformed device-space paths.
 - [x] Add render integration coverage for phase handling in identity CTM and nonuniform x scaling in both SVG and PDF.
 - [ ] Run gofmt, focused graphics/render tests, and the full suite against this exact main revision.
