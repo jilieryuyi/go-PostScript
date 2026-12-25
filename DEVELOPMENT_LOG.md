@@ -16133,3 +16133,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 4eb35ea39dfeb665ded6f21643ffece0a687a208; 5fd6d72bc2ce191a745f2a2159e9af9a70d2addb.
 - Validation pending: the user's failure report applies to the prior HEAD; this correction has not yet been executed under Go tests.
 
+
+## 2026-12-26 — Increment 3977: remove stale glyphCode reference
+- User reported graphics package compilation failing at graphics/font.go:254 because glyphCode was undefined.
+- Inspection found an obsolete duplicate advanceForGlyph validation branch left behind by the glyph-name-aware StringWidth refactor. It referenced the removed glyphCode local despite an identical preceding guard already handling unsupported advances.
+- Removed the redundant branch, preserving the active validation and diagnostic.
+- Commit: dbb9d7ef053d82c6070e08bf63d416c7da55401e.
+- Validation pending: this environment cannot execute Go tests; run focused graphics tests and go test ./... -json -timeout=300s on the updated HEAD.
+
