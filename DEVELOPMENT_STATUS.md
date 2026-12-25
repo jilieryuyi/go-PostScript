@@ -758,3 +758,11 @@
 - Font resource identity includes its Encoding vector, preventing different custom mappings of one base font from sharing an incorrect resource.
 - Unsupported glyph names and .notdef text fail explicitly. Added PDF regression coverage for code 65 mapped to quoteright, asserting Differences, ToUnicode, and the encoded content byte.
 - User reported the full test suite passing on the immediately preceding revision. This increment has not been gofmt'd or run through Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.
+
+
+## Increment 3957 — complete Unicode scalar encoding in PDF ToUnicode CMaps
+
+- ToUnicode destination strings now encode all valid Unicode scalar values as UTF-16BE, including supplementary-plane characters represented by surrogate pairs.
+- Invalid Unicode scalar values are excluded before the CMap `beginbfchar` count is emitted, keeping declared entry counts consistent with actual mappings.
+- Empty mappings no longer emit an empty `beginbfchar` section.
+- Added focused tests for BMP and supplementary mappings, invalid scalar filtering, and empty maps. The user reported the previous full test run passed; this increment has not been run through Go tests or gofmt in this environment.
