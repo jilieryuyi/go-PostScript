@@ -1,3 +1,12 @@
+## Increment 4109 — verify PDF image and soft-mask stream lengths
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4108.
+- Added a shared serialized-stream validator that parses the declared direct `/Length` and compares it with the exact byte count between the PDF `stream` and `endstream` delimiters.
+- Applied the check to image XObjects and soft masks, and require soft masks to declare FlateDecode consistently with the writer.
+- Extended the PDF resource-object fixture with explicit image and mask stream lengths, plus negative regressions for mismatched image and soft-mask lengths.
+- Validation: changes committed to `main`; the GitHub editing connection cannot run Go tests. The reported full-suite pass predates this increment. Run gofmt and `go test ./... -json -timeout=300s` against the updated commit.
+- Next: add an end-to-end multi-page PDF regression combining RGB, grayscale, and alpha-bearing images, checking decoded sample bytes and shared-resource behavior.
+
 ## Increment 4108 — validate serialized PDF image object semantics
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4107.
