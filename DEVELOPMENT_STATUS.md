@@ -974,3 +974,10 @@
 - User confirmed `go test ./... -json -timeout=300s` passed on prior HEAD `374b3bf`. The newly added test is unverified until the suite is rerun on this commit.
 
 - Follow-up source review corrected the new test's PDF newline markers to construct newline bytes explicitly; the Go source no longer contains literal line breaks inside quoted string literals.
+
+
+## Increment 3978 — StandardEncoding restoration and PDF resource reuse (2026-12-25)
+
+- Added `TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding`: a single-page Helvetica program switches custom Encoding[A]=B → StandardEncoding → custom Encoding[A]=B.
+- Assertions require exactly two PDF font resources, custom Differences/ToUnicode B mapping, standard Encoding with no Differences and A→U+0041 mapping, and content selection F1/F2/F1. This guards against both resource aliasing and unnecessary duplicate resource creation after restoring a standard encoding.
+- Validation is pending on the new HEAD; the user's earlier full-suite pass applies only to the previous commit.
