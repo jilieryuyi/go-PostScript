@@ -5663,3 +5663,25 @@ func TestPDFRasterPixelSamplesRejectsInvalidRGBAStorage(t *testing.T) {
 		})
 	}
 }
+
+
+func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T) {
+	pixels := &image.RGBA{
+		Pix:    make([]byte, 12),
+		Stride: 8,
+		Rect:   image.Rect(-3, -2, -2, 0),
+	}
+	pixels.SetRGBA(-3, -2, color.RGBA{R: 11, G: 22, B: 33, A: 255})
+	pixels.SetRGBA(-3, -1, color.RGBA{R: 44, G: 55, B: 66, A: 128})
+
+	rgb, alpha, err := pdfRasterPixelSamples(pixels)
+	if err != nil {
+		t.Fatalf("encode padded negative-origin RGBA: %v", err)
+	}
+	if got, want := rgb, []byte{11, 22, 33, 44, 55, 66}; !bytes.Equal(got, want) {
+		t.Fatalf("RGB samples = %v; want %v", got, want)
+	}
+	if got, want := alpha, []byte{255, 128}; !bytes.Equal(got, want) {
+		t.Fatalf("alpha samples = %v; want %v", got, want)
+	}
+}
