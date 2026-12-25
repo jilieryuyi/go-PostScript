@@ -1,3 +1,10 @@
+## Increment 3966 — decode UTF-16 surrogate pairs in Adobe uni glyph names
+
+- Correct `GlyphNameUnicodeSequence` to interpret multi-unit Adobe `uniXXXX...` glyph names as UTF-16 code-unit sequences, including valid high/low surrogate pairs for supplementary-plane characters.
+- Reject isolated, reversed, and mismatched surrogates instead of emitting invalid scalar values or silently replacing them.
+- Preserve existing multi-scalar BMP decoding, underscore composition, suffix handling, and strict malformed-name behavior.
+- Add regressions for a supplementary emoji, mixed supplementary/BMP sequence, underscore composition, and malformed surrogate layouts. User reports the complete Go suite passed before this increment; post-change validation remains required.
+
 ## Increment 3965 — preserve Core 14 font faces in SVG
 
 - Normalize recognized PostScript Core 14 face names to stable SVG font families (Courier, Helvetica, Times) and express bold/italic/oblique variants with `font-weight` and `font-style`.
