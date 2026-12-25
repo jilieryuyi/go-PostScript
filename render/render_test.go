@@ -6173,6 +6173,29 @@ endcodespacerange`,
 	}
 }
 
+func TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes(t *testing.T) {
+	mapping := make(map[byte][]rune, 102)
+	for code := 0; code <= 100; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code%26)}
+	}
+	// Invalid Unicode scalar values must not leak into UTF-16BE CMap output.
+	mapping[0xFF] = []rune{rune(0xD800)}
+
+	cmap := string(pdfToUnicodeCMapSequences(mapping))
+	if got := strings.Count(cmap, "beginbfchar"); got != 2 {
+		t.Fatalf("CMap bfchar block count = %d; want 2 (100 + 1 valid entries): %s", got, cmap)
+	}
+	if !strings.Contains(cmap, "100 beginbfchar\n") || !strings.Contains(cmap, "1 beginbfchar\n") {
+		t.Fatalf("CMap did not split entries into 100-entry blocks: %s", cmap)
+	}
+	if strings.Contains(cmap, "<FF> <") {
+		t.Fatalf("CMap serialized an invalid Unicode scalar for source code FF: %s", cmap)
+	}
+	if !strings.Contains(cmap, "<64> <0041>") {
+		t.Fatalf("CMap omitted the 101st valid mapping at source code 64: %s", cmap)
+	}
+}
+
 func TestRenderPNGAndJPEGPages(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
