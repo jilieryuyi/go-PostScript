@@ -339,6 +339,54 @@ func TestBezierClipUsesFlattenedGeometryUnderCTM(t *testing.T) {
 	}
 }
 
+func TestBezierClipStoresDeviceSpaceGeometryForAffineTransforms(t *testing.T) {
+	cases := []struct {
+		name string
+		matrix Matrix
+	}{
+		{name: "rotation", matrix: Matrix{A: 0, B: 1, C: -1, D: 0, TX: 24, TY: 4}},
+		{name: "shear", matrix: Matrix{A: 1, B: 0.25, C: 0.5, D: 1, TX: 2, TY: 3}},
+		{name: "nonuniform-scale", matrix: Matrix{A: 2, D: 0.5, TX: 1, TY: 2}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 64)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetCTM(tc.matrix); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 8); err != nil { t.Fatal(err) }
+			if err := state.CurveTo(2, 2, 10, 2, 10, 8); err != nil { t.Fatal(err) }
+			if err := state.LineTo(2, 10); err != nil { t.Fatal(err) }
+			if err := state.ClosePath(); err != nil { t.Fatal(err) }
+			if err := state.Clip(); err != nil { t.Fatal(err) }
+			state.NewPath()
+			if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+			if err := state.LineTo(3, 1); err != nil { t.Fatal(err) }
+			if err := state.LineTo(3, 3); err != nil { t.Fatal(err) }
+			if err := state.ClosePath(); err != nil { t.Fatal(err) }
+			if err := state.Fill(); err != nil { t.Fatal(err) }
+			operations := state.Operations()
+			if len(operations) != 1 || len(operations[0].ClipPaths) != 1 || len(operations[0].ClipPaths[0].Path) != 1 {
+				t.Fatalf("paint operations = %#v; want one operation with one clip subpath", operations)
+			}
+			path := operations[0].ClipPaths[0].Path[0]
+			if got, want := path.Points[0], tc.matrix.Transform(Point{X: 2, Y: 8}); got != want {
+				t.Fatalf("transformed clip start = %#v; want %#v", got, want)
+			}
+			if len(path.Segments) == 0 || path.Segments[0].Command != PathSegmentCubic {
+				t.Fatalf("clip segments = %#v; want native cubic as first segment", path.Segments)
+			}
+			if got, want := path.Segments[0].Control1, tc.matrix.Transform(Point{X: 2, Y: 2}); got != want {
+				t.Fatalf("transformed first cubic control = %#v; want %#v", got, want)
+			}
+			if got, want := path.Segments[0].Control2, tc.matrix.Transform(Point{X: 10, Y: 2}); got != want {
+				t.Fatalf("transformed second cubic control = %#v; want %#v", got, want)
+			}
+		})
+	}
+}
+
 func TestClipWithEmptyPathProducesEmptyClip(t *testing.T) {
 	surface, err := raster.NewSurface(4, 4)
 	if err != nil { t.Fatal(err) }
