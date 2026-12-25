@@ -535,7 +535,13 @@ func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matr
 
 // DrawColorImage paints an interleaved RGB image using 8-bit samples.
 func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, 8, imageMatrix, data, 3)
+	return s.DrawColorImageBits(width, height, 8, imageMatrix, data)
+}
+
+// DrawColorImageBits paints an interleaved RGB image using packed 1-, 2-, 4-,
+// or 8-bit samples. Each scanline is independently byte-aligned.
+func (s *State) DrawColorImageBits(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3)
 }
 
 func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int) error {
