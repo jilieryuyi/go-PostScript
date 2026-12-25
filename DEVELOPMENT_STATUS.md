@@ -1100,3 +1100,10 @@
 - Test commit: `9ddd98ffd5c4ad65003df95344243d19d7e04cf5`.
 - Production code unchanged.
 - **Validation pending:** focused regression and full Go suite have not yet been run on this revision.
+
+
+### Increment 3992 follow-up — correct PDF transform assertions
+
+- Corrected expected matrices using the coordinate convention already covered by `TestRenderPDFImageRetainsClipAndImageTransform`: PDF image placement flips the PostScript Y axis and adjusts translation.
+- Corrected test commit: `0736cd4edc24f111a7cec34bf5bf8d8b83717d7e`.
+- Focused and full-suite validation remain pending.
