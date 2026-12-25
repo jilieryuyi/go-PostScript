@@ -1945,8 +1945,12 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			body := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s %s", font.BaseFont, encoding)
 			if font.ToUnicodeObjectNumber != 0 {
-				body = strings.TrimSuffix(body, " >>") + fmt.Sprintf(" /ToUnicode %d 0 R >>", font.ToUnicodeObjectNumber)
+				body += fmt.Sprintf(" /ToUnicode %d 0 R", font.ToUnicodeObjectNumber)
 			}
+			// Close the outer font dictionary independently. In particular,
+			// never remove the trailing ">>" from a nested /Encoding dictionary
+			// when adding the /ToUnicode reference.
+			body += " >>"
 			writeObject(fontRef.object, []byte(body))
 			if font.ToUnicodeObjectNumber != 0 {
 				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode))
@@ -2875,8 +2879,11 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		}
 		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s %s", resource.BaseFont, encodingEntry)
 		if resource.ToUnicodeObjectNumber != 0 {
-			fontObject = strings.TrimSuffix(fontObject, " >>") + fmt.Sprintf(" /ToUnicode %d 0 R >>", resource.ToUnicodeObjectNumber)
+			fontObject += fmt.Sprintf(" /ToUnicode %d 0 R", resource.ToUnicodeObjectNumber)
 		}
+		// Keep the /Encoding dictionary closed before adding sibling keys
+		// such as /ToUnicode, then close the outer font dictionary.
+		fontObject += " >>"
 		writeObject(5+index, []byte(fontObject))
 		if resource.ToUnicodeObjectNumber != 0 {
 			cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(resource.ToUnicode))
