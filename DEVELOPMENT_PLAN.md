@@ -1902,3 +1902,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/render tests, and go test ./... -json -timeout=300s on this exact main HEAD.
 - [ ] Validate generated SVG/PDF with independent parsers/renderers and compare raster/vector curve geometry.
 - **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
+
+
+## Increment 3857 — isolate curveto current-point regression test
+- [x] Remove the missing-current-point assertion from the test that first establishes a valid current point and executes multiple curves.
+- [x] Add a dedicated `TestCurveToRequiresCurrentPoint` that asserts a newly constructed state starts with `current == -1` and rejects `curveto` before `moveto`.
+- [ ] Run focused graphics tests and full `go test ./... -json -timeout=300s` on this exact main HEAD.
+- **Status: TEST FIX COMMITTED; RUNTIME VALIDATION PENDING.**
