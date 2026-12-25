@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4102 scope hardening
+
+- Resource-category extraction now first isolates the page's `/Resources` dictionary, then reads `/Font`, `/ExtGState`, and `/XObject` only from that scope.
+- Added regression proving a `/Font` dictionary placed beside `/Resources` is rejected.
+- Commits: `04d3cae1d965dd1b83294323d0d71eaac3169f92` (scope parser), `a0207a7c7123eddbb08c949e816172a46d95c0c7` (regression).
+- Validation remains pending.
+
 ## 2026-12-26 — Increment 4101 verification
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4101; marked VERIFIED.
