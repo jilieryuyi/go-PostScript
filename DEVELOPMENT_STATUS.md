@@ -1,3 +1,11 @@
+## Increment 3964 — SVG glyph-name sequence decoding (2026-12-26)
+
+- Updated `svgTextFromEncoding` to use `graphics.GlyphNameUnicodeSequence` and append every Unicode scalar in a glyph-name sequence.
+- SVG now handles supported ligature glyph names (for example `f_f_i`), composed/multi-scalar mappings, and supplementary-plane `uniXXXX` names consistently with PDF text extraction.
+- Unknown glyph names remain explicit errors; implicit StandardEncoding behavior is unchanged.
+- Added tests for sequence decoding, supplementary Unicode, unknown glyph rejection, and StandardEncoding fallback.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; no claim is made yet about tests after these edits.
+
 ## Increment 3963 — early JPEG quality validation (2026-12-26)
 
 - `RenderJPEGPages` now rejects quality values outside [1, 100] before invoking `RenderPages`.
