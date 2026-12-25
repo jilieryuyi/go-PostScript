@@ -1,3 +1,11 @@
+## Increment 4119 — deterministic ToUnicode CMap boundary coverage
+
+- User confirms `go test ./... -json -timeout=300s` passes on the diagnostic implementation at HEAD `9c47b6db926f7ce74c6ad95346015cb87e7b24b4`; mark Increment 4118 VERIFIED.
+- Added a focused regression for ToUnicode CMap generation at source-code boundaries 0x00 and 0xFF, including a supplementary-plane destination at 0x80.
+- The test builds equivalent mappings in different insertion orders and requires byte-identical CMap output, verifies the declared one-byte codespace, and checks ascending source-code serialization.
+- Validation: the user's full-suite pass predates this new test. Run the focused CMap test and full suite on the latest HEAD before marking Increment 4119 VERIFIED.
+- Next: continue auditing PDF text/font serialization fidelity and ensure PDF text matrices preserve the interpreter's per-glyph positioning across spacing operators.
+
 ## Increment 4118 — expose the exact PDF font validation failure
 
 - The supplied rerun still fails at the page font validation stage after the dictionary-boundary serializer fix. The stage label alone did not distinguish a bad font dictionary from a malformed/mismatched ToUnicode reference or CMap stream.
