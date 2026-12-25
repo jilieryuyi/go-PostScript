@@ -163,3 +163,6 @@
 - Added regression tests for error precedence, unchanged operand depth, and missing graphics state with otherwise valid operands.
 - **Validation:** committed source and tests to main; Go tests and gofmt have not been executed in this environment.
 - **Next:** verify the focused and full suite, then continue standard-font metrics and text-show rendering.
+
+
+- **Increment 3893 follow-up:** corrected the existing CMYK error-table fixture to attach a valid graphics state. That table now isolates type/range validation; the dedicated regression test remains responsible for asserting rangecheck precedence without a graphics state. Runtime validation is still pending.
