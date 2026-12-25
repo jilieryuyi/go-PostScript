@@ -2282,20 +2282,81 @@ func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 
 
 func TestRenderPDFSubstitutesCommonPostScriptFontAliases(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/ArialMT 10 selectfont 10 20 moveto (AV) show\n%%EOF\n")
-	var output bytes.Buffer
-	if _, err := RenderPDF(source, &output, Options{}); err != nil {
-		t.Fatalf("RenderPDF with ArialMT: %v", err)
+	tests := []struct {
+		name, base string
+	}{
+		{"ArialMT", "Helvetica"},
+		{"Arial-BoldMT", "Helvetica-Bold"},
+		{"Arial-ItalicMT", "Helvetica-Oblique"},
+		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
+		{"TimesNewRomanPSMT", "Times-Roman"},
+		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
+		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
+		{"CourierNewPSMT", "Courier"},
+		{"CourierNewPS-BoldMT", "Courier-Bold"},
+		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
 	}
-	pdf := output.String()
-	if !strings.Contains(pdf, "/BaseFont /Helvetica /Encoding /StandardEncoding") {
-		t.Fatalf("PDF did not substitute ArialMT with Helvetica base font: %s", pdf)
-	}
-	if !strings.Contains(pdf, "<4156> Tj") {
-		t.Fatalf("PDF text bytes missing: %s", pdf)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/%s 10 selectfont 10 20 moveto (AV) show\n%%%%EOF\n", tt.name))
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderPDF with %s: %v", tt.name, err)
+			}
+			pdf := output.String()
+			if !strings.Contains(pdf, "/BaseFont /"+tt.base+" /Encoding /StandardEncoding") {
+				t.Fatalf("PDF did not substitute %s with %s base font: %s", tt.name, tt.base, pdf)
+			}
+			if !strings.Contains(pdf, "<4156> Tj") {
+				t.Fatalf("PDF text bytes missing for %s: %s", tt.name, pdf)
+			}
+		})
 	}
 }
 
+
+
+func TestRenderSVGSubstitutesCommonPostScriptFontAliases(t *testing.T) {
+	tests := []struct {
+		name, family, weight, style string
+	}{
+		{"ArialMT", "Helvetica", "", ""},
+		{"Arial-BoldMT", "Helvetica", "bold", ""},
+		{"Arial-ItalicMT", "Helvetica", "", "oblique"},
+		{"Arial-BoldItalicMT", "Helvetica", "bold", "oblique"},
+		{"TimesNewRomanPSMT", "Times", "", ""},
+		{"TimesNewRomanPS-BoldMT", "Times", "bold", ""},
+		{"TimesNewRomanPS-ItalicMT", "Times", "", "italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times", "bold", "italic"},
+		{"CourierNewPSMT", "Courier", "", ""},
+		{"CourierNewPS-BoldMT", "Courier", "bold", ""},
+		{"CourierNewPS-ItalicMT", "Courier", "", "oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier", "bold", "oblique"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 40\\n/%s findfont 12 scalefont setfont 5 20 moveto (A) show\\n%%%%EOF\\n", tt.name))
+			var output bytes.Buffer
+			if _, err := RenderSVG(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderSVG with %s: %v", tt.name, err)
+			}
+			svg := output.String()
+			for _, fragment := range []string{`font-family="` + tt.family + `"`} {
+				if !strings.Contains(svg, fragment) {
+					t.Errorf("SVG for %s missing %q: %s", tt.name, fragment, svg)
+				}
+			}
+			if tt.weight != "" && !strings.Contains(svg, `font-weight="`+tt.weight+`"`) {
+				t.Errorf("SVG for %s missing font-weight %q: %s", tt.name, tt.weight, svg)
+			}
+			if tt.style != "" && !strings.Contains(svg, `font-style="`+tt.style+`"`) {
+				t.Errorf("SVG for %s missing font-style %q: %s", tt.name, tt.style, svg)
+			}
+		})
+	}
+}
 
 func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica 12 selectfont 5 20 moveto (\\047\\140) show\n%%EOF\n")
