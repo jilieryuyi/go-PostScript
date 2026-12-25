@@ -1,3 +1,10 @@
+## Increment 3971 — preserve Unicode-mappable text when raster glyphs are unavailable
+
+- Fix the supplementary-glyph PDF regression at the graphics text boundary.
+- Accept glyph names with valid Adobe glyph-name-to-Unicode sequences even when the bitmap rasterizer only supports ASCII; use a visible '?' raster placeholder while preserving the original byte, glyph name, and Unicode mapping for PDF text extraction.
+- Continue rejecting .notdef and glyph names without a valid Unicode mapping.
+- Add graphics-state coverage for supplementary and accented glyph names; retain the existing PostScript-to-PDF end-to-end regression.
+
 ## Increment 3970 — page-local font regression validation
 
 - Record the user's successful full-suite run after Increment 3969.
