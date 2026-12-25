@@ -12,15 +12,6 @@
 - **Coverage:** source codes 0x00/0xFF, supplementary destination at 0x80, one-byte codespace declaration, ascending source-code order, and deterministic bytes across different map insertion orders.
 - **Commits:** `b56631828cc70e3caa0f493b9f9715b810f2906d`, `ae9e4f280233f97002c039b84c0b9d60b347ac15`, `f2bc91f15738d747d3274db9a2e0af681e429cd4`, `6e544e1837c74e9c5992afe64c1485e305dbae1a`.
 
-## Increment 4119 — deterministic ToUnicode CMap boundary coverage (2026-12-26)
-
-- **Status:** IN_PROGRESS — regression committed; test execution pending.
-- **Coverage:** source codes 0x00/0xFF, supplementary destination at 0x80, one-byte codespace declaration, ascending source-code order, and deterministic bytes across different map insertion orders.
-- **User validation:** `go test ./... -json -timeout=300s` passed on parent HEAD `9c47b6db926f7ce74c6ad95346015cb87e7b24b4`; this verifies Increment 4118 only.
-- **Commits:** `b56631828cc70e3caa0f493b9f9715b810f2906d`, `ae9e4f280233f97002c039b84c0b9d60b347ac15`, `f2bc91f15738d747d3274db9a2e0af681e429cd4`, `6e544e1837c74e9c5992afe64c1485e305dbae1a`.
-- **Validation:** new test and full suite not run here; do not mark this increment VERIFIED.
-- **Next:** verify CMap regression, then continue PDF text/font serialization fidelity review, especially per-glyph positioning under spacing operators.
- 
 ## Increment 4118 — PDF font validation diagnostics (2026-12-26)
 
 - **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed on HEAD `9c47b6db926f7ce74c6ad95346015cb87e7b24b4`.
