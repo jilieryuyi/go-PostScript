@@ -4392,7 +4392,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	nestedPageType, nestedPageTypeOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
-		"/Font << /F1 5 0 R >> /Custom << /Type /Custom >>",
+		"/Font << /F1 5 0 R >> /Custom /Type /Nested << /Type /Custom >>",
 	)
 	if err := validatePDFResourceObjectTypes(nestedPageType, nestedPageTypeOffsets, resources, len(nestedPageType)); err != nil {
 		t.Fatalf("page dictionary with a nested dictionary /Type key was rejected: %v", err)
