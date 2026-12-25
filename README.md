@@ -2,9 +2,9 @@
 
 **A Go-based PS/EPS rendering and conversion engine.**
 
-go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The product target is reliable document conversion for a clearly documented, test-backed PostScript feature subset—not full general-purpose PostScript LanguageLevel 3 interpreter conformance.
+go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The project targets a standards-grounded PostScript interpreter and PS/EPS rendering/conversion engine, with explicit coverage goals for LanguageLevel 1, 2, and 3 and output support for JPEG, PNG, SVG, and PDF.
 
-> **Project status:** Early implementation; not production-ready. The immediate product goal is practical PS/EPS conversion to JPEG, PNG, SVG, and PDF. Full PostScript LanguageLevel conformance is explicitly out of scope unless a concrete conversion workload requires additional semantics. Tests are written alongside features; 100% code coverage is a long-term quality objective, never a gate that may block feature delivery. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
+> **Project status:** Early implementation; not production-ready. The immediate product goal is practical PS/EPS conversion to JPEG, PNG, SVG, and PDF. Full PostScript LanguageLevel 1/2/3 feature coverage is the primary language objective; implementation status and conformance evidence are tracked per feature and per level. Tests are written alongside features; 100% code coverage is a long-term quality objective, never a gate that may block feature delivery. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
 [English](#english) | [中文](#中文)
 
@@ -31,7 +31,7 @@ The engine should be usable as both a CLI and an embeddable Go library. Prefer a
 
 ### Compatibility target
 
-The target is **document compatibility for practical PS/EPS conversion**, not complete PostScript LanguageLevel 1/2/3 conformance. Implement language constructs and operators according to actual document needs, representative samples, and conversion correctness.
+The target includes **PostScript LanguageLevel 1, 2, and 3 language-feature coverage**, as well as practical PS/EPS document rendering and conversion. Every standardized feature is tracked against the Adobe reference and classified by its applicable LanguageLevel. Conversion workloads guide implementation sequencing, but do not remove standardized language features from the coverage denominator.
 
 Track compatibility in distinct dimensions:
 
