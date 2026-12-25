@@ -35406,3 +35406,31 @@ func TestConvertNodeRejectsDepthAndMismatchedCompositeTokens(t *testing.T) {
 		})
 	}
 }
+
+
+// TestFileBytesAvailableDeferredNonEOFErrorBranches verifies the availability
+// contract while a non-EOF read error is waiting to be observed.
+func TestFileBytesAvailableDeferredNonEOFErrorBranches(t *testing.T) {
+	deferred := errors.New("deferred reader failure")
+	for _, tc := range []struct {
+		name       string
+		hasPending bool
+		want       int64
+	}{
+		{name: "error blocks buffered bytes", hasPending: false, want: 0},
+		{name: "pushback remains readable before error", hasPending: true, want: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file := &File{
+				reader:     bytes.NewBufferString("unread"),
+				access:     FileReadOnly,
+				pendingErr: deferred,
+				hasPending: tc.hasPending,
+			}
+			got, err := file.BytesAvailable()
+			if err != nil || got != tc.want {
+				t.Fatalf("BytesAvailable() = %d, %v; want %d, nil", got, err, tc.want)
+			}
+		})
+	}
+}

@@ -1276,3 +1276,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] VM operator registry and operator-family branch batches.
 - [ ] Run `./coverage.sh` after the planned test batches have been committed; do not request a run mid-batch.
 - **Progress: first coverage-driven batch authored; no tests executed by this session.** User-requested compact test-file layout preserved. CI ignored.
+
+
+## Increment 3806 — VM execution-path tests added
+- Added malformed and valid execution-marker coverage (repeat/for/forall, unknown kinds, invalid procedure metadata/access) to existing `vm/vm_test.go`.
+- Added scheduling tests for invalid procedures, non-executable composites, malformed executable arrays, managed-array access rejection, and scalar `exec` fallback.
+- Added NewInterpreter precondition tests for nil/missing dependencies, invalid limits, malformed dictionary-stack entries, and permanent-dictionary metadata.
+- Added Object `BytesAvailable` tests for deferred non-EOF errors with and without queued pushback.
+- These additions are authored but not yet executed. Continue with remaining Object Flush branches and VM operator-family branches before asking the user to run the full suite.
+- Compact test-file layout preserved; CI ignored.

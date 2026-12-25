@@ -1400,3 +1400,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run the six Tier-1 mutation campaigns only after all four language packages reach exactly 100.0%.
 - **Progress: 4/14 checklist items complete (28.6%). Status: REPORT BASELINE RECORDED; FIRST TEST BATCH ADDED; REMAINING OBJECT/VM BATCHES OPEN.**
 - **Test execution:** not run by this session. The user will run the full suite and coverage gate after the planned batches are in place. CI ignored.
+
+
+## Increment 3806 — VM execution-path coverage batch
+- [x] Add table-driven malformed/valid execution-marker cases for repeat, for, forall, stopped/loop/error-handler markers, procedure shape/access, and unknown marker kinds in the existing `vm/vm_test.go`.
+- [x] Add direct scheduling cases for malformed procedures, NoAccess procedures/arrays, executable arrays with missing or malformed payloads, and non-array `exec` fallback.
+- [x] Add NewInterpreter construction rejection cases for nil/incomplete stacks, nil registry, invalid execution limit, malformed dictionary-stack entries, and inconsistent permanent dictionary metadata.
+- [x] Add Object `BytesAvailable` deferred non-EOF error/pushback branches in the existing `object/object_test.go`.
+- [ ] Review and close residual Object blocks (especially Flush) from a fresh profile after the user runs the consolidated batch.
+- [ ] Continue VM operator registration/dispatch and operator-family batches; do not treat this execution-path batch as full VM coverage.
+- **Progress: 4/6 checklist items complete (66.7%). Status: EXECUTION/MARKER/SCHEDULING CASES AUTHORED; GO VALIDATION PENDING.**
+- The test cases are committed before requesting user execution; this session cannot run Go. CI ignored.

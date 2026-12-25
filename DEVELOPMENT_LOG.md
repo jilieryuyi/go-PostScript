@@ -15697,3 +15697,10 @@ The initial inventory note overstated the object package production-file count. 
 - No new test files. These are source-driven test additions, not yet validated by Go execution in this session.
 - Next batches are Object file/flush and residual dictionary/conversion branches, then VM execution/scheduling, then VM operator families. The user is to run the full suite and coverage gate only after these planned batches are committed.
 - CI ignored.
+
+
+## 2026-12-25 — Increment 3806: VM execution and Object availability test batch
+- Extended the existing VM test file with table-driven validation of execution markers, malformed scheduling inputs, and NewInterpreter construction failures.
+- Extended the existing Object test file with deferred non-EOF error/pushback availability cases.
+- No new test files and no Go execution in this session. This is a test-authoring checkpoint only; the requested user validation is deferred until the planned coverage batches are complete.
+- Next: remaining Object Flush branches and the large VM operator registry/operator-family gaps. CI ignored.
