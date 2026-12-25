@@ -21,6 +21,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
 		{"image", operatorImage},
+		{"imagemask", operatorImageMask},
 		{"colorimage", operatorColorImage},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
@@ -720,6 +721,56 @@ func operatorImage(context *ExecutionContext)error{
 }
 
 
+
+// operatorImageMask implements the five-operand PostScript imagemask form:
+// width height polarity matrix data-source imagemask.
+func operatorImageMask(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: imagemask requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 5 { return ErrStackUnderflow }
+	widthObject, _ := stack.Peek(4)
+	heightObject, _ := stack.Peek(3)
+	polarityObject, _ := stack.Peek(2)
+	matrixObject, _ := stack.Peek(1)
+	sourceObject, _ := stack.Peek(0)
+	if widthObject.Kind != psobject.IntegerKind || heightObject.Kind != psobject.IntegerKind || polarityObject.Kind != psobject.BooleanKind {
+		return postScriptLanguageError(ErrTypeCheck, "imagemask requires integer dimensions and a boolean polarity")
+	}
+	width, widthOK := widthObject.Value.(int64)
+	height, heightOK := heightObject.Value.(int64)
+	polarity, polarityOK := polarityObject.Value.(bool)
+	if !widthOK || !heightOK || !polarityOK {
+		return postScriptLanguageError(ErrTypeCheck, "imagemask received malformed dimensions or polarity")
+	}
+	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) {
+		return postScriptLanguageError(ErrRangeCheck, "imagemask dimensions must be positive and representable")
+	}
+	matrix, _, err := matrixFromArray(matrixObject)
+	if err != nil { return err }
+	if sourceObject.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "imagemask currently requires a string data source")
+	}
+	source, ok := sourceObject.Value.(*psobject.String)
+	if !ok || source == nil {
+		return postScriptLanguageError(ErrTypeCheck, "imagemask received a malformed string")
+	}
+	data, err := source.Bytes()
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	state, err := graphicsState(context, "imagemask")
+	if err != nil { return err }
+	if err := state.DrawImageMask(int(width), int(height), polarity, matrix, data); err != nil {
+		switch {
+		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		default:
+			return err
+		}
+	}
+	stack.values = stack.values[:stack.Len()-5]
+	return nil
+}
 
 func operatorColorImage(context *ExecutionContext) error {
  if context==nil||context.OperandStack==nil{return fmt.Errorf("vm: colorimage requires an operand stack")}
