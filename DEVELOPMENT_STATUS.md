@@ -300,3 +300,13 @@
 - SVG/PDF return an explicit unsupported-image-output error for image-bearing documents rather than silently omitting pixels.
 - **Validation:** GitHub source edits only; gofmt and Go tests have not run on this increment. The user-reported full-suite pass applies to the preceding revision.
 - **Limitations:** grayscale only; no colorimage, procedure-backed source, imagemask, or SVG/PDF image embedding.
+
+
+## Increment 3906 — interleaved RGB `colorimage` (2026-12-25)
+
+- Generalized the raster sampler to grayscale and RGB channels; added an RGB convenience API using interleaved 8-bit samples.
+- Registered PostScript `colorimage` for the common `width height 8 matrix datastring false 3 colorimage` form.
+- The VM rejects procedure sources, `multi=true`, unsupported component counts/bit depths, and short data; failed calls preserve all seven operands.
+- Added graphics and VM pixel assertions plus EPS-to-PNG/JPEG integration coverage.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed on the preceding Increment 3905 revision. This increment has not yet been gofmt'd or run through Go tests.
+- **Limitations:** no procedure data source, planar/multi-source RGB, other component counts, or SVG/PDF image serialization.
