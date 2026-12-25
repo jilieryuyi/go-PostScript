@@ -20,6 +20,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"findfont", operatorFindFont},
 		{"scalefont", operatorScaleFont},
 		{"setfont", operatorSetFont},
+		{"selectfont", operatorSelectFont},
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
 		{"ashow", operatorAShow},
@@ -225,6 +226,51 @@ func operatorStringWidth(context *ExecutionContext) error {
 		return err
 	}
 	return context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: width.Y})
+}
+
+// operatorSelectFont implements the common PostScript name-size selectfont
+// form without exposing intermediate findfont/scalefont stack values.
+func operatorSelectFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: selectfont requires an operand stack")
+	}
+	if context.OperandStack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	sizeObject, _ := context.OperandStack.Peek(0)
+	nameObject, _ := context.OperandStack.Peek(1)
+	if nameObject.Kind != psobject.NameKind && nameObject.Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "selectfont requires a font name")
+	}
+	name, ok := nameObject.Value.(string)
+	if !ok {
+		return postScriptLanguageError(ErrTypeCheck, "selectfont font name is malformed")
+	}
+	size, ok := numeric(sizeObject)
+	if !ok {
+		return postScriptLanguageError(ErrTypeCheck, "selectfont requires a finite numeric size")
+	}
+	if _, supported := standardFontNames[name]; !supported {
+		return fmt.Errorf("%w: font %q", ErrUndefinedName, name)
+	}
+	font, err := graphics.NewFont(name, graphics.Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	font, err = font.Scale(size)
+	if err != nil {
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	state, err := graphicsState(context, "selectfont")
+	if err != nil {
+		return err
+	}
+	if err := state.SetFont(font); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
+	return nil
 }
 
 func operatorSetFont(context *ExecutionContext) error {
