@@ -16042,3 +16042,10 @@ The initial inventory note overstated the object package production-file count. 
 - Kept differing fill/stroke alpha independent by emitting separate paint operators; equal-alpha combined paint retains the combined PDF operator.
 - Added focused tests for opacity values, RGB conversion, text opacity, ExtGState references, alpha ordering, and resource-key parsing.
 - Updated plan/status/log. Runtime validation is pending.
+
+## 2026-12-25 — Increment 3946: multi-page PDF alpha resource integration
+- User reported full-suite success after Increment 3945.
+- Found that RenderPDF serializes through buildVectorPagesPDF, while the prior alpha-resource work had only updated the legacy single-page builder. That left production multi-page/vector PDF content with unresolved /GS resource names.
+- Added per-page ExtGState allocation, resource dictionary entries, and opacity objects to the active multi-page writer.
+- Added a two-page regression proving each page gets its own alpha resources and correct opacity values.
+- Runtime validation is pending.
