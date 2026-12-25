@@ -13,10 +13,9 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/jilieryuyi/go-PostScript/raster"
-
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
