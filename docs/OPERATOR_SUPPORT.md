@@ -734,3 +734,12 @@ Normative behavior: Adobe PLRM3 describes an empty array as solid, nonempty arra
 ### PDF image transparency — Increment 3918
 
 Transparent image resources are serialized as RGB image XObjects with an associated 8-bit DeviceGray soft-mask XObject referenced through `/SMask`. Opaque images omit the soft mask. Procedure-backed image data sources and broader PDF interoperability validation remain incomplete.
+
+
+## Increment 3938 — `widthshow`
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+|---|---|---|---|---|---|
+| `widthshow` | 1 | Text / Font | implemented | Adds a two-axis displacement after each occurrence of a selected byte code; preserves AFM glyph advances, CTM transformation, display-list glyph positions, final text position, and operand-stack atomicity on type/range errors. | Run focused and full tests on exact HEAD; complete PLRM error/encoding behavior and broader font support before tested/conformant. |
+
+This is a bounded single-byte text-placement implementation, not complete PostScript string encoding or font conformance.
