@@ -1,3 +1,10 @@
+## Increment 3964 — decode SVG text with complete glyph-name sequences
+
+- Align SVG text extraction with the existing Adobe glyph-name sequence decoder used by PDF ToUnicode generation.
+- Support ligature names such as `f_f_i`, combining/multi-scalar names such as `eacute` variants supported by the glyph map, and `uniXXXX` supplementary-plane mappings without corrupting XML UTF-8.
+- Keep strict failure for undefined glyph names and preserve StandardEncoding as the implicit default.
+- Add focused regressions for multi-scalar, supplementary-plane, unknown-name, and default-encoding behavior. The user reports the full Go test suite passed immediately before this increment; the new changes still require validation.
+
 ## Increment 3963 — validate JPEG settings before PostScript execution
 
 - Validate JPEG quality at the public multi-page conversion boundary before parsing/executing the input, avoiding expensive rendering work for a deterministically invalid encoder option.
