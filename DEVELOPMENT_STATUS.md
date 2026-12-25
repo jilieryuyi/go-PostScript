@@ -1,3 +1,13 @@
+## Increment 4134 — repair truncated native-cubic SVG regression fixture (2026-12-26)
+
+- **Status:** IMPLEMENTED — malformed test source restored and committed; Go test execution remains pending.
+- **Failure:** package compilation stopped at `render/render_test.go:885:2` with `expected operand, found 'var'` in `TestRenderSVGPreservesNativeCubicCommands`.
+- **Root cause:** the `source := []byte(... +` expression ended after the header string; the second operand and closing parenthesis were missing.
+- **Correction:** restored a complete EPS fixture containing `newpath 10 10 moveto 20 80 80 80 90 10 curveto stroke`. Existing assertions continue to require an SVG cubic `C` command and reject line-flattened output.
+- **Commit:** `22300fa5af83d21d8c81bbdecac44e2ba60d938c`.
+- **Validation:** re-read the edited test from `main` and confirmed the source expression is complete. GitHub editing tools do not run Go; `gofmt`, focused test, and full suite have not been executed here. Do not mark runtime verification complete until tested against this commit.
+- **Next:** run `go test ./render -run '^TestRenderSVGPreservesNativeCubicCommands$' -count=1`, then `go test ./... -json -timeout=300s`; after green, continue vector text-matrix regression Increment 4124.
+
 ## Increment 4133 — restore truncated EPS gray-rectfill regression (2026-12-26)
 
 - **Status:** IMPLEMENTED — source correction is committed; Go compilation and runtime verification remain pending.
