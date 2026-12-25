@@ -963,3 +963,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual coverprofile zero-count blocks to add focused tests in the existing seven test files until Lexer, Object, Parser, and VM each reach exactly 100.0%.
 - [ ] After all four coverage gates pass, execute the six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
 - **Status: USER-REPORTED FULL-SUITE PASS; INDEPENDENT TEST / COVERAGE / FUZZ EXECUTION BLOCKED BY MISSING CHECKOUT AND DNS. No source or test code changed. CI ignored.**
+
+
+## Increment 3767 — local test command execution preflight (2026-12-25)
+- [x] Reconciled current `main` history; Increment 3766 plan/status updates are present.
+- [x] Invoked the requested `go test ./... -json -timeout=300s` in the available execution container. It exits before package discovery with: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- [x] Confirmed the cause is environmental: current working directory is `/`, and a filesystem search finds no `go.mod` / repository checkout. Go 1.23.2 is installed but cannot run this project without its module source.
+- [x] Keep the user's explicit all-tests-passed report as user-reported evidence; the local attempt is a separate blocked attempt, not a project test failure.
+- [ ] Acquire/mount a runnable checkout of current `main`, rerun the exact full-suite command from the module root, then execute `./coverage.sh`.
+- [ ] Use the four real coverprofiles to add focused cases to existing module test files until Lexer/Object/Parser/VM each report exactly 100.0% statement coverage.
+- [ ] Run six Tier-1 fuzz campaigns only after measured coverage closure on a clean, pinned `main` revision.
+- **Status: REQUESTED COMMAND ATTEMPTED BUT BLOCKED BEFORE TEST DISCOVERY BY ABSENT MODULE CHECKOUT; USER-REPORTED PASS RETAINED; COVERAGE AND FUZZ UNMEASURED.** No source/test changes. CI ignored.
