@@ -2661,6 +2661,29 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestValidatePDFObjectAllocations(t *testing.T) {
+	tests := []struct {
+		name      string
+		resources []pdfVectorPageResources
+		count     int
+		wantErr   bool
+	}{
+		{name: "complete allocation", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5, toUnicodeObject: 6}}, alphas: []pdfAlphaReference{{object: 7}}, images: []pdfImageResource{{ObjectNumber: 8, SoftMaskObjectNumber: 9}}}}, count: 9},
+		{name: "duplicate object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 4}}}}, count: 4, wantErr: true},
+		{name: "object number below reserved range", resources: []pdfVectorPageResources{{pageObject: 1, contentObject: 4}}, count: 4, wantErr: true},
+		{name: "object number beyond xref size", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 4, wantErr: true},
+		{name: "unallocated object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 5, wantErr: true},
+		{name: "missing page object", resources: []pdfVectorPageResources{{contentObject: 3}}, count: 3, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectAllocations(test.resources, test.count)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectAllocations() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
 func TestBuildVectorPagesPDFRejectsUnresolvedImageReferences(t *testing.T) {
 	validImage := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}}
 	tests := []struct {
