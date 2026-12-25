@@ -2252,3 +2252,53 @@ func TestStandardRegistryPublishesMiterLimitInSystemDictionary(t *testing.T) {
 		t.Fatalf("miter limit after systemdict dispatch = %v; want 2", got)
 	}
 }
+
+
+func TestGraphicsRectStrokeFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("1 0 0 setrgbcolor 2 2 10 10 rectstroke"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack has %d values after rectstroke; want 0", context.OperandStack.Len())
+	}
+	if got := surface.RGBA().RGBAAt(2, 6); got != (color.RGBA{R:255, A:255}) {
+		t.Fatalf("rectstroke edge pixel = %+v; want opaque red", got)
+	}
+	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 {
+		t.Fatalf("rectstroke interior pixel = %+v; want transparent", got)
+	}
+}
+
+func TestGraphicsRectStrokeOperandErrorsPreserveStack(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.StringKind, Value: object.NewString([]byte("bad"))},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(4)},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("rectstroke", context); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("rectstroke type error = %v; want typecheck", err)
+	}
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("rectstroke consumed operands on type error: %d", context.OperandStack.Len())
+	}
+	if err := registry.Execute("rectstroke", nil); err == nil {
+		t.Fatal("rectstroke succeeded without execution context")
+	}
+}
