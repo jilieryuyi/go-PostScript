@@ -781,8 +781,8 @@ func operatorColorImage(context *ExecutionContext) error {
  }
  w,wok:=wo.Value.(int64);h,hok:=ho.Value.(int64);bits,bok:=bo.Value.(int64);ncomp,nok:=components.Value.(int64);isMulti,mok:=multi.Value.(bool)
  if !wok||!hok||!bok||!nok||!mok{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage operands")}
- if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||bits!=8||ncomp!=3 {
-  return postScriptLanguageError(ErrRangeCheck,"colorimage currently supports positive dimensions, 8-bit samples, and three components")
+ if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||(bits!=1&&bits!=2&&bits!=4&&bits!=8)||ncomp!=3 {
+  return postScriptLanguageError(ErrRangeCheck,"colorimage supports positive dimensions, 1-, 2-, 4-, or 8-bit samples, and three components")
  }
  if isMulti{return postScriptLanguageError(ErrTypeCheck,"colorimage multi-source mode is not supported")}
  matrix,_,err:=matrixFromArray(mo);if err!=nil{return err}
@@ -790,7 +790,7 @@ func operatorColorImage(context *ExecutionContext) error {
  source,ok:=so.Value.(*psobject.String);if !ok||source==nil{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage string")}
  data,err:=source.Bytes();if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
  state,err:=graphicsState(context,"colorimage");if err!=nil{return err}
- if err:=state.DrawColorImage(int(w),int(h),matrix,data);err!=nil{
+ if err:=state.DrawColorImageBits(int(w),int(h),int(bits),matrix,data);err!=nil{
   switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}
  }
  stack.values=stack.values[:stack.Len()-7];return nil
