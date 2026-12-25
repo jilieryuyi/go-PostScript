@@ -3813,3 +3813,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The three glyph runs start at the already-verified origins (5,20), (11.67,23.335), and (25.01,23.335). The final cursor is after the final C glyph and must include that glyph's own advance; it is not equal to the final glyph origin.
 - This is a stale expected value in the test, not evidence of a production CTM/restore defect. Preserve the existing exact matrix and origin assertions.
 - Validation remains pending because this GitHub editing environment cannot execute Go tests. Run the focused graphics regression and full `go test ./... -json -timeout=300s` locally; no pass is claimed.
+
+
+## Increment 4021 — make nested vector-text regression transform nonsingular
+
+- Corrected the PostScript fixture in `TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore`: the outer transform now uses `2 2 scale`, matching the intended uniform scale in the graphics-layer counterpart.
+- The previous fixture used `2 0 scale`, which collapses the Y axis and makes the CTM singular. After the inner `grestore`, the subsequent `show` correctly rejects the resulting singular text matrix. This was invalid test setup, not a renderer defect.
+- The graphics-layer final cursor expectation is already corrected to X=32.23 on main; logs expecting 31.68 indicate the test checkout has not incorporated that earlier commit.
+- Validation remains pending: Go tests cannot be run through the GitHub editing connection. Do not treat this fixture correction as a passing test result.
