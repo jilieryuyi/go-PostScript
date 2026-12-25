@@ -11360,3 +11360,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the ligature/character-spacing, page-local ToUnicode, font-encoding differentiation, and full repository test suites.
 - **Validation:** source and plan committed; Go tests have not been executed in this environment.
 - **Commit:** `58e4ae8113f209ccec8ccf12092b2c9ec507cc3f`.
+
+
+### Increment 4124 — inspect SVG image resources through XML tokens (2026-12-26)
+- [x] Replace fragile substring-based image counting in SVG regression coverage with XML token traversal, so nested `image` elements are recognized by element name rather than textual spelling.
+- [x] Validate embedded image hrefs by extracting and decoding their PNG data URIs, then inspect decoded dimensions and pixel samples to catch missing, malformed, or cross-page image resources.
+- [x] Repair the nested-image regression fixture and retain page-local clipping/resource checks across `showpage`.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the SVG image regression updates.
+- **Validation:** full-suite pass is user-reported; this session has no local Go execution result. No claim is made about independent execution or hosted CI.
+- **Commits:** `3ca99e393b90024b99fbd828dd27e9f7d4559b48` (XML token traversal), `54509a1cc3e6c77b3552b28ae6e4159f3e76087a` (fixture correction), `64c87910d52660433ba43e764cbbf8850bf98f5a` (record regression coverage).
+- **Next:** continue output-backend semantic validation with emphasis on PDF/SVG geometry and image-resource fidelity; use actual document-level assertions rather than file-header or substring-only checks.
