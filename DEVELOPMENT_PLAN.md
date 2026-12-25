@@ -5211,3 +5211,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Restored the complete original test input (`0.25 setgray 2 2 6 6 rectfill`) and retained its pixel assertion.
 - Commit: `16270dca6da259cbe403b94b22773743ebf1924a`.
 - Validation: fetched the updated file and confirmed the complete test function is restored. The reflected SVG marker remains a valid Go escaped-quote literal. No local Go compilation/test was run; run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s`.
+
+## Increment 4136 — implement matrix-form rectstroke
+
+- Implemented the optional five-operand Level 2 `rectstroke` form (`x y width height matrix rectstroke`) in the VM graphics operator.
+- The matrix is validated through the existing six-element affine-matrix parser, composed temporarily with the active CTM, and restored after the rectangle is stroked. The four-number form remains unchanged; the optional matrix is consumed only after successful rendering.
+- Added an EPS-to-raster integration regression that checks the transformed rectangle edge and verifies that a subsequent paint operation uses the original CTM.
+- Validation: changes are committed on `main`; this GitHub editing session has no Go execution environment. Run `gofmt -w vm/graphics_operator.go render/render_test.go`, `go test ./render -run TestRenderEPSRectStrokeWithMatrix -count=1`, then `go test ./... -json -timeout=300s`. No test pass is claimed.
+- Next: verify the new matrix form and add operand/error-path coverage (wrong matrix length/type, non-finite matrix values, and stack preservation), then prioritize practical PS/EPS compatibility beyond isolated operator additions.
