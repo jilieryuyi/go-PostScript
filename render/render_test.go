@@ -3759,7 +3759,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badMaskDimensions, offsets, resources, len(badMaskDimensions)); err == nil {
 		t.Fatal("soft-mask dimensions that differ from the base image were accepted")
 	}
-	badMaskBitDepth := bytes.Replace(output.Bytes(), []byte("/BitsPerComponent 8"), []byte("/BitsPerComponent 1"), 1)
+	badMaskBitDepth := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 1"), 1)
 	if err := validatePDFResourceObjectTypes(badMaskBitDepth, offsets, resources, len(badMaskBitDepth)); err == nil {
 		t.Fatal("soft mask with a non-8-bit sample depth was accepted")
 	}
