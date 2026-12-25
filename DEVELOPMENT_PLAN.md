@@ -1,3 +1,11 @@
+## Increment 3976 — reconcile accented glyph regression with explicit AFM metrics
+
+- Record the user's reported failure in `TestShowUsesUnicodeFallbackForCustomGlyphNames/accented_BMP_glyph`.
+- The failure is an outdated expectation: `Aacute` is explicitly present in `latinAccentMetricCodes`, so Helvetica uses the known A advance (667 units), not the generic '?' placeholder (556 units). Supplementary glyphs without explicit metrics continue to use '?'.
+- Update the table-driven regression to assert the correct per-glyph width while preserving the original encoding and visible raster placeholder checks.
+- Remove a duplicated glyph-advance comment discovered during the review.
+- Run focused graphics tests and the full Go suite on the resulting HEAD before marking this correction verified.
+
 ## Increment 3975 — exact Core 14 fi/fl ligature advances
 
 - Record the user's successful full-suite run after Increment 3974 as validation of the cross-family accented metric regression.
