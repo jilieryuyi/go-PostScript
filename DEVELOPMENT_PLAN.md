@@ -4468,3 +4468,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the baseline before this test addition. The GitHub API editing environment cannot run Go or gofmt, so the new test is not independently executed here. Run gofmt on `render/render_test.go`, the focused `TestBuildRasterPagesPDFPreservesPageLocalImageReferences`, then the full suite.
 - Next: add an end-to-end assertion that the raster PDF xref entries point to each actual object header, then continue checking image stream decoding and memory use. Maintain PS/EPS conversion correctness as the priority.
 
+## Increment 4081 — release raster PDF sample buffers incrementally
+
+- Audited peak live memory in `buildRasterPagesPDF`: all pages' uncompressed RGB and alpha samples were retained in `pages` until the entire PDF had been serialized, even though each image and optional soft mask had already been compressed and copied into the output buffer.
+- After writing each page's image and optional soft-mask streams, the serializer now clears that page's RGB/alpha references immediately. It also clears the duplicate sample references held by the resource-validation descriptors; for transparent images it retains only a one-byte presence marker because `validatePDFResourceObjectTypes` checks whether a mask payload exists, not its contents.
+- This changes peak temporary sample retention from all pages to the page currently being serialized, while preserving the final PDF bytes, per-page object graph, and post-serialization resource checks. Existing multi-page raster PDF tests decode the RGB and alpha streams and exercise the validation path.
+- Commit: `4344611` (incremental sample-buffer release).
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the baseline before this memory optimization. This GitHub API editing environment cannot run Go or gofmt; run gofmt on `render/pdf.go`, then the focused raster PDF integration tests and full suite. A memory benchmark should be added/recorded when Go execution is available.
+- Next: inspect the PDF writer's compressed/output buffer lifetime and add a reproducible multi-page allocation benchmark before attempting more invasive streaming changes.
+
