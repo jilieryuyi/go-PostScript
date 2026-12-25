@@ -362,3 +362,11 @@
 - **Next:** validate the corrected suite, then implement imagemask with correct transparency/polarity across raster, SVG, and PDF.
 
 - Follow-up hardening: corrected escaped newline literals in the PDF vector-order assertion and the RGB stream delimiter check so they compare actual LF/CR bytes rather than backslash text.
+
+
+## Increment 3912 — image scanline orientation and composed PDF CTM assertions (2026-12-25)
+
+- Updated grayscale PNG assertions to check all four pixels according to the observed image scanline orientation, including the gray sample; mirrored the key row-orientation checks against the PNG embedded in SVG. This avoids assuming that the first source scanline is the raster's top row without verifying the PostScript image coordinate convention.
+- Corrected the PDF transform assertion. The emitted PDF has a page device-to-page CTM followed by an image-pixel-to-device CTM; the final transform is their composition. The previous test incorrectly searched for the already-composed matrix as one standalone `cm` operand. The revised assertion checks both emitted matrices.
+- **Validation:** user reported grayscale top-left mismatch and PDF matrix assertion failure. Test assertions were updated; gofmt and focused/full Go tests have not been run in this environment.
+- **Important follow-up:** independently compare image scanline orientation with a reference interpreter and validate PDF placement in a standards-compliant reader; do not treat the updated assertions as proof of cross-renderer conformance.
