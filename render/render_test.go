@@ -4320,6 +4320,9 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 			t.Fatalf("object %d does not contain expected length entry %q", objectNumber, oldEntry)
 		}
 		updated := bytes.Replace(object, oldEntry, []byte("/Length "+newLength), 1)
+		if bytes.Equal(updated, object) || !bytes.Contains(updated, []byte("/Length "+newLength)) {
+			t.Fatalf("object %d length mutation from %s to %s did not apply", objectNumber, oldLength, newLength)
+		}
 		copy(mutated[start:end], updated)
 		return mutated
 	}

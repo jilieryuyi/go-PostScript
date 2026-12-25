@@ -1,3 +1,11 @@
+## Increment 4112 — validate exact PDF stream payload boundaries across serializers
+
+- Fixed stream-length validation to use the declared `/Length` as the exact payload boundary, then accept either an immediate `endstream` or the permitted LF/CRLF separator before it. This supports both raster content streams (whose payload can end in LF) and the shared stream writer (which emits a separator EOL after payload).
+- Kept strict rejection of truncated/overlong payloads and malformed stream boundaries.
+- Strengthened the object-scoped negative-test mutator to assert that each intended `/Length` edit actually occurred before invoking the validator.
+- The reported Raster PDF failures and content-stream regression are addressed at their shared validation boundary. The user also reported one additional failure but did not include its name/details; inspect the next full test report if it remains.
+- Validation: source/test/plan changes committed to `main`; Go tests were not executable through GitHub editing tools. Run `go test ./... -json -timeout=300s` on the updated checkout.
+
 ## Increment 4111 follow-up — make PDF stream-length regressions object-specific
 
 - Corrected the stream-length negative tests to mutate the /Length entry inside the exact object selected by its recorded offset, preserving object sizes and all subsequent offsets.
