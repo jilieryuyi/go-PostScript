@@ -4509,6 +4509,61 @@ func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T
 }
 
 
+func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 71,
+		},
+	}
+	pages := []pdfVectorPage{{
+		content: []byte("/F1 12 Tf\n"),
+		fonts: fonts,
+	}}
+	first, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("first PDF build: %v", err)
+	}
+	second, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("second PDF build: %v", err)
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("reusing the same page resources produced different PDF output")
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
+		t.Fatalf("caller ToUnicode object number = %d; want unchanged value 71", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller ToUnicode bytes were modified")
+	}
+
+	const workers = 12
+	outputs := make([][]byte, workers)
+	errs := make([]error, workers)
+	var wait sync.WaitGroup
+	wait.Add(workers)
+	for index := range outputs {
+		go func(index int) {
+			defer wait.Done()
+			outputs[index], errs[index] = buildVectorPagesPDF(pages, 10, 10)
+		}(index)
+	}
+	wait.Wait()
+	for index, output := range outputs {
+		if errs[index] != nil {
+			t.Fatalf("concurrent worker %d: %v", index, errs[index])
+		}
+		if !bytes.Equal(output, first) {
+			t.Fatalf("concurrent worker %d produced different PDF output", index)
+		}
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
+		t.Fatalf("caller ToUnicode object number after concurrent builds = %d; want 71", got)
+	}
+}
+
 func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T) {
 	firstCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Á'})
 	secondCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Å'})
