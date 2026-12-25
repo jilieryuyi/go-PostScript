@@ -1103,3 +1103,11 @@ The initial inventory note overstated the object package production-file count. 
 - The six Tier-1 fuzz target declarations were statically verified in the previous increment; no fuzz campaigns have been executed. Their execution remains gated on the four coverage thresholds.
 - No Go source/test edits or new test files. Next: obtain runnable source/profiles, close measured coverage gaps, then run Tier-1 fuzz. CI ignored.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT VERIFIED.**
+
+
+## Increment 3790 — full-suite checkpoint and execution feasibility (2026-12-25)
+- User again reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence, not independently reproduced.
+- Re-read `coverage.sh`: it runs uncached full tests, then independent coverage runs for `./lexer`, `./object`, `./parser`, and `./vm`; each must report exactly `100.0%`. It can retain package profiles via `COVERAGE_OUTPUT_DIR`.
+- Rechecked whether a runnable checkout can be obtained: `git clone --depth 1 --branch main https://github.com/jilieryuyi/go-PostScript.git` failed because this runtime cannot resolve `github.com`. No Go project checkout or package coverage profiles are available here.
+- No source/test changes or new files. Coverage and fuzz remain unverified; next actionable step requires a Go-enabled checkout/profile output. CI ignored.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE GATE STATICALLY AUDITED; COVERAGE / FUZZ NOT EXECUTED.**
