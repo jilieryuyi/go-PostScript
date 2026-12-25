@@ -2205,3 +2205,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Reproduce and correct the reported compile-time assignment mismatch in `operatorCurrentPoint`: `OperandStack.Pop` returns both an object and an error.
 - [ ] Re-run gofmt, focused tests, and the full test suite after the correction.
 - **Status: COMPILE FIX APPLIED / RUNTIME VALIDATION PENDING.**
+
+## Increment 3884 — currentpoint stack-overflow rollback regression
+
+- [x] Add a one-slot operand-stack test that forces currentpoint's first coordinate push to succeed and its second push to fail.
+- [x] Assert ErrStackOverflow is returned and the rollback restores the original empty operand stack.
+- [ ] Run gofmt, `go test ./vm -run CurrentPoint -count=1`, and `go test ./... -json -timeout=300s` on the synchronized main revision.
+- **Status: TEST COMMITTED / RUNTIME VALIDATION PENDING.** This specifically covers the rollback branch implicated by the earlier Pop return-value compile diagnostic. The next product increment remains practical text/font rendering, with a shared glyph/text representation feeding raster and vector backends.
