@@ -2668,6 +2668,9 @@ func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
 		images []pdfImageResource
 	}{
 		{name: "empty resource name", images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with delimiter", images: []pdfImageResource{{Name: "Im/1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with whitespace", images: []pdfImageResource{{Name: "Im 1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with non-ASCII byte", images: []pdfImageResource{{Name: "Imé", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
 		{name: "zero width", images: []pdfImageResource{{Name: "Im1", Width: 0, Height: 1, RGB: []byte{0, 0, 0}}}},
 		{name: "negative height", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: -1}}},
 		{name: "short RGB data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0}}}},
