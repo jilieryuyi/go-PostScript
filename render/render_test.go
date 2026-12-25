@@ -2488,6 +2488,48 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildPDFWithFontResourcesWritesStreamsDirectly(t *testing.T) {
+	content := []byte("/Im1 Do\n")
+	cmap := []byte("/CIDInit /ProcSet findresource begin\n% legacy serializer CMap\nend\n")
+	fonts := map[string]pdfFontResource{
+		"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 2, Height: 1,
+		RGB: []byte{255, 0, 0, 0, 255, 0},
+		Alpha: []byte{128, 255},
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}
+	pdf := buildPDFWithFontResources(content, 20, 30, fonts, images)
+	if len(pdf) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	assertStream := func(objectNumber int, payload []byte) {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n<< /Length %d >>\nstream\n", objectNumber, len(payload)))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing exact stream length", objectNumber)
+		}
+		start += len(header)
+		end := start + len(payload)
+		if end > len(pdf) || !bytes.Equal(pdf[start:end], payload) || !bytes.HasPrefix(pdf[end:], []byte("\nendstream\nendobj\n")) {
+			t.Fatalf("PDF object %d does not preserve its exact stream payload and terminator", objectNumber)
+		}
+	}
+	assertStream(4, content)
+	assertStream(6, cmap)
+	if got := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB"); len(got) != 1 || !bytes.Equal(got[0], images[0].RGB) {
+		t.Fatalf("legacy RGB image streams = %v; want %v", got, images[0].RGB)
+	}
+	if got := decodePDFFlateImageStreams(t, pdf, "/DeviceGray"); len(got) != 1 || !bytes.Equal(got[0], images[0].Alpha) {
+		t.Fatalf("legacy soft-mask streams = %v; want %v", got, images[0].Alpha)
+	}
+	if !bytes.Contains(pdf, []byte("/SMask 8 0 R")) || !bytes.Contains(pdf, []byte("startxref\n")) {
+		t.Fatal("legacy PDF lost its soft-mask reference or xref trailer")
+	}
+}
+
 func TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly(t *testing.T) {
 	content := []byte("q\n0.25 0 0 0.25 3 4 cm\nQ\n")
 	cmap := []byte("/CIDInit /ProcSet findresource begin\n% test CMap payload\nend\n")
