@@ -2967,3 +2967,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 
 - Follow-up hardening: the opaque-page fixture now uses `Surface.Fill` and explicitly checks every pixel's converted alpha is 255 before PDF generation, making fixture setup failures distinguishable from encoder defects.
+
+
+## Increment 3967 — decode PDF raster image streams
+
+- Added a test helper that extracts each FlateDecode image stream using its declared `/Length`, then opens it with Go's zlib reader.
+- Extended the raster-page PDF alpha test to verify decoded RGB pixel bytes for both pages and the decoded grayscale alpha bytes for the single soft mask. This checks actual stream integrity and pixel preservation, not merely dictionary counts.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding revision. This increment has not yet been independently validated; GitHub Actions is triggered for the new commit.
