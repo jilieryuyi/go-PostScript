@@ -775,3 +775,10 @@ The initial inventory note overstated the object package production-file count. 
 - User reports `go test ./... -json -timeout=300s` completed and all tests passed (2026-12-25). Accepted and recorded as the ordinary-suite checkpoint; this is not represented as an independently executed command in this environment.
 - Independent local rerun remains blocked because the execution container has no checkout and GitHub DNS lookup failed in prior attempts.
 - 100.0% statement coverage for each of lexer/object/parser/vm remains unmeasured; Tier-1 mutation fuzz campaigns remain pending. CI ignored.
+
+
+## Increment 3754 — repeated full-suite checkpoint
+
+- User confirms again that `go test ./... -json -timeout=300s` passes completely. This is recorded as a user-reported test result, not an independently observed local execution.
+- Current execution environment still has no repository checkout/module root and no available remote shell/Go runner; previous source retrieval attempts failed on GitHub DNS. Therefore no independent test or coverage output is claimed.
+- Per-package 100.0% statement coverage remains unmeasured; six Tier-1 fuzz campaigns remain pending. Preserve the seven existing test files; CI ignored.
