@@ -1396,3 +1396,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added executable-name binding, unresolved/literal preservation, malformed name, cyclic procedure, invalid/read-only array, transactional update, and operatorBind access/operand cases.
 - Added to existing grouped `vm/coverage_operators_test.go`; no new test file.
 - Residual interpreter/ExecuteWithOptions admission paths remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3825 — ExecuteWithOptions admission tests
+- Added nil interpreter/program, guard active/missing, incomplete interpreter fields, identity/guard mismatch, invalid stacks/dictionary metadata, attached/nonempty execution stack, and guard-release cases.
+- Tests are grouped in `vm/coverage_operators_test.go`.
+- Runtime cleanup, recovery, error-handler transaction branches remain open. No Go execution claimed. CI ignored.
