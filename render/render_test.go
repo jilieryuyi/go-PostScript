@@ -2510,9 +2510,18 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			if len(rgbStreams) != 1 {
 				t.Fatalf("PDF imagemask RGB streams = %d; want 1", len(rgbStreams))
 			}
+			// The image color samples are meaningful only where the soft mask
+			// is opaque. Transparent pixels are normalized to black by the
+			// RGBA-to-RGB conversion; the soft mask carries their visibility.
 			wantRGB := []byte{
-				255, 0, 0, 255, 0, 0,
-				255, 0, 0, 255, 0, 0,
+				255, 0, 0, 0, 0, 0,
+				0, 0, 0, 255, 0, 0,
+			}
+			if !polarity {
+				wantRGB = []byte{
+					0, 0, 0, 255, 0, 0,
+					255, 0, 0, 0, 0, 0,
+				}
 			}
 			if !bytes.Equal(rgbStreams[0], wantRGB) {
 				t.Fatalf("PDF imagemask RGB samples = %v; want %v", rgbStreams[0], wantRGB)
