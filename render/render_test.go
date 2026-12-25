@@ -9,13 +9,13 @@ import (
 )
 
 func TestRenderEPSFilledRectangle(t *testing.T) {
-	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 11 21 moveto 29 21 lineto 29 39 lineto 11 39 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 15 25 moveto 25 25 lineto 25 35 lineto 15 35 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
 	surface,info,err:=Render(source,Options{})
 	if err!=nil{t.Fatal(err)}
 	if info.Format.String()!="EPS"{t.Fatalf("format = %v; want EPS",info.Format)}
 	if got:=surface.Bounds().Size();got!=(image.Point{X:20,Y:20}){t.Fatalf("surface size = %v; want 20x20",got)}
 	if got:=surface.RGBA().RGBAAt(10,10);got!=(color.RGBA{R:255,A:255}){t.Fatalf("center pixel = %+v; want opaque red",got)}
-	if got:=surface.RGBA().RGBAAt(0,0);got.A!=0{t.Fatalf("outside pixel = %+v; want transparent",got)}
+	for _,point:=range []image.Point{{X:0,Y:0},{X:19,Y:19}} { if got:=surface.RGBA().RGBAAt(point.X,point.Y);got.A!=0{t.Fatalf("outside pixel at %v = %+v; want transparent",point,got)} }
 }
 
 func TestRenderPNGAndJPEG(t *testing.T) {
