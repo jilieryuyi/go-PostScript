@@ -3829,3 +3829,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Updated the fixture to reselect Helvetica after each `grestore`. This keeps the regression focused on the nested CTM/text-output path and avoids coupling it to font-state restoration behavior, which is independently exercised at the graphics-state layer.
 - The fixture retains the invertible `2 2 scale` outer transform and the inner sheared/non-uniform matrix.
 - Validation remains pending. If the same failure persists on current main, capture the exact source line and confirm the checkout includes this fixture update before changing production code.
+
+
+## Increment 4023 — verify graphics-state continuity across showpage
+
+- Record the user's successful full-suite run (`go test ./... -json -timeout=300s`) on the preceding main revision, including the nested vector-text regression corrections.
+- Add `TestVectorBackendsPreserveGraphicsStateAcrossShowPage` to verify that `showpage` delivers a page without resetting the selected Helvetica font, concatenated sheared CTM, or current text cursor.
+- The SVG assertions compare the two page text matrices: the linear basis must remain unchanged, while the second page's text origin must advance from the first page. The PDF assertions verify two independent page content streams retain A/B and page-local Helvetica resources.
+- This complements existing tests for page-local text/image resources: resource snapshots must not leak across pages, while the PostScript graphics state itself must continue across page delivery.
+- Validation: the user reports the full suite passed on the previous main revision. This newly added regression has not yet been run in a Go-enabled environment; run its focused test and the full suite before treating Increment 4023 as validated.
