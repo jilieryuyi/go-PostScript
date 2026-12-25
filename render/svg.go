@@ -37,6 +37,9 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 // RenderSVGPages renders each showpage-delivered page as an independent SVG
 // document. It preserves vector paths, text and embedded image resources.
 func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, error) {
+	if err := validateRenderOptions(options); err != nil {
+		return nil, document.Info{}, err
+	}
 	metadata, err := document.Parse(data)
 	if err != nil {
 		return nil, metadata, err
