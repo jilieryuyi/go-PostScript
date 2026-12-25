@@ -11236,6 +11236,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Traverse the object graph from Catalog object 1 and reject any indirect object not reachable from the document root.
 - [x] Preserve legal shared references and cycles; update reference-scanner fixtures so all objects in positive cases are connected.
 - [x] Add a regression for an isolated indirect object that otherwise has a valid object header and body.
-- [ ] Run gofmt, focused reference/resource tests, and `go test ./... -json -timeout=300s`.
-- **Validation:** the user reported the full suite passing after Increment 4109. Increment 4110 changes are committed but have not yet been executed; do not infer their test status from the earlier pass.
+- [x] User reports `go test ./... -json -timeout=300s` passes after Increment 4110.
+- **Validation:** full-suite pass user-reported.
 - **Commits:** `f7e38c16198365f2dc2788ae316d5a06ad765440` (reachability validation), `26368b06ea2c707edad492ce16a86f537a7fb8a1` (regression), `0fc6d6a7285670a30518c5171215a55332ea348a` (initial fixture offsets), `61c1b974f82d6f578021297733dfaf74de098ded` (reachable graph fixture updates), `9cff32b91d16e2e882ec9d0be99fe2a89cc203a8` (zero-reference fixture offset), `9ad7a308b431d96cf5c3aed7e1cf494d9339e5c3` (reference fixture offsets), `8db4a61473fc0f4c3d6b252f84066fbf459ba0ff` (zero-reference fixture offset).
+
+
+### Increment 4111 — parse PDF resource dictionary comments and whitespace (2026-12-26)
+- [x] Replace `strings.Fields` resource-entry parsing with PDF-aware tokenization.
+- [x] Skip PDF whitespace bytes (NUL, TAB, LF, FF, CR, SPACE) and `%` comments between resource-name/reference tokens.
+- [x] Preserve strict resource-name validation, positive object numbers, generation-zero references, `R` markers, and duplicate-name rejection.
+- [x] Add a positive regression with an inline comment, TAB, and form-feed between resource reference tokens.
+- [ ] Run gofmt, focused resource-object validation tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** Increment 4111 changes are committed but have not been executed. The latest full-suite pass was user-reported after Increment 4110.
+- **Commits:** `b9d8199df8c9a5735480734858033409134de8d9` (PDF-aware resource tokenization), `729e12fc6b5b6f494e2984f0491aef750a01ac0b` (resource-name token recognition), `96e2f8b8de7278439c4d0b2de46839c4d7da08a4` (regression), `aaa59b64884062658db32e3b72b7097a9d00d75b` (whitespace fixture correction).
