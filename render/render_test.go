@@ -131,6 +131,28 @@ func TestRenderEPSSetGrayRectFill(t *testing.T) {
 }
 
 
+func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 [0 1 -1 0 12 0] rectstroke
+1 10 2 2 rectfill
+`)
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The matrix rotates the rectangle around its own coordinate origin and
+	// translates it to x=9..11, y=1..5. Its left edge is therefore blue.
+	if got := surface.RGBA().RGBAAt(9, 17); got.B != 255 || got.A != 255 {
+		t.Fatalf("transformed rectstroke edge = %+v; want opaque blue", got)
+	}
+	// rectstroke's optional matrix is temporary and must not leak into the CTM.
+	if got := surface.RGBA().RGBAAt(2, 9); got.B != 255 || got.A != 255 {
+		t.Fatalf("subsequent rectfill = %+v; want opaque blue at untransformed coordinates", got)
+	}
+}
+
 func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
