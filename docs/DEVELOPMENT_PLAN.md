@@ -10742,3 +10742,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **P2 — Corpus and hardening:** representative real PS/EPS fixtures, resource limits, cancellation, malformed-input diagnostics and visual regression tests.
 - **Continuous — Go coverage:** use measured coverprofiles to close gaps without delaying conversion implementation.
 
+
+
+### Increment 3732 — restore StandardEncoding in the VM system dictionary (2026-12-25)
+- [x] Reconfirm the active `main` head and inspect the failing PDF regression plus VM dictionary bootstrap and font-encoding construction.
+- [x] Identify the root cause: graphics already owns Adobe's canonical 256-entry StandardEncoding glyph-name table, but VM bootstrap never exposed a PostScript `StandardEncoding` value in systemdict.
+- [x] Install a 256-entry literal-name/null array as the `StandardEncoding` systemdict constant, using the canonical graphics mapping rather than duplicating the table.
+- [x] Add a VM regression proving the resource resolves after a font-local Encoding mutation and remains unchanged.
+- [ ] Execute focused VM/PDF tests, `gofmt`, and `go test ./... -json -timeout=300s` in an executable Go checkout; GitHub file operations in this session cannot run Go commands.
+- [ ] Verify the supplied `TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding` regression passes and record its actual output.
+- **Status: SOURCE AND REGRESSION TEST PATCH PREPARED; RUNTIME VALIDATION BLOCKED BY NO EXECUTABLE GO WORKTREE.** The reported failing test is not claimed fixed until it is run.
