@@ -232,11 +232,11 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if !ok || glyphCode < 32 || glyphCode > 126 {
 			return Point{}, ErrUnsupportedFontMetrics
 		}
-		glyphAdvance := glyphAdvance(baseFont, glyphCode)
-		if glyphAdvance <= 0 {
+		advanceForGlyph := glyphAdvance(baseFont, glyphCode)
+		if advanceForGlyph <= 0 {
 			return Point{}, ErrUnsupportedFontMetrics
 		}
-		advance += glyphAdvance
+		advance += advanceForGlyph
 	}
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
 	if !finite(width.X, width.Y) {
@@ -245,25 +245,24 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	return width, nil
 }
 
-
-
- // GlyphName resolves one character code through this font's Encoding vector.
- // A false result means the code maps to .notdef.
- func (f Font) GlyphName(code byte) (string, bool) {
+ 
+// GlyphName resolves one character code through this font's Encoding vector.
+// A false result means the code maps to .notdef.
+func (f Font) GlyphName(code byte) (string, bool) {
 	name := f.Encoding[int(code)]
 	if !f.EncodingSet {
 		name = standardEncodingGlyphNames[int(code)]
 	}
 	return name, name != ""
- }
+}
 
- // WithEncoding returns a copy of the font using the supplied 256-entry
- // PostScript Encoding vector. Empty entries represent .notdef.
- func (f Font) WithEncoding(encoding [256]string) Font {
+// WithEncoding returns a copy of the font using the supplied 256-entry
+// PostScript Encoding vector. Empty entries represent .notdef.
+func (f Font) WithEncoding(encoding [256]string) Font {
 	f.Encoding = encoding
 	f.EncodingSet = true
 	return f
- }
+}
 
 // standardASCIIWidths returns exact Adobe Core 14 AFM advances for the
 // printable ASCII subset of a standard Type 1 font.
