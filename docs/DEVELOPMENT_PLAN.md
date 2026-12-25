@@ -11307,3 +11307,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** diagnostic change committed; tests have not been run in this environment.
 - **Commit:** `e4edadd5e1656eec67513657414ae788be099cbb`.
 - **Next:** obtain one updated failing-test diagnostic and fix the specific page-dictionary scanner/serialization mismatch; do not weaken resource validation speculatively.
+
+
+### Increment 4118 — identify the exact failing PDF resource-validation phase (2026-12-26)
+- [x] Reassess the repeated 120 failures: the user's latest output still contains only the outer `invalid PDF resource object type` wrapper, so the page-dictionary counters added in Increment 4117 are not reaching the visible diagnostic.
+- [x] Add a named validation error and phase context across object-table parsing, catalog/page-tree validation, object-role ownership, page dictionaries, each resource category, content streams, and font/alpha/image object checks.
+- [x] Preserve all existing validation conditions; this change adds context only and does not weaken validation.
+- [ ] Run the three focused vector PDF regressions and full test suite; use the newly surfaced phase name to make the minimal correctness fix.
+- **Validation:** diagnostic instrumentation committed; tests have not been executed in this environment.
+- **Commit:** `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44`.
+- **Next:** request the updated focused-test output and fix the precise failing phase.
