@@ -6153,6 +6153,34 @@ func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 }
 
 
+func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(3, 5, 6, 7))
+	pixels.Stride += 5
+	pixels.Pix = make([]byte, pixels.Stride*pixels.Rect.Dy())
+	values := [][]color.RGBA{
+		{{R: 12, G: 34, B: 56, A: 255}, {R: 90, G: 80, B: 70, A: 128}, {R: 1, G: 2, B: 3, A: 0}},
+		{{R: 200, G: 100, B: 50, A: 64}, {R: 10, G: 20, B: 30, A: 255}, {R: 255, G: 240, B: 220, A: 192}},
+	}
+	rgb := make([]byte, 0, 18)
+	alpha := make([]byte, 0, 6)
+	for row, y := range []int{5, 6} {
+		for column, x := range []int{3, 4, 5} {
+			value := values[row][column]
+			pixels.SetRGBA(x, y, value)
+			normalized := color.NRGBAModel.Convert(value).(color.NRGBA)
+			rgb = append(rgb, normalized.R, normalized.G, normalized.B)
+			alpha = append(alpha, normalized.A)
+		}
+	}
+	got, hasAlpha := pdfImagePixelsDigest(pixels)
+	if !hasAlpha {
+		t.Fatal("partially transparent pixels were not detected")
+	}
+	if want := pdfImageResourceDigest(3, 2, rgb, alpha); got != want {
+		t.Fatalf("padded-stride pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+}
+
 func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
 	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
 	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
