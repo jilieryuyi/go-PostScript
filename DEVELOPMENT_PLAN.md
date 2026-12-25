@@ -2254,3 +2254,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and go test ./... -json -timeout=300s after synchronizing main.
 - [ ] Investigate any subsequent compile or runtime errors reported by the full suite.
 - **Status: COMPILE-TIME IMPORT ERROR CORRECTED / FULL VALIDATION PENDING.**
+
+
+## Increment 3889 — preserve custom font dictionary entries during scalefont
+
+- [x] Refactor FontMatrix array construction into a shared helper.
+- [x] Make scalefont copy the source font dictionary and replace only FontMatrix, preserving FontName, FontType, and custom entries.
+- [x] Add an interpreter regression that adds /UniqueTag to a font dictionary, scales the font, and retrieves the preserved value.
+- [ ] Run gofmt, focused VM font tests, and the full suite against the resulting main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
