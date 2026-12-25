@@ -2732,8 +2732,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "all references resolve", output: valid, offsets: offsets},
 		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
 		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
-		{name: "numeric glyph name is not an indirect reference", output: []byte("1 0 obj\n<< /Glyph0 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 52, 73}},
-		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 55}},
+		{name: "numeric glyph name is not an indirect reference", output: []byte("1 0 obj\n<< /Glyph0 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 46, 66}},
+		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 73}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
