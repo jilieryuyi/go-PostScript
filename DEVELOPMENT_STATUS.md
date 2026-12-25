@@ -423,3 +423,10 @@
 - The imagemask integration test now requires successful PDF output, validates the `/SMask` reference and DeviceGray dictionary, decompresses the mask stream, and checks exact alpha samples for both polarities.
 - **Validation:** source and regression changes are committed to `main`; this session cannot execute Go commands or run an independent PDF renderer. gofmt, focused tests, the full JSON suite, and visual PDF validation remain pending. No passing result is claimed.
 - **Next:** add mixed opaque/transparent multi-image resource coverage, partial-alpha RGB checks, and independent PDF rasterizer validation before expanding procedure-backed image sources.
+
+
+### Increment 3918 follow-up — mixed PDF image resources
+
+- Added a builder regression with one transparent and one opaque image resource. It checks the page resource references, the RGB image's `/SMask` link, the distinct soft-mask object, the later opaque image object, and every xref offset.
+- Updated README and operator-support documentation to remove the former claim that PDF transparency is rejected.
+- **Remaining:** end-to-end partial-alpha RGB preservation and independent PDF reader validation; all Go formatting and runtime tests are still pending.
