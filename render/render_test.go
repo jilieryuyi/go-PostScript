@@ -2070,7 +2070,7 @@ func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
 			LineWidth: 1,
 		}},
 		{text: &graphics.TextOperation{
-			FontName: "Helvetica", FontSize: 12, Text: "A",
+			FontName: "Helvetica", Text: "A",
 			Color: color.RGBA{G: 128, A: 128},
 			Matrix: graphics.Identity(),
 		}},
