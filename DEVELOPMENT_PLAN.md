@@ -2233,3 +2233,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Integrate findfont, scalefont, and setfont with PostScript dictionaries and the VM.
 - [ ] Add show/stringwidth metrics and shared text-run recording, then connect raster, SVG, and PDF output.
 - **Status: GRAPHICS FONT MODEL IMPLEMENTED / VM AND BACKEND INTEGRATION PENDING / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3887 — VM standard-font selection operators
+
+- [x] Register findfont, scalefont, and setfont in the standard graphics operator set.
+- [x] Add a bounded built-in font-name catalog for the standard Courier, Helvetica, Times, Symbol, and ZapfDingbats families.
+- [x] Represent returned fonts as ordinary PostScript dictionaries with FontName, six-element FontMatrix, and FontType entries.
+- [x] Validate font dictionaries and matrix operands before changing the operand stack or graphics state.
+- [x] Add interpreter-level tests for /Helvetica findfont 24 scalefont setfont and invalid findfont operands/names.
+- [ ] Run gofmt, focused VM font-operator tests, and the full test suite on synchronized main.
+- [ ] Implement show/stringwidth metrics and text-run recording; connect glyph output to raster, SVG, and PDF.
+- **Status: FONT SELECTION OPERATORS IMPLEMENTED / RUNTIME VALIDATION PENDING / GLYPH RENDERING NOT YET IMPLEMENTED.**
