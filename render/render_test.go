@@ -4336,6 +4336,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated, updatedOffsets
 	}
+	commentedKids, commentedKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 % page object\\n 0\\tR]")
+	if err := validatePDFResourceObjectTypes(commentedKids, commentedKidsOffsets, resources, len(commentedKids)); err != nil {
+		t.Fatalf("page tree /Kids with legal whitespace and comments was rejected: %v", err)
+	}
+	badKidsTail, badKidsTailOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R] unexpected")
+	if err := validatePDFResourceObjectTypes(badKidsTail, badKidsTailOffsets, resources, len(badKidsTail)); err == nil {
+		t.Fatal("page tree /Kids array followed by bare data was accepted")
+	}
 	badKids, badKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [4 0 R]")
 	if err := validatePDFResourceObjectTypes(badKids, badKidsOffsets, resources, len(badKids)); err == nil {
 		t.Fatal("page tree referencing a non-page object was accepted")
