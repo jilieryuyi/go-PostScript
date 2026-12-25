@@ -1,3 +1,12 @@
+## Increment 4086 — stream vector PDF image and soft-mask compression in place
+
+- Resumed the PDF image serialization audit after the user confirmed the previous full-suite run passed. The vector PDF backend still compressed each RGB/Gray image and alpha soft mask into a temporary bytes.Buffer, copied that payload into a second image-object buffer, and then copied the completed object into the final PDF buffer.
+- Added writeCompressedPDFStreamObject, which records the indirect-object offset, writes the image dictionary and zlib stream directly into the final PDF bytes.Buffer, then patches a fixed-width /Length field with the exact compressed payload size.
+- Replaced the vector backend's temporary compressed buffers and per-image object buffers for both primary image streams and DeviceGray soft masks. DeviceRGB, DeviceGray, unassociated RGB sample bytes, alpha samples, /SMask references, object numbering, and xref offsets remain unchanged in meaning.
+- Added TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads covering RGB samples, grayscale samples, soft-mask alpha samples, FlateDecode readability, and PDF xref presence. The shared decodePDFFlateImageStreams helper reads the declared /Length, so the test also checks that the patched length bounds the compressed payload correctly.
+- Validation: source and regression test committed to main. The user reports go test ./... -json -timeout=300s passed after Increment 4085; this environment cannot execute Go tests or gofmt, so Increment 4086 is not yet independently test-verified. Run gofmt -w render/pdf.go render/render_test.go, the focused vector image tests, then the full suite.
+- Next: if the focused and full tests pass, consider consolidating the raster and vector compressed-stream writers to avoid duplicated implementations, then benchmark representative vector PDFs with large transparent images.
+
 ## Increment 4085 — verify raster destination writes after encoding
 
 - The first Increment 4084 adapter did not satisfy the reported regression in the user's test run: RenderPNG still returned nil for a writer that reports a partial write with no error. Do not treat that earlier change as a successful fix.
