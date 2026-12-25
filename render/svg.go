@@ -50,7 +50,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		}
 		if path.Len() == 0 { continue }
 		if operation.Fill {
-			fmt.Fprintf(&output, "<path d=\"%s\" fill=\"%s\" fill-rule=\"evenodd\" stroke=\"none\"/>\n", path.String(), svgColor(operation.FillColor))
+			fmt.Fprintf(&output, "<path d=\"%s\" fill=\"%s\" fill-rule=\"nonzero\" stroke=\"none\"/>\n", path.String(), svgColor(operation.FillColor))
 		} else if operation.Stroke {
 			width := operation.LineWidth
 			if width == 0 { width = 1 }
