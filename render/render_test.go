@@ -539,11 +539,11 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if !strings.HasPrefix(imageElement.Href,dataPrefix){t.Fatalf("SVG image href=%q; want embedded PNG data URI",imageElement.Href)}
  imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
  embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
- // Embedded PNG rows follow the PostScript image-space sample order.
- // The image transform maps the last source row to the top of the page.
- if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG top-left source pixel=%+v",got)}
- if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG bottom-left source pixel=%+v",got)}
- if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v",got)}
+ // The embedded PNG retains decoded image samples. Its affine matrix
+ // controls placement and does not rewrite the resource's pixel rows.
+ if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left source pixel=%+v; want white",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG bottom-left source pixel=%+v; want black",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v; want gray 128",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
  pdfBytes:=pdfOutput.Bytes()
  for _,fragment:=range []string{"/XObject << /Im1 5 0 R >>","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
@@ -1235,15 +1235,15 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode embedded SVG PNG: %v", err)
 			}
-			// The embedded PNG stores image-space rows. Compare each source
-			// sample with the corresponding vertically mapped page-raster pixel.
-			for sourceY := 0; sourceY < 2; sourceY++ {
+			// This fixture's explicit negative-Y image matrix composes with
+			// the page's negative-Y CTM. The resulting orientation matches the
+			// decoded embedded resource, so compare identical pixel coordinates.
+			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
-					pageY := 1 - sourceY
-					pagePixel := color.RGBAModel.Convert(rasterImage.At(x, pageY)).(color.RGBA)
-					got := color.RGBAModel.Convert(embedded.At(x, sourceY)).(color.RGBA)
+					pagePixel := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+					got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
 					if got != pagePixel {
-						t.Errorf("embedded SVG source pixel (%d,%d) = %+v; corresponding PNG raster pixel (%d,%d) = %+v", x, sourceY, got, x, pageY, pagePixel)
+						t.Errorf("embedded SVG source pixel (%d,%d) = %+v; corresponding PNG raster pixel (%d,%d) = %+v", x, y, got, x, y, pagePixel)
 					}
 				}
 			}
