@@ -1306,3 +1306,9 @@ The initial inventory note overstated the object package production-file count. 
 - Each implementation is invoked directly with a nil context; every case must return an error without panicking.
 - This covers shared defensive entry paths only. Operand/type/access/range branches for the VM operator families remain open.
 - No Go execution performed here; continue test authoring before asking for user validation. CI ignored.
+
+
+## Increment 3810 — VM helper boundary tests added
+- Added grouped cases for executable strings, CVS formatting and output buffers, procedure access, for-loop numeric helpers, array length, checked intervals, equality identity, numeric text parsing, decimal integer conversion, and rational numeric comparison.
+- These cases target the lowest-coverage pure helpers from the user's report. High-level operator stack/type/range/access branches remain open.
+- Tests have not been run here. Continue the operator-domain batch before requesting local validation. CI ignored.

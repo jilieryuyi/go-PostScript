@@ -91492,3 +91492,300 @@ func TestEveryBuiltinOperatorRejectsNilExecutionContext(t *testing.T) {
 		})
 	}
 }
+
+
+// TestOperatorPureHelperBoundaryMatrix covers malformed payloads, access
+// restrictions, numeric boundaries, and identity comparisons in shared helpers.
+func TestOperatorPureHelperBoundaryMatrix(t *testing.T) {
+	t.Run("executableStringBytes", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.StringKind, Value: (*object.String)(nil)},
+			{Kind: object.StringKind, Value: 17},
+		} {
+			if _, err := executableStringBytes(value, "test"); err == nil {
+				t.Errorf("executableStringBytes(%#v) succeeded", value)
+			}
+		}
+		denied := object.NewString([]byte("x"))
+		if err := denied.SetAccess(object.NoAccess); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := executableStringBytes(object.Object{Kind: object.StringKind, Value: denied}, "test"); err == nil {
+			t.Fatal("executableStringBytes accepted NoAccess string")
+		}
+		if got, err := executableStringBytes(object.Object{Kind: object.StringKind, Value: "literal"}, "test"); err != nil || string(got) != "literal" {
+			t.Fatalf("executableStringBytes(string) = %q, %v", got, err)
+		}
+		if got, err := executableStringBytes(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("managed"))}, "test"); err != nil || string(got) != "managed" {
+			t.Fatalf("executableStringBytes(managed) = %q, %v", got, err)
+		}
+	})
+
+	t.Run("formatCVSObject", func(t *testing.T) {
+		cases := []struct {
+			value object.Object
+			want  string
+			fail  bool
+		}{
+			{value: object.Object{Kind: object.NullKind}, want: "null"},
+			{value: object.Object{Kind: object.IntegerKind, Value: int64(-12)}, want: "-12"},
+			{value: object.Object{Kind: object.IntegerKind, Value: "bad"}, fail: true},
+			{value: object.Object{Kind: object.RealKind, Value: math.NaN()}, want: "NaN"},
+			{value: object.Object{Kind: object.RealKind, Value: math.Inf(1)}, want: "Infinity"},
+			{value: object.Object{Kind: object.RealKind, Value: math.Inf(-1)}, want: "-Infinity"},
+			{value: object.Object{Kind: object.RealKind, Value: 1.25}, want: "1.25"},
+			{value: object.Object{Kind: object.RealKind, Value: "bad"}, fail: true},
+			{value: object.Object{Kind: object.BooleanKind, Value: true}, want: "true"},
+			{value: object.Object{Kind: object.BooleanKind, Value: "bad"}, fail: true},
+			{value: object.Object{Kind: object.NameKind, Value: "name"}, want: "name"},
+			{value: object.Object{Kind: object.ImmediateNameKind, Value: "immediate"}, want: "immediate"},
+			{value: object.Object{Kind: object.LiteralNameKind, Value: "literal"}, want: "/literal"},
+			{value: object.Object{Kind: object.LiteralNameKind, Value: 1}, fail: true},
+			{value: object.Object{Kind: object.StringKind, Value: "text"}, want: "text"},
+			{value: object.Object{Kind: object.StringKind, Value: 1}, fail: true},
+			{value: object.Object{Kind: object.ArrayKind}, fail: true},
+		}
+		for i, tc := range cases {
+			got, err := formatCVSObject(tc.value)
+			if tc.fail {
+				if err == nil {
+					t.Errorf("case %d formatCVSObject(%#v) succeeded", i, tc.value)
+				}
+				continue
+			}
+			if err != nil || got != tc.want {
+				t.Errorf("case %d formatCVSObject(%#v) = %q, %v; want %q", i, tc.value, got, err, tc.want)
+			}
+		}
+	})
+
+	t.Run("writeStringBuffer", func(t *testing.T) {
+		if _, err := writeStringBuffer(nil, "x", "cvs"); err == nil {
+			t.Fatal("writeStringBuffer accepted nil buffer")
+		}
+		readOnly := object.NewString([]byte("abc"))
+		if err := readOnly.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := writeStringBuffer(readOnly, "x", "cvs"); err == nil {
+			t.Fatal("writeStringBuffer accepted read-only buffer")
+		}
+		if _, err := writeStringBuffer(object.NewString([]byte("a")), "long", "cvs"); err == nil {
+			t.Fatal("writeStringBuffer accepted undersized buffer")
+		}
+		buffer := object.NewString([]byte("...."))
+		got, err := writeStringBuffer(buffer, "ok", "cvs")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if text, err := got.Text(); err != nil || text != "ok" {
+			t.Fatalf("written buffer slice = %q, %v; want ok", text, err)
+		}
+	})
+
+	t.Run("procedureAccessRequirements", func(t *testing.T) {
+		valid := object.Object{Kind: object.ProcedureKind, Children: []object.Object{}}
+		if err := requireProcedure(valid, "test"); err != nil {
+			t.Fatal(err)
+		}
+		if err := requireProcedureReadable(valid, "test"); err != nil {
+			t.Fatal(err)
+		}
+		if err := requireProcedureWritable(valid, "test"); err != nil {
+			t.Fatal(err)
+		}
+		if err := requireProcedureExecutable(valid, "test"); err != nil {
+			t.Fatal(err)
+		}
+		if err := requireProcedure(object.Object{Kind: object.IntegerKind}, "test"); err == nil {
+			t.Fatal("requireProcedure accepted non-procedure")
+		}
+		if err := requireProcedure(object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}, "test"); err == nil {
+			t.Fatal("requireProcedure accepted missing procedure contents")
+		}
+		for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+			value := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+			if err := value.Identity.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			if access != object.ReadOnly {
+				if err := requireProcedureReadable(value, "test"); err == nil {
+					t.Errorf("readable requirement accepted access %v", access)
+				}
+			}
+			if err := requireProcedureWritable(value, "test"); err == nil {
+				t.Errorf("writable requirement accepted access %v", access)
+			}
+			if access == object.NoAccess {
+				if err := requireProcedureExecutable(value, "test"); err == nil {
+					t.Error("executable requirement accepted NoAccess")
+				}
+			} else if err := requireProcedureExecutable(value, "test"); err != nil {
+				t.Errorf("executable requirement rejected access %v: %v", access, err)
+			}
+		}
+	})
+
+	t.Run("forNumericHelpers", func(t *testing.T) {
+		one := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+		two := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+		if got, err := addForNumbers(one, two); err != nil || got.Kind != object.IntegerKind || got.Value != int64(3) {
+			t.Fatalf("addForNumbers(1,2) = %#v, %v", got, err)
+		}
+		if got, err := addForNumbers(object.Object{Kind: object.IntegerKind, Value: math.MaxInt64}, one); err != nil || got.Kind != object.RealKind {
+			t.Fatalf("addForNumbers overflow promotion = %#v, %v", got, err)
+		}
+		if _, err := addForNumbers(object.Object{Kind: object.IntegerKind, Value: "bad"}, one); err == nil {
+			t.Fatal("addForNumbers accepted malformed integer")
+		}
+		if _, err := addForNumbers(object.Object{Kind: object.NameKind, Value: "x"}, one); err == nil {
+			t.Fatal("addForNumbers accepted non-numeric value")
+		}
+		if _, err := addForNumbers(object.Object{Kind: object.RealKind, Value: math.MaxFloat64}, object.Object{Kind: object.RealKind, Value: math.MaxFloat64}); err == nil {
+			t.Fatal("addForNumbers accepted non-finite result")
+		}
+		for _, tc := range []struct {
+			current, limit, step int64
+			want                 bool
+			fail                 bool
+		}{
+			{current: 1, limit: 3, step: 1, want: true},
+			{current: 4, limit: 3, step: 1, want: false},
+			{current: 3, limit: 1, step: -1, want: true},
+			{current: 0, limit: 1, step: -1, want: false},
+			{current: 1, limit: 3, step: 0, fail: true},
+		} {
+			got, err := forValueInRange(
+				object.Object{Kind: object.IntegerKind, Value: tc.current},
+				object.Object{Kind: object.IntegerKind, Value: tc.limit},
+				object.Object{Kind: object.IntegerKind, Value: tc.step},
+			)
+			if tc.fail {
+				if err == nil {
+					t.Error("forValueInRange accepted zero step")
+				}
+			} else if err != nil || got != tc.want {
+				t.Errorf("forValueInRange(%d,%d,%d) = %v, %v; want %v", tc.current, tc.limit, tc.step, got, err, tc.want)
+			}
+		}
+		if _, err := forValueInRange(one, two, object.Object{Kind: object.NameKind, Value: "bad"}); err == nil {
+			t.Error("forValueInRange accepted non-numeric increment")
+		}
+	})
+
+	t.Run("arrayLengthMalformedPayloads", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.DictionaryKind, Value: "bad"},
+			{Kind: object.ArrayKind, Value: (*object.Array)(nil)},
+			{Kind: object.ArrayKind, Value: "bad"},
+			{Kind: object.StringKind, Value: "bad"},
+			{Kind: object.IntegerKind, Value: int64(1)},
+		} {
+			if _, err := arrayLength(value); err == nil {
+				t.Errorf("arrayLength(%#v) succeeded", value)
+			}
+		}
+		if got, err := arrayLength(object.Object{Kind: object.ArrayKind, Children: []object.Object{oneObjectForCoverage()}}); err != nil || got != 1 {
+			t.Fatalf("arrayLength(inline array) = %d, %v; want 1", got, err)
+		}
+		if got, err := arrayLength(object.Object{Kind: object.ProcedureKind, Children: []object.Object{oneObjectForCoverage()}}); err != nil || got != 1 {
+			t.Fatalf("arrayLength(procedure) = %d, %v; want 1", got, err)
+		}
+	})
+
+	t.Run("checkedIntervalAndEquality", func(t *testing.T) {
+		zero := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+		one := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+		if start, count, err := checkedInterval(zero, one, 2, "test"); err != nil || start != 0 || count != 1 {
+			t.Fatalf("checkedInterval valid = %d, %d, %v", start, count, err)
+		}
+		for _, tc := range []struct {
+			start, count object.Object
+			length       int
+		}{
+			{start: object.Object{Kind: object.NameKind, Value: "x"}, count: one, length: 2},
+			{start: zero, count: object.Object{Kind: object.RealKind, Value: 1.5}, length: 2},
+			{start: object.Object{Kind: object.IntegerKind, Value: int64(-1)}, count: one, length: 2},
+			{start: one, count: object.Object{Kind: object.IntegerKind, Value: int64(2)}, length: 2},
+		} {
+			if _, _, err := checkedInterval(tc.start, tc.count, tc.length, "test"); err == nil {
+				t.Errorf("checkedInterval(%#v,%#v,%d) succeeded", tc.start, tc.count, tc.length)
+			}
+		}
+		left := []object.Object{one}
+		right := left
+		if !sameChildren(left, right) || sameChildren(left, []object.Object{one}) || sameChildren(nil, nil) {
+			t.Fatal("sameChildren did not distinguish shared, copied, and empty slices")
+		}
+		if equalObjects(object.Object{Kind: object.IntegerKind, Value: "bad"}, object.Object{Kind: object.IntegerKind, Value: int64(1)}) {
+			t.Fatal("equalObjects accepted malformed integer payload")
+		}
+		if !equalObjects(object.Object{Kind: object.NullKind}, object.Object{Kind: object.NullKind}) {
+			t.Fatal("equalObjects did not compare null values")
+		}
+	})
+}
+
+func oneObjectForCoverage() object.Object {
+	return object.Object{Kind: object.IntegerKind, Value: int64(1)}
+}
+
+func TestNumericTextAndComparisonHelperBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want float64
+		fail bool
+	}{
+		{text: " 1.25 ", want: 1.25},
+		{text: "NaN", fail: true},
+		{text: "Infinity", fail: true},
+		{text: "not numeric", fail: true},
+	} {
+		got, err := parseNumericText(object.Object{Kind: object.StringKind, Value: tc.text}, "cvi")
+		if tc.fail {
+			if err == nil {
+				t.Errorf("parseNumericText(%q) succeeded", tc.text)
+			}
+		} else if err != nil || got != tc.want {
+			t.Errorf("parseNumericText(%q) = %v, %v; want %v", tc.text, got, err, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		text string
+		want int64
+		fail bool
+	}{
+		{text: "12.99", want: 12},
+		{text: "-12.99", want: -12},
+		{text: "1.2e2", want: 120},
+		{text: "0.001", want: 0},
+		{text: "0e999999999999", want: 0},
+		{text: "1e999999999999", fail: true},
+		{text: "not-a-number", fail: true},
+		{text: "9223372036854775808", fail: true},
+	} {
+		got, err := parseDecimalInteger(tc.text)
+		if tc.fail {
+			if err == nil {
+				t.Errorf("parseDecimalInteger(%q) succeeded", tc.text)
+			}
+		} else if err != nil || got != tc.want {
+			t.Errorf("parseDecimalInteger(%q) = %d, %v; want %d", tc.text, got, err, tc.want)
+		}
+	}
+	one := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	two := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	if got, err := compareNumericOperands(one, two); err != nil || got != -1 {
+		t.Fatalf("compareNumericOperands(1,2) = %d, %v", got, err)
+	}
+	for _, bad := range [][2]object.Object{
+		{{Kind: object.IntegerKind, Value: "bad"}, two},
+		{{Kind: object.RealKind, Value: math.NaN()}, one},
+		{object.Object{Kind: object.NameKind, Value: "x"}, one},
+	} {
+		if _, err := compareNumericOperands(bad[0], bad[1]); err == nil {
+			t.Errorf("compareNumericOperands(%#v,%#v) succeeded", bad[0], bad[1])
+		}
+	}
+}

@@ -15722,3 +15722,9 @@ The initial inventory note overstated the object package production-file count. 
 - Generated and added a 109-case nil-context test matrix from the current standard operator registration table.
 - The test invokes operator implementations directly, ensuring it covers their own context guards rather than only the registry's dispatch guard.
 - No new test files. Tests not executed in this session; continue with semantic branch coverage before the user-run checkpoint. CI ignored.
+
+
+## 2026-12-25 — Increment 3810: VM pure-helper coverage matrix
+- Added consolidated table-driven tests for helper branches in string/CVS formatting, procedure access, for-loop arithmetic, array metadata, interval validation, equality identity, and numeric parsing/comparison.
+- Kept all cases in the established `vm/vm_test.go`; no new test file.
+- No Go execution is claimed. High-level operator-family gaps remain in the plan; user validation is deferred until those are authored. CI ignored.
