@@ -128,7 +128,7 @@ func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 		if glyphName == "" {
 			encoding[i] = psobject.Object{Kind: psobject.NullKind}
 		} else {
-			encoding[i] = psobject.Object{Kind: psobject.NameKind, Value: glyphName}
+			encoding[i] = psobject.Object{Kind: psobject.LiteralNameKind, Value: glyphName}
 		}
 	}
 	if err := dictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "Encoding"}, psobject.Object{Kind: psobject.ArrayKind, Value: psobject.ArrayFrom(encoding)}); err != nil { return nil, err }
