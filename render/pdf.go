@@ -22,17 +22,12 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
 	}
-	pageBounds, info, ok := documentBounds(data)
-	if !ok {
-		return info, ErrMissingPageBounds
-	}
 	var pages []pdfVectorPage
 	surface, info, state, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no graphics surface")
 		}
-		events := orderedPaintEvents(state)
-		pages = append(pages, pdfVectorPage{events: events})
+		pages = append(pages, pdfVectorPage{events: orderedPaintEvents(state)})
 		state.ResetPaintOperations()
 		state.Surface().Fill(color.Transparent)
 		return nil
@@ -42,6 +37,11 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	}
 	if surface == nil || surface.RGBA() == nil || state == nil {
 		return info, ErrInvalidOptions
+	}
+	pageBounds, ok := info.PageBounds()
+	if !ok || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+		return info, ErrMissingPageBounds
 	}
 	finalEvents := orderedPaintEvents(state)
 	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
@@ -73,18 +73,6 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	}
 	info.Pages = len(pages)
 	return info, nil
-}
-
-func documentBounds(data []byte) (document.PageBounds, document.Info, bool) {
-	info, _, err := document.LoadProgram(data)
-	if err != nil {
-		return document.PageBounds{}, info, false
-	}
-	bounds, ok := info.PageBounds()
-	if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) || bounds.Width() <= 0 || bounds.Height() <= 0 {
-		return document.PageBounds{}, info, false
-	}
-	return bounds, info, true
 }
 
 type pdfVectorPage struct {
@@ -171,7 +159,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		writeObject(resources[index].contentObject, stream.Bytes())
 	}
 	for index, page := range pages {
-		for fontIndex, fontRef := range resources[index].fonts {
+		for _, fontRef := range resources[index].fonts {
 			font := page.fonts[fontRef.name]
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
@@ -189,7 +177,6 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				cmap.WriteString("\nendstream")
 				writeObject(font.ToUnicodeObjectNumber, cmap.Bytes())
 			}
-			_ = fontIndex
 		}
 		for _, image := range resources[index].images {
 			var compressed bytes.Buffer
