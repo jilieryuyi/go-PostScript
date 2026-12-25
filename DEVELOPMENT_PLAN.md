@@ -2790,3 +2790,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This complements the corrected operand-order cases for out-of-range character codes and non-integer character objects, covering the separate malformed-payload guard in operatorWidthShow.
 - No production code changed.
 - **Validation:** not run in this GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, and go test ./... -json -timeout=300s on the exact latest main revision.
+
+
+## Increment 3942 — fix direct widthshow operand-stack fixtures (2026-12-25)
+
+- The reported failure persisted because the previous fixture adjustment still used source notation order for direct OperandStack.Push calls. Direct stack construction exposes the stack's top-first layout, unlike the left-to-right PostScript source expression.
+- Reversed all three widthshow validation fixtures so the string occupies Peek(0), followed by character code, y displacement, and x displacement. This lets the invalid-character case reach ErrRangeCheck, the wrong-kind case reach ErrTypeCheck, and malformed integer payload validation reach its intended branch.
+- This corrects test setup only; no operator behavior changed. The earlier claimed fixture fix was insufficient and is superseded by this increment.
+- Validation not run in the GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, then go test ./... -json -timeout=300s.
