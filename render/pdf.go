@@ -1333,6 +1333,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	sort.Slice(objects, func(i, j int) bool {
 		return objects[i].offset < objects[j].offset
 	})
+	referencesByObject := make(map[int][]int, len(objects))
 	for index, object := range objects {
 		start := object.offset
 		end := xrefOffset
@@ -1441,6 +1442,27 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				}
 				return fmt.Errorf("render: PDF object %d references unavailable object %d generation %d (offset=%d, object count=%d): %w", number, target, generation, offset, len(offsets)-1, ErrInvalidOptions)
 			}
+			referencesByObject[number] = append(referencesByObject[number], target)
+		}
+	}
+	// A valid generated PDF must not contain unreachable indirect objects.
+	// Start from the trailer's /Root object (fixed to object 1 by this writer)
+	// and follow parsed references, allowing legitimate shared resources and
+	// cycles while rejecting isolated objects or disconnected object groups.
+	reachable := make(map[int]struct{}, len(objects))
+	pending := []int{1}
+	for len(pending) > 0 {
+		object := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		if _, visited := reachable[object]; visited {
+			continue
+		}
+		reachable[object] = struct{}{}
+		pending = append(pending, referencesByObject[object]...)
+	}
+	for _, object := range objects {
+		if _, ok := reachable[object.number]; !ok {
+			return fmt.Errorf("render: PDF object %d is unreachable from catalog root: %w", object.number, ErrInvalidOptions)
 		}
 	}
 	return nil
