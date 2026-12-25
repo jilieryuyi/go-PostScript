@@ -818,3 +818,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run the four-package 100.0% coverage gate and close only measured gaps in the existing test files.
 - [ ] Run Tier-1 fuzz campaigns only after measured coverage reaches 100.0% in all four language packages.
 - **Status: GO TOOLCHAIN PRESENT / SOURCE RETRIEVAL STILL BLOCKED BY DNS / REQUESTED TEST NOT RUN.** No test pass or coverage result is claimed; no source/test changes. CI ignored.
+
+
+## Increment 3753 — user-reported full-suite pass
+
+- [x] User explicitly reports that `go test ./... -json -timeout=300s` completed with all tests passing (2026-12-25); recorded as a user-reported ordinary-suite checkpoint for current `main`.
+- [ ] Independently rerun the command from a local checkout when source retrieval is available.
+- [ ] Run `./coverage.sh` and use measured uncovered blocks to bring lexer, object, parser, and vm individually to 100.0% statement coverage.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns on one exact `main` revision.
+- **Progress: 1/4 (25%). Status: FULL SUITE PASS REPORTED BY USER; INDEPENDENT EXECUTION, MEASURED COVERAGE, AND MUTATION FUZZ PENDING.** CI ignored.
