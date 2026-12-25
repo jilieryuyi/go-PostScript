@@ -1,3 +1,13 @@
+## Increment 4068 — emit native DeviceGray PDF image XObjects
+
+- Extend PDF image resources to carry either one-channel grayscale samples or three-channel RGB samples, with the source color space retained explicitly.
+- Preserve grayscale samples as `/DeviceGray` streams rather than expanding them into `/DeviceRGB`; keep RGB and neutral-gray RGB images as separate resources.
+- Include color-space identity in image resource fingerprints so equal-looking gray and RGB payloads cannot be incorrectly deduplicated.
+- Apply the same color-space-aware stream serialization to vector PDF image resources and the shared PDF image-resource writer; preserve alpha soft masks as independent DeviceGray XObjects.
+- Add a PDF regression that builds grayscale and neutral-RGB image resources, checks their independent sample payloads, builds a PDF, and inflates both streams to verify channel counts and values.
+- Validation: source and test changes are committed, but no Go runtime is available through the GitHub editing tools in this session. The user's prior full-suite pass predates this increment; `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` remain to be run in a Go-enabled checkout. CI is not being used as a gate.
+- Next: exercise DeviceGray preservation through the complete PS `image` execution-to-PDF path (not only constructed display-list events), then validate soft-mask combinations and page-local resource allocation.
+
 ## Increment 4067 — retain source image color-space metadata
 
 - Preserve the PostScript source color-space distinction in the graphics display list before grayscale and RGB samples are normalized into RGBA pixels.
