@@ -1,8 +1,15 @@
+## Increment 4176 — non-zero-origin EPS vector geometry (2026-12-26)
+
+- **Status:** IMPLEMENTED — added a real-fixture-derived EPS regression for SVG and PDF output.
+- **Assertions:** both backends retain the reported (10,20)-(110,70) page bounds; SVG uses a 100×50 page-local viewBox and normalized diagonal path; PDF uses a 100×50 MediaBox, normalized path coordinates, and a stroke operator.
+- **Validation:** not yet run. Run gofmt on render/render_test.go, go test ./render -run TestRenderRepositoryEPSFixturePreservesVectorPageGeometry -count=1, and the full suite.
+- **Next:** validate the same page geometry across multi-page EPS/PS delivery and vector outputs.
+
 ## Increment 4175 — non-square EPS single-dimension scaling (2026-12-26)
 
 - **Status:** IMPLEMENTED — added a regression derived from the repository's public-domain EPS fixture, changing its page to 100×50 points with lower-left origin (10,20) and matching diagonal path.
 - **Assertions:** width-only output is 200×100; height-only output is 160×80; both retain exact non-zero-origin page bounds and render an opaque black center stroke.
-- **Validation:** not yet run. Run gofmt on render/render_test.go, `go test ./render -run TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension -count=1`, and the full suite.
+- **Validation:** user reports go test ./... -json -timeout=300s passed after Increment 4175 was committed. Increment 4176 is newer and remains untested.
 - **Next:** extend EPS vector-output geometry checks for non-zero origins and non-square page bounds.
 
 ## Increment 4174 — real EPS 144-DPI raster scaling (2026-12-26)
