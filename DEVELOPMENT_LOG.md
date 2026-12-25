@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4044: lazy alpha allocation for raster PDF pages
+
+- Extracted raster PDF pixel serialization into a checked helper that rejects invalid/overflowing RGB sample sizes.
+- Removed the unconditional alpha allocation for opaque raster pages; late-discovered transparency triggers allocation and correct opaque-prefix backfill.
+- Added regression coverage for RGB order, alpha backfill, opaque no-alpha behavior, and non-zero source bounds.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD e535670c7dabfa22ebd3fa74d3ea2b811cd5b871. New changes have not yet been executed.
+
 ## 2026-12-26 — Increment 4043: fingerprint before PDF image allocation
 
 - Moved per-page image-resource lookup ahead of RGB/alpha serialization.
