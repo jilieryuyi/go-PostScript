@@ -4497,6 +4497,24 @@ func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
 			t.Errorf("SVG text run %d origin X = %.9f; want %.9f", i, runs[i].origin.X, want)
 		}
 	}
+
+	// Operations captured without an explicit Encoding must still use
+	// PostScript StandardEncoding rather than an all-zero encoding vector.
+	standardRuns, ok := svgTextRuns(graphics.TextOperation{
+		Text: "fi",
+		FontName: "Helvetica",
+		Origin: graphics.Point{X: 2, Y: 3},
+		Matrix: graphics.Matrix{A: 0.01, D: 0.01},
+	})
+	if !ok || len(standardRuns) != 1 || standardRuns[0].text != "fi" {
+		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want one \"fi\" run", standardRuns, ok)
+	}
+
+	invalid := operation
+	invalid.Encoding[65] = "notARealGlyph"
+	if runs, ok := svgTextRuns(invalid); ok {
+		t.Errorf("svgTextRuns accepted an unknown glyph name: %#v", runs)
+	}
 }
 
 func TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage(t *testing.T) {
