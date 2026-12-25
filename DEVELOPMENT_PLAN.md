@@ -1,3 +1,12 @@
+## Increment 4155 — keep distinct cross-page image alpha masks separate
+
+- Added a focused PDF serialization regression with identical RGB samples and dimensions but different per-pixel alpha values on two pages.
+- Verifies that the page-local image references resolve to distinct image objects, each image points to its own DeviceGray soft-mask object, and all four image/mask XObjects are emitted.
+- This protects the PDF image fingerprint and indirect-object allocator from accidentally deduplicating visually different transparency data while retaining the existing identical-resource sharing contract from Increment 4154.
+- No production change: the current full image digest already includes alpha samples; this test pins that correctness boundary before further allocator optimization.
+- Validation: GitHub source inspection and commit preparation only; gofmt and Go tests were not executable through the GitHub editing connection. Run this focused test and the adjacent cross-page sharing test, then go test ./... -json -timeout=300s.
+- Next: pursue end-to-end PS/EPS image fidelity and malformed resource-reference cases based on failing real-document fixtures, rather than expanding operator coverage without document evidence.
+
 ## Increment 4154 — validate joint cross-page PDF resource sharing
 
 - The user has not yet supplied a test result for Increment 4153's mixed-content integration regression; its validation remains pending.
