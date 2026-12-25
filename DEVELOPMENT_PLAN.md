@@ -48,7 +48,7 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 ## Increment 3869 — PostScript stroke line caps (`setlinecap`)
 
 - [x] Add graphics-state storage for PostScript line-cap values 0 (butt), 1 (round), and 2 (square), including `gsave`/`grestore` snapshots and immutable paint-operation capture.
-- [x] Replace point-brush stroke rasterization with bounded segment-distance rasterization that applies butt, round, and square endpoint semantics; clip segments before integer bounds conversion to keep extreme finite coordinates bounded.
+- [x] Replace point-brush stroke rasterization with bounded segment-distance rasterization that applies butt, round, and square endpoint semantics, including degenerate single-point subpaths; clip segments before integer bounds conversion to keep extreme finite coordinates bounded.
 - [x] Register `setlinecap` with integer-only operand validation, range checks, and operand preservation on failure.
 - [x] Preserve cap style in SVG (`stroke-linecap`) and PDF (`J`).
 - [x] Add grouped graphics, VM, and end-to-end SVG/PDF tests for all three cap styles, invalid operands, save/restore, and raster endpoint behavior.
