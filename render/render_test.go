@@ -8986,6 +8986,48 @@ func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
 
 // TestRenderPublicDomainDoreTreeAcrossBackends exercises a substantial
 // public-domain Level 1 PostScript document, not a hand-written test snippet.
+// TestRenderRepositoryEPSFixtureAtHighResolution verifies that the real
+// public-domain EPS fixture scales consistently when rasterized above its
+// native 72-DPI point dimensions.
+func TestRenderRepositoryEPSFixtureAtHighResolution(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{DPI: 144}); err != nil {
+		t.Fatalf("RenderPNG EPS fixture at 144 DPI: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 144-DPI EPS PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("144-DPI PNG dimensions = %v; want 200x200", got)
+	}
+	pngStroke := color.RGBAModel.Convert(pngImage.At(100, 99)).(color.RGBA)
+	if pngStroke.A == 0 || pngStroke.R > 32 || pngStroke.G > 32 || pngStroke.B > 32 {
+		t.Fatalf("144-DPI PNG diagonal sample = %+v; want opaque black stroke", pngStroke)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{DPI: 144}); err != nil {
+		t.Fatalf("RenderJPEG EPS fixture at 144 DPI: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 144-DPI EPS JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("144-DPI JPEG dimensions = %v; want 200x200", got)
+	}
+	jpegStroke := color.RGBAModel.Convert(jpegImage.At(100, 99)).(color.RGBA)
+	if jpegStroke.R > 160 || jpegStroke.G > 160 || jpegStroke.B > 160 {
+		t.Fatalf("144-DPI JPEG diagonal sample = %+v; want dark stroke", jpegStroke)
+	}
+}
+
 func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
 	if err != nil {
