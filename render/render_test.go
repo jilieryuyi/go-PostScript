@@ -5962,6 +5962,19 @@ func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 // TestPDFImageResourcesArePageLocal verifies that identical resource names on
 // different pages resolve to distinct image objects and retain each page's
 // own color space and samples.
+// TestValidatePDFImageResourcesRejectsUnknownColorSpace prevents invalid
+// internal color-space values from being silently serialized as DeviceRGB.
+func TestValidatePDFImageResourcesRejectsUnknownColorSpace(t *testing.T) {
+	resource := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x11, 0x22, 0x33},
+		ColorSpace: graphics.ImageColorSpaceUnknown,
+	}
+	if err := validatePDFImageResources([]pdfImageResource{resource}); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("validate unknown image color space error = %v; want %v", err, ErrInvalidOptions)
+	}
+}
+
 func TestPDFImageResourcesArePageLocal(t *testing.T) {
 	grayPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x44, G: 0x44, B: 0x44, A: 255})
