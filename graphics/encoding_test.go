@@ -108,6 +108,28 @@ func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions(t *testing.T) {
 	}
 }
 
+func TestGlyphNameUnicodeExtendedAdobeGlyphNames(t *testing.T) {
+	cases := map[string]rune{
+		"Aacute": '\u00c1',
+		"eacute": '\u00e9',
+		"Odieresis": '\u00d6',
+		"ograve": '\u00f2',
+		"Scaron": '\u0160',
+		"Euro": '\u20ac',
+		"trademark": '\u2122',
+		"alpha": '\u03b1',
+		"Omega": '\u2126',
+		"notequal": '\u2260',
+		"Eacute.alt": '\u00c9',
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != want {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, want)
+		}
+	}
+}
+
 func TestIsStandardEncoding(t *testing.T) {
 	if !IsStandardEncoding(standardEncodingGlyphNames) {
 		t.Fatal("StandardEncoding vector was not recognized")
