@@ -1312,3 +1312,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added grouped cases for executable strings, CVS formatting and output buffers, procedure access, for-loop numeric helpers, array length, checked intervals, equality identity, numeric text parsing, decimal integer conversion, and rational numeric comparison.
 - These cases target the lowest-coverage pure helpers from the user's report. High-level operator stack/type/range/access branches remain open.
 - Tests have not been run here. Continue the operator-domain batch before requesting local validation. CI ignored.
+
+
+## Increment 3811 — VM stack/dictionary/scope tests added
+- Added `dictstack` and `execstack` validation/snapshot tests, including internal marker filtering.
+- Added `dict`, `def`, `begin`, `end`, and `cleardictstack` malformed-input, capacity, access, and permanent-scope cases.
+- All tests remain grouped in `vm/vm_test.go`; no new files.
+- Remaining VM arithmetic, dictionary lookup/store, array/string, control-flow, scanner, math/random, and file operator branches are still open. No Go execution claimed. CI ignored.

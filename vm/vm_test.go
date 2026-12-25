@@ -91789,3 +91789,243 @@ func TestNumericTextAndComparisonHelperBoundaries(t *testing.T) {
 		}
 	}
 }
+
+
+func newInitializedOperatorCoverageContext(t *testing.T, operandLimit, dictionaryLimit int) *ExecutionContext {
+	t.Helper()
+	context, err := NewExecutionContext(operandLimit, dictionaryLimit, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(NewStandardOperatorRegistry()); err != nil {
+		t.Fatal(err)
+	}
+	return context
+}
+
+func TestOperatorDictionaryAndExecutionStackSnapshotBranches(t *testing.T) {
+	t.Run("dictstack invalid destinations and source", func(t *testing.T) {
+		tests := []struct {
+			name   string
+			setup  func(*ExecutionContext) object.Object
+		}{
+			{name: "wrong kind", setup: func(*ExecutionContext) object.Object {
+				return object.Object{Kind: object.IntegerKind, Value: int64(1)}
+			}},
+			{name: "malformed array", setup: func(*ExecutionContext) object.Object {
+				return object.Object{Kind: object.ArrayKind, Value: "bad"}
+			}},
+			{name: "short array", setup: func(*ExecutionContext) object.Object {
+				array, _ := object.NewArray(1)
+				return object.Object{Kind: object.ArrayKind, Value: array}
+			}},
+			{name: "read only array", setup: func(*ExecutionContext) object.Object {
+				array, _ := object.NewArray(4)
+				_ = array.SetAccess(object.ReadOnly)
+				return object.Object{Kind: object.ArrayKind, Value: array}
+			}},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				context := newInitializedOperatorCoverageContext(t, 8, 4)
+				if err := context.OperandStack.Push(tc.setup(context)); err != nil {
+					t.Fatal(err)
+				}
+				if err := operatorDictStack(context); err == nil {
+					t.Fatal("operatorDictStack accepted invalid destination")
+				}
+			})
+		}
+		t.Run("nil dictionary entry", func(t *testing.T) {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			context.DictionaryStack.values[0] = nil
+			array, _ := object.NewArray(4)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorDictStack(context); err == nil {
+				t.Fatal("operatorDictStack accepted nil dictionary-stack entry")
+			}
+		})
+		t.Run("valid snapshot", func(t *testing.T) {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			array, _ := object.NewArray(4)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorDictStack(context); err != nil {
+				t.Fatal(err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.ArrayKind {
+				t.Fatalf("dictstack result = %#v, %v", got, err)
+			}
+			view, ok := got.Value.(*object.Array)
+			if !ok || view == nil || view.Len() != context.DictionaryStack.Len() {
+				t.Fatalf("dictstack view = %#v; want snapshot length %d", got.Value, context.DictionaryStack.Len())
+			}
+		})
+	})
+
+	t.Run("execstack invalid destinations and valid snapshot", func(t *testing.T) {
+		newContext := func(t *testing.T) *ExecutionContext {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			stack, err := NewExecutionStack(4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = stack
+			return context
+		}
+		for _, tc := range []struct {
+			name  string
+			value object.Object
+		}{
+			{name: "wrong kind", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+			{name: "malformed array", value: object.Object{Kind: object.ArrayKind, Value: "bad"}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				context := newContext(t)
+				_ = context.OperandStack.Push(tc.value)
+				if err := operatorExecStack(context); err == nil {
+					t.Fatal("operatorExecStack accepted invalid destination")
+				}
+			})
+		}
+		t.Run("missing execution stack", func(t *testing.T) {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			array, _ := object.NewArray(1)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorExecStack(context); err == nil {
+				t.Fatal("operatorExecStack accepted missing execution stack")
+			}
+		})
+		t.Run("read only destination", func(t *testing.T) {
+			context := newContext(t)
+			array, _ := object.NewArray(1)
+			_ = array.SetAccess(object.ReadOnly)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorExecStack(context); err == nil {
+				t.Fatal("operatorExecStack accepted read-only destination")
+			}
+		})
+		t.Run("short destination", func(t *testing.T) {
+			context := newContext(t)
+			_ = context.ExecutionStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+			array, _ := object.NewArray(0)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorExecStack(context); err == nil {
+				t.Fatal("operatorExecStack accepted undersized destination")
+			}
+		})
+		t.Run("snapshot excludes internal markers", func(t *testing.T) {
+			context := newContext(t)
+			_ = context.ExecutionStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+			_ = context.ExecutionStack.Push(markerObject(&executionMarker{kind: markerLoop}))
+			_ = context.ExecutionStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+			array, _ := object.NewArray(3)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			if err := operatorExecStack(context); err != nil {
+				t.Fatal(err)
+			}
+			result, _ := context.OperandStack.Peek(0)
+			view, ok := result.Value.(*object.Array)
+			if !ok || view == nil || view.Len() != 2 {
+				t.Fatalf("execstack result = %#v; want two visible entries", result)
+			}
+		})
+	})
+}
+
+func TestOperatorDictionaryCreationAndScopeErrorBranches(t *testing.T) {
+	t.Run("dict rejects malformed and negative capacity", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.RealKind, Value: 1.5},
+			{Kind: object.IntegerKind, Value: "bad"},
+			{Kind: object.IntegerKind, Value: int64(-1)},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(value)
+			if err := operatorDict(context); err == nil {
+				t.Errorf("operatorDict accepted capacity %#v", value)
+			}
+		}
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorDict(context); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := context.OperandStack.Peek(0)
+		dictionary, ok := got.Value.(*object.Dictionary)
+		if !ok || dictionary == nil || dictionary.Capacity() != 2 {
+			t.Fatalf("dict result = %#v; want capacity 2", got)
+		}
+	})
+
+	t.Run("def key and capacity validation", func(t *testing.T) {
+		for _, key := range []object.Object{
+			{Kind: object.NameKind, Value: "x"},
+			{Kind: object.LiteralNameKind, Value: 1},
+		} {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			_ = context.OperandStack.Push(key)
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+			if err := operatorDef(context); err == nil {
+				t.Errorf("operatorDef accepted key %#v", key)
+			}
+		}
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		empty, _ := object.NewDictionary(0)
+		_ = context.DictionaryStack.Push(empty)
+		_ = context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "x"})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorDef(context); err == nil {
+			t.Fatal("operatorDef ignored dictionary capacity failure")
+		}
+	})
+
+	t.Run("begin rejects malformed and inaccessible dictionaries", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.DictionaryKind, Value: "bad"},
+		} {
+			context := newInitializedOperatorCoverageContext(t, 8, 4)
+			_ = context.OperandStack.Push(value)
+			if err := operatorBegin(context); err == nil {
+				t.Errorf("operatorBegin accepted %#v", value)
+			}
+		}
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		denied, _ := object.NewDictionary(1)
+		_ = denied.SetAccess(object.NoAccess)
+		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: denied})
+		if err := operatorBegin(context); err == nil {
+			t.Fatal("operatorBegin accepted NoAccess dictionary")
+		}
+		limited := newInitializedOperatorCoverageContext(t, 8, 2)
+		allowed, _ := object.NewDictionary(1)
+		_ = limited.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: allowed})
+		if err := operatorBegin(limited); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("operatorBegin at dictionary-stack limit = %v; want ErrStackOverflow", err)
+		}
+	})
+
+	t.Run("end and cleardictstack preserve permanent scope", func(t *testing.T) {
+		empty, _ := NewExecutionContext(4, 2, 20)
+		if err := operatorEnd(empty); !errors.Is(err, ErrEmptyDictStack) {
+			t.Fatalf("operatorEnd on empty stack = %v; want ErrEmptyDictStack", err)
+		}
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		if err := operatorEnd(context); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorEnd(context); !errors.Is(err, ErrDictStackUnderflow) {
+			t.Fatalf("operatorEnd past permanent depth = %v; want ErrDictStackUnderflow", err)
+		}
+		if err := context.DictionaryStack.Push(&object.Dictionary{}); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorClearDictStack(context); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := context.permanentDictionaryDepth(); err != nil {
+			t.Fatalf("permanent dictionary state after cleardictstack: %v", err)
+		}
+	})
+}
