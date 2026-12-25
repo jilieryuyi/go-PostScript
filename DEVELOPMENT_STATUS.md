@@ -1128,3 +1128,11 @@ The initial inventory note overstated the object package production-file count. 
 - Preserve the existing seven consolidated test files. No speculative tests or extra test files; no Go source/test changes.
 - Next: obtain runnable exact-main source or four current profiles; close only measured zero-count blocks in existing test files, then run Tier-1 fuzz after all four coverage gates pass. CI ignored.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
+
+
+## Increment 3793 — exact-main coverage profile availability audit (2026-12-25)
+- Current `main` HEAD at audit: `e34eb955d1435e5c3869c26f9edbb3be633ef4bd`.
+- Recursive tree audit: 2,920 entries, not truncated; no tracked `.cover`, `.prof`, or `.out` coverage profiles.
+- Confirmed the existing seven consolidated test files remain unchanged. The coverage gate script is present.
+- Required next input/action: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` on a Go-enabled checkout of this revision and provide the four generated package profiles or full output. Do not guess uncovered branches or add speculative tests.
+- **Status: PROFILE INVENTORY COMPLETE; four package coverage percentages remain unmeasured; no Go source/test changes. CI ignored.**
