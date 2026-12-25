@@ -17,28 +17,28 @@ import (
 
 var (
 	ErrMissingPageBounds = errors.New("render: document has no usable page bounds")
-	ErrInvalidOptions = errors.New("render: invalid rendering options")
+	ErrInvalidOptions    = errors.New("render: invalid rendering options")
 )
 
 // Options controls page resolution, output dimensions, and interpreter limits.
 // Zero values select conservative defaults; Width and Height may be supplied
 // independently to preserve the page aspect ratio.
 type Options struct {
-	DPI float64
-	Width int
-	Height int
-	MaxPixels int64
-	OperandStackLimit int
+	DPI                  float64
+	Width                int
+	Height               int
+	MaxPixels            int64
+	OperandStackLimit    int
 	DictionaryStackLimit int
-	ExecutionStackLimit int
-	ExecutionBudget uint64
+	ExecutionStackLimit  int
+	ExecutionBudget      uint64
 }
 
 const (
-	defaultOperandStackLimit = 1 << 16
+	defaultOperandStackLimit    = 1 << 16
 	defaultDictionaryStackLimit = 1 << 12
-	defaultExecutionStackLimit = 1 << 16
-	defaultExecutionBudget = 10_000_000
+	defaultExecutionStackLimit  = 1 << 16
+	defaultExecutionBudget      = 10_000_000
 )
 
 // Render parses and executes a PS/EPS document into a transparent RGBA surface.
@@ -46,55 +46,126 @@ const (
 // PostScript y-up axis is inverted for the raster's top-down coordinate system.
 func Render(data []byte, options Options) (*raster.Surface, document.Info, error) {
 	info, program, err := document.LoadProgram(data)
-	if err != nil { return nil, info, err }
+	if err != nil {
+		return nil, info, err
+	}
+
 	bounds, ok := info.PageBounds()
-	if !ok || !finite(bounds.LLX,bounds.LLY,bounds.URX,bounds.URY) || bounds.Width() <= 0 || bounds.Height() <= 0 {
+	if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
+		bounds.Width() <= 0 || bounds.Height() <= 0 {
 		return nil, info, ErrMissingPageBounds
 	}
-	if !finite(options.DPI) || options.DPI < 0 || options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
-		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 || options.ExecutionStackLimit < 0 {
+	if !finite(options.DPI) || options.DPI < 0 ||
+		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
+		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
+		options.ExecutionStackLimit < 0 {
 		return nil, info, ErrInvalidOptions
 	}
+
 	size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
-	if err != nil { return nil, info, err }
+	if err != nil {
+		return nil, info, err
+	}
+
 	var surface *raster.Surface
-	if options.MaxPixels > 0 { surface, err = raster.NewSurfaceWithLimit(size.Width,size.Height,options.MaxPixels) } else { surface, err = raster.NewSurface(size.Width,size.Height) }
-	if err != nil { return nil, info, fmt.Errorf("render: allocate raster surface: %w", err) }
+	if options.MaxPixels > 0 {
+		surface, err = raster.NewSurfaceWithLimit(size.Width, size.Height, options.MaxPixels)
+	} else {
+		surface, err = raster.NewSurface(size.Width, size.Height)
+	}
+	if err != nil {
+		return nil, info, fmt.Errorf("render: allocate raster surface: %w", err)
+	}
+
 	state, err := graphics.NewState(surface)
-	if err != nil { return nil, info, err }
-	scaleX := float64(size.Width)/bounds.Width()
-	scaleY := float64(size.Height)/bounds.Height()
-	matrix := graphics.Matrix{A:scaleX,D:-scaleY,TX:-bounds.LLX*scaleX,TY:bounds.URY*scaleY}
-	if err := state.SetCTM(matrix); err != nil { return nil, info, err }
-	operandLimit := options.OperandStackLimit; if operandLimit == 0 { operandLimit = defaultOperandStackLimit }
-	dictionaryLimit := options.DictionaryStackLimit; if dictionaryLimit == 0 { dictionaryLimit = defaultDictionaryStackLimit }
-	executionLimit := options.ExecutionStackLimit; if executionLimit == 0 { executionLimit = defaultExecutionStackLimit }
-	budget := options.ExecutionBudget; if budget == 0 { budget = defaultExecutionBudget }
-	context, err := vm.NewExecutionContext(operandLimit,dictionaryLimit,budget)
-	if err != nil { return nil, info, err }
-	if err := context.AttachGraphicsState(state); err != nil { return nil, info, err }
-	interpreter, err := vm.NewInterpreter(context,vm.NewStandardOperatorRegistry(),executionLimit)
-	if err != nil { return nil, info, err }
-	if err := interpreter.Execute(program); err != nil { return nil, info, fmt.Errorf("render: execute PostScript: %w",err) }
+	if err != nil {
+		return nil, info, err
+	}
+	scaleX := float64(size.Width) / bounds.Width()
+	scaleY := float64(size.Height) / bounds.Height()
+	matrix := graphics.Matrix{
+		A:  scaleX,
+		D:  -scaleY,
+		TX: -bounds.LLX * scaleX,
+		TY: bounds.URY * scaleY,
+	}
+	if err := state.SetCTM(matrix); err != nil {
+		return nil, info, err
+	}
+
+	operandLimit := options.OperandStackLimit
+	if operandLimit == 0 {
+		operandLimit = defaultOperandStackLimit
+	}
+	dictionaryLimit := options.DictionaryStackLimit
+	if dictionaryLimit == 0 {
+		dictionaryLimit = defaultDictionaryStackLimit
+	}
+	executionLimit := options.ExecutionStackLimit
+	if executionLimit == 0 {
+		executionLimit = defaultExecutionStackLimit
+	}
+	budget := options.ExecutionBudget
+	if budget == 0 {
+		budget = defaultExecutionBudget
+	}
+
+	context, err := vm.NewExecutionContext(operandLimit, dictionaryLimit, budget)
+	if err != nil {
+		return nil, info, err
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		return nil, info, err
+}
+	interpreter, err := vm.NewInterpreter(context, vm.NewStandardOperatorRegistry(), executionLimit)
+	if err != nil {
+		return nil, info, err
+	}
+	if err := interpreter.Execute(program); err != nil {
+		return nil, info, fmt.Errorf("render: execute PostScript: %w", err)
+	}
 	return surface, info, nil
 }
 
 // RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
-func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info,error) {
-	if writer == nil { return document.Info{}, fmt.Errorf("render: nil PNG writer") }
-	surface,info,err:=Render(data,options); if err!=nil{return info,err}
-	if err:=surface.EncodePNG(writer);err!=nil{return info,fmt.Errorf("render: encode PNG: %w",err)}
-	return info,nil
+func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PNG writer")
+	}
+	surface, info, err := Render(data, options)
+	if err != nil {
+		return info, err
+	}
+	if err := surface.EncodePNG(writer); err != nil {
+		return info, fmt.Errorf("render: encode PNG: %w", err)
+	}
+	return info, nil
 }
 
 // RenderJPEG renders a PS/EPS document and encodes it as JPEG. A nil background
 // selects opaque white for transparent source pixels.
-func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Color, options Options) (document.Info,error) {
-	if writer == nil { return document.Info{}, fmt.Errorf("render: nil JPEG writer") }
-	if background == nil { background = color.White }
-	surface,info,err:=Render(data,options); if err!=nil{return info,err}
-	if err:=surface.EncodeJPEG(writer,quality,background);err!=nil{return info,fmt.Errorf("render: encode JPEG: %w",err)}
-	return info,nil
+func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Color, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil JPEG writer")
+	}
+	if background == nil {
+		background = color.White
+	}
+	surface, info, err := Render(data, options)
+	if err != nil {
+		return info, err
+	}
+	if err := surface.EncodeJPEG(writer, quality, background); err != nil {
+		return info, fmt.Errorf("render: encode JPEG: %w", err)
+	}
+	return info, nil
 }
 
-func finite(values ...float64) bool { for _,v:=range values { if math.IsNaN(v)||math.IsInf(v,0) { return false } }; return true }
+func finite(values ...float64) bool {
+	for _, value := range values {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return true
+}
