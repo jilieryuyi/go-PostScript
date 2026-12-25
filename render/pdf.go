@@ -61,6 +61,9 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			return nil, ErrInvalidOptions
 		}
 		content.WriteString("q\n")
+		// Keep geometry in device pixels and apply one page-space transform.
+		// This also transforms stroke widths correctly when X/Y scales differ.
+		fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
 		if operation.Fill {
 			writePDFColor(&content, operation.FillColor, "rg")
 		} else {
@@ -81,9 +84,9 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 				}
 			}
 			first := subpath.Points[0]
-			fmt.Fprintf(&content, "%.6f %.6f m\n", first.X*scaleX, (pixelHeight-first.Y)*scaleY)
+			fmt.Fprintf(&content, "%.6f %.6f m\n", first.X, first.Y)
 			for _, point := range subpath.Points[1:] {
-				fmt.Fprintf(&content, "%.6f %.6f l\n", point.X*scaleX, (pixelHeight-point.Y)*scaleY)
+				fmt.Fprintf(&content, "%.6f %.6f l\n", point.X, point.Y)
 			}
 			if subpath.Closed {
 				content.WriteString("h\n")
