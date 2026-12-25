@@ -439,3 +439,12 @@
 - **Validation:** the new test and documentation are committed to `main`, but Go tests and gofmt have not been run in this connected session. No passing result is claimed.
 - **Required local action:** pull the latest `main` before rerunning; confirm the local test no longer contains an expectation for `ErrUnsupportedImageOutput` in the imagemask polarity test.
 - **Next:** validate the exact revision, complete partial-alpha PDF stream round-trip checks, and use an independent PDF reader/rasterizer to verify visual transparency.
+
+
+## Increment 3920 — packed low-bit-depth RGB `colorimage` (2026-12-25)
+
+- Extended the graphics API with `DrawColorImageBits`; the existing `DrawColorImage` remains source-compatible and delegates to the 8-bit path.
+- Enabled interleaved RGB `colorimage` data at 1, 2, 4, and 8 bits per component. The existing shared decoder handles packed samples and aligns each scanline independently to a byte boundary.
+- Added a VM-level one-bit RGB fixture (`<88>`) that expects one red pixel and one green pixel, and verifies the operator consumes its operands only after successful rendering.
+- **Validation baseline:** the user reported `go test ./... -json -timeout=300s` passed on the revision before Increment 3920. The new implementation and test have not yet been run; gofmt, focused tests, and the full suite remain pending.
+- **Next:** cover 2-bit/4-bit RGB decoding and multi-row byte padding, then design procedure-backed data source support around the interpreter execution stack.
