@@ -1,3 +1,13 @@
+## Increment 3984 — repair encoding test syntax (2026-12-26)
+
+- User reported a package-test parse error at graphics/encoding_test.go:121 (expected declaration, found comma).
+- Confirmed a detached 15-line tail of the preceding map literal and loop remained after the test function had already closed.
+- Removed the orphaned fragment while preserving TestGlyphNameUnicodeStandardEncodingPreviouslyMissing and all subsequent test functions.
+- Rechecked main: encoding.go has one Unicode map, one sequence resolver, one scalar resolver, and one StandardEncoding comparator; encoding_test.go has no detached top-level comma or map entries.
+- Commit: 79bb809a1bb679ad52da81814eba8ff1fefa84e9.
+- The reported encoding.go errors at lines 254, 426, and 598 do not match the current main file fetched from GitHub (254 lines total, with one complete declaration set). The current main source does not contain those reported duplicate tails; the local checkout should be synchronized with origin/main before retesting.
+- Go tests remain unexecuted in this GitHub editing environment. Run gofmt -w graphics/encoding.go graphics/encoding_test.go, go test ./graphics, and go test ./... -json -timeout=300s.
+
 ## Increment 3983 — repair graphics/encoding.go compile failure (2026-12-26)
 
 - User reported package compilation failure in graphics/encoding.go: newline in rune literal at line 82 and top-level syntax at line 254.
