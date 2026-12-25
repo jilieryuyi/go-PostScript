@@ -11197,8 +11197,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Trace the 22 user-reported PDF rendering failures to the vector PDF resource validator's font Type cardinality check.
 - [x] Correct the validator to count the font dictionary's Type/Font entry rather than rejecting any nested Type key in the object body.
 - [x] Add a regression proving a valid nested Encoding dictionary with its own Type/Encoding entry is accepted while duplicate Type/Font remains rejected.
-- [ ] Run gofmt, focused PDF resource and font/ligature tests, and go test ./... -json -timeout=300s.
-- **Validation:** code and regression are committed to main; test execution has not been performed in this GitHub-only session. The 22 failures reported by the user remain pending confirmation against the fix.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the updated main after the font Encoding fix and follow-up page-tree changes.
+- **Validation:** full-suite pass user-reported; no independent local Go execution available in this session.
 - **Next:** rerun the exact failing ligature/Encoding tests and inspect any remaining failures before resuming page-tree reachability validation.
 - **Commits:** c3cd1b53cbfee2ac62a1dd4babd3bec3ae738923 (validator), d79ee7a9ec4aaf632cdae3b9fa821b72465c8b08 (regression).
 
@@ -11206,8 +11206,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4107 — repair two-page PDF regression fixture (2026-12-26)
 - [x] Trace the single remaining `TestValidatePDFResourceObjectTypes` failure to the manually assembled second-page fixture.
 - [x] Replace double-escaped `\\n` sequences in the fixture with actual Go newline escapes so appended indirect objects use valid PDF line boundaries and offsets.
-- [ ] Run gofmt, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
-- **Validation:** fixture correction is committed; tests have not been executed in this GitHub-only session. Await user test output before marking the regression resolved.
+- [x] User reports the complete `go test ./... -json -timeout=300s` suite passes after this fixture correction.
+- **Validation:** full-suite pass user-reported.
 - **Commit:** 97122600d15bc7a112bcd3e46ab1ba558ee34c89.
 
 
@@ -11215,9 +11215,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Replace permissive `strings.Fields` parsing with a dedicated parser for indirect-reference arrays.
 - [x] Accept PDF whitespace and comments between reference tokens while requiring positive object numbers, generation zero, and the `R` marker.
 - [x] Reject non-reference values and nonzero generations in `/Kids` with regression tests.
-- [ ] Run gofmt, focused page-tree/resource tests, and `go test ./... -json -timeout=300s`.
-- **Validation:** implementation and tests are committed; execution is unavailable in this GitHub-only session. The user has not yet reported results for Increment 4107's two-page fixture correction.
+- [x] User reports `go test ./... -json -timeout=300s` passes on main with the strict `/Kids` parser and CR/LF correction.
+- **Validation:** full-suite pass user-reported.
 - **Commits:** fe33a9b3e091c87809667e6cc718796b87bcfcad (parser), 54eaa8dfbaae5b3e1557c603820b018392c1ad48 (regressions).
 - [x] Correct the parser's CR/LF rune escapes in the PDF comment skipper before validation.
 - **Follow-up commit:** `40a20c42127c12fc0a55c979e8414ad440bc17ef`.
 
+
+
+### Increment 4109 — enforce `/Kids` array closing boundary (2026-12-26)
+- [x] Require the closing `]` to be followed only by PDF whitespace/comments and then a dictionary key or the enclosing `>>` terminator.
+- [x] Add a regression rejecting bare trailing data after `/Kids` and a positive regression preserving legal comments and whitespace between indirect-reference tokens.
+- [ ] Run gofmt, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression tests are committed; these newest changes have not yet been executed. Previous full-suite pass was user-reported before this increment.
+- **Commits:** `7ba8432662485414abbbd2d9c4a048bf363b49b9` (parser), `6b4f9379ec5387c97406f74183ef5f2028318b81` (tests), `5fd564af9861a91f090e8108491a83d732d8371a` (fixture escapes).
