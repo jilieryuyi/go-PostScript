@@ -3128,3 +3128,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Next:** run the full suite; if it passes, add coverage for returning from a custom Encoding to the original StandardEncoding and for distinct font sizes sharing the same character mapping.
 
 - Follow-up review caught and corrected malformed literal line separators in the new test's PDF object/content markers; the test now constructs newline bytes explicitly, avoiding accidental literal newlines inside Go quoted strings.
+
+
+## Increment 3978 — StandardEncoding restoration and PDF resource reuse
+
+- Added `TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding` as an end-to-end PostScript → PDF regression.
+- On one Helvetica face and one page, the program emits a custom Encoding[A]=B run, restores the font dictionary's Encoding to `StandardEncoding`, then emits the custom B run again.
+- The PDF must contain exactly two resources: a custom Differences/ToUnicode resource and a StandardEncoding resource. The content stream must select the custom resource twice around the standard resource, proving that restoration does not alias custom glyph mappings and that the earlier custom resource remains reusable.
+- The test also checks that StandardEncoding has no Differences entry and maps source byte 0x41 back to U+0041.
+- **Validation:** pending execution of `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` after this increment. Do not treat the prior suite pass as validation of these new cases.
+- **Next:** test that font size changes do not create duplicate PDF font resources, while text matrices preserve their distinct sizes.
