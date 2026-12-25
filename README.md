@@ -474,3 +474,8 @@ if err := surface.EncodePNG(outputFile); err != nil {
 ```
 
 For direct encoding, use `render.RenderPNG` or `render.RenderJPEG`. Unsupported PostScript operators return execution errors; the renderer does not silently skip them. The current subset is intentionally limited and does not yet include clipping, curves, text/fonts, images, or SVG/PDF output.
+
+
+### Additional EPS operators
+
+The initial renderer also supports `setgray` and `rectfill` for common monochrome and rectangle-based artwork. For example, `0.25 setgray 10 10 80 40 rectfill` paints a gray rectangle. The renderer still reports an error for unsupported PostScript operators rather than silently ignoring them.
