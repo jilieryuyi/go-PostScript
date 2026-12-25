@@ -1083,3 +1083,53 @@ func TestTextAndPathOperationsShareExecutionOrder(t *testing.T) {
         t.Fatalf("display-list sequence = paint[%d,%d], text[%d]; want 0,2,1", paints[0].Sequence, paints[1].Sequence, texts[0].Sequence)
     }
 }
+
+
+func TestShowRasterizesBitmapGlyphsAndPreservesAFMAdvance(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A:0.012, D:-0.012})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
+	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+	painted := 0
+	for _, value := range surface.RGBA().Pix { if value != 0 { painted++ } }
+	if painted == 0 { t.Fatal("show did not rasterize any glyph pixels") }
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-(2+667*0.012)) > 1e-9 || position.Y != 18 { t.Fatalf("text position after rasterization = %+v", position) }
+	if got := len(state.TextOperations()); got != 1 { t.Fatalf("text operation count = %d; want 1", got) }
+}
+
+func TestShowRasterizationHonorsClip(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Courier", Matrix{A:0.01, D:-0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(4, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(4, 4); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 4); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(0, 4); err != nil { t.Fatal(err) }
+	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+	for y := 0; y < 24; y++ { for x := 0; x < 32; x++ {
+		pixel := surface.RGBA().RGBAAt(x,y)
+		if pixel.A != 0 && (x >= 4 || y >= 4) { t.Fatalf("glyph escaped clip at (%d,%d)", x,y) }
+	} }
+}
+
+func TestCourierStringWidthRejectsNonPrintableBytes(t *testing.T) {
+	font, err := NewFont("Courier", Matrix{A:0.001, D:0.001})
+	if err != nil { t.Fatal(err) }
+	if _, err := font.StringWidth([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("Courier StringWidth error = %v; want ErrUnsupportedFontMetrics", err)
+	}
+}

@@ -249,3 +249,15 @@
 - **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3901 has not been run or gofmt-verified in this environment; no current-revision test pass is claimed.
 - **Format status:** PDF text supports the current AFM-backed printable-ASCII subset with standard base-font substitution, not embedded font programs or Unicode shaping. PDF remains PARTIAL; PNG/JPEG still do not paint captured text.
 - **Next:** raster glyph painting for PNG/JPEG, with tests that inspect decoded output pixels.
+
+
+## Increment 3902 — raster text painting for PNG/JPEG (2026-12-25)
+
+- graphics.State.Show now rasterizes glyph pixels immediately while preserving the immutable text-operation snapshot and shared sequence number. This keeps raster output ordering consistent with existing immediate path painting.
+- Added a compact 5x7 bitmap glyph face for common printable ASCII. Glyph cells are mapped through the composed device-space FontMatrix using inverse affine sampling; horizontal advances remain based on the selected Core 14 AFM metrics.
+- Glyph pixels use the captured fill color and respect every active clipping region. Text position advancement remains unchanged and independent of the raster bitmap.
+- Courier now rejects non-printable bytes consistently with the other AFM-backed font families.
+- Added grouped graphics tests for visible glyph output, AFM text advancement, clipping, and invalid Courier encoding.
+- **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3902 has not been run or gofmt-verified in this environment; no current-revision pass is claimed.
+- **Known limitation:** glyph shapes are approximate 5x7 substitutes, not outlines from the selected Type 1 font; raster font fidelity, end-to-end PNG/JPEG decode tests, and unsupported-glyph policy need follow-up.
+- **Next:** add PNG/JPEG encode/decode regressions and improve glyph coverage/fidelity.

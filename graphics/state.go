@@ -462,6 +462,7 @@ func (s *State) Show(data []byte) error {
     }
     next := Point{X:s.textPosition.X+deviceAdvance.X, Y:s.textPosition.Y+deviceAdvance.Y}
     if !finite(next.X, next.Y) { return ErrInvalidNumber }
+    if err := s.drawTextRun(data, matrix, s.textPosition, s.fillColor); err != nil { return err }
     s.textOperations = append(s.textOperations, TextOperation{
         Sequence:s.nextOperationSequence,
         Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
@@ -471,6 +472,59 @@ func (s *State) Show(data []byte) error {
     s.nextOperationSequence++
     s.textPosition = next
     return nil
+}
+
+
+func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint color.RGBA) error {
+	width := 0.0
+	advances := make([]float64, len(data))
+	for i, code := range data {
+		advance := glyphAdvance(s.font.Name, code)
+		if advance <= 0 { return ErrUnsupportedFontMetrics }
+		advances[i] = advance
+		width += advance
+		if !finite(width) { return ErrInvalidNumber }
+	}
+	if width == 0 || len(data) == 0 { return nil }
+	determinant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(determinant) || determinant == 0 { return ErrInvalidFontMatrix }
+	corners := [4]Point{
+		origin,
+		{X:origin.X+matrix.A*width, Y:origin.Y+matrix.B*width},
+		{X:origin.X+matrix.C*1000, Y:origin.Y+matrix.D*1000},
+		{X:origin.X+matrix.A*width+matrix.C*1000, Y:origin.Y+matrix.B*width+matrix.D*1000},
+	}
+	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
+	for _, point := range corners[1:] {
+		if !finite(point.X, point.Y) { return ErrInvalidNumber }
+		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
+		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
+	}
+	bounds := s.surface.RGBA().Bounds()
+	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
+	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
+	if left > right || top > bottom { return nil }
+	image := s.surface.RGBA()
+	for y := int(top); y <= int(bottom); y++ {
+		for x := int(left); x <= int(right); x++ {
+			dx, dy := float64(x)+0.5-origin.X, float64(y)+0.5-origin.Y
+			glyphX := (matrix.D*dx-matrix.C*dy)/determinant
+			glyphY := (-matrix.B*dx+matrix.A*dy)/determinant
+			if glyphX < 0 || glyphX >= width || glyphY < 0 || glyphY >= 1000 { continue }
+			character, localX := 0, glyphX
+			for character < len(advances)-1 && localX >= advances[character] {
+				localX -= advances[character]
+				character++
+			}
+			column, row := int(localX/advances[character]*5), 6-int(glyphY/1000*7)
+			if column < 0 || column >= 5 || row < 0 || row >= 7 { continue }
+			glyph, ok := rasterGlyph5x7[data[character]]
+			if !ok { glyph = rasterGlyph5x7['?'] }
+			if glyph[row]&(1<<uint(4-column)) == 0 { continue }
+			if s.clipContains(float64(x)+0.5, float64(y)+0.5) { image.SetRGBA(x, y, paint) }
+		}
+	}
+	return nil
 }
 
 // TextPosition returns the current text position in device coordinates.
