@@ -461,9 +461,33 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	validateStreamLength := func(body []byte) error {
 		lengthMarker := []byte("/Length ")
-		lengthIndex := bytes.Index(body, lengthMarker)
+		lengthIndex := -1
+		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
+			candidate := bytes.Index(body[searchFrom:], lengthMarker)
+			if candidate < 0 {
+				break
+			}
+			candidate += searchFrom
+			if isPDFSyntaxPosition(body, candidate) {
+				lengthIndex = candidate
+				break
+			}
+			searchFrom = candidate + 1
+		}
 		streamMarker := []byte("\nstream\n")
-		streamIndex := bytes.Index(body, streamMarker)
+		streamIndex := -1
+		for searchFrom := 0; searchFrom <= len(body)-len(streamMarker); {
+			candidate := bytes.Index(body[searchFrom:], streamMarker)
+			if candidate < 0 {
+				break
+			}
+			candidate += searchFrom
+			if isPDFSyntaxPosition(body, candidate+1) {
+				streamIndex = candidate
+				break
+			}
+			searchFrom = candidate + 1
+		}
 		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
 			return ErrInvalidOptions
 		}
