@@ -11073,5 +11073,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a regression that serializes the valid catalog/page/content/resource fixture in a deliberately different physical order and requires resource validation to accept it.
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestValidatePDFResourceObjectTypes|TestValidatePDFObjectReferences|TestValidatePDFWrittenObjects' -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** production and regression commits are on `main`; this GitHub editing session cannot execute Go commands. The user's reported full-suite pass is the baseline before this increment; this increment is not yet verified.
-- **Next:** run the focused and full test commands on the exact latest `main) revision. If green, continue strict validation of PDF resource dictionary key/value pairing and duplicate-key ambiguity without rejecting valid PDF object ordering.
+- **Next:** run the focused and full test commands on the exact latest `main` revision. If green, continue strict validation of PDF resource dictionary key/value pairing and duplicate-key ambiguity without rejecting valid PDF object ordering.
 - **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470` (production), `49bab04059bc691c989dd5f5f8a89fa8c883b55b` (regression).
