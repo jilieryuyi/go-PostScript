@@ -1,6 +1,7 @@
 package graphics
 
 import (
+	"errors"
 	"fmt"
 )
 
@@ -45,7 +46,7 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	if f.Name == "" || !finite(f.Matrix.A, f.Matrix.B, f.Matrix.C, f.Matrix.D, f.Matrix.TX, f.Matrix.TY) {
 		return Point{}, ErrInvalidNumber
 	}
-	advance := float64(len(data)) * 0.6
+	advance := float64(len(data)) * 600
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
 	if !finite(width.X, width.Y) {
 		return Point{}, ErrInvalidNumber
