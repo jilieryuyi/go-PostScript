@@ -1962,3 +1962,42 @@ func TestGraphicsFontEncodingSurvivesDictionaryRoundTripAndScale(t *testing.T) {
 		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
 	}
 }
+
+
+func TestGraphicsFontDictionaryRejectsMalformedEncoding(t *testing.T) {
+	font, err := graphics.NewFont("Helvetica", graphics.Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionary, err := fontDictionary(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	short := object.ArrayFrom([]object.Object{{Kind: object.LiteralNameKind, Value: "A"}})
+	if err := dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "Encoding"}, object.Object{Kind: object.ArrayKind, Value: short}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fontFromDictionary(object.Object{Kind: object.DictionaryKind, Value: dictionary}); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("short Encoding error = %v; want rangecheck", err)
+	}
+
+	dictionary, err = fontDictionary(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	invalid := make([]object.Object, 256)
+	for i, name := range font.Encoding {
+		if name == "" {
+			invalid[i] = object.Object{Kind: object.NullKind}
+		} else {
+			invalid[i] = object.Object{Kind: object.LiteralNameKind, Value: name}
+		}
+	}
+	invalid[65] = object.Object{Kind: object.IntegerKind, Value: int64(65)}
+	if err := dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "Encoding"}, object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(invalid)}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fontFromDictionary(object.Object{Kind: object.DictionaryKind, Value: dictionary}); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("invalid Encoding entry error = %v; want typecheck", err)
+	}
+}
