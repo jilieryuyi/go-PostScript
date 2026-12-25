@@ -1337,3 +1337,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added access/string helper cases, empty/nonempty file writes, stream EOF/close/no-progress behavior, and string/file token boundary cases.
 - Tests remain in `vm/vm_test.go`; no new files.
 - Scanner/BOS and readstring/readhexstring/readline/file operator branches remain open. Tests have not been executed here. CI ignored.
+
+
+## Increment 3815 — VM stream-string operator tests added
+- Added readhexstring empty/odd-nibble/invalid-access cases; readstring zero-length/partial-EOF cases; readline CRLF/bare-CR/full-buffer/closed-file cases.
+- Tests are grouped in `vm/vm_test.go`; no new test file.
+- Scanner/BOS, general read/write/close/flush, and remaining control-flow/math/random paths remain open. No Go execution claimed. CI ignored.

@@ -92467,3 +92467,123 @@ func TestOperatorTokenStringAndClosedFileBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+func TestReadStringHexStringAndReadLineOperatorBoundaries(t *testing.T) {
+	t.Run("readhexstring empty destination and odd nibble", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("A z 1"), nil, nil, object.FileReadOnly)
+		context, _ := NewExecutionContext(8, 4, 40)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(nil)})
+		if err := operatorReadHexString(context); err != nil {
+			t.Fatal(err)
+		}
+		flag, _ := context.OperandStack.Peek(0)
+		if flag.Kind != object.BooleanKind || flag.Value != true || file.IsClosed() {
+			t.Fatalf("empty readhexstring result = %#v; file closed=%v", flag, file.IsClosed())
+		}
+
+		oddFile, _ := object.NewFile(bytes.NewBufferString("A z 1"), nil, nil, object.FileReadOnly)
+		odd, _ := NewExecutionContext(8, 4, 40)
+		target := object.NewString(make([]byte, 2))
+		_ = odd.OperandStack.Push(object.Object{Kind: object.FileKind, Value: oddFile})
+		_ = odd.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		if err := operatorReadHexString(odd); err != nil {
+			t.Fatal(err)
+		}
+		result, _ := odd.OperandStack.Peek(1)
+		bytesValue, err := result.Value.(*object.String).Bytes()
+		if err != nil || !bytes.Equal(bytesValue, []byte{0xA1}) {
+			t.Fatalf("odd readhexstring bytes = %v, %v; want [161]", bytesValue, err)
+		}
+		if flag, _ := odd.OperandStack.Peek(0); flag.Value != false {
+			t.Fatalf("odd readhexstring completion = %#v; want false", flag)
+		}
+	})
+
+	t.Run("readhexstring rejects invalid access", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("00"), nil, nil, object.FileReadOnly)
+		target := object.NewString([]byte(".."))
+		_ = target.SetAccess(object.ReadOnly)
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
+		if err := operatorReadHexString(context); !errors.Is(err, ErrInvalidAccess) {
+			t.Fatalf("readhexstring read-only target = %v; want ErrInvalidAccess", err)
+		}
+	})
+
+	t.Run("readstring zero-length and partial EOF", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("abc"), nil, nil, object.FileReadOnly)
+		zero, _ := NewExecutionContext(8, 4, 20)
+		_ = zero.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = zero.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(nil)})
+		if err := operatorReadString(zero); !errors.Is(err, ErrRangeCheck) {
+			t.Fatalf("readstring zero-length = %v; want ErrRangeCheck", err)
+		}
+		if file.IsClosed() {
+			t.Fatal("zero-length readstring closed or consumed the file")
+		}
+
+		partialFile, _ := object.NewFile(bytes.NewBufferString("xy"), nil, nil, object.FileReadOnly)
+		partial, _ := NewExecutionContext(8, 4, 20)
+		_ = partial.OperandStack.Push(object.Object{Kind: object.FileKind, Value: partialFile})
+		_ = partial.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 4))})
+		if err := operatorReadString(partial); err != nil {
+			t.Fatal(err)
+		}
+		flag, _ := partial.OperandStack.Peek(0)
+		result, _ := partial.OperandStack.Peek(1)
+		content, err := result.Value.(*object.String).Bytes()
+		if err != nil || !bytes.Equal(content, []byte("xy")) || flag.Value != false {
+			t.Fatalf("partial readstring = %q, %#v, %v", content, flag, err)
+		}
+	})
+
+	t.Run("readline CRLF and CR pushback", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("one\r\ntwo"), nil, nil, object.FileReadOnly)
+		context, _ := NewExecutionContext(8, 4, 40)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))})
+		if err := operatorReadLine(context); err != nil {
+			t.Fatal(err)
+		}
+		flag, _ := context.OperandStack.Peek(0)
+		result, _ := context.OperandStack.Peek(1)
+		line, err := result.Value.(*object.String).Text()
+		if err != nil || line != "one" || flag.Value != true {
+			t.Fatalf("readline CRLF = %q, %#v, %v", line, flag, err)
+		}
+
+		crFile, _ := object.NewFile(bytes.NewBufferString("a\rb"), nil, nil, object.FileReadOnly)
+		crContext, _ := NewExecutionContext(8, 4, 40)
+		_ = crContext.OperandStack.Push(object.Object{Kind: object.FileKind, Value: crFile})
+		_ = crContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 4))})
+		if err := operatorReadLine(crContext); err != nil {
+			t.Fatal(err)
+		}
+		var next [1]byte
+		if n, err := crFile.Read(next[:]); n != 1 || err != nil || next[0] != 'b' {
+			t.Fatalf("byte after bare CR = %d, %q, %v; want b", n, next, err)
+		}
+	})
+
+	t.Run("readline full buffer and closed file", func(t *testing.T) {
+		fullFile, _ := object.NewFile(bytes.NewBufferString("abc"), nil, nil, object.FileReadOnly)
+		full, _ := NewExecutionContext(8, 4, 20)
+		_ = full.OperandStack.Push(object.Object{Kind: object.FileKind, Value: fullFile})
+		_ = full.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 3))})
+		if err := operatorReadLine(full); !errors.Is(err, ErrRangeCheck) {
+			t.Fatalf("readline full unterminated buffer = %v; want ErrRangeCheck", err)
+		}
+
+		closed, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+		_ = closed.Close()
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: closed})
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 4))})
+		if err := operatorReadLine(context); err == nil || !strings.Contains(err.Error(), "file is closed") {
+			t.Fatalf("readline closed file = %v; want closed-file error", err)
+		}
+	})
+}
