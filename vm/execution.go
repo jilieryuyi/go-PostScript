@@ -276,7 +276,7 @@ type executionMarker struct {
 	imageWidth  int
 	imageHeight int
 	imageBits   int
-	imageMatrix object.Object
+	imageMatrix [6]float64
 	imageData   []byte
 	imageBytes  int
 }
