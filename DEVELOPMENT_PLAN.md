@@ -1,3 +1,11 @@
+## Increment 3948 — page-local PDF image clip and transform regression expectations
+
+- Investigated the reported `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` failure against the actual multi-page PDF content streams.
+- The emitted page CTM is `1 0 0 -1 0 4 cm`, so clip path Y coordinates are intentionally transformed into PDF page coordinates. Updated the regression to assert the transformed clip edges (Y=4), while still ensuring the first page contains only the narrow clip and the second only the wide clip.
+- Corrected the second image matrix expectation to the matrix actually produced by the PostScript image transform after normalization by the image pixel bounds. The first and second page matrices remain independently asserted to detect state leakage.
+- Production PDF serialization was not changed: the reported stream already contains page-local clips and distinct image transforms. This is a regression-test expectation correction, not a claim of runtime verification.
+- **Status: PATCH COMMITTED; LOCAL `go test` VALIDATION REQUIRED.**
+
 ## Increment 3947 — PDF alpha regression test compile fix
 
 - User reported the full test command failed at compile time because `graphics.TextOperation` has no `FontSize` field.
