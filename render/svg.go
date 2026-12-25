@@ -71,7 +71,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if len(operation.DashArray)>0 && dashTotal==0 { return info, ErrInvalidOptions }
 			// Dashed runs are emitted explicitly so arbitrary CTMs retain
 			// PostScript user-space dash distances in device-space geometry.
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"%s/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], dashAttributes)
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 		}
 	}
 	output.WriteString("</svg>\n")
