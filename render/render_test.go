@@ -475,6 +475,61 @@ showpage
 	}
 }
 
+func TestVectorBackendsPreserveStrokeDashAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 20 12
+4 setlinewidth
+[3 2] 1 setdash
+newpath 2 8 moveto 18 8 lineto stroke
+showpage
+newpath 2 4 moveto 18 4 lineto stroke
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving dash pattern: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if bytes.Contains(page, []byte(`stroke-dasharray=`)) {
+			t.Errorf("SVG page %d unexpectedly serialized a native dash array instead of explicit runs: %s", index+1, page)
+		}
+		y := "8.000000"
+		if index == 1 {
+			y = "4.000000"
+		}
+		expected := fmt.Sprintf("M 2.000000 %s L 4.000000 %s", y, y)
+		if !bytes.Contains(page, []byte(expected)) {
+			t.Errorf("SVG page %d did not retain the dash pattern and phase (%q): %s", index+1, expected, page)
+		}
+	}
+
+	pdfInfo, err := RenderPDF(source, new(bytes.Buffer), Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving dash pattern: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF preserving dash pattern: %v", err)
+	}
+	pdfSource := pdf.String()
+	for _, y := range []string{"8.000000", "4.000000"} {
+		expected := fmt.Sprintf("2.000000 %s m\n4.000000 %s l", y, y)
+		if !strings.Contains(pdfSource, expected) {
+			t.Errorf("PDF did not retain dash pattern and phase on page at y=%s: missing %q", y, expected)
+		}
+	}
+	if strings.Contains(pdfSource, "[3.000000 2.000000] 1.000000 d") {
+		t.Fatalf("PDF unexpectedly emitted an unexpanded dash operator: %s", pdfSource)
+	}
+}
+
 func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
