@@ -179,3 +179,8 @@ The `setlinejoin` slice is implemented for integer values 0 (miter), 1 (round), 
 The VM now accepts an array of finite nonnegative dash lengths and a finite numeric phase, preserves operands on failure, and updates graphics-state dash parameters. Empty arrays select solid strokes; nonempty all-zero arrays are rejected; zero-length entries are supported; odd-length patterns are repeated for rasterization. The raster backend splits paths into dash runs, and SVG/PDF preserve the array and phase. Graphics-state save/restore includes dash parameters.
 
 **Known semantic gap:** PLRM dash lengths and phase are user-space distances. The current raster path stores device-space flattened points, so scaling and nonuniform CTM effects are not yet faithfully applied. Runtime validation is pending; this is not a conformant LanguageLevel 1 implementation.
+
+
+### Increment 3872 — user-space dash metric
+
+The raster backend now computes dash progression using the inverse linear component of the active stroke-time CTM, so nonuniform scaling and shear affect the device-space length of dash runs while the PostScript dash values remain user-space distances. Regression tests cover x2 scaling and shear. Singular/near-singular CTMs currently fall back to device-space distance. SVG/PDF still serialize the original dash array over device-space path geometry, so their nonuniform-transform behavior is not yet equivalent. Increment 3872 runtime validation is pending; the user-reported full-suite pass on HEAD bfca522e applies to Increment 3871 only.
