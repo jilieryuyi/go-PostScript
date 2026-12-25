@@ -2000,7 +2000,6 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
 		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
-		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -2913,8 +2912,6 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
 		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
-		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
-		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
 		t.Fatal(err)
@@ -3100,7 +3097,6 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
-		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
