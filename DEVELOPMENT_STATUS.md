@@ -1032,3 +1032,11 @@
 - Corrected the preceding image isolation test's pixel expectations to match the DeviceGray samples encoded by the PostScript `image` operator.
 - Commits: `5223ede58459d4620665839920c9033c50b31e69` (initial regression and expected-value correction), `e25b45a8ddc703ad99570b5e60585e9188f43b3c` (Go raw-string literal syntax correction).
 - User reported `go test ./... -json -timeout=300s` passing before this increment; the new tests have not yet been executed.
+
+
+## Increment 3985 — multi-page PDF image resource isolation (2026-12-25)
+
+- Added `TestRenderPDFKeepsImageResourcesPageLocalAcrossShowPage`, an end-to-end two-page `RenderPDF` test using different planar RGB `colorimage` samples on each page.
+- The test checks page-local image XObject references, per-page content-stream drawing operations, and decoded DeviceRGB sample bytes.
+- Commits: `74b165b8674c5a9292744cd30a6695d4ac8ab64b` (initial test), `66f6caf3a7dfed4b2612945f4e5ead4501643836` (correct planar sample expectations).
+- User-reported full-suite pass was received before this increment; the new test remains unverified until rerun.
