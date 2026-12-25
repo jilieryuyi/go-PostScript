@@ -1,3 +1,10 @@
+## Increment 3949 — normalize PDF stream line endings in regression checks
+
+- Follow-up to the failing page-local image clipping regression: the assertions matched exact `... l\n` and matrix strings, which incorrectly depended on LF-only PDF stream line endings.
+- Normalize CRLF to LF on extracted page content streams before asserting clipping geometry and image transformation matrices. This preserves all semantic checks (narrow versus wide page clip, distinct per-page image matrices, and no cross-page leakage) while accepting valid PDF newline conventions.
+- No production renderer behavior is changed. Local Go tests are not available in the GitHub editing environment; test execution remains pending.
+- **Status: PATCH COMMITTED; LOCAL `go test` VALIDATION REQUIRED.**
+
 ## Increment 3948 — page-local PDF image clip and transform regression expectations
 
 - Investigated the reported `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` failure against the actual multi-page PDF content streams.
