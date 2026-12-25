@@ -101,3 +101,12 @@
 - This is deliberately a foundation only: no findfont, scalefont, setfont, show, glyph rasterization, or SVG/PDF text output is claimed yet.
 - **Validation:** changes are committed to remote main; this environment cannot run gofmt or Go tests. No runtime pass is claimed.
 - **Next:** integrate the three font-selection operators against the VM's dictionary/object model, then implement text metrics and backend text operations.
+
+## Increment 3887 — VM standard-font selection operators (2026-12-25)
+
+- Registered findfont, scalefont, and setfont in the standard VM operator registry.
+- findfont currently resolves a deliberately bounded built-in catalog: Courier variants, Helvetica variants, Times variants, Symbol, and ZapfDingbats. Unknown names return undefined.
+- Font dictionaries use ordinary PostScript dictionary objects and expose FontName, FontMatrix (six numeric entries), and FontType. scalefont creates a separate dictionary with a scaled matrix; setfont validates and installs it in graphics.State.
+- Added interpreter-level tests for the common /Helvetica findfont 24 scalefont setfont sequence and invalid findfont names/types.
+- **Validation:** the user reported the full suite passed after Increment 3886. Increment 3887 was committed afterward and has not yet been executed; no pass is claimed for these new changes.
+- **Next:** implement text metrics/show and a backend-neutral text-run representation before raster, SVG, and PDF glyph output.
