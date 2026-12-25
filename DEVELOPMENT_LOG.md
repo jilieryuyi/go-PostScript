@@ -15536,3 +15536,11 @@ The initial inventory note overstated the object package production-file count. 
 - Verified the script's safeguards: requires branch `main` and a clean tree, preflights all targets before fuzzing, executes campaigns sequentially with `-parallel=1` and `-fuzztime=30s`, and checks branch/HEAD/worktree stability after each campaign.
 - No fuzz campaigns were run. Per the plan, fuzzing remains blocked until the four language package statement-coverage gates are actually measured at exactly 100.0%.
 - No Go source/test changes and no new files. The execution environment still has no project checkout or current coverage profiles. CI ignored.
+
+
+## 2026-12-25 — Increment 3789: user-reported full-suite regression pass
+- Starting `main` HEAD: `9c235d8b1472fa470ecf6eef2b99222c68523249`.
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing; recorded as user-reported evidence only.
+- No coverage profile or package percentage was supplied. Exact 100.0% statement coverage remains unverified independently for Lexer, Object, Parser, and VM.
+- Previous increment statically confirmed all six Tier-1 fuzz target names exist, but no fuzz campaign was run; coverage closure remains the prerequisite.
+- No Go source/test changes and no additional test files. CI ignored.
