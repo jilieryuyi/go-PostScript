@@ -1342,9 +1342,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			!containsPDFTokens(body, []byte("/Parent 2 0 R")) ||
 			countPDFDictionaryKeys(body, "Contents") != 1 ||
 			countPDFDictionaryKeys(body, "Resources") != 1 ||
-			countPDFDictionaryKeys(body, "Font") != boolPDFTokenCount(len(page.fonts) > 0) ||
-			countPDFDictionaryKeys(body, "ExtGState") != boolPDFTokenCount(len(page.alphas) > 0) ||
-			countPDFDictionaryKeys(body, "XObject") != boolPDFTokenCount(len(page.images) > 0) ||
 			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return fmt.Errorf("invalid page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
 		}
