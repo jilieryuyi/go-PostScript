@@ -10975,3 +10975,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commits:** `4b0c322faefdfa7f38c9743ab20a3c5f475f6ada` (validator), `0732afa30723b2c11e7c5e8054aca3e6319799f4` (regression).
 
 - **Follow-up source review:** corrected the new regression fixture to use actual Go newline escapes (`a941ec9a6748352663c71c8dad286c0ca5adec84`) and retained zero-based offset acceptance in this helper because its existing focused unit fixture intentionally starts object 1 at byte 0. Production PDF output is still checked by `validatePDFWrittenObjects`, which requires positive offsets (`7cfad5fb186ae4710036b9484e41b103c2f767c4`).
+
+
+### Increment 4007 — tokenize PDF content operators without matching literal text (2026-12-26)
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passes after Increment 4006.
+- [x] Audit page-local image, font, and ExtGState reference checks. They previously used `strings.Fields`, which treated operator-like words inside PDF comments, nested literal strings, and hexadecimal strings as executable operators.
+- [x] Add a shared content-token scanner that skips comments, nested/escaped literal strings, and hexadecimal strings while preserving resource names and executable operator tokens.
+- [x] Route image `Do`, font `Tf`, and alpha `gs` reference validation through the scanner.
+- [x] Add a regression test covering comment text, nested literal strings, escaped parentheses, and hexadecimal strings containing fake operator text.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, targeted PDF resource-reference tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression are committed to `main`; the user's reported full-suite pass predates Increment 4007. No test pass is claimed for the new change in this GitHub-only editing session.
+- **Next:** extend content-stream validation to operand arity and resource-name decoding, preserving valid PostScript/PDF string and name semantics.
+- **Commits:** `2dcf32711e985d686ce4a097e3dd1e96576410a1` (scanner and validator integration), `addbc8ae1a6dff18effca9622465872a954f373d` (regression test), `2dd4a86c4bd17be38ea7295361b7d71d140c7a01` (correct lexical escaping).
