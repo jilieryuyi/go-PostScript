@@ -3328,41 +3328,67 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 // axis and apply the page Y inversion only in the backend coordinate mapping.
 func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 	tests := []struct {
-		name, ctm string
-		svg, pdf string
+		name      string
+		ctm       string
+		svg, pdf  [6]float64
 	}{
 		{
 			name: "reflect_x",
-			ctm: "[-2 0 0 3 40 5] concat",
-			svg: "matrix(-0.020000 -0.000000 -0.000000 0.030000 20.000000 35.000000)",
-			pdf: "-0.020000 -0.000000 0.000000 -0.030000 20.000000 35.000000 Tm",
+			ctm:  "[-2 0 0 3 40 5] concat",
+			svg:  [6]float64{-0.02, 0, 0, 0.03, 20, 35},
+			pdf:  [6]float64{-0.02, 0, 0, -0.03, 20, 35},
 		},
 		{
 			name: "reflect_y",
-			ctm: "[2 0 0 -3 0 95] concat",
-			svg: "matrix(0.020000 0.000000 -0.000000 -0.030000 20.000000 65.000000)",
-			pdf: "0.020000 0.000000 0.000000 0.030000 20.000000 65.000000 Tm",
+			ctm:  "[2 0 0 -3 0 95] concat",
+			svg:  [6]float64{0.02, 0, 0, -0.03, 20, 65},
+			pdf:  [6]float64{0.02, 0, 0, 0.03, 20, 65},
 		},
 	}
+	assertMatrix := func(t *testing.T, backend, output string, want [6]float64) {
+		t.Helper()
+		var marker, values string
+		if backend == "SVG" {
+			marker = "transform=\\"matrix("
+			index := strings.Index(output, marker)
+			if index < 0 {
+				t.Fatalf("SVG text transform missing: %s", output)
+			}
+			values = output[index+len(marker):]
+		} else {
+			index := strings.LastIndex(output, " Tm")
+			if index < 0 {
+				t.Fatalf("PDF text matrix missing: %s", output)
+			}
+			lineStart := strings.LastIndex(output[:index], "\\n") + 1
+			values = output[lineStart:index]
+		}
+		var got [6]float64
+		if n, err := fmt.Sscanf(values, "%f %f %f %f %f %f", &got[0], &got[1], &got[2], &got[3], &got[4], &got[5]); err != nil || n != len(got) {
+			t.Fatalf("%s text matrix parse failed (%d values, %v): %q", backend, n, err, values)
+		}
+		for i := range want {
+			if math.Abs(got[i]-want[i]) > 1e-9 {
+				t.Errorf("%s text matrix component %d = %.9f, want %.9f", backend, i, got[i], want[i])
+			}
+		}
+	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\n%%%%EOF\n", tt.ctm))
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 100\\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\\n%%%%EOF\\n", tt.ctm))
 
 			var svgOutput bytes.Buffer
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 				t.Fatalf("RenderSVG: %v", err)
 			}
-			if !strings.Contains(svgOutput.String(), tt.svg) {
-				t.Errorf("SVG reflected text matrix missing %q: %s", tt.svg, svgOutput.String())
-			}
+			assertMatrix(t, "SVG", svgOutput.String(), tt.svg)
 
 			var pdfOutput bytes.Buffer
 			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
 				t.Fatalf("RenderPDF: %v", err)
 			}
-			if !strings.Contains(pdfOutput.String(), tt.pdf) {
-				t.Errorf("PDF reflected text matrix missing %q: %s", tt.pdf, pdfOutput.String())
-			}
+			assertMatrix(t, "PDF", pdfOutput.String(), tt.pdf)
 			if !strings.Contains(pdfOutput.String(), "<41> Tj") {
 				t.Errorf("PDF reflected text glyph missing: %s", pdfOutput.String())
 			}
