@@ -1501,3 +1501,12 @@ The initial inventory note overstated the object package production-file count. 
 - Procedure `put` still needs its full emitted error if it persists.
 - Commits: `331273e6bc312f2089faccb6ff92333b256b02d0`, `432677dad347dc3468d1e9b0000d1d63661575f3`.
 - Go tests were not run in this environment.
+
+
+## Increment 3836 — VM numeric and file fixture corrections (2026-12-25)
+- Corrected the abs overflow fixture to store `math.MinInt64` as `int64`. The previous test accidentally stored a default `int` in the interface payload, so the production implementation correctly reported a malformed integer.
+- Corrected file access test setup to provide a writer for FileReadWrite and FileWriteOnly while preserving the constructor's endpoint requirements.
+- No production VM or object behavior changed.
+- User's latest full-suite report contained only two failures; both identified issues were test fixture setup/typing errors.
+- Commits: `9db8e41e11271332b5b57e4b0872d4d3384c47cc`, `3edafdcae2636bcf616416aac91a31e518a0facd`.
+- Go tests and gofmt were not run in this environment.
