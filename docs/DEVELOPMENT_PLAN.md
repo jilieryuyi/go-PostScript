@@ -11129,3 +11129,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Restrict resource category extraction to the actual page `/Resources` dictionary.
 - [x] Reject a resource category moved outside `/Resources`.
 - **Additional commits:** `04d3cae1d965dd1b83294323d0d71eaac3169f92`, `a0207a7c7123eddbb08c949e816172a46d95c0c7`.
+
+
+- [x] Find executable resource keys without being confused by fake names in literal strings.
+- [x] Add regression for a fake `/Font` key in a literal string.
+- **Additional commits:** `ef7ed5f5c356d6cbb7fd3cec8ebba9c87b520a1b`, `2d70af09bf8b747590e077ee88259cda93f9ffd5`.
