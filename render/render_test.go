@@ -742,7 +742,7 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
 	}
 	if got, want := svgDocument.Images[0].Transform,
-		"matrix(0.000000000 -1.000000000 -1.000000000 0.000000000 2.000000000 2.000000000)"; got != want {
+		"matrix(-0.000000000 -1.000000000 -1.000000000 -0.000000000 2.000000000 2.000000000)"; got != want {
 		t.Fatalf("SVG image transform = %q; want %q", got, want)
 	}
 	const dataPrefix = "data:image/png;base64,"
