@@ -2484,6 +2484,13 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	return pdfContentOrderedWithImagesForPage(events, pixelWidth, pixelHeight, bounds, bounds)
 }
 
+func pdfFormatMatrixNumber(value float64) string {
+	if value == 0 {
+		return "0"
+	}
+	return fmt.Sprintf("%.6f", value)
+}
+
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
@@ -2552,7 +2559,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Alpha: alpha})
 			}
 			content.WriteString("q\n")
-			fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
+			fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
 			for _, clipPath := range operation.ClipPaths {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil {
 					return nil, nil, nil, err
@@ -2623,7 +2630,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 				fontResources[resourceName] = resource
 			}
 			content.WriteString("q\n")
-			fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
+			fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
 			writePDFAlpha(&content, operation.Color.A)
 			writePDFColor(&content, operation.Color, "rg")
 			for _, clipPath := range operation.ClipPaths {
@@ -2656,7 +2663,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
 		}
 		content.WriteString("q\n")
-		fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
+		fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
 		if operation.Fill {
 			writePDFAlpha(&content, operation.FillColor.A)
 			writePDFColor(&content, operation.FillColor, "rg")
