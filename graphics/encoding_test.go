@@ -108,6 +108,26 @@ func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions(t *testing.T) {
 	}
 }
 
+func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
+	cases := map[string]string{
+		"f_f_i": "ffi",
+		"uni00660069": "fi",
+		"f_f_i.alt": "ffi",
+		"uni03A903B1": "\u03a9\u03b1",
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicodeSequence(name)
+		if !ok || string(got) != want {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
+		}
+	}
+	for _, name := range []string{"f__i", "uni0066ZZZZ", "uniD8000061", "unknown_part"} {
+		if _, ok := GlyphNameUnicodeSequence(name); ok {
+			t.Errorf("GlyphNameUnicodeSequence(%q) unexpectedly succeeded", name)
+		}
+	}
+}
+
 func TestGlyphNameUnicodeExtendedAdobeGlyphNames(t *testing.T) {
 	cases := map[string]rune{
 		"Aacute": '\u00c1',
