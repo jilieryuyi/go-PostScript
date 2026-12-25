@@ -118,6 +118,86 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{G: 255, A: 255}) { t.Fatalf("restored fill color = %+v; want opaque green", got) }
 }
 
+func TestGraphicsStateRestoreRestoresStrokeParameters(t *testing.T) {
+	surface, err := raster.NewSurface(24, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.SetLineWidth(3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineCap(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineJoin(1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetDash([]float64{3, 2}, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.SetLineWidth(7); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineCap(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineJoin(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetDash([]float64{1, 4}, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Restore(); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := state.LineCap(); got != 2 {
+		t.Fatalf("restored line cap = %d; want 2", got)
+	}
+	if got := state.LineJoin(); got != 1 {
+		t.Fatalf("restored line join = %d; want 1", got)
+	}
+	if got, phase := state.Dash(); !reflect.DeepEqual(got, []float64{3, 2}) || phase != 1 {
+		t.Fatalf("restored dash = %v, phase %v; want [3 2], phase 1", got, phase)
+	}
+
+	if err := state.MoveTo(2, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(20, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 {
+		t.Fatalf("paint operations = %d; want 1", len(operations))
+	}
+	operation := operations[0]
+	if operation.LineWidth != 3 {
+		t.Errorf("restored line width = %v; want 3", operation.LineWidth)
+	}
+	if operation.LineCap != 2 {
+		t.Errorf("operation line cap = %d; want 2", operation.LineCap)
+	}
+	if operation.LineJoin != 1 {
+		t.Errorf("operation line join = %d; want 1", operation.LineJoin)
+	}
+	if !reflect.DeepEqual(operation.DashArray, []float64{3, 2}) || operation.DashPhase != 1 {
+		t.Errorf("operation dash = %v, phase %v; want [3 2], phase 1", operation.DashArray, operation.DashPhase)
+	}
+}
+
 func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 	tests := []struct {
 		name       string
