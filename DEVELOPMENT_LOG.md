@@ -1,4 +1,9 @@
 
+## 2026-12-26 — Increment 3967 supplementary glyph name backend regression
+- Added one render-layer cross-backend regression for `uniD83DDE00`, covering SVG Unicode text output and PDF UTF-16BE ToUnicode CMap output.
+- Confirms both backend paths consume the same decoded Unicode sequence without losing supplementary-plane data.
+- User's reported full-suite pass predates this test addition; post-change validation remains pending.
+
 ## 2026-12-26 — Increment 3966 Adobe uni UTF-16 surrogate support
 - Corrected Adobe multi-code-unit `uniXXXX...` glyph-name decoding to interpret UTF-16, including valid surrogate pairs for supplementary-plane characters.
 - Invalid isolated, reversed, and mismatched surrogate sequences are rejected.
