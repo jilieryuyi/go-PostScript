@@ -15898,3 +15898,9 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3853: PDF short-write regression
 - Confirmed RenderPDF delegates output to io.Copy and added TestRenderPDFReportsShortWrites using the shared shortWriteWriter fixture. This protects the existing complete-write behavior from regression; no production PDF writer change was needed.
 - User reported the preceding HEAD's full Go suite passed. This exact revision has not been run through gofmt or go test in this environment.
+
+## 2026-12-25 — Increment 3854: PostScript curveto
+- Added cubic Bézier evaluation to graphics.State.CurveTo. It validates all six coordinates, requires a current point, applies the current CTM to controls/end point, and appends 24 device-space line segments.
+- Registered VM `curveto` with six numeric operands, non-consuming failure behavior, and PostScript `nocurrentpoint` classification.
+- Added tests to graphics/state_test.go, vm/graphics_operator_test.go, and render/render_test.go. Both SVG and PDF receive the flattened path geometry; documentation explicitly records this approximation and tracks native cubic serialization as follow-up.
+- User reported the prior HEAD full Go suite passed. This exact increment has not been run locally; gofmt and the full suite remain required.
