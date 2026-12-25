@@ -928,3 +928,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Do not claim independently reproduced tests, coverage, or fuzz. The available GitHub connector provides source/document access but no Go command execution; the local runtime cannot resolve `github.com`, so no checkout is available to run the scripts.
 - [ ] Next priority remains obtaining actual per-package coverprofiles and closing uncovered blocks until all four language packages reach 100.0%, then run Tier-1 fuzz on that exact clean revision.
 - **Status: COVERAGE AND FUZZ GATES RE-AUDITED; USER-REPORTED FULL-SUITE PASS; EXECUTION/COVERAGE/FUZZ EVIDENCE PENDING.** CI ignored.
+
+
+## Increment 3764 — main coverage execution revalidation (2026-12-25)
+- [x] Pin this checkpoint to the latest inspected `main` commit: `43bfc496071b6669a12b34285f9ee7e726563f79`.
+- [x] Re-read `coverage.sh`: the acceptance gate first runs the uncached full suite, then independently requires exactly `100.0%` statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`; failures print under-covered functions and zero-count source ranges.
+- [x] Reconfirm the requested test organization remains the existing seven module test files; no additional test files are warranted.
+- [x] Recheck execution capability: Go `go1.23.2 linux/amd64` is installed, but this runtime has no repository checkout; `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` fails because DNS cannot resolve `github.com`. GitHub source/API access does not provide a shell or Go command runner.
+- [ ] Obtain a runnable checkout of this exact revision and run `go test ./... -json -timeout=300s` and `./coverage.sh`; retain four package coverprofiles.
+- [ ] Use only actual zero-count profile blocks to add tests in the existing module test files; reach exactly `100.0%` in every language package.
+- [ ] After all four coverage gates pass, run the six Tier-1 mutation campaigns on one clean, immutable `main` revision.
+- **Progress: 4/7 (57%). Status: REVISION / COVERAGE GATE / TEST LAYOUT RECONFIRMED; EXECUTABLE CHECKOUT BLOCKED BY DNS; COVERAGE AND FUZZ REMAIN UNMEASURED / NOT RUN.**
+- No production or test source changes are made in this checkpoint. No independent Go test, coverage, or fuzz result is claimed. User-reported ordinary-suite results remain separate from coverage evidence. CI results are ignored.
