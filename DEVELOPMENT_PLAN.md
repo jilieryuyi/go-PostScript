@@ -1,3 +1,9 @@
+## Increment 3977 — fix StringWidth compile regression
+
+- Resolve the compile-time failure reported at `graphics/font.go:254`: a stale duplicate error branch referenced the removed local variable `glyphCode`.
+- Keep the single authoritative validation of `advanceForGlyph <= 0`, which already reports the font, byte code, and glyph name.
+- Re-run the focused graphics tests and full suite on the resulting HEAD before marking the fix verified.
+
 ## Increment 3976 — reconcile accented glyph regression with explicit AFM metrics
 
 - Record the user's reported failure in `TestShowUsesUnicodeFallbackForCustomGlyphNames/accented_BMP_glyph`.
