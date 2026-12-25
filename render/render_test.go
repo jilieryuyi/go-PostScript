@@ -789,6 +789,9 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 				t.Fatalf("RenderPDF: %v", err)
 			}
 			pdfBytes := pdfOutput.Bytes()
+			if !strings.Contains(pdfOutput.String(), "/Subtype /Image /Width 3 /Height 2 /ColorSpace /DeviceRGB") {
+				t.Fatalf("PDF image dictionary does not describe a 3x2 DeviceRGB image: %s", pdfOutput.String())
+			}
 			imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
 			if imageMarker < 0 {
 				t.Fatalf("PDF image object is missing: %s", pdfOutput.String())
