@@ -1,3 +1,12 @@
+## Increment 3945 — PDF vector/text alpha preservation
+
+- User reports the full `go test ./... -json -timeout=300s` suite passed after Increment 3944 (SVG vector alpha preservation).
+- Add PDF ExtGState resources for alpha values actually referenced by the content stream, and apply them to vector fills, strokes, and text.
+- Convert premultiplied Go `color.RGBA` to straight RGB before writing PDF color operators.
+- Split combined fill/stroke painting when their alpha values differ so each operation receives its own graphics-state opacity; retain combined `B`/`B*` when alpha matches.
+- Add tests for translucent vector fill/stroke/text, resource registration, alpha ordering, and invalid/duplicate resource token discovery.
+- Runtime validation of this increment is pending.
+
 ## Increment 3944 — SVG vector alpha preservation
 
 - User reports the full `go test ./... -json -timeout=300s` suite passed on the preceding SVG combined-paint implementation.
