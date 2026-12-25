@@ -37,13 +37,28 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 // RenderSVGPages renders each showpage-delivered page as an independent SVG
 // document. It preserves vector paths, text and embedded image resources.
 func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, error) {
+	metadata, err := document.Parse(data)
+	if err != nil {
+		return nil, metadata, err
+	}
+	deviceBounds, ok := metadata.PageBounds()
+	if !ok || !finite(deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY) ||
+		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
+		return nil, metadata, ErrMissingPageBounds
+	}
+
 	var pages [][]byte
 	surface, info, state, err := renderWithPageDelivery(data, options, func(pageState *graphics.State) error {
 		if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no SVG page surface")
 		}
 		bounds := pageState.Surface().Bounds()
-		svg, err := renderSVGDocument(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy())
+		pageIndex := len(pages)
+		pageBounds, found := metadata.PageBoundsAt(pageIndex)
+		if !found {
+			pageBounds = deviceBounds
+		}
+		svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
 		if err != nil {
 			return err
 		}
@@ -61,7 +76,11 @@ func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, erro
 	finalEvents := orderedPaintEvents(state)
 	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
 		bounds := surface.Bounds()
-		svg, svgErr := renderSVGDocument(finalEvents, bounds.Dx(), bounds.Dy())
+		pageBounds, found := metadata.PageBoundsAt(len(pages))
+		if !found {
+			pageBounds = deviceBounds
+		}
+		svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
 		if svgErr != nil {
 			return nil, info, svgErr
 		}
@@ -72,8 +91,39 @@ func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, erro
 }
 
 func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
+	return renderSVGDocumentWithViewport(events, float64(width), float64(height), "")
+}
+
+func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, deviceBounds, pageBounds document.Box) ([]byte, error) {
+	if pixelWidth <= 0 || pixelHeight <= 0 ||
+		!finite(deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
+			pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
+		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	scaleX := float64(pixelWidth) / deviceBounds.Width()
+	scaleY := float64(pixelHeight) / deviceBounds.Height()
+	width := pageBounds.Width() * scaleX
+	height := pageBounds.Height() * scaleY
+	translateX := (deviceBounds.LLX - pageBounds.LLX) * scaleX
+	translateY := (pageBounds.URY - deviceBounds.URY) * scaleY
+	if !finite(scaleX, scaleY, width, height, translateX, translateY) || width <= 0 || height <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
+	return renderSVGDocumentWithViewport(events, width, height, transform)
+}
+
+func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, transform string) ([]byte, error) {
+	if !finite(width, height) || width <= 0 || height <= 0 {
+		return nil, ErrInvalidOptions
+	}
 	var output strings.Builder
-	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", width, height, width, height)
+	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%g\" height=\"%g\" viewBox=\"0 0 %g %g\">\n", width, height, width, height)
+	if transform != "" {
+		fmt.Fprintf(&output, "<g transform=\"%s\">\n", transform)
+	}
 	for eventIndex, event := range events {
         if event.image != nil {
             operation := *event.image
@@ -179,6 +229,9 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 		}
 		if event.paint == nil { continue }
 		if err := writeSVGPaintOperation(&output, *event.paint, eventIndex); err != nil { return nil, err }
+	}
+	if transform != "" {
+		output.WriteString("</g>\n")
 	}
 	output.WriteString("</svg>\n")
 	return []byte(output.String()), nil
