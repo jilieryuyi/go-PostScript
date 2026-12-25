@@ -1091,20 +1091,23 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 	}
 	bounds := pixels.Bounds()
 	rgbHash, alphaHash := sha256.New(), sha256.New()
-	var rgb [3]byte
-	var alpha [1]byte
+	// Batch hash writes by scanline instead of making two hash.Hash.Write
+	// calls per pixel. The scratch space is bounded by the image width.
+	rgbRow := make([]byte, bounds.Dx()*3)
+	alphaRow := make([]byte, bounds.Dx())
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
-			rgb[0], rgb[1], rgb[2] = pixel.R, pixel.G, pixel.B
-			alpha[0] = pixel.A
-			_, _ = rgbHash.Write(rgb[:])
-			_, _ = alphaHash.Write(alpha[:])
+			offset := (x - bounds.Min.X) * 3
+			rgbRow[offset], rgbRow[offset+1], rgbRow[offset+2] = pixel.R, pixel.G, pixel.B
+			alphaRow[x-bounds.Min.X] = pixel.A
 			if pixel.A != 255 {
 				hasAlpha = true
 			}
 		}
+		_, _ = rgbHash.Write(rgbRow)
+		_, _ = alphaHash.Write(alphaRow)
 	}
 	var rgbDigest, alphaDigest [32]byte
 	copy(rgbDigest[:], rgbHash.Sum(nil))
