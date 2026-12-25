@@ -4412,3 +4412,45 @@ func TestRenderPDFAggregatesMultiScalarToUnicodeAcrossTextRuns(t *testing.T) {
 		t.Errorf("expected one shared font resource for both text runs; found %d", got)
 	}
 }
+
+func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put dup 66 /f_f_l put pop
+12 scalefont setfont
+5 45 moveto (AB) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with ligature glyph names: %v", err)
+	}
+	for _, expected := range []string{">ffi</text>", ">ffl</text>"} {
+		if !strings.Contains(svgOutput.String(), expected) {
+			t.Errorf("SVG output is missing decoded ligature text %q: %s", expected, svgOutput.String())
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	info, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with ligature glyph names: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i /f_f_l ]",
+		"<41> <006600660069>",
+		"<42> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q: %s", expected, pdf)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Font"); got != 1 {
+		t.Errorf("expected one font resource for both ligature glyphs; found %d", got)
+	}
+}
