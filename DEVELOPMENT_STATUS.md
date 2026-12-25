@@ -578,3 +578,13 @@
 - This clarifies an important distinction: SVG's embedded image data remains source-space data, while PNG is the final page raster. For arbitrary affine transforms, source pixels must be checked against their transformed raster positions, not assumed to be the already-rotated raster order.
 - No production code changed.
 - **Validation:** not run in this editing environment. Run `gofmt -w render/render_test.go`, focused tests for `TestRenderEPSImageMaskPolarityAndTransparency` and `TestRenderEPSAsymmetricImageMatrixAcrossBackends`, then `go test ./... -json -timeout=300s`.
+
+
+
+## Increment 3936 — correct composed image-matrix row expectations (2026-12-25)
+
+- User-reported failures exposed a false assumption in the prior SVG assertions: source-row orientation cannot be inferred from the page CTM alone; the explicit image matrix must be composed with it.
+- In the grayscale fixture, the embedded PNG's top-left sample is white (255), matching the original `<ff000080>` image data. The prior assertion incorrectly expected black.
+- In the image-mask fixture, the explicit image matrix has a negative Y scale and composes with the page's negative Y scale. The resulting fixture orientation matches the embedded resource's pixel coordinates, so the assertion now compares the same (x,y) coordinates in embedded SVG PNG and final PNG raster.
+- No production code changed. The renderer continues to preserve source pixels and emit the image-to-device matrix.
+- **Validation:** not run in this editing environment. Run gofmt, the focused grayscale and mask tests, then the complete Go suite. Do not treat the changes as validated until the user reports the results.
