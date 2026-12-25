@@ -15983,3 +15983,9 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected both user-reported failing tests; current CI result pending.
 
 - Follow-up hardening: opaque-page alpha fixture now uses `Surface.Fill` and validates every pixel alpha is 255 before encoding.
+
+
+## 2026-12-25 — Increment 3967: validate compressed PDF image streams
+- Added zlib-based decoding of generated PDF image streams using each stream's declared length.
+- Verified exact RGB pixels on both raster pages and the grayscale alpha bytes in the soft mask, beyond checking PDF object dictionaries.
+- User-reported full test pass applies to the previous revision; new revision CI pending.
