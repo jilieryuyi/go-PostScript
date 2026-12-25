@@ -595,3 +595,59 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  want:=[]byte{255,0,0,0,255,0,0,0,255}
  if !bytes.Equal(rgb,want){t.Fatalf("RGB PDF image samples=%v; want %v",rgb,want)}
 }
+
+
+func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x12, 0x34, 0x56},
+	}}
+	pdf := buildPDFWithResources([]byte("/F1 1000 Tf\n/Im1 Do\n"), 10, 20,
+		map[string]string{"F1": "Helvetica"}, images)
+
+	for _, fragment := range []string{
+		"/Font << /F1 5 0 R >>",
+		"/XObject << /Im1 6 0 R >>",
+		"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica",
+		"6 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1",
+	} {
+		if !bytes.Contains(pdf, []byte(fragment)) {
+			t.Fatalf("PDF missing %q: %s", fragment, pdf)
+		}
+	}
+
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("PDF missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+		t.Fatalf("startxref %d does not point to xref", xrefOffset)
+	}
+
+	xref := pdf[xrefOffset:]
+	var firstObject, objectCount int
+	if _, err := fmt.Sscanf(string(xref), "xref\n%d %d", &firstObject, &objectCount); err != nil {
+		t.Fatalf("parse xref subsection: %v", err)
+	}
+	if firstObject != 0 || objectCount != 7 {
+		t.Fatalf("xref subsection = (%d, %d); want (0, 7)", firstObject, objectCount)
+	}
+	for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
+		lineStart := bytes.Index(xref, []byte(fmt.Sprintf("%010d", objectNumber)))
+		if lineStart < 0 {
+			t.Fatalf("xref entry for object %d missing", objectNumber)
+		}
+		var offset int
+		if _, err := fmt.Sscanf(string(xref[lineStart:]), "%d", &offset); err != nil {
+			t.Fatalf("parse object %d xref offset: %v", objectNumber, err)
+		}
+		marker := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], marker) {
+			t.Fatalf("object %d xref offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
