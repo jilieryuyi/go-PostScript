@@ -7,8 +7,8 @@
       "path": "testdata/postscript/doretree.ps",
       "kind": "external-document",
       "format": "PostScript Level 1",
-      "bytes": 137290,
-      "git_blob_sha1": "aecbb4aa79944298da343e245d0a57db814729dc",
+      "bytes": 137305,
+      "git_blob_sha1": "e3df9b8e213d9594a5b0db81da2a69a8735e236f",
       "source": "https://raw.githubusercontent.com/kangear/ghostscript/master/examples/doretree.ps",
       "rights": "Public domain; explicit dedication in file dated 2000-02-23; independent Ghostscript example documentation corroborates.",
       "parse_tests": [
