@@ -3908,3 +3908,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep the production implementation unchanged unless execution exposes a real defect; the current `dashNativeSubpath` already contains seam-joining logic that needs a precise regression.
 - Validation pending: the user's full-suite pass predates this test. Run `gofmt -w graphics/state_test.go`, the focused test, and `go test ./... -json -timeout=300s` on the resulting main HEAD.
 
+
+
+## Increment 4032 — zero-length dash gaps on native cubic paths
+
+- Status: IN_PROGRESS (graphics regression committed; Go validation pending).
+- Extend zero-length-gap coverage from rasterized point-only paths to native cubic path segments.
+- Ensure a `[2 0]` pattern stays one continuous stroke run, preserves cubic commands, and does not create false end caps at zero-length off intervals.
+- Keep the shared dash splitter as the single implementation; change production code only if the regression reveals incorrect behavior.
+- User reported the full suite passed on the preceding main revision, which includes Increments 4030 and 4031. The new Increment 4032 test still requires focused and full-suite execution.
+
