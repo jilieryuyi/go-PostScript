@@ -114,9 +114,9 @@ func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
 		"uni00660069": "fi",
 		"f_f_i.alt": "ffi",
 		"uni03A903B1": "\u03a9\u03b1",
-		"uniD83DDE00": "\\U0001f600",
-		"uniD83DDE000061": "\\U0001f600a",
-		"f_uniD83DDE00_i": "f\\U0001f600i",
+		"uniD83DDE00": "\U0001f600",
+		"uniD83DDE000061": "\U0001f600a",
+		"f_uniD83DDE00_i": "f\U0001f600i",
 	}
 	for name, want := range cases {
 		got, ok := GlyphNameUnicodeSequence(name)
