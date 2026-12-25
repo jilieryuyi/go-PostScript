@@ -10953,3 +10953,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestValidatePDFWrittenObjects|TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics|TestBuildVectorPagesPDFFontAllocationIsDeterministicAcrossMapOrder|TestBuildVectorPagesPDFReusesIdenticalAlphaStatesAcrossPages' -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** source and regression were committed to `main` and re-fetched. The reported failures are consistent with the fixed ordering assumption; this session cannot execute Go tests, so runtime confirmation remains pending.
 - **Status: ORDER-INDEPENDENT OBJECT EXTENT VALIDATION COMMITTED / TEST VALIDATION PENDING.**
+
+
+### Increment 4005 — expose the exact PDF object-extent invariant failure (2026-12-26)
+- [x] Record the user's report that three vector-PDF regressions fail at `validatePDFWrittenObjects` with `render: invalid PDF object offsets: render: invalid rendering options`, while the test cases exercise caller-owned font object numbers, deterministic font allocation, and shared alpha states.
+- [x] Preserve the physical-write-order validation introduced in Increment 4004, but replace its undifferentiated `ErrInvalidOptions` returns with contextual errors identifying the offending object number, byte offset, extent, expected header, or terminator. All failures continue to wrap `ErrInvalidOptions`, so existing `errors.Is` behavior is preserved.
+- [ ] Run `gofmt -w render/pdf.go`, the three reported focused tests plus `TestValidatePDFWrittenObjects`, then `go test ./... -json -timeout=300s`.
+- **Validation:** diagnostic change committed to `main`; this GitHub editing session has no Go execution environment. No test pass or root-cause fix is claimed yet. The next failing run should now expose the precise invariant instead of the generic options error.
+- **Next:** use the newly reported object/extent details to correct the serializer or validator without weakening PDF object integrity checks.
+- **Commit:** `7addb816562ca354a2bdf1f2fe57216a8b1d13ee`.
