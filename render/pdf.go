@@ -15,7 +15,7 @@ import (
 // is retained in PostScript points; paths are mapped from the renderer's
 // device-space coordinates back into that page coordinate system.
 //
-// Text, image, clipping, transparency groups, and advanced paint
+// Text, image, transparency groups, and advanced paint
 // operations are not yet represented by this backend.
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
@@ -74,39 +74,11 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			}
 			fmt.Fprintf(&content, "%.6f w\n", width)
 		}
-		for _, subpath := range operation.Path {
-			if len(subpath.Points) == 0 {
-				continue
-			}
-			for _, point := range subpath.Points {
-				if !finite(point.X, point.Y) {
-					return nil, ErrInvalidOptions
-				}
-			}
-			first := subpath.Points[0]
-			fmt.Fprintf(&content, "%.6f %.6f m\n", first.X, first.Y)
-			if len(subpath.Segments) > 0 {
-				for _, segment := range subpath.Segments {
-					switch segment.Command {
-					case graphics.PathSegmentLine:
-						if !finite(segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
-						fmt.Fprintf(&content, "%.6f %.6f l\n", segment.End.X, segment.End.Y)
-					case graphics.PathSegmentCubic:
-						if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
-						fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f c\n", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
-					default:
-						return nil, ErrInvalidOptions
-					}
-				}
-			} else {
-				for _, point := range subpath.Points[1:] {
-					fmt.Fprintf(&content, "%.6f %.6f l\n", point.X, point.Y)
-				}
-			}
-			if subpath.Closed {
-				content.WriteString("h\n")
-			}
+		for _, clipPath := range operation.ClipPaths {
+			if err := pdfWritePath(&content, clipPath); err != nil { return nil, err }
+			content.WriteString("W\nn\n")
 		}
+		if err := pdfWritePath(&content, operation.Path); err != nil { return nil, err }
 		if operation.Fill {
 			content.WriteString("f\n")
 		} else {
@@ -115,6 +87,37 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 		content.WriteString("Q\n")
 	}
 	return content.Bytes(), nil
+}
+
+
+func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
+	for _, subpath := range subpaths {
+		if len(subpath.Points) == 0 { continue }
+		for _, point := range subpath.Points {
+			if !finite(point.X, point.Y) { return ErrInvalidOptions }
+		}
+		first := subpath.Points[0]
+		fmt.Fprintf(content, "%.6f %.6f m\n", first.X, first.Y)
+		if len(subpath.Segments) > 0 {
+			for _, segment := range subpath.Segments {
+				switch segment.Command {
+				case graphics.PathSegmentLine:
+					if !finite(segment.End.X, segment.End.Y) { return ErrInvalidOptions }
+					fmt.Fprintf(content, "%.6f %.6f l\n", segment.End.X, segment.End.Y)
+				case graphics.PathSegmentCubic:
+					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return ErrInvalidOptions }
+					fmt.Fprintf(content, "%.6f %.6f %.6f %.6f %.6f %.6f c\n", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
+				default: return ErrInvalidOptions
+				}
+			}
+		} else {
+			for _, point := range subpath.Points[1:] {
+				fmt.Fprintf(content, "%.6f %.6f l\n", point.X, point.Y)
+			}
+		}
+		if subpath.Closed { content.WriteString("h\n") }
+	}
+	return nil
 }
 
 func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
