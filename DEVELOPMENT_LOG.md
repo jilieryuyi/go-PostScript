@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4043: fingerprint before PDF image allocation
+
+- Moved per-page image-resource lookup ahead of RGB/alpha serialization.
+- Added a streaming pixel digest so repeated paints avoid allocating full-size sample buffers; unique images still serialize the same NRGBA RGB/alpha samples for PDF embedding.
+- Added a regression comparing streamed and serialized fingerprints with transparency and non-zero image origin.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD f1321a434c478ddcdcb2743ba3508c7c770b3929. New changes are pending execution.
+
 ## 2026-12-26 — Increment 4042: unambiguous PDF image fingerprints
 
 - Extracted the SHA-256 image-resource key calculation into a focused helper.
