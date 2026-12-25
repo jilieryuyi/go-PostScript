@@ -15528,3 +15528,11 @@ The initial inventory note overstated the object package production-file count. 
 - Re-read the four-package coverage gate and recent scope/coverage plans. Acceptance remains independent exact 100.0% statement coverage for Lexer, Object, Parser, and VM; static test inventories and user-reported ordinary-suite passes are not coverage evidence.
 - Checked the local shell: `pwd=/`, Go `1.23.2 linux/amd64`, and no `go.mod` at the working directory. There is no executable project checkout in this runtime, so no Go test, coverage, or fuzz command was run.
 - No production/test changes and no new test files. Next: obtain runnable source or retained profiles, target only actual zero-count blocks in existing test files, then run the six Tier-1 campaigns after coverage closure. CI ignored.
+
+
+## 2026-12-25 — Increment 3788: Tier-1 fuzz target preflight audit
+- Starting `main` HEAD: `b837189a871ae7f39845df6d2b7d9befba7c0440`.
+- Read `fuzz-tier1.sh` and statically matched each of its six configured target names to declarations in the existing `lexer/lexer_test.go` and `parser/parser_test.go`; all six names are present.
+- Verified the script's safeguards: requires branch `main` and a clean tree, preflights all targets before fuzzing, executes campaigns sequentially with `-parallel=1` and `-fuzztime=30s`, and checks branch/HEAD/worktree stability after each campaign.
+- No fuzz campaigns were run. Per the plan, fuzzing remains blocked until the four language package statement-coverage gates are actually measured at exactly 100.0%.
+- No Go source/test changes and no new files. The execution environment still has no project checkout or current coverage profiles. CI ignored.
