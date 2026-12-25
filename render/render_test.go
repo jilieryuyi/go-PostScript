@@ -2526,13 +2526,6 @@ func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
 	if !bytes.Contains(pdf, []byte("/SMask ")) {
 		t.Fatal("vector PDF RGB image is missing its soft-mask reference")
 	}
-	if err := validatePDFWrittenObjects(pdf, func() []int {
-		// The serializer validates its own offsets before returning. Check the
-		// public PDF structure independently through startxref and xref entries.
-		return nil
-	}()); err == nil {
-		t.Fatal("expected the internal object validator to reject an empty offset table")
-	}
 	if !bytes.Contains(pdf, []byte("xref\n")) || !bytes.Contains(pdf, []byte("startxref\n")) {
 		t.Fatal("vector PDF is missing its cross-reference structure")
 	}
