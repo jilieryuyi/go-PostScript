@@ -2328,3 +2328,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add grouped graphics and VM regressions for Helvetica/Times-Roman widths, empty strings, unsupported encodings, and unsupported standard-font faces.
 - [ ] Run gofmt, focused graphics/VM tests, and the full suite.
 - **Status: IMPLEMENTED FOR PRINTABLE ASCII IN TWO FACES / OTHER STANDARD FACES AND EXTENDED ENCODINGS PENDING / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3896 — complete Helvetica/Times face metrics
+
+- [x] Add Adobe Core 14 AFM printable-ASCII advances for Helvetica-Bold, Helvetica-Oblique, Helvetica-BoldOblique, Times-Bold, Times-Italic, and Times-BoldItalic.
+- [x] Route all eight proportional Helvetica/Times faces through their own per-glyph metric tables.
+- [x] Retain strict rejection of control and extended bytes pending complete encoding maps.
+- [x] Include the AFM redistribution notice and source attribution; mark derived metric tables in source comments.
+- [x] Add grouped tests covering all eight Helvetica/Times faces.
+- [ ] Run gofmt, focused graphics/VM tests, and the full suite.
+- **Status: IMPLEMENTED FOR PRINTABLE ASCII IN ALL EIGHT HELVETICA/TIMES FACES / RUNTIME VALIDATION PENDING.**
