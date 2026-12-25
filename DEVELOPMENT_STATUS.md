@@ -766,3 +766,11 @@
 - Invalid Unicode scalar values are excluded before the CMap `beginbfchar` count is emitted, keeping declared entry counts consistent with actual mappings.
 - Empty mappings no longer emit an empty `beginbfchar` section.
 - Added focused tests for BMP and supplementary mappings, invalid scalar filtering, empty maps, noncontiguous Differences runs, PDF-name escaping, and 100-entry CMap block splitting. The user reported the previous full test run passed; this increment has not been run through Go tests or gofmt in this environment.
+
+
+## Increment 3958 — PDF font resource key vet correction (2026-12-25)
+
+- Fixed `render/pdf.go` font resource key construction. The previous `fmt.Sprintf("%q:%q", baseFont, encoding)` passed a `[256]string` array to `%q`, which is not a string formatting operand and can fail `go test`'s vet checks.
+- The key now concatenates the base font and the complete encoding vector with NUL separators, preserving deterministic separation between distinct encodings.
+- **Validation:** committed to `main`; no local Go checkout is available in this session, so gofmt and focused/full Go tests are pending. No test pass is claimed.
+- **Next:** validate this exact HEAD with the focused PDF/render tests and `go test ./... -json -timeout=300s`.
