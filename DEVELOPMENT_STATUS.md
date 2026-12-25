@@ -816,3 +816,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Resume the four-package measured 100.0% coverage gate; do not infer coverage from test pass status.
 - [ ] Run Tier-1 fuzz campaigns only after coverage reaches 100.0%.
 - CI/workflow results remain excluded from all decisions.
+
+
+## Increment 3758 — retry requested full test run (2026-12-25)
+- [x] Rechecked `main` at starting revision `eb2f875b393e7fd97d6829453b1acf0591183b08`.
+- [x] Retried a shallow Git checkout from the execution container, then chained the requested `go test ./... -json -timeout=300s` command.
+- [ ] Complete checkout and run the full Go test suite.
+- **Execution result: BLOCKED BEFORE TEST START.** Git failed with `Could not resolve host: github.com`; because the command chain stopped at clone, `go test` did not execute. No test-pass claim is made. This is an environment/network limitation, not a test failure or success.
+- [ ] Once repository access is available, run the full suite and then measure the four language-package coverage gates (Lexer/Object/Parser/VM, each 100.0%).
+- [ ] Run Tier-1 fuzz campaigns after coverage closure. CI remains excluded.
