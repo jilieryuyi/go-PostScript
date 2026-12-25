@@ -1,5 +1,11 @@
 # Development Status
 
+## Increment 3941 — PDF regression assertion and alpha fixture hardening (2026-12-25)
+
+- Fixed the multi-page vector PDF test's whitespace-sensitive assertion: it now checks the actual newline-delimited `f\\n` fill operator instead of requiring a preceding space.
+- Rebuilt the soft-mask fixture from canonical premultiplied RGBA bytes and added a source-pixel round-trip assertion, making setup errors distinguishable from PDF serialization errors.
+- Production PDF serializer unchanged. Go test execution is unavailable in this GitHub API session; full-suite status remains **pending**.
+
 ## Increment 3940 — PDF soft-mask RGB fixture validity (2026-12-25)
 
 - Fixed the setup in `TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks`: use `image.RGBA.Set` with straight-alpha `color.NRGBA`, rather than violating the premultiplied-channel contract of `SetRGBA`.
