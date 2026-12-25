@@ -3917,6 +3917,31 @@ func TestSVGTextFromEncodingSupportsGlyphNameSequences(t *testing.T) {
 	}
 }
 
+func TestSupplementaryUniGlyphNameFlowsThroughSVGAndPDFTextMappings(t *testing.T) {
+	const glyphName = "uniD83DDE00"
+	var encoding [256]string
+	encoding[0x41] = glyphName
+
+	operation := graphics.TextOperation{
+		Text:        "A",
+		Encoding:    encoding,
+		EncodingSet: true,
+	}
+	svgText, ok := svgTextFromEncoding(operation)
+	if !ok || svgText != "😀" {
+		t.Fatalf("SVG decoded text = %q, %v; want 😀, true", svgText, ok)
+	}
+
+	unicodeSequence, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+	if !ok {
+		t.Fatalf("GlyphNameUnicodeSequence(%q) failed", glyphName)
+	}
+	cmap := string(pdfToUnicodeCMapSequences(map[byte][]rune{0x41: unicodeSequence}))
+	if !strings.Contains(cmap, "<41> <D83DDE00>") {
+		t.Fatalf("PDF ToUnicode CMap did not preserve the supplementary scalar: %s", cmap)
+	}
+}
+
 func TestSVGTextFromEncodingRejectsUndefinedGlyphNames(t *testing.T) {
 	var encoding [256]string
 	encoding[0x41] = "notARealGlyphName"
