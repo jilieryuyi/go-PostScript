@@ -3168,3 +3168,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This complements the existing multi-page SVG vector, text, image-resource, and mixed-content tests; no new test file or production abstraction was introduced.
 - **Validation:** committed to `main`; this GitHub API editing environment cannot execute `gofmt`, focused Go tests, `go test ./...`, or `go vet`. The new regression is therefore **implemented but unverified**. The user's prior full-suite pass applies only to the previously tested revision and is not evidence for this new test.
 - **Next:** run `gofmt -w render/render_test.go`, the focused `TestRenderSVGPages` tests, and `go test ./... -json -timeout=300s` on the exact current HEAD. If they pass, continue with multi-page SVG clip-rule/compound-clip coverage or address any concrete regression; do not repeat the already-covered vector/text/image/mixed-content audit.
+
+
+## Increment 3986 — multi-page SVG compound clipping isolation
+
+- Added `TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage` to the existing render test file.
+- Page one builds a compound clipping state from an initial nonzero clip followed by an even-odd clip containing a hole; its SVG must contain two nested clip paths, preserve the even-odd rule, and attach both levels to the painted vector operation.
+- Page two resets clipping with `initclip`, applies a distinct nonzero clip, and paints a different color. Its SVG must contain only its own single clip path and must not inherit page one's second clip, even-odd rule, or paint color.
+- Both page outputs are parsed as XML, and page-local clip IDs/rules/colors are asserted. This extends the existing single-page nested/even-odd tests to the multi-page SVG delivery boundary.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passing before this increment. The new regression is not yet executed; run `gofmt -w render/render_test.go`, focused `go test ./render -run 'TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage|TestVectorBackends(SerializeNestedClippingPaths|PreserveEvenOddClippingRule)' -count=1`, then the full suite.
+- **Next:** validate this regression on the exact HEAD; then continue with multi-page PDF image clipping/resource transform coverage or fix any concrete failure.
