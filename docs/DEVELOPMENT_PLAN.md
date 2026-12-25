@@ -10700,16 +10700,45 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Do not claim 100.0% coverage for any package until its independent coverprofile reports exactly 100.0%.
 - **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / EXECUTION ENVIRONMENT BLOCKED.** No source/test code changed in this checkpoint. CI results ignored.
 
-## Active directive override — 2026-12-25 (supersedes Increment 3827 policy)
+## Active directive override — 2026-12-25 (PS/EPS conversion is the highest product priority)
 
-The latest project-owner instruction restores full PostScript language-specification coverage as the highest-priority project objective. The conversion-only scope recorded in Increment 3827 is superseded. The roadmap must cover PostScript LanguageLevel 1, 2, and 3, with each feature tagged by applicable language level and normative reference. Keep the product's PS/EPS conversion goals, but do not use them to exclude standardized language features from the coverage inventory.
+This section supersedes earlier active-priority overrides that made complete LanguageLevel 1/2/3 coverage the release gate. Historical increments and their evidence remain preserved, but current work follows the project owner's latest product directive:
 
-Track these as separate denominators and evidence sets:
-1. **Specification-feature coverage:** complete normative feature inventory, classified by language level and status (complete, partial, unimplemented, unsupported/not applicable).
-2. **Operator coverage:** standardized operator inventory by language level; count only behaviorally conformant implementations as complete.
-3. **Test-validation coverage:** specification features with normal, boundary, invalid-input, stack-effect, and error-semantics tests.
-4. **Go statement coverage:** measured independently with Go coverprofiles; never use it as a proxy for language coverage.
+**Primary objective:** build a practical PS/EPS rendering and conversion engine that can actually convert supported PS/EPS documents to PNG, JPEG, PDF, and SVG. Complete PostScript LanguageLevel 1/2/3 conformance is explicitly **not** a prerequisite.
 
-Acceptance rule: a feature is complete only when implementation behavior and relevant tests support the applicable normative semantics. Operator registration or a passing unrelated test is insufficient. Preserve historical entries; this override changes active priority, not history. Keep tests grouped in existing module files unless a file has a clear independent responsibility. Direct changes go to `main`; CI is ignored.
+### Active priority order
+1. Establish and maintain one end-to-end input → detection/DSC → parse → execute → graphics representation → output pipeline.
+2. Implement/verify PNG raster output, then JPEG (including DPI, dimensions, background, alpha compositing and bounded resource use).
+3. Implement/verify PDF and SVG output, preserving vector operations where feasible and documenting any raster fallback.
+4. Fill only the PostScript execution and graphics gaps demonstrated to be necessary by supported document workloads.
+5. Build a provenance-tracked PS/EPS sample corpus and visual/structural output checks.
+6. Harden limits, cancellation, error diagnostics, memory use and API/CLI.
+7. Continue Go statement coverage improvements toward 100% alongside feature work; coverage is not a conversion-feature gate.
 
-Current evidence limitation: GitHub text operations are available in this session, but no executable checkout or shell/Go runner is available. Therefore no tests, fuzz campaigns, coverprofiles, or new feature behavior can be honestly verified here. Do not invent percentages. Next executable task is to reconcile the language-level feature inventory against Adobe's PostScript Language Reference (Third Edition) and then implement the highest-priority confirmed gap with tests in the existing module test file; user-run validation is required before marking it complete.
+### Evidence and status rules
+- Track input detection/DSC, parser/VM execution, graphics semantics, and each output backend separately.
+- A format is not supported merely because an encoder, interface, placeholder, or file header exists. Require executable end-to-end tests and output structure/visual checks.
+- Use `COMPLETED`, `PARTIAL`, `TODO`, `BLOCKED`, and `NOT_APPLICABLE` for language/runtime capabilities; use the plan's task states for roadmap work.
+- Preserve the distinction between user-reported test results and commands independently run in a development environment.
+- Keep related tests grouped in existing module test files; do not add per-operator/per-feature test files without a clear independent responsibility.
+- Work directly on `main`; hosted CI is not an acceptance gate.
+
+### Current checkpoint — 2026-12-25
+- [x] Reaffirm the conversion-first product priority and explicitly demote complete LanguageLevel 1/2/3 conformance from release prerequisite to demand-driven language-subset work.
+- [x] Confirm the repository README already describes the intended PS/EPS → JPEG/PNG/SVG/PDF product direction and the non-blocking coverage policy.
+- [x] Preserve the user's report that `go test ./... -json -timeout=300s` passed. This is **user-reported full-suite validation**, not an independently executed result in this environment.
+- [ ] Establish an executable checkout/runtime in this session; GitHub text operations do not provide a Go shell, so `go test`, `gofmt`, `go vet`, visual rendering, and local CLI verification cannot be claimed here.
+- [ ] Inspect current main-branch implementation for actual end-to-end converter entry points and output backends; classify PNG/JPEG/PDF/SVG individually using behavior tests, not names or stubs.
+- [ ] Continue with the highest-value missing conversion capability and add integration tests in existing package test files.
+
+**Status: PRIORITY/ROADMAP CORRECTED; FULL SUITE PASS (USER-REPORTED); IMPLEMENTATION/LOCAL VALIDATION STILL REQUIRES EXECUTABLE GO ENVIRONMENT.**
+
+### Next increments
+- **P0 — Conversion inventory and executable baseline:** inspect the current main tree and verify whether any input-to-output conversion path can be invoked; identify exact missing seams and create a minimal end-to-end PS/EPS fixture.
+- **P0 — PNG vertical slice:** once the execution/graphics path is available, render a minimal EPS path to an image surface and encode PNG; assert dimensions, pixel content, alpha/background behavior and bounding-box mapping.
+- **P1 — JPEG backend:** reuse the same raster surface and test quality/background behavior.
+- **P1 — PDF backend:** emit a structurally valid document and verify page geometry and rendered appearance.
+- **P1 — SVG backend:** preserve path/text primitives as vectors where possible; test XML structure and geometry, and make raster fallback explicit.
+- **P2 — Corpus and hardening:** representative real PS/EPS fixtures, resource limits, cancellation, malformed-input diagnostics and visual regression tests.
+- **Continuous — Go coverage:** use measured coverprofiles to close gaps without delaying conversion implementation.
+
