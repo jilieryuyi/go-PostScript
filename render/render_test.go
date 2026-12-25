@@ -146,9 +146,9 @@ func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
 	}
 }
 
-type shortWriteSVGWriter struct{}
+type shortWriteWriter struct{}
 
-func (shortWriteSVGWriter) Write(data []byte) (int, error) {
+func (shortWriteWriter) Write(data []byte) (int, error) {
 	if len(data) == 0 {
 		return 0, nil
 	}
@@ -157,7 +157,7 @@ func (shortWriteSVGWriter) Write(data []byte) (int, error) {
 
 func TestRenderSVGReportsShortWrites(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
-	_, err := RenderSVG(source, shortWriteSVGWriter{}, Options{})
+	_, err := RenderSVG(source, shortWriteWriter{}, Options{})
 	if !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
 	}
@@ -165,7 +165,7 @@ func TestRenderSVGReportsShortWrites(t *testing.T) {
 
 func TestRenderPDFReportsShortWrites(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
-	_, err := RenderPDF(source, shortWriteSVGWriter{}, Options{})
+	_, err := RenderPDF(source, shortWriteWriter{}, Options{})
 	if !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
 	}
