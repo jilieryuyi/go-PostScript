@@ -1637,3 +1637,9 @@ The initial inventory note overstated the object package production-file count. 
 - PDF: PARTIAL. A one-page PDF 1.4 writer emits native vector paths, RGB fill/stroke, page MediaBox, stream length, xref, and trailer using the shared PS/EPS VM pipeline.
 - PDF currently supports the path operations represented by the graphics paint stream only; it does not yet preserve text, images, clipping, curves, transparency, or multiple pages.
 - User-reported full-suite pass applies to the pre-increment main revision; validation of Increment 3850 is pending.
+
+
+## Increment 3851 — PDF transform correction
+- Corrected PDF serialization to use one page-space CTM for device-space path coordinates, non-uniform X/Y scaling, Y-axis inversion, and stroke-width scaling.
+- Added a regression test for a 2:1 page transform and explicit 2-pixel stroke width.
+- The user-reported full-suite pass applies to the revision before this increment; this increment still requires gofmt and test execution.
