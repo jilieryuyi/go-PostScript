@@ -109,6 +109,7 @@ type savedGraphicsState struct {
 	dashArray []float64
 	dashPhase float64
 	clipPaths []ClipRegion
+	font Font
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -128,6 +129,7 @@ type State struct {
 	stack []savedGraphicsState
 	clipPaths []ClipRegion
 	operations []PaintOperation
+	font Font
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -160,6 +162,22 @@ func (s *State) ConcatCTM(m Matrix) error {
 	}
 	s.ctm = combined
 	return nil
+}
+
+// SetFont selects the current text font. The value is copied so later caller-side
+// changes cannot affect the graphics state.
+func (s *State) SetFont(font Font) error {
+	if s == nil { return ErrNilSurface }
+	validated, err := NewFont(font.Name, font.Matrix)
+	if err != nil { return err }
+	s.font = validated
+	return nil
+}
+
+// CurrentFont returns the selected font and whether one has been selected.
+func (s *State) CurrentFont() (Font, bool) {
+	if s == nil || s.font.Name == "" { return Font{}, false }
+	return s.font, true
 }
 
 // SetRGB sets an opaque RGB paint color for subsequent stroke and fill operations.
@@ -262,6 +280,7 @@ func (s *State) Save() error {
 		dashArray: append([]float64(nil), s.dashArray...),
 		dashPhase: s.dashPhase,
 		clipPaths: cloneClipPaths(s.clipPaths),
+		font: s.font,
 	})
 	return nil
 }
@@ -288,6 +307,7 @@ func (s *State) Restore() error {
 	s.dashArray = append([]float64(nil), saved.dashArray...)
 	s.dashPhase = saved.dashPhase
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
+	s.font = saved.font
 	return nil
 }
 
