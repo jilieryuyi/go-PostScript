@@ -10934,3 +10934,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** compiler error reported by the user was localized to the malformed token boundary at line 4470/4479 and corrected in the committed test source. This session cannot execute Go tests; validation remains pending.
 - **Status: COMPILATION FIX COMMITTED / TEST VALIDATION PENDING.**
+
+
+### Increment 4003 — make PDF reference regressions structurally unambiguous (2026-12-26)
+- [x] Move the nonzero-generation fixture and its dynamic offsets to the beginning of `TestValidatePDFObjectReferences`, before the table-driven cases.
+- [x] Fold the nonzero-generation rejection into the existing table-driven test cases instead of declaring a new fixture after the stream-test loop.
+- [x] Re-read the complete function from `main` and verify the fixture declaration is inside the function and the function-closing brace follows both test loops.
+- [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** the user reported a repeated parser error at the fixture declaration after the earlier newline/brace edits. The test was therefore restructured rather than patched in place. The committed source was fetched again and its function boundaries verified; Go compilation and tests have not been executed in this session.
+- **Status: TEST STRUCTURE REFACTORED AND COMMITTED / RUNTIME VALIDATION PENDING.**
