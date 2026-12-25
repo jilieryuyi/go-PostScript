@@ -3692,3 +3692,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Extend the focused glyph-name mapping test with all ten digit glyph names and their exact ASCII scalar values.
 - Keep the exhaustive StandardEncoding vector test as a second layer of coverage.
 - Run graphics-focused and full Go tests in a Go-enabled checkout; no Go execution is available through the repository editing operation.
+
+## Increment 4007 — end-to-end ligature Unicode extraction
+
+- Add a renderer-level regression using a custom Encoding with f_f_i and f_f_l glyph names.
+- Verify SVG decodes each glyph to its three-character text sequence.
+- Verify PDF preserves the glyph names in Differences and emits the corresponding UTF-16BE ToUnicode sequences while reusing one font resource.
+- Keep the test at the rendering boundary so it covers interpreter Encoding capture, glyph-name resolution, resource aggregation, and CMap serialization together.
+- Execute the focused and full Go suites in a Go-enabled checkout; GitHub source editing does not run tests.
