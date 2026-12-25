@@ -3929,3 +3929,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Production commit: `099376fb4899c6d9847418c94de0be5cc2696cb2`; regression commit: `653df3916aea019b90f06f40f67851d3fd81bac7`.
 - The preceding user-reported full-suite pass includes Increment 4032 but predates this change. Run gofmt, both focused graphics regressions, and the full suite on latest main.
 
+
+
+## Increment 4034 — scale-relative cubic arc-length integration
+
+- Status: IN_PROGRESS (integration tolerance fix and regression committed; Go validation pending).
+- Replace the absolute-size-biased adaptive Simpson convergence threshold with a scale-relative threshold for native cubic dash metrics.
+- Add a scale-invariance regression for a curved cubic and a 1e-10 uniformly scaled copy.
+- Verify that dash arc-length calculations retain equivalent relative accuracy for small and ordinary geometry.
+- The preceding user-reported full-suite pass includes Increment 4033 but predates this change. Run gofmt, focused scale/tiny-cubic tests, and the full suite on latest main.
+
