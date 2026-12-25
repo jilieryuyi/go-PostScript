@@ -2439,21 +2439,15 @@ func TestDashPathMergesCurvedRunsAcrossClosedSeamUnderShearedCTM(t *testing.T) {
 	if len(seamRun.Segments) < 2 {
 		t.Fatalf("seam-crossing run has %d native segments; want closing and initial cubic pieces", len(seamRun.Segments))
 	}
-	hasInitialCubic, hasReturningCubic := false, false
 	for i, segment := range seamRun.Segments {
 		if segment.Command != PathSegmentCubic {
 			t.Fatalf("seam run segment %d lost native cubic geometry: %+v", i, segment)
 		}
-		if segment.End == device[0] {
-			hasReturningCubic = true
-		}
-		if i == len(seamRun.Segments)-1 && segment.End != device[3] {
-			hasInitialCubic = false
-		} else if i == len(seamRun.Segments)-1 {
-			hasInitialCubic = true
-		}
 	}
-	if !hasReturningCubic || !hasInitialCubic {
+	// The merged run is ordered from the final piece of the returning
+	// cubic (ending at the seam) into the initial piece of the first cubic.
+	if seamRun.Segments[0].End != device[0] ||
+		seamRun.Segments[len(seamRun.Segments)-1].End == device[3] {
 		t.Fatalf("seam run did not preserve both sides of the closed cubic seam: %+v", seamRun.Segments)
 	}
 	if seamRun.Closed {
