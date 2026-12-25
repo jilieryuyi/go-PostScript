@@ -1119,3 +1119,12 @@ The initial inventory note overstated the object package production-file count. 
 - Six Tier-1 fuzz campaigns remain unexecuted and gated on coverage closure.
 - No Go source/test changes or new files. Continue with a runnable exact-main checkout/profile output; keep tests in existing package test files and target only measured uncovered blocks. CI ignored.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
+
+
+## Increment 3792 — user-reported full-suite checkpoint (2026-12-25)
+- Live `main` at start: `7bb751a4f1b87c1545b535216e09a832fb99478d`.
+- User reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence, not independently reproduced in this runtime.
+- Lexer, Object, Parser, and VM exact `100.0%` statement coverage remains unverified because no current package coverprofiles or totals were supplied.
+- Preserve the existing seven consolidated test files. No speculative tests or extra test files; no Go source/test changes.
+- Next: obtain runnable exact-main source or four current profiles; close only measured zero-count blocks in existing test files, then run Tier-1 fuzz after all four coverage gates pass. CI ignored.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
