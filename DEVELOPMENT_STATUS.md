@@ -1,3 +1,12 @@
+## Increment 4098 — PDF resource validation with out-of-order objects (2026-12-26)
+
+- **Status:** IN_PROGRESS — implementation and regression committed; runtime verification pending.
+- **Change:** resource object extents now follow physical xref offsets and are mapped back to object numbers. This removes an invalid assumption that object-number order equals serialization order.
+- **Regression:** the existing complete resource fixture is emitted in a different physical order and must remain valid.
+- **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470`, `49bab04059bc691c989dd5f5f8a89fa8c883b55b`.
+- **Validation:** pending gofmt, focused PDF tests, and full `go test ./... -json -timeout=300s`; this session has no Go execution capability.
+- **Next:** validate the exact latest main revision; then audit PDF resource dictionary key/value pairing and duplicate-key handling.
+
 ## Increment 4046 — padded and negative-origin RGBA regression (2026-12-26)
 
 - Added TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds.
