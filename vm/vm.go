@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 
+	"github.com/jilieryuyi/go-PostScript/graphics"
 	"github.com/jilieryuyi/go-PostScript/object"
 )
 
@@ -265,6 +266,7 @@ type ExecutionContext struct {
 	OperandStack           *OperandStack
 	DictionaryStack        *DictionaryStack
 	ExecutionStack         *ExecutionStack
+	GraphicsState          *graphics.State
 	SystemDictionary       *object.Dictionary
 	UserDictionary         *object.Dictionary
 	userDictionaryIdentity *object.Dictionary
@@ -285,6 +287,18 @@ func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*Exe
 		return nil, err
 	}
 	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, randomState: 1, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
+}
+
+// AttachGraphicsState makes a raster-backed graphics state available to graphics operators.
+func (c *ExecutionContext) AttachGraphicsState(state *graphics.State) error {
+	if c == nil {
+		return fmt.Errorf("vm: nil execution context")
+	}
+	if state == nil {
+		return fmt.Errorf("vm: nil graphics state")
+	}
+	c.GraphicsState = state
+	return nil
 }
 
 func (c *ExecutionContext) Steps() uint64 {
