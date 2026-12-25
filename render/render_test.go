@@ -7074,6 +7074,60 @@ func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T
 	}
 }
 
+func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.T) {
+	cmap := []byte("begincmap\\nendcmap")
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 1000 Tf 1 0 0 1 10 20 Tm <0041> Tj ET\\n"),
+			fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}},
+		},
+		{
+			content: []byte("BT /F2 1000 Tf 1 0 0 1 30 40 Tm <0042> Tj ET\\n"),
+			fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with shared font: %v", err)
+	}
+	output := string(pdf)
+	resourceObject := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local font resource %q", name)
+		}
+		fields := strings.Fields(output[index+len(needle):])
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid object reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	if first, second := resourceObject("F1"), resourceObject("F2"); first != second {
+		t.Fatalf("page-local font resources point to objects %s and %s; want one shared font", first, second)
+	}
+	if got := strings.Count(output, "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if !strings.Contains(output, "/F1 1000 Tf") || !strings.Contains(output, "/F2 1000 Tf") {
+		t.Fatal("page text operators did not retain their own font resource names")
+	}
+	if got := strings.Count(output, "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode stream definitions = %d; want 1", got)
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsUnboundTextFontResource(t *testing.T) {
+	_, err := buildVectorPagesPDF([]pdfVectorPage{{
+		content: []byte("BT /Fmissing 1000 Tf <0041> Tj ET\\n"),
+		fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica"}},
+	}}, 100, 100)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("build PDF with unbound text font: error = %v, want ErrInvalidOptions", err)
+	}
+}
+
 func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 	base := pdfFontResource{BaseFont: "Helvetica", ToUnicode: []byte("begincmap\nA\nendcmap")}
 	encodingA := base
