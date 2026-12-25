@@ -280,6 +280,9 @@ type executionMarker struct {
 	imageMatrix [6]float64
 	imageData   []byte
 	imageBytes  int
+	imageMask   bool
+	imageMaskPolarity bool
+	imageMaskColor [4]uint8
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -317,6 +320,9 @@ func validateExecutionMarker(marker *executionMarker) error {
 	case markerImageSource:
 		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageChannels != 1 && marker.imageChannels != 3 || marker.imageBytes <= 0 || len(marker.imageData) > marker.imageBytes {
 			return fmt.Errorf("vm: malformed image source continuation")
+		}
+		if marker.imageMask && (marker.imageBits != 1 || marker.imageChannels != 1) {
+			return fmt.Errorf("vm: malformed imagemask source continuation")
 		}
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
