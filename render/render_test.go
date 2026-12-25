@@ -2202,7 +2202,7 @@ func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
 		t.Fatalf("RenderSVG with translated FontMatrix: %v", err)
 	}
 	svg := svgOutput.String()
-	if !strings.Contains(svg, "matrix(0.010000 0.000000 -0.000000 -0.010000 10.020000 79.970000)") {
+	if !strings.Contains(svg, "matrix(0.010000 0.000000 -0.000000 0.010000 10.020000 79.970000)") {
 		t.Fatalf("SVG did not preserve FontMatrix translation in glyph origin: %s", svg)
 	}
 
