@@ -1419,3 +1419,14 @@ The initial inventory note overstated the object package production-file count. 
 - [x] Keep related tests grouped by module; avoid unnecessary test-file proliferation.
 - [ ] Advance the next concrete conversion capability based on current implementation and representative PS/EPS samples.
 - **Status: DOCUMENTED POLICY CHANGE; NO CONVERSION FORMAT COMPLETION OR COVERAGE RESULT IS CLAIMED.**
+
+## Increment 3828 — restore language-specification coverage as the top-level requirement (2026-12-25)
+
+- [x] Apply the user's latest project directive as authoritative; it supersedes the conversion-only scope and quality-policy reset recorded in Increment 3827.
+- [x] Set the primary completion target to truthful 100% PostScript language-feature coverage, with Level 1/2/3 features classified separately and normative references recorded per feature.
+- [x] Separate four measurements: specification-feature coverage, operator coverage, test-validation coverage, and Go statement coverage. Do not conflate any of them.
+- [x] Preserve compact module test organization and direct development on `main`; ignore CI.
+- [ ] Reconcile README/product-scope statements and the detailed coverage inventory with the restored language-conformance objective.
+- [ ] Resume feature/test implementation from the highest-priority measured or source-confirmed language gap; do not claim a feature complete from registration/name presence alone.
+- [ ] Obtain the user's local test/coverage evidence for the latest authored test batches. This environment can read/write GitHub text but cannot execute Go or shell commands; no local execution is claimed.
+- **Status: POLICY RESTORED / IMPLEMENTATION PENDING.** No language-feature or operator coverage percentage is currently established by this increment.
