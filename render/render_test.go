@@ -4328,7 +4328,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	outOfOrderOffsets := make([]int, len(offsets))
 	for _, number := range []int{1, 2, 3, 4, 6, 5, 8, 7, 9} {
 		outOfOrderOffsets[number] = outOfOrderOutput.Len()
-		fmt.Fprintf(outOfOrderOutput, "%d 0 obj\\n%s\\nendobj\\n", number, objects[number-1])
+		fmt.Fprintf(outOfOrderOutput, "%d 0 obj\n%s\nendobj\n", number, objects[number-1])
 	}
 	if err := validatePDFResourceObjectTypes(outOfOrderOutput.Bytes(), outOfOrderOffsets, resources, outOfOrderOutput.Len()); err != nil {
 		t.Fatalf("valid resource object types serialized out of object-number order rejected: %v", err)
