@@ -2488,6 +2488,42 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly(t *testing.T) {
+	content := []byte("q\n0.25 0 0 0.25 3 4 cm\nQ\n")
+	cmap := []byte("/CIDInit /ProcSet findresource begin\n% test CMap payload\nend\n")
+	page := pdfVectorPage{
+		content: content,
+		fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+		},
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{page}, 20, 30)
+	if err != nil {
+		t.Fatalf("build vector PDF: %v", err)
+	}
+	assertStream := func(objectNumber int, payload []byte) {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n<< /Length %d >>\nstream\n", objectNumber, len(payload)))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing its exact stream dictionary", objectNumber)
+		}
+		start += len(header)
+		end := start + len(payload)
+		if end > len(pdf) || !bytes.Equal(pdf[start:end], payload) {
+			t.Fatalf("PDF object %d stream payload = %q; want %q", objectNumber, pdf[start:end], payload)
+		}
+		if !bytes.HasPrefix(pdf[end:], []byte("\nendstream\nendobj\n")) {
+			t.Fatalf("PDF object %d stream terminator is malformed", objectNumber)
+		}
+	}
+	assertStream(4, content)
+	assertStream(6, cmap)
+	if !bytes.Contains(pdf, []byte("startxref\n")) || !bytes.Contains(pdf, []byte("xref\n")) {
+		t.Fatal("vector PDF is missing its cross-reference table")
+	}
+}
+
 func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
 	pages := []pdfVectorPage{{
 		content: []byte("/ImRGB Do\n/ImGray Do\n"),
