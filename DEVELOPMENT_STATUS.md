@@ -829,3 +829,6 @@
 - Corrected multi-page PDF assertions to count DeviceRGB page image objects separately from DeviceGray soft-mask objects. Transparent page canvases legitimately require alpha masks.
 - Updated the soft-mask fixture so the second page is fully opaque; test now checks exactly one mask and two color images.
 - User reported the prior full-suite run failed in two tests; assertions/fixture were corrected. Awaiting CI for this revision.
+
+
+- Follow-up: replaced per-pixel opaque fixture setup with `Surface.Fill` and added explicit per-pixel alpha assertions before PDF generation. This guards against accidentally testing a second transparent page.
