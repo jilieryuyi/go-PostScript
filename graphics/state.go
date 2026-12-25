@@ -211,20 +211,49 @@ func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
 	control2 := s.ctm.Transform(Point{x2, y2})
 	end := s.ctm.Transform(Point{x3, y3})
 	if !finite(control1.X, control1.Y, control2.X, control2.Y, end.X, end.Y) { return ErrInvalidNumber }
-	const steps = 24
-	points := make([]Point, steps)
-	for i := 1; i <= steps; i++ {
-		t := float64(i) / steps
-		u := 1 - t
-		point := Point{
-			X: u*u*u*start.X + 3*u*u*t*control1.X + 3*u*t*t*control2.X + t*t*t*end.X,
-			Y: u*u*u*start.Y + 3*u*u*t*control1.Y + 3*u*t*t*control2.Y + t*t*t*end.Y,
-		}
-		if !finite(point.X, point.Y) { return ErrInvalidNumber }
-		points[i-1] = point
+	var points []Point
+	if err := flattenCubic(start, control1, control2, end, 0, &points); err != nil {
+		return err
 	}
 	s.path[s.current].Points = append(s.path[s.current].Points, points...)
 	return nil
+}
+
+
+// flattenCubic adaptively subdivides a cubic Bézier until its control points
+// are within a quarter device pixel of the endpoint chord. The depth bound
+// limits pathological curves to at most 4096 emitted segments.
+func flattenCubic(p0, p1, p2, p3 Point, depth int, output *[]Point) error {
+	const tolerance = 0.25
+	const maxDepth = 12
+	if !finite(p0.X, p0.Y, p1.X, p1.Y, p2.X, p2.Y, p3.X, p3.Y) {
+		return ErrInvalidNumber
+	}
+	dx, dy := p3.X-p0.X, p3.Y-p0.Y
+	length := math.Hypot(dx, dy)
+	distance := func(point Point) float64 {
+		if length == 0 {
+			return math.Hypot(point.X-p0.X, point.Y-p0.Y)
+		}
+		return math.Abs(dy*point.X-dx*point.Y+p3.X*p0.Y-p3.Y*p0.X) / length
+	}
+	if depth >= maxDepth || (distance(p1) <= tolerance && distance(p2) <= tolerance) {
+		*output = append(*output, p3)
+		return nil
+	}
+	mid := func(a, b Point) Point {
+		return Point{X: a.X*0.5 + b.X*0.5, Y: a.Y*0.5 + b.Y*0.5}
+	}
+	p01, p12, p23 := mid(p0, p1), mid(p1, p2), mid(p2, p3)
+	p012, p123 := mid(p01, p12), mid(p12, p23)
+	p0123 := mid(p012, p123)
+	if !finite(p01.X, p01.Y, p12.X, p12.Y, p23.X, p23.Y, p012.X, p012.Y, p123.X, p123.Y, p0123.X, p0123.Y) {
+		return ErrInvalidNumber
+	}
+	if err := flattenCubic(p0, p01, p012, p0123, depth+1, output); err != nil {
+		return err
+	}
+	return flattenCubic(p0123, p123, p23, p3, depth+1, output)
 }
 
 // ClosePath closes the current subpath.
