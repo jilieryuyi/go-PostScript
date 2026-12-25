@@ -3699,6 +3699,99 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 }
 
+
+func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+		"/Helvetica findfont 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat " +
+		"10 20 moveto 3 2 65 (ABA) widthshow\\n%%EOF\\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	svgTransforms := make([][6]float64, 0, 3)
+	for remaining := svg; ; {
+		const marker = "transform=\\"matrix("
+		index := strings.Index(remaining, marker)
+		if index < 0 {
+			break
+		}
+		values := remaining[index+len(marker):]
+		end := strings.IndexByte(values, ')')
+		if end < 0 {
+			t.Fatalf("unterminated SVG text matrix: %s", remaining)
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(values[:end], "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != len(matrix) {
+			t.Fatalf("parse SVG text matrix (%d values, %v): %q", n, err, values[:end])
+		}
+		svgTransforms = append(svgTransforms, matrix)
+		remaining = values[end+1:]
+	}
+	wantSVG := [][6]float64{
+		{-0.02, -0.005, -0.0025, 0.03, 25, 30},
+		{-0.02, -0.005, -0.0025, 0.03, 6.16, 19.165},
+		{-0.02, -0.005, -0.0025, 0.03, -7.18, 15.83},
+	}
+	if len(svgTransforms) != len(wantSVG) {
+		t.Fatalf("SVG text matrix count = %d, want %d: %s", len(svgTransforms), len(wantSVG), svg)
+	}
+	for i := range wantSVG {
+		for j := range wantSVG[i] {
+			if math.Abs(svgTransforms[i][j]-wantSVG[i][j]) > 1e-6 {
+				t.Errorf("SVG glyph %d matrix component %d = %.9f, want %.9f",
+					i, j, svgTransforms[i][j], wantSVG[i][j])
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfMatrices := make([][6]float64, 0, 3)
+	for remaining := pdf; ; {
+		index := strings.Index(remaining, " Tm")
+		if index < 0 {
+			break
+		}
+		lineStart := strings.LastIndex(remaining[:index], "\\n") + 1
+		values := remaining[lineStart:index]
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(values, "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != len(matrix) {
+			t.Fatalf("parse PDF text matrix (%d values, %v): %q", n, err, values)
+		}
+		pdfMatrices = append(pdfMatrices, matrix)
+		remaining = remaining[index+len(" Tm"):]
+	}
+	wantPDF := [][6]float64{
+		{-0.02, -0.005, 0.0025, -0.03, 25, 30},
+		{-0.02, -0.005, 0.0025, -0.03, 6.16, 19.165},
+		{-0.02, -0.005, 0.0025, -0.03, -7.18, 15.83},
+	}
+	if len(pdfMatrices) != len(wantPDF) {
+		t.Fatalf("PDF text matrix count = %d, want %d: %s", len(pdfMatrices), len(wantPDF), pdf)
+	}
+	for i := range wantPDF {
+		for j := range wantPDF[i] {
+			if math.Abs(pdfMatrices[i][j]-wantPDF[i][j]) > 1e-6 {
+				t.Errorf("PDF glyph %d matrix component %d = %.9f, want %.9f",
+					i, j, pdfMatrices[i][j], wantPDF[i][j])
+			}
+		}
+	}
+	if strings.Count(svg, "<text ") != 3 || strings.Count(pdf, " Tj") != 3 {
+		t.Errorf("widthshow should emit three glyphs (SVG=%d, PDF=%d)", strings.Count(svg, "<text "), strings.Count(pdf, " Tj"))
+	}
+	if !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Errorf("PDF widthshow glyphs missing: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
 
