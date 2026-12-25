@@ -699,3 +699,14 @@
 - Clarified that all four formats remain PARTIAL, rendering is one page per call, HiResBoundingBox takes precedence over BoundingBox, PNG retains surface alpha, and JPEG composites onto the selected background.
 - This is a documentation correction only; no production code or tests changed. No Go commands were run and no test pass is claimed.
 - Next implementation priority: improve real-font fidelity and encoding support, while keeping the text limitations explicit; then expand representative PS/EPS integration fixtures and multi-page document handling.
+
+
+## Increment 3951 — common PostScript font-name substitutions (2026-12-25)
+
+- Added a single graphics-level Core 14 resolver for common Arial/ArialMT, TimesNewRomanPS, and CourierNewPS family names and their bold/italic variants. It maps each supported alias to the closest built-in Helvetica, Times, or Courier face.
+- Updated text advance calculation and the approximate raster glyph path to use the canonical Core 14 face, including bold/italic style handling. The selected font name remains unchanged in graphics state and display records.
+- Extended VM findfont/selectfont's accepted catalog with these aliases. PDF serialization now resolves aliases to the corresponding standard Type 1 base font, avoiding failure for common documents that name these substitute families.
+- Added grouped graphics metric-equivalence tests, VM source-execution coverage for /ArialMT selectfont, and a PDF integration test checking that ArialMT serializes as Helvetica with the original text bytes.
+- The substitution is intentionally explicit and limited: it does not load/embed Arial, Times New Roman, or Courier New font programs, does not provide their exact metrics, and does not add extended encodings or Symbol/ZapfDingbats metrics. All output formats remain PARTIAL.
+- User-reported validation checkpoint: `go test ./... -json -timeout=300s` passed on the main revision immediately before this increment. This increment has not been run through gofmt or Go tests in the GitHub editing environment; validate focused graphics/VM/render tests and then the full suite on the latest main HEAD. No current-HEAD test pass is claimed.
+- Next priority: improve real font program/encoding support or move to DSC page enumeration for multi-page PostScript; prioritize whichever can be driven by representative real-file fixtures.
