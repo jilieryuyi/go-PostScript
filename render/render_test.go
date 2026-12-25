@@ -3803,6 +3803,48 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 	}
 }
 
+// widthshow's matching-character displacement must be composed through
+// a translated, non-orthogonal FontMatrix and a reflected/sheared user CTM.
+func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (AB) widthshow\\n%%EOF\\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected FontMatrix widthshow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve both widthshow glyphs: %s", svg)
+	}
+	for _, matrix := range []string{
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
+	} {
+		if !strings.Contains(svg, matrix) {
+			t.Errorf("SVG reflected FontMatrix widthshow missing matrix %q: %s", matrix, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected FontMatrix widthshow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve both widthshow glyphs: %s", pdf)
+	}
+	for _, matrix := range []string{
+		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
+	} {
+		if !strings.Contains(pdf, matrix) {
+			t.Errorf("PDF reflected FontMatrix widthshow missing matrix %q: %s", matrix, pdf)
+		}
+	}
+}
+
 func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
 
