@@ -275,6 +275,22 @@ _ = program
 
 `ParseSource` 内部依次执行 Lexer 和结构化 Parser。词法错误原样返回，复合结构语法错误返回 `*parser.SyntaxError`。对于包含编码系统名称引用的二进制 PostScript 源码，可使用 `parser.ParseSourceWithSystemNameResolver(source, resolver)` 传入 `lexer.SystemNameResolver`。该 API 只负责解析，不执行 PostScript 程序；VM / Runtime 执行能力仍属于后续开发阶段。
 
+## PS/EPS document metadata API
+
+The `document` package currently provides input classification and DSC metadata parsing. It does not execute PostScript or render output:
+
+```go
+info, err := document.Parse(sourceBytes)
+if err != nil {
+    return err
+}
+bounds, hasBounds := info.PageBounds() // HiResBoundingBox preferred
+_ = bounds
+_ = hasBounds
+```
+
+`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.Parse` validates DOS EPS embedded PostScript offsets and reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. Rendering and PNG/JPEG/PDF/SVG conversion are not implemented yet.
+
 ## PostScript object model
 
 The `object` package provides a structural object model for interpreter and VM layers. Convert a parsed program with:
