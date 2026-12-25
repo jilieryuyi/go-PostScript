@@ -1122,3 +1122,10 @@
 - Follow-up inspection found the first compile-fix commit had not preserved backslash escapes in the GitHub file content. Replaced the affected literals and re-fetched the file; the PDF object header and end marker now use valid escaped newline sequences.
 - Commit: `8218f4c861f4baff5a15b658cf0e05c1c7d33670`.
 - **Validation pending:** run gofmt, focused PDF regression, and the full Go suite.
+
+
+### Increment 3992 follow-up — robust PDF object delimiter construction
+
+- Replaced the header and end-object delimiter newline escapes in `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` with runtime line-feed construction using `string(byte(10))`. This directly removes the reported line-1880 string-literal failure mode rather than relying on source escaping.
+- Commit: `d68254a2e97424eabfc1283782bff572d9cdfa8f`.
+- **Validation pending:** run gofmt, the focused test, and the full Go suite on this exact main revision.
