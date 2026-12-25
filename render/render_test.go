@@ -515,9 +515,12 @@ func TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage(t *testing.T) 
 	}
 	page := objectBody(3)
 	fontDictionaryStart := strings.Index(page, "/Font <<")
+	if fontDictionaryStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
 	fontDictionaryEnd := strings.Index(page[fontDictionaryStart:], ">>")
-	if fontDictionaryStart < 0 || fontDictionaryEnd < 0 {
-		t.Fatalf("page has no complete font resource dictionary: %s", page)
+	if fontDictionaryEnd < 0 {
+		t.Fatalf("page has an unterminated font resource dictionary: %s", page)
 	}
 	fontDictionary := page[fontDictionaryStart : fontDictionaryStart+fontDictionaryEnd+2]
 	fontRefs := make(map[string]int)
