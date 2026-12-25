@@ -8864,3 +8864,91 @@ func TestRenderResolvesSaveAndRestoreFromSystemDictionary(t *testing.T) {
 		t.Fatalf("decode save/restore PNG: %v", err)
 	}
 }
+
+
+// TestRenderFinalUndeliveredPageAcrossBackends verifies that a final page
+// containing paint operations is delivered even when it has no showpage.
+func TestRenderFinalUndeliveredPageAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\\n%%Pages: 2\\n%%BoundingBox: 0 0 40 30\\n%%EndComments\\n" +
+		"1 0 0 setrgbcolor\\n" +
+		"newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill\\n" +
+		"showpage\\n" +
+		"0 0 1 setrgbcolor\\n" +
+		"newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill\\n" +
+		"%%EOF\\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG page count = info:%d outputs:%d; want 2", pngInfo.Pages, len(pngPages))
+	}
+	firstPNG, err := png.Decode(bytes.NewReader(pngPages[0]))
+	if err != nil {
+		t.Fatalf("decode first PNG page: %v", err)
+	}
+	secondPNG, err := png.Decode(bytes.NewReader(pngPages[1]))
+	if err != nil {
+		t.Fatalf("decode final PNG page: %v", err)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(8, 20)).(color.RGBA); got.R < 240 || got.G > 10 || got.B > 10 || got.A < 240 {
+		t.Fatalf("first PNG page sample = %+v; want opaque red", got)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(30, 14)).(color.RGBA); got.A != 0 {
+		t.Fatalf("final-page paint leaked into first PNG page: %+v", got)
+	}
+	if got := color.RGBAModel.Convert(secondPNG.At(30, 14)).(color.RGBA); got.B < 240 || got.R > 10 || got.G > 10 || got.A < 240 {
+		t.Fatalf("final PNG page sample = %+v; want opaque blue", got)
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG page count = info:%d outputs:%d; want 2", jpegInfo.Pages, len(jpegPages))
+	}
+	firstJPEG, err := jpeg.Decode(bytes.NewReader(jpegPages[0]))
+	if err != nil {
+		t.Fatalf("decode first JPEG page: %v", err)
+	}
+	finalJPEG, err := jpeg.Decode(bytes.NewReader(jpegPages[1]))
+	if err != nil {
+		t.Fatalf("decode final JPEG page: %v", err)
+	}
+	if got := color.RGBAModel.Convert(firstJPEG.At(8, 20)).(color.RGBA); got.R <= got.G || got.R <= got.B {
+		t.Fatalf("first JPEG page sample = %+v; want red-dominant", got)
+	}
+	if got := color.RGBAModel.Convert(finalJPEG.At(30, 14)).(color.RGBA); got.B <= got.R || got.B <= got.G {
+		t.Fatalf("final JPEG page sample = %+v; want blue-dominant", got)
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG page count = info:%d outputs:%d; want 2", svgInfo.Pages, len(svgPages))
+	}
+	firstSVG, finalSVG := string(svgPages[0]), string(svgPages[1])
+	if !strings.Contains(firstSVG, "fill=\"#ff0000\"") || strings.Contains(firstSVG, "#0000ff") {
+		t.Fatalf("first SVG page has incorrect paint isolation: %s", firstSVG)
+	}
+	if !strings.Contains(finalSVG, "fill=\"#0000ff\"") || strings.Contains(finalSVG, "#ff0000") {
+		t.Fatalf("final SVG page has incorrect paint isolation: %s", finalSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 || !strings.Contains(pdf, "/Count 2") {
+		t.Fatalf("PDF page tree does not contain exactly two pages (info=%d): %s", pdfInfo.Pages, pdf)
+	}
+	if strings.Count(pdf, " rg") < 2 {
+		t.Fatalf("PDF does not preserve both delivered and final-page colors: %s", pdf)
+	}
+}
