@@ -1,3 +1,12 @@
+## Increment 4178 — verify per-page PDF content stream isolation (2026-12-26)
+
+- **Status:** IMPLEMENTED — strengthened `TestRenderMultiPagePSAcrossBackends` to resolve each PDF page's `/Contents` object and inspect its actual stream.
+- **Assertions:** first page content must contain opaque red fill and no blue fill; second page content must contain blue fill and no red fill. The test also verifies the page object and stream delimiters before inspecting paint operators.
+- **Why:** the prior test only counted color operators in the whole PDF, so it could pass even if page objects referenced the wrong content streams.
+- **Scope:** regression-test-only change in `render/render_test.go`; renderer behavior is unchanged.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding main revision (Increment 4177). Increment 4178 is newer and remains untested. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderMultiPagePSAcrossBackends -count=1 -v`, and `go test ./... -json -timeout=300s`. No pass is claimed for the new test.
+- **Next:** investigate per-page DSC BoundingBox metadata and differing page extents for multi-page PS; avoid changing current uniform-page sizing until the document and backend contracts are explicit.
+
 ## Increment 4177 — stabilize non-square EPS raster stroke sampling (2026-12-26)
 
 - **Status:** IMPLEMENTED — corrected the width-only and height-only EPS raster regression to inspect a 3×3 neighborhood around the geometric center instead of requiring one exact pixel to contain the diagonal.
