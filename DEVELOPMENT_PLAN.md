@@ -1,3 +1,10 @@
+## Increment 4043 — fingerprint PDF images before allocating samples
+
+- Move image resource lookup ahead of RGB/alpha serialization. Compute a deterministic digest directly from the source RGBA pixels using independent RGB and alpha sample hashes plus the fixed-width dimension/alpha header.
+- Allocate and populate the full RGB and optional alpha buffers only when a page-local resource is first encountered. Repeated image paints retain their own transforms/clips but avoid repeated full-size sample allocations.
+- Preserve the byte-slice digest helper semantics through the same digest composition and add a regression comparing streamed source-pixel fingerprints with serialized sample fingerprints, including a non-zero image origin and transparent samples.
+- User reports the full suite passed on parent HEAD f1321a434c478ddcdcb2743ba3508c7c770b3929. This increment requires gofmt and test execution after synchronization.
+
 ## Increment 4042 — make PDF image fingerprints unambiguous
 
 - Refine the per-page PDF image deduplication key to use a fixed-width binary header for image dimensions and alpha presence before hashing RGB/alpha samples.
