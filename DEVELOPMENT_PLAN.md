@@ -1061,3 +1061,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add focused tests only to the existing seven test files, driven by measured uncovered blocks, until all four package totals are exactly 100.0%.
 - [ ] After all four coverage gates pass, run the six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
 - **Progress: 4/8 (50%). Status: LIVE MAIN / PLAN / FOUR COVERAGE GATES / SEVEN-FILE TEST LAYOUT RECONFIRMED; EXECUTABLE CHECKOUT OR COVERPROFILE EVIDENCE REQUIRED. No production or test source changes in this increment. Coverage and fuzz remain unmeasured / not run. CI ignored.**
+
+
+## Increment 3776 — preserve coverage profiles for evidence-driven closure (2026-12-25)
+- [x] Re-read the current coverage gate and identified an observability gap: the existing script always deleted its temporary coverprofiles on exit, including when a package failed the 100.0% gate.
+- [x] Updated `coverage.sh` on `main` to support optional `COVERAGE_OUTPUT_DIR`. When set, the script creates/uses that directory and retains `lexer.cover`, `object.cover`, `parser.cover`, and `vm.cover`; when unset, the original temporary-directory cleanup behavior is preserved.
+- [x] Kept the uncached full-suite run and all four independent exact `100.0%` statement-coverage checks unchanged.
+- [ ] Run `sh -n coverage.sh`, then run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` from an executable checkout; inspect and retain all four actual profiles.
+- [ ] Add tests only for measured zero-count blocks in the existing seven module test files until all four packages reach exactly 100.0%.
+- [ ] After coverage closure, run all six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
+- **Status: COVERAGE PROFILE RETENTION IMPLEMENTED; EXECUTION / SHELL VALIDATION NOT REPRODUCED IN THIS ENVIRONMENT. Four package percentages remain unmeasured; no test source changed. CI ignored.**
