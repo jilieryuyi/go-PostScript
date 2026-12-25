@@ -5027,3 +5027,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This closes a validation asymmetry: the soft-mask path previously checked /Subtype /Image, color space, dimensions, bit depth, filter, and stream length, but did not validate the required XObject type or reject duplicate type keys.
 - Validation status: source and test changes are committed directly to main; this GitHub editing environment cannot execute gofmt, go test, or go vet. The latest user-reported full-suite pass is a pre-change baseline, not validation of this increment. Run gofmt -w render/pdf.go render/render_test.go, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, then go test ./... -json -timeout=300s.
 - Next: continue auditing PDF resource references for type-specific invariants, prioritizing strict validation of soft-mask dimensions and image dictionary metadata without rejecting valid PDF serialization variants.
+
+
+## Increment 4125 — correct the composed FontMatrix translation assertion
+
+- User-reported full-suite failure isolated to the new SVG/PDF regression: both backends emitted the same X translation, 29.0475, while the test expected 29.047.
+- Recomputed the affine composition: the scaled FontMatrix translation (0.02, 0.03) transformed by CTM [2 0.5 0.25 3 4 6] contributes 0.0475 to X and 0.1 to Y. Combined with the transformed text origin, the page-space origin is (29.0475, 28.9). The renderer output is consistent; the assertion was arithmetically incorrect.
+- Corrected both SVG and PDF expected matrices from 29.047 to 29.0475. No rendering implementation was changed.
+- Commits: 1e63c6effed88abe8e5c1559e60796b9e5669562 (test correction) and 7c9b79287c20413e9d0a88d749a0b530fbde4e90 (this plan update).
+- Validation: re-fetched `render/render_test.go` and `DEVELOPMENT_PLAN.md` from main and confirmed the corrected assertions and calculation note. No Go runtime is available in this editing session; the focused test and full suite have not yet been rerun on this revision. Run `go test ./render -run TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM -count=1` followed by `go test ./... -json -timeout=300s`.
+- Next: after the corrected regression passes, continue the planned reflected/negative-scale text-matrix coverage; do not change matrix serialization unless a new test demonstrates a real rendering defect.
