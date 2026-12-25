@@ -4384,7 +4384,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	commentedFontResource, commentedFontResourceOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
-		"/Font << /F1 % font object\n 5\\t0\\fR >>",
+		"/Font << /F1 % font object\n 5\t0\fR >>",
 	)
 	if err := validatePDFResourceObjectTypes(commentedFontResource, commentedFontResourceOffsets, resources, len(commentedFontResource)); err != nil {
 		t.Fatalf("resource dictionary with legal comments and PDF whitespace was rejected: %v", err)
