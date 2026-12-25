@@ -1,0 +1,46 @@
+package graphics
+
+import (
+	"fmt"
+	"math"
+)
+
+// Font describes the selected PostScript font program and its FontMatrix.
+// Matrix maps glyph-space coordinates into the current user coordinate system.
+// Font values are immutable snapshots; scalefont returns a new value.
+type Font struct {
+	Name   string
+	Matrix Matrix
+}
+
+// NewFont constructs a font value after validating its name and FontMatrix.
+func NewFont(name string, matrix Matrix) (Font, error) {
+	if name == "" {
+		return Font{}, fmt.Errorf("graphics: font name must not be empty")
+	}
+	if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) {
+		return Font{}, ErrInvalidNumber
+	}
+	determinant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(determinant) || determinant == 0 {
+		return Font{}, fmt.Errorf("graphics: font matrix must be invertible")
+	}
+	return Font{Name: name, Matrix: matrix}, nil
+}
+
+// Scale returns a font with every FontMatrix component multiplied by scale,
+// matching PostScript scalefont semantics without mutating the source font.
+func (f Font) Scale(scale float64) (Font, error) {
+	if f.Name == "" {
+		return Font{}, fmt.Errorf("graphics: invalid zero font")
+	}
+	if !finite(scale) || scale == 0 {
+		return Font{}, ErrInvalidNumber
+	}
+	matrix := Matrix{
+		A: f.Matrix.A * scale, B: f.Matrix.B * scale,
+		C: f.Matrix.C * scale, D: f.Matrix.D * scale,
+		TX: f.Matrix.TX * scale, TY: f.Matrix.TY * scale,
+	}
+	return NewFont(f.Name, matrix)
+}
