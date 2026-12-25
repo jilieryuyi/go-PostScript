@@ -2553,7 +2553,7 @@ func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
 	if err := state.Stroke(); err != nil {
 		t.Fatal(err)
 	}
-	if got := surface.RGBA().RGBAAt(8, 1).A != 0; !got {
+	if painted := surface.RGBA().RGBAAt(8, 1).A != 0; painted {
 		t.Fatal("miter extending beyond the configured limit was not beveled")
 	}
 }
