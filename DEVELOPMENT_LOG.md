@@ -1,3 +1,9 @@
+## 2026-12-26 — Increment 4046: padded RGBA layout regression
+
+- Added coverage for valid image.RGBA buffers with negative image origins and row padding.
+- Verified the expected logical RGB and alpha sample sequence while ensuring padding bytes are not emitted as pixels.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD f4dc0d468d8cb0b49c118580e648cfcfc5b7a50a. Increment 4046 has not been executed.
+
 ## 2026-12-26 — Increment 4045: validate RGBA storage before PDF pixel reads
 
 - Introduced shared validation for image.RGBA bounds, stride, row-byte arithmetic, and required Pix length.
