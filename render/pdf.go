@@ -16,7 +16,8 @@ import (
 // device-space coordinates back into that page coordinate system.
 //
 // Text, image, clipping, curves, transparency groups, and advanced paint
-// operations are not yet represented by this backend.
+// operations are not yet represented by this backend. Cubic curves are
+// currently flattened into line segments by the shared graphics path model.
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
