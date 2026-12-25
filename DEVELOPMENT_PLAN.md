@@ -1,3 +1,12 @@
+## Increment 4152 — reproduce Dore Tree dictionary lifetime through the render parser
+
+- Corrected the existing render regression: despite its name, it previously defined the save token in the current user dictionary and never called `cleardictstack`.
+- The test now sends real PostScript source through the complete render/parser/interpreter path using the same `systemdict begin /doretreesave save def end`, paint, `clear cleardictstack`, token lookup, and restore sequence as the Dore Tree fixture.
+- Added an explicit `doretreesave type pop` lookup before restore so a failure is localized to name resolution rather than being conflated with restore handling.
+- No production behavior or corpus fixture changed in this increment. This is a diagnostic integration regression, not a claim that the Dore Tree failure is fixed.
+- Validation: GitHub source inspection only; gofmt and Go tests were not executable in this session. Run the focused regression and the Dore Tree cross-backend test before the full suite.
+- Next: use the result to determine whether the minimal parser-to-render path fails, or whether Dore Tree's preceding program changes dictionary state unexpectedly; instrument that exact state before modifying VM semantics.
+
 ## Increment 4151 — preserve Dore Tree save token across cleardictstack
 
 - The previous Increment 4149 change was insufficient: `userdict begin` did not resolve the token in the full Dore Tree execution, despite the isolated synthetic sequence.

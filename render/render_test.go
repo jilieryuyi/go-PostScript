@@ -8852,10 +8852,21 @@ func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
 
 
 func TestRenderResolvesSaveAndRestoreFromSystemDictionary(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n/doretreesave save def\n1 0 0 setrgbcolor\nnewpath 2 2 moveto 18 2 lineto 18 18 lineto 2 18 lineto closepath fill\ndoretreesave restore\n")
+	// Match the Dore Tree fixture's dictionary lifetime: define the save token
+	// in systemdict, discard temporary dictionary scopes, then resolve it.
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+systemdict begin /doretreesave save def end
+1 0 0 setrgbcolor
+newpath 2 2 moveto 18 2 lineto 18 18 lineto 2 18 lineto closepath fill
+clear cleardictstack
+doretreesave type pop
+doretreesave restore
+%%EOF
+`)
 	var output bytes.Buffer
 	if _, err := RenderPNG(source, &output, Options{}); err != nil {
-		t.Fatalf("RenderPNG with systemdict save/restore: %v", err)
+		t.Fatalf("RenderPNG with systemdict save/restore after cleardictstack: %v", err)
 	}
 	if output.Len() == 0 {
 		t.Fatal("RenderPNG with save/restore produced no output")
