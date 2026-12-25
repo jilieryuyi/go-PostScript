@@ -3481,3 +3481,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The current main source already contains the Unicode-aware rasterGlyphCode fallback; the new test makes the contract explicit and detects regressions in its call chain.
 - Validation: not run in the GitHub editing environment. Run gofmt -w graphics/state_test.go, the focused graphics test, both reported PDF regressions, and go test ./... -json -timeout=300s.
 - Next: if the graphics test passes but either PDF regression still fails, trace the VM font/Encoding handoff and ensure the font passed to State.Show carries the page-local Encoding vector; do not weaken unsupported-glyph diagnostics for genuinely unmapped names.
+
+## Increment 3994 — use canonical Core 14 metrics in the raster text painter
+
+- Fix a production inconsistency in graphics.State.drawTextRun: StringWidth already resolves recognized aliases (Arial, Times New Roman, Courier New) to their Core 14 base face, but the bitmap painter looked up glyph advances using the unnormalized alias and rejected otherwise-supported text.
+- Resolve the Core 14 base face once before painting and use it for glyph advances, matching StringWidth and retaining the original PostScript font name in recorded text operations.
+- Add a table-driven State.Show regression for all 12 supported Arial/Times New Roman/Courier New regular, bold, italic, and bold-italic aliases.
+- This is a rendering capability fix, independent of the earlier PDF Unicode Encoding regression; no CI wait is required.
+- Validation: GitHub editing connection cannot run gofmt/go test. Run gofmt -w graphics/state.go graphics/state_test.go, go test ./graphics -run 'TestShowSupportsCore14MetricAliases|TestShowUsesUnicodeFallbackForCustomGlyphNames' -count=1, then go test ./... -json -timeout=300s.
+- Next: continue auditing shared text measurement/painting consistency for AShow, WidthShow, SVG, and PDF while preserving page-local Encoding snapshots.
