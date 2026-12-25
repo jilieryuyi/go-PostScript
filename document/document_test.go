@@ -183,7 +183,7 @@ func TestParseDSCIgnoresBeginDataPayload(t *testing.T) {
 }
 
 func TestParseDSCRejectsInvalidBeginDataDeclaration(t *testing.T) {
-	tests := []string{"", "-1 Binary Bytes", "nope ASCII Lines", "999 Binary Bytes", "1 Unknown Bytes", "1 ASCII Lines extra"}
+	tests := []string{"", "-1 Binary Bytes", "nope ASCII Lines", "999 Binary Bytes", "1 Unknown Bytes", "1 ASCII Lines extra", "1 ASCII Binary Bytes", "1 Bytes Lines", "1 Hexadecimal Hex"}
 	for _, declaration := range tests {
 		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginData: " + declaration + "\nabc\n")
 		if _, err := Parse(source); !errors.Is(err, ErrInvalidDSC) {
