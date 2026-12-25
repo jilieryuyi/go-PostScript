@@ -15,7 +15,7 @@ func TestPathStrokeAndPathConsumption(t *testing.T) {
 	if err:=state.MoveTo(2,2);err!=nil{t.Fatal(err)}
 	if err:=state.LineTo(9,2);err!=nil{t.Fatal(err)}
 	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	if got:=surface.RGBA().RGBAAt(5,2);got!=color.RGBA{R:0,G:0,B:0,A:255}{t.Fatalf("stroke pixel = %+v",got)}
+	if got:=surface.RGBA().RGBAAt(5,2);got!=(color.RGBA{R:0,G:0,B:0,A:255}){t.Fatalf("stroke pixel = %+v",got)}
 	if len(state.Path())!=0{t.Fatal("stroke did not consume path")}
 }
 
