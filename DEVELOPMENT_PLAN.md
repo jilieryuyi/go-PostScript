@@ -1,3 +1,12 @@
+## Increment 3973 — use base AFM advances for accented Latin glyphs
+
+- Record the user's successful full-suite run after Increment 3972 as validation of the exact Unicode fallback advance regression.
+- Add a narrowly scoped Adobe Latin glyph-name metric map for common precomposed accented letters whose Core 14 AFM advance equals the unaccented base glyph.
+- Keep raster output fallback independent: unsupported bitmap glyphs remain visibly rasterized as '?' while text positioning and width use the base glyph's AFM advance.
+- Exercise the distinction end to end through the existing graphics-state test using a supplementary glyph plus Aacute; verify the expected Helvetica advances (556 + 667 units at 0.01 scale).
+- Do not infer metrics for unmapped glyph names; retain the existing explicit unsupported-metrics behavior.
+- Run the focused graphics tests and full Go suite before marking this increment verified.
+
 ## Increment 3972 — verify Unicode fallback text advance
 
 - Record the user's successful full-suite run after Increment 3971 as validation of that production fix.
