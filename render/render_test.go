@@ -4340,6 +4340,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badKids, badKidsOffsets, resources, len(badKids)); err == nil {
 		t.Fatal("page tree referencing a non-page object was accepted")
 	}
+	badKidsSyntax, badKidsSyntaxOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R /Unexpected]")
+	if err := validatePDFResourceObjectTypes(badKidsSyntax, badKidsSyntaxOffsets, resources, len(badKidsSyntax)); err == nil {
+		t.Fatal("page tree /Kids array containing a non-reference value was accepted")
+	}
+	badKidsGeneration, badKidsGenerationOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 1 R]")
+	if err := validatePDFResourceObjectTypes(badKidsGeneration, badKidsGenerationOffsets, resources, len(badKidsGeneration)); err == nil {
+		t.Fatal("page tree /Kids array with a nonzero generation was accepted")
+	}
 	duplicateKids, duplicateKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R 3 0 R]")
 	if err := validatePDFResourceObjectTypes(duplicateKids, duplicateKidsOffsets, resources, len(duplicateKids)); err == nil {
 		t.Fatal("page tree listing a page more than once was accepted")
