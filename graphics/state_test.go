@@ -651,3 +651,34 @@ func TestDashPhaseRestartsForEachSubpath(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(3,2).A;got==0{t.Fatal("first subpath did not begin with an on dash")}
 	if got:=surface.RGBA().RGBAAt(3,8).A;got==0{t.Fatal("dash phase was not restarted for second subpath")}
 }
+
+func TestDashRasterizationUsesUserSpaceUnderNonUniformCTM(t *testing.T) {
+	surface,err:=raster.NewSurface(28,10);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetCTM(Matrix{A:2,D:1});err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{2,2},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1,4);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(11,4);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	// The first two user-space units occupy four device pixels after the
+	// x2 CTM scale. A device-space dash implementation would already have
+	// switched off by x=5.
+	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("scaled user-space on interval ended too early")}
+	if got:=surface.RGBA().RGBAAt(7,4).A;got!=0{t.Fatalf("scaled user-space gap was not preserved: alpha=%d",got)}
+	if got:=surface.RGBA().RGBAAt(11,4).A;got==0{t.Fatal("second user-space on interval did not resume at scaled position")}
+}
+
+func TestDashRasterizationUsesInverseShearMetric(t *testing.T) {
+	surface,err:=raster.NewSurface(32,20);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetCTM(Matrix{A:2,B:1,C:0,D:1});err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{2,2},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1,2);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(11,2);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	// The transformed segment has a device length sqrt(5) times its
+	// user-space length. Its first on-run therefore extends beyond x=5.
+	if got:=surface.RGBA().RGBAAt(5,5).A;got==0{t.Fatal("sheared user-space on interval ended too early")}
+}
