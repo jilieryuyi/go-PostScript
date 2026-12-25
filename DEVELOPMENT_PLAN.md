@@ -1204,3 +1204,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain runnable checkout or four package profiles; run the coverage gate and add only measured-gap tests to existing test files.
 - [ ] After all four coverage gates pass, run and record all six Tier-1 fuzz campaigns.
 - **Progress: full-suite PASS (user-reported); package coverage and fuzz remain unmeasured. No speculative source/test changes. CI ignored.**
+
+
+## Increment 3790 — regression checkpoint and execution-environment recheck (2026-12-25)
+- [x] Reconciled `main` at start: `ade0e80bbe5e5fc8ce9dbd39d954d7f469632316`.
+- [x] Recorded the user's latest report: `go test ./... -json -timeout=300s` passed all tests.
+- [x] Re-read the four-package `coverage.sh` gate and confirmed it independently enforces exactly `100.0%` for Lexer, Object, Parser, and VM, using uncached package runs and retaining profiles when `COVERAGE_OUTPUT_DIR` is set.
+- [x] Rechecked execution feasibility: a shallow Git clone from this runtime failed because `github.com` DNS resolution is unavailable; GitHub source API remains readable/writable, but no runnable checkout can be established here.
+- [ ] Run the four-package gate in a Go-enabled checkout and use its actual profile blocks to drive focused additions to existing tests.
+- [ ] Once all four package gates pass, run all six Tier-1 fuzz campaigns.
+- **Progress: full-suite PASS (user-reported); coverage gate audited but not executed; fuzz not executed. No source/test changes. CI ignored.**
