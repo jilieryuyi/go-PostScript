@@ -454,10 +454,19 @@ func (s *State) ClosePath() error {
  // imageMatrix maps user-space coordinates to image sample space; samples are packed
  // MSB-first and each row is padded to a byte boundary.
  func (s *State) DrawImage(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte) error {
+ return s.drawImageChannels(width,height,bitsPerComponent,imageMatrix,data,1)
+}
+
+// DrawColorImage paints an interleaved RGB image using 8-bit samples.
+func (s *State) DrawColorImage(width,height int,imageMatrix Matrix,data []byte) error {
+ return s.drawImageChannels(width,height,8,imageMatrix,data,3)
+}
+
+func (s *State) drawImageChannels(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte,channels int) error {
   if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
   if width<=0||height<=0||int64(width)>raster.DefaultMaxPixels/int64(height){return ErrInvalidImageDimensions}
   if bitsPerComponent!=1&&bitsPerComponent!=2&&bitsPerComponent!=4&&bitsPerComponent!=8{return ErrUnsupportedImageBits}
-  rowBits:=int64(width)*int64(bitsPerComponent);if rowBits>int64(^uint64(0)>>1)-7{return ErrInvalidImageDimensions}
+  rowBits:=int64(width)*int64(bitsPerComponent)*int64(channels);if rowBits>int64(^uint64(0)>>1)-7{return ErrInvalidImageDimensions}
   rowBytes:=(rowBits+7)/8;if int64(height)>int64(^uint64(0)>>1)/rowBytes{return ErrInvalidImageDimensions}
   if rowBytes*int64(height)>int64(len(data)){return ErrInvalidImageData}
   if !finite(imageMatrix.A,imageMatrix.B,imageMatrix.C,imageMatrix.D,imageMatrix.TX,imageMatrix.TY){return ErrInvalidImageMatrix}
@@ -475,10 +484,13 @@ func (s *State) ClosePath() error {
    p:=deviceToImage.Transform(Point{X:float64(x)+0.5,Y:float64(y)+0.5});if !finite(p.X,p.Y)||p.X<0||p.X>=float64(width)||p.Y<0||p.Y>=float64(height){continue}
    sx,sy:=int(math.Floor(p.X)),int(math.Floor(p.Y))
    if sx<0||sx>=width||sy<0||sy>=height||!s.clipContains(float64(x)+0.5,float64(y)+0.5){continue}
-   bitOffset:=int64(sx)*int64(bitsPerComponent);byteIndex:=int64(sy)*rowBytes+bitOffset/8
-   shift:=uint(8-bitsPerComponent-int(bitOffset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
-   value:=uint8((sample*255+maxSample/2)/maxSample)
-   s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:value,G:value,B:value,A:255})
+   bitOffset:=int64(sx)*int64(bitsPerComponent)*int64(channels)
+   sampleAt:=func(channel int)uint8{
+    offset:=bitOffset+int64(channel*bitsPerComponent);byteIndex:=int64(sy)*rowBytes+offset/8
+    shift:=uint(8-bitsPerComponent-int(offset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
+    return uint8((sample*255+maxSample/2)/maxSample)
+   }
+   if channels==1 {value:=sampleAt(0);s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:value,G:value,B:value,A:255})} else {s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:sampleAt(0),G:sampleAt(1),B:sampleAt(2),A:255})}
   }}
   s.imageCount++;return nil
  }
