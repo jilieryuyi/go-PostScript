@@ -11134,3 +11134,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Find executable resource keys without being confused by fake names in literal strings.
 - [x] Add regression for a fake `/Font` key in a literal string.
 - **Additional commits:** `ef7ed5f5c356d6cbb7fd3cec8ebba9c87b520a1b`, `2d70af09bf8b747590e077ee88259cda93f9ffd5`.
+
+
+### Increment 4102 verification
+- [x] Record user-reported successful `go test ./... -json -timeout=300s` run after Increment 4102.
+
+### Increment 4103 — reject cross-role PDF object aliases (2026-12-26)
+- [x] Register semantic roles for catalog, page tree, page, content, font, ToUnicode, ExtGState, image, and soft-mask objects.
+- [x] Reject incompatible object-number reuse across roles while allowing same-role resource sharing.
+- [x] Add five cross-role alias regression cases.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** pending; Increment 4102 full-suite pass was user-reported.
+- **Next:** verify referenced objects' actual semantic types and shared-resource reuse across pages.
+- **Commits:** `fd0b1009a8deafaa5b0a4db5a91a2083c87dec95`, `2868df4c0b8f96d561f33a3e98ea1264cb495fb7`.
