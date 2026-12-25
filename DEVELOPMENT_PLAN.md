@@ -1,3 +1,8 @@
+## Increment 3970 — page-local font regression validation
+
+- Record the user's successful full-suite run after Increment 3969.
+- Continue with a separate production behavior issue rather than repeating page-local encoding coverage.
+
 ## Increment 3969 — exercise page-local PDF font encodings end to end
 
 - Add a real two-page PostScript-to-PDF regression that changes Helvetica's custom Encoding for byte 0x41 between pages (`Aacute` then `Aring`).
