@@ -1,3 +1,10 @@
+## Increment 3953 — validate PDF resource dictionary targets (2026-12-25)
+
+- Extended validatePDFResourceObjectTypes to verify exact page-local font, alpha graphics-state, and image XObject references against their allocated object numbers.
+- Verify each font's ToUnicode reference and each transparent image's SMask reference resolve to the expected allocated stream/object.
+- Added regressions for page font entries redirected to a non-font object and soft-mask entries redirected to the RGB image object.
+- User reports the complete Go test suite passed after Increment 3952 and the PDF reference diagnostic change. This increment has not been run by Go in this GitHub editing session; validation is pending.
+
 ## Increment 3947 — PDF alpha regression test compile fix (2026-12-25)
 
 - Fixed the reported compile error in `TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates`: `graphics.TextOperation` does not define `FontSize`; the fixture now uses only supported fields.
