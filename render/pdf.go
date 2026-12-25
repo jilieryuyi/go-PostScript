@@ -312,13 +312,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
+				if len(image.Alpha) == 0 || !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
 					return ErrInvalidOptions
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
-				if err != nil || !bytes.Contains(mask, []byte("/Subtype /Image")) || !bytes.Contains(mask, []byte("/DeviceGray")) {
+				if err != nil ||
+					!bytes.Contains(mask, []byte("/Subtype /Image")) ||
+					!bytes.Contains(mask, []byte("/ColorSpace /DeviceGray")) ||
+					!bytes.Contains(mask, []byte("/BitsPerComponent 8")) ||
+					!bytes.Contains(mask, []byte(fmt.Sprintf("/Width %d", image.Width))) ||
+					!bytes.Contains(mask, []byte(fmt.Sprintf("/Height %d", image.Height))) ||
+					!bytes.Contains(mask, []byte("stream\\n")) ||
+					!bytes.Contains(mask, []byte("endstream")) {
 					return ErrInvalidOptions
 				}
+			} else if len(image.Alpha) != 0 {
+				return ErrInvalidOptions
 			}
 		}
 	}
