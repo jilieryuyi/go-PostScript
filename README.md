@@ -4,7 +4,7 @@
 
 go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The project targets a standards-grounded PostScript interpreter and PS/EPS rendering/conversion engine, with explicit coverage goals for LanguageLevel 1, 2, and 3 and output support for JPEG, PNG, SVG, and PDF.
 
-> **Project status:** Early implementation; not production-ready. The highest-priority language goal is complete PostScript LanguageLevel 1/2/3 feature coverage; PS/EPS conversion to JPEG, PNG, SVG, and PDF remains a major product goal. Full PostScript LanguageLevel 1/2/3 feature coverage is the primary language objective; implementation status and conformance evidence are tracked per feature and per level. Tests are written alongside features; 100% code coverage is a long-term quality objective, never a gate that may block feature delivery. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
+> **Project status:** Active implementation; not yet production-ready. The immediate product priority is a usable PS/EPS-to-PNG/JPEG/PDF/SVG conversion pipeline. Implement only the PostScript language and graphics features required by practical document workloads; complete LanguageLevel 1/2/3 conformance is not a release prerequisite. Tests are written alongside features; 100% Go statement coverage is a long-term quality objective, never a gate that may block conversion work. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
 [English](#english) | [中文](#中文)
 
@@ -31,7 +31,7 @@ The engine should be usable as both a CLI and an embeddable Go library. Prefer a
 
 ### Compatibility target
 
-The target includes **PostScript LanguageLevel 1, 2, and 3 language-feature coverage**, as well as practical PS/EPS document rendering and conversion. Every standardized feature is tracked against the Adobe reference and classified by its applicable LanguageLevel. Conversion workloads guide implementation sequencing, but do not remove standardized language features from the coverage denominator.
+The target is practical PS/EPS document rendering and conversion, not a general-purpose interpreter with complete LanguageLevel 1/2/3 conformance. Implement the language subset required by representative files and the rendering features in scope. Track important features against the Adobe reference where applicable, but do not treat every standardized operator as a required conversion milestone. Conversion correctness and real-document compatibility take precedence over language-feature checklist completion.
 
 Track compatibility in distinct dimensions:
 
@@ -100,7 +100,7 @@ go-PostScript/
 
 ### Development roadmap
 
-The roadmap is ordered by dependency. Each phase should have design notes, implementation, focused tests, integration tests, and an updated support matrix before it is considered complete.
+The roadmap is ordered by product value and dependency. Prioritize a callable end-to-end conversion path, then expand raster and vector/document backends and real-file compatibility. Each phase should have implementation evidence, focused tests, integration tests, and an updated support matrix before it is considered complete.
 
 | Phase | Scope | Exit criteria |
 | --- | --- | --- |
