@@ -1555,7 +1555,8 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 			t.Errorf("PDF custom Encoding output missing %q: %s", fragment, pdf)
 		}
 	}
-}ackage render
+
+package render
 
 import (
 	"bytes"
