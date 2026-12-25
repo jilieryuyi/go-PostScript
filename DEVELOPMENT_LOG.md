@@ -15934,3 +15934,9 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced the PDF font-resource key's `%q` formatting of a `[256]string` array with a deterministic key composed from the base-font name and the complete glyph-name encoding vector.
 - This addresses the format-verb/type mismatch in `render/pdf.go` and retains encoding-sensitive resource deduplication.
 - Source and tracking documents committed directly to `main`. This runtime has no repository checkout, so gofmt and Go tests were not executed; validation remains pending.
+
+
+## 2026-12-25 — Increment 3959: unambiguous PDF font resource keys
+- Added a dedicated key builder that quotes the base font and each encoding-vector entry independently, avoiding both vet-invalid array formatting and NUL-delimiter ambiguity.
+- Added a grouped regression in `render/render_test.go` for stable keys and distinct base-font/encoding combinations.
+- Committed directly to `main`; no local Go test execution was possible because the repository checkout is unavailable and GitHub DNS resolution fails.
