@@ -479,6 +479,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			}
 			content.WriteString("q\n")
 			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
+			writePDFAlpha(&content, operation.Color.A)
 			writePDFColor(&content, operation.Color, "rg")
 			for _, clipPath := range operation.ClipPaths {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
@@ -511,8 +512,12 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		}
 		content.WriteString("q\n")
 		fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
-		if operation.Fill { writePDFColor(&content, operation.FillColor, "rg") }
+		if operation.Fill {
+			writePDFAlpha(&content, operation.FillColor.A)
+			writePDFColor(&content, operation.FillColor, "rg")
+		}
 		if operation.Stroke {
+			writePDFAlpha(&content, operation.StrokeColor.A)
 			writePDFColor(&content, operation.StrokeColor, "RG")
 			width := operation.LineWidth
 			if width == 0 { width = 1 }
@@ -525,7 +530,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
 			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 		}
-		if operation.Fill && operation.Stroke && len(operation.DashArray) == 0 {
+		if operation.Fill && operation.Stroke && len(operation.DashArray) == 0 && operation.FillColor.A == operation.StrokeColor.A {
 			if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
 			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("B*\n") } else { content.WriteString("B\n") }
 		} else {
@@ -534,6 +539,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
 			}
 			if operation.Stroke {
+				writePDFAlpha(&content, operation.StrokeColor.A)
 				if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, nil, err }
 				content.WriteString("S\n")
 			}
@@ -572,8 +578,15 @@ func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
 	return nil
 }
 
+func writePDFAlpha(output *bytes.Buffer, alpha uint8) {
+	fmt.Fprintf(output, "/GS%03d gs\n", alpha)
+}
+
 func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
-	fmt.Fprintf(output, "%.6f %.6f %.6f %s\n", float64(value.R)/255, float64(value.G)/255, float64(value.B)/255, operator)
+	// PDF color operators consume unassociated color components. Go's
+	// color.RGBA stores premultiplied channels, so convert before writing.
+	straight := color.NRGBAModel.Convert(value).(color.NRGBA)
+	fmt.Fprintf(output, "%.6f %.6f %.6f %s\n", float64(straight.R)/255, float64(straight.G)/255, float64(straight.B)/255, operator)
 }
 
 func pdfBaseFont(name string) (string, bool) {
