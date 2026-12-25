@@ -11226,6 +11226,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4109 — enforce `/Kids` array closing boundary (2026-12-26)
 - [x] Require the closing `]` to be followed only by PDF whitespace/comments and then a dictionary key or the enclosing `>>` terminator.
 - [x] Add a regression rejecting bare trailing data after `/Kids` and a positive regression preserving legal comments and whitespace between indirect-reference tokens.
-- [ ] Run gofmt, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
-- **Validation:** implementation and regression tests are committed; these newest changes have not yet been executed. Previous full-suite pass was user-reported before this increment.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the `/Kids` boundary and comment-whitespace regressions.
+- **Validation:** full-suite pass user-reported.
 - **Commits:** `7ba8432662485414abbbd2d9c4a048bf363b49b9` (parser), `6b4f9379ec5387c97406f74183ef5f2028318b81` (tests), `5fd564af9861a91f090e8108491a83d732d8371a` (fixture escapes).
+
+
+### Increment 4110 — reject unreachable PDF indirect objects (2026-12-26)
+- [x] Extend the existing PDF reference scan to retain validated object-reference edges.
+- [x] Traverse the object graph from Catalog object 1 and reject any indirect object not reachable from the document root.
+- [x] Preserve legal shared references and cycles; update reference-scanner fixtures so all objects in positive cases are connected.
+- [x] Add a regression for an isolated indirect object that otherwise has a valid object header and body.
+- [ ] Run gofmt, focused reference/resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** the user reported the full suite passing after Increment 4109. Increment 4110 changes are committed but have not yet been executed; do not infer their test status from the earlier pass.
+- **Commits:** `f7e38c16198365f2dc2788ae316d5a06ad765440` (reachability validation), `26368b06ea2c707edad492ce16a86f537a7fb8a1` (regression), `0fc6d6a7285670a30518c5171215a55332ea348a` (fixture offsets).
