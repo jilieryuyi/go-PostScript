@@ -16,7 +16,8 @@ var (
 	ErrNoCurrentPoint = errors.New("graphics: no current point")
 	ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
 	ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
-	ErrNilSurface = errors.New("graphics: nil raster surface")
+	ErrNilSurface = errors.New("graphics: nil raster surface"),
+	ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 )
 
 // Point is a location in device space after the current transform is applied.
@@ -46,6 +47,16 @@ func (m Matrix) Multiply(n Matrix) Matrix {
 type Subpath struct {
 	Points []Point
 	Closed bool
+}
+
+// savedGraphicsState contains only the PostScript graphics-state parameters.
+// The current path is deliberately excluded: gsave/grestore do not save it.
+type savedGraphicsState struct {
+	ctm Matrix
+	strokeColor color.RGBA
+	fillColor color.RGBA
+	lineWidth float64
+	stack []savedGraphicsState
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -118,6 +129,50 @@ func rgb(r,g,b float64)(color.RGBA,error){if !finite(r,g,b)||r<0||r>1||g<0||g>1|
 // SetLineWidth sets the stroke width in device pixels.
 func (s *State) SetLineWidth(width float64) error {
 	if s==nil{return ErrNilSurface}; if math.IsNaN(width)||math.IsInf(width,0){return ErrInvalidNumber}; if width<0{return ErrInvalidLineWidth}; s.lineWidth=width; return nil
+}
+
+
+// Save pushes the current graphics-state parameters. The current path is not
+// part of the graphics state and is therefore neither copied nor cleared.
+func (s *State) Save() error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	s.stack = append(s.stack, savedGraphicsState{
+		ctm: s.ctm,
+		strokeColor: s.strokeColor,
+		fillColor: s.fillColor,
+		lineWidth: s.lineWidth,
+	})
+	return nil
+}
+
+// Restore reinstates the most recently saved graphics-state parameters.
+// The current path remains exactly as it was before Restore.
+func (s *State) Restore() error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if len(s.stack) == 0 {
+		return ErrGraphicsStateStackUnderflow
+	}
+	last := len(s.stack) - 1
+	saved := s.stack[last]
+	s.stack[last] = savedGraphicsState{}
+	s.stack = s.stack[:last]
+	s.ctm = saved.ctm
+	s.strokeColor = saved.strokeColor
+	s.fillColor = saved.fillColor
+	s.lineWidth = saved.lineWidth
+	return nil
+}
+
+// GraphicsStateDepth reports the number of outstanding gsave snapshots.
+func (s *State) GraphicsStateDepth() int {
+	if s == nil {
+		return 0
+	}
+	return len(s.stack)
 }
 
 // NewPath discards the current path.
