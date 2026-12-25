@@ -917,6 +917,24 @@ func TestCourierStringWidthUsesFontMatrix(t *testing.T) {
 	}
 }
 
+func TestCourierStringWidthRejectsInvalidFontMatrices(t *testing.T) {
+	tests := []struct {
+		name string
+		matrix Matrix
+	}{
+		{name: "singular", matrix: Matrix{A: 0.001, D: 0}},
+		{name: "non-finite", matrix: Matrix{A: math.NaN(), D: 0.001}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			font := Font{Name: "Courier", Matrix: test.matrix}
+			if _, err := font.StringWidth([]byte("A")); !errors.Is(err, ErrInvalidFontMatrix) && !errors.Is(err, ErrInvalidNumber) {
+				t.Fatalf("StringWidth error = %v, want invalid font matrix", err)
+			}
+		})
+	}
+}
+
 func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
 	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
 	if err != nil {
