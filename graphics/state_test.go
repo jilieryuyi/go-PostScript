@@ -461,7 +461,7 @@ func TestFillEvenOddPreservesNestedSameDirectionHole(t *testing.T) {
 		if err := state.ClosePath(); err != nil { t.Fatal(err) }
 	}
 	if err := state.FillEvenOdd(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("ring pixel = %+v; want opaque black", got) }
+	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{A: 255}) { t.Fatalf("ring pixel = %+v; want opaque black", got) }
 	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 { t.Fatalf("hole pixel = %+v; want transparent", got) }
 	operations := state.Operations()
 	if len(operations) != 1 || !operations[0].Fill || operations[0].FillRule != ClipEvenOdd { t.Fatalf("paint operation did not preserve even-odd fill rule: %+v", operations) }
