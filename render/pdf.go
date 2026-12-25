@@ -369,8 +369,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// This prevents values such as /Fontish or /CatalogExtra from satisfying
 	// checks for /Font or /Catalog.
 	isPDFDelimiter := func(value byte) bool {
-		return value == 0 || value == ' ' || value == '\t' || value == '\n' ||
-			value == '\f' || value == '\r' ||
+		return value == 0 || value == ' ' || value == 0x09 || value == 0x0A ||
+			value == 0x0C || value == 0x0D ||
 			value == '(' || value == ')' || value == '<' || value == '>' ||
 			value == '[' || value == ']' || value == '/' || value == '%'
 	}
