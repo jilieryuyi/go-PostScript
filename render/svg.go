@@ -1,14 +1,14 @@
 package render
 
 import (
-    "bytes"
-    "encoding/base64"
+	"bytes"
+	"encoding/base64"
 	"encoding/xml"
 	"fmt"
 	"image"
 	"image/color"
+	"image/png"
 	"io"
-    "image/png"
 	"math"
 	"strings"
 
