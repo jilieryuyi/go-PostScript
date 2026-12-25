@@ -918,3 +918,10 @@ The initial inventory note overstated the object package production-file count. 
 - I retried the exact command in the available runtime; it cannot discover packages because there is no repository checkout or `go.mod` under the current `/` working directory. Do not conflate this environment failure with a project test failure.
 - The reported pass is retained as user-reported evidence. Four package coverage percentages remain unmeasured; six Tier-1 fuzz campaigns remain unrun.
 - Next action remains obtaining a runnable current-`main` checkout, running the full suite and coverage script, then adding profile-driven tests to the existing seven test files. CI ignored.
+
+
+## Increment 3769 — regression checkpoint and execution retry
+- User reports the exact command `go test ./... -json -timeout=300s` passed all tests.
+- Retried locally after checking for `go.mod`; none is present in the execution container, whose cwd is `/`. Go exits before package discovery with the module-prefix error. This is not a project test failure.
+- Four core package coverage percentages remain unmeasured; six Tier-1 fuzz campaigns remain unrun.
+- Next: obtain a runnable current-main checkout, independently run tests and `./coverage.sh`, then close measured coverage gaps in the existing seven test files. CI ignored.
