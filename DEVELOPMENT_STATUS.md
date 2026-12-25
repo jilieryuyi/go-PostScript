@@ -1,3 +1,10 @@
+## Increment 3955 — PDF glyph names without Unicode mappings (2026-12-25)
+
+- PDF text serialization no longer rejects a valid encoded glyph name solely because the renderer has no glyph-name-to-Unicode mapping for it.
+- The glyph name remains in the font Differences encoding and its original byte remains in the PDF text string. Only its ToUnicode extraction entry is omitted; other mapped glyphs in the same run remain extractable.
+- Added a regression for custom glyph name A.swash alongside mapped B, asserting the Differences entry, preserved text bytes, and selective ToUnicode mapping.
+- The user-reported full-suite pass predates this increment. No Go test execution was available in this GitHub editing session; runtime validation is pending.
+
 ## Increment 3954 — PDF .notdef text-byte handling (2026-12-25)
 
 - PDF text serialization now accepts bytes that resolve to .notdef in the active StandardEncoding or custom encoding. The bytes remain in the PDF text-show string, allowing the selected Type 1 font to apply its normal missing-glyph behavior.
