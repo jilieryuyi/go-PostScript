@@ -2557,3 +2557,44 @@ func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
 		t.Fatal("miter extending beyond the configured limit was not beveled")
 	}
 }
+
+
+// TestImageOperationsRetainSourceColorSpace verifies that decoding to RGBA does
+// not erase the original PostScript image color-space distinction.
+func TestImageOperationsRetainSourceColorSpace(t *testing.T) {
+	matrix := Matrix{A: 1, D: 1}
+	newState := func(t *testing.T) *State {
+		t.Helper()
+		surface, err := raster.NewSurface(2, 2)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		return state
+	}
+
+	gray := newState(t)
+	if err := gray.DrawImage(1, 1, 8, matrix, []byte{0x80}); err != nil { t.Fatal(err) }
+	grayOps := gray.ImageOperations()
+	if len(grayOps) != 1 || grayOps[0].ColorSpace != ImageColorSpaceGray {
+		t.Fatalf("grayscale image operation = %#v; want DeviceGray source metadata", grayOps)
+	}
+
+	rgb := newState(t)
+	if err := rgb.DrawColorImage(1, 1, matrix, []byte{0x80, 0x40, 0x20}); err != nil { t.Fatal(err) }
+	rgbOps := rgb.ImageOperations()
+	if len(rgbOps) != 1 || rgbOps[0].ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("RGB image operation = %#v; want DeviceRGB source metadata", rgbOps)
+	}
+
+	mask := newState(t)
+	if err := mask.DrawImageMask(1, 1, true, matrix, []byte{0x80}); err != nil { t.Fatal(err) }
+	maskOps := mask.ImageOperations()
+	if len(maskOps) != 1 || maskOps[0].ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("imagemask operation = %#v; want RGB paint-color metadata", maskOps)
+	}
+
+	grayOps[0].ColorSpace = ImageColorSpaceUnknown
+	if got := gray.ImageOperations()[0].ColorSpace; got != ImageColorSpaceGray {
+		t.Fatalf("mutating returned image metadata changed stored operation to %v", got)
+	}
+}
