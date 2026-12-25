@@ -530,3 +530,12 @@
 - Root cause: test expected arrays used source sample row order as top-down raster order. PostScript image-space Y increases upward, so the second source row is the first top-down raster row.
 - Corrected the expected pixel row order and one-bit/two-bit sample channel values after decoding the packed input bytes. Renderer implementation was intentionally left unchanged.
 - The user has not yet reported a test result for this correction. Run gofmt, the focused packed-depth test, then go test ./... -json -timeout=300s.
+
+
+## Increment 3931 — SVG embedded planar RGB scanline orientation (2026-12-25)
+
+- User reported that the 1-, 2-, and 4-bit two-row planar RGB EPS fixtures passed their PNG assertions but failed when decoding the PNG data URI embedded by SVG: the SVG resource's first pixel row contained the opposite PostScript image-space row.
+- Traced the mismatch to a backend coordinate-system boundary. PostScript image coordinates are y-up, while SVG's embedded raster pixel grid is y-down. The SVG backend had serialized the decoded source rows unchanged while retaining the image-to-device transform.
+- Updated `render/svg.go` to encode a detached vertically flipped copy of each image resource. The original graphics snapshot and the PNG/JPEG/PDF backends remain unchanged; the SVG transform and clipping behavior are retained.
+- Existing four-backend packed planar integration assertions exercise 1/2/4-bit depths and two independently aligned component rows, so they provide the focused regression coverage.
+- **Validation:** this GitHub editing environment cannot run `gofmt`, focused Go tests, or the full suite. No passing result is claimed. Run `gofmt -w render/svg.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, then `go test ./... -json -timeout=300s`.
