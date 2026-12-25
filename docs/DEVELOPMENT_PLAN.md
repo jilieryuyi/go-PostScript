@@ -11096,3 +11096,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** code and regression are committed; this increment has not yet been executed. Increment 4099's full-suite pass was reported by the user and recorded separately.
 - **Next:** validate page-level dictionary reference cardinality and cross-check resource dictionaries against the exact declared resource slices.
 - **Commits:** 5a5ffb6dc39b4929b292f24a70dd3a238f239237 (validator), 95c41de21847a30122923de4d0970f5edd53deae (tests), 528e76acf7468d14f0aa321be97d8497641f85a6 (font-name validation).
+
+
+### Increment 4100 verification
+- [x] Record user-reported successful `go test ./... -json -timeout=300s` run after Increment 4100.
+
+### Increment 4101 — enforce page dictionary key cardinality (2026-12-26)
+- [x] Count executable page dictionary keys while ignoring literal strings and comments.
+- [x] Require exactly one `/Contents` and `/Resources` key.
+- [x] Require `/Font`, `/ExtGState`, and `/XObject` categories exactly when their declared lists are non-empty.
+- [x] Add regressions for duplicate `/Contents` and `/Resources` keys.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** pending; Increment 4100 full-suite pass was user-reported.
+- **Next:** parse nested resource dictionaries and compare exact resource-name/reference sets.
+- **Commits:** `362bca18d19fd21711fafc890760c6791f38452c` (validator), `8db11a4605746d2838edb183393c07c160da414f` (tests).
