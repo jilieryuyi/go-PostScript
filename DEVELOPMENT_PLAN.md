@@ -1,3 +1,11 @@
+## Increment 4143 — exercise a real EPS fixture across all output backends
+
+- Added an end-to-end rendering regression using the provenance-tracked public-domain `testdata/postscript/test-simple.eps` fixture, rather than an inline synthetic source.
+- The same EPS is sent through PNG, JPEG, SVG, and PDF. Raster outputs must decode and retain the 100×100 size implied by its DSC BoundingBox; SVG must contain vector path/stroke markup; PDF must contain a page and the stroke-paint operator.
+- This expands the fixture from parser-only coverage to a practical multi-backend conversion smoke test without changing production rendering behavior or making unsupported fidelity claims.
+- Validation: source inspection only; this environment has no Go runtime, so neither gofmt nor tests were executed here. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderRepositoryEPSFixtureAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use the real-file conversion result to prioritize the next compatibility gap; retain fixture provenance and expected behavior in the corpus manifest.
+
 ## Increment 4142 — correct rectstroke regression expectations and failure snapshot
 
 - The PDF output supplied by the user contains the expected blue stroke color, path construction, and `S` paint operator. The regression still used whitespace-sensitive byte substrings, so it now tokenizes the PDF and checks exact color/path/paint tokens; the separate matrix-vs-plain output comparison remains.
