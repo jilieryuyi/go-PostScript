@@ -26,15 +26,9 @@
 ## Active override — Increment 3828 (2026-12-25)
 The project owner's latest instruction supersedes the conversion-only scope in Increment 3827. Full LanguageLevel 1/2/3 feature coverage is restored as the top priority. Increment 3827 remains in the historical log but is not the active policy. See docs/POSTSCRIPT_LANGUAGE_COVERAGE.md for the normative inventory and docs/OPERATOR_SUPPORT.md for the operator-level ledger.
 
-## Working constraints
-- Work directly on `main`.
-- The product is a PS/EPS rendering and conversion engine, with target outputs JPG, PNG, SVG, and PDF; do not treat full PostScript language conformance as the goal.
-- Let real PS/EPS samples and concrete conversion requirements drive language/operator scope.
-- Keep tests for the same module together in existing test files; avoid unnecessary test-file proliferation.
-- Add or update tests as part of each feature increment. Coverage should trend upward, but no 100% threshold may block feature delivery.
-- Update this plan and `DEVELOPMENT_STATUS.md` incrementally. Record completion and progress per increment.
+## Historical record policy
 
-**Policy precedence:** The historical increments below preserve the decisions and status at the time they were written. Any older checklist item that treats 100% coverage as a prerequisite, hard gate, or prerequisite to fuzzing is superseded by the updated Overall priority and Increment 3827. Such items are historical backlog notes only; they must not block PS/EPS conversion feature work. `coverage.sh` now reports coverage without enforcing 100%.
+The increments below preserve decisions made at their original dates. Older entries that describe conversion-only scope or claim full language conformance is out of scope are historical records and are superseded by the authoritative priority at the top of this file and Increment 3828. Historical completion claims remain evidence only for the work actually performed at that time; they do not establish current LanguageLevel conformance.
 
 ## Increment 3677 — preserve fuzz corpus discoveries
 - [x] Fix the Tier-1 runner so newly generated Go fuzz corpus files do not prematurely abort the remaining campaigns.
