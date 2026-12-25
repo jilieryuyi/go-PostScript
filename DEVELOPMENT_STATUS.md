@@ -911,3 +911,10 @@ The initial inventory note overstated the object package production-file count. 
 - This is an environment/module-root blocker, not a project test failure. The user's all-tests-passed report remains user-reported evidence only.
 - Go 1.23.2 is installed. The current runtime still has no executable repository checkout; 100% coverage for Lexer/Object/Parser/VM remains unmeasured and six Tier-1 fuzz campaigns remain unrun.
 - Next: mount current `main`, execute the full suite from its module root and `./coverage.sh`, then close measured gaps in the existing seven test files. CI ignored.
+
+
+## Increment 3768 — user-reported regression checkpoint
+- User explicitly reports `go test ./... -json -timeout=300s` passed.
+- I retried the exact command in the available runtime; it cannot discover packages because there is no repository checkout or `go.mod` under the current `/` working directory. Do not conflate this environment failure with a project test failure.
+- The reported pass is retained as user-reported evidence. Four package coverage percentages remain unmeasured; six Tier-1 fuzz campaigns remain unrun.
+- Next action remains obtaining a runnable current-`main` checkout, running the full suite and coverage script, then adding profile-driven tests to the existing seven test files. CI ignored.
