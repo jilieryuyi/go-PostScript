@@ -108,7 +108,7 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			}
 		}
 		if operation.Fill {
-			content.WriteString("f*\n")
+			content.WriteString("f\n")
 		} else {
 			content.WriteString("S\n")
 		}
