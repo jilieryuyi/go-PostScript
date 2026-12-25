@@ -1,15 +1,14 @@
 # Development Status
 
-## Latest implementation increment — 3864 (2026-12-25)
-- User reported a compile-time failure where `State.clipPaths` was `[][]Subpath` but `savedGraphicsState.clipPaths`, `cloneClipPaths`, and `PaintOperation.ClipPaths` use `[]ClipRegion`.
-- Re-fetched `graphics/state.go` from current remote `main`: both `State.clipPaths` and `savedGraphicsState.clipPaths` are `[]ClipRegion`; the reported local source therefore does not match the current remote file. Likely causes: stale checkout or a local uncommitted/partially merged edit. The user's local compile error is not considered resolved until a fresh run confirms it.
-- Added `TestBezierClipStoresDeviceSpaceGeometryForAffineTransforms` for rotation, shear, and nonuniform scale. It checks the clip path's transformed start point and both transformed cubic control points in the immutable paint-operation snapshot.
-- Commit: affine clipping regression `2e2fa384b992a8af32213835a3c67d762967eef1`.
-- Earlier Increment 3863 tests cover identity and scale/translation raster clip boundaries plus native cubic SVG/PDF serialization.
-- No Go tests or gofmt were run in this environment. The user-reported all-pass result belongs to the prior synchronized revision; the latest new tests remain unverified at runtime.
+## Latest implementation increment — 3865 (2026-12-25)
+- Fixed the user's reported `undefined: operators` compile error in `TestVectorBackendsSerializeNestedClippingPaths`.
+- Root cause: `operators` was referenced in this test without a local declaration; declarations in other test functions are not visible across function scope.
+- The nested clipping test now calls `pdfContentOperators(pdf.String())` locally, checks its error, and then checks the `W n` sequence and `f` fill token.
+- Re-read all `operators` references in `render/render_test.go`; each use is now scoped after a declaration in its own test function.
+- Commit: `adc6549d63a59014d45eecc3b6afa3300eb43f1d` (`test(render): scope PDF operators in nested clipping test`).
+- No Go tests or gofmt were run in this environment. Source inspection confirms the reported undefined identifier is repaired; latest full-suite status is pending user execution.
 - PNG/JPEG/SVG/PDF remain PARTIAL overall; 100% Go statement coverage remains a non-blocking long-term target.
 
 ## Next
-- Synchronize and verify local `graphics/state.go`; if it has local edits, preserve them before restoring the remote version.
-- Run gofmt and focused graphics/render tests, then `go test ./... -json -timeout=300s` on the latest main.
-- Continue with composed CTM changes between path commands and independent SVG/PDF validation.
+- Run gofmt and focused render tests, then `go test ./... -json -timeout=300s` on the latest main.
+- Continue validating affine Bézier clipping and backend coordinate consistency.
