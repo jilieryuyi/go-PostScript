@@ -1330,3 +1330,45 @@ func TestShowAppliesFontMatrixTranslationToGlyphOrigin(t *testing.T) {
         t.Fatalf("text position = %+v; want (11.67,6), excluding FontMatrix translation", position)
     }
 }
+
+func TestCore14FontAliasesUseExplicitMetricSubstitutions(t *testing.T) {
+	tests := []struct {
+		alias string
+		base  string
+	}{
+		{"ArialMT", "Helvetica"},
+		{"Arial-BoldMT", "Helvetica-Bold"},
+		{"Arial-ItalicMT", "Helvetica-Oblique"},
+		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
+		{"TimesNewRomanPSMT", "Times-Roman"},
+		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
+		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
+		{"CourierNewPSMT", "Courier"},
+		{"CourierNewPS-BoldMT", "Courier-Bold"},
+		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.alias, func(t *testing.T) {
+			got, ok := Core14BaseFont(tt.alias)
+			if !ok || got != tt.base {
+				t.Fatalf("Core14BaseFont(%q) = %q, %v; want %q, true", tt.alias, got, ok, tt.base)
+			}
+			aliasFont, err := NewFont(tt.alias, Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			baseFont, err := NewFont(tt.base, Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			aliasWidth, err := aliasFont.StringWidth([]byte("AV 09"))
+			if err != nil { t.Fatal(err) }
+			baseWidth, err := baseFont.StringWidth([]byte("AV 09"))
+			if err != nil { t.Fatal(err) }
+			if aliasWidth != baseWidth {
+				t.Fatalf("alias width = %+v; base width = %+v", aliasWidth, baseWidth)
+			}
+		})
+	}
+	if _, ok := Core14BaseFont("SomeCustomFont"); ok {
+		t.Fatal("unknown font unexpectedly received a Core 14 substitution")
+	}
+}
