@@ -15660,3 +15660,10 @@ The initial inventory note overstated the object package production-file count. 
 - Object leading hotspots: `equalDictionaryKey` (6), `convertNode` (5), `validateDictionaryKey` / `BytesAvailable` (3 each).
 - Refined the next VM batch to registry construction and execution-option/error handling, then file/string/binary readers and equality/dictionary initialization. Test additions remain constrained to existing consolidated files.
 - Static source/profile mapping only; no Go test, coverage rerun, or fuzz campaign executed.
+
+
+### Increment 3802-B — uploaded Go test JSON log analyzed
+- Parsed the uploaded `debug.log` in the local container: 224,544 JSON event lines spanning 2026-12-25 16:15:38–16:16:56 (+08:00).
+- Terminal package results: lexer PASS (49.426s), object PASS (1.026s), parser PASS (2.481s), VM PASS (77.773s); no fail events.
+- Recorded this as full-suite test evidence, not as a coverage update. Retained profile figures remain unchanged until regenerated against the matching source tree.
+- Next work remains VM coverage first, then Object. The uploaded file is a test log, not a source archive, so it does not enable test-code modifications or local coverage regeneration.
