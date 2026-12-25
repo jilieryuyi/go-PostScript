@@ -150,3 +150,15 @@ func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	if err := state.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curve without current point = %v", err) }
 	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
 }
+
+func TestCurveToKeepsFlatBezierAsSingleSegment(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.CurveTo(2, 2, 3, 3, 4, 4); err != nil { t.Fatal(err) }
+	points := state.Path()[0].Points
+	if len(points) != 2 { t.Fatalf("flat curve emitted %d points; want 2", len(points)) }
+	if points[1] != (Point{4, 4}) { t.Fatalf("flat curve endpoint = %+v; want (4,4)", points[1]) }
+}
