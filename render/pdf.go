@@ -247,8 +247,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if err != nil || !bytes.Contains(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
-	for _, page := range resources {
-		body, err := objectBody(page.pageObject)
+	for _, page := range resources {		body, err := objectBody(page.pageObject)
 		if err != nil || !bytes.Contains(body, []byte("/Type /Page")) || !bytes.Contains(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
@@ -397,7 +396,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				continue
 			}
 			if target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
-				return ErrInvalidOptions
+				return fmt.Errorf("render: PDF object %d references unavailable object %d (offset=%d, object count=%d): %w", number, target, func() int { if target >= 0 && target < len(offsets) { return offsets[target] }; return -1 }(), len(offsets)-1, ErrInvalidOptions)
 			}
 		}
 	}
@@ -497,8 +496,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n", number)
 		output.Write(body)
-		output.WriteString("\nendobj\n")
-	}
+		output.WriteString("\nendobj\n")	}
 	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
 	var kids strings.Builder
 	kids.WriteByte('[')
@@ -747,8 +745,7 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 }
 
 type pdfFontResource struct {
-	BaseFont string
-	Encoding [256]string
+	BaseFont string	Encoding [256]string
 	EncodingSet bool
 	ToUnicode []byte
 	ToUnicodeMap map[byte]rune
@@ -997,8 +994,7 @@ func buildPDFWithFonts(content []byte, width, height float64, fonts map[string]s
 
 func buildPDFWithResources(content []byte, width, height float64, fonts map[string]string, images []pdfImageResource) []byte {
 	resources := make(map[string]pdfFontResource, len(fonts))
-	for name, baseFont := range fonts {
-		resources[name] = pdfFontResource{BaseFont: baseFont}
+	for name, baseFont := range fonts {		resources[name] = pdfFontResource{BaseFont: baseFont}
 	}
 	return buildPDFWithFontResources(content, width, height, resources, images)
 }
