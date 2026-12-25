@@ -4414,6 +4414,82 @@ func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.T) {
+	pixels := []byte{12, 34, 56}
+	alpha := []byte{128}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/ImA Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImA", Width: 1, Height: 1, RGB: append([]byte(nil), pixels...),
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/ImB Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImB", Width: 1, Height: 1, RGB: append([]byte(nil), pixels...),
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(output, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(output[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(output[start : start+end])
+	}
+	imageReference := func(pageNumber int, name string) int {
+		t.Helper()
+		body := objectBody(pageNumber)
+		prefix := []byte("/" + name + " ")
+		start := bytes.Index([]byte(body), prefix)
+		if start < 0 {
+			t.Fatalf("page %d does not reference %s: %s", pageNumber, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image reference on page %d: %v", pageNumber, err)
+		}
+		return object
+	}
+	firstImage := imageReference(3, "ImA")
+	secondImage := imageReference(5, "ImB")
+	if firstImage != secondImage {
+		t.Fatalf("identical cross-page image objects = %d and %d; want shared object", firstImage, secondImage)
+	}
+	imageBody := objectBody(firstImage)
+	maskIndex := strings.Index(imageBody, "/SMask ")
+	if maskIndex < 0 {
+		t.Fatalf("shared image has no soft mask: %s", imageBody)
+	}
+	var softMask int
+	if _, err := fmt.Sscanf(imageBody[maskIndex+len("/SMask "):], "%d 0 R", &softMask); err != nil {
+		t.Fatalf("parse shared image soft mask: %v", err)
+	}
+	if softMask <= 0 {
+		t.Fatalf("shared image soft mask object = %d; want positive object number", softMask)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
+		t.Fatalf("shared image object definition count = %d; want 1", got)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", softMask))); got != 1 {
+		t.Fatalf("shared soft-mask object definition count = %d; want 1", got)
+	}
+}
+
 func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
