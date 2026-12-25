@@ -5955,3 +5955,71 @@ func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 		}
 	}
 }
+
+
+// TestPDFImageResourcesArePageLocal verifies that identical resource names on
+// different pages resolve to distinct image objects and retain each page's
+// own color space and samples.
+func TestPDFImageResourcesArePageLocal(t *testing.T) {
+	grayPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x44, G: 0x44, B: 0x44, A: 255})
+	rgbPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	rgbPixels.SetRGBA(0, 0, color.RGBA{R: 0x12, G: 0x34, B: 0x56, A: 255})
+	grayOperation := graphics.ImageOperation{
+		Pixels: grayPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	rgbOperation := graphics.ImageOperation{
+		Pixels: rgbPixels, ColorSpace: graphics.ImageColorSpaceRGB,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	grayContent, _, grayResources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &grayOperation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build first-page grayscale image: %v", err)
+	}
+	rgbContent, _, rgbResources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &rgbOperation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build second-page RGB image: %v", err)
+	}
+	if grayResources[0].Name != "Im1" || rgbResources[0].Name != "Im1" {
+		t.Fatalf("page-local image names = %q and %q; want Im1 on both pages", grayResources[0].Name, rgbResources[0].Name)
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: grayContent, images: grayResources},
+		{content: rgbContent, images: rgbResources},
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multipage PDF with page-local images: %v", err)
+	}
+	var imageObjectNumbers []string
+	for remaining := string(pdf); ; {
+		index := strings.Index(remaining, "/Im1 ")
+		if index < 0 {
+			break
+		}
+		fields := strings.Fields(remaining[index+len("/Im1 "):])
+		if len(fields) == 0 {
+			t.Fatalf("missing image object reference after /Im1 in PDF: %s", pdf)
+		}
+		imageObjectNumbers = append(imageObjectNumbers, fields[0])
+		remaining = remaining[index+len("/Im1 "):]
+	}
+	if len(imageObjectNumbers) != 2 || imageObjectNumbers[0] == imageObjectNumbers[1] {
+		t.Fatalf("page-local /Im1 object references = %v; want two distinct objects", imageObjectNumbers)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], []byte{0x44}) {
+		t.Fatalf("first-page DeviceGray streams = %v; want [[68]]", grayStreams)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0x12, 0x34, 0x56}) {
+		t.Fatalf("second-page DeviceRGB streams = %v; want [[18 52 86]]", rgbStreams)
+	}
+	if !bytes.Contains(pdf, []byte("/Count 2")) {
+		t.Fatalf("PDF page tree does not retain both pages: %s", pdf)
+	}
+}
