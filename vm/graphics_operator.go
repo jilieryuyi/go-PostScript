@@ -1381,11 +1381,31 @@ func operatorRectStroke(context *ExecutionContext) error {
 		return fmt.Errorf("vm: rectstroke requires an operand stack")
 	}
 	stack := context.OperandStack
-	if stack.Len() < 4 { return ErrStackUnderflow }
-	xObject, _ := stack.Peek(3)
-	yObject, _ := stack.Peek(2)
-	widthObject, _ := stack.Peek(1)
-	heightObject, _ := stack.Peek(0)
+	if stack.Len() < 4 {
+		return ErrStackUnderflow
+	}
+
+	operandCount := 4
+	var matrix graphics.Matrix
+	useMatrix := false
+	if stack.Len() >= 5 {
+		candidate, _ := stack.Peek(0)
+		if candidate.Kind == psobject.ArrayKind {
+			var err error
+			matrix, _, err = matrixFromArray(candidate)
+			if err != nil {
+				return err
+			}
+			operandCount = 5
+			useMatrix = true
+		}
+	}
+
+	offset := operandCount - 1
+	xObject, _ := stack.Peek(offset + 3)
+	yObject, _ := stack.Peek(offset + 2)
+	widthObject, _ := stack.Peek(offset + 1)
+	heightObject, _ := stack.Peek(offset)
 	x, xOK := numeric(xObject)
 	y, yOK := numeric(yObject)
 	width, widthOK := numeric(widthObject)
@@ -1394,11 +1414,25 @@ func operatorRectStroke(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires four finite numeric operands")
 	}
 	state, err := graphicsState(context, "rectstroke")
-	if err != nil { return err }
-	if err := state.RectStroke(x, y, width, height); err != nil {
-		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke: %v", err))
+	if err != nil {
+		return err
 	}
-	stack.values = stack.values[:stack.Len()-4]
+	originalCTM := state.CTM()
+	if useMatrix {
+		if err := state.ConcatCTM(matrix); err != nil {
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke matrix: %v", err))
+		}
+	}
+	strokeErr := state.RectStroke(x, y, width, height)
+	if useMatrix {
+		if restoreErr := state.SetCTM(originalCTM); restoreErr != nil {
+			return restoreErr
+		}
+	}
+	if strokeErr != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke: %v", strokeErr))
+	}
+	stack.values = stack.values[:stack.Len()-operandCount]
 	return nil
 }
 
