@@ -5308,3 +5308,31 @@ showpage
 	}
 }
 
+// showpage must not behave like initgraphics: the current transformation
+// matrix and fill color remain active when the next raster page is painted.
+func TestRenderPagesPreservesCTMAndFillColorAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+2 2 translate
+1 0 0 setrgbcolor
+showpage
+0 0 2 2 rectfill
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving CTM and fill color: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	if got := pages[0].RGBA().RGBAAt(3, 6); got.A != 0 {
+		t.Errorf("first page pixel = %+v; want transparent", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(3, 6); got != (color.RGBA{R: 255, A: 255}) {
+		t.Errorf("second page translated fill pixel = %+v; want opaque red", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(1, 8); got.A != 0 {
+		t.Errorf("second page pixel outside translated rectangle = %+v; want transparent", got)
+	}
+}
+
