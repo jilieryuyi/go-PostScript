@@ -1340,7 +1340,13 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 	consume:=func(length float64, emit func(float64,float64)){
 		position:=0.0
 		positionCompensation:=0.0
-		for position<length {
+		// A final remainder smaller than the representable spacing at the
+		// segment's scale is endpoint rounding, not another drawable dash.
+		// Keep this relative to the segment magnitude so genuinely tiny
+		// segments and dash intervals remain supported.
+		lengthULP:=length-math.Nextafter(length,0)
+		endpointTolerance:=2*lengthULP
+		for position<length && length-position>endpointTolerance {
 			advanceZero()
 			step:=math.Min(remaining,length-position)
 			if step<=0 { return }
