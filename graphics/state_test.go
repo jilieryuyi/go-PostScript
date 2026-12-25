@@ -1039,6 +1039,46 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
 }
 
 
+func TestShowUsesCore14LigatureAFMAdvance(t *testing.T) {
+	for fontName, glyphs := range core14LigatureMetricAdvances {
+		for glyphName, want := range glyphs {
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				surface, err := raster.NewSurface(32, 16)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
+				if err != nil {
+					t.Fatal(err)
+				}
+				var encoding [256]string
+				encoding['X'] = glyphName
+				if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.MoveTo(1, 1); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Show([]byte{'X'}); err != nil {
+					t.Fatalf("Show(%q): %v", glyphName, err)
+				}
+				got, err := state.TextPosition()
+				if err != nil {
+					t.Fatal(err)
+				}
+				wantX := 1 + float64(want)*0.001
+				if math.Abs(got.X-wantX) > 1e-9 || math.Abs(got.Y-1) > 1e-9 {
+					t.Errorf("text position = %+v; want (%.3f,1)", got, wantX)
+				}
+			})
+		}
+	}
+}
+
 func TestCore14LigatureGlyphMetricsMatchAFM(t *testing.T) {
 	for fontName, glyphs := range core14LigatureMetricAdvances {
 		for glyphName, want := range glyphs {
