@@ -916,6 +916,35 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		output.Write(stream)
 		output.WriteString("\nendstream\nendobj\n")
 	}
+	// Compress directly into the final PDF buffer. A fixed-width /Length field
+	// lets us patch the compressed byte count after zlib closes, avoiding a
+	// second full-page compressed buffer and its subsequent copy into output.
+	writeCompressedStreamObject := func(number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
+		const lengthWidth = 20
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.WriteString(dictionaryPrefix)
+		lengthOffset := output.Len()
+		output.WriteString(strings.Repeat("0", lengthWidth))
+		output.WriteString(dictionarySuffix)
+		output.WriteString("\nstream\n")
+		streamOffset := output.Len()
+		compressor := zlib.NewWriter(&output)
+		if _, err := compressor.Write(samples); err != nil {
+			return fmt.Errorf("render: compress PDF stream object %d: %w", number, err)
+		}
+		if err := compressor.Close(); err != nil {
+			return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
+		}
+		compressedLength := output.Len() - streamOffset
+		lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
+		if len(lengthText) != lengthWidth {
+			return ErrInvalidOptions
+		}
+		copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
+		output.WriteString("\nendstream\nendobj\n")
+		return nil
+	}
 	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
 	var kids strings.Builder
 	kids.WriteString("[")
@@ -940,31 +969,19 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		writeObjectString(page.pageObject, pageObject)
 		writeContentStream(page.contentObject, content)
 
-		var compressed bytes.Buffer
-		compressor := zlib.NewWriter(&compressed)
-		if _, err := compressor.Write(page.rgb); err != nil {
-			return nil, fmt.Errorf("render: compress PDF page image: %w", err)
-		}
-		if err := compressor.Close(); err != nil {
-			return nil, fmt.Errorf("render: finish PDF page image: %w", err)
-		}
 		maskEntry := ""
 		if page.maskObject != 0 {
 			maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 		}
-		imageDictionary := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>", page.width, page.height, compressed.Len(), maskEntry)
-		writeStreamObject(page.imageObject, imageDictionary, compressed.Bytes())
+		imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
+		if err := writeCompressedStreamObject(page.imageObject, imageDictionaryPrefix, maskEntry+" >>", page.rgb); err != nil {
+			return nil, fmt.Errorf("render: compress PDF page image: %w", err)
+		}
 		if page.maskObject != 0 {
-			var alphaCompressed bytes.Buffer
-			alphaWriter := zlib.NewWriter(&alphaCompressed)
-			if _, err := alphaWriter.Write(page.alpha); err != nil {
+			maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
+			if err := writeCompressedStreamObject(page.maskObject, maskDictionaryPrefix, " >>", page.alpha); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 			}
-			if err := alphaWriter.Close(); err != nil {
-				return nil, fmt.Errorf("render: finish PDF page alpha: %w", err)
-			}
-			maskDictionary := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>", page.width, page.height, alphaCompressed.Len())
-			writeStreamObject(page.maskObject, maskDictionary, alphaCompressed.Bytes())
 		}
 		// No page or resource metadata retains these sample slices after this
 		// iteration; the next page is not converted until this one is written.
