@@ -983,3 +983,10 @@
 - Validation is pending on the new HEAD; the user's earlier full-suite pass applies only to the previous commit.
 
 - Added `TestRenderPDFSharesFontResourceAcrossFontSizes`: the same Helvetica encoding at 12pt and 24pt must produce one shared font resource and two distinct text-matrix scales (0.012 and 0.024).
+
+
+## Increment 3979 — ToUnicode accumulation across text runs (2026-12-25)
+
+- Added `TestRenderPDFAccumulatesToUnicodeAcrossTextRuns`: two separate Helvetica/StandardEncoding text operations (`A`, then `B`) must share one page font resource and accumulate both byte-to-Unicode mappings in that resource's ToUnicode CMap.
+- Assertions cover the single F1 resource, both mappings (0x41→U+0041 and 0x42→U+0042), a single two-entry bfchar block, and F1 selection for both text runs.
+- User confirmed the full suite passed on prior HEAD `e162240`; the new regression is pending execution on this commit.
