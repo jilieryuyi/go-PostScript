@@ -4047,3 +4047,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Regression-test commit: a060723ff0f5865bfb812301fd14d9e92b438b21.
 - No Go execution is available in this editing session. Run gofmt -w graphics/state_test.go, then go test ./graphics -run TestDashPathPreservesSubPicometerNativeDashIntervals -count=1 -v. The prior user-reported 51-run result is not a pass; if it remains 51, the expanded failure message will expose the last run geometry for a targeted production fix.
 - Next: use the diagnostic to remove only a demonstrably spurious terminal run while retaining legitimate partial final dashes.
+
+
+## Increment 4046 — cover exact sub-picometer dash period counts
+
+- The latest supplied result reports 50 runs against an expected 25. For the existing 5e-11 path and [5e-13, 5e-13] pattern, 50 complete periods and 50 painted on-runs are mathematically correct. The 25-run expectation corresponds to a 2.5e-11 path with the same pattern.
+- Reworked TestDashPathPreservesSubPicometerNativeDashIntervals into two explicit exact-period subtests: 2.5e-11 expects 25 runs; 5e-11 expects 50 runs. Both assert that each emitted run retains native cubic geometry and include final-run geometry in failure diagnostics.
+- Test change commit: 4c8b8b7c48459c62cfb6e8f336df2388883dd643.
+- No Go tests were executed in this editing environment. Verify with gofmt -w graphics/state_test.go, go test ./graphics -run TestDashPathPreservesSubPicometerNativeDashIntervals -count=1 -v, and go test ./... -json -timeout=300s.
+- Next: use any remaining failure's exact subtest and diagnostic geometry to investigate dash traversal; do not alter production dash math to satisfy a mismatched expected count.
