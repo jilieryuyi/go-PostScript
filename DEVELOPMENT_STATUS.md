@@ -1,3 +1,11 @@
+## Increment 4177 — stabilize non-square EPS raster stroke sampling (2026-12-26)
+
+- **Status:** IMPLEMENTED — corrected the width-only and height-only EPS raster regression to inspect a 3×3 neighborhood around the geometric center instead of requiring one exact pixel to contain the diagonal.
+- **Failure addressed:** both subtests sampled a fully transparent center pixel after anisotropic raster scaling, even though the expected diagonal can pass between pixel centers. The revised assertion still requires an opaque near-black pixel immediately adjacent to the center, so it continues to verify actual rasterized stroke content without encoding a pixel-grid convention.
+- **Scope:** test-only change in `render/render_test.go`; no renderer behavior or expected output dimensions/page bounds changed.
+- **Validation:** not executed in this GitHub editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension -count=1 -v`, then `go test ./... -json -timeout=300s`. No test-pass claim is made.
+- **Next:** after this regression passes, continue real EPS geometry validation across multi-page delivery and SVG/PDF output; retain raster pixel-difference checks as backend fidelity work.
+
 ## Increment 4176 — non-zero-origin EPS vector geometry (2026-12-26)
 
 - **Status:** IMPLEMENTED — added a real-fixture-derived EPS regression for SVG and PDF output.
