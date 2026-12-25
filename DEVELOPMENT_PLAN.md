@@ -3149,3 +3149,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This protects the merge behavior when a resource is first encountered with a partial character set and later reused for additional characters.
 - **Validation:** user confirmed the complete suite passed on prior HEAD `e162240`. This increment's test is new and remains unverified until `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` are run against the current HEAD.
 - **Next:** add negative-path coverage for conflicting/unmapped glyph names and verify that failed text serialization does not leak a partially registered font resource.
+
+
+## Increment 3980 — multi-page vector-preserving SVG output
+
+- Added RenderSVGPages, which captures each showpage delivery as an independent SVG document while retaining native vector paths, text runs, clipping and embedded PNG image resources.
+- Extracted the SVG event serializer into renderSVGDocument so single-page RenderSVG and multi-page rendering share the same serialization behavior.
+- Added TestRenderSVGPagesPreservesVectorPaintAcrossShowPage with three pages (two explicit showpage boundaries and a final undelivered page). It checks page count, per-page color isolation, and that vector paths are not rasterized.
+- Updated README capability statements to distinguish single-page APIs, per-page raster/SVG APIs, and multi-page PDF output; clarified that DSC page selection remains open.
+- Validation: source and test changes are committed to main; this environment cannot resolve github.com to obtain an executable checkout, so gofmt and Go tests were not run. Do not claim the new API or regression test is verified until executed locally.
+- Next: run gofmt -w render/svg.go render/render_test.go, the focused SVG/PDF page tests, and go test ./... -json -timeout=300s; then add multi-page SVG image/text coverage if the vector-only regression passes.
