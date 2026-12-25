@@ -15952,3 +15952,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added regression tests for repeated markers, stack preservation, nil receiver behavior, and uint64 overflow.
 - Explicitly documented that page snapshots and multi-page output are not implemented by this increment.
 - Full-suite success was reported by the user for the preceding revision; no test result is claimed for the current commits.
+
+
+## 2026-12-25 — Increment 3962: page-delivery callbacks and RenderPages
+- Added a synchronous page-delivery callback to the VM and wired `showpage` through it; failed snapshots do not increment the delivered-page counter.
+- Added `render.RenderPages` with independent RGBA snapshots for delivered pages, live-surface clearing between pages, and final visible-page capture.
+- Added VM callback tests and end-to-end multi-page raster tests.
+- Documented current limits: shared DSC page geometry, raster-only snapshots, no inferred blank trailing page, and no multi-page vector/PDF output yet.
+- CI for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6` was queued; it had not completed when this log entry was written.
