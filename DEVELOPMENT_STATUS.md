@@ -1594,3 +1594,13 @@ The initial inventory note overstated the object package production-file count. 
 - Narrowed the EPS painted rectangle to the central half of the page and expanded transparency checks to both opposite corners. This makes the intended unpainted region unambiguous and helps distinguish shape-boundary errors from whole-surface painting.
 - Commits: e555aaad99f4c23a742616e3267d4035709b9e2d, 57081015cc2b3107a75102d4886c63f816c3fd80.
 - Validation pending; no local execution was available.
+
+
+## Increment 3846 — graphics-state save/restore
+
+- Removed the exact operator-count assertion from the registry bootstrap test; the test now validates required operator names, avoiding brittle count drift as supported operators are added.
+- Added graphics-state snapshots for CTM, stroke color, fill color, and line width. The current path is deliberately excluded from the snapshot and remains unchanged by grestore.
+- Registered `gsave` and `grestore`; unmatched grestore maps to the PostScript `stackunderflow` error.
+- Added graphics and VM source-execution tests for state restoration, current-path preservation, paint colors, line width, stack depth, and unmatched restore.
+- Commits: `4aa71a5156dc2b3612b31c4e559fc2230cc73948`, `e3c5533b5ac8adf8f1f66fccd09a83a7c8ab81c5`, `e18ec31d892756e178c0f22438fe213e84d8e180`, `b2002a99c42ab8bb794926cba586b53c6ba535bf`, `b21ff8ec12a2f3ec7effb15ec77731e259260e53`, `81cd21ce787f7ebcf7b99e65bf9c506730a40760`, `13128b2f687f7ebcf7b99e65bf9c506730a40760`.
+- Validation: not executed in this environment; fresh user-run gofmt and full-suite results are pending.
