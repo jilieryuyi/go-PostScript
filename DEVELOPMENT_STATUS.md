@@ -1208,3 +1208,19 @@ The initial inventory note overstated the object package production-file count. 
 - Reconciled `main` at `0892f053c3215bbcd08fb20448571fe71e9e5641`; complete tree has 2,920 entries and no tracked `.cover`, `.prof`, or `.out` profiles.
 - Four package coverage values remain unverified; exact 100.0% gates remain unchanged. Six Tier-1 fuzz runs remain gated on all four passing coverage gates.
 - No Go source/test changes; preserve the existing consolidated test layout. CI ignored.
+
+
+## Increment 3802 — retained coverage profiles parsed (2026-12-25)
+- **Starting main HEAD:** `eee568a9ab649dd4a567476ae0ce586a4e06b5ad`.
+- **Profile evidence:** parsed the four committed files in `coverage-profiles/`.
+  - Lexer: **755/755 statements — 100.00%** (0 zero-count blocks).
+  - Object: **882/906 — 97.35%** (22 zero-count blocks; 24 uncovered statements).
+  - Parser: **712/712 — 100.00%** (0 zero-count blocks).
+  - VM: **3397/3994 — 85.05%** (570 zero-count blocks; 597 uncovered statements).
+- **Object uncovered statements:** `composite.go` 3; `dictionary.go` 11; `file.go` 5; `object.go` 5.
+- **VM uncovered statements:** `operator.go` 496; `execution.go` 86; `vm.go` 15.
+- **Priority:** VM first (597 uncovered statements), then Object (24); Lexer and Parser are already at the measured target.
+- **Test layout:** retain the existing consolidated package test files; no new test files added.
+- **Validation classification:** these are retained-profile measurements from the committed coverage artifacts. This session did not execute `go test`, regenerate profiles, or run fuzz campaigns. The user's full-suite pass remains user-reported evidence only. CI ignored.
+- **Blocker / next action:** obtain an executable source checkout or archive to run Go commands. Then add grouped VM operator/execution tests, remeasure, and close Object gaps. Tier-1 fuzz remains gated on all four exact-100.0% coverage results.
+- **Progress:** profile parsing complete; implementation and fresh verification pending. No Go source/test changes in this increment.
