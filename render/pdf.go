@@ -207,24 +207,24 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 // page-local ExtGState resource. Resource names are deliberately not inferred
 // from the numeric alpha value unless the exact generated name is present.
 func validatePDFAlphaReferences(content []byte) error {
-\ttokens := strings.Fields(string(content))
-\tfor index, token := range tokens {
-\t\tif token != "gs" {
-\t\t\tcontinue
-\t\t}
-\t\tif index == 0 || !strings.HasPrefix(tokens[index-1], "/") {
-\t\t\treturn ErrInvalidOptions
-\t\t}
-\t\tname := strings.TrimPrefix(tokens[index-1], "/")
-\t\tif len(name) != 5 || !strings.HasPrefix(name, "GS") {
-\t\t\treturn ErrInvalidOptions
-\t\t}
-\t\tvalue, err := strconv.Atoi(name[2:])
-\t\tif err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
-\t\t\treturn ErrInvalidOptions
-\t\t}
-\t}
-\treturn nil
+	tokens := strings.Fields(string(content))
+	for index, token := range tokens {
+		if token != "gs" {
+			continue
+		}
+		if index == 0 || !strings.HasPrefix(tokens[index-1], "/") {
+			return ErrInvalidOptions
+		}
+		name := strings.TrimPrefix(tokens[index-1], "/")
+		if len(name) != 5 || !strings.HasPrefix(name, "GS") {
+			return ErrInvalidOptions
+		}
+		value, err := strconv.Atoi(name[2:])
+		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
 }
 
 func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
@@ -472,7 +472,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 		return ErrInvalidOptions
 	}
 	isWhiteSpace := func(value byte) bool {
-		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
+		return value == 0 || value == '	' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 	}
 	isDelimiter := func(value byte) bool {
 		switch value {
