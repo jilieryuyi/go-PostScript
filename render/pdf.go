@@ -124,7 +124,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	objectCount := nextObject - 1
 	var output bytes.Buffer
-	output.WriteString("%PDF-1.4\n%\\xe2\\xe3\\xcf\\xd3\n")
+	output.Write([]byte("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"))
 	offsets := make([]int, objectCount+1)
 	writeObject := func(number int, body []byte) {
 		offsets[number] = output.Len()
