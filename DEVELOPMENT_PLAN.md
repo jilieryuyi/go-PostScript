@@ -4493,3 +4493,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: source inspection confirms the conflicting declaration is gone and the later `resources[index].images[0]` references now resolve to the outer slice. This environment cannot run Go or gofmt; compile and full tests remain to be rerun.
 - Next: rerun `go test ./... -json -timeout=300s`; after a clean build, add allocation benchmarks for multi-page raster PDF conversion and continue auditing stream-buffer lifetimes.
 
+## Increment 4084 — eliminate raster resource-slice identifier ambiguity
+
+- The user reported the same compile diagnostic again even though the previous inner dictionary variable had been renamed. Re-fetched `main` and confirmed that rename was present; to remove any remaining ambiguity and make the type intent explicit throughout the function, renamed the outer resource metadata slice from `resources` to `pdfPageResources` at every use in `buildRasterPagesPDF`.
+- The page dictionary remains `pageResourceDictionary`. Sample-buffer cleanup and the final resource validator now both reference `pdfPageResources`, whose element type is `pdfVectorPageResources`.
+- Commit: `583df40` (`fix(render): use unambiguous raster page resource slice name`).
+- Validation: re-fetched source confirms there are no remaining `resources` identifiers in this function and all three cleanup assignments plus the validator use `pdfPageResources`. Go compilation/tests cannot be run in this environment; rerun the full suite.
+- Next: if compilation is clean, add a multi-page raster PDF allocation benchmark and continue reviewing large-image bounds and buffer lifetime.
+
