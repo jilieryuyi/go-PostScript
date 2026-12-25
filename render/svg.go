@@ -1,10 +1,13 @@
 package render
 
 import (
+    "bytes"
+    "encoding/base64"
 	"encoding/xml"
 	"fmt"
 	"image/color"
 	"io"
+    "image/png"
 	"math"
 	"strings"
 
@@ -18,11 +21,46 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil SVG writer") }
 	surface, info, state, err := renderWithState(data, options)
 	if err != nil { return info, err }
-	if state.HasImages() { return info, ErrUnsupportedImageOutput }
 	bounds := surface.Bounds()
 	var output strings.Builder
 	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", bounds.Dx(), bounds.Dy(), bounds.Dx(), bounds.Dy())
 	for eventIndex, event := range orderedPaintEvents(state) {
+        if event.image != nil {
+            operation := *event.image
+            if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
+                !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
+                return info, ErrInvalidOptions
+            }
+            var encoded bytes.Buffer
+            if err := png.Encode(&encoded, operation.Pixels); err != nil {
+                return info, fmt.Errorf("render: encode SVG image resource: %w", err)
+            }
+            clipID := ""
+            for clipIndex, clip := range operation.ClipPaths {
+                clipData, err := svgPathData(clip.Path)
+                if err != nil { return info, err }
+                rule := "nonzero"
+                if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
+                id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
+                output.WriteString("<defs>\\n")
+                if clipIndex == 0 {
+                    fmt.Fprintf(&output, "<clipPath id=\\\"%s\\\" clipPathUnits=\\\"userSpaceOnUse\\\"><path d=\\\"%s\\\" clip-rule=\\\"%s\\\"/></clipPath>\\n", id, clipData, rule)
+                } else {
+                    previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
+                    fmt.Fprintf(&output, "<clipPath id=\\\"%s\\\" clipPathUnits=\\\"userSpaceOnUse\\\"><path d=\\\"%s\\\" clip-rule=\\\"%s\\\" clip-path=\\\"url(#%s)\\\"/></clipPath>\\n", id, clipData, rule, previous)
+                }
+                output.WriteString("</defs>\\n")
+                clipID = id
+            }
+            clipAttribute := ""
+            if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\\\"url(#%s)\\\"", clipID) }
+            matrix := operation.Matrix
+            payload := base64.StdEncoding.EncodeToString(encoded.Bytes())
+            fmt.Fprintf(&output, "<image x=\\\"0\\\" y=\\\"0\\\" width=\\\"%d\\\" height=\\\"%d\\\" preserveAspectRatio=\\\"none\\\" transform=\\\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\\\" href=\\\"data:image/png;base64,%s\\\"%s/>\\n",
+                operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
+                matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY, payload, clipAttribute)
+            continue
+        }
 		if event.text != nil {
 			operation := *event.text
 			if operation.FontName == "" || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
