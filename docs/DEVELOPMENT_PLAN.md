@@ -10775,3 +10775,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Preserve the user's report that the full Go suite passed before this increment; this result does not validate the newly added test.
 - [ ] Run `gofmt`, the focused multi-page SVG tests, and `go test ./... -json -timeout=300s` after this increment.
 - **Validation:** test and fixture correction committed to `main`; no Go execution is available in this session.
+
+
+### Increment 3984 — multi-page SVG mixed-content isolation (2026-12-25)
+- [x] Add a two-page integration fixture where each page contains a vector fill, independently encoded text/font, and an embedded grayscale image.
+- [x] Assert each page contains only its own vector color, text/font, and exactly one image, and validate SVG XML.
+- [x] Correct the preceding embedded-image test's expected decoded samples to DeviceGray values (white/black/black/gray and black/gray/gray/white); the PostScript `image` operator fixture is grayscale, not RGB.
+- [ ] Run `gofmt`, focused SVG page tests, and `go test ./... -json -timeout=300s` after these changes.
+- **Validation:** regression tests committed to `main`; the user-reported full-suite pass predates this increment and does not validate these new assertions.
