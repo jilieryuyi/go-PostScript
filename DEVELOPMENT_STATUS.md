@@ -1040,3 +1040,11 @@
 - The test checks page-local image XObject references, per-page content-stream drawing operations, and decoded DeviceRGB sample bytes.
 - Commits: `74b165b8674c5a9292744cd30a6695d4ac8ab64b` (initial test), `66f6caf3a7dfed4b2612945f4e5ead4501643836` (correct planar sample expectations), `0d4a02e1f7c640e780f0c067d6488513b5d507d9` (clarify sample descriptions).
 - User-reported full-suite pass was received before this increment; the new test remains unverified until rerun.
+
+
+## Increment 3986 — multi-page SVG compound clipping isolation (2026-12-25)
+
+- Added `TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage` in `render/render_test.go`.
+- The first page combines nested nonzero and even-odd clipping (including a hole); the second page calls `initclip` and uses a distinct nonzero clip. Assertions cover SVG XML validity, nested clip-path references, rule preservation, page-local colors, and absence of first-page clipping leakage.
+- Commit: `7bd81b4a6f5b7871ba532442c63dec263b30c5a0`.
+- **Validation pending:** the user confirmed the preceding full Go suite passed before this increment. This new test has not been executed on the current HEAD. Run gofmt, focused clipping tests, and `go test ./... -json -timeout=300s`.
