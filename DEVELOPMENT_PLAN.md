@@ -4157,3 +4157,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: exercise stroke width/cap/join and dash state across raster page delivery, then inspect multi-page document bounds handling for conversion inconsistencies.
 
+## Increment 4057 — verify raster stroke state survives page delivery
+
+- Added `TestRenderPagesPreservesStrokeStateAcrossShowPage` to `render/render_test.go`.
+- The first page sets a four-unit line width, round line caps, and a two-on/two-off dash pattern before `showpage`; the second page strokes a line without resetting those parameters.
+- Pixel assertions check alternating dash-on/dash-off intervals, the retained stroke width, and the absence of paint on the first delivered page.
+- This extends the raster page-boundary checks from clipping, CTM, and fill color to stroke geometry and dash configuration.
+- Test commit: b65a4ee816c4fca01ecb2e7f0f239a2f571a98b4.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: add an end-to-end corner/join assertion (including miter-limit behavior) and inspect whether raster, SVG, and PDF page APIs consistently expose page dimensions and final-page delivery semantics.
+
