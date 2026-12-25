@@ -1261,6 +1261,48 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func TestBuildRasterPagesPDFContentStreamLengthMatchesPayload(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface.Fill(color.RGBA{R: 255, A: 255})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF: %v", err)
+	}
+	header := []byte("4 0 obj\n")
+	objectStart := bytes.Index(pdf, header)
+	if objectStart < 0 {
+		t.Fatal("content stream object 4 is missing")
+	}
+	objectStart += len(header)
+	streamMarker := []byte("\nstream\n")
+	streamStart := bytes.Index(pdf[objectStart:], streamMarker)
+	if streamStart < 0 {
+		t.Fatal("content stream has no stream marker")
+	}
+	dictionary := string(pdf[objectStart : objectStart+streamStart])
+	var declaredLength int
+	if _, err := fmt.Sscanf(dictionary, "<< /Length %d >>", &declaredLength); err != nil {
+		t.Fatalf("parse content stream length from %q: %v", dictionary, err)
+	}
+	payloadStart := objectStart + streamStart + len(streamMarker)
+	endMarker := []byte("\nendstream\nendobj\n")
+	endOffset := bytes.Index(pdf[payloadStart:], endMarker)
+	if endOffset < 0 {
+		t.Fatal("content stream has no endstream/object markers")
+	}
+	if got := endOffset; got != declaredLength {
+		t.Fatalf("content stream payload length = %d; /Length declares %d", got, declaredLength)
+	}
+	want := "q\n2.000000 0 0 1.000000 0 0 cm\n/Im1 Do\nQ\n"
+	if got := string(pdf[payloadStart : payloadStart+endOffset]); got != want {
+		t.Fatalf("content stream payload = %q; want %q", got, want)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	first, err := raster.NewSurface(2, 2)
 	if err != nil {
