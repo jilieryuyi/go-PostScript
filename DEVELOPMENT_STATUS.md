@@ -1,3 +1,9 @@
+## Build fix — PDF font resource struct declaration (2026-12-25)
+
+- Fixed the compile error reported by the user: the BaseFont and Encoding fields in pdfFontResource had been joined on one line without a separator. Restored them as separate Go struct fields.
+- Scanned the current render/pdf.go for additional adjacent struct-field declarations of the same malformed form; none were found.
+- This is a syntax-only correction. The full Go test suite has not been run in this editing environment; user verification is pending.
+
 ## Increment 3953 — validate PDF resource dictionary targets (2026-12-25)
 
 - Extended validatePDFResourceObjectTypes to verify exact page-local font, alpha graphics-state, and image XObject references against their allocated object numbers.
