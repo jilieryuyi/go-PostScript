@@ -2058,3 +2058,52 @@ func TestSVGOpaqueVectorPaintOmitsOpacityAttributes(t *testing.T) {
 		t.Fatalf("opaque SVG paints should not add redundant opacity attributes: %s", got)
 	}
 }
+
+
+func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}}
+	events := []paintEvent{
+		{paint: &graphics.PaintOperation{
+			Path: path, Fill: true, Stroke: true,
+			FillColor: color.RGBA{R: 128, A: 128},
+			StrokeColor: color.RGBA{B: 64, A: 64},
+			LineWidth: 1,
+		}},
+		{text: &graphics.TextOperation{
+			FontName: "Helvetica", FontSize: 12, Text: "A",
+			Color: color.RGBA{G: 128, A: 128},
+			Matrix: graphics.Identity(),
+		}},
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(events, 10, 10, 10, 10)
+	if err != nil { t.Fatal(err) }
+	stream := string(content)
+	for _, fragment := range []string{
+		"/GS128 gs", "/GS064 gs",
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 RG",
+		"0.000000 1.000000 0.000000 rg",
+		"f\n", "S\n",
+	} {
+		if !strings.Contains(stream, fragment) {
+			t.Errorf("PDF alpha content missing %q: %s", fragment, stream)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{
+		"/ExtGState <<", "/GS128 ", "/GS064 ",
+		"/ca 0.501961 /CA 0.501961", "/ca 0.250980 /CA 0.250980",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF alpha resource missing %q", fragment)
+		}
+	}
+}
+
+func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
+	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
+	want := []uint8{0, 255}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("pdfAlphaKeys() = %v, want %v", got, want)
+	}
+}
