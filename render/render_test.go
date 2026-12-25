@@ -8684,3 +8684,69 @@ func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF output is missing a page or vector stroke operator: %s", pdf)
 	}
 }
+
+
+// TestRenderPublicDomainDoreTreeAcrossBackends exercises a substantial
+// public-domain Level 1 PostScript document, not a hand-written test snippet.
+func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
+	if err != nil {
+		t.Fatalf("read public-domain Dore tree fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG Dore tree fixture: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode Dore tree PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
+		t.Fatalf("Dore tree PNG dimensions = %v; want 612x612", got)
+	}
+	nonTransparent := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y += 8 {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x += 8 {
+			_, _, _, alpha := pngImage.At(x, y).RGBA()
+			if alpha != 0 {
+				nonTransparent++
+			}
+		}
+	}
+	if nonTransparent == 0 {
+		t.Fatal("Dore tree PNG contains no sampled painted pixels")
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG Dore tree fixture: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode Dore tree JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
+		t.Fatalf("Dore tree JPEG dimensions = %v; want 612x612", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG Dore tree fixture: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, "fill=") {
+		t.Fatalf("Dore tree SVG is missing vector fill geometry")
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF Dore tree fixture: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
+		!strings.Contains(pdf, " f") {
+		t.Fatalf("Dore tree PDF is missing a page or vector fill content")
+	}
+}
