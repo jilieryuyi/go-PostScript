@@ -134,14 +134,42 @@ func TestGraphicsSaveRestoreOperatorsAreRegistered(t *testing.T) {
 }
 
 
-func TestShowPageIsSinglePageDeliveryMarker(t *testing.T) {
+func TestShowPageTracksDeliveredPagesWithoutChangingOperandStack(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(8, 4, 100)
-	if err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
-	if err := registry.Execute("showpage", context); err != nil { t.Fatalf("showpage: %v", err) }
-	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("showpage operand stack depth = %d; want 1", got) }
-	if !registry.Has("showpage") { t.Fatal("standard registry missing showpage") }
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := context.PagesDelivered(); got != 0 {
+		t.Fatalf("initial delivered pages = %d; want 0", got)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(42)}); err != nil {
+		t.Fatal(err)
+	}
+	for want := uint64(1); want <= 2; want++ {
+		if err := registry.Execute("showpage", context); err != nil {
+			t.Fatalf("showpage %d: %v", want, err)
+		}
+		if got := context.PagesDelivered(); got != want {
+			t.Fatalf("delivered pages after showpage = %d; want %d", got, want)
+		}
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("showpage operand stack depth = %d; want 1", got)
+	}
+	if !registry.Has("showpage") {
+		t.Fatal("standard registry missing showpage")
+	}
+}
+
+func TestDeliverPageRejectsNilContext(t *testing.T) {
+	var context *ExecutionContext
+	if err := context.DeliverPage(); err == nil {
+		t.Fatal("nil context delivered a page without error")
+	}
+	if got := context.PagesDelivered(); got != 0 {
+		t.Fatalf("nil context delivered pages = %d; want 0", got)
+	}
 }
 
 func TestEOClipOperatorFromSourceUsesEvenOddRule(t *testing.T) {
