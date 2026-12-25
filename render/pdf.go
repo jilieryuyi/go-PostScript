@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"compress/zlib"
+	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
 	"image/color"
@@ -800,6 +801,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	fontResources := make(map[string]pdfFontResource)
     imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
+	imageNamesByDigest := make(map[[32]byte]string)
 	for _, event := range events {
         if event.image != nil {
             operation := *event.image
@@ -828,8 +830,21 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
                 }
             }
             if !hasTransparency { alpha = nil }
-            name := fmt.Sprintf("Im%d", len(imageResources)+1)
-            imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb, Alpha:alpha})
+            // Identical decoded image samples can share one page-local PDF
+            // XObject. Keep the placement matrix and clipping on each paint
+            // event; only the immutable pixel resource is reused.
+            digestHash := sha256.New()
+            fmt.Fprintf(digestHash, "%d:%d:%t:", bounds.Dx(), bounds.Dy(), alpha != nil)
+            _, _ = digestHash.Write(rgb)
+            _, _ = digestHash.Write(alpha)
+            var digest [32]byte
+            copy(digest[:], digestHash.Sum(nil))
+            name := imageNamesByDigest[digest]
+            if name == "" {
+                name = fmt.Sprintf("Im%d", len(imageResources)+1)
+                imageNamesByDigest[digest] = name
+                imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb, Alpha:alpha})
+            }
             content.WriteString("q\n")
             fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
             for _, clipPath := range operation.ClipPaths {
