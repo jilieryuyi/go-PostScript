@@ -1,3 +1,12 @@
+## Increment 4121 — sheared-CTM text positioning across vector backends
+
+- User confirms `go test ./... -json -timeout=300s` passes on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`; mark Increment 4120 VERIFIED.
+- Added an end-to-end `ashow` regression under a non-axis-aligned affine CTM. It checks the first and second glyph origins and the composed text matrix in both SVG and PDF output.
+- The fixture exercises both the transformed glyph advance and the separately transformed `ashow` displacement, including the page's y-axis inversion in SVG/PDF serialization.
+- Validation: the user's full-suite pass predates this new test. Run the focused sheared-CTM test and full suite on the latest HEAD before marking Increment 4121 VERIFIED.
+- Next: extend text-matrix coverage to non-orthogonal font matrices and nonzero FontMatrix translation, then check PDF text rendering/extraction behavior against the same geometry.
+
+
 ## Increment 4120 — validate ToUnicode CMap block limits and invalid scalars
 
 - User confirms `go test ./... -json -timeout=300s` passes on HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126`; mark Increment 4119 VERIFIED.
