@@ -1,3 +1,13 @@
+## Increment 4032 — zero-length dash gaps on native cubic paths (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including the Increment 4030 odd-pattern/negative-phase render regression and Increment 4031 closed-cubic seam regression.
+- Added `TestDashPathNativeCubicZeroLengthGapsRemainContinuous` in `graphics/state_test.go`.
+- Exercise a native cubic path with dash pattern `[2 0]`, where zero-length off intervals must not split the visible stroke or introduce artificial caps.
+- Assert exactly one continuous run, multiple retained cubic pieces, and unchanged path endpoints.
+- No production code change; the test locks down existing `dashNativeSubpath` zero-gap handling.
+- Test commit: `325a06eeda7f24ac46efba0a7de1b1a5d8e0f5cc`.
+- Validation pending for this new test. Run gofmt, the focused graphics regression, and `go test ./... -json -timeout=300s` on latest main.
+
 ## Increment 4031 — join native cubic dash runs across closed-path seams (2026-12-26)
 
 - Inspected the shared native-curve dash splitter and identified the closed-path seam as a boundary requiring direct coverage.
