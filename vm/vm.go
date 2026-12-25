@@ -275,6 +275,7 @@ type ExecutionContext struct {
 	randomState            uint32
 	executionGuard         *executionGuard
 	identity               *executionContextIdentity
+	pagesDelivered         uint64
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
@@ -298,6 +299,28 @@ func (c *ExecutionContext) AttachGraphicsState(state *graphics.State) error {
 		return fmt.Errorf("vm: nil graphics state")
 	}
 	c.GraphicsState = state
+	return nil
+}
+
+// PagesDelivered reports how many page-delivery markers this execution has processed.
+func (c *ExecutionContext) PagesDelivered() uint64 {
+	if c == nil {
+		return 0
+	}
+	return c.pagesDelivered
+}
+
+// DeliverPage records a PostScript page-delivery operation such as showpage.
+// It deliberately does not clear or replace GraphicsState: a renderer that
+// needs page snapshots must capture them at the delivery boundary.
+func (c *ExecutionContext) DeliverPage() error {
+	if c == nil {
+		return fmt.Errorf("vm: nil execution context")
+	}
+	if c.pagesDelivered == ^uint64(0) {
+		return ErrExecutionLimit
+	}
+	c.pagesDelivered++
 	return nil
 }
 
