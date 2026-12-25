@@ -681,3 +681,12 @@
 - Added source-level coverage for selecting Helvetica at 24 points and rendering text, plus an error-atomicity test proving a zero size returns `ErrRangeCheck` without consuming operands. Added `selectfont` to the registered-operator coverage list.
 - No Go tests were executed in this editing environment. Run `gofmt -w vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestGraphicsSelectFont' -count=1`, and `go test ./... -json -timeout=300s` on the latest main revision.
 - `selectfont` currently resolves the built-in standard font catalog; document-defined font dictionaries and custom Encoding vectors remain outside this increment.
+
+
+## Increment 3949 — implement PostScript `currentfont` (2026-12-25)
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed after Increment 3948, including the new `selectfont` source-execution and error-atomicity tests.
+- Implemented and registered `currentfont`. It requires an attached graphics state and a selected font, checks operand-stack capacity before mutation, and pushes a font dictionary snapshot carrying the current font name and FontMatrix.
+- Added source-level coverage for `/Helvetica 18 selectfont currentfont`, including reconstruction of the selected font and its scaled matrix, plus a no-current-font error test. Added `currentfont` to the standard operator registration test.
+- No Go tests were executed in this editing environment. Validate with `gofmt -w vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestGraphicsCurrentFont' -count=1`, and `go test ./... -json -timeout=300s`.
+- The returned dictionary is a snapshot of the renderer's current font metadata; it does not yet preserve arbitrary document-defined font dictionary entries or custom encodings.
