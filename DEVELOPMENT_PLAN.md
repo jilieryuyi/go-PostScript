@@ -3777,3 +3777,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Ask for: `git rev-parse HEAD`, `git status --short`, `git diff -- render/render_test.go`, and the current numbered test source around lines 2260–2320. Then run the two focused tests on the synchronized revision before the full suite.
 - Validation: current main source and recent commits were fetched and verified; no Go tests were executed in this editing environment. The user's reported failures remain valid for their tested checkout but cannot be attributed to the fetched main source until revisions are reconciled.
 - Next: once the checkout is synchronized, fix only the assertions that fail against the exact committed source; then continue the nested `gsave`/`grestore` text-transform and origin audit.
+
+## Increment 4017 — correct the remaining shear matrix D expectations
+
+- User reran the transform regressions and now reports only the shear/non-uniform test failing: emitted SVG D is +0.03 while the assertion expected -0.03; emitted PDF D is -0.03 while the assertion expected +0.03. The earlier B-sign and rotated-basis failures are no longer present in this report.
+- Rechecked the current main test source and corrected only the D expectations: PDF `(A,B,C,D) = (0.02,-0.005,0.0025,-0.03)`; SVG `(A,B,C,D) = (0.02,-0.005,-0.0025,0.03)`.
+- Clarified the test comment: the parser's device-space convention negates the CTM's second row (B and D); SVG then additionally negates C and D for its Y-down glyph basis.
+- Production rendering code is unchanged because the reported values are consistent with the existing backend coordinate conversions; this is a regression-test expectation correction.
+- Validation: change committed to main. Tests have not been executed in this environment; the user must rerun the focused shear/rotation tests and the full suite. No pass is claimed.
+- Next: verify the transform regressions pass, then add targeted nested `gsave`/`grestore` tests to ensure text matrix and origin snapshots use the correct restored CTM.
