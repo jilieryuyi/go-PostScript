@@ -1,3 +1,12 @@
+## Increment 3978 — extended Roman Core 14 AFM metrics (2026-12-26)
+
+- Added `core14ExtendedRomanMetricAdvances` in `graphics/font.go` for nine Adobe StandardEncoding extended Roman glyph names across all twelve Core 14 faces: AE, OE, ae, oe, Oslash, Lslash, germandbls, oslash, and lslash.
+- Values were read from the corresponding Adobe Core 14 AFM files. Courier faces use fixed 600-unit advances; Helvetica and Times use their exact face-specific widths.
+- Updated `glyphNameAdvance` to consult the extended glyph table after the fi/fl ligature table and before the existing base/placeholder metric fallback.
+- Added `TestCore14ExtendedRomanGlyphMetricsMatchAFM` and `TestShowUsesCore14ExtendedRomanAFMAdvance`, covering StringWidth and graphics text positioning across all 108 face/glyph combinations. Existing raster fallback remains unchanged.
+- Commits: `2084d0c78568a2cee6ab0d2d54bbf8238dceee3f` (implementation), `89bed660993dc78599a499f8e894e36fd0209da9` (tests).
+- **Validation pending:** the repository's Go CI run for the earlier compile-fix commit is still queued, and no local Go test runner is available through the GitHub integration. Run focused graphics tests and the full suite on this increment before marking it verified.
+
 ## Increment 3977 — remove stale glyphCode reference (2026-12-26)
 
 - User reported a package compile failure: `graphics/font.go:254:130: undefined: glyphCode` in `Font.StringWidth`.
