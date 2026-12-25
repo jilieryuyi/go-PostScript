@@ -828,3 +828,58 @@ func TestGraphicsStateSavesAndRestoresSelectedFont(t *testing.T) {
 		t.Fatalf("restored font = %+v, selected=%v; want %+v", got, ok, helvetica)
 	}
 }
+
+
+func TestSetCMYKConvertsAndValidatesColorants(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		c, m, y, k float64
+		want color.RGBA
+	}{
+		{name: "cyan", c: 1, want: color.RGBA{G: 255, B: 255, A: 255}},
+		{name: "magenta", m: 1, want: color.RGBA{R: 255, B: 255, A: 255}},
+		{name: "yellow", y: 1, want: color.RGBA{R: 255, G: 255, A: 255}},
+		{name: "black", k: 1, want: color.RGBA{A: 255}},
+		{name: "mixed", c: 0.25, m: 0.5, y: 0.75, k: 0.2, want: color.RGBA{R: 153, G: 102, B: 51, A: 255}},
+		{name: "white", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := state.SetCMYK(test.c, test.m, test.y, test.k); err != nil {
+				t.Fatalf("SetCMYK: %v", err)
+			}
+			if err := state.MoveTo(0, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(1, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("stroke color = %+v, want %+v", got, test.want)
+			}
+		})
+	}
+	for _, invalid := range [][4]float64{
+		{-0.1, 0, 0, 0}, {0, 1.1, 0, 0}, {0, 0, math.NaN(), 0},
+		{0, 0, 0, math.Inf(1)},
+	} {
+		if err := state.SetCMYK(invalid[0], invalid[1], invalid[2], invalid[3]); !errors.Is(err, ErrInvalidNumber) {
+			t.Errorf("SetCMYK(%v) error = %v, want ErrInvalidNumber", invalid, err)
+		}
+	}
+	var nilState *State
+	if err := nilState.SetCMYK(0, 0, 0, 0); !errors.Is(err, ErrNilSurface) {
+		t.Fatalf("nil SetCMYK error = %v, want ErrNilSurface", err)
+	}
+}
