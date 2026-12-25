@@ -3714,3 +3714,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Preserve paint ordering, font/Encoding snapshots, clipping snapshots, and compact operations for ordinary text. Existing renderer regression `TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences` exercises SVG and PDF behavior.
 - Validation: source committed directly to `main`. An attempt to clone `main` into the execution container failed because DNS could not resolve `github.com`; therefore `gofmt`, the focused Go test, and `go test ./... -json -timeout=300s` could not be run. Runtime validation remains pending. Do not mark the regression fixed until the focused test and full suite pass in a Go-enabled checkout.
 - Next: run the focused ligature test and full suite; if successful, continue with text-run placement regressions covering mixed ordinary/ligature glyphs and character-spacing operators.
+
+## Increment 4010 — enforce ligature boundaries in the SVG backend
+
+- The user reports the SVG ligature regression still emits one `ffiffl` text node after the graphics-state Show change. Treat that observed backend output as authoritative; do not assume the state-layer split alone is sufficient.
+- Add an SVG serialization boundary that decodes each original character code through the captured Encoding, emits each multi-scalar glyph as its own SVG text element, and groups adjacent ordinary single-scalar glyphs.
+- Calculate each emitted run's device-space origin from the captured text matrix and the glyph's AFM advance, preserving layout when a multi-scalar glyph is separated from neighboring glyphs.
+- Extend `render/render_test.go` with a focused mixed ligature/ordinary run test asserting decoded fragments, grouping, and glyph-advance-based origins. The existing end-to-end `TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences` remains the reported integration regression.
+- Validation: committed directly to `main`. A fresh local clone again failed because this environment cannot resolve `github.com`; `gofmt`, focused tests, and the full Go suite could not be executed. Runtime validation remains pending and no test pass is claimed.
+- Next: run `gofmt -w graphics/state.go render/svg.go render/render_test.go`, the two focused ligature tests, and `go test ./... -json -timeout=300s`. If green, inspect mixed text runs under `ashow`/`widthshow` and PDF glyph positioning.
