@@ -11297,3 +11297,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** source and regression test committed; execution has not been performed in this environment.
 - **Commits:** `4681c3da93c24025ace65535a640488e89fbf849` (parser fix), `dbe8c65a86978a8066cd9d06d34ba8e6f306958d` (regression test).
 - **Next:** run focused and full tests; then continue checking PDF name escaping and resource-reference token boundaries.
+
+
+### Increment 4117 — expose the failing PDF page-dictionary invariant (2026-12-26)
+- [x] Re-investigate the repeated 120 user-reported vector-page serialization failures after Increment 4116.
+- [x] Trace the reported error text to the page-dictionary validation gate, which runs before the nested `/Resources` category parser. This confirms that the previous resource-category whitespace change is not the failing check.
+- [x] Split the compound page validation condition into explicit measurements and include `/Type`, `/Parent`, `/Contents`, and `/Resources` key counts plus required-token results in the error. This makes the next failing run identify the exact invariant rather than collapsing every cause into `invalid rendering options`.
+- [ ] Run the three reported vector-page regressions and the full test suite; use the expanded diagnostic to implement the narrowly scoped root-cause fix.
+- **Validation:** diagnostic change committed; tests have not been run in this environment.
+- **Commit:** `e4edadd5e1656eec67513657414ae788be099cbb`.
+- **Next:** obtain one updated failing-test diagnostic and fix the specific page-dictionary scanner/serialization mismatch; do not weaken resource validation speculatively.
