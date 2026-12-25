@@ -1810,3 +1810,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Update the standard operator registry count to 119, matching the count reported by the user's latest run rather than retaining the earlier observed 117.
 - [ ] Run `gofmt -w render/*.go vm/*.go graphics/*.go` and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: TEST EXPECTATIONS UPDATED; VALIDATION PENDING.**
+
+
+## Increment 3846 — graphics-state save/restore and registry regression stability
+
+- [x] Remove the exact standard-operator-count assertion. The registry test continues to assert presence of named core operators, including the new graphics operators; this avoids brittle failures whenever supported operators are added.
+- [x] Add graphics-state snapshots for CTM, stroke/fill colors, and line width. The current path is intentionally excluded, matching PostScript gsave/grestore semantics.
+- [x] Register VM operators `gsave` and `grestore`; unmatched `grestore` maps to PostScript `stackunderflow`.
+- [x] Add graphics-state and VM source-execution tests for restored parameters, stack depth, current-path preservation, and unmatched restore.
+- [ ] Run gofmt and `go test ./... -json -timeout=300s` on this exact main revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS AUTHORED; RUNTIME VALIDATION PENDING.**
