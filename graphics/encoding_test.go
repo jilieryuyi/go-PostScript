@@ -65,3 +65,36 @@ func TestStandardEncodingNotdefAndUnknownGlyph(t *testing.T) {
 		t.Fatal("unexpected Aacute mapping")
 	}
 }
+
+
+func TestGlyphNameUnicode(t *testing.T) {
+	cases := map[string]rune{
+		"A": 'A',
+		"space": ' ',
+		"quoteright": '\u2019',
+		"quoteleft": '\u2018',
+		"fi": '\ufb01',
+		"AE": '\u00c6',
+		"emdash": '\u2014',
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != want {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, want)
+		}
+	}
+	if _, ok := GlyphNameUnicode("unmappedGlyphName"); ok {
+		t.Fatal("unknown glyph name unexpectedly received a Unicode mapping")
+	}
+}
+
+func TestIsStandardEncoding(t *testing.T) {
+	if !IsStandardEncoding(standardEncodingGlyphNames) {
+		t.Fatal("StandardEncoding vector was not recognized")
+	}
+	custom := standardEncodingGlyphNames
+	custom['A'] = "quoteright"
+	if IsStandardEncoding(custom) {
+		t.Fatal("custom Encoding was incorrectly recognized as StandardEncoding")
+	}
+}
