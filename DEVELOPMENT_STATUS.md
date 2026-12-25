@@ -616,3 +616,11 @@
 - Updated existing graphics and VM tests to expect final text position `(27.34, 24)` for the two-character fixture; the second glyph remains at `(18.67, 22)`.
 - User-reported validation checkpoint: the complete suite passed after Increment 3938. This correction has not yet been executed; focused and full tests must be run on this exact revision.
 - The previous implementation undercounted only the final text cursor displacement; the current fix aligns with PostScript `ashow` semantics.
+
+
+## Increment 3941 — malformed widthshow character payload regression (2026-12-25)
+
+- Added a focused VM regression where the third widthshow operand has IntegerKind but an invalid Go payload type. The operator must return PostScript typecheck and preserve all four operands.
+- This complements the corrected operand-order cases for out-of-range character codes and non-integer character objects, covering the separate malformed-payload guard in operatorWidthShow.
+- No production code changed.
+- **Validation:** not run in this GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, and go test ./... -json -timeout=300s on the exact latest main revision.
