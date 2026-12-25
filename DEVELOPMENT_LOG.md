@@ -16034,3 +16034,11 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected SVG text RGB serialization to unpremultiply `color.RGBA` channels consistently with its existing opacity attribute.
 - Added tests covering independently translucent fill/stroke colors and opaque output.
 - Updated the development plan and status. Runtime validation for this increment is pending.
+
+## 2026-12-25 — Increment 3945: PDF vector/text alpha preservation
+- User reported the full Go suite passed after the preceding SVG alpha-preservation increment.
+- Added content-driven PDF ExtGState resources and applied alpha to vector fill, stroke, and text operations.
+- Converted premultiplied RGBA channels to unassociated RGB for PDF color operators.
+- Kept differing fill/stroke alpha independent by emitting separate paint operators; equal-alpha combined paint retains the combined PDF operator.
+- Added focused tests for opacity values, RGB conversion, text opacity, ExtGState references, alpha ordering, and resource-key parsing.
+- Updated plan/status/log. Runtime validation is pending.
