@@ -520,3 +520,16 @@ func TestRenderEPSGrayscaleImageToPNGAndRejectVectorLoss(t *testing.T){
  if _,err:=RenderSVG(source,&svgOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("SVG error=%v",err)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("PDF error=%v",err)}
 }
+
+
+func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
+ source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage\n%%EOF\n")
+ var pngOutput bytes.Buffer
+ if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
+ decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
+ for x,want:=range []color.RGBA{{R:255,A:255},{G:255,A:255},{B:255,A:255}}{if got:=color.RGBAModel.Convert(decoded.At(x,0)).(color.RGBA);got!=want{t.Fatalf("PNG pixel %d=%+v want %+v",x,got,want)}}
+ var jpegOutput bytes.Buffer
+ if _,err:=RenderJPEG(source,&jpegOutput,100,color.Black,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
+ decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));if err!=nil{t.Fatal(err)}
+ if decodedJPEG.Bounds().Dx()!=3||decodedJPEG.Bounds().Dy()!=1{t.Fatalf("JPEG bounds=%v",decodedJPEG.Bounds())}
+}
