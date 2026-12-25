@@ -1341,3 +1341,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute six Tier-1 mutation fuzz campaigns only after all four package coverage gates are independently verified at exactly 100.0%.
 - **Progress: profile inventory and exact baseline 5/5 complete; implementation/verification 0/7. Status: MEASURED BASELINE ESTABLISHED; VM TEST WORK IS NEXT.**
 - Environment limitation: this session can read and update GitHub text files but has no executable repository checkout or remote Go shell. Do not claim tests, coverage reruns, or fuzz campaigns were executed here. Do not make unverified Go source/test edits. CI ignored.
+
+
+### Increment 3802-A — uncovered function hotspot map
+Static mapping of zero-count profile ranges to their enclosing declarations further narrows the next test batches:
+- VM top hotspots: `NewStandardOperatorRegistryWithError` 109 statements; `ExecuteWithOptions` 64; `operatorFor` 14; `operatorReadLine` 13; `scanFileBinaryObjectSequence`, `equalObjects`, `operatorReadHexString`, and `operatorReadString` 12 each; `InitializeDictionaries` 12.
+- VM next tier includes `scanFileToken` 11, `bindChildrenWithActivePath` 10, `operatorIfElse`/`operatorForall`/`operatorPutInterval`/`stringSearch` 7 each, plus file/string/stack/numeric operator helpers.
+- Object hotspots: `equalDictionaryKey` 6; `convertNode` 5; `validateDictionaryKey` and `BytesAvailable` 3 each; `SetAccess` (composite) 2; `Flush` 2.
+- [ ] First VM test batch: inspect registry construction and execution-option validation/error paths; add grouped table-driven cases to existing VM tests.
+- [ ] Second VM batch: cover file/string tokenization and binary-object scanning, then equality and dictionary initialization paths.
+- **Note:** this is static source/profile mapping only; it does not claim tests or coverage were rerun. Preserve the profile-derived statement totals above as the baseline until regenerated from a runnable checkout.
