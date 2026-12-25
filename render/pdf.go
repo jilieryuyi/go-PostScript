@@ -1435,7 +1435,12 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	fontKeys := make([]string, 0, len(fonts))
-	for key := range fonts { fontKeys = append(fontKeys, key) }
+	for key, resource := range fonts {
+		if !validPDFImageResourceName(key) || !validPDFImageResourceName(resource.BaseFont) {
+			return nil
+		}
+		fontKeys = append(fontKeys, key)
+	}
 	sort.Strings(fontKeys)
 	nextObjectNumber := 5 + len(fontKeys)
 	for _, key := range fontKeys {
