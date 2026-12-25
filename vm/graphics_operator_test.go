@@ -129,3 +129,14 @@ func TestGraphicsSaveRestoreOperatorsAreRegistered(t *testing.T) {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
+
+
+func TestShowPageIsSinglePageDeliveryMarker(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(42)}); err != nil { t.Fatal(err) }
+	if err := registry.Execute("showpage", context); err != nil { t.Fatalf("showpage: %v", err) }
+	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("showpage operand stack depth = %d; want 1", got) }
+	if !registry.Has("showpage") { t.Fatal("standard registry missing showpage") }
+}
