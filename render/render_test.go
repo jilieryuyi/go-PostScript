@@ -2695,7 +2695,7 @@ func TestValidatePDFCrossReference(t *testing.T) {
 }
 func TestValidatePDFObjectReferences(t *testing.T) {
 	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
-	offsets := []int{0, 0, 36, 72}
+	offsets := []int{0, 0, 34, 69}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -2703,8 +2703,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "all references resolve", output: valid, offsets: offsets},
-		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 39, 60}, wantErr: true},
-		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 36, 57}, wantErr: true},
+		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
+		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
