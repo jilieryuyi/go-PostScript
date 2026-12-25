@@ -6156,7 +6156,9 @@ func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T)
 
 	cmap := string(firstCMap)
 	for _, expected := range []string{
-		`1 begincodespacerange\n<00> <FF>\nendcodespacerange`,
+		`1 begincodespacerange
+<00> <FF>
+endcodespacerange`,
 		"<00> <0041>",
 		"<80> <D83DDE42>",
 		"<FF> <005A>",
