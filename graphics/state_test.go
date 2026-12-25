@@ -2278,3 +2278,54 @@ func TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore(t *testing.T) {
 		t.Fatalf("graphics state depth = %d; want 0", got)
 	}
 }
+
+func TestDashPathCarriesTinyDashPhaseAcrossLineAndCubicSegments(t *testing.T) {
+	const firstLength = 2.525e-11
+	const secondLength = 2.475e-11
+	mid := Point{X: firstLength}
+	end := Point{X: firstLength + secondLength}
+	path := []Subpath{{
+		Points: []Point{{}, mid, end},
+		Segments: []PathSegment{
+			{Command: PathSegmentLine, End: mid},
+			{
+				Command: PathSegmentCubic,
+				Control1: Point{X: firstLength + secondLength/3},
+				Control2: Point{X: firstLength + 2*secondLength/3},
+				End: end,
+			},
+		},
+	}}
+	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
+	if len(runs) != 50 {
+		t.Fatalf("tiny dash phase across line and cubic produced %d runs; want 50", len(runs))
+	}
+
+	// The line/cubic boundary falls halfway through an on interval. The
+	// corresponding run must retain both native command types.
+	foundCrossSegmentRun := false
+	for i, run := range runs {
+		if len(run.Segments) < 2 {
+			continue
+		}
+		hasLine, hasCubic := false, false
+		for j, segment := range run.Segments {
+			switch segment.Command {
+			case PathSegmentLine:
+				hasLine = true
+			case PathSegmentCubic:
+				hasCubic = true
+			default:
+				t.Fatalf("run %d segment %d has unexpected command %q", i, j, segment.Command)
+			}
+		}
+		if hasLine && hasCubic {
+			foundCrossSegmentRun = true
+			break
+		}
+	}
+	if !foundCrossSegmentRun {
+		t.Fatal("no dash run remained continuous across the line/cubic boundary")
+	}
+}
+
