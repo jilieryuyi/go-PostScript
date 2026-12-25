@@ -664,7 +664,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	objects := make([]objectOffset, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
-		if offset <= 0 || offset >= xrefOffset {
+		if offset < 0 || offset >= xrefOffset {
 			return fmt.Errorf("object %d has invalid reference-scan offset %d: %w", number, offset, ErrInvalidOptions)
 		}
 		objects = append(objects, objectOffset{number: number, offset: offset})
