@@ -494,7 +494,6 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		if event.paint == nil { continue }
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
-		if operation.Fill && operation.Stroke { return nil, nil, nil, fmt.Errorf("render: combined fill and stroke operation is unsupported") }
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
 			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
@@ -512,9 +511,8 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		}
 		content.WriteString("q\n")
 		fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
-		if operation.Fill {
-			writePDFColor(&content, operation.FillColor, "rg")
-		} else {
+		if operation.Fill { writePDFColor(&content, operation.FillColor, "rg") }
+		if operation.Stroke {
 			writePDFColor(&content, operation.StrokeColor, "RG")
 			width := operation.LineWidth
 			if width == 0 { width = 1 }
@@ -527,10 +525,19 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
 			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 		}
-		if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, nil, err }
-		if operation.Fill {
-			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
-		} else { content.WriteString("S\n") }
+		if operation.Fill && operation.Stroke && len(operation.DashArray) == 0 {
+			if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
+			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("B*\n") } else { content.WriteString("B\n") }
+		} else {
+			if operation.Fill {
+				if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
+				if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
+			}
+			if operation.Stroke {
+				if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, nil, err }
+				content.WriteString("S\n")
+			}
+		}
 		content.WriteString("Q\n")
 	}
 	for name, resource := range fontResources { resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap); fontResources[name] = resource }
