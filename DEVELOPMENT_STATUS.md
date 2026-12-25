@@ -1299,3 +1299,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `Flush` missing-writer and missing-reader endpoint cases.
 - The previously reported Object blocks now have targeted tests authored across composite access, dictionary key validation/equality, conversion, availability, and flush paths. Fresh coverage is still required to identify any residual/unreachable blocks.
 - No Go tests executed here; do not treat the coverage target as closed until user-run results confirm it. CI ignored.
+
+
+## Increment 3809 — built-in operator nil-context matrix
+- Added one table-driven test covering all 109 built-in operator implementations using the exact name/function pairs from the standard registry constructor.
+- Each implementation is invoked directly with a nil context; every case must return an error without panicking.
+- This covers shared defensive entry paths only. Operand/type/access/range branches for the VM operator families remain open.
+- No Go execution performed here; continue test authoring before asking for user validation. CI ignored.

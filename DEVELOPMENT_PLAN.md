@@ -1428,3 +1428,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add `Flush` tests for writable/readable access modes with missing host endpoints.
 - [ ] Reconcile any remaining Object zero-count blocks after the complete suite is rerun; distinguish impossible defensive branches from reachable behavior before changing implementation.
 - **Progress: 2/3 checklist items complete (66.7%). Status: REPORTED OBJECT GAPS NOW HAVE TARGETED TESTS AUTHORED; FRESH PROFILE PENDING.**
+
+
+## Increment 3809 — complete built-in nil-context matrix
+- [x] Generate a table from the standard registry's actual name-to-function registration list (109 built-ins).
+- [x] Invoke every built-in implementation directly with a nil execution context and require a safe error rather than panic/success.
+- [ ] Continue branch-specific valid/invalid operand cases for operator families; the nil-context matrix is only a common defensive-path layer and does not replace those tests.
+- **Progress: 2/3 checklist items complete (66.7%). Status: 109-BUILTIN NIL-CONTEXT MATRIX AUTHORED; OPERATOR SEMANTIC BRANCHES OPEN.**
+- Tests are authored but not executed in this session. User validation remains deferred until the planned operator-family cases are added. CI ignored.

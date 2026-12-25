@@ -91361,3 +91361,134 @@ func TestOperatorRegistryNilAndScopeRegistrationBranches(t *testing.T) {
 		t.Fatal("duplicate scope operator registration succeeded")
 	}
 }
+
+
+// TestEveryBuiltinOperatorRejectsNilExecutionContext calls the complete
+// standard operator set through its implementation function, not registry
+// dispatch, so each operator's own nil-context guard is exercised.
+func TestEveryBuiltinOperatorRejectsNilExecutionContext(t *testing.T) {
+	operators := []struct {
+		name     string
+		operator OperatorFunc
+	}{
+		{name: "dup", operator: operatorDup},
+		{name: "exch", operator: operatorExch},
+		{name: "pop", operator: operatorPop},
+		{name: "clear", operator: operatorClear},
+		{name: "count", operator: operatorCount},
+		{name: "countdictstack", operator: operatorCountDictStack},
+		{name: "dictstack", operator: operatorDictStack},
+		{name: "cleardictstack", operator: operatorClearDictStack},
+		{name: "countexecstack", operator: operatorCountExecStack},
+		{name: "execstack", operator: operatorExecStack},
+		{name: "add", operator: operatorAdd},
+		{name: "sub", operator: operatorSub},
+		{name: "mul", operator: operatorMul},
+		{name: "div", operator: operatorDiv},
+		{name: "idiv", operator: operatorIDiv},
+		{name: "mod", operator: operatorMod},
+		{name: "dict", operator: operatorDict},
+		{name: "def", operator: operatorDef},
+		{name: "begin", operator: operatorBegin},
+		{name: "end", operator: operatorEnd},
+		{name: "currentdict", operator: operatorCurrentDict},
+		{name: "load", operator: operatorLoad},
+		{name: "store", operator: operatorStore},
+		{name: "where", operator: operatorWhere},
+		{name: "systemdict", operator: operatorSystemDict},
+		{name: "userdict", operator: operatorUserDict},
+		{name: "exec", operator: operatorExec},
+		{name: "cvs", operator: operatorCVS},
+		{name: "cvrs", operator: operatorCVRS},
+		{name: "bind", operator: operatorBind},
+		{name: "if", operator: operatorIf},
+		{name: "ifelse", operator: operatorIfElse},
+		{name: "repeat", operator: operatorRepeat},
+		{name: "loop", operator: operatorLoop},
+		{name: "exit", operator: operatorExit},
+		{name: "stop", operator: operatorStop},
+		{name: "stopped", operator: operatorStopped},
+		{name: "for", operator: operatorFor},
+		{name: "forall", operator: operatorForall},
+		{name: "array", operator: operatorArray},
+		{name: "length", operator: operatorLength},
+		{name: "maxlength", operator: operatorMaxLength},
+		{name: "known", operator: operatorKnown},
+		{name: "undef", operator: operatorUndef},
+		{name: "get", operator: operatorGet},
+		{name: "put", operator: operatorPut},
+		{name: "aload", operator: operatorAload},
+		{name: "astore", operator: operatorAstore},
+		{name: "copy", operator: operatorCopy},
+		{name: "index", operator: operatorIndex},
+		{name: "roll", operator: operatorRoll},
+		{name: "mark", operator: operatorMark},
+		{name: "cleartomark", operator: operatorClearToMark},
+		{name: "counttomark", operator: operatorCountToMark},
+		{name: "string", operator: operatorString},
+		{name: "token", operator: operatorToken},
+		{name: "read", operator: operatorRead},
+		{name: "bytesavailable", operator: operatorBytesAvailable},
+		{name: "write", operator: operatorWrite},
+		{name: "closefile", operator: operatorCloseFile},
+		{name: "flushfile", operator: operatorFlushFile},
+		{name: "readhexstring", operator: operatorReadHexString},
+		{name: "readstring", operator: operatorReadString},
+		{name: "writestring", operator: operatorWriteString},
+		{name: "writehexstring", operator: operatorWriteHexString},
+		{name: "readline", operator: operatorReadLine},
+		{name: "getinterval", operator: operatorGetInterval},
+		{name: "putinterval", operator: operatorPutInterval},
+		{name: "search", operator: operatorSearch},
+		{name: "anchorsearch", operator: operatorAnchorSearch},
+		{name: "eq", operator: operatorEqual},
+		{name: "ne", operator: operatorNotEqual},
+		{name: "lt", operator: operatorLessThan},
+		{name: "le", operator: operatorLessEqual},
+		{name: "gt", operator: operatorGreaterThan},
+		{name: "ge", operator: operatorGreaterEqual},
+		{name: "and", operator: operatorAnd},
+		{name: "or", operator: operatorOr},
+		{name: "xor", operator: operatorXor},
+		{name: "not", operator: operatorNot},
+		{name: "bitshift", operator: operatorBitshift},
+		{name: "neg", operator: operatorNeg},
+		{name: "abs", operator: operatorAbs},
+		{name: "ceiling", operator: operatorCeiling},
+		{name: "floor", operator: operatorFloor},
+		{name: "round", operator: operatorRound},
+		{name: "truncate", operator: operatorTruncate},
+		{name: "sqrt", operator: operatorSqrt},
+		{name: "ln", operator: operatorLn},
+		{name: "log", operator: operatorLog},
+		{name: "sin", operator: operatorSin},
+		{name: "cos", operator: operatorCos},
+		{name: "atan", operator: operatorAtan},
+		{name: "exp", operator: operatorExp},
+		{name: "rand", operator: operatorRand},
+		{name: "srand", operator: operatorSRand},
+		{name: "rrand", operator: operatorRRand},
+		{name: "type", operator: operatorType},
+		{name: "readonly", operator: operatorReadOnly},
+		{name: "executeonly", operator: operatorExecuteOnly},
+		{name: "noaccess", operator: operatorNoAccess},
+		{name: "xcheck", operator: operatorXCheck},
+		{name: "rcheck", operator: operatorRCheck},
+		{name: "wcheck", operator: operatorWCheck},
+		{name: "cvx", operator: operatorCvx},
+		{name: "cvlit", operator: operatorCvlit},
+		{name: "cvi", operator: operatorCvi},
+		{name: "cvr", operator: operatorCvr},
+		{name: "cvn", operator: operatorCvn}
+	}
+	for _, tc := range operators {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.operator == nil {
+				t.Fatal("standard operator function is nil")
+			}
+			if err := tc.operator(nil); err == nil {
+				t.Fatal("operator accepted a nil execution context")
+			}
+		})
+	}
+}
