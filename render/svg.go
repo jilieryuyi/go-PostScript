@@ -39,10 +39,27 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		}
 	}
 	output.WriteString("</svg>\n")
-	if _, err := io.Copy(writer, strings.NewReader(output.String())); err != nil { return info, fmt.Errorf("render: write SVG: %w", err) }
+	if err := writeSVG(writer, []byte(output.String())); err != nil { return info, fmt.Errorf("render: write SVG: %w", err) }
 	return info, nil
 }
 
 func svgColor(value color.RGBA) string {
 	return fmt.Sprintf("#%02x%02x%02x", value.R, value.G, value.B)
+}
+
+func writeSVG(writer io.Writer, data []byte) error {
+	for len(data) > 0 {
+		n, err := writer.Write(data)
+		if n < 0 || n > len(data) {
+			return io.ErrShortWrite
+		}
+		data = data[n:]
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return io.ErrShortWrite
+		}
+	}
+	return nil
 }
