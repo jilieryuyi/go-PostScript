@@ -15894,3 +15894,7 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced SVG's single io.WriteString call with a checked write loop. Partial writes continue; zero-progress and invalid write counts return io.ErrShortWrite; writer errors are propagated.
 - Added TestRenderSVGReportsShortWrites in the existing render/render_test.go; no new test file.
 - The user's full-suite pass is the baseline before this increment. This GitHub-only session did not run gofmt or go test on the changed revision.
+
+## 2026-12-25 — Increment 3853: PDF short-write regression
+- Confirmed RenderPDF delegates output to io.Copy and added TestRenderPDFReportsShortWrites using the shared shortWriteWriter fixture. This protects the existing complete-write behavior from regression; no production PDF writer change was needed.
+- User reported the preceding HEAD's full Go suite passed. This exact revision has not been run through gofmt or go test in this environment.
