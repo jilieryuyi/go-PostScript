@@ -1,3 +1,11 @@
+## Increment 3974 — cross-family Core 14 accented metric regression
+
+- Record the user's successful full-suite run after Increment 3973 as validation of the previous production change.
+- Add a table-driven graphics regression covering every glyph in `latinAccentMetricCodes` across all twelve Core 14 faces.
+- For each font/glyph pair, compare `Font.StringWidth` for the accented glyph name against the mapped base ASCII glyph, ensuring Helvetica, Times, and Courier variants use the same metric mapping.
+- Keep the regression in the existing `graphics/state_test.go`; do not add a dedicated test file.
+- Run focused graphics tests and the full suite on the resulting HEAD before marking this increment verified. Coverage targets remain non-blocking.
+
 ## Increment 3973 — use base AFM advances for accented Latin glyphs
 
 - Record the user's successful full-suite run after Increment 3972 as validation of the exact Unicode fallback advance regression.
