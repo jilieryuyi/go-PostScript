@@ -1174,3 +1174,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use measured zero-count blocks to add focused tests only to existing module test files; rerun the full suite and coverage gate.
 - [ ] Execute the six Tier-1 fuzz campaigns only after all four coverage gates pass.
 - **Progress: user-reported full-suite PASS recorded; per-package coverage and fuzz remain unmeasured here. No Go source/test changes. CI ignored.**
+
+
+## Increment 3787 — live tree and coverage-evidence audit (2026-12-25)
+- [x] Reconciled live `main` at start: `050cac27b16201b0d79f8345555d8fd8ab52afaf`.
+- [x] Audited the complete recursive Git tree (2,920 entries; not truncated); confirmed the tracked tree contains no generated `*.cover`, `*.out`, or `*.prof` coverage profile artifact.
+- [x] Rechecked the four-package coverage gate and existing Lexer/Parser coverage notes. Historical static test inventories and notes explicitly do not substitute for current `go tool cover` output.
+- [x] Rechecked the execution shell: Go `1.23.2` is installed, but the current directory is `/` and contains no project `go.mod` or checkout.
+- [ ] Obtain a runnable checkout or current retained profiles; execute `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` and capture all four package reports.
+- [ ] Add only profile-driven tests to the existing seven Go test files; reach exactly 100.0% in Lexer, Object, Parser, and VM.
+- [ ] Run six Tier-1 fuzz campaigns after all four coverage gates pass.
+- **Progress: evidence audit complete; executable coverage/fuzz work remains blocked by the absent checkout/profile. No source/test edits. CI ignored.**
