@@ -1852,6 +1852,67 @@ func TestBuildPDFMixedImageResourcesAllocateSoftMaskObjects(t *testing.T) {
 	}
 }
 
+func TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 4 4
+gsave
+newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+grestore
+showpage
+gsave
+newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+grestore
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local image clipping: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj
+", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("
+endobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	firstPage, secondPage := objectBody(4), objectBody(6)
+	for index, content := range []string{firstPage, secondPage} {
+		if !strings.Contains(content, "W
+n
+") || !strings.Contains(content, "/Im1 Do") {
+			t.Errorf("PDF page %d content is missing its image clip or paint: %s", index, content)
+		}
+	}
+	if !strings.Contains(firstPage, "1.000000 0.000000 l
+") ||
+		strings.Contains(firstPage, "2.000000 0.000000 l
+") {
+		t.Errorf("first PDF page does not retain only its narrow image clip: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, "2.000000 0.000000 l
+") ||
+		strings.Contains(secondPage, "1.000000 0.000000 l
+") {
+		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
+	}
+}
+ 
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
