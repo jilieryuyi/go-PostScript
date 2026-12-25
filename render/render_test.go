@@ -802,11 +802,24 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v; want gray 128",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
  pdfBytes:=pdfOutput.Bytes()
- for _,fragment:=range []string{"/XObject << /Im1 5 0 R >>","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
+ for _,fragment:=range []string{"/XObject << /Im1 ","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
   if !bytes.Contains(pdfBytes,[]byte(fragment)){t.Fatalf("PDF missing %q: %s",fragment,pdfBytes)}
  }
  imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
  if imageMarker<0{t.Fatalf("PDF image object missing: %s",pdfBytes)}
+ // Resolve the /Im1 resource reference instead of assuming an indirect
+ // object number. ExtGState, font, and image resources share the same
+ // document-wide object-number allocator.
+ const imageReference="/XObject << /Im1 "
+ referenceStart:=bytes.Index(pdfBytes,[]byte(imageReference))
+ if referenceStart<0{t.Fatalf("PDF image resource reference missing: %s",pdfBytes)}
+ var referencedImageObject int
+ if _,err:=fmt.Sscanf(string(pdfBytes[referenceStart+len(imageReference):]),"%d 0 R",&referencedImageObject);err!=nil||referencedImageObject<=0{t.Fatalf("invalid PDF image resource reference: %v",err)}
+ objectHeader:=[]byte(fmt.Sprintf("\\n%d 0 obj\\n",referencedImageObject))
+ if !bytes.Contains(pdfBytes,objectHeader){t.Fatalf("PDF /Im1 references missing object %d",referencedImageObject)}
+ imageObjectHeader:=bytes.LastIndex(pdfBytes[:imageMarker],objectHeader)
+ if imageObjectHeader<0{t.Fatalf("PDF /Im1 object %d is not the image object",referencedImageObject)}
+
  streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\n"))
  if streamMarker<0{t.Fatalf("PDF image stream missing: %s",pdfBytes)}
  streamStart:=imageMarker+streamMarker+len("stream\n")
