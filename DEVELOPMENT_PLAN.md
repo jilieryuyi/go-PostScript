@@ -1,3 +1,12 @@
+## Increment 4134 — correct the final mixed-widthshow glyph expectation
+
+- User's latest full-suite report confirms the raw EPS fixtures now parse and both SVG/PDF render; the sole remaining failure is the expected matrix for the third glyph in the mixed `ABA` sequence.
+- PostScript `widthshow` adds `wx/wy` only after each matching character. In `ABA` with comparison code `A`, the first A's spacing affects B and the following A; B does not receive spacing, and spacing after the final A cannot affect a glyph already painted.
+- Corrected the third glyph's expected SVG and PDF device-space y origin from `-4.274` to `8.726`. The actual output reported by the user is consistent with the operator semantics and the existing `graphics.State.WidthShow` implementation.
+- Test commit: `eecb56c02b413be04d3e3489d48bebc5d3f0e432`.
+- Validation: user's report establishes the exact emitted SVG/PDF operators; the corrected assertion still requires a focused test and fresh full-suite run. No test pass is claimed.
+- Next: rerun the mixed-widthshow regression and full suite; after verification, move on from this narrow text-spacing edge case to converter-level PS/EPS compatibility.
+
 ## Increment 4133 — make failing widthshow EPS fixtures unambiguous
 
 - User reports that both Increment 4130 and Increment 4131 still fail in `RenderSVG` with `document has no usable page bounds`, despite the previous escaped-newline correction.
