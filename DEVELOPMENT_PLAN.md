@@ -1,3 +1,10 @@
+## Increment 4118 — expose the exact PDF font validation failure
+
+- The supplied rerun still fails at the page font validation stage after the dictionary-boundary serializer fix. The stage label alone did not distinguish a bad font dictionary from a malformed/mismatched ToUnicode reference or CMap stream.
+- Refined PDF font validation errors to report the failing condition: indirect-object read failure, top-level /Type cardinality, /Type /Font presence, top-level /ToUnicode cardinality/reference, or CMap /Length/stream validation.
+- This is diagnostic instrumentation, not a claim that the 21 reported failures are fixed. Next action is to rerun the focused tests and use the now-specific error to fix the actual remaining invariant.
+- Validation: not run in this environment.
+
 ## Increment 4117 — preserve nested PDF Encoding dictionary boundaries
 
 - Fixed both vector PDF font serializers: append `/ToUnicode` as a sibling entry, then close the outer font dictionary. Do not trim the final `>>` from the serialized font prefix, because it may close the nested `/Encoding` dictionary.
