@@ -98,6 +98,11 @@ func (s *State) SetRGB(r,g,b float64) error {
 	return nil
 }
 
+// SetGray sets an opaque neutral gray for subsequent stroke and fill operations.
+func (s *State) SetGray(gray float64) error {
+	return s.SetRGB(gray, gray, gray)
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
@@ -170,6 +175,23 @@ func clipLine(a,b *Point,xmin,ymin,xmax,ymax float64)bool{
 	p:=[4]float64{-dx,dx,-dy,dy}; q:=[4]float64{a.X-xmin,xmax-a.X,a.Y-ymin,ymax-a.Y}
 	for i:=0;i<4;i++{if p[i]==0{if q[i]<0{return false};continue};r:=q[i]/p[i];if p[i]<0{if r>t1{return false};if r>t0{t0=r}}else{if r<t0{return false};if r<t1{t1=r}}}
 	orig:=*a;a.X=orig.X+t0*dx;a.Y=orig.Y+t0*dy;b.X=orig.X+t1*dx;b.Y=orig.Y+t1*dy;return true
+}
+
+// RectFill fills an axis-aligned rectangle in user space and consumes the current path.
+func (s *State) RectFill(x, y, width, height float64) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !finite(x, y, width, height) {
+		return ErrInvalidNumber
+	}
+	s.NewPath()
+	if err := s.MoveTo(x, y); err != nil { return err }
+	if err := s.LineTo(x+width, y); err != nil { return err }
+	if err := s.LineTo(x+width, y+height); err != nil { return err }
+	if err := s.LineTo(x, y+height); err != nil { return err }
+	if err := s.ClosePath(); err != nil { return err }
+	return s.Fill()
 }
 
 // Fill paints all closed contours using the even-odd rule and clears the path.
