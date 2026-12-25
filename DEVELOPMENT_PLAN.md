@@ -5,7 +5,9 @@
 - Add a partially transparent DeviceGray image regression that verifies the image XObject retains exactly one gray sample per pixel and references a separate 8-bit DeviceGray soft-mask XObject.
 - Inflate both the grayscale image stream and its soft-mask stream and compare their exact sample payloads, rather than relying only on PDF dictionary text.
 - Validation: the user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The new focused regression and digest assertions have been committed but have not yet been executed in this GitHub editing environment; run `gofmt`, focused PDF image tests, and the full suite in a Go-enabled checkout. No CI wait is required.
-- Next: extend color-space-aware image resource deduplication coverage to repeated gray paints and mixed RGB/gray payloads, then validate page-local image resource numbering and multipage PDF resource isolation.
+- Extend `TestPDFPreservesDeviceGrayImageSamples` to paint the same grayscale pixels twice at different transforms and verify one shared `/Im1` resource while neutral RGB remains a distinct `/Im2` resource.
+- Add `TestPDFImageResourcesArePageLocal` to build a two-page PDF where both pages independently use the name `/Im1`, then verify the page dictionaries point to different indirect image objects and each page retains its own DeviceGray/DeviceRGB stream samples.
+- Validation: the user reports the full suite passed on the previous main revision; these additional deduplication, soft-mask, digest, and multipage regressions are committed but have not yet been executed in this GitHub editing environment. Run `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` in a Go-enabled checkout.
 
 ## Increment 4068 — emit native DeviceGray PDF image XObjects
 
