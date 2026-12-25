@@ -226,6 +226,11 @@ func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Col
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil JPEG writer")
 	}
+	// Reject invalid encoder settings before parsing or executing potentially
+	// expensive PostScript input, matching RenderJPEGPages.
+	if quality < 1 || quality > 100 {
+		return document.Info{}, raster.ErrInvalidJPEGQuality
+	}
 	if background == nil {
 		background = color.White
 	}
