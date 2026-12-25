@@ -3670,3 +3670,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep the production resource-key implementation unchanged: pdfFontResourceKey already incorporates the complete 256-entry Encoding table, so different snapshots should resolve to distinct resource names while identical snapshots can still be reused.
 - Validation: run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls -count=1, and go test ./... -json -timeout=300s. GitHub editing connection cannot execute Go tests.
 - Next: inspect font-resource reuse for repeated identical snapshots and continue practical PS/EPS corpus compatibility checks.
+
+## Increment 4004 — reconcile reported graphics test parser error with main
+
+- Re-fetch graphics/encoding_test.go from main and verify the reported line 121.
+- Current main file is 196 lines; line 121 begins func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions, not a comma. A full-line scan finds no detached comma-only line.
+- Current main graphics/encoding.go is 254 lines and contains no repeated tail declarations.
+- Do not make speculative source edits when the reported syntax defect is absent from the current branch. The failure likely came from a stale, modified, or different local checkout; establish the exact tested revision and working-tree contents.
+- Ask the user to capture git rev-parse HEAD, git status --short, git diff -- graphics/encoding_test.go, and numbered lines 112–128 from the actual test directory. Synchronize main and rerun after resolving any local divergence.
+- Validation remains pending in a Go-enabled checkout.
