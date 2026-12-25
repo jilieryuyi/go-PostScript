@@ -2488,6 +2488,45 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildPDFWithFontResourcesErrPreservesValidationErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		content []byte
+		fonts   map[string]pdfFontResource
+		images  []pdfImageResource
+	}{
+		{
+			name:  "unsafe font resource",
+			fonts: map[string]pdfFontResource{"F/1": {BaseFont: "Helvetica"}},
+		},
+		{
+			name: "invalid image sample lengths",
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2},
+			}},
+		},
+		{
+			name:    "unresolved image reference",
+			content: []byte("/Missing Do\n"),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, err := buildPDFWithFontResourcesErr(test.content, 10, 10, test.fonts, test.images)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("error = %v; want ErrInvalidOptions", err)
+			}
+			if len(pdf) != 0 {
+				t.Fatalf("invalid input produced %d PDF bytes", len(pdf))
+			}
+			if got := buildPDFWithFontResources(test.content, 10, 10, test.fonts, test.images); len(got) != 0 {
+				t.Fatalf("compatibility wrapper produced %d PDF bytes for invalid input", len(got))
+			}
+		})
+	}
+}
+
 func TestBuildPDFWithFontResourcesRejectsUnsafeFontNames(t *testing.T) {
 	tests := []struct {
 		name  string
