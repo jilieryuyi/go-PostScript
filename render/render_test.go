@@ -2698,7 +2698,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	objects := []string{
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>",
+		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
 		"<< /Length 0 >>\nstream\n\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
@@ -2718,6 +2718,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badOutput := bytes.Replace(output.Bytes(), []byte("/Type /Font"), []byte("/Type /Pages"), 1)
 	if err := validatePDFResourceObjectTypes(badOutput, offsets, resources, len(badOutput)); err == nil {
 		t.Fatal("invalid font object type accepted")
+	}
+	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
+		t.Fatal("page font resource pointing to a non-font object was accepted")
+	}
+	badMaskReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 7 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskReference, offsets, resources, len(badMaskReference)); err == nil {
+		t.Fatal("image soft-mask reference pointing to its RGB image object was accepted")
 	}
 }
 func TestValidatePDFObjectReferences(t *testing.T) {
