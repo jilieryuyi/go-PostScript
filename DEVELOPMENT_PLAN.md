@@ -3855,3 +3855,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add `TestVectorBackendsPreserveFillColorAcrossShowPage` to set red once, paint on page 1, call `showpage`, and paint again without resetting the color.
 - Verify both SVG pages retain the red fill and both PDF page content streams encode the red fill operator. This covers another PostScript graphics-state parameter independently from page-local content/resource snapshots.
 - Validation: the user's full-suite pass applies to the preceding revision. The new regression has not yet been executed in a Go-enabled environment; run the focused test and complete suite before marking it verified.
+
+
+## Increment 4026 — verify stroke-style continuity across showpage
+
+- Record the user's successful full-suite run on the preceding main revision.
+- Add `TestVectorBackendsPreserveStrokeStyleAcrossShowPage`: set line width, cap, and join once, stroke on page 1, then stroke again after `showpage` without resetting those parameters.
+- Verify both SVG page documents retain the same width/square cap/bevel join, and PDF content operators contain one width/cap/join setting for each page.
+- This extends the cross-page graphics-state regression matrix to stroke parameters. The new test is committed but has not yet run in a Go-enabled environment; run the focused test and full suite before treating this increment as verified.
