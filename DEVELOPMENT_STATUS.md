@@ -1,3 +1,11 @@
+## Increment 3942 — PDF combined fill-and-stroke paint support (2026-12-25)
+
+- User reports the complete Go suite passed after the preceding PDF test corrections (HEAD `85623298ba30ba7f535500747c8172b6e4e8958e`).
+- PDF vector serialization now supports paint records with both Fill and Stroke set. Non-dashed paths use `B` or `B*` according to the fill rule, with independent fill/stroke colors and stroke parameters.
+- Dashed combined paints fill the original path and stroke the dashed path separately; this avoids incorrectly applying dash geometry to the fill.
+- Added focused tests for both fill rules, independent colors, stroke attributes, and dashed combined paints.
+- This increment has not been run by Go yet; validation is **pending**.
+
 # Development Status
 
 ## Increment 3941 — PDF regression assertion and alpha fixture hardening (2026-12-25)
