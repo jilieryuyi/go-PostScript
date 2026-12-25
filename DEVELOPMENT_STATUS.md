@@ -456,3 +456,12 @@
 - Added 2-bit and 4-bit two-row fixtures to verify that packed samples are byte-aligned independently on every scanline.
 - **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding Increment 3920 revision. The newly added 3921 test cases have not yet been run; gofmt and runtime validation remain pending.
 - **Next:** design procedure-backed image data sources as execution-stack continuations that preserve interpreter step limits, operand-stack atomicity, and PostScript error semantics.
+
+
+## Increment 3922 — procedure-backed image source execution design (2026-12-25)
+
+- Reviewed the VM execution loop and confirmed procedures are expanded onto the active bounded execution stack; each dispatched object and control marker consumes the existing execution budget.
+- Identified the correct integration point: an image-source continuation marker must sit beneath the source procedure's scheduled body and resume when that body completes. The continuation must not recursively call Interpreter.Execute, bypass Tick, or run arbitrary procedures inside a graphics operator callback.
+- Defined a shared accumulation contract for image, imagemask, and colorimage: preserve source procedure and image parameters in continuation state, collect readable string chunks until the expected packed byte count is satisfied, and let the existing graphics decoder enforce per-row byte alignment.
+- **Validation:** the user reported go test ./... -json -timeout=300s passing after Increment 3921. This design-only increment changes no runtime code and does not supersede that result.
+- **Next:** implement procedure-backed grayscale image as the first continuation consumer, retaining the existing direct-string fast path; then generalize to mask and RGB sources.
