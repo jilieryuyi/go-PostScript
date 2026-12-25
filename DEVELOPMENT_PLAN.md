@@ -3071,3 +3071,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This exercises global object-number allocation across page/content objects and page-local font/CMap resources without relying on hard-coded resource object numbers.
 - **Validation:** user reports the full `go test ./... -json -timeout=300s` suite passed on the preceding HEAD (`49c98b5`). This new regression is committed after that run and therefore still requires a fresh test run. No result is claimed for the new HEAD.
 - **Next:** validate font dictionaries and CMap stream offsets through XRef entries, then exercise a real multi-page PostScript file that changes font encoding between pages.
+
+
+## Increment 3972 — multi-page PDF encoding and Unicode mapping isolation
+
+- Strengthened `TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal` to use actual generated ToUnicode CMaps rather than placeholder streams. Both pages map character code 0x41 to different Unicode scalars (U+00C1 and U+00C5).
+- Each page now also has a complete StandardEncoding baseline with a distinct Differences override at code 65 (`/Aacute` versus `/Aring`). Assertions follow Page → Font → ToUnicode references and verify the emitted Differences arrays and exact UTF-16BE CMap mappings.
+- This covers the important interaction between page-local font objects, PostScript glyph-name encoding differences, and Unicode extraction mappings while the local resource name remains `/F1` on both pages.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding HEAD (`134e863`). The strengthened test was committed after that run; fresh execution on the current HEAD is still required. No local Go execution or gofmt/vet was available through the GitHub editing environment.
+- **Next:** test multi-page text emitted from real PostScript programs with encoding changes across `showpage`, then inspect PDF output with an independent parser/reader and validate all XRef offsets.
