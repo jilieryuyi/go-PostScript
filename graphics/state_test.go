@@ -637,3 +637,17 @@ func TestDashPatternZeroLengthGapsRemainContinuous(t *testing.T) {
 	if err:=state.Stroke();err!=nil{t.Fatal(err)}
 	for x:=3;x<13;x++{if got:=surface.RGBA().RGBAAt(x,4).A;got==0{t.Fatalf("zero-length gaps introduced a false break at x=%d",x)}}
 }
+
+func TestDashPhaseRestartsForEachSubpath(t *testing.T) {
+	surface,err:=raster.NewSurface(16,12);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{3,2},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(2,2);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(5,2);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(2,8);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(5,8);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	if got:=surface.RGBA().RGBAAt(3,2).A;got==0{t.Fatal("first subpath did not begin with an on dash")}
+	if got:=surface.RGBA().RGBAAt(3,8).A;got==0{t.Fatal("dash phase was not restarted for second subpath")}
+}
