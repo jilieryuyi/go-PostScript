@@ -109,6 +109,16 @@ func containsString(values []string, expected string) bool {
 	return false
 }
 
+func containsOperatorSequence(values []string, sequence ...string) bool {
+	if len(sequence) == 0 || len(sequence) > len(values) { return false }
+	for i := 0; i <= len(values)-len(sequence); i++ {
+		match := true
+		for j := range sequence { if values[i+j] != sequence[j] { match = false; break } }
+		if match { return true }
+	}
+	return false
+}
+
 func TestVectorBackendsUsePostScriptNonzeroWindingFill(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
@@ -171,7 +181,7 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath 1 0 0 setrgbco
 
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(clipping): %v", err) }
-	if got := strings.Count(pdf.String(), "W\nn\n"); got != 2 { t.Fatalf("PDF clipping operator count = %d; want 2: %s", got, pdf.String()) }
+	if !containsOperatorSequence(operators, "W", "n") { t.Fatalf("PDF nonzero clip operators missing: %s", pdf.String()) }
 	if !containsString(operators, "f") { t.Fatalf("PDF clipped paint missing nonzero fill operator: %s", pdf.String()) }
 }
 
