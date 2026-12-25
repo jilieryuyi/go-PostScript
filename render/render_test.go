@@ -2693,6 +2693,28 @@ func TestValidatePDFCrossReference(t *testing.T) {
 		})
 	}
 }
+func TestValidatePDFObjectReferences(t *testing.T) {
+	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
+	offsets := []int{0, 0, 36, 72}
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "all references resolve", output: valid, offsets: offsets},
+		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 39, 60}, wantErr: true},
+		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 36, 57}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectReferences(test.output, test.offsets, len(test.output))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectReferences() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	tests := []struct {
