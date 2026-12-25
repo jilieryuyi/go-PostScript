@@ -614,7 +614,7 @@ func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 	}
 	var svgDocument struct {
 		Images []struct {
-			Href string `xml:"href,attr"` 
+			Href string `xml:"href,attr"`
 		} `xml:"image"`
 	}
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
