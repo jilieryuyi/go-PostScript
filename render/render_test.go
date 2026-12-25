@@ -4467,6 +4467,19 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
+}	nonzeroGeneration := []byte("1 0 obj\\n<< /Pages 2 1 R >>\\nendobj\\n2 0 obj\\n<<>>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	nonzeroGenerationOffsets := []int{
+		0,
+		bytes.Index(nonzeroGeneration, []byte("1 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("2 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("3 0 obj")),
+	}
+	t.Run("existing object with unavailable nonzero generation is rejected", func(t *testing.T) {
+		err := validatePDFObjectReferences(nonzeroGeneration, nonzeroGenerationOffsets, len(nonzeroGeneration))
+		if err == nil {
+			t.Fatal("validatePDFObjectReferences() accepted a reference to generation 1")
+		}
+	})
 }
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
