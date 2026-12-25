@@ -5641,3 +5641,25 @@ func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
 		t.Fatalf("transparent alpha samples = %v; want %v", got, want)
 	}
 }
+
+
+func TestPDFRasterPixelSamplesRejectsInvalidRGBAStorage(t *testing.T) {
+	tests := []struct {
+		name   string
+		pixels *image.RGBA
+	}{
+		{name: "nil pixels"},
+		{name: "empty bounds", pixels: &image.RGBA{Rect: image.Rectangle{}}},
+		{name: "missing backing bytes", pixels: &image.RGBA{Pix: nil, Stride: 4, Rect: image.Rect(0, 0, 1, 1)}},
+		{name: "short row stride", pixels: &image.RGBA{Pix: make([]byte, 4), Stride: 3, Rect: image.Rect(0, 0, 1, 1)}},
+		{name: "truncated final row", pixels: &image.RGBA{Pix: make([]byte, 7), Stride: 4, Rect: image.Rect(0, 0, 1, 2)}},
+		{name: "overflowing row size", pixels: &image.RGBA{Stride: int(^uint(0) >> 1), Rect: image.Rect(0, 0, int(^uint(0)>>1), 2)}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, _, err := pdfRasterPixelSamples(test.pixels); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfRasterPixelSamples error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
