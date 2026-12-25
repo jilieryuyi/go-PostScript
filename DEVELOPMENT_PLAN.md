@@ -1,3 +1,12 @@
+## Increment 4082 — lock down multipage preflight and writer failures
+
+- Extended the pre-parse validation regression coverage to RenderPages, RenderPNGPages, RenderJPEGPages, and RenderSVGPages. Each must return ErrInvalidOptions for malformed input combined with invalid dimensions, proving the shared validation boundary is used by the page APIs.
+- Added an explicit precedence regression: RenderJPEGPages returns raster.ErrInvalidJPEGQuality when both JPEG quality and render options are invalid, before document parsing.
+- Audited destination-writer handling across PNG, JPEG, SVG, and PDF. Added failingWriter coverage asserting all four public writer APIs preserve the underlying destination error for errors.Is checks, and shortWriteWriter coverage for the PNG/JPEG encoders alongside the existing SVG/PDF checks.
+- No production-code change was needed: the shared option preflight and existing writer error paths satisfy the tested contract. The new tests are grouped in render/render_test.go.
+- Validation: tests committed directly to main. The user's full-suite pass applies to the revision before this increment; this GitHub editing environment cannot execute Go tests or gofmt. Run gofmt -w render/render_test.go, the focused RenderPageAPIs/Writer tests, then go test ./... -json -timeout=300s.
+- Next: inspect the VM's showpage/page-delivery error path and confirm page snapshot failures cannot leave partially returned page results; then resume PS/EPS input compatibility and output fidelity.
+
 ## Increment 4081 — preflight shared render options before parsing
 
 - Continued the converter API audit and found that the common render pipeline validated DPI, dimensions, pixel limits, and interpreter stack limits only after document.LoadProgram had parsed the input and page bounds had been extracted.
