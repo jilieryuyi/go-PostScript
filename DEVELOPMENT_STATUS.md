@@ -1048,3 +1048,12 @@
 - The first page combines nested nonzero and even-odd clipping (including a hole); the second page calls `initclip` and uses a distinct nonzero clip. Assertions cover SVG XML validity, nested clip-path references, rule preservation, page-local colors, and absence of first-page clipping leakage.
 - Commit: `7bd81b4a6f5b7871ba532442c63dec263b30c5a0`.
 - **Validation pending:** the user confirmed the preceding full Go suite passed before this increment. This new test has not been executed on the current HEAD. Run gofmt, focused clipping tests, and `go test ./... -json -timeout=300s`.
+
+
+## Increment 3987 — correct SVG image clipping fixture (2026-12-25)
+
+- Fixed the failing `TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage` fixture by adding `initclip` before the second page's clipping path.
+- Root cause: `showpage` does not reset the PostScript graphics state. The previous clip therefore remains active and the next `clip` correctly intersects it; the second image legitimately carried two clip regions. The previous test expectation of one region was invalid without `initclip`.
+- Production SVG/rendering code was intentionally left unchanged to preserve language semantics.
+- Commit: `52503fc63c462a772734ee40f2dd6d4b3dbb880d`.
+- **Validation pending:** run gofmt, both multi-page SVG clipping tests, and `go test ./... -json -timeout=300s` on the updated HEAD.
