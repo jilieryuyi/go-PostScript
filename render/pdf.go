@@ -251,6 +251,21 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if err != nil || !bytes.Contains(body, []byte("/Type /Page")) || !bytes.Contains(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
+		for _, font := range page.fonts {
+			if !bytes.Contains(body, []byte(fmt.Sprintf("/%s %d 0 R", font.name, font.object))) {
+				return ErrInvalidOptions
+			}
+		}
+		for _, alpha := range page.alphas {
+			if !bytes.Contains(body, []byte(fmt.Sprintf("/GS%03d %d 0 R", alpha.value, alpha.object))) {
+				return ErrInvalidOptions
+			}
+		}
+		for _, image := range page.images {
+			if !bytes.Contains(body, []byte(fmt.Sprintf("/%s %d 0 R", image.Name, image.ObjectNumber))) {
+				return ErrInvalidOptions
+			}
+		}
 		content, err := objectBody(page.contentObject)
 		if err != nil || !bytes.Contains(content, []byte("stream\n")) || !bytes.Contains(content, []byte("endstream")) {
 			return ErrInvalidOptions
@@ -261,6 +276,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if font.toUnicodeObject != 0 {
+				if !bytes.Contains(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
+					return ErrInvalidOptions
+				}
 				cmap, err := objectBody(font.toUnicodeObject)
 				if err != nil || !bytes.Contains(cmap, []byte("stream\n")) || !bytes.Contains(cmap, []byte("endstream")) {
 					return ErrInvalidOptions
@@ -279,6 +297,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
+				if !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
+					return ErrInvalidOptions
+				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
 				if err != nil || !bytes.Contains(mask, []byte("/Subtype /Image")) || !bytes.Contains(mask, []byte("/DeviceGray")) {
 					return ErrInvalidOptions
