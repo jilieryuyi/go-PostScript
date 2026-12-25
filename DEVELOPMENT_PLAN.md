@@ -2385,3 +2385,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** SVG text is native vector text, not an embedded bitmap. Browser font substitution can still affect glyph appearance; only the current printable-ASCII encoding/AFM-supported font subset is accepted by show.
 - **Next:** implement PDF text using standard Type 1 base-font resources and the same ordered paint stream.
+
+
+## Increment 3901 — native PDF text serialization
+
+- [x] Merge path and text paint operations in shared sequence order for the PDF backend.
+- [x] Add PDF Type 1 standard base-font resources for the 12 Courier, Helvetica, and Times faces with WinAnsiEncoding.
+- [x] Emit text color, 1000-unit font selection, composed text matrix, baseline origin, clipping, and hexadecimal PDF string operands.
+- [x] Extend page resource dictionaries, object numbering, xref entries, and trailer size for dynamically used fonts while preserving the no-font four-object PDF layout.
+- [x] Add end-to-end paint-order/resource/content-stream tests and unsupported-font/non-finite-origin cases.
+- [ ] Run gofmt, focused render tests, and the full suite on this exact revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** The text backend is limited to the existing AFM-supported printable-ASCII subset and standard PDF base fonts; no font embedding or Unicode shaping is claimed.
+- **Next:** raster glyph painting so PNG/JPEG include the captured text runs.

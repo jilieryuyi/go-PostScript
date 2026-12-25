@@ -237,3 +237,15 @@
 - **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3900 has not been executed or formatted in this environment; do not treat the previous test result as validation of this increment.
 - **Format status:** SVG supports native output for the currently bounded text subset; SVG remains PARTIAL because of unsupported encodings/font embedding and image/advanced paint gaps. PNG/JPEG/PDF do not yet paint text.
 - **Next:** PDF native text with standard Type 1 base-font resources and ordered content operations.
+
+
+## Increment 3901 — native PDF text serialization (2026-12-25)
+
+- PDF generation now merges path and text events by shared sequence number, preserving paint order.
+- Added Type 1 standard base-font objects for Courier, Helvetica, and Times families (12 supported faces), referenced from the page Font resources dictionary with WinAnsiEncoding.
+- Text content streams emit the recorded fill color, 1000-unit Tf, composed Tm matrix, baseline origin, clipping paths, and hexadecimal Tj strings.
+- PDF object counts, resource references, xref offsets, and trailer Size now account for dynamically used fonts; the original four-object structure remains unchanged when no text fonts are used.
+- Added end-to-end PDF text/resource/order assertions and invalid-font/non-finite-origin tests in the existing render test file.
+- **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3901 has not been run or gofmt-verified in this environment; no current-revision test pass is claimed.
+- **Format status:** PDF text supports the current AFM-backed printable-ASCII subset with standard base-font substitution, not embedded font programs or Unicode shaping. PDF remains PARTIAL; PNG/JPEG still do not paint captured text.
+- **Next:** raster glyph painting for PNG/JPEG, with tests that inspect decoded output pixels.

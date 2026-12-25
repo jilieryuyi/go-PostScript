@@ -8,8 +8,11 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"math"
 	"strings"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 func TestRenderEPSFilledRectangle(t *testing.T) {
@@ -446,4 +449,28 @@ func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
     for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000 0.000000 -0.000000 0.012000 10.000000 80.000000)`} {
         if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
     }
+}
+
+
+func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A<&) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
+	pdf := output.String()
+	firstPath := strings.Index(pdf, " m\n")
+	textIndex := strings.Index(pdf, "BT\n/F1 1000 Tf")
+	secondPath := strings.LastIndex(pdf, " m\n")
+	if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex { t.Fatalf("PDF path/text paint order is incorrect: %s", pdf) }
+	for _, fragment := range []string{"/Font << /F1 5 0 R >>", "/Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding", "BT\n/F1 1000 Tf", "<413C26> Tj", "10.000000 80.000000 Tm"} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q: %s", fragment, pdf) }
+	}
+}
+
+func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
+	for _, name := range []string{"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique", "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"} {
+		if got, ok := pdfBaseFont(name); !ok || got != name { t.Errorf("pdfBaseFont(%q) = %q, %v", name, got, ok) }
+	}
+	if _, ok := pdfBaseFont("UnknownFont"); ok { t.Fatal("unknown font unexpectedly mapped to a PDF base font") }
+	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "UnknownFont"}}}, 10, 10, 10, 10); err == nil { t.Fatal("unsupported PDF font was accepted") }
+	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "Helvetica", Origin: graphics.Point{X: math.NaN()}}}}, 10, 10, 10, 10); err == nil { t.Fatal("non-finite text origin was accepted") }
 }
