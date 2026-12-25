@@ -552,3 +552,16 @@ func TestLineJoinGraphicsStateValidationAndRestore(t *testing.T) {
 	if state.LineJoin()!=0{t.Fatalf("restored join = %d; want miter",state.LineJoin())}
 	for _,join:=range []int{-1,3}{if err:=state.SetLineJoin(join);!errors.Is(err,ErrInvalidLineJoin){t.Fatalf("SetLineJoin(%d) error = %v",join,err)}}
 }
+
+
+func TestStrokeLineJoinOffscreenCoordinatesStayBounded(t *testing.T) {
+	surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(3);err!=nil{t.Fatal(err)}
+	if err:=state.SetLineJoin(0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1e100,1e100);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(1e100+1e90,1e100+2e90);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(1e100+2e90,1e100);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	for y:=0;y<8;y++{for x:=0;x<8;x++{if got:=surface.RGBA().RGBAAt(x,y);got.A!=0{t.Fatalf("offscreen join unexpectedly painted pixel (%d,%d): %+v",x,y,got)}}}
+}
