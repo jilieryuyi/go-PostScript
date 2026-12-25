@@ -1,4 +1,9 @@
 
+## 2026-12-26 — Increment 3969 page-local PDF font encoding integration
+- Added a real two-page PostScript-to-PDF test that changes the Helvetica Encoding for byte 0x41 from `Aacute` to `Aring` between pages.
+- Verifies each page gets an independent font object and ToUnicode stream and that mappings do not leak across pages.
+- The user's reported full-suite pass predates this test; post-change execution remains pending.
+
 ## 2026-12-26 — Increment 3968 end-to-end supplementary glyph PDF mapping
 - Added an end-to-end RenderPDF test for custom glyph-name Differences, verifying `uniD83DDE00` becomes `<D83DDE00>` in ToUnicode and a later `eacute` run is accumulated in the same font resource.
 - Also verifies that both text runs share one PDF font resource while preserving their Unicode extraction mappings.
