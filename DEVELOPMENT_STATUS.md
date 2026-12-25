@@ -1397,3 +1397,11 @@
 - The current remote source therefore cannot produce the exact reported parse error at that location. No speculative code change was made.
 - This strongly suggests the local test is running against a stale/different checkout, uncommitted local edits, or a different module directory. Need local HEAD/status/diff and actual numbered source lines to distinguish.
 - Validation not executed in this environment.
+
+## Increment 4005 — StandardEncoding digit mappings (2026-12-26)
+
+- Fixed the reported TestStandardEncodingGlyphsHaveUnicodeMappings failure.
+- Added zero, one, two, three, four, five, six, seven, eight, and nine to unicodeByGlyphName with their ASCII Unicode scalar values.
+- The existing table-wide regression test now covers all defined StandardEncoding glyph slots, including these digits.
+- Code commit: 77cd0cd550630e569c53443a255324a1935ba237.
+- Go tests have not been executed in this environment; awaiting user test results.
