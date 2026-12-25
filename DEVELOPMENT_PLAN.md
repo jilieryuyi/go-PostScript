@@ -1,3 +1,10 @@
+## Increment 4113 — separate raster soft-mask references from vector sample metadata
+
+- Fixed Raster PDF construction: its shared resource validator metadata previously used a one-byte placeholder alpha slice, which fails the Vector image-sample invariant for any image larger than one pixel.
+- The resource-object validator now checks the actual `/SMask` indirect reference when a soft-mask object is declared, without requiring sample bytes in this serialization-only metadata structure. Vector input sample lengths remain checked earlier by `validatePDFImageResources`; Raster samples remain checked by `validatePDFRasterPageSamples`.
+- Removed the fake alpha placeholder instead of allocating a duplicate full-size alpha buffer for metadata.
+- Validation: commit verified on `main`; Go tests were not executable through GitHub editing tools. Run `go test ./... -json -timeout=300s`.
+
 ## Increment 4112 — validate exact PDF stream payload boundaries across serializers
 
 - Fixed stream-length validation to use the declared `/Length` as the exact payload boundary, then accept either an immediate `endstream` or the permitted LF/CRLF separator before it. This supports both raster content streams (whose payload can end in LF) and the shared stream writer (which emits a separator EOL after payload).
