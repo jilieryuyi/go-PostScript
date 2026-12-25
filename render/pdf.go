@@ -293,6 +293,17 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
 	}
+	isWhiteSpace := func(value byte) bool {
+		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
+	}
+	isDelimiter := func(value byte) bool {
+		switch value {
+		case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+			return true
+		default:
+			return false
+		}
+	}
 	for number := 1; number < len(offsets); number++ {
 		start := offsets[number]
 		end := xrefOffset
@@ -309,31 +320,82 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 		if streamIndex := bytes.Index(body, []byte("stream\n")); streamIndex >= 0 {
 			body = body[:streamIndex]
 		}
+		tokens := make([]string, 0, 16)
 		for index := 0; index < len(body); {
-			if body[index] < '0' || body[index] > '9' {
+			value := body[index]
+			if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
 				index++
 				continue
 			}
-			if index > 0 && body[index-1] >= '0' && body[index-1] <= '9' {
+			if value == '%' {
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					index++
+				}
+				continue
+			}
+			if value == '/' {
+				index++
+				for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
+					index++
+				}
+				continue
+			}
+			if value == '(' {
+				depth := 1
+				index++
+				for index < len(body) && depth > 0 {
+					if body[index] == '\\' {
+						index += 2
+						continue
+					}
+					if body[index] == '(' {
+						depth++
+					} else if body[index] == ')' {
+						depth--
+					}
+					index++
+				}
+				continue
+			}
+			if value == '<' {
+				if index+1 < len(body) && body[index+1] == '<' {
+					index += 2
+					continue
+				}
+				index++
+				for index < len(body) && body[index] != '>' {
+					index++
+				}
+				if index < len(body) {
+					index++
+				}
+				continue
+			}
+			if value == '>' {
+				index++
+				if index < len(body) && body[index] == '>' {
+					index++
+				}
+				continue
+			}
+			tokenStart := index
+			for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
+				index++
+			}
+			if tokenStart == index {
 				index++
 				continue
 			}
-			target := 0
-			cursor := index
-			for cursor < len(body) && body[cursor] >= '0' && body[cursor] <= '9' {
-				digit := int(body[cursor] - '0')
-				if target > (len(offsets)-1-digit)/10 {
-					return ErrInvalidOptions
-				}
-				target = target*10 + digit
-				cursor++
+			tokens = append(tokens, string(body[tokenStart:index]))
+		}
+		for index := 0; index+2 < len(tokens); index++ {
+			if tokens[index+1] != "0" || tokens[index+2] != "R" {
+				continue
 			}
-			if cursor+4 <= len(body) && bytes.Equal(body[cursor:cursor+4], []byte(" 0 R")) {
-				if target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
-					return ErrInvalidOptions
-				}
+			target, err := strconv.Atoi(tokens[index])
+			if err != nil || target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
+				return ErrInvalidOptions
 			}
-			index = cursor
 		}
 	}
 	return nil
