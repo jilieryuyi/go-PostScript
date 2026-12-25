@@ -767,7 +767,8 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 }
 
 type pdfFontResource struct {
-	BaseFont string	Encoding [256]string
+	BaseFont string
+	Encoding [256]string
 	EncodingSet bool
 	ToUnicode []byte
 	ToUnicodeMap map[byte]rune
