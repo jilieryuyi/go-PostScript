@@ -373,6 +373,65 @@ func TestParseRepositoryEPSFixture(t *testing.T) {
 	if info.Title != "Simple epstopdf test" { t.Fatalf("fixture title = %q", info.Title) }
 }
 
+func TestParseExternalAndRepositoryPostScriptCorpus(t *testing.T) {
+	tests := []struct {
+		name string
+		path string
+		format Format
+		bounds Box
+		pages int
+		title string
+	}{
+		{
+			name: "public-domain-doretree",
+			path: "../testdata/postscript/doretree.ps",
+			format: FormatPostScript,
+			bounds: Box{0, 0, 612, 612},
+			pages: 1,
+			title: "dore.ps",
+		},
+		{
+			name: "repository-multipage",
+			path: "../testdata/postscript/multipage.ps",
+			format: FormatPostScript,
+			bounds: Box{0, 0, 40, 30},
+			pages: 2,
+		},
+		{
+			name: "public-domain-epstopdf",
+			path: "../testdata/postscript/test-simple.eps",
+			format: FormatEPS,
+			bounds: Box{0, 0, 100, 100},
+			pages: 0,
+			title: "Simple epstopdf test",
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source, err := os.ReadFile(tc.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			info, err := Parse(source)
+			if err != nil {
+				t.Fatalf("Parse(%s): %v", tc.path, err)
+			}
+			if info.Format != tc.format {
+				t.Errorf("Format = %v, want %v", info.Format, tc.format)
+			}
+			if got, ok := info.PageBounds(); !ok || got != tc.bounds {
+				t.Errorf("PageBounds() = %+v, %v; want %+v", got, ok, tc.bounds)
+			}
+			if info.Pages != tc.pages {
+				t.Errorf("Pages = %d, want %d", info.Pages, tc.pages)
+			}
+			if info.Title != tc.title {
+				t.Errorf("Title = %q, want %q", info.Title, tc.title)
+			}
+		})
+	}
+}
+
 func TestLoadProgramASCII(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n1 2 add\n")
 	info, program, err := LoadProgram(source)
