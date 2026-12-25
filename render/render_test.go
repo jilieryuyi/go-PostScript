@@ -3959,7 +3959,7 @@ func TestPDFDifferencesEscapesAllPDFNameDelimiterBytes(t *testing.T) {
 	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D#7BG#7D#2FH#25I ]"; got != want {
 		t.Fatalf("pdfDifferences() = %q, want escaped PDF name %q", got, want)
 	}
-	encoding[65] = "\tAé"
+	encoding[65] = "	Aé"
 	if got, want := pdfDifferences(encoding), "[ 65 /#09A#C3#A9 ]"; got != want {
 		t.Fatalf("pdfDifferences() = %q, want byte-wise escaped PDF name %q", got, want)
 	}
@@ -4185,39 +4185,39 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 
 
 func TestValidatePDFAlphaReferences(t *testing.T) {
-\ttests := []struct {
-\t\tname    string
-\t\tcontent string
-\t\twantErr bool
-\t}{
-\t\t{name: "no alpha state", content: "q Q"},
-\t\t{name: "canonical minimum", content: "/GS000 gs"},
-\t\t{name: "canonical maximum", content: "/GS255 gs"},
-\t\t{name: "multiple states", content: "/GS001 gs /GS128 gs /GS255 gs"},
-\t\t{name: "missing operand", content: "gs", wantErr: true},
-\t\t{name: "non-name operand", content: "128 gs", wantErr: true},
-\t\t{name: "noncanonical short name", content: "/GS1 gs", wantErr: true},
-\t\t{name: "out of range", content: "/GS256 gs", wantErr: true},
-\t\t{name: "nonnumeric name", content: "/GSabc gs", wantErr: true},
-\t}
-\tfor _, test := range tests {
-\t\tt.Run(test.name, func(t *testing.T) {
-\t\t\terr := validatePDFAlphaReferences([]byte(test.content))
-\t\t\tif (err != nil) != test.wantErr {
-\t\t\t\tt.Fatalf("validatePDFAlphaReferences(%q) error = %v, wantErr %v", test.content, err, test.wantErr)
-\t\t\t}
-\t\t})
-\t}
+	tests := []struct {
+		name    string
+		content string
+		wantErr bool
+	}{
+		{name: "no alpha state", content: "q Q"},
+		{name: "canonical minimum", content: "/GS000 gs"},
+		{name: "canonical maximum", content: "/GS255 gs"},
+		{name: "multiple states", content: "/GS001 gs /GS128 gs /GS255 gs"},
+		{name: "missing operand", content: "gs", wantErr: true},
+		{name: "non-name operand", content: "128 gs", wantErr: true},
+		{name: "noncanonical short name", content: "/GS1 gs", wantErr: true},
+		{name: "out of range", content: "/GS256 gs", wantErr: true},
+		{name: "nonnumeric name", content: "/GSabc gs", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFAlphaReferences([]byte(test.content))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFAlphaReferences(%q) error = %v, wantErr %v", test.content, err, test.wantErr)
+			}
+		})
+	}
 }
 
 func TestBuildVectorPagesPDFRejectsInvalidPageLocalAlphaReferences(t *testing.T) {
-\tfor _, content := range []string{"gs", "/GS256 gs", "/GSabc gs", "128 gs"} {
-\t\tt.Run(content, func(t *testing.T) {
-\t\t\tif _, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte(content)}}, 10, 10); err == nil {
-\t\t\t\tt.Fatalf("buildVectorPagesPDF accepted invalid ExtGState reference %q", content)
-\t\t\t}
-\t\t})
-\t}
+	for _, content := range []string{"gs", "/GS256 gs", "/GSabc gs", "128 gs"} {
+		t.Run(content, func(t *testing.T) {
+			if _, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte(content)}}, 10, 10); err == nil {
+				t.Fatalf("buildVectorPagesPDF accepted invalid ExtGState reference %q", content)
+			}
+		})
+	}
 }
 
 func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) {
