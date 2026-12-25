@@ -649,3 +649,10 @@
 - Corrected all three direct-stack widthshow fixtures (invalid character range, wrong character type, malformed integer payload) to push `wx`, `wy`, character, then string. The string is now actually at the top and `operatorWidthShow` reaches the intended validation branch.
 - Production operator semantics were already correct; the previous fixture revisions reversed the stack in the wrong direction. This increment supersedes those earlier incorrect fixture-order notes.
 - No tests have been executed in this editing environment. Validate this revision with `gofmt -w vm/graphics_operator_test.go`, `go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1`, and `go test ./... -json -timeout=300s`.
+
+
+## Increment 3945 — diagnose repeated widthshow dispatch mismatch (2026-12-25)
+
+- The current main source already pushes the invalid-character fixture as wx, wy, char, string, matching OperandStack.Push (append) and Peek(0) (last element). The production operatorWidthShow checks the top string, then the character at depth 1, and returns ErrRangeCheck for 256.
+- Because the identical requires-a-string failure was reported again despite that source being present, added explicit pre-dispatch assertions to the regression test: top-of-stack must be a string and depth 1 must be integer 256. This separates a stale/different test checkout or unexpected fixture mutation from a handler/registry problem and gives a precise failure message.
+- No production behavior changed. The latest GitHub main source was inspected directly; this environment cannot run Go tests. Please ensure the test checkout is updated to the latest main commit before rerunning go test ./vm -run TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode -count=1 and the full suite.
