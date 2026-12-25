@@ -3240,3 +3240,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - First-page expected image matrix: `2 0 0 2 0 2 cm`; second-page expected image matrix: `4 0 0 2 -1 1 cm`.
 - Correction commit: `0736cd4edc24f111a7cec34bf5bf8d8b83717d7e`.
 - Validation remains pending.
+
+
+### Increment 3992 validation correction
+
+- User-reported compile failure identified that newline escapes in several ordinary Go string literals in the PDF multi-page image regression had been written as physical newlines, causing `string literal not terminated`.
+- Replaced the complete affected test function with correctly escaped Go literals for PDF object delimiters, clipping operators, and path coordinates. The PostScript fixture and the page-specific matrix assertions are preserved.
+- Fix commit: `4ed5bc1877620d18ca0f6c9bec0adbe6c64cbac8`.
+- **Validation pending:** run gofmt, the focused regression, and the full Go suite on this fix.
