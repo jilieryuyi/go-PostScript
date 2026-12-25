@@ -1,5 +1,18 @@
 # Development Status
 
+## Latest implementation increment — 3861 (2026-12-25)
+- Replaced the brittle PDF nonzero-fill newline substring assertion with token-based inspection of the actual `stream` content. The test now checks for the exact `f` operator and rejects `f*`, excluding xref-table tokens.
+- Added typed `graphics.ClipRegion` snapshots carrying either nonzero or even-odd winding semantics. Save/restore and paint-operation snapshots deep-copy both path geometry and clip rule.
+- Implemented `State.ClipEvenOdd` and even-odd point-in-path clipping; existing `State.Clip` retains nonzero winding behavior.
+- Registered PostScript `eoclip` in the VM.
+- SVG emits `clip-rule="evenodd"` for even-odd clips and `nonzero` for default clips. PDF emits `W* n` for even-odd clips and `W n` for default clips.
+- Added tests for same-direction nested contours creating a hole under even-odd clipping, VM execution of `eoclip`, and SVG/PDF operator serialization.
+- Commits: robust PDF operator assertion `f9b67c2cfbf016b44cf9f168cc32ecb829312678`; graphics even-odd clipping `666b32a9278d16401b822a3077ebe2875f7874ba`; VM operator `75975890aac86b9ddee18ab0582dbc5b2d9d2d24`; SVG/PDF serialization `f2f01168c6aefe3161651259758ceae76a1cb019`, `2a4e9b1e36f7ef0dba8af545085da55e8748a4fc`, SVG format fix `a8572a5e55cbe7fd724c56bfb2447eb40d4d65a4`; tests `845bfece504f30c925ceefdc79b23b217c9deb0f`, `9c80536d43e2c7ff34ac49caf3d5fd354b19963a`, `b992bafb6a8f7fd5759d0b5514a2fc48bafec208`.
+- Runtime validation remains pending: no local Go checkout is available, so gofmt and `go test ./... -json -timeout=300s` were not run. No test pass is claimed.
+- PNG/JPEG/SVG/PDF remain PARTIAL overall; text/fonts, images, advanced paint semantics, multi-page PS, and real-file visual regression remain open.
+- 100% Go statement coverage remains a non-blocking long-term goal.
+
+
 ## Latest implementation increment — 3860 (2026-12-25)
 - Fixed the PDF nonzero-winding test: the old assertion searched for literal backslash-n text, while the backend correctly emits an `f` operator separated by actual newline bytes. The test now matches actual newline-delimited `f` and rejects newline-delimited `f*`.
 - SVG now serializes each paint operation's captured clipping paths as `clipPath` definitions in user space. Successive clip paths are chained through nested `clip-path` references, preserving intersection semantics and using the nonzero clip rule.
