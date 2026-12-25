@@ -1,3 +1,10 @@
+## Increment 3963 — validate JPEG settings before PostScript execution
+
+- Validate JPEG quality at the public multi-page conversion boundary before parsing/executing the input, avoiding expensive rendering work for a deterministically invalid encoder option.
+- Return the raster package's stable `ErrInvalidJPEGQuality` sentinel so callers can use `errors.Is`.
+- Add regression coverage proving both out-of-range boundaries are rejected before malformed input can produce a parser error.
+- Go tests cannot be run through the GitHub editing connection; the user's last reported full-suite pass predates increments 3962–3963.
+
 ## Increment 3962 — expose multi-page PNG and JPEG encoders
 
 - Add `RenderPNGPages` and `RenderJPEGPages` as public raster conversion APIs, reusing `RenderPages` so PostScript execution occurs once and page snapshots remain isolated.
