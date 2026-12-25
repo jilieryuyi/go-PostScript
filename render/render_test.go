@@ -5861,8 +5861,10 @@ func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
 		Pixels: rgbPixels, ColorSpace: graphics.ImageColorSpaceRGB,
 		Matrix: graphics.Matrix{A: 1, D: 1, TX: 2},
 	}
+	repeatedGrayOperation := grayOperation
+	repeatedGrayOperation.Matrix.TX = 4
 	content, _, resources, err := pdfContentOrderedWithImages(
-		[]paintEvent{{image: &grayOperation}, {image: &rgbOperation}}, 4, 1, 4, 1,
+		[]paintEvent{{image: &grayOperation}, {image: &rgbOperation}, {image: &repeatedGrayOperation}}, 6, 1, 6, 1,
 	)
 	if err != nil {
 		t.Fatalf("encode grayscale and RGB image resources: %v", err)
@@ -5878,11 +5880,14 @@ func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
 		!bytes.Equal(resources[1].RGB, []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
 		t.Fatalf("neutral RGB resource = %#v; want six RGB samples", resources[1])
 	}
-	if !bytes.Contains(content, []byte("/Im1 Do")) || !bytes.Contains(content, []byte("/Im2 Do")) {
-		t.Fatalf("image placements do not reference both resources: %s", content)
+	if got := strings.Count(string(content), "/Im1 Do"); got != 2 {
+		t.Fatalf("DeviceGray image placements = %d; want 2 placements sharing one resource", got)
+	}
+	if got := strings.Count(string(content), "/Im2 Do"); got != 1 {
+		t.Fatalf("DeviceRGB image placements = %d; want 1", got)
 	}
 
-	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 4, 1)
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 6, 1)
 	if err != nil {
 		t.Fatalf("build PDF with grayscale image resources: %v", err)
 	}
