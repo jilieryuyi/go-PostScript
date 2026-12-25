@@ -4,6 +4,8 @@
 - Branch: `main`
 - Documentation state is committed directly to `main`; see the repository commit history for the current HEAD.
 - Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
+- Active product priority: PS/EPS → JPG, PNG, SVG, PDF conversion; full PostScript LanguageLevel conformance is not required.
+- Active quality rule: write tests alongside feature work and aim toward 100% coverage, but never let a coverage threshold block conversion development. Historical coverage-gate checklist entries below are superseded by Increment 3827.
 
 ## Latest user-reported validation — 2026-12-25
 - User reports `go test ./... -json -timeout=300s` passed.
