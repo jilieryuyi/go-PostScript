@@ -10915,3 +10915,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFWrittenObjects -count=1`, and `go test ./... -json -timeout=300s` after this increment.
 - **Validation:** source and tests are committed to `main`; newline escapes in both implementation and fixture were re-read and corrected. No Go runtime is available in this session, so this increment's compilation and tests remain unverified.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
+
+
+### Increment 4001 — isolate PDF stream `/Length` parsing from strings and comments (2026-12-26)
+- [x] Reinspect Increment 4000's object-header check. The source contains the correct Go `\n` escape (a single backslash); the apparent doubled escape was only the serialized file-display representation, not a source defect.
+- [x] Harden stream-length validation so `/Length` is accepted only when its name token occurs in PDF syntax, not inside literal strings or comments.
+- [x] Require the `stream` marker used for payload-boundary calculation to be recognized at a PDF syntax position rather than by an unqualified byte-substring match.
+- [x] Add a regression with a misleading `/Length 1` inside a literal string before the actual stream `/Length 7`, adjusting subsequent xref offsets to preserve the fixture's object layout.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** implementation and regression committed to `main`; source and fixture were re-read. This session has no Go runtime, so formatting, compilation, and runtime tests remain pending.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
