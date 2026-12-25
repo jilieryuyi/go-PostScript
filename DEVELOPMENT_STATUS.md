@@ -1,3 +1,11 @@
+## Increment 4164 — DOS EPS slicing fix and TIFF preview tests (2026-12-26)
+
+- **Status:** IMPLEMENTED — PostScript slicing now computes its end from the already-validated offset/length pair outside the range-validation loop.
+- **Regression coverage:** valid TIFF preview after the PostScript and WMF sections; incomplete TIFF offset/length pairs; TIFF overlap with PostScript; TIFF out-of-bounds range.
+- **Validation:** not executed in this GitHub editing session. Run gofmt, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`.
+- **Commits:** `c6ddd9f4de316c481e73b57e4e1f5e31487007fc` (implementation), `e2a1bd282532cf12801f1d59dce88c2c1f47555` (regressions).
+- **Next:** verify focused/full tests; then inspect DOS EPS checksum and reserved header fields with valid/invalid fixtures.
+
 ## Increment 4163 — DOS EPS preview range validation (2026-12-26)
 
 - **Status:** IMPLEMENTED — PostScript, WMF preview, and TIFF preview ranges are checked for valid offset/length pairs, file bounds, and mutual overlap.
