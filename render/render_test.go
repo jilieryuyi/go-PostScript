@@ -2580,15 +2580,13 @@ func TestRenderPDFReusesFontResourceWhenEncodingIsRestored(t *testing.T) {
 	pdf := output.Bytes()
 	objectBody := func(number int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj
-", number))
+		header := []byte(fmt.Sprintf("%d 0 obj"+string([]byte{10}), number))
 		start := bytes.Index(pdf, header)
 		if start < 0 {
 			t.Fatalf("PDF object %d is missing", number)
 		}
 		start += len(header)
-		relativeEnd := bytes.Index(pdf[start:], []byte("
-endobj"))
+		relativeEnd := bytes.Index(pdf[start:], append([]byte{10}, []byte("endobj")...))
 		if relativeEnd < 0 {
 			t.Fatalf("PDF object %d has no endobj marker", number)
 		}
@@ -2649,8 +2647,7 @@ endobj"))
 	fontEncoding(second, "/Differences [ 65 /C ]", "<41> <0043>")
 
 	content := objectBody(4)
-	if strings.Count(content, "BT
-") != 3 ||
+	if strings.Count(content, "BT"+string([]byte{10})) != 3 ||
 		strings.Count(content, "/F1 1000 Tf") != 2 ||
 		strings.Count(content, "/F2 1000 Tf") != 1 ||
 		strings.Count(content, "<41> Tj") != 3 {
