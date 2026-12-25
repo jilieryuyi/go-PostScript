@@ -527,6 +527,13 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	}
 	return nil
 }
+func boolPDFTokenCount(present bool) int {
+	if present {
+		return 1
+	}
+	return 0
+}
+
 func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int) error {
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
@@ -624,6 +631,24 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			searchFrom = index + 1
 		}
 		return false
+	}
+	countPDFTokens := func(body, expected []byte) int {
+		count := 0
+		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
+			index := bytes.Index(body[searchFrom:], expected)
+			if index < 0 {
+				break
+			}
+			index += searchFrom
+			end := index + len(expected)
+			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
+			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
+			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, index) {
+				count++
+			}
+			searchFrom = index + 1
+		}
+		return count
 	}
 	validateStreamLength := func(body []byte) error {
 		lengthMarker := []byte("/Length ")
@@ -795,7 +820,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			imageNames[image.Name] = struct{}{}
 		}
 		body, err := objectBody(page.pageObject)
-		if err != nil || !containsPDFTokens(body, []byte("/Type /Page")) || !containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
+		if err != nil || !containsPDFTokens(body, []byte("/Type /Page")) ||
+			countPDFTokens(body, []byte("/Contents")) != 1 ||
+			countPDFTokens(body, []byte("/Resources")) != 1 ||
+			countPDFTokens(body, []byte("/Font")) != boolPDFTokenCount(len(page.fonts) > 0) ||
+			countPDFTokens(body, []byte("/ExtGState")) != boolPDFTokenCount(len(page.alphas) > 0) ||
+			countPDFTokens(body, []byte("/XObject")) != boolPDFTokenCount(len(page.images) > 0) ||
+			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
 		for _, font := range page.fonts {
