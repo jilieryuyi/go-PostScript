@@ -76,6 +76,55 @@ func TestParseBoxRejectsNonFiniteAndOverflow(t *testing.T) {
 	if _, _, err := parseBox("0 0 2 1", true); err != nil { t.Fatal(err) }
 }
 
+func TestRasterDimensions(t *testing.T) {
+	info := Info{HiResBoundingBox: &Box{LLX: 10, LLY: 20, URX: 110, URY: 220}}
+	tests := []struct {
+		name string
+		dpi float64
+		width, height int
+		want RasterSize
+	}{
+		{name: "default dpi", want: RasterSize{Width: 100, Height: 200}},
+		{name: "high resolution", dpi: 144, want: RasterSize{Width: 200, Height: 400}},
+		{name: "explicit dimensions", dpi: 300, width: 640, height: 480, want: RasterSize{Width: 640, Height: 480}},
+		{name: "width preserves aspect ratio", width: 50, want: RasterSize{Width: 50, Height: 100}},
+		{name: "height preserves aspect ratio", height: 50, want: RasterSize{Width: 25, Height: 50}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := info.RasterDimensions(tt.dpi, tt.width, tt.height)
+			if err != nil { t.Fatal(err) }
+			if got != tt.want { t.Fatalf("RasterDimensions() = %+v, want %+v", got, tt.want) }
+		})
+	}
+}
+
+func TestRasterDimensionsRejectInvalidOptions(t *testing.T) {
+	info := Info{BoundingBox: &Box{LLX: 0, LLY: 0, URX: 10, URY: 10}}
+	for _, tt := range []struct{name string; dpi float64; width, height int}{
+		{name: "negative dpi", dpi: -1},
+		{name: "nan dpi", dpi: math.NaN()},
+		{name: "infinite dpi", dpi: math.Inf(1)},
+		{name: "negative width", width: -1, height: 10},
+		{name: "negative height", width: 10, height: -1},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := info.RasterDimensions(tt.dpi, tt.width, tt.height); !errors.Is(err, ErrInvalidRasterOptions) {
+				t.Fatalf("error = %v, want ErrInvalidRasterOptions", err)
+			}
+		})
+	}
+	if _, err := (Info{}).RasterDimensions(72, 0, 0); !errors.Is(err, ErrMissingPageBounds) {
+		t.Fatalf("missing bounds error = %v, want ErrMissingPageBounds", err)
+	}
+	if _, err := (Info{BoundingBox: &Box{0, 0, 0, 10}}).RasterDimensions(72, 0, 10); !errors.Is(err, ErrInvalidRasterOptions) {
+		t.Fatalf("zero-width bounds error = %v, want ErrInvalidRasterOptions", err)
+	}
+	if _, err := info.RasterDimensions(math.MaxFloat64, 0, 0); !errors.Is(err, ErrInvalidRasterOptions) {
+		t.Fatalf("overflow error = %v, want ErrInvalidRasterOptions", err)
+	}
+}
+
 func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 	data := make([]byte, int(offset)+len(ps))
 	binary.LittleEndian.PutUint32(data[0:4], dosEPSMagic)
