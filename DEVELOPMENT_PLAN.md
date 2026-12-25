@@ -4306,3 +4306,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commits: 11c636b1162a80a7c104f8ec391884bbf88e4c91 and a081aa03c39a200f81e685e27b4dd2fb6a9b1224.
 - Validation: not run in this environment; the repository is accessible through GitHub APIs but no Go execution environment is available. Run gofmt on `render/render_test.go`, then the focused test and full `go test ./... -json -timeout=300s` suite in a Go-enabled checkout.
 - Next: add a public `RenderPDF` regression for image paint events with non-opaque source pixels if the PostScript execution path can produce such an image; otherwise document the distinction between vector-image soft masks and raster-page soft masks and continue cross-backend image semantics.
+
+
+## Increment 4064 — assert public imagemask PDF RGB content as well as transparency
+
+- Extended the existing `TestRenderEPSImageMaskPolarityAndTransparency` in the module's existing render test file; kept the change within the current test module.
+- The public `RenderPDF` path now has explicit assertions that the emitted 2x2 DeviceRGB Image XObject is actually painted by the page content stream and that its decoded Flate samples contain the requested opaque red fill color at all four pixels.
+- Retained both imagemask polarity cases and their exact DeviceGray soft-mask alpha expectations, so the test now validates both halves of the PDF image-plus-mask pair rather than only the transparency stream.
+- Test commit: a180c512748cd5f67a71fa5207c7f0b96b43037e.
+- Validation baseline: the user reports `go test ./... -json -timeout=300s` passes after Increment 4063. This incremental assertion has not been executed in this session; run gofmt and the focused test plus full suite in a Go-enabled checkout.
+- Next: add public grayscale `image` operator PDF coverage to clarify whether the current DeviceRGB encoding is intentional or should preserve a DeviceGray image resource; inspect color/sample semantics before changing production output.
