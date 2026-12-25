@@ -73,6 +73,7 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 
 - [x] Register PostScript `translate` and `rotate` operators.
 - [x] Concatenate translation and counterclockwise degree-based rotation matrices onto the current CTM using shared affine state.
+- [x] Validate composed CTM values to reject multiplication overflow atomically.
 - [x] Add source-level tests for individual transforms, composition order, operand consumption, underflow, and type errors.
 - [ ] Run gofmt, focused VM/render tests, and the complete Go suite on this exact revision.
 - **Status: SOURCE IMPLEMENTATION AND REGRESSION TESTS ADDED / RUNTIME VALIDATION PENDING.**

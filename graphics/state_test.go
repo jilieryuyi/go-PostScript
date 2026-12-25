@@ -743,3 +743,20 @@ func TestCubicSubsegmentMatchesOriginalCurveInterval(t *testing.T) {
 		if math.Hypot(check.got.X-check.want.X,check.got.Y-check.want.Y)>1e-9{t.Fatalf("%s mismatch: got %+v want %+v",check.name,check.got,check.want)}
 	}
 }
+
+
+func TestConcatCTMRejectsOverflowWithoutChangingState(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	initial := Matrix{A: math.MaxFloat64, D: 1}
+	if err := state.SetCTM(initial); err != nil { t.Fatal(err) }
+	err = state.ConcatCTM(Matrix{A: 2, D: 1})
+	if !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("ConcatCTM overflow error = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.CTM(); got != initial {
+		t.Fatalf("CTM changed after rejected overflow: got %+v, want %+v", got, initial)
+	}
+}
