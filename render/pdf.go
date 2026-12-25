@@ -1542,10 +1542,36 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
             }
         }
     }
+	pageResources := pdfVectorPageResources{pageObject: 3, contentObject: 4}
+	for index, key := range fontKeys {
+		resource := fonts[key]
+		pageResources.fonts = append(pageResources.fonts, pdfFontReference{
+			name: key, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
+		})
+	}
+	for _, alpha := range alphaKeys {
+		pageResources.alphas = append(pageResources.alphas, pdfAlphaReference{
+			value: alpha, object: alphaObjectNumbers[alpha],
+		})
+	}
+	pageResources.images = images
+	validationResources := []pdfVectorPageResources{pageResources}
+	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+		return nil
+	}
 	xrefOffset := output.Len()
+	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil
+	}
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, validationResources, xrefOffset); err != nil {
+		return nil
+	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil
+	}
 	return output.Bytes()
 }
 
