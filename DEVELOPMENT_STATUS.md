@@ -1077,3 +1077,12 @@ The initial inventory note overstated the object package production-file count. 
 - Keep tests grouped in the existing seven test files. No source/test changes or extra test files were made.
 - Next: obtain a runnable checkout or retained coverage profiles, close all four measured coverage gaps, then run the six Tier-1 fuzz campaigns.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT INDEPENDENTLY VERIFIED. CI ignored.**
+
+
+## Increment 3787 — live tree / coverage evidence audit (2026-12-25)
+- Live `main` at the start of this increment: `050cac27b16201b0d79f8345555d8fd8ab52afaf`.
+- Recursive repository tree audit completed (2,920 entries, not truncated). No generated `*.cover`, `*.out`, or `*.prof` coverage profile is tracked in the tree.
+- Current shell has Go 1.23.2 but starts at `/`; no project checkout or `go.mod` is present, so this session cannot run the repository coverage script or Go tests.
+- Four independent exact 100.0% statement-coverage gates remain open/unmeasured. Preserve the existing seven-file test layout and make no speculative tests.
+- Next: obtain runnable source/profile evidence, close measured gaps in existing tests, then run Tier-1 fuzz.
+- **Status: TREE/EVIDENCE AUDIT COMPLETE; COVERAGE / FUZZ NOT EXECUTED. No source/test changes. CI ignored.**
