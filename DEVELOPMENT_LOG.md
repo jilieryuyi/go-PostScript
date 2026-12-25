@@ -15567,3 +15567,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reconfirmed that Lexer, Object, Parser, and VM each require independently measured exact 100.0% statement coverage. No current coverprofiles or package totals were supplied.
 - Preserved the existing seven consolidated test files; no Go source/test edits, speculative cases, or extra test files.
 - Next: obtain runnable exact-main source or four current profiles, target only measured zero-count blocks in existing test files, and run Tier-1 fuzz only after all four coverage gates pass. CI ignored.
+
+
+## 2026-12-25 — Increment 3793: exact-main profile availability audit
+- Reconciled current `main` HEAD: `e34eb955d1435e5c3869c26f9edbb3be633ef4bd`.
+- Audited the complete recursive tree (2,920 entries; not truncated). No tracked `.cover`, `.prof`, or `.out` coverage profile exists.
+- Confirmed the existing seven-file test layout remains intact and `coverage.sh` is present.
+- The current runtime has no runnable repository checkout; no Go tests or coverage command was executed in this increment. No coverage percentage is claimed.
+- Next: obtain four profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` on a Go-enabled checkout of this exact revision; add only measured-gap tests to existing files; fuzz only after all four 100.0% gates pass. CI ignored.
