@@ -11031,3 +11031,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** production validator and regression tests committed to `main`; tests for this increment have not yet been run in this GitHub-only editing session.
 - **Next:** after green tests, apply the same operand-type audit to `Do` and `gs` without rejecting valid content-stream operand-stack semantics.
 - **Commits:** `4daf840547cfdfdb53af81a042913024f4f002bf` (font-size validation), `97e73381e432e68dbcdc344d6afff7c7c075f2c3` (regressions).
+
+
+### Increment 4012 — tokenize PDF ExtGState resource discovery (2026-12-26)
+- [x] Record the user's full-suite pass after Increment 4011; that result is the baseline and does not validate this increment's changes.
+- [x] Audit `pdfAlphaKeys`: unlike the PDF validators, it used `strings.Fields`, so comments, literal strings, and hexadecimal strings containing text such as `/GS001 gs` could be mistaken for executable resource selections.
+- [x] Reuse `pdfContentTokens` so alpha-resource discovery observes only executable content-stream tokens.
+- [x] Retain canonical `GS000`–`GS255` validation, de-duplication, and deterministic ascending order.
+- [x] Add regression coverage proving fake ExtGState selections in comments, nested literal strings, and hexadecimal strings are ignored while a real selection is retained.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused alpha-resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression test are committed to `main`; execution remains pending in a Go-enabled environment.
+- **Next:** audit remaining content-stream resource discovery and operand handling for consistency with the shared tokenizer.
+- **Commits:** `79edbb06d30802f3cd20c70938c80c519645486d` (tokenizer integration), `6996942ad8c5f6b175c93ef37ca7fb53921bee64` (regression test).
