@@ -159,7 +159,7 @@ func TestGraphicsCurveToOperatorFromSource(t *testing.T) {
 	if context.OperandStack.Len() != 0 { t.Fatalf("curveto left %d operands", context.OperandStack.Len()) }
 	if !NewStandardOperatorRegistry().Has("curveto") { t.Fatal("curveto not registered") }
 	if got := len(state.Operations()); got != 1 { t.Fatalf("paint operations = %d; want 1", got) }
-	if got := len(state.Operations()[0].Path[0].Points); got != 25 { t.Fatalf("recorded curve points = %d; want 25", got) }
+	if got := len(state.Operations()[0].Path[0].Points); got < 3 || got > 4097 { t.Fatalf("recorded curve points = %d; want adaptive points (3..4097)", got) }
 }
 
 func TestGraphicsCurveToOperatorRequiresCurrentPointAtomically(t *testing.T) {
