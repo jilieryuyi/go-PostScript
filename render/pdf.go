@@ -5,6 +5,7 @@ import (
 	"compress/zlib"
 	"crypto/sha256"
 	"encoding/binary"
+	"image"
 	"encoding/hex"
 	"fmt"
 	"image/color"
@@ -795,21 +796,54 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 
 
 func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
-	// Encode dimensions and alpha presence as a fixed-width header so payload
-	// boundaries are unambiguous without allocating a combined sample buffer.
+	rgbDigest := sha256.Sum256(rgb)
+	alphaDigest := sha256.Sum256(alpha)
+	return pdfImageResourceDigestParts(width, height, alpha != nil, rgbDigest, alphaDigest)
+}
+
+func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, alphaDigest [32]byte) [32]byte {
+	// Hash the independently streamed sample digests behind a fixed-width
+	// header. This lets callers fingerprint pixels without materializing RGB
+	// and alpha byte slices for images that already have a cached resource.
 	var header [17]byte
 	binary.LittleEndian.PutUint64(header[0:8], uint64(width))
 	binary.LittleEndian.PutUint64(header[8:16], uint64(height))
-	if alpha != nil {
+	if hasAlpha {
 		header[16] = 1
 	}
 	hash := sha256.New()
 	_, _ = hash.Write(header[:])
-	_, _ = hash.Write(rgb)
-	_, _ = hash.Write(alpha)
+	_, _ = hash.Write(rgbDigest[:])
+	if hasAlpha {
+		_, _ = hash.Write(alphaDigest[:])
+	}
 	var digest [32]byte
 	copy(digest[:], hash.Sum(nil))
 	return digest
+}
+
+func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
+	bounds := pixels.Bounds()
+	rgbHash, alphaHash := sha256.New(), sha256.New()
+	var rgb [3]byte
+	var alpha [1]byte
+	hasAlpha := false
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+			rgb[0], rgb[1], rgb[2] = pixel.R, pixel.G, pixel.B
+			alpha[0] = pixel.A
+			_, _ = rgbHash.Write(rgb[:])
+			_, _ = alphaHash.Write(alpha[:])
+			if pixel.A != 255 {
+				hasAlpha = true
+			}
+		}
+	}
+	var rgbDigest, alphaDigest [32]byte
+	copy(rgbDigest[:], rgbHash.Sum(nil))
+	copy(alphaDigest[:], alphaHash.Sum(nil))
+	return pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, rgbDigest, alphaDigest), hasAlpha
 }
 
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
@@ -835,30 +869,31 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
             if width64 <= 0 || height64 <= 0 || width64 > maxInt/3/height64 {
                 return nil, nil, nil, ErrInvalidOptions
             }
-            rgb := make([]byte, int(width64*height64*3))
-            alpha := make([]byte, int(width64*height64))
-            hasTransparency := false
-            offset, alphaOffset := 0, 0
-            for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-                for x := bounds.Min.X; x < bounds.Max.X; x++ {
-                    pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
-                    rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
-                    alpha[alphaOffset] = pixel.A
-                    if pixel.A != 255 { hasTransparency = true }
-                    offset += 3
-                    alphaOffset++
-                }
-            }
-            if !hasTransparency { alpha = nil }
-            // Identical decoded image samples can share one page-local PDF
-            // XObject. Keep the placement matrix and clipping on each paint
-            // event; only the immutable pixel resource is reused.
-            digest := pdfImageResourceDigest(bounds.Dx(), bounds.Dy(), rgb, alpha)
+            // Fingerprint the source pixels before allocating serialized
+            // samples. Repeated paints therefore avoid two full-size buffers.
+            digest, hasTransparency := pdfImagePixelsDigest(operation.Pixels)
             name := imageNamesByDigest[digest]
             if name == "" {
+                rgb := make([]byte, int(width64*height64*3))
+                var alpha []byte
+                if hasTransparency {
+                    alpha = make([]byte, int(width64*height64))
+                }
+                offset, alphaOffset := 0, 0
+                for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+                    for x := bounds.Min.X; x < bounds.Max.X; x++ {
+                        pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
+                        rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+                        if hasTransparency {
+                            alpha[alphaOffset] = pixel.A
+                            alphaOffset++
+                        }
+                        offset += 3
+                    }
+                }
                 name = fmt.Sprintf("Im%d", len(imageResources)+1)
                 imageNamesByDigest[digest] = name
-                imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb, Alpha:alpha})
+                imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Alpha: alpha})
             }
             content.WriteString("q\n")
             fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
