@@ -720,3 +720,13 @@
 - This is a Core 14-compatible metrics/base-font substitution. It does not load or embed URW font programs or add arbitrary glyph encodings. Raster glyphs remain the existing approximate 5x7 ASCII set; all output formats remain PARTIAL.
 - User reported `go test ./... -json -timeout=300s` passing on the preceding main revision. This increment has not yet been run through gofmt or Go tests in the GitHub editing environment; validate the updated HEAD locally. No current-HEAD test pass is claimed.
 - Next priority: implement an explicit font-encoding/glyph-name model with real metrics coverage rather than broadening approximate aliases.
+
+
+## Increment 3953 — Adobe StandardEncoding glyph-name table (2026-12-25)
+
+- Added a 256-slot Adobe StandardEncoding glyph-name vector. Undefined slots are returned as `.notdef` through a false lookup result rather than guessed Unicode characters.
+- Added byte-to-glyph-name and case-sensitive glyph-name-to-byte APIs. Defined high-byte glyphs include ligatures, punctuation, accented glyph components, and Latin letter variants.
+- Added tests for all printable ASCII slots, representative extended glyphs, reverse lookup, case sensitivity, and undefined slots.
+- This is an encoding-data foundation only: VM font dictionaries, `show`, `stringwidth`, raster glyph lookup, SVG text, and PDF font encoding do not yet consume the vector. Non-ASCII text remains unsupported by those paths; all output formats remain PARTIAL.
+- User reported `go test ./... -json -timeout=300s` passing on the immediately preceding main revision. This increment has not been run through gofmt or Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.
+- Next: preserve a font's Encoding vector through findfont/scalefont/setfont and use glyph names for text metrics and backend encoding.
