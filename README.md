@@ -1,10 +1,10 @@
 # go-PostScript
 
-**A PostScript interpreter and runtime written in Go.**
+**A Go-based PS/EPS rendering and conversion engine.**
 
-go-PostScript aims to provide a modular, embeddable PostScript language interpreter and graphics runtime implemented primarily in Go. The long-term compatibility target is **PostScript LanguageLevel 3**, including parsing, execution, graphics, fonts, image processing, and output devices.
+go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The product target is reliable document conversion for a clearly documented, test-backed PostScript feature subset—not full general-purpose PostScript LanguageLevel 3 interpreter conformance.
 
-> **Project status:** Early implementation; not production-ready and not LanguageLevel-conformant. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal. `coverage.sh` defines independent 100.0% Go statement-coverage gates for Lexer and Parser, but actual current-main package percentages must be established by running that script locally. `fuzz-tier1.sh` runs six sequential 30-second mutation campaigns; those campaigns remain pending until their output is recorded against one exact revision. The parser corpus includes public-domain real-world PostScript and EPS documents, plus a separately attributed native mixed ASCII/binary-token sample; no real external BOS file is currently claimed. Test and corpus evidence are not proof of complete PostScript syntax or semantic conformance. Feature support is promoted only after reproducible tests and specification checks.
+> **Project status:** Early implementation; not production-ready. The immediate product goal is practical PS/EPS conversion to JPEG, PNG, SVG, and PDF. Full PostScript LanguageLevel conformance is explicitly out of scope unless a concrete conversion workload requires additional semantics. Tests are written alongside features; 100% code coverage is a long-term quality objective, never a gate that may block feature delivery. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
 [English](#english) | [中文](#中文)
 
@@ -14,36 +14,34 @@ go-PostScript aims to provide a modular, embeddable PostScript language interpre
 
 ### Vision
 
-Build a reusable PostScript runtime rather than only a one-off PS/EPS converter. The runtime should be usable both as a command-line tool and as a Go library embedded into other applications.
+Build a practical, reusable PS/EPS document rendering and conversion engine in Go. Its primary job is to accept real-world PostScript and Encapsulated PostScript documents, interpret the language features needed by those documents, render their graphics faithfully, and export the result to common raster and vector/document formats.
 
-The implementation should be **Go-first and self-contained**: implement the language VM and PostScript semantics in this repository, avoid requiring Ghostscript or another external PostScript interpreter at runtime, and keep optional third-party dependencies behind narrow interfaces. Pure-Go implementation is the preferred direction; any dependency exception should be justified and documented.
+The engine should be usable as both a CLI and an embeddable Go library. Prefer a Go-first implementation and keep rendering semantics independent of output encoders. External interpreters such as Ghostscript may be used as optional development/test oracles, but are not required at runtime unless a deliberate, documented backend decision is made.
 
-### Goals
+### Product goals
 
-1. Parse PostScript source and report useful lexical and syntax errors.
-2. Implement the PostScript object model and language execution semantics.
-3. Provide a virtual machine with the standard PostScript stacks and dictionary/name lookup behavior.
-4. Implement language operators in a modular, testable way.
-5. Implement the graphics state and imaging model independently of output encoders.
-6. Support paths, clipping, painting, text, fonts, colors, and images.
-7. Expose a stable, context-aware Go API and a practical CLI.
-8. Render to multiple output formats through pluggable devices.
-9. Provide resource limits and isolation controls for untrusted documents.
-10. Measure compatibility against the language reference, conformance tests, real-world files, and differential tests.
+1. Accept PS and EPS inputs, with correct EPS bounding-box/page handling.
+2. Parse and execute the PostScript subset required by supported document workloads.
+3. Render common paths, fills, strokes, clipping, transforms, colors, text, fonts, and images.
+4. Export to **JPEG, PNG, SVG, and PDF** through independent output backends.
+5. Provide a stable Go API and practical CLI for file, byte, and reader inputs.
+6. Preserve visual fidelity and document geometry, and report unsupported features rather than silently producing misleading output.
+7. Provide resource limits, cancellation, and safe handling of untrusted documents.
+8. Maintain a representative PS/EPS corpus and publish a clear support/limitation matrix.
 
 ### Compatibility target
 
-The long-term target is **PostScript LanguageLevel 3**. Compatibility is multidimensional and will not be represented by a single operator-count percentage.
+The target is **document compatibility for practical PS/EPS conversion**, not complete PostScript LanguageLevel 1/2/3 conformance. Implement language constructs and operators according to actual document needs, representative samples, and conversion correctness.
 
-We will track at least these separate dimensions:
+Track compatibility in distinct dimensions:
 
-- **Syntax coverage:** lexical forms, procedures, literal/composite objects, and source constructs.
-- **Operator coverage:** operators defined by each language level and their implementation status.
-- **Semantic conformance:** operand types, stack effects, errors, side effects, access attributes, execution behavior, and edge cases.
-- **Graphics conformance:** coordinate transforms, paths, painting, clipping, color, images, and text.
-- **Document compatibility:** behavior on representative PS/EPS documents and real-world workloads.
+- **Input handling:** PS/EPS detection, DSC comments, EPS BoundingBox and page metadata.
+- **Language subset:** lexical, parsing, object, VM, and operator behavior needed by supported samples.
+- **Graphics semantics:** graphics state, transforms, paths, clipping, painting, color, images, and text.
+- **Output fidelity:** JPEG/PNG raster output and SVG/PDF vector/document output, including documented fallback behavior where exact vector preservation is not feasible.
+- **Document compatibility:** success rate and visual differences over a curated, provenance-tracked corpus.
 
-An operator is not considered supported merely because its name is registered. It must have correct behavior, operand validation, error behavior, and tests. Unsupported features and implementation-specific limitations must be explicit.
+An operator is supported only when its behavior is tested for the scenarios in scope. Unsupported or intentionally unimplemented language features must produce explicit, diagnosable outcomes. Do not implement unrelated LanguageLevel features solely to increase an operator checklist percentage.
 
 ### Architecture
 
@@ -106,16 +104,14 @@ The roadmap is ordered by dependency. Each phase should have design notes, imple
 
 | Phase | Scope | Exit criteria |
 | --- | --- | --- |
-| 0. Project foundation | Reference documents, architecture decisions, coding conventions, test harness, support matrix | Reproducible test workflow and documented design decisions |
-| 1. Language front end | Lexer, parser, names, numbers, strings, arrays, procedures, comments, syntax diagnostics | Parser tests cover valid and invalid lexical/syntactic cases |
-| 2. Object model and VM | Object attributes, operand/execution/dictionary stacks, lookup, procedure execution, control flow, memory/save model | VM semantic tests cover stack effects, lookup, errors, and execution behavior |
-| 3. Core language operators | Arithmetic, comparison, stack, dictionary, array, string, relational, and control operators | Per-operator behavior and error tests; level-based operator matrix |
-| 4. File and resource model | File objects, streams, access policy, resource operators, error handling | File/stream tests and sandbox policy tests |
-| 5. Level 1 graphics foundation | Graphics state, CTM, path construction, fill/stroke, clipping, line styles, basic raster output | Geometry and rendering golden tests |
-| 6. Level 2 capabilities | Advanced graphics, color spaces, patterns, forms, image support, filters, resource handling, composite-font foundations | Feature-specific conformance tests and documented limitations |
-| 7. Level 3 capabilities | Level 3 operators and advanced color/imaging capabilities, including relevant DeviceN/Separation behavior | Level 3 support matrix backed by tests |
-| 8. Fonts and output devices | Type 1 / Type 3 / CID font work as scoped, text layout, PNG/JPEG/TIFF and vector/PDF device exploration | Font and device test corpus; backend capability documentation |
-| 9. Compatibility and hardening | Real-world PS/EPS corpus, differential testing, fuzzing, performance, resource isolation, API stability | Published compatibility report, security limits, and release criteria |
+| 0. Conversion foundation | PS/EPS input contract, DSC/EPS metadata, API/CLI shape, sample corpus, backend architecture | A minimal end-to-end PS/EPS conversion path and documented support matrix |
+| 1. Parse and execute the required subset | Lexer, parser, objects, VM, execution and file/resource semantics required by practical documents | Representative PS/EPS samples execute deterministically; unsupported constructs are diagnosable |
+| 2. Core graphics renderer | Graphics state, CTM, paths, clipping, fill/stroke, line styles, colors, text/image primitives | Deterministic rendering golden tests for core graphics |
+| 3. Raster conversion | Render surface and JPEG/PNG encoders, resolution/background/page options | PS/EPS → JPEG and PNG integration tests and visual comparisons |
+| 4. Vector/document conversion | SVG and PDF backends; preserve vector operations where practical, document raster fallback where necessary | PS/EPS → SVG and PDF integration tests with explicit fidelity/feature limits |
+| 5. Fonts, images, and advanced graphics | Font mapping/embedding or substitution, image decoding, color spaces, patterns, shadings, forms as required by corpus | Real-world corpus coverage improves with documented unsupported cases |
+| 6. Compatibility and production hardening | Larger corpus, differential testing, fuzzing, performance, resource isolation, API stability | Reproducible compatibility report, security limits, and release criteria |
+| 7. Coverage optimization | Close measured code-coverage gaps across core packages and conversion backends | Progressively reach 100% where practical, without blocking feature work |
 
 The roadmap is a target plan, not a promise that every feature is equally feasible or required by every device. Each phase must record specification references and any deliberate deviations.
 
@@ -131,7 +127,7 @@ The roadmap is a target plan, not a promise that every feature is equally feasib
 - Fuzzing for lexer/parser robustness and safe failure.
 - Benchmarks for parsing, execution, path operations, and rendering.
 
-Coverage reports should distinguish code coverage from language/operator coverage and semantic conformance. A 100% operator-name registration rate is not equivalent to 100% PostScript compatibility.
+Coverage reports should distinguish Go code coverage from PostScript language-subset coverage and document compatibility. Write meaningful tests alongside every feature (normal cases, boundary cases, failures, and regressions) and keep tests for the same module grouped together. Aim toward 100% code coverage, but coverage thresholds must never block the next useful PS/EPS conversion feature. Once the primary conversion formats and core workflows are in place, prioritize systematic coverage optimization toward 100%. A 100% operator-name registration rate is not equivalent to document compatibility.
 
 ### Runtime safety
 
@@ -177,30 +173,26 @@ The primary normative reference is **Adobe, _PostScript Language Reference, Thir
 
 ### 项目愿景
 
-go-PostScript 旨在成为一套使用 Go 编写、可嵌入应用的 PostScript 语言解释器与 Runtime，而不只是一个 PS/EPS 文件转换工具。
+go-PostScript 的产品定位是使用 Go 构建实用的 **PS/EPS 渲染与格式转换引擎**。核心任务是读取真实 PS/EPS 文档，解释完成文档渲染所需的 PostScript 子集，并转换输出为 **JPG、PNG、SVG、PDF**。不以实现通用 PostScript 语言解释器或完整 LanguageLevel 3 兼容为目标。
 
-最终希望同时提供可执行 PS/EPS 文件的命令行工具、可被其他 Go 项目直接调用的 Runtime Library，以及可扩展的图形渲染和文档处理基础设施。
+引擎应同时提供 CLI 和可嵌入的 Go API。图形语义与输出编码器解耦；Ghostscript 等成熟实现可以作为开发和差分测试参照，但不默认成为运行时依赖。
 
-技术方向以 **Go 为核心、自主实现语言虚拟机和 PostScript 语义** 为原则。优先采用纯 Go 实现，不要求运行时依赖 Ghostscript 或其他外部 PostScript 解释器。第三方库如确有必要，应通过清晰接口隔离，并说明依赖理由。
+### 核心产品目标
 
-### 核心目标
+1. 支持 PS、EPS 输入及 EPS BoundingBox、DSC 页面元数据处理。
+2. 按真实文件需求实现必要的词法、语法、对象、VM 和操作符子集。
+3. 支持图形状态、坐标变换、路径、裁剪、填充、描边、颜色、文字、字体和图像渲染。
+4. 实现 PS/EPS 到 **JPG、PNG、SVG、PDF** 的转换。
+5. 提供稳定的 Go API 和实用 CLI。
+6. 通过真实文件和图像对比验证输出保真度；不支持的特性必须明确报告，不能静默忽略并伪装成功。
+7. 提供取消、资源预算和不可信输入安全限制。
+8. 维护有来源记录的 PS/EPS 样本库及明确的功能支持矩阵。
 
-1. 实现 PostScript 词法分析和语法解析能力。
-2. 建立准确的 PostScript 对象模型。
-3. 实现操作数栈、执行栈、字典栈及名称查找机制。
-4. 按标准和功能域分组实现内置操作符。
-5. 实现独立于输出编码器的图形状态和图像模型。
-6. 支持路径、裁剪、填充、描边、文本、字体、颜色和图像。
-7. 提供稳定、支持 context 取消的 Go API。
-8. 提供命令行工具和可插拔输出设备。
-9. 对不可信 PS 文件提供资源限制和安全隔离。
-10. 通过标准测试、真实文件测试和差分测试持续衡量兼容性。
+### 语言兼容性边界
 
-### 标准兼容性目标
+目标是**满足实际 PS/EPS 转换所需的文档兼容性**，而不是完整实现 PostScript LanguageLevel 1/2/3。根据真实样本、目标工作负载和转换正确性决定语言特性及操作符优先级。不为提高操作符清单完成率而实现与目标转换场景无关的语言功能。
 
-长期目标为 **PostScript LanguageLevel 3**。兼容性不能只用操作符数量衡量，至少需要分别统计语法覆盖率、各 LanguageLevel 的操作符覆盖率、操作符语义正确性、图形和图像模型符合程度，以及真实 PS/EPS 文件兼容性。
-
-操作符仅完成注册不代表实现完成。必须验证参数类型、栈行为、副作用、错误语义、访问属性和边界情况，并提供相应测试。
+分别跟踪输入处理、所需语言子集、图形语义、输出保真度和真实文档兼容性。对于明确不支持的语言特性，提供可诊断的错误或有记录的降级策略。
 
 ### 架构原则
 
@@ -214,20 +206,18 @@ go-PostScript 旨在成为一套使用 Go 编写、可嵌入应用的 PostScript
 
 解释器和图形引擎必须解耦。fill、stroke、moveto、lineto 等操作符应调用统一的图形接口，而不是直接调用 PNG/JPEG 编码器。
 
-### 开发阶段
+### 开发路线
 
-1. **项目基础设施**：标准资料、架构决策、测试框架、覆盖清单。
-2. **语言前端**：Lexer、Parser、对象语法和诊断信息。
-3. **对象模型与虚拟机**：三大栈、名称查找、Procedure 执行、控制流和内存语义。
-4. **核心语言操作符**：算术、比较、栈、字典、数组、字符串和控制操作符。
-5. **文件和资源模型**：文件对象、流、过滤器基础、安全访问策略。
-6. **Level 1 图形能力**：Graphics State、CTM、Path、Fill、Stroke、Clipping 和基础光栅化。
-7. **Level 2 能力**：高级图形、颜色空间、Pattern、Form、Image、Filter 和复合字体基础。
-8. **Level 3 能力**：Level 3 操作符、高级颜色和图像能力，包括适用的 DeviceN / Separation 语义。
-9. **字体与输出设备**：Type 1、Type 3、CID 字体，以及 PNG/JPEG/TIFF 和矢量/PDF 输出能力。
-10. **兼容性与生产化**：真实文件语料、差分测试、Fuzzing、性能优化、安全隔离和 API 稳定性。
+1. **转换基础**：明确 PS/EPS 输入契约、DSC/EPS 元数据、API/CLI、样本库和后端架构，先打通端到端最小转换链路。
+2. **必要语言子集**：按真实文件需求完善 Lexer、Parser、Object、VM、执行和文件资源语义；不追求无关语言特性。
+3. **核心图形渲染**：Graphics State、CTM、Path、Clipping、Fill/Stroke、颜色、文字和图像。
+4. **光栅输出**：实现 PS/EPS → JPG、PNG，覆盖分辨率、背景、页面等选项。
+5. **矢量/文档输出**：实现 PS/EPS → SVG、PDF；可保留的矢量语义尽量保留，必要时采用明确记录的栅格化回退。
+6. **字体、图像和高级图形**：按真实样本逐步补充字体映射/嵌入或替代、图像解码、颜色空间、Pattern、Shading、Form 等能力。
+7. **兼容性与生产化**：扩充真实样本库、差分测试、Fuzzing、性能、安全隔离和 API 稳定性。
+8. **覆盖率优化**：主要转换链路和核心功能推进后，根据实测覆盖缺口系统性补齐，逐步向 100% 靠齐。
 
-每个阶段都必须先明确设计，再实现功能和测试，最后更新覆盖矩阵及文档，不能仅以代码编译通过作为阶段完成标准。
+每个功能增量都应同步设计并编写测试，按模块集中组织用例；但测试覆盖率目标不得成为阻塞转换功能开发的硬门槛。
 
 ### 测试与质量要求
 
@@ -238,7 +228,10 @@ go-PostScript 旨在成为一套使用 Go 编写、可嵌入应用的 PostScript
 - 建立小型手写 PS/EPS 集成测试和真实文件测试语料。
 - 可使用 Ghostscript 作为差分测试参照，但不作为 Runtime 运行依赖。
 - 对 Lexer、Parser 和运行时输入实施 Fuzzing。
-- 分别统计代码覆盖率、操作符覆盖率和语义符合程度。
+- 分别统计代码覆盖率、语言子集支持程度和真实文档兼容性。
+- 开发时同步补充有价值的单元、集成、Golden、边界和回归测试，持续朝 100% 代码覆盖率靠齐。
+- 100% 覆盖率属于工程质量规范和后续优化目标，不是功能开发前置条件；不得因尚未达到 100% 而暂停或延后有价值的 PS/EPS 转换功能。
+- 主要转换能力形成后，再集中按实测覆盖缺口推进覆盖率优化。
 
 ### 安全要求
 
@@ -252,7 +245,7 @@ Runtime 必须支持 context 取消、指令执行预算、内存限制、文件
 
 ## Initial implementation priorities
 
-The first implementation milestone should establish the lexer/parser test harness, the PostScript object model, and the VM semantic design before broad operator expansion. Maintain a traceable checklist mapping each supported language feature and operator to its specification section, implementation package, and tests.
+Prioritize a working end-to-end PS/EPS conversion pipeline for JPEG, PNG, SVG, and PDF. Expand the PostScript language subset only when required by representative documents or a concrete feature. Maintain a traceable support matrix mapping each implemented feature to its implementation package, representative samples, and tests. Test coverage is developed continuously alongside features; 100% is a later optimization target and must not block conversion progress.
 
 ## Implemented Go front-end API
 
