@@ -179,8 +179,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		return ErrInvalidOptions
 	}
 	// Track ownership, not merely whether a number has been seen: only
-	// semantically identical image, soft-mask, font, and ToUnicode objects
-	// may be shared. Page/content/alpha objects remain strictly unique.
+	// semantically identical image, soft-mask, alpha, font, and ToUnicode
+	// objects may be shared. Page and content objects remain strictly unique.
 	const (
 		pdfObjectExclusive byte = iota + 1
 		pdfObjectImage
