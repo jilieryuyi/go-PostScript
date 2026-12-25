@@ -24,11 +24,11 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Increment 3828 and subsequent language-conformance-first entries are historical planning state and do not override this product priority. The normative language inventory remains useful as a reference, but complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3830: PS/EPS detection and DSC metadata parsing are present in the new `document` package; no rendering backend or output converter is complete.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Increment 3828 and subsequent language-conformance-first entries are historical planning state and do not override this product priority. The normative language inventory remains useful as a reference, but complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3830: PS/EPS detection, validated PostScript source extraction, and DSC metadata parsing are present in the new `document` package; no rendering backend or output converter is complete.
 
 ## Historical record policy
 
-The increments below preserve decisions made at their original dates. Older entries that describe conversion-only scope or claim full language conformance is out of scope are historical records and are superseded by the authoritative priority at the top of this file and Increment 3828. Historical completion claims remain evidence only for the work actually performed at that time; they do not establish current LanguageLevel conformance.
+The increments below preserve decisions made at their original dates. Older entries that describe language-conformance-first scope are historical records and are superseded by the authoritative product priority at the top of this file and Increment 3830. Historical completion claims remain evidence only for the work actually performed at that time; they do not establish current LanguageLevel conformance.
 
 ## Increment 3677 — preserve fuzz corpus discoveries
 - [x] Fix the Tier-1 runner so newly generated Go fuzz corpus files do not prematurely abort the remaining campaigns.
@@ -1643,15 +1643,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 ## Increment 3830 — PS/EPS input detection and DSC metadata foundation (2026-12-25)
 
 - [x] Reprioritize the roadmap around end-to-end PS/EPS rendering/conversion; full LanguageLevel 1/2/3 coverage is not a prerequisite.
-- [x] Add the `document` package with ASCII PS/EPS detection and DOS EPS container detection.
+- [x] Add the `document` package with ASCII PS/EPS detection, DOS EPS container detection, and validated `ExtractPostScript` source access.
 - [x] Parse DSC BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel metadata; support `(atend)` values resolved from trailer comments.
 - [x] Validate DOS EPS PostScript section offsets/lengths and reject malformed geometry/metadata.
-- [x] Add grouped table-driven tests for format detection, metadata, high-resolution bounds, DOS EPS, and malformed inputs.
+- [x] Add grouped tests for format detection, metadata, high-resolution bounds, DOS EPS, malformed inputs, source extraction, and the repository's public-domain EPS fixture.
 - [ ] Run `gofmt`, `go test ./document`, and `go test ./... -json -timeout=300s` in a Go-enabled checkout; code and tests are committed but execution is not verified in this session.
 - [ ] Connect the parsed document information to the existing parser/VM execution entry point; establish page-size and device abstractions.
 - [ ] Implement the shared graphics model and PNG renderer, then JPEG, PDF, and SVG backends.
 - **Status: INPUT/DSC FOUNDATION IMPLEMENTED; RENDERING AND ALL FOUR OUTPUT CONVERTERS REMAIN TODO.**
-- **Commits:** `18eb8996143e6c4858c0555d68162d4eee2abf4c`, `8971bd36d09ca7fabef27f3281b8a74a158eaae0`, `69f659418e981d84c182b87705d111ccb1e6fe58`, `35e63ec3e845917b7eed9a3e5e80300f62c515d3`.
+- **Commits:** `18eb8996143e6c4858c0555d68162d4eee2abf4c`, `8971bd36d09ca7fabef27f3281b8a74a158eaae0`, `69f659418e981d84c182b87705d111ccb1e6fe58`, `35e63ec3e845917b7eed9a3e5e80300f62c515d3`, `dae829f7d090bb2493385fc55dba981bc27ec90b`, `f5b89d1fa8864729bab2908b269ef3924f547dd0`.
 
 
 ## Increment 3831 — repair VM random-state test compile failure (2026-12-25)
