@@ -17,6 +17,7 @@ var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be fini
 var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
 var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
 var ErrInvalidLineJoin = errors.New("graphics: line join must be 0, 1, or 2")
+var ErrInvalidMiterLimit = errors.New("graphics: miter limit must be finite and greater than zero")
 var ErrInvalidDashPattern = errors.New("graphics: dash lengths must be finite, non-negative, and have a positive finite total")
 var ErrNilSurface = errors.New("graphics: nil raster surface")
 var ErrInvalidImageDimensions = errors.New("graphics: image dimensions must be positive and bounded")
@@ -121,6 +122,7 @@ type PaintOperation struct {
 	LineWidth float64
 	LineCap int
 	LineJoin int
+	MiterLimit float64
 	DashArray []float64
 	DashPhase float64
 	StrokeCTM Matrix
@@ -135,6 +137,7 @@ type savedGraphicsState struct {
 	lineWidth float64
 	lineCap int
 	lineJoin int
+	miterLimit float64
 	dashArray []float64
 	dashPhase float64
 	clipPaths []ClipRegion
@@ -169,7 +172,7 @@ type State struct {
 // NewState creates a graphics state bound to a raster surface.
 func NewState(surface *raster.Surface) (*State, error) {
 	if surface == nil || surface.RGBA() == nil { return nil, ErrNilSurface }
-	return &State{surface: surface, ctm: Identity(), current: -1, strokeColor: color.RGBA{A:255}, fillColor: color.RGBA{A:255}, lineWidth: 1}, nil
+	return &State{surface: surface, ctm: Identity(), current: -1, strokeColor: color.RGBA{A:255}, fillColor: color.RGBA{A:255}, lineWidth: 1, miterLimit: 10}, nil
 }
 
 // Surface returns the target surface.
@@ -305,6 +308,21 @@ func (s *State) LineJoin() int {
 	return s.lineJoin
 }
 
+// SetMiterLimit sets the maximum miter length as a multiple of the line width.
+func (s *State) SetMiterLimit(limit float64) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(limit) || limit <= 0 { return ErrInvalidMiterLimit }
+	s.miterLimit = limit
+	return nil
+}
+
+// MiterLimit returns the active miter limit. A nil state reports the PostScript default.
+func (s *State) MiterLimit() float64 {
+	if s == nil { return 10 }
+	if s.miterLimit == 0 { return 10 }
+	return s.miterLimit
+}
+
 // SetDash selects a PostScript dash pattern. An empty pattern selects a solid stroke.
 // The phase is measured from the beginning of the repeated pattern.
 func (s *State) SetDash(pattern []float64, phase float64) error {
@@ -340,8 +358,9 @@ func (s *State) Save() error {
 		fillColor: s.fillColor,
 		lineWidth: s.lineWidth,
 		lineCap: s.lineCap,
-		lineJoin: s.lineJoin,
-		dashArray: append([]float64(nil), s.dashArray...),
+\t\tlineJoin: s.lineJoin,
+	\tmiterLimit: s.miterLimit,
+	\tdashArray: append([]float64(nil), s.dashArray...),
 		dashPhase: s.dashPhase,
 		clipPaths: cloneClipPaths(s.clipPaths),
 		font: s.font,
@@ -1604,7 +1623,7 @@ func (s *State) drawJoin(bounds image.Rectangle, a, vertex, b Point) {
 		denom:=1+dot
 		if denom>1e-12 {
 			mx,my:=(n1x+n2x)/denom,(n1y+n2y)/denom
-			if math.Hypot(mx,my)<=10 {
+			if math.Hypot(mx,my)<=s.MiterLimit() {
 				p3=Point{vertex.X+mx*r,vertex.Y+my*r}
 			}
 		}
