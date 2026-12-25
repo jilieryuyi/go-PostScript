@@ -131,7 +131,7 @@
 
 - Added `graphics.State.SetCMYK` with finite [0,1] validation and standard subtractive CMYK-to-RGB conversion.
 - Registered VM `setcmykcolor`; successful calls consume exactly four operands, while type/range/state failures preserve them.
-- Added grouped graphics-state and VM source tests covering cyan, mixed colorants, black, invalid colorants, registry membership, and stack atomicity.
+- Added grouped graphics-state and VM source tests covering cyan, mixed colorants, black, invalid colorants, registry membership, and stack atomicity, including overflow preflight so a full stack retains the original string operand.
 - All output backends consume the same immutable paint colors, so this extends CMYK input handling without duplicating backend conversion logic.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the previous main revision. This exact increment has not been executed in a Go-enabled environment; gofmt and focused/full tests remain pending.
 - **Next:** continue the font path with accurate built-in font metrics and a backend-neutral text-run model; do not claim glyph rendering until raster/SVG/PDF output is implemented and tested.
@@ -152,5 +152,5 @@
 - Registered VM `stringwidth`; it returns the PostScript x/y width pair, checks string read access and font selection, and leaves operands intact on all validation/metric errors.
 - Added grouped graphics and VM regression tests for scaling, non-horizontal FontMatrix advances, empty strings, Courier variants, unsupported metrics, wrong operand types, missing selected font, and stack atomicity.
 - **Scope:** Helvetica, Times, Symbol, and ZapfDingbats are not assigned guessed widths. Until their AFM data is integrated, `stringwidth` returns `invalidfont` for those fonts rather than silently producing incorrect layout.
-- **Validation:** source and tests committed to main. Go is available locally but the repository checkout is not; the network is unavailable for cloning, so gofmt and test execution could not be performed on this revision.
+- **Validation:** source and tests committed to main. The follow-up review corrected the Courier unit conversion to 600 glyph-space units, fixed the operator registry line ending, and added stack-overflow preflight. Go is available locally but the repository checkout is not; the network is unavailable for cloning, so gofmt and test execution could not be performed on this revision.
 - **Next:** integrate licensed Adobe AFM metrics for the remaining standard 14 fonts, then implement text-run recording and show/ashow/widthshow.
