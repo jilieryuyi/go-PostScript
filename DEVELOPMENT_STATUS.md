@@ -815,3 +815,10 @@
 - Added tests for the two-page Pages tree, image objects, soft masks, and page metadata.
 - **Limitations:** multi-page PDF currently rasterizes page snapshots; one DSC page box is shared; per-page geometry and vector multi-page serialization remain TODO.
 - **Validation:** user-reported full test success predates these changes. GitHub Actions for this increment was triggered; result not yet verified.
+
+
+## Increment 3964 — PDF xref integrity (2026-12-25)
+
+- Fixed the multi-page PDF binary header comment to use actual high-bit marker bytes.
+- Added a regression test that validates `startxref`, parses the xref subsection, and checks every in-use object offset against its actual object header.
+- **Validation:** prior-revision full-suite pass was reported by the user; current GitHub Actions run is queued.
