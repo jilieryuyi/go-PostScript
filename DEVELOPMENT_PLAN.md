@@ -3821,3 +3821,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The previous fixture used `2 0 scale`, which collapses the Y axis and makes the CTM singular. After the inner `grestore`, the subsequent `show` correctly rejects the resulting singular text matrix. This was invalid test setup, not a renderer defect.
 - The graphics-layer final cursor expectation is already corrected to X=32.23 on main; logs expecting 31.68 indicate the test checkout has not incorporated that earlier commit.
 - Validation remains pending: Go tests cannot be run through the GitHub editing connection. Do not treat this fixture correction as a passing test result.
+
+
+## Increment 4022 — isolate vector-backend CTM restore coverage from font restoration
+
+- The reported runtime location is the post-inner-`grestore` text run. The nested fixture's first run replaces the CTM with `setmatrix`; the following run is intended to validate the restored outer CTM.
+- Updated the fixture to reselect Helvetica after each `grestore`. This keeps the regression focused on the nested CTM/text-output path and avoids coupling it to font-state restoration behavior, which is independently exercised at the graphics-state layer.
+- The fixture retains the invertible `2 2 scale` outer transform and the inner sheared/non-uniform matrix.
+- Validation remains pending. If the same failure persists on current main, capture the exact source line and confirm the checkout includes this fixture update before changing production code.
