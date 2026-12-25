@@ -1,3 +1,13 @@
+## 2026-12-26 — Increment 4139: repair orphaned reflected/sheared FontMatrix fixture
+
+- User reported a compile-time parser error at render/render_test.go:3405:75 in TestRenderVectorBackendsComposeReflectedShearedFontMatrix.
+- Confirmed main contained a closed source byte-slice declaration for an unrelated widthshow fixture followed by a dangling fontSetup concatenation and unmatched closing parenthesis.
+- Compared the complete test against pre-regression commit b3f0e2b6877dcfb096472b29286028ef2c0fc36c and restored its intended EPS fixture with the custom translated/non-orthogonal FontMatrix and reflected/sheared CTM.
+- Code commit: 1f68154ee874339ad6446a69ac01f8d8ef006bde.
+- Current render_test.go blob: 02d97ab852c6b9d1122eeb6319ea666311094ada.
+- CI run 51853008318 (Go CI run 9076) was queued when checked.
+- Static source inspection only; Go tests were not executed in this environment.
+
 ## 2026-12-26 — Increment 4138: repair unterminated SVG matrix marker
 
 - Investigated `render/render_test.go:3353:13 string literal not terminated` in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`.
