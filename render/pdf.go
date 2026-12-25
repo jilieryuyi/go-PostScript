@@ -713,7 +713,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				continue
 			}
 			token := string(body[tokenStart:index])
-			if token == "stream" && index < len(body) && (body[index] == '\\n' || body[index] == '\\r') {
+			if token == "stream" && index < len(body) && (body[index] == '\n' || body[index] == '\r') {
 				// The stream keyword is recognized only as a standalone syntax
 				// token. Stop before its payload so arbitrary binary bytes cannot
 				// be mistaken for indirect object references.
