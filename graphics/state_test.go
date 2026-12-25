@@ -162,3 +162,13 @@ func TestCurveToKeepsFlatBezierAsSingleSegment(t *testing.T) {
 	if len(points) != 2 { t.Fatalf("flat curve emitted %d points; want 2", len(points)) }
 	if points[1] != (Point{4, 4}) { t.Fatalf("flat curve endpoint = %+v; want (4,4)", points[1]) }
 }
+
+func TestCurveToRejectsOverflowWithoutMutatingPath(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(-math.MaxFloat64, 0); err != nil { t.Fatal(err) }
+	if err := state.CurveTo(0, 1, 1, 1, math.MaxFloat64, 0); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("overflowing curve = %v; want ErrInvalidNumber", err) }
+	if got := len(state.Path()[0].Points); got != 1 { t.Fatalf("failed curve mutated path with %d points; want original point only", got) }
+}
