@@ -2378,7 +2378,7 @@ func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
 		t.Fatalf("PDF ToUnicode CMap is missing the A mapping: %s", cmap)
 	}
 	inMappings := false
-	for _, line := range strings.Split(cmap, "\\n") {
+	for _, line := range strings.Split(cmap, "\n") {
 		if strings.Contains(line, "beginbfchar") {
 			inMappings = true
 			continue
