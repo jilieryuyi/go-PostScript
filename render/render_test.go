@@ -2018,3 +2018,43 @@ func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
 		t.Fatalf("dashed stroke unexpectedly reused the unbroken fill geometry: %s", got)
 	}
 }
+
+
+func TestSVGCombinedFillAndStrokePreservesPremultipliedAlpha(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		// color.RGBA channels are premultiplied: these represent 50%-alpha red
+		// and 25%-alpha blue, respectively.
+		FillColor: color.RGBA{R: 128, A: 128},
+		StrokeColor: color.RGBA{B: 64, A: 64},
+		LineWidth: 1,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 5); err != nil { t.Fatal(err) }
+	got := output.String()
+	for _, fragment := range []string{
+		"fill=\"#ff0000\"", "fill-opacity=\"0.501961\"",
+		"stroke=\"#0000ff\"", "stroke-opacity=\"0.250980\"",
+	} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("SVG alpha serialization missing %q: %s", fragment, got)
+		}
+	}
+}
+
+func TestSVGOpaqueVectorPaintOmitsOpacityAttributes(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{G: 255, A: 255},
+		LineWidth: 1,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 6); err != nil { t.Fatal(err) }
+	got := output.String()
+	if strings.Contains(got, "opacity=") {
+		t.Fatalf("opaque SVG paints should not add redundant opacity attributes: %s", got)
+	}
+}
