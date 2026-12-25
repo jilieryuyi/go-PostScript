@@ -1163,6 +1163,9 @@ func interleaveColorImagePlanes(width, height, bits int, planes [3][]byte) ([]by
 	}
 	planeRowBytes := (width*bits + 7) / 8
 	outputRowBytes := (width*bits*3 + 7) / 8
+	if outputRowBytes > raster.DefaultMaxPixels/int64(height) {
+		return nil, postScriptLanguageError(ErrLimitCheck, "interleaved colorimage data exceeds the raster byte limit")
+	}
 	for channel := range planes {
 		if len(planes[channel]) < planeRowBytes*height {
 			return nil, postScriptLanguageError(ErrRangeCheck, "colorimage component data is incomplete")
