@@ -58,6 +58,61 @@ func TestParseRejectsInvalidInputs(t *testing.T) {
 	}) }
 }
 
+
+func TestParseDSCPageBoundingBoxes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\\n" +
+		"%%Pages: 2\\n" +
+		"%%BoundingBox: 0 0 200 200\\n" +
+		"%%Page: (front cover) 1\\n" +
+		"%%PageBoundingBox: 10 20 110 70\\n" +
+		"%%PageHiResBoundingBox: 10.25 20.5 110.75 70.125\\n" +
+		"showpage\\n" +
+		"%%Page: 2 2\\n" +
+		"%%PageBoundingBox: 0 0 80 120\\n" +
+		"showpage\\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Pages != 2 || len(info.PageDetails) != 2 {
+		t.Fatalf("page metadata count = Pages:%d details:%d, want 2", info.Pages, len(info.PageDetails))
+	}
+	first := info.PageDetails[0]
+	if first.Label != "(front cover)" || first.Ordinal != 1 {
+		t.Fatalf("first page identity = %+v, want label (front cover), ordinal 1", first)
+	}
+	if first.BoundingBox == nil || *first.BoundingBox != (Box{10, 20, 110, 70}) {
+		t.Fatalf("first page BoundingBox = %+v", first.BoundingBox)
+	}
+	if first.HiResBoundingBox == nil || *first.HiResBoundingBox != (Box{10.25, 20.5, 110.75, 70.125}) {
+		t.Fatalf("first page HiResBoundingBox = %+v", first.HiResBoundingBox)
+	}
+	second := info.PageDetails[1]
+	if second.Label != "2" || second.Ordinal != 2 {
+		t.Fatalf("second page identity = %+v, want label 2, ordinal 2", second)
+	}
+	if second.BoundingBox == nil || *second.BoundingBox != (Box{0, 0, 80, 120}) {
+		t.Fatalf("second page BoundingBox = %+v", second.BoundingBox)
+	}
+	if second.HiResBoundingBox != nil {
+		t.Fatalf("second page unexpectedly has HiResBoundingBox: %+v", second.HiResBoundingBox)
+	}
+}
+
+func TestParseDSCPageMetadataRejectsInvalidOrdinalAndBounds(t *testing.T) {
+	for _, source := range []string{
+		"%!PS\\n%%Page: only-label\\n",
+		"%!PS\\n%%Page: page 0\\n",
+		"%!PS\\n%%Page: page nope\\n",
+		"%!PS\\n%%Page: page 1\\n%%PageBoundingBox: 0 0 NaN 10\\n",
+		"%!PS\\n%%Page: page 1\\n%%PageHiResBoundingBox: 0 0 10 +Inf\\n",
+	} {
+		if _, err := Parse([]byte(source)); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse(%q) error = %v, want ErrInvalidDSC", source, err)
+		}
+	}
+}
+
 func TestParseDOSBinaryEPS(t *testing.T) {
 	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 1 2 30 40\n")
 	data := makeDOSHeader(30, uint32(len(ps)), ps)
