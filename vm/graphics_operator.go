@@ -34,6 +34,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"newpath", operatorNewPath},
 		{"currentpoint", operatorCurrentPoint},
 		{"pathbbox", operatorPathBBox},
+		{"reversepath", operatorReversePath},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
 		{"curveto", operatorCurveTo},
@@ -159,6 +160,12 @@ func graphicsMatrixOperator(context *ExecutionContext, name string, matrix func(
 }
 
 
+
+func operatorReversePath(context *ExecutionContext) error {
+	state, err := graphicsState(context, "reversepath")
+	if err != nil { return err }
+	return state.ReversePath()
+}
 
 func operatorPathBBox(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {

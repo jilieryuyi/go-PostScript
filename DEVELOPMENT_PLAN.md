@@ -2188,3 +2188,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add grouped source-level tests for line bounds, post-construction CTM changes, cubic extrema, empty paths, and singular CTMs.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports `go test ./... -json -timeout=300s` passed on HEAD `1f64cc5` after Increment 3880; that result predates this increment.
+
+
+## Increment 3882 — reversepath operator
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 3881.
+- [x] Add `graphics.State.ReversePath` to reverse each contour while retaining closed state and native vector commands.
+- [x] Reverse cubic traversal by swapping its control points and rebuilding segment endpoints in reverse order.
+- [x] Register PostScript `reversepath`; add grouped VM tests for line/cubic current points, control-point order, and closed contours.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**

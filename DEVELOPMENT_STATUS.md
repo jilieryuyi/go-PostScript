@@ -1,5 +1,12 @@
 # Development Status
 
+## Increment 3882 — reversepath operator (2026-12-25)
+
+- Added `graphics.State.ReversePath` and registered PostScript `reversepath`.
+- Reverses subpath point order and native segment order, swaps cubic control points for reverse traversal, and preserves closed-contour state.
+- Added grouped VM tests for line and cubic paths, currentpoint after reversal, control-point order, and closed paths.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3881. Increment 3882 awaits runtime validation.
+
 ## Increment 3881 — pathbbox operator (2026-12-25)
 
 - Registered `pathbbox`; it returns the path's tight axis-aligned bounds in current user space.

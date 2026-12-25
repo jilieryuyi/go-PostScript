@@ -397,6 +397,31 @@ func (s *State) CurrentPoint() (Point, error) {
 	return points[len(points)-1], nil
 }
 
+// ReversePath reverses each subpath while preserving its native segment
+// commands and closed status. Cubic control points swap order when traversed
+// in the opposite direction.
+func (s *State) ReversePath() error {
+	if s == nil { return ErrNilSurface }
+	for i := range s.path {
+		subpath := &s.path[i]
+		if len(subpath.Points) < 2 { continue }
+		for left, right := 0, len(subpath.Points)-1; left < right; left, right = left+1, right-1 {
+			subpath.Points[left], subpath.Points[right] = subpath.Points[right], subpath.Points[left]
+		}
+		segments := make([]PathSegment, 0, len(subpath.Segments))
+		for n := len(subpath.Segments)-1; n >= 0; n-- {
+			segment := subpath.Segments[n]
+			if segment.Command == PathSegmentCubic {
+				segment.Control1, segment.Control2 = segment.Control2, segment.Control1
+			}
+			if n > 0 { segment.End = subpath.Segments[n-1].End } else { segment.End = subpath.Points[len(subpath.Points)-1] }
+			segments = append(segments, segment)
+		}
+		subpath.Segments = segments
+	}
+	return nil
+}
+
 func (s *State) Path() []Subpath {
 	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Segments:append([]PathSegment(nil),p.Segments...),Closed:p.Closed} }; return out
 }
