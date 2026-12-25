@@ -2309,3 +2309,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Give the existing typecheck/rangecheck table a valid graphics state, so it tests the colorant error rather than failing earlier on missing test setup.
 - [x] Keep the dedicated no-graphics-state regression test to verify rangecheck precedence independently.
 - [ ] Run focused and full Go test suites.
+
+
+## Increment 3894 — validate exported font values during measurement
+
+- [x] Add a stable invalid-FontMatrix error for singular transforms.
+- [x] Revalidate exported `Font` values at the `StringWidth` boundary rather than assuming every caller used `NewFont`.
+- [x] Add regression tests for singular and non-finite matrices passed through direct struct construction.
+- [ ] Run gofmt, focused graphics/VM tests, and the full test suite.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
