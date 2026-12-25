@@ -10987,3 +10987,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** implementation and regression are committed to `main`; the user's reported full-suite pass predates Increment 4007. No test pass is claimed for the new change in this GitHub-only editing session.
 - **Next:** extend content-stream validation to operand arity and resource-name decoding, preserving valid PostScript/PDF string and name semantics.
 - **Commits:** `2dcf32711e985d686ce4a097e3dd1e96576410a1` (scanner and validator integration), `addbc8ae1a6dff18effca9622465872a954f373d` (regression test), `2dd4a86c4bd17be38ea7295361b7d71d140c7a01` (correct lexical escaping).
+
+
+### Increment 4008 — align indirect-reference checks with zero-based test extents (2026-12-26)
+- [x] Record the user's reported failure in `TestValidatePDFObjectReferences/references_resolve_when_objects_are_serialized_out_of_number_order`.
+- [x] Trace the failure to inconsistent offset semantics: the scanner accepts byte offset zero when deriving physical object extents (needed by the isolated fixture), but the reference-target check still treated offset zero as an absent xref entry.
+- [x] Change the target availability condition to reject negative offsets, not zero. Production PDF output remains protected by `validatePDFWrittenObjects`, which independently rejects zero offsets for actual serialized PDF files.
+- [x] Reuse the existing out-of-order fixture as the regression: object 2 starts at byte zero and object 1 references it.
+- [ ] Run `gofmt -w render/pdf.go`, `go test ./render -run 'TestValidatePDFObjectReferences|TestValidatePDFWrittenObjects' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** root cause corrected and committed to `main`; tests have not been run in this GitHub-only editing session. The previous user-reported full-suite pass predates the failing Increment 4007 code.
+- **Next:** request the focused and full-suite results; after green, continue hardening PDF content-stream parsing.
+- **Commit:** `abad6bf307c0b7df75c94acca0879ed792306465`.
