@@ -3,6 +3,7 @@ package graphics
 import (
 	"strconv"
 	"strings"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -172,15 +173,40 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 		return result, len(result) > 0
 	}
 	if strings.HasPrefix(name, "uni") && len(name) > 7 && (len(name)-3)%4 == 0 {
-		result := make([]rune, 0, (len(name)-3)/4)
+		units := make([]uint16, 0, (len(name)-3)/4)
 		for offset := 3; offset < len(name); offset += 4 {
 			value, err := strconv.ParseUint(name[offset:offset+4], 16, 16)
-			if err != nil || !utf8.ValidRune(rune(value)) {
+			if err != nil {
 				return nil, false
 			}
-			result = append(result, rune(value))
+			units = append(units, uint16(value))
 		}
-		return result, len(result) > 0
+		// Adobe uniXXXX names encode UTF-16 code units. Accept valid
+		// surrogate pairs for supplementary-plane characters, but reject
+		// isolated or incorrectly ordered surrogates instead of silently
+		// turning them into U+FFFD.
+		for index, unit := range units {
+			switch {
+			case unit >= 0xD800 && unit <= 0xDBFF:
+				if index+1 >= len(units) || units[index+1] < 0xDC00 || units[index+1] > 0xDFFF {
+					return nil, false
+				}
+			case unit >= 0xDC00 && unit <= 0xDFFF:
+				if index == 0 || units[index-1] < 0xD800 || units[index-1] > 0xDBFF {
+					return nil, false
+				}
+			}
+		}
+		result := utf16.Decode(units)
+		if len(result) == 0 {
+			return nil, false
+		}
+		for _, value := range result {
+			if !utf8.ValidRune(value) {
+				return nil, false
+			}
+		}
+		return result, true
 	}
 	value, ok := GlyphNameUnicode(name)
 	if !ok {
