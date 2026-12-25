@@ -4433,7 +4433,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(nonzeroGeneration, []byte("2 0 obj")),
 		bytes.Index(nonzeroGeneration, []byte("3 0 obj")),
 	}
-	outOfOrderObjects := []byte("2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n1 0 obj\\n<< /Pages 2 0 R >>\\nendobj\\n3 0 obj\\n<< /Parent 2 0 R >>\\nendobj\\n")
+	outOfOrderObjects := []byte("2 0 obj\n<< /Next 3 0 R >>\nendobj\n1 0 obj\n<< /Pages 2 0 R >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
 	outOfOrderOffsets := []int{
 		0,
 		bytes.Index(outOfOrderObjects, []byte("1 0 obj")),
