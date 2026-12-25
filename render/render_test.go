@@ -4336,7 +4336,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated, updatedOffsets
 	}
-	commentedKids, commentedKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 % page object\\n 0\\tR]")
+	commentedKids, commentedKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 % page object\n 0\tR]")
 	if err := validatePDFResourceObjectTypes(commentedKids, commentedKidsOffsets, resources, len(commentedKids)); err != nil {
 		t.Fatalf("page tree /Kids with legal whitespace and comments was rejected: %v", err)
 	}
