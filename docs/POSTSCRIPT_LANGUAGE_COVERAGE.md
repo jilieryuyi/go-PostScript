@@ -61,6 +61,7 @@ Unless PLRM3 explicitly labels a feature Level 2 or Level 3, it belongs to Level
 | L1-FILE-01 | File model | Standard files, file opening/closing, access modes, file status | Ch. 3–4; Ch. 8 | UNASSESSED |
 | L1-FILE-02 | File I/O | read/write, byte and string I/O, token, line and hexadecimal I/O, EOF | Ch. 8 | UNASSESSED |
 | L1-ERR-01 | Errors | Standard error names, error dictionaries, errordict, $error, stop and handleerror conventions | Ch. 3; Ch. 8 | UNASSESSED |
+| L1-ERR-02 | Standard error classification | All 28 standard error names from the PLRM3 operator summary are represented by stable Go sentinels and PostScriptErrorName mappings; errordict installation remains incomplete | Ch. 3 §3.11; Ch. 8 §8.1 | PARTIAL |
 | L1-GS-01 | Graphics state | Current transformation matrix, line parameters, color, clipping, text state, save/restore | Ch. 4–5; Ch. 8 | UNASSESSED |
 | L1-GS-02 | Coordinate transforms | translate, scale, rotate, concat, matrix operations, currentmatrix/setmatrix, inverse transforms | Ch. 8 | UNASSESSED |
 | L1-PATH-01 | Paths | moveto, lineto, curveto, arc, arcn, closepath, path construction and currentpoint | Ch. 4–5; Ch. 8 | UNASSESSED |
@@ -155,4 +156,4 @@ Maintain these independent metrics; do not publish a numeric value until its den
 
 ## Revision history
 
-- 2026-12-25: Initial normative feature-domain inventory established. All rows intentionally remain UNASSESSED pending detailed source/operator/test mapping. No coverage percentage is claimed.
+- 2026-12-25: Initial normative feature-domain inventory established. Rows remain UNASSESSED unless explicitly marked otherwise; the standard error-name classification row is PARTIAL after Increment 3829. No coverage percentage is claimed.
