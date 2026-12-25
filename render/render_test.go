@@ -382,6 +382,58 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	}
 }
 
+func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 6 6
+1 0 0 setrgbcolor 0 0 6 6 rectfill showpage
+0 0 1 setrgbcolor 0 0 6 6 rectfill showpage
+`)
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := output.Bytes()
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+		t.Fatalf("startxref offset %d does not point to xref", xrefOffset)
+	}
+	lines := strings.Split(string(pdf[xrefOffset:]), "\n")
+	if len(lines) < 4 || lines[0] != "xref" {
+		t.Fatalf("malformed xref section: %q", lines[:min(len(lines), 4)])
+	}
+	var firstObject, objectCount int
+	if _, err := fmt.Sscanf(lines[1], "%d %d", &firstObject, &objectCount); err != nil {
+		t.Fatalf("parse xref subsection: %v", err)
+	}
+	if firstObject != 0 || objectCount < 8 {
+		t.Fatalf("xref subsection = %d %d; want object zero and all page/resource objects", firstObject, objectCount)
+	}
+	if len(lines) < objectCount+2 {
+		t.Fatalf("xref has %d entries; want %d", len(lines)-2, objectCount)
+	}
+	for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
+		var offset, generation int
+		var status byte
+		if _, err := fmt.Sscanf(lines[2+objectNumber], "%d %d %c", &offset, &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d: %v", objectNumber, err)
+		}
+		if status != 'n' || generation != 0 {
+			t.Fatalf("xref entry %d = offset %d generation %d status %q", objectNumber, offset, generation, status)
+		}
+		expected := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], expected) {
+			t.Fatalf("xref entry %d offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	first, err := raster.NewSurface(2, 2)
 	if err != nil {
