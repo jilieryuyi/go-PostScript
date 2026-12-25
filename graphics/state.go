@@ -63,10 +63,24 @@ type Subpath struct {
 	Closed bool
 }
 
+// ClipRule selects the winding rule used to construct a clipping region.
+type ClipRule byte
+
+const (
+	ClipNonZero ClipRule = iota
+	ClipEvenOdd
+)
+
+// ClipRegion is an immutable clipping path and its winding rule.
+type ClipRegion struct {
+	Path []Subpath
+	Rule ClipRule
+}
+
 // PaintOperation is an immutable vector snapshot of a completed path paint.
 type PaintOperation struct {
 	Path []Subpath
-	ClipPaths [][]Subpath
+	ClipPaths []ClipRegion
 	Stroke bool
 	Fill bool
 	StrokeColor color.RGBA
@@ -81,7 +95,7 @@ type savedGraphicsState struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
-	clipPaths [][]Subpath
+	clipPaths []ClipRegion
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -317,41 +331,43 @@ func cloneSubpaths(path []Subpath) []Subpath {
 	return out
 }
 
-func cloneClipPaths(paths [][]Subpath) [][]Subpath {
-	out := make([][]Subpath, len(paths))
-	for i, path := range paths {
-		out[i] = cloneSubpaths(path)
-	}
+func cloneClipPaths(paths []ClipRegion) []ClipRegion {
+	out := make([]ClipRegion, len(paths))
+	for i, region := range paths { out[i] = ClipRegion{Path: cloneSubpaths(region.Path), Rule: region.Rule} }
 	return out
 }
 
-// Clip intersects the current clipping region with the current path using
-// PostScript's default nonzero winding rule. The current path is preserved.
-func (s *State) Clip() error {
-	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
-		return ErrNilSurface
-	}
-	s.clipPaths = append(s.clipPaths, cloneSubpaths(s.path))
+// Clip intersects the current clipping region using PostScript's nonzero rule.
+func (s *State) Clip() error { return s.clip(ClipNonZero) }
+
+// ClipEvenOdd intersects the current clipping region using the even-odd rule.
+func (s *State) ClipEvenOdd() error { return s.clip(ClipEvenOdd) }
+
+func (s *State) clip(rule ClipRule) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
+	s.clipPaths = append(s.clipPaths, ClipRegion{Path: cloneSubpaths(s.path), Rule: rule})
 	return nil
 }
 
 func (s *State) clipContains(x, y float64) bool {
-	for _, path := range s.clipPaths {
-		if !pointInPath(path, x, y) {
+	for _, region := range s.clipPaths {
+		if !pointInPath(region.Path, x, y, region.Rule) {
 			return false
 		}
 	}
 	return true
 }
 
-func pointInPath(path []Subpath, x, y float64) bool {
-	winding := 0
+func pointInPath(path []Subpath, x, y float64, rule ClipRule) bool {
+	winding, crossings := 0, 0
 	for _, subpath := range path {
-		if len(subpath.Points) < 3 {
-			continue
-		}
+		if len(subpath.Points) < 3 { continue }
 		for i, a := range subpath.Points {
 			b := subpath.Points[(i+1)%len(subpath.Points)]
+			if (a.Y <= y && b.Y > y) || (b.Y <= y && a.Y > y) {
+				intersectionX := a.X + (y-a.Y)*(b.X-a.X)/(b.Y-a.Y)
+				if intersectionX > x { crossings++ }
+			}
 			if a.Y <= y && b.Y > y {
 				cross := (b.X-a.X)*(y-a.Y) - (x-a.X)*(b.Y-a.Y)
 				if cross > 0 { winding++ }
@@ -361,6 +377,7 @@ func pointInPath(path []Subpath, x, y float64) bool {
 			}
 		}
 	}
+	if rule == ClipEvenOdd { return crossings%2 == 1 }
 	return winding != 0
 }
 
