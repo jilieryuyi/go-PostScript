@@ -1,3 +1,9 @@
+## Increment 3968 — end-to-end PDF supplementary glyph ToUnicode coverage
+
+- Add a real PostScript-to-PDF regression using a custom Helvetica Encoding with `uniD83DDE00` and `eacute` Differences.
+- Verify the emitted PDF retains the Differences names, writes the supplementary scalar as a UTF-16 surrogate pair in ToUnicode, and accumulates a second text-run mapping in the same font resource.
+- Keep the regression in `render/render_test.go`; no production change is required unless the end-to-end test exposes a defect. User reports the full Go suite passed before this increment; post-change validation remains required.
+
 ## Increment 3967 — verify supplementary glyph names across text backends
 
 - Add a cross-backend regression using the Adobe glyph name `uniD83DDE00`: verify SVG text decoding produces the supplementary character and PDF ToUnicode serializes the same value as the UTF-16 surrogate pair.
