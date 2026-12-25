@@ -1,3 +1,10 @@
+## Increment 4046 — padded and negative-origin RGBA regression (2026-12-26)
+
+- Added TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds.
+- The regression uses a negative-origin two-row image with a padded stride and mixed alpha, asserting logical RGB/alpha order while excluding row padding.
+- This protects valid image.RGBA storage layouts from being rejected or serialized incorrectly by the new buffer validator.
+- User-reported full-suite baseline on parent HEAD f4dc0d468d8cb0b49c118580e648cfcfc5b7a50a passed; Increment 4046 remains pending gofmt and test execution.
+
 ## Increment 4045 — validate PDF RGBA storage (2026-12-26)
 
 - Added validPDFRGBAPixelBuffer to validate RGBA dimensions, stride, row size, overflow-safe backing length, and storage completeness before pixel reads.
