@@ -9,6 +9,7 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
 )
+
 // RenderPDF writes a single-page PDF using native PDF path operators for the
 // path fill/stroke subset currently represented by graphics.State. Page size
 // is retained in PostScript points; paths are mapped from the renderer's
