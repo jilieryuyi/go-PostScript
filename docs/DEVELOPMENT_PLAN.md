@@ -10891,7 +10891,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 3997 — keep PDF token checks out of strings, comments, and stream payloads (2026-12-26)
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 3996; this is user-reported validation of the brace-delimiter implementation and regression.
 - [x] Harden `validatePDFResourceObjectTypes` token matching so candidate tokens inside nested literal strings, hexadecimal strings, comments, and stream payloads cannot satisfy dictionary/resource type checks.
-- [x] Add regression cases where a fake `/Type /Font` appears only inside a literal string or a PDF comment while the actual font dictionary has the wrong type.
+- [x] Add regression cases where a fake `/Type /Font` appears only inside a literal string or a PDF comment while the actual font dictionary has the wrong type, and where a fake `/Type /XObject` appears only in an image stream payload while its dictionary has the wrong type.
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` after this change.
 - **Validation:** production and regression changes committed to `main`. The user's full-suite pass predates this increment; no Go execution environment is available in this session, so the new lexical filtering still needs runtime verification.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
