@@ -807,3 +807,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh`, then add only evidence-driven tests to the existing seven test files for measured uncovered blocks.
 - [ ] After all four package coverage gates reach 100.0%, run the six Tier-1 fuzz campaigns.
 - **Status: CHECKOUT RETRY BLOCKED BY DNS / TEST COMMAND NOT EXECUTED / COVERAGE UNMEASURED.** No test success, coverage percentage, or fuzz success is claimed. No production/test source changes. CI ignored.
+
+
+## Increment 3752 — repeated local Go execution attempt (2026-12-25)
+
+- [x] Reconciled current `main` HEAD before this attempt: `00c73d66bd9e943091b3c920c8da23d4341a2a5f`.
+- [x] Re-ran the requested workflow prerequisites in the local container: `go version` reports `go1.23.2 linux/amd64`; current working directory is `/` and no repository checkout is present.
+- [x] Re-attempted `git clone --depth 1 https://github.com/jilieryuyi/go-PostScript.git /tmp/go-PostScript`; Git exited 128 with `Could not resolve host: github.com`.
+- [ ] Once a source checkout is available, execute `go test ./... -json -timeout=300s` from the repository root and verify every package result in the JSON stream.
+- [ ] Run the four-package 100.0% coverage gate and close only measured gaps in the existing test files.
+- [ ] Run Tier-1 fuzz campaigns only after measured coverage reaches 100.0% in all four language packages.
+- **Status: GO TOOLCHAIN PRESENT / SOURCE RETRIEVAL STILL BLOCKED BY DNS / REQUESTED TEST NOT RUN.** No test pass or coverage result is claimed; no source/test changes. CI ignored.
