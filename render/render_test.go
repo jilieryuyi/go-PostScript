@@ -1663,6 +1663,57 @@ func (shortWriteWriter) Write(data []byte) (int, error) {
 	return len(data) / 2, nil
 }
 
+type failingWriter struct {
+	err error
+}
+
+func (writer failingWriter) Write([]byte) (int, error) {
+	return 0, writer.err
+}
+
+func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	writeErr := errors.New("destination unavailable")
+	tests := []struct {
+		name string
+		run  func(io.Writer) error
+	}{
+		{name: "PNG", run: func(writer io.Writer) error {
+			_, err := RenderPNG(source, writer, Options{})
+			return err
+		}},
+		{name: "JPEG", run: func(writer io.Writer) error {
+			_, err := RenderJPEG(source, writer, 80, color.White, Options{})
+			return err
+		}},
+		{name: "SVG", run: func(writer io.Writer) error {
+			_, err := RenderSVG(source, writer, Options{})
+			return err
+		}},
+		{name: "PDF", run: func(writer io.Writer) error {
+			_, err := RenderPDF(source, writer, Options{})
+			return err
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := test.run(failingWriter{err: writeErr}); !errors.Is(err, writeErr) {
+				t.Fatalf("render error = %v; want wrapped writer error %v", err, writeErr)
+			}
+		})
+	}
+}
+
+func TestRenderRasterBackendsReportShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	if _, err := RenderPNG(source, shortWriteWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
+		t.Errorf("RenderPNG short-write error = %v; want io.ErrShortWrite", err)
+	}
+	if _, err := RenderJPEG(source, shortWriteWriter{}, 80, color.White, Options{}); !errors.Is(err, io.ErrShortWrite) {
+		t.Errorf("RenderJPEG short-write error = %v; want io.ErrShortWrite", err)
+	}
+}
+
 func TestRenderSVGReportsShortWrites(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	_, err := RenderSVG(source, shortWriteWriter{}, Options{})
