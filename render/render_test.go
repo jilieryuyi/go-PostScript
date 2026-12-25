@@ -201,6 +201,8 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath 1 0 0 setrgbco
 
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(clipping): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatalf("read PDF content operators: %v", err) }
 	if !containsOperatorSequence(operators, "W", "n") { t.Fatalf("PDF nonzero clip operators missing: %s", pdf.String()) }
 	if !containsString(operators, "f") { t.Fatalf("PDF clipped paint missing nonzero fill operator: %s", pdf.String()) }
 }
