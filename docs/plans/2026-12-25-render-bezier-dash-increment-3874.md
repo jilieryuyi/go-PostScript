@@ -18,7 +18,7 @@ Increment 3873 made vector dash runs transform-aware but generated those runs fr
 
 ## Tests
 
-- `graphics/state_test.go`: `TestDashPathPreservesAndSplitsNativeBezierSegments`.
+- `graphics/state_test.go`: `TestDashPathPreservesAndSplitsNativeBezierSegments` and `TestCubicSubsegmentMatchesOriginalCurveInterval`.
 - `render/render_test.go`: `TestVectorDashRunsPreserveBezierCommands`, asserting SVG `C` and PDF `c` output for dashed curves.
 
 ## Known limitations
