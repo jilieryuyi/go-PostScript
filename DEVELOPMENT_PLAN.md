@@ -1,3 +1,12 @@
+## Increment 4104 — validate shared PDF font and ToUnicode stream semantics
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4103.
+- Extended PDF font references with the exact serialization key used by the font deduplication path and a SHA-256 digest of the ToUnicode stream bytes. Object-allocation validation now rejects reuse of a font object when its serialized font semantics differ, and rejects reuse of a ToUnicode object when its stream bytes differ.
+- Kept page-local resource names independent: a shared font object can still be referenced under distinct names on different pages. The single-page PDF validation path now supplies the same semantic metadata so both serializers use consistent validation.
+- Added regressions for conflicting shared font serialization keys, conflicting ToUnicode bytes behind one shared CMap object, and valid identical CMap stream sharing.
+- Validation: code, tests, and plan committed. Go tests are not executable in this GitHub editing environment; the user's full-suite pass predates Increment 4104. Run gofmt, focused allocation/font tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: inspect page-local font resource binding and text operators together, then add an end-to-end multi-page PDF regression for shared fonts with independent resource names and Unicode extraction.
+
 ## Increment 4103 — validate semantic identity of shared PDF images and soft masks
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4102.
