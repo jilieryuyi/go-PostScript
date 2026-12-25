@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3928 adds 1/2/4-bit multi-row planar RGB integration coverage across all four output backends; the user subsequently reported `go test ./... -json -timeout=300s` passing on that revision. Increment 3929 adds procedure-backed planar RGB integration coverage and awaits post-change validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3928 adds 1/2/4-bit multi-row planar RGB integration coverage across all four output backends. Increment 3929 adds procedure-backed planar RGB integration coverage. Increment 3930 corrects the multi-row fixtures to account for PostScript image-space Y increasing upward while raster rows are top-down; no renderer implementation change is made because the reported pixels match the expected coordinate-system conversion.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2687,3 +2687,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verified exact decoded RGB pixels in PNG and the PNG resource embedded by SVG; decoded JPEG dimensions; and decompressed PDF DeviceRGB samples byte-for-byte.
 - The tests exercise continuation scheduling through the full render pipeline, not only direct VM execution, while keeping related cases in render/render_test.go.
 - The user reported the full Go suite passing before this increment. Increment 3929 still requires gofmt and focused/full post-change test runs.
+
+
+## Increment 3930 — correct planar RGB raster row expectations (2026-12-25)
+
+- Investigated the user's three failing 1/2/4-bit multi-row PNG assertions. All observed pixels matched the second PostScript image sample row, consistently across all bit depths.
+- PostScript image sample rows advance in image-space Y, while the decoded raster is indexed top-down. The fixture had incorrectly treated its first source row as raster row zero.
+- Corrected the expected top-down pixel rows for 1-bit, 2-bit, and 4-bit fixtures. The expected PDF RGB byte sequence is derived from the same raster-order expectations.
+- No renderer code changed: the failure was an expectation/coordinate convention mismatch, not evidence of a planar decoder defect.
+- User-reported full-suite result for the previous revision had three failures in these expectation assertions. Increment 3930 requires focused and full post-change test execution.
