@@ -78,8 +78,8 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			if len(operation.DashArray) > 0 {
 				content.WriteByte('[')
 				for i, length := range operation.DashArray { if i > 0 { content.WriteByte(' ') }; fmt.Fprintf(&content, "%.6f", length) }
-				fmt.Fprintf(&content, "] %.6f d\\n", operation.DashPhase)
-			} else { content.WriteString("[] 0 d\\n") }
+				fmt.Fprintf(&content, "] %.6f d\n", operation.DashPhase)
+			} else { content.WriteString("[] 0 d\n") }
 		}
 		for _, clipPath := range operation.ClipPaths {
 			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, err }
