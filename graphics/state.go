@@ -467,6 +467,72 @@ func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matri
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1)
 }
 
+// DrawImageMask paints the current fill color through a one-bit image mask.
+// When polarity is true, set bits paint and clear bits remain transparent; when
+// false, the interpretation is inverted. Rows are byte-aligned and samples are
+// read most-significant-bit first, as required by PostScript image data.
+func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matrix, data []byte) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if width <= 0 || height <= 0 || int64(width) > raster.DefaultMaxPixels/int64(height) {
+		return ErrInvalidImageDimensions
+	}
+	rowBytes := (int64(width) + 7) / 8
+	if int64(height) > int64(^uint64(0)>>1)/rowBytes || rowBytes*int64(height) > int64(len(data)) {
+		return ErrInvalidImageData
+	}
+	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
+		return ErrInvalidImageMatrix
+	}
+	inverseCTM, ok := inverseAffine(s.ctm)
+	if !ok { return ErrInvalidImageMatrix }
+	deviceToImage := imageMatrix.Multiply(inverseCTM)
+	imageToDevice, ok := inverseAffine(deviceToImage)
+	if !ok { return ErrInvalidImageMatrix }
+
+	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
+	paint := s.fillColor
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			set := data[int64(y)*rowBytes+int64(x)/8]&(1<<uint(7-x%8)) != 0
+			if set == polarity { pixels.SetRGBA(x, y, paint) }
+		}
+	}
+	corners := [4]Point{
+		imageToDevice.Transform(Point{}),
+		imageToDevice.Transform(Point{X: float64(width)}),
+		imageToDevice.Transform(Point{Y: float64(height)}),
+		imageToDevice.Transform(Point{X: float64(width), Y: float64(height)}),
+	}
+	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
+	for _, point := range corners {
+		if !finite(point.X, point.Y) { return ErrInvalidImageMatrix }
+		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
+		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
+	}
+	bounds := s.surface.RGBA().Bounds()
+	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
+	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
+	s.imageOperations = append(s.imageOperations, ImageOperation{
+		Sequence: s.nextOperationSequence, Pixels: pixels, Matrix: imageToDevice,
+		ClipPaths: cloneClipPaths(s.clipPaths),
+	})
+	s.nextOperationSequence++
+	if left > right || top > bottom { return nil }
+	for y := int(top); y <= int(bottom); y++ {
+		for x := int(left); x <= int(right); x++ {
+			devicePoint := Point{X: float64(x)+0.5, Y: float64(y)+0.5}
+			point := deviceToImage.Transform(devicePoint)
+			if !finite(point.X, point.Y) || point.X < 0 || point.X >= float64(width) || point.Y < 0 || point.Y >= float64(height) ||
+				!s.clipContains(devicePoint.X, devicePoint.Y) { continue }
+			sample := pixels.RGBAAt(int(math.Floor(point.X)), int(math.Floor(point.Y)))
+			if sample.A != 0 { s.surface.RGBA().SetRGBA(x, y, sample) }
+		}
+	}
+	return nil
+}
+
 // DrawColorImage paints an interleaved RGB image using 8-bit samples.
 func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byte) error {
 	return s.drawImageChannels(width, height, 8, imageMatrix, data, 3)
