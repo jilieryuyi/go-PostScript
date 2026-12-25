@@ -4890,4 +4890,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `6e491d7f67f65b85d5914ad8b6054d6d80fd93fc` (`fix(render): validate empty PDF stream lengths exactly`).
 - Validation limitation: Go tests cannot be executed from this GitHub editing session. User must run `gofmt -w render/pdf.go`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, then `go test ./... -json -timeout=300s`. No test pass is claimed.
 - Next: use the focused and full-suite results to catch any stream serialization whose delimiter convention differs; if green, continue auditing PDF stream dictionary parsing and object boundary validation.
+## Increment 4091 — anchor PDF stream termination directly to /Length
 
+- User reran the suite and the zero-byte soft-mask /Length 0 -> 1 regression still failed after Increment 4090. The prior attempted fix was insufficient and is superseded.
+- Reworked the stream check to compute the only valid terminator position as streamStart + declaredLength, then require an LF or CRLF delimiter followed immediately by endstream. It no longer searches for the first occurrence of the word endstream or infers payload length from its position.
+- This directly rejects the failing case: for an empty stream, /Length 0 points at the delimiter and is valid; /Length 1 points at the e in endstream, where no required delimiter exists, and is rejected.
+- Anchoring to /Length also permits binary payload bytes that themselves contain the literal sequence endstream.
+- Commits: 830252db80f9be68c37d82cf255945bc7e233563 (initial anchored check) and d0062f1b7f718f1f2950bfe3eb3953e57f619b7b (remove premature keyword search so arbitrary payload bytes are supported).
+- Validation: re-fetched render/pdf.go from main and inspected the final validator implementation. This environment cannot execute Go tests or gofmt; the focused regression and full suite remain unverified. Run gofmt -w render/pdf.go, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, then go test ./... -json -timeout=300s.
+- Next: verify the repeated failing case against this exact main revision. If it still fails, capture local git rev-parse HEAD and the validator source around validateStreamLength to distinguish stale execution from a new defect; if it passes, continue PDF stream/object-boundary tests.
