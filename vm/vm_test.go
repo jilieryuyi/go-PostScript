@@ -90982,3 +90982,108 @@ func TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments(t *testi
 		})
 	}
 }
+
+// TestExecutionContextNilAndCorruptMetadataCoverage exercises defensive
+// branches that are intentionally reachable only through malformed contexts.
+func TestExecutionContextNilAndCorruptMetadataCoverage(t *testing.T) {
+	var nilStack *OperandStack
+	nilStack.Clear()
+
+	var nilGuard *executionGuard
+	if nilGuard.isActive() {
+		t.Fatal("nil execution guard reported active")
+	}
+
+	var nilContext *ExecutionContext
+	if _, err := nilContext.permanentDictionaryDepth(); err == nil {
+		t.Fatal("nil context permanentDictionaryDepth succeeded")
+	}
+	if _, err := (&ExecutionContext{}).permanentDictionaryDepth(); err == nil {
+		t.Fatal("context without dictionary stack permanentDictionaryDepth succeeded")
+	}
+
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if depth, err := context.permanentDictionaryDepth(); err != nil || depth != 0 {
+		t.Fatalf("uninitialized permanentDictionaryDepth = %d, %v; want 0, nil", depth, err)
+	}
+
+	context.SystemDictionary = &object.Dictionary{}
+	if _, err := context.permanentDictionaryDepth(); err == nil {
+		t.Fatal("partially initialized dictionary metadata was accepted")
+	}
+	context.SystemDictionary = nil
+
+	registry := NewStandardOperatorRegistry()
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if depth, err := context.permanentDictionaryDepth(); err != nil || depth != 1 {
+		t.Fatalf("initialized permanentDictionaryDepth = %d, %v; want 1, nil", depth, err)
+	}
+
+	originalUser := context.UserDictionary
+	otherUser, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.UserDictionary = otherUser
+	if _, err := context.permanentDictionaryDepth(); err == nil {
+		t.Fatal("mismatched permanent user dictionary metadata was accepted")
+	}
+	context.UserDictionary = originalUser
+
+	originalEntries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+	context.DictionaryStack.values = nil
+	if _, err := context.permanentDictionaryDepth(); err == nil {
+		t.Fatal("missing permanent system dictionary stack entry was accepted")
+	}
+	context.DictionaryStack.values = originalEntries
+
+	otherSystem, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.DictionaryStack.values[0] = otherSystem
+	if _, err := context.permanentDictionaryDepth(); err == nil {
+		t.Fatal("mismatched permanent system dictionary stack entry was accepted")
+	}
+}
+
+// TestInitializeDictionariesRejectsNilAndIncompleteContexts covers all
+// precondition failures before dictionary allocation or stack mutation.
+func TestInitializeDictionariesRejectsNilAndIncompleteContexts(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	var nilContext *ExecutionContext
+	if err := nilContext.InitializeDictionaries(registry); err == nil {
+		t.Fatal("nil context initialization succeeded")
+	}
+
+	if err := (&ExecutionContext{}).InitializeDictionaries(registry); err == nil {
+		t.Fatal("empty context initialization succeeded")
+	}
+
+	withoutOperands := &ExecutionContext{DictionaryStack: &DictionaryStack{}}
+	if err := withoutOperands.InitializeDictionaries(registry); err == nil {
+		t.Fatal("context without operand stack initialization succeeded")
+	}
+
+	withoutDictionaries := &ExecutionContext{OperandStack: &OperandStack{}}
+	if err := withoutDictionaries.InitializeDictionaries(registry); err == nil {
+		t.Fatal("context without dictionary stack initialization succeeded")
+	}
+
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(nil); err == nil {
+		t.Fatal("nil operator registry initialization succeeded")
+	}
+	if context.DictionaryStack.Len() != 0 || context.SystemDictionary != nil || context.UserDictionary != nil {
+		t.Fatal("rejected initialization mutated context state")
+	}
+}
+
