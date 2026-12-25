@@ -796,3 +796,12 @@
 - Added tests for repeated delivery, initial state, nil context, and counter overflow.
 - **Scope limitation:** this does not yet capture page snapshots or expose multi-page render output. PS multi-page rendering and multi-page PDF remain PARTIAL/TODO.
 - User-reported full-suite pass applies to the prior HEAD only; current changes await local `gofmt` and Go test execution.
+
+
+## Increment 3962 — page callbacks and raster page snapshots (2026-12-25)
+
+- Added an optional VM page-delivery callback invoked synchronously by `showpage`; the page counter advances only after successful capture.
+- Added `render.RenderPages` returning independent raster surfaces for each delivered page, plus a visible final page if drawing continues after the last `showpage`. Existing `Render` remains backward compatible.
+- Added VM callback and renderer integration tests covering repeated pages, page separation, and implicit final-page handling.
+- **Limitations:** one document-level DSC bounding box is reused for all pages; snapshots are raster-only; blank trailing pages, per-page geometry, and multipage SVG/PDF are not implemented.
+- **Validation:** GitHub Actions CI for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6` was queued when recorded; no result is claimed. User-reported test success applies to the preceding revision.
