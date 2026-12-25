@@ -495,7 +495,7 @@ func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matr
 	paint := s.fillColor
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-			set := data[int64(y)*rowBytes+int64(x)/8]&(1<<uint(7-x%8)) != 0
+			set := data[int64(y)*rowBytes+int64(x)/8]&byte(1<<uint(7-x%8)) != 0
 			if set == polarity { pixels.SetRGBA(x, y, paint) }
 		}
 	}
