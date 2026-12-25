@@ -2263,3 +2263,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add an interpreter regression that adds /UniqueTag to a font dictionary, scales the font, and retrieves the preserved value.
 - [ ] Run gofmt, focused VM font tests, and the full suite against the resulting main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3890 — CMYK color operator across shared backends
+
+- [x] Add validated CMYK-to-RGB conversion to the shared graphics state, applying the result to subsequent stroke and fill paints.
+- [x] Register PostScript `setcmykcolor` with four-operand type/range validation and atomic operand-stack behavior.
+- [x] Add grouped graphics and VM source-execution tests for primary colorants, mixed color conversion, black, invalid values, and operand preservation.
+- [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on the preceding HEAD; that result predates this increment.
+- **Conversion impact:** CMYK-authored PS/EPS documents now use the common graphics-state color path, so Raster, SVG, and PDF share the same converted paint color. Full ICC/color-management and alternate color spaces remain out of scope.
