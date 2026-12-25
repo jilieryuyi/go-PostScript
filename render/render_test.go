@@ -2252,7 +2252,7 @@ func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T
 	for code := 0; code < 256; code++ {
 		name, ok := graphics.StandardEncodingGlyphName(byte(code))
 		if !ok {
-			name = ".notdef"
+			name = ""
 		}
 		firstEncoding[code], secondEncoding[code] = name, name
 	}
