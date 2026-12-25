@@ -2212,3 +2212,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Assert ErrStackOverflow is returned and the rollback restores the original empty operand stack.
 - [ ] Run gofmt, `go test ./vm -run CurrentPoint -count=1`, and `go test ./... -json -timeout=300s` on the synchronized main revision.
 - **Status: TEST COMMITTED / RUNTIME VALIDATION PENDING.** This specifically covers the rollback branch implicated by the earlier Pop return-value compile diagnostic. The next product increment remains practical text/font rendering, with a shared glyph/text representation feeding raster and vector backends.
+
+## Increment 3885 — pathbbox changed-CTM test semantics
+
+- [x] Diagnose the changed-CTM assertion against PostScript path storage and pathbbox current-user-space semantics.
+- [x] Correct the regression expectation: a path built under identity and queried after `2 4 scale` maps through the current inverse CTM to `[1, 0.75, 6, 4.5]`.
+- [x] Keep the implementation unchanged; the reported `bound[0]=1` is correct for the test's operation order.
+- [ ] Run gofmt, `go test ./vm -run PathBBox -count=1`, and `go test ./... -json -timeout=300s` on synchronized main.
+- **Status: TEST EXPECTATION CORRECTED / RUNTIME VALIDATION PENDING.**
