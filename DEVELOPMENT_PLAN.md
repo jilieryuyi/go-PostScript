@@ -1143,3 +1143,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use the actual zero-count profile blocks to add focused tests only to the existing seven files; independently close all four package gates at exactly `100.0%`.
 - [ ] Start the six Tier-1 fuzz campaigns only after the four language coverage gates pass.
 - **Progress: 4/8 (50%). Status: LIVE MAIN / PLAN / COVERAGE SCRIPT / SEVEN-FILE TEST LAYOUT RECONCILED; PROFILE OR EXECUTABLE-CHECKOUT EVIDENCE STILL BLOCKS TARGETED COVERAGE WORK. No production or test source changes. CI ignored.**
+
+
+## Increment 3784 — user-reported full-suite pass; coverage-first continuation (2026-12-25)
+- [x] Recorded the user's latest report that `go test ./... -json -timeout=300s` completed with all tests passing. This is user-provided evidence, not an independently reproduced command result.
+- [x] Kept the four independent language statement-coverage gates unchanged: Lexer, Object, Parser, and VM must each reach exactly `100.0%`.
+- [x] Preserved the compact seven-file test layout; no additional test files or speculative tests were introduced.
+- [ ] Obtain an executable checkout of live `main` or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- [ ] Inspect actual zero-count blocks and add focused tests only within the existing module test files; rerun full tests and coverage after each batch.
+- [ ] Run the six Tier-1 fuzz campaigns only after all four language coverage gates pass.
+- **Progress: user-reported full-suite PASS recorded; actual per-package coverage remains unmeasured in this environment. No production/test source changes. CI ignored.**
