@@ -219,13 +219,7 @@ func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
 }
 
 func pdfBaseFont(name string) (string, bool) {
-	switch name {
-	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
-		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
-		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic":
-		return name, true
-	default: return "", false
-	}
+	return graphics.Core14BaseFont(name)
 }
 
 func buildPDF(content []byte, width, height float64) []byte {
