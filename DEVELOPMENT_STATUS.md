@@ -835,3 +835,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh`; close only measured uncovered blocks in the existing seven test files, without adding redundant test files.
 - [ ] Run the six Tier-1 fuzz campaigns after all four measured coverage gates reach 100.0%.
 - **Progress: full-suite pass reported by user; independent test execution, four measured coverage gates, and fuzz remain pending.** CI/workflow results are excluded.
+
+
+## Increment 3760 — Tier-1 fuzz harness and target inventory audit (2026-12-25)
+- [x] Pinned this audit to live `main` starting HEAD `31ee83bc2c4b2c4a1864b7cda2e12ba7010ef14e`.
+- [x] Read `fuzz-tier1.sh` and verified its six configured Tier-1 targets are declared in the existing consolidated test files: three Lexer targets in `lexer/lexer_test.go` and three Parser targets in `parser/parser_test.go`.
+- [x] Audited the harness safeguards: it requires branch `main`, a clean initial worktree, records one immutable commit/toolchain/platform, runs campaigns sequentially with `-parallel=1` for 30 seconds each, and checks revision/branch/worktree integrity between campaigns.
+- [x] Confirmed no new test files are needed for these targets.
+- [ ] Execute `./coverage.sh` on an executable checkout and obtain actual per-package coverprofiles; close all four language package gates at exactly 100.0% first.
+- [ ] Run `./fuzz-tier1.sh` only after coverage closure on a clean pinned `main` checkout; preserve any discovered corpus.
+- **Status: FUZZ TARGETS AND HARNESS STATICALLY VERIFIED; NO FUZZ CAMPAIGN OR COVERAGE RUN CLAIMED.** Available integration has no shell/Go command runner and local checkout remains blocked by DNS. CI ignored.
