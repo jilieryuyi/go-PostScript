@@ -2442,7 +2442,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 ## Increment 3905 — grayscale PostScript image operator
 
 - [x] Implement bounded string-source grayscale `image` rendering for packed 1/2/4/8-bit samples.
-- [x] Honor the PostScript image-to-user matrix, current CTM, byte-aligned rows, and active clipping path.
+- [x] Honor the PostScript user-to-image matrix, current CTM, byte-aligned rows, and active clipping path.
 - [x] Add VM operand validation and preserve the stack on failed image paints.
 - [x] Add graphics, VM, and EPS-to-PNG integration regressions; vector backends reject image-bearing documents instead of silently dropping content.
 - [ ] Run gofmt, focused tests, and the full Go suite on this revision.
