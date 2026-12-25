@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
-	"github.com/jilieryuyi/go-PostScript/object"
+	psobject "github.com/jilieryuyi/go-PostScript/object"
 )
 
 func registerGraphicsOperators(registry *OperatorRegistry) error {
@@ -166,7 +166,7 @@ func operatorSetLineJoin(context *ExecutionContext) error {
 	stack:=context.OperandStack
 	if stack.Len()<1 { return ErrStackUnderflow }
 	value,_:=stack.Peek(0)
-	if value.Kind!=object.IntegerKind { return postScriptLanguageError(ErrTypeCheck,"vm: setlinejoin requires an integer operand") }
+	if value.Kind!=psobject.IntegerKind { return postScriptLanguageError(ErrTypeCheck,"vm: setlinejoin requires an integer operand") }
 	number,ok:=value.Value.(int64)
 	if !ok { return postScriptLanguageError(ErrTypeCheck,"vm: setlinejoin requires an integer operand") }
 	if number<0||number>2 { return postScriptLanguageError(ErrRangeCheck,"vm: setlinejoin requires 0, 1, or 2") }
@@ -183,7 +183,7 @@ func operatorSetLineCap(context *ExecutionContext) error {
 	stack := context.OperandStack
 	if stack.Len() < 1 { return ErrStackUnderflow }
 	value, _ := stack.Peek(0)
-	if value.Kind != object.IntegerKind {
+	if value.Kind != psobject.IntegerKind {
 		return postScriptLanguageError(ErrTypeCheck, "vm: setlinecap requires an integer operand")
 	}
 	number, ok := value.Value.(int64)
