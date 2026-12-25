@@ -1,3 +1,10 @@
+## Increment 3956 — PDF .notdef ToUnicode assertion correction (2026-12-25)
+
+- Corrected a false-positive regression assertion. The previous `<00> <` search matched the valid CMap codespace range `<00> <FF>`, not an actual Unicode mapping.
+- The assertion now checks for the specific invented mapping `<00> <0000>`; the positive `41 -> U+0041` check remains.
+- The user's failure output confirms the PDF text string retained bytes `00 41` and the CMap contained only the mapped `A` entry. No production-code change was needed for this report.
+- The test correction has not been run with Go in this editing session; validation is pending.
+
 ## Increment 3955 — PDF glyph names without Unicode mappings (2026-12-25)
 
 - PDF text serialization no longer rejects a valid encoded glyph name solely because the renderer has no glyph-name-to-Unicode mapping for it.
