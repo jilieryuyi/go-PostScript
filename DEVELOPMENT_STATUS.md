@@ -1548,3 +1548,13 @@ The initial inventory note overstated the object package production-file count. 
 - Build/test status: UNVERIFIED. Container has Go 1.23.2, but git clone failed because github.com DNS cannot be resolved. No local gofmt or go test execution was possible.
 - Separate compile repair: RasterSize now resides in document/raster_size.go; document/document.go retains the complete Box.Width/Height methods. User must rerun tests against latest main to confirm the reported stale-source compiler failure is gone.
 - Next: wire graphics.State into ExecutionContext and register graphics operators, then run end-to-end EPS-to-PNG rendering tests in a Go-enabled environment.
+
+
+## Increment 3841 — VM graphics operator bridge
+- Added optional GraphicsState *graphics.State to vm.ExecutionContext and AttachGraphicsState.
+- Registered and implemented newpath, moveto, lineto, closepath, stroke, fill, setrgbcolor, and setlinewidth.
+- Numeric operands accept integer/real values; stack operands are consumed only after successful state mutation. nocurrentpoint is mapped to the VM language error.
+- Added vm/graphics_operator_test.go, including a source parse/convert/execute test that paints a red rectangle into a raster surface and a direct stroke/operand validation test.
+- Commits: 45483464d18fc4e805bd2b283b3929835f3aef44, 71078439c3e42c217142767cbb2b0b332e216a22, 0a1506475565e7934a5d152fdb89a7954007b093, 94a398d2ca32928952f25d4235ae0358bb1117f4, 1ec75996987c104d172559d19a2871a50fa84e05, 437ffa16a2ecec50d5d695f52d1d3de2c61b3ceb.
+- Validation: user reported go test ./... -json -timeout=300s passed on the previous main HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573. New Increment 3841 source/tests were committed afterward and have NOT been executed in this GitHub API environment; validate them before calling the VM bridge green.
+- Next: derive device transform from document page bounds, implement PostScript y-up to raster y-down mapping, then expose document-level rendering and EPS-to-PNG end-to-end conversion.
