@@ -93058,3 +93058,117 @@ func TestOperatorArrayLengthAloadAstoreBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOperatorCopyIndexRollAndMarkBranches(t *testing.T) {
+	t.Run("copy integer count success range and overflow", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(10)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(20)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorCopy(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.OperandStack.Len() != 4 {
+			t.Fatalf("copy operand count = %d; want 4", context.OperandStack.Len())
+		}
+		negative, _ := NewExecutionContext(4, 4, 20)
+		_ = negative.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(-1)})
+		if err := operatorCopy(negative); !errors.Is(err, ErrRangeCheck) {
+			t.Fatalf("copy negative count = %v; want ErrRangeCheck", err)
+		}
+		overflow, _ := NewExecutionContext(3, 4, 20)
+		_ = overflow.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = overflow.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		_ = overflow.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorCopy(overflow); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("copy overflow = %v; want ErrStackOverflow", err)
+		}
+	})
+
+	t.Run("index type range and success", func(t *testing.T) {
+		badType, _ := NewExecutionContext(4, 4, 20)
+		_ = badType.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		if err := operatorIndex(badType); !errors.Is(err, ErrTypeCheck) {
+			t.Fatalf("index type = %v; want ErrTypeCheck", err)
+		}
+		outOfRange, _ := NewExecutionContext(4, 4, 20)
+		_ = outOfRange.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorIndex(outOfRange); !errors.Is(err, ErrRangeCheck) {
+			t.Fatalf("index range = %v; want ErrRangeCheck", err)
+		}
+		valid, _ := NewExecutionContext(8, 4, 20)
+		_ = valid.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(10)})
+		_ = valid.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(20)})
+		_ = valid.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorIndex(valid); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := valid.OperandStack.Peek(0); got.Value != int64(10) {
+			t.Fatalf("index result = %#v; want 10", got)
+		}
+	})
+
+	t.Run("roll type range and positive negative shifts", func(t *testing.T) {
+		badType, _ := NewExecutionContext(8, 4, 20)
+		_ = badType.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = badType.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		if err := operatorRoll(badType); !errors.Is(err, ErrTypeCheck) {
+			t.Fatalf("roll type = %v; want ErrTypeCheck", err)
+		}
+		outOfRange, _ := NewExecutionContext(8, 4, 20)
+		_ = outOfRange.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = outOfRange.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(4)})
+		if err := operatorRoll(outOfRange); !errors.Is(err, ErrRangeCheck) {
+			t.Fatalf("roll range = %v; want ErrRangeCheck", err)
+		}
+		for _, shift := range []int64{1, -1, 4} {
+			context, _ := NewExecutionContext(8, 4, 20)
+			for _, value := range []int64{1, 2, 3} {
+				_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: value})
+			}
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)})
+			_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: shift})
+			if err := operatorRoll(context); err != nil {
+				t.Fatal(err)
+			}
+			first, _ := context.OperandStack.At(0)
+			if shift == 1 && first.Value != int64(3) {
+				t.Fatalf("roll +1 first value = %#v; want 3", first)
+			}
+			if shift == -1 && first.Value != int64(2) {
+				t.Fatalf("roll -1 first value = %#v; want 2", first)
+			}
+			if shift == 4 && first.Value != int64(3) {
+				t.Fatalf("roll +4 first value = %#v; want 3", first)
+			}
+		}
+	})
+
+	t.Run("mark counttomark and cleartomark", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		if err := operatorMark(context); err != nil {
+			t.Fatal(err)
+		}
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorCountToMark(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Value != int64(2) {
+			t.Fatalf("counttomark = %#v; want 2", got)
+		}
+		if err := operatorClearToMark(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("cleartomark left %d operands", context.OperandStack.Len())
+		}
+		if err := operatorCountToMark(context); !errors.Is(err, ErrUnmatchedMark) {
+			t.Fatalf("counttomark without mark = %v; want ErrUnmatchedMark", err)
+		}
+		if err := operatorClearToMark(context); !errors.Is(err, ErrUnmatchedMark) {
+			t.Fatalf("cleartomark without mark = %v; want ErrUnmatchedMark", err)
+		}
+	})
+}

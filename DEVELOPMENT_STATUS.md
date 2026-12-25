@@ -1361,3 +1361,8 @@ The initial inventory note overstated the object package production-file count. 
 - Added `array` creation validation, `length` for arrays/dictionaries/strings/procedures, `aload` success/overflow/malformed cases, and `astore` success/read-only/underflow cases.
 - Tests remain in `vm/vm_test.go`; no new file.
 - Remaining copy/index/roll/mark, string, math/random, and file operator cases remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3819 — VM copy/index/roll/mark tests
+- Added integer copy success/range/overflow; index type/range/success; roll positive/negative/modulo shifts; and mark/counttomark/cleartomark cases.
+- Composite copy and remaining string/scanner/math/random/file operator gaps remain open. Tests have not been run here. CI ignored.

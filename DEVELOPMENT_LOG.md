@@ -15770,3 +15770,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3818: VM array/length/stack operators
 - Added array construction and length cases plus aload/astore success and error boundaries.
 - Kept tests grouped in the existing VM test file. Go tests not run in this session; continue remaining stack/composite and other operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3819: VM stack operators
+- Added copy/index/roll/mark operator boundary tests in the existing VM test file.
+- No new test file and no Go execution claimed. Continue composite copy and remaining operator domains before user validation. CI ignored.

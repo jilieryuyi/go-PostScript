@@ -1525,3 +1525,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue `copy/index/roll/mark`, remaining composite/string operators, and math/random/file branches.
 - **Progress: 4/5 checklist items complete (80%). Status: ARRAY/LENGTH/ALOAD/ASTORE CASES AUTHORED; OTHER STACK/COMPOSITE DOMAINS OPEN.**
 - No Go tests executed here; the user validation checkpoint remains deferred until the remaining cases are committed. CI ignored.
+
+
+## Increment 3819 — VM copy/index/roll/mark operators
+- [x] Add integer `copy` success, rangecheck, and stack-overflow cases.
+- [x] Add `index` typecheck, rangecheck, and successful selection.
+- [x] Add `roll` type/range checks plus positive, negative, and modulo-normalized shifts.
+- [x] Add `mark`, `counttomark`, and `cleartomark` success/unmatched-mark cases.
+- [ ] Add composite copy branches and continue string/scanner/math/random/file residuals.
+- **Progress: 4/5 checklist items complete (80%). Status: BASIC STACK OPERATORS AUTHORED; COMPOSITE COPY AND OTHER DOMAINS OPEN.**
+- No Go tests executed in this session. User validation is deferred until the planned batches are committed. CI ignored.
