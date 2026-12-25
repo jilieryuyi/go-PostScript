@@ -771,6 +771,13 @@
 ## Increment 3958 — PDF font resource key vet correction (2026-12-25)
 
 - Fixed `render/pdf.go` font resource key construction. The previous `fmt.Sprintf("%q:%q", baseFont, encoding)` passed a `[256]string` array to `%q`, which is not a string formatting operand and can fail `go test`'s vet checks.
-- The key now concatenates the base font and the complete encoding vector with NUL separators, preserving deterministic separation between distinct encodings.
+- The key now quotes the base font and each encoding-vector entry independently, preserving unambiguous component boundaries without NUL delimiters, preserving deterministic separation between distinct encodings.
 - **Validation:** committed to `main`; no local Go checkout is available in this session, so gofmt and focused/full Go tests are pending. No test pass is claimed.
 - **Next:** validate this exact HEAD with the focused PDF/render tests and `go test ./... -json -timeout=300s`.
+
+
+## Increment 3959 — PDF font resource key collision regression (2026-12-25)
+
+- Replaced delimiter-based resource-key construction with independently quoted base-font and glyph-name components.
+- Added `TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors` in the existing render test file, covering deterministic output and collision-resistant boundaries.
+- **Validation:** source and test are committed; local checkout/network is unavailable, so gofmt and Go tests remain pending. No pass is claimed.
