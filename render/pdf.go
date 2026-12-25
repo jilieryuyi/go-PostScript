@@ -677,7 +677,7 @@ type pdfRasterPage struct {
 // before the raster PDF serializer writes any objects. Keep this invariant
 // set aligned with validatePDFImageResources and validatePDFObjectAllocations
 // used by the vector PDF backend.
-func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
+func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) error {
 	if len(pages) == 0 || objectCount < 2 {
 		return ErrInvalidOptions
 	}
@@ -697,7 +697,6 @@ func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
 	if objectCount != expectedObjects || objectCount >= maxIntValue {
 		return ErrInvalidOptions
 	}
-	maxInt := int64(maxIntValue)
 	seen := make([]bool, objectCount+1)
 	mark := func(number int) error {
 		if number < 3 || number > objectCount || seen[number] {
@@ -707,14 +706,7 @@ func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
 		return nil
 	}
 	for _, page := range pages {
-		width, height := int64(page.width), int64(page.height)
-		if width <= 0 || height <= 0 || width > maxInt/height || width*height > maxInt/3 {
-			return ErrInvalidOptions
-		}
-		pixels := width * height
-		if int64(len(page.rgb)) != pixels*3 ||
-			(len(page.alpha) != 0 && int64(len(page.alpha)) != pixels) ||
-			(len(page.alpha) != 0) != (page.maskObject != 0) {
+		if page.width <= 0 || page.height <= 0 {
 			return ErrInvalidOptions
 		}
 		for _, number := range []int{page.pageObject, page.contentObject, page.imageObject} {
@@ -731,6 +723,35 @@ func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
 	for number := 3; number <= objectCount; number++ {
 		if !seen[number] {
 			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
+
+func validatePDFRasterPageSamples(page pdfRasterPage) error {
+	maxIntValue := int(^uint(0) >> 1)
+	width, height := int64(page.width), int64(page.height)
+	if width <= 0 || height <= 0 || width > int64(maxIntValue)/height || width*height > int64(maxIntValue)/3 {
+		return ErrInvalidOptions
+	}
+	pixels := width * height
+	if int64(len(page.rgb)) != pixels*3 ||
+		(len(page.alpha) != 0 && int64(len(page.alpha)) != pixels) ||
+		(len(page.alpha) != 0) != (page.maskObject != 0) {
+		return ErrInvalidOptions
+	}
+	return nil
+}
+
+// validatePDFRasterPages checks image payloads and the indirect-object graph
+// before the raster PDF serializer writes any objects.
+func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
+	if err := validatePDFRasterPageStructure(pages, objectCount); err != nil {
+		return err
+	}
+	for _, page := range pages {
+		if err := validatePDFRasterPageSamples(page); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -789,6 +810,22 @@ func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 	return rgb, alpha, nil
 }
 
+func pdfRasterHasTransparency(pixels *image.RGBA) (bool, error) {
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return false, ErrInvalidOptions
+	}
+	bounds := pixels.Bounds()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for x := 0; x < bounds.Dx(); x++ {
+			if pixels.Pix[rowOffset+x*4+3] != 255 {
+				return true, nil
+			}
+		}
+	}
+	return false, nil
+}
+
 func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
 	if len(surfaces) == 0 || !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, ErrInvalidOptions
@@ -799,6 +836,9 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	if len(surfaces) > (maxInt-3)/4 {
 		return nil, ErrInvalidOptions
 	}
+	// Determine page dimensions and transparency without allocating converted
+	// RGB/alpha samples. Actual samples are extracted only when each page is
+	// serialized, keeping uncompressed sample memory bounded to one page.
 	pages := make([]pdfRasterPage, len(surfaces))
 	nextObject := 3
 	for i, surface := range surfaces {
@@ -806,13 +846,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			return nil, ErrInvalidOptions
 		}
 		bounds := surface.Bounds()
-		width, height := bounds.Dx(), bounds.Dy()
-		rgb, alpha, err := pdfRasterPixelSamples(surface.RGBA())
+		hasTransparency, err := pdfRasterHasTransparency(surface.RGBA())
 		if err != nil {
-			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", i+1, err)
+			return nil, fmt.Errorf("render: inspect PDF raster page %d: %w", i+1, err)
 		}
 		page := pdfRasterPage{
-			width: width, height: height, rgb: rgb, alpha: alpha,
+			width: bounds.Dx(), height: bounds.Dy(),
 			pageObject: nextObject,
 		}
 		nextObject++
@@ -820,14 +859,14 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		nextObject++
 		page.imageObject = nextObject
 		nextObject++
-		if len(alpha) > 0 {
+		if hasTransparency {
 			page.maskObject = nextObject
 			nextObject++
 		}
 		pages[i] = page
 	}
 	objectCount := nextObject - 1
-	if err := validatePDFRasterPages(pages, objectCount); err != nil {
+	if err := validatePDFRasterPageStructure(pages, objectCount); err != nil {
 		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
 	}
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
@@ -838,7 +877,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			images: []pdfImageResource{{
 				Name: fmt.Sprintf("Im%d", index+1),
 				Width: page.width, Height: page.height,
-				RGB: page.rgb, Alpha: page.alpha,
+				Alpha: func() []byte {
+					if page.maskObject != 0 {
+						return []byte{0}
+					}
+					return nil
+				}(),
 				ObjectNumber: page.imageObject,
 				SoftMaskObjectNumber: page.maskObject,
 			}},
@@ -862,6 +906,15 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	kids.WriteString(" ]")
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
 	for index, page := range pages {
+		rgb, alpha, err := pdfRasterPixelSamples(surfaces[index].RGBA())
+		if err != nil {
+			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, err)
+		}
+		page.rgb, page.alpha = rgb, alpha
+		if err := validatePDFRasterPageSamples(page); err != nil {
+			return nil, fmt.Errorf("render: invalid PDF raster page %d samples: %w", index+1, err)
+		}
+
 		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, pageResourceDictionary, page.contentObject)
@@ -902,22 +955,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			maskObject.WriteString("\nendstream")
 			writeObject(page.maskObject, maskObject.Bytes())
 		}
-
-		// The serialized PDF now owns the compressed image and mask bytes.
-		// Drop the much larger uncompressed samples page by page instead of
-		// retaining every page's RGB/alpha buffers until the entire document
-		// has been assembled. The resource validator only needs to know
-		// whether a soft mask exists, not retain its sample payload.
-		pages[index].rgb = nil
-		pages[index].alpha = nil
+		// No page or resource metadata retains these sample slices after this
+		// iteration; the next page is not converted until this one is written.
+		rgb = nil
+		alpha = nil
 		page.rgb = nil
 		page.alpha = nil
-		pdfPageResources[index].images[0].RGB = nil
-		if page.maskObject != 0 {
-			pdfPageResources[index].images[0].Alpha = []byte{0}
-		} else {
-			pdfPageResources[index].images[0].Alpha = nil
-		}
 	}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
