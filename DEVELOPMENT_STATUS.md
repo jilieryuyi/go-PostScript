@@ -1652,4 +1652,4 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 3855 — adaptive curve flattening
 - Replaced fixed 24-step cubic sampling with recursive De Casteljau subdivision. The device-space flatness tolerance is 0.25 pixels and recursion is capped at depth 12 (at most 4096 segments per curve).
 - Non-finite chord/flatness calculations fail with `graphics.ErrInvalidNumber`. Straight/collinear curves emit one segment; curved paths use adaptive segment counts.
-- Updated graphics/VM/SVG/PDF tests. Exact-HEAD gofmt and full-suite validation remain pending; native SVG/PDF cubic serialization remains future work.
+- Updated graphics/VM/SVG/PDF tests, including a regression proving overflow rejection leaves the current path unchanged. Exact-HEAD gofmt and full-suite validation remain pending; native SVG/PDF cubic serialization remains future work.
