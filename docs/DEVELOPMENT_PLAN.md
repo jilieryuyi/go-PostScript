@@ -11327,3 +11327,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** source and regression committed; tests have not been executed in this environment.
 - **Important revision check:** output that still lacks `PDF resource validation stage` was not produced by the current `main` validator implementation. Before interpreting another run, confirm the checkout includes commit `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44` or a later commit.
 - **Commits:** `605052a2b14ebfdfeb5fece0a6500b74bf402b4a` (diagnostic regression); validator diagnostic: `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44`.
+
+
+### Increment 4120 — expose the exact PDF resource-dictionary rejection (2026-12-26)
+- [x] Use the newly supplied stage names to isolate the failure to the shared resource-dictionary parser: page 3 `/Font` and `/ExtGState` both fail before object-type checks.
+- [x] Replace opaque parser failures with category-specific diagnostics for missing/duplicate category keys, invalid dictionary values, malformed resource names, malformed indirect references, invalid object numbers, and duplicate resource names.
+- [x] Separate parser errors from resource-count mismatches and preserve the underlying error with `%w`.
+- [ ] Run the three focused vector-PDF regressions and full suite; the next output should identify the exact parser branch or count mismatch.
+- **Validation:** code committed; tests have not been executed in this environment.
+- **Commit:** `9387809ef12420ce63f8f9bdb3e542986272a51d`.
