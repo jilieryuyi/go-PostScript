@@ -1217,6 +1217,48 @@ func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T) {
 	}
 }
 
+func TestColorImageOperatorSupportsPackedOneBitRGB(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	program, err := parser.ParseSource([]byte("2 1 1 [1 0 0 1 0 0] <88> false 3 colorimage"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	converted, err := object.Convert(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(converted); err != nil {
+		t.Fatal(err)
+	}
+	want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Fatalf("pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+}
+
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
 	surface, err := raster.NewSurface(3, 1)
 	if err != nil {
