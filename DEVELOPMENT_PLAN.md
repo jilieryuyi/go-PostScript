@@ -3888,3 +3888,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The rendered dash runs were present and correctly phased on both pages. The assertion compared SVG path coordinates against PostScript user-space Y values, overlooking the SVG viewBox's downward-positive Y axis.
 - Correct the SVG expectations: source Y=8 maps to SVG Y=4 on page 1, and source Y=4 maps to SVG Y=8 on page 2. Keep the PDF assertions in PostScript/PDF user-space coordinates unchanged.
 - Validation: the user reported the failing full suite on the preceding revision. The corrected test has not yet been run in a Go-enabled environment.
+
+
+## Increment 4030 — odd dash patterns and negative phase on cubic paths
+
+- Status: IN_PROGRESS (regression committed; focused and full-suite validation pending).
+- Priority: High — vector-backend fidelity for real PostScript stroke semantics.
+- Add an end-to-end render regression for an odd-length dash array and negative phase applied to multiple cubic subpaths.
+- Verify SVG and PDF preserve cubic dash-run geometry, emit matching run counts, and do not fall back to native dash operators.
+- Reuse the shared `graphics.DashPath` path; do not duplicate dash interpretation in either backend.
+- Validation evidence: user reported the full Go suite passed after Increment 4029, before this new regression. The new test is committed as `3c899ec5afc84e009ffb956f80a044fb77cddc43`; it still requires focused and full-suite execution.
