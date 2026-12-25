@@ -6,6 +6,7 @@ import (
 	"math"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/raster"
 	psobject "github.com/jilieryuyi/go-PostScript/object"
 )
 
@@ -702,22 +703,162 @@ func operatorSetLineWidth(context *ExecutionContext) error {
 }
 
 
-func operatorImage(context *ExecutionContext)error{
- if context==nil||context.OperandStack==nil{return fmt.Errorf("vm: image requires an operand stack")}
- stack:=context.OperandStack;if stack.Len()<5{return ErrStackUnderflow}
- wo,_:=stack.Peek(4);ho,_:=stack.Peek(3);bo,_:=stack.Peek(2);mo,_:=stack.Peek(1);so,_:=stack.Peek(0)
- if wo.Kind!=psobject.IntegerKind||ho.Kind!=psobject.IntegerKind||bo.Kind!=psobject.IntegerKind{return postScriptLanguageError(ErrTypeCheck,"image dimensions and bits per component must be integers")}
- w,wok:=wo.Value.(int64);h,hok:=ho.Value.(int64);bits,bok:=bo.Value.(int64)
- if !wok||!hok||!bok{return postScriptLanguageError(ErrTypeCheck,"malformed image dimensions")}
- if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||(bits!=1&&bits!=2&&bits!=4&&bits!=8){return postScriptLanguageError(ErrRangeCheck,"image dimensions or bit depth out of range")}
- matrix,_,err:=matrixFromArray(mo);if err!=nil{return err}
- if so.Kind!=psobject.StringKind{return postScriptLanguageError(ErrTypeCheck,"image currently requires a string data source")}
- source,ok:=so.Value.(*psobject.String);if !ok||source==nil{return postScriptLanguageError(ErrTypeCheck,"malformed image string")}
- data,err:=source.Bytes();if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
- state,err:=graphicsState(context,"image");if err!=nil{return err}
- err=state.DrawImage(int(w),int(h),int(bits),matrix,data)
- if err!=nil{switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrUnsupportedImageBits),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}}
- stack.values=stack.values[:stack.Len()-5];return nil
+func operatorImage(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: image requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 5 {
+		return ErrStackUnderflow
+	}
+	wo, _ := stack.Peek(4)
+	ho, _ := stack.Peek(3)
+	bo, _ := stack.Peek(2)
+	mo, _ := stack.Peek(1)
+	so, _ := stack.Peek(0)
+	if wo.Kind != psobject.IntegerKind || ho.Kind != psobject.IntegerKind || bo.Kind != psobject.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "image dimensions and bits per component must be integers")
+	}
+	w, wok := wo.Value.(int64)
+	h, hok := ho.Value.(int64)
+	bits, bok := bo.Value.(int64)
+	if !wok || !hok || !bok {
+		return postScriptLanguageError(ErrTypeCheck, "malformed image dimensions")
+	}
+	if w <= 0 || h <= 0 || w > int64(^uint(0)>>1) || h > int64(^uint(0)>>1) || (bits != 1 && bits != 2 && bits != 4 && bits != 8) {
+		return postScriptLanguageError(ErrRangeCheck, "image dimensions or bit depth out of range")
+	}
+	if w > raster.DefaultMaxPixels/h {
+		return postScriptLanguageError(ErrLimitCheck, "image dimensions exceed the raster pixel limit")
+	}
+	matrix, _, err := matrixFromArray(mo)
+	if err != nil {
+		return err
+	}
+	if so.Kind == psobject.ProcedureKind {
+		procedure, ok := so.Value.(*psobject.Procedure)
+		if !ok || procedure == nil || so.Children == nil {
+			return postScriptLanguageError(ErrTypeCheck, "malformed image data-source procedure")
+		}
+		if procedure.Access() == psobject.NoAccess {
+			return postScriptLanguageError(ErrInvalidAccess, "image data-source procedure is not executable")
+		}
+		rowBits := w * bits
+		rowBytes := (rowBits + 7) / 8
+		required := rowBytes * h
+		if required <= 0 || required > int64(raster.DefaultMaxPixels) {
+			return postScriptLanguageError(ErrLimitCheck, "image data source exceeds the raster byte limit")
+		}
+		marker := &executionMarker{
+			kind: markerImageSource, procedure: so,
+			imageWidth: int(w), imageHeight: int(h), imageBits: int(bits),
+			imageMatrix: mo, imageBytes: int(required),
+			imageData: make([]byte, 0, int(required)),
+		}
+		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
+			return err
+		}
+		// The procedure executes after image has accepted its operands. Keeping
+		// them on the operand stack would expose them to the data-source code.
+		stack.values = stack.values[:stack.Len()-5]
+		return nil
+	}
+	if so.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "image data source must be a string or procedure")
+	}
+	source, ok := so.Value.(*psobject.String)
+	if !ok || source == nil {
+		return postScriptLanguageError(ErrTypeCheck, "malformed image string")
+	}
+	data, err := source.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	state, err := graphicsState(context, "image")
+	if err != nil {
+		return err
+	}
+	err = state.DrawImage(int(w), int(h), int(bits), matrix, data)
+	if err != nil {
+		switch {
+		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrUnsupportedImageBits), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		default:
+			return err
+		}
+	}
+	stack.values = stack.values[:stack.Len()-5]
+	return nil
+}
+
+// scheduleImageSource places a continuation below the source procedure so the
+// ordinary interpreter loop executes and budgets every procedure object.
+func scheduleImageSource(stack *ExecutionStack, marker *executionMarker) error {
+	if stack == nil {
+		return fmt.Errorf("vm: image requires an active execution stack")
+	}
+	if err := validateExecutionMarker(marker); err != nil {
+		return err
+	}
+	if len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
+		return ErrExecStackOverflow
+	}
+	if err := stack.Push(markerObject(marker)); err != nil {
+		return err
+	}
+	if err := scheduleObject(stack, marker.procedure); err != nil {
+		_, _ = stack.Pop()
+		return err
+	}
+	return nil
+}
+
+// resumeImageSource consumes one string returned by the data-source procedure.
+// It re-schedules the procedure until enough bytes exist for the complete image.
+func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker *executionMarker) error {
+	if context == nil || context.OperandStack == nil || marker == nil {
+		return fmt.Errorf("vm: invalid image source continuation")
+	}
+	chunkObject, err := context.OperandStack.Pop()
+	if err != nil {
+		return postScriptLanguageError(ErrStackUnderflow, "image data-source procedure did not return a string")
+	}
+	if chunkObject.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "image data-source procedure must return a string")
+	}
+	chunk, ok := chunkObject.Value.(*psobject.String)
+	if !ok || chunk == nil {
+		return postScriptLanguageError(ErrTypeCheck, "image data-source procedure returned a malformed string")
+	}
+	data, err := chunk.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	remaining := marker.imageBytes - len(marker.imageData)
+	if len(data) > remaining {
+		data = data[:remaining]
+	}
+	marker.imageData = append(marker.imageData, data...)
+	if len(marker.imageData) < marker.imageBytes {
+		return scheduleImageSource(stack, marker)
+	}
+	matrix, _, err := matrixFromArray(marker.imageMatrix)
+	if err != nil {
+		return err
+	}
+	state, err := graphicsState(context, "image")
+	if err != nil {
+		return err
+	}
+	if err := state.DrawImage(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData); err != nil {
+		switch {
+		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrUnsupportedImageBits), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		default:
+			return err
+		}
+	}
+	return nil
 }
 
 
