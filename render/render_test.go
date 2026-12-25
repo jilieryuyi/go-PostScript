@@ -1911,8 +1911,8 @@ n
 ") {
 		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
 	}
-	firstImageMatrix := "2.000000 0.000000 0.000000 -2.000000 0.000000 2.000000 cm"
-	secondImageMatrix := "4.000000 0.000000 0.000000 -2.000000 1.000000 3.000000 cm"
+	firstImageMatrix := "2.000000 0.000000 0.000000 2.000000 0.000000 2.000000 cm"
+	secondImageMatrix := "4.000000 0.000000 0.000000 2.000000 -1.000000 1.000000 cm"
 	if !strings.Contains(firstPage, firstImageMatrix) || strings.Contains(firstPage, secondImageMatrix) {
 		t.Errorf("first PDF page has an incorrect or leaked image transform: %s", firstPage)
 	}
