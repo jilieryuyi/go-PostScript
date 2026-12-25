@@ -16,6 +16,8 @@
 - Add or update tests as part of each feature increment. Coverage should trend upward, but no 100% threshold may block feature delivery.
 - Update this plan and `DEVELOPMENT_STATUS.md` incrementally. Record completion and progress per increment.
 
+**Policy precedence:** The historical increments below preserve the decisions and status at the time they were written. Any older checklist item that treats 100% coverage as a prerequisite, hard gate, or prerequisite to fuzzing is superseded by the updated Overall priority and Increment 3827. Such items are historical backlog notes only; they must not block PS/EPS conversion feature work. `coverage.sh` now reports coverage without enforcing 100%.
+
 ## Increment 3677 — preserve fuzz corpus discoveries
 - [x] Fix the Tier-1 runner so newly generated Go fuzz corpus files do not prematurely abort the remaining campaigns.
 - [x] Continue rejecting tracked/staged file changes and any branch or HEAD change.
