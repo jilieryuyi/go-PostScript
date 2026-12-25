@@ -212,6 +212,55 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	}
 	return nil
 }
+func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
+	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
+		return ErrInvalidOptions
+	}
+	for number := 1; number < len(offsets); number++ {
+		start := offsets[number]
+		end := xrefOffset
+		if start < 0 || start >= end {
+			return ErrInvalidOptions
+		}
+		if number+1 < len(offsets) {
+			end = offsets[number+1]
+		}
+		if end <= start || end > xrefOffset {
+			return ErrInvalidOptions
+		}
+		body := output[start:end]
+		if streamIndex := bytes.Index(body, []byte("stream\n")); streamIndex >= 0 {
+			body = body[:streamIndex]
+		}
+		for index := 0; index < len(body); {
+			if body[index] < '0' || body[index] > '9' {
+				index++
+				continue
+			}
+			if index > 0 && body[index-1] >= '0' && body[index-1] <= '9' {
+				index++
+				continue
+			}
+			target := 0
+			cursor := index
+			for cursor < len(body) && body[cursor] >= '0' && body[cursor] <= '9' {
+				digit := int(body[cursor] - '0')
+				if target > (len(offsets)-1-digit)/10 {
+					return ErrInvalidOptions
+				}
+				target = target*10 + digit
+				cursor++
+			}
+			if cursor+4 <= len(body) && bytes.Equal(body[cursor:cursor+4], []byte(" 0 R")) {
+				if target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
+					return ErrInvalidOptions
+				}
+			}
+			index = cursor
+		}
+	}
+	return nil
+}
 func validatePDFWrittenObjects(output []byte, offsets []int) error {
 	if len(offsets) < 4 || len(output) == 0 {
 		return ErrInvalidOptions
@@ -411,6 +460,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
 	xrefOffset := output.Len()
+	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
+	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
