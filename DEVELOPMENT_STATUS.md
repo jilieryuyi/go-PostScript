@@ -6,7 +6,7 @@
 - **Regression coverage:** added `TestRenderSVGPagesUsePageLocalBoundingBoxes` for two pages with different dimensions and origins, checking SVG width/height/viewBox and local translation.
 - **Scope limitation:** vector paths, text, and image operations are transformed as one SVG group. PNG/JPEG multi-page raster snapshots still share document-level dimensions and CTM; raster page lifecycle remains follow-up work.
 - **Validation:** not executed in this GitHub editing environment. User reports `go test ./... -json -timeout=300s` passed on the preceding revision; this increment has not been tested. Run `gofmt -w render/svg.go render/render_test.go`, focused SVG page-local and multi-page tests, then the full suite.
-- **Commits:** pending.
+- **Commits:** `ad5eac6e` (SVG implementation), `6b87f81a` (regression), `c3e0cd1d` (test line endings), plus the option-preflight correction.
 - **Next:** redesign raster page delivery to allocate page-specific dimensions and CTMs, including non-zero origins and page boxes outside the document surface.
 
 ## Increment 4181 — apply page-local geometry to vector PDF output (2026-12-26)
