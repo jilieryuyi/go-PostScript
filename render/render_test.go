@@ -5910,7 +5910,7 @@ func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 	pixels.SetRGBA(0, 0, color.RGBA{R: 0x33, G: 0x33, B: 0x33, A: 255})
 	// image.RGBA stores premultiplied samples; set the valid premultiplied
 	// value directly so conversion back to NRGBA recovers the intended gray.
-	pixels.SetRGBA(1, 0, color.RGBA{R: 0x4C, G: 0x4C, B: 0x4C, A: 128})
+	pixels.SetRGBA(1, 0, color.RGBA{R: 0x4D, G: 0x4D, B: 0x4D, A: 128})
 	operation := graphics.ImageOperation{
 		Pixels: pixels, ColorSpace: graphics.ImageColorSpaceGray,
 		Matrix: graphics.Matrix{A: 1, D: 1},
