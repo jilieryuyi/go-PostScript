@@ -1,9 +1,9 @@
 ## Increment 4165 — DOS EPS header checksum validation (2026-12-26)
 
 - **Status:** IMPLEMENTED — validates the header checksum as XOR of fourteen big-endian 16-bit words; accepts the 0xFFFF ignore sentinel.
-- **Regression coverage:** valid checksum via shared DOS EPS fixture; ignored checksum sentinel; corrupted checksum rejection as ErrInvalidEPSHeader.
+- **Regression coverage:** valid checksum via shared DOS EPS fixture; valid WMF/TIFF preview fixtures recalculate checksums after header edits; ignored checksum sentinel; corrupted checksum rejection as ErrInvalidEPSHeader.
 - **Validation:** not executed in this GitHub editing session. Run gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
-- **Commits:** source, tests, and plan are recorded in preceding commits; verify final main HEAD before reporting.
+- **Commits:** source `8c8f8773`; checksum tests `7c81ff47`; fixture checksum recalculation `64a18334`; plan `98885806` (subsequently clarified); this status update.
 - **Next:** execute focused/full tests; decide warning-vs-rejection compatibility based on real-world DOS EPS corpus evidence.
 
 ## Increment 4164 — DOS EPS slicing fix and TIFF preview tests (2026-12-26)
