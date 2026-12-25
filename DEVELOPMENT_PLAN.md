@@ -1,3 +1,11 @@
+## Increment 4080 — preflight single-page JPEG quality
+
+- Found an API consistency and resource-use issue: RenderJPEG previously executed the complete PS/EPS input before the raster encoder rejected an out-of-range quality, while RenderJPEGPages already validated quality before parsing or executing the document.
+- Added the same 1–100 quality preflight to RenderJPEG, after the nil-writer check and before rendering. Invalid quality now consistently returns raster.ErrInvalidJPEGQuality without executing untrusted or expensive input.
+- Added TestRenderJPEGValidatesQualityBeforeExecutingInput for both lower- and upper-bound violations, asserting the typed error and no output bytes.
+- Validation: implementation and regression test committed directly to main. This GitHub editing environment cannot execute Go commands; the user's full-suite pass applies to the preceding revision, not this increment. Run gofmt -w render/render.go render/render_test.go, focused single- and multi-page JPEG quality tests, then go test ./... -json -timeout=300s.
+- Next: audit other single-page versus multi-page converter APIs for matching option validation and error precedence, then continue image fidelity across output backends.
+
 ## Increment 4078 — align single-page PDF image validation
 
 - Audited the parallel buildPDFWithFontResources serializer against the vector-page PDF backend. It previously serialized image resources without invoking the shared image metadata and content-reference validators, allowing unknown color spaces, malformed sample lengths, duplicate names, or dangling /Do references to bypass the stricter vector-PDF checks.
