@@ -1529,7 +1529,7 @@ func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
 }
 
 func TestRenderSVGUsesCustomGlyphNameEncoding(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show 5 10 moveto (B) show\n%%EOF\n")
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderSVG with custom Encoding: %v", err)
@@ -1544,7 +1544,7 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatalf("RenderPDF custom Encoding: %v", err) }
 	pdf := output.String()
-	for _, fragment := range []string{"/Differences [ 65 /quoteright ]", "/ToUnicode", "<41> <2019>", "<41> Tj"} {
+	for _, fragment := range []string{"/Differences [ 65 /quoteright ]", "/ToUnicode", "<41> <2019>", "<42> <0042>", "<41> Tj", "<42> Tj"} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF custom Encoding output missing %q: %s", fragment, pdf) }
 	}
 }ackage render
