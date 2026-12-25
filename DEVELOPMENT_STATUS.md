@@ -1,3 +1,12 @@
+## Increment 3983 — repair graphics/encoding.go compile failure (2026-12-26)
+
+- User reported package compilation failure in graphics/encoding.go: newline in rune literal at line 82 and top-level syntax at line 254.
+- Inspected main and found a duplicated orphaned Unicode map/function tail beginning immediately after the first complete IsStandardEncoding declaration; additional duplicate tails extended the file to 770 lines.
+- Removed all content after the first complete implementation, restoring the file to its single 253-line implementation.
+- Rewrote quoteright as a direct Unicode rune and retained quotesingle as an escaped apostrophe rune; existing encoding tests already cover both glyph mappings.
+- Commit: 501cf19cd53aca50b3c82c90042b9b1976bbf22a.
+- Validation pending: GitHub editing connection has no Go execution facility. Run gofmt -w graphics/encoding.go, go test ./graphics, and go test ./... -json -timeout=300s on this commit.
+
 ## Increment 3982 — PDF multi-scalar ToUnicode accumulation across text runs (2026-12-26)
 
 - Added TestRenderPDFAggregatesMultiScalarToUnicodeAcrossTextRuns in the existing render test file.
