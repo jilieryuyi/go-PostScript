@@ -1247,6 +1247,16 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 			width: 1, height: 2, bits: 1, data: "8040",
 			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
 		},
+		{
+			name: "two-bit-scanline-padding",
+			width: 1, height: 2, bits: 2, data: "c030",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
+		{
+			name: "four-bit-scanline-padding",
+			width: 1, height: 2, bits: 4, data: "f0000f00",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
