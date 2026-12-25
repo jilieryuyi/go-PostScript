@@ -30,7 +30,7 @@ check_package() {
     report=$(printf '%s\n' "$coverage_output" | awk '/^total:/ { print; found = 1 } END { if (!found) exit 1 }')
     printf '%s\n' "$report"
 
-    percentage=$(printf '%s\n' "$report" | awk '{ print $3 }')
+    percentage=$(printf '%s\n' "$report" | awk '$1 == "total:" { print $2 }')
     if [ "$percentage" != "100.0%" ]; then
         printf 'ERROR: %s statement coverage is %s; required 100.0%%\n' "$package" "$percentage" >&2
         printf '%s\n' 'Functions below 100.0%:' >&2
