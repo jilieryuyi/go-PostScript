@@ -15969,3 +15969,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added multipage structure, page metadata, and alpha-mask regression tests.
 - Multi-page PDF remains raster-based and uses shared document-level DSC bounds; native vector multipage output and per-page bounds remain planned.
 - User-reported full-suite pass applies to the preceding source revision; no new test pass is claimed until CI completes.
+
+
+## 2026-12-25 — Increment 3964: multi-page PDF xref validation
+- Corrected the multi-page PDF binary header marker bytes.
+- Added an integration test to parse the xref table and prove every active object offset points at the matching indirect object declaration.
+- The user-reported full-suite success predates this increment. CI for the current source revision is queued; no test pass is claimed yet.
