@@ -706,7 +706,7 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 	for _, polarity := range []bool{true, false} {
 		t.Run(fmt.Sprintf("polarity_%t", polarity), func(t *testing.T) {
-			source := []byte(fmt.Sprintf("%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 2 2\n"+
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 2 2\n"+
 				"1 0 0 setrgbcolor 2 2 %t [1 0 0 -1 0 2] <8040> imagemask\n%%%%EOF\n", polarity))
 			var pngOutput bytes.Buffer
 			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -771,7 +771,11 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			}
 			pdfBytes := pdfOutput.Bytes()
 			var softMaskObject int
-			if _, err := fmt.Sscanf(pdfOutput.String()[strings.Index(pdfOutput.String(), "/SMask "):], "/SMask %d 0 R", &softMaskObject); err != nil || softMaskObject <= 0 {
+			smaskIndex := strings.Index(pdfOutput.String(), "/SMask ")
+			if smaskIndex < 0 {
+				t.Fatalf("PDF image has no SMask reference: %s", pdfOutput.String())
+			}
+			if _, err := fmt.Sscanf(pdfOutput.String()[smaskIndex:], "/SMask %d 0 R", &softMaskObject); err != nil || softMaskObject <= 0 {
 				t.Fatalf("PDF image has no valid SMask reference: %v\n%s", err, pdfOutput.String())
 			}
 			if !bytes.Contains(pdfBytes, []byte("/ColorSpace /DeviceGray /BitsPerComponent 8")) {
