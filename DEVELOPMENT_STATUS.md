@@ -513,3 +513,10 @@
 - Added end-to-end 1/2/4-bit planar RGB EPS fixtures with three pixels per row and two rows to exercise independent component scanline alignment.
 - PNG and SVG embedded image pixels are checked exactly; JPEG output dimensions are checked; PDF DeviceRGB data is decompressed and compared byte-for-byte against expected interleaved RGB samples.
 - User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3928 requires gofmt and focused/full Go test runs.
+
+
+## Increment 3929 — procedure-backed planar RGB backend integration (2026-12-25)
+
+- Added EPS-to-four-backend coverage for planar colorimage sources that return short strings over repeated procedure invocations, plus a mixed string/procedure source configuration.
+- PNG and SVG embedded image pixels are checked exactly; JPEG dimensions are decoded and checked; PDF DeviceRGB stream bytes are decompressed and compared exactly.
+- User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3929 requires gofmt and focused/full Go test runs.
