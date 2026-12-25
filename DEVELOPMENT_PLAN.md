@@ -1,3 +1,11 @@
+## Increment 4170 — support DSC CR, LF, and CRLF line endings
+
+- Add one bounded DSC line-boundary helper that recognizes LF, CR, and CRLF, including a final unterminated line.
+- Use the helper both for the top-level DSC scanner and `%%BeginData: ... Lines` payload skipping so line counts remain consistent with document line endings.
+- Add table-driven regressions for all three line-ending forms and truncated line-count payloads.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on Increment 4168. Increment 4169 was committed after that result; Increment 4170 changes are not yet tested. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Next: inspect DSC BeginBinary/BeginData boundaries against CR-only and mixed-ending real-world EPS samples.
+
 ## Increment 4169 — reject ambiguous DSC BeginData qualifiers
 
 - Parse the optional BeginData encoding and unit qualifiers independently; reject duplicate encoding qualifiers (for example ASCII + Binary) and duplicate unit qualifiers (Bytes + Lines) rather than silently accepting the last token.
