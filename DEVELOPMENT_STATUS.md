@@ -1558,3 +1558,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 45483464d18fc4e805bd2b283b3929835f3aef44, 71078439c3e42c217142767cbb2b0b332e216a22, 0a1506475565e7934a5d152fdb89a7954007b093, 94a398d2ca32928952f25d4235ae0358bb1117f4, 1ec75996987c104d172559d19a2871a50fa84e05, 437ffa16a2ecec50d5d695f52d1d3de2c61b3ceb.
 - Validation: user reported go test ./... -json -timeout=300s passed on the previous main HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573. New Increment 3841 source/tests were committed afterward and have NOT been executed in this GitHub API environment; validate them before calling the VM bridge green.
 - Next: derive device transform from document page bounds, implement PostScript y-up to raster y-down mapping, then expose document-level rendering and EPS-to-PNG end-to-end conversion.
+
+
+## Increment 3842 — PS/EPS-to-raster rendering API
+- Added render.Render(data, Options), which loads PS/EPS metadata and the object program, calculates page pixel dimensions, allocates a bounded RGBA surface, configures a page transform, attaches graphics state, and executes the VM.
+- Added page-to-device mapping that handles non-zero BoundingBox origins and flips PostScript's y-up coordinates into raster y-down coordinates.
+- Added RenderPNG and RenderJPEG convenience functions; JPEG defaults transparent pixels to white when no background is supplied.
+- Added render/render_test.go with EPS rectangle pixels, PNG decode pixels, JPEG signature, missing bounds, invalid options, nil writer, and vertical-axis tests.
+- Commits: 3e26db67a7d7db2b75e23d7428bf9ae8976205d0, 50df02a3d10bcf2c5c0eb89c205e13b5e9a4a314, 6641847edda35d84a49f7893ca8adad32bb63468, d72bf3491b9ace8f0ad34eadb2d45e79150373b9, 33e6672bd8669952796e37bedd617be9a94d9acc.
+- Validation: user reported full tests passed on the prior HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573. That report predates the VM graphics bridge and render package. New source/tests have not been executed in this GitHub API environment; request fresh test results before claiming this increment passes.
+- Current limitation: only the implemented VM graphics operators are supported by the render path. No general PostScript page lifecycle, clipping, curves, text/fonts, images, or SVG/PDF output yet.
