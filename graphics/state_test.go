@@ -935,8 +935,45 @@ func TestCourierStringWidthRejectsInvalidFontMatrices(t *testing.T) {
 	}
 }
 
-func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
+func TestStandardFontASCIIStringWidthsUseAFMMetrics(t *testing.T) {
+	tests := []struct {
+		name string
+		text string
+		want float64
+	}{
+		{name: "Helvetica", text: "Hello", want: 2.278},
+		{name: "Times-Roman", text: "Hello", want: 2.222},
+		{name: "Helvetica empty", text: "", want: 0},
+		{name: "Times punctuation", text: "A!?", want: 1.499},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fontName := test.name
+			if test.name == "Helvetica empty" { fontName = "Helvetica" }
+			if test.name == "Times punctuation" { fontName = "Times-Roman" }
+			font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
+			if err != nil { t.Fatal(err) }
+			got, err := font.StringWidth([]byte(test.text))
+			if err != nil { t.Fatal(err) }
+			if math.Abs(got.X-test.want) > 1e-12 || got.Y != 0 {
+				t.Fatalf("%s StringWidth(%q) = %+v, want x=%v y=0", fontName, test.text, got, test.want)
+			}
+		})
+	}
+}
+
+func TestStandardFontMetricsRejectUnsupportedEncoding(t *testing.T) {
 	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil { t.Fatal(err) }
+	for _, data := range [][]byte{{0}, {127}, {0x80}, {0xff}} {
+		if _, err := font.StringWidth(data); !errors.Is(err, ErrUnsupportedFontMetrics) {
+			t.Errorf("StringWidth(%v) error = %v, want ErrUnsupportedFontMetrics", data, err)
+		}
+	}
+}
+
+func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
+	font, err := NewFont("Helvetica-Bold", Matrix{A: 0.001, D: 0.001})
 	if err != nil {
 		t.Fatal(err)
 	}
