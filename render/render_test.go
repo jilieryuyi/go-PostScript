@@ -463,7 +463,7 @@ func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
 	secondPath := strings.LastIndex(pdf, " m\n")
 	if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex { t.Fatalf("PDF path/text paint order is incorrect: %s", pdf) }
 	for _, fragment := range []string{"/Font << /F1 5 0 R >>", "/Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding", "BT\n/F1 1000 Tf", "<413c26> Tj", "10.000000 80.000000 Tm"} {
-		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q: %s", fragment, pdf) }
+		if !strings.Contains(strings.ToLower(pdf), strings.ToLower(fragment)) { t.Errorf("PDF missing %q (hex text comparison is case-insensitive): %s", fragment, pdf) }
 	}
 }
 

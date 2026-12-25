@@ -283,3 +283,10 @@
 - Added a grouped graphics regression that compares regular, bold, and oblique Helvetica glyph pixel buffers.
 - **Validation:** source-only GitHub edits; gofmt and Go tests have not run on this increment. The PDF assertion fix commit's GitHub Actions run was still queued at last inspection; no CI pass is claimed.
 - **Known limitation:** all faces still share approximate 5x7 base glyphs; synthetic styling is not a real font outline or hinting implementation.
+
+
+### Increment 3904 — case-insensitive PDF text assertion (2026-12-25)
+
+- Updated the PDF serialization test to compare expected content fragments case-insensitively. This is correct for PDF hexadecimal strings, whose A-F digits are case-insensitive.
+- No PDF writer behavior changed. The supplied failure showed the local test still expected uppercase `<413C26>`, while the writer emitted equivalent lowercase `<413c26>`; the GitHub main branch already contained the lowercase expectation, confirming the local checkout was behind that earlier test-only fix.
+- Runtime validation remains pending; synchronize the local checkout to the latest main before rerunning.
