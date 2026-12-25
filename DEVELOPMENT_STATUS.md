@@ -1,3 +1,10 @@
+## Increment 3957 — precise PDF ToUnicode mapping assertion (2026-12-25)
+
+- Replaced the whole-PDF negative substring check with an explicit CMap parser in the regression: isolate `begincmap` through `endcmap`, then inspect only `beginbfchar` mapping entries for code `00`.
+- Retain the positive `41 -> 0041` mapping assertion and the in-memory map assertion that code `00` is absent.
+- The user's repeated failure is consistent with a stale checkout or assertion mismatch; the previous commit's narrowed substring should not match the supplied `<00> <FF>` codespace line. This revision makes the test independent of that ambiguity.
+- No Go test execution was available in this editing session; validation is pending.
+
 ## Increment 3956 — PDF .notdef ToUnicode assertion correction (2026-12-25)
 
 - Corrected a false-positive regression assertion. The previous `<00> <` search matched the valid CMap codespace range `<00> <FF>`, not an actual Unicode mapping.
