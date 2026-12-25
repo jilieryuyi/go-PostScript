@@ -56,7 +56,6 @@ type savedGraphicsState struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
-	stack []savedGraphicsState
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -69,6 +68,7 @@ type State struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
+	stack []savedGraphicsState
 }
 
 // NewState creates a graphics state bound to a raster surface.
