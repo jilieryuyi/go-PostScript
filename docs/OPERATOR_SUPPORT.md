@@ -663,3 +663,9 @@ These operators consume only caller-authorized object.File values and writable P
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
 | bytesavailable | 1 | File / Stream | implemented | Returns a known immediate Len()/Buffered() count, includes pending pushback, and returns -1 after observed EOF or when the count is unknown. | Hosted CI and broader file error semantics audit. |
+
+## Increment 3854 — graphics path curve operator
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| curveto | 1 | Graphics / Paths | implemented (flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, and appends 24 line segments; operand stack remains unchanged on failure. | Adaptive flattening tolerance and native cubic path preservation in SVG/PDF. |
