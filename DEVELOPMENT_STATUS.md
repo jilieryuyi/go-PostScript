@@ -928,3 +928,10 @@
 - Added `TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal`: two pages reuse `/F1` while carrying distinct BaseFonts and distinct ToUnicode CMap data.
 - The regression resolves Page → Font → ToUnicode indirect references, verifies Helvetica/Courier separation, checks each CMap stream's declared byte length and payload, and asserts that no font or CMap object is shared between pages.
 - **Validation:** the user confirmed `go test ./... -json -timeout=300s` passed on the previous HEAD (`49c98b5`). This new test was added afterward; the updated HEAD needs a fresh run before it can be called passing. No local Go execution, gofmt, or vet was available through the GitHub API editing environment.
+
+
+## Increment 3972 — multi-page PDF encoding and Unicode mapping isolation (2026-12-25)
+
+- Strengthened `TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal`: it now uses `pdfToUnicodeCMap` for two real mappings of code 0x41 (U+00C1 and U+00C5) and page-specific encoding Differences (`/Aacute` and `/Aring`) over a StandardEncoding baseline.
+- Verifies page-local font object references, BaseFont identity, Differences serialization, ToUnicode object references, stream lengths and payloads, and distinct Unicode mappings. The same resource name `/F1` is deliberately reused on both pages.
+- **Validation:** user confirmed the complete Go test suite passed on previous HEAD `134e863`. The strengthened regression is newer and awaits a fresh full-suite run; no local test, gofmt, or vet execution is claimed.
