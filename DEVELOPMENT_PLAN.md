@@ -1,3 +1,12 @@
+
+## Increment 4106 — reject malformed and unbound page-local PDF ExtGState references
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4105.
+- Added validation for every PDF `gs` content operator before serialization. It now requires a canonical generated resource name (`GS000` through `GS255`) and rejects missing operands, non-name operands, malformed names, and out-of-range values rather than silently omitting an ExtGState resource.
+- Applied the check to both the multi-page vector PDF builder and the single-page font/image resource serializer, keeping their acceptance rules aligned.
+- Added table-driven boundary and malformed-input tests plus builder-level regressions proving invalid references cannot produce a PDF.
+- Validation: implementation, tests, and plan committed. Go tests cannot be executed through the GitHub editing connection; the user's full-suite pass predates this increment. Run gofmt, focused PDF alpha/resource tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: inspect resource-name binding and serialized object consistency together for page-local XObject references, including duplicate names and cross-page shared image objects.
 ## Increment 4105 — validate page-local PDF text font bindings
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4104.

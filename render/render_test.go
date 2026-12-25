@@ -4184,6 +4184,42 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 }
 
 
+func TestValidatePDFAlphaReferences(t *testing.T) {
+\ttests := []struct {
+\t\tname    string
+\t\tcontent string
+\t\twantErr bool
+\t}{
+\t\t{name: "no alpha state", content: "q Q"},
+\t\t{name: "canonical minimum", content: "/GS000 gs"},
+\t\t{name: "canonical maximum", content: "/GS255 gs"},
+\t\t{name: "multiple states", content: "/GS001 gs /GS128 gs /GS255 gs"},
+\t\t{name: "missing operand", content: "gs", wantErr: true},
+\t\t{name: "non-name operand", content: "128 gs", wantErr: true},
+\t\t{name: "noncanonical short name", content: "/GS1 gs", wantErr: true},
+\t\t{name: "out of range", content: "/GS256 gs", wantErr: true},
+\t\t{name: "nonnumeric name", content: "/GSabc gs", wantErr: true},
+\t}
+\tfor _, test := range tests {
+\t\tt.Run(test.name, func(t *testing.T) {
+\t\t\terr := validatePDFAlphaReferences([]byte(test.content))
+\t\t\tif (err != nil) != test.wantErr {
+\t\t\t\tt.Fatalf("validatePDFAlphaReferences(%q) error = %v, wantErr %v", test.content, err, test.wantErr)
+\t\t\t}
+\t\t})
+\t}
+}
+
+func TestBuildVectorPagesPDFRejectsInvalidPageLocalAlphaReferences(t *testing.T) {
+\tfor _, content := range []string{"gs", "/GS256 gs", "/GSabc gs", "128 gs"} {
+\t\tt.Run(content, func(t *testing.T) {
+\t\t\tif _, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte(content)}}, 10, 10); err == nil {
+\t\t\t\tt.Fatalf("buildVectorPagesPDF accepted invalid ExtGState reference %q", content)
+\t\t\t}
+\t\t})
+\t}
+}
+
 func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) {
 	pages := []pdfVectorPage{
 		{content: []byte("/GS128 gs\n0.000000 0.000000 1.000000 rg\nf\n")},

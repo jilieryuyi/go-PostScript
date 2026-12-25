@@ -203,6 +203,30 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 	}
 	return nil
 }
+// validatePDFAlphaReferences ensures every gs operator selects a canonical,
+// page-local ExtGState resource. Resource names are deliberately not inferred
+// from the numeric alpha value unless the exact generated name is present.
+func validatePDFAlphaReferences(content []byte) error {
+\ttokens := strings.Fields(string(content))
+\tfor index, token := range tokens {
+\t\tif token != "gs" {
+\t\t\tcontinue
+\t\t}
+\t\tif index == 0 || !strings.HasPrefix(tokens[index-1], "/") {
+\t\t\treturn ErrInvalidOptions
+\t\t}
+\t\tname := strings.TrimPrefix(tokens[index-1], "/")
+\t\tif len(name) != 5 || !strings.HasPrefix(name, "GS") {
+\t\t\treturn ErrInvalidOptions
+\t\t}
+\t\tvalue, err := strconv.Atoi(name[2:])
+\t\tif err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+\t\t\treturn ErrInvalidOptions
+\t\t}
+\t}
+\treturn nil
+}
+
 func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
 	if objectCount < 2 {
 		return ErrInvalidOptions
@@ -662,6 +686,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		if err := validatePDFFontReferences(page.content, page.fonts); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF font reference on page %d: %w", pageIndex+1, err)
+		}
+		if err := validatePDFAlphaReferences(page.content); err != nil {
+			return nil, fmt.Errorf("render: invalid PDF ExtGState reference on page %d: %w", pageIndex+1, err)
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
@@ -1628,6 +1655,9 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		return nil, err
 	}
 	if err := validatePDFFontReferences(content, fonts); err != nil {
+		return nil, err
+	}
+	if err := validatePDFAlphaReferences(content); err != nil {
 		return nil, err
 	}
 
