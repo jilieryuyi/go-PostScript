@@ -1336,6 +1336,18 @@ func TestCore14FontAliasesUseExplicitMetricSubstitutions(t *testing.T) {
 		alias string
 		base  string
 	}{
+		{"NimbusSans-Regular", "Helvetica"},
+		{"NimbusSans-Bold", "Helvetica-Bold"},
+		{"NimbusSans-Italic", "Helvetica-Oblique"},
+		{"NimbusSans-BoldItalic", "Helvetica-BoldOblique"},
+		{"NimbusRoman-Regular", "Times-Roman"},
+		{"NimbusRoman-Bold", "Times-Bold"},
+		{"NimbusRoman-Italic", "Times-Italic"},
+		{"NimbusRoman-BoldItalic", "Times-BoldItalic"},
+		{"NimbusMonoPS-Regular", "Courier"},
+		{"NimbusMonoPS-Bold", "Courier-Bold"},
+		{"NimbusMonoPS-Italic", "Courier-Oblique"},
+		{"NimbusMonoPS-BoldItalic", "Courier-BoldOblique"},
 		{"ArialMT", "Helvetica"},
 		{"Arial-BoldMT", "Helvetica-Bold"},
 		{"Arial-ItalicMT", "Helvetica-Oblique"},
