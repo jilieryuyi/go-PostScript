@@ -140,3 +140,24 @@ func TestShowPageIsSinglePageDeliveryMarker(t *testing.T) {
 	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("showpage operand stack depth = %d; want 1", got) }
 	if !registry.Has("showpage") { t.Fatal("standard registry missing showpage") }
 }
+
+func TestGraphicsCurveToOperatorFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("2 20 moveto 2 2 20 2 20 20 curveto stroke"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("curveto left %d operands", context.OperandStack.Len()) }
+	if !NewStandardOperatorRegistry().Has("curveto") { t.Fatal("curveto not registered") }
+	if got := len(state.Operations()); got != 1 { t.Fatalf("paint operations = %d; want 1", got) }
+	if got := len(state.Operations()[0].Path[0].Points); got != 25 { t.Fatalf("recorded curve points = %d; want 25", got) }
+}
