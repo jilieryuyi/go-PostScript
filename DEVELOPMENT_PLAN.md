@@ -1,3 +1,11 @@
+## Increment 3988 — explicit dimensions across multipage output backends
+
+- Add one end-to-end regression covering three pages: two `showpage` deliveries and one final undelivered page.
+- Verify explicit 16x8 raster dimensions consistently in `RenderPages`, encoded PNG and JPEG pages, and each SVG document, including XML well-formedness.
+- Verify PDF preserves the source PostScript page's physical 8x8 MediaBox on all three pages while reporting the correct page count; raster pixel dimensions must not silently redefine physical PDF page units.
+- Keep the `setmiterlimit` undefined-name report separate: current `main` contains the operator in the graphics registration table and the standard-registry/systemdict regression. The exact failure is inconsistent with those sources and requires a test run against the synchronized commit.
+- Validation is pending; Go execution is unavailable because the container cannot resolve `github.com` for cloning.
+
 ## Increment 3987 — guard miter-limit standard-dictionary registration
 
 - Trace the reported `undefined name: setmiterlimit` through the actual render setup: `RenderPages` uses `NewStandardOperatorRegistry`, whose checked constructor invokes `registerGraphicsOperators`; that registration table already contains the operator.
