@@ -182,7 +182,7 @@ func (s *State) RectFill(x, y, width, height float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if !finite(x, y, width, height) {
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
 		return ErrInvalidNumber
 	}
 	s.NewPath()
