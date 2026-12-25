@@ -1460,6 +1460,7 @@ func cubicScalarAt(p0,p1,p2,p3,t float64) float64 {
 
 func (m dashMetric) cubicLength(p0,p1,p2,p3 Point,t float64) float64 {
 	if t<=0 { return 0 }
+	if t>1 { t=1 }
 	// A monotone axis-aligned cubic is exactly a straight segment. Use its
 	// endpoint distance instead of numerical integration, which can add a
 	// spurious few-ULP tail and cross a final dash boundary.
@@ -1473,7 +1474,6 @@ func (m dashMetric) cubicLength(p0,p1,p2,p3 Point,t float64) float64 {
 			(p0.Y >= p1.Y && p1.Y >= p2.Y && p2.Y >= p3.Y)) {
 		return math.Abs(cubicScalarAt(p0.Y, p1.Y, p2.Y, p3.Y, t)-p0.Y)
 	}
-	if t>1 { t=1 }
 	f:=func(x float64)float64{return m.cubicSpeed(p0,p1,p2,p3,x)}
 	a,b:=0.0,t; mid:=(a+b)/2
 	fa,fm,fb:=f(a),f(mid),f(b)
