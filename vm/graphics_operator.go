@@ -23,6 +23,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
 		{"clip", operatorClip},
+		{"eoclip", operatorEOClip},
 		{"setrgbcolor", operatorSetRGBColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
@@ -124,6 +125,12 @@ func operatorClip(context *ExecutionContext) error {
 	state, err := graphicsState(context, "clip")
 	if err != nil { return err }
 	return state.Clip()
+}
+
+func operatorEOClip(context *ExecutionContext) error {
+	state, err := graphicsState(context, "eoclip")
+	if err != nil { return err }
+	return state.ClipEvenOdd()
 }
 
 func operatorSetRGBColor(context *ExecutionContext) error {
