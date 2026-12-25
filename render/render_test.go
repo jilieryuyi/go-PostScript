@@ -2,6 +2,8 @@ package render
 
 import (
 	"bytes"
+    "encoding/base64"
+    "encoding/xml"
 	"errors"
 	"fmt"
 	"image"
@@ -507,7 +509,7 @@ func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
 }
 
 
-func TestRenderEPSGrayscaleImageToPNGAndRejectVectorLoss(t *testing.T){
+func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\n%%EOF\n")
  var pngOutput bytes.Buffer;if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
  decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
@@ -517,7 +519,24 @@ func TestRenderEPSGrayscaleImageToPNGAndRejectVectorLoss(t *testing.T){
  if _,err:=RenderJPEG(source,&jpegOutput,90,color.White,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
  if decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));err!=nil||decodedJPEG.Bounds().Dx()!=2||decodedJPEG.Bounds().Dy()!=2{t.Fatalf("JPEG image decode: bounds=%v err=%v",func() image.Rectangle {if decodedJPEG==nil{return image.Rectangle{}};return decodedJPEG.Bounds()}(),err)}
  var svgOutput,pdfOutput bytes.Buffer
- if _,err:=RenderSVG(source,&svgOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("SVG error=%v",err)}
+ if _,err:=RenderSVG(source,&svgOutput,Options{});err!=nil{t.Fatalf("RenderSVG: %v",err)}
+ var svgDocument struct {
+  Images []struct {
+   Href string `xml:"href,attr"`
+   Transform string `xml:"transform,attr"`
+   Width int `xml:"width,attr"`
+   Height int `xml:"height,attr"`
+  } `xml:"image"`
+ }
+ if err:=xml.Unmarshal(svgOutput.Bytes(),&svgDocument);err!=nil{t.Fatalf("SVG XML is invalid: %v",err)}
+ if len(svgDocument.Images)!=1{t.Fatalf("SVG image count=%d; want 1: %s",len(svgDocument.Images),svgOutput.String())}
+ imageElement:=svgDocument.Images[0]
+ if imageElement.Width!=2||imageElement.Height!=2||imageElement.Transform==""{t.Fatalf("SVG image geometry=%+v",imageElement)}
+ const dataPrefix="data:image/png;base64,"
+ if !strings.HasPrefix(imageElement.Href,dataPrefix){t.Fatalf("SVG image href=%q; want embedded PNG data URI",imageElement.Href)}
+ imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
+ embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left=%+v",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("PDF error=%v",err)}
 }
 
