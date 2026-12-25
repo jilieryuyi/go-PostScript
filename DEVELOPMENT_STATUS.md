@@ -1,3 +1,14 @@
+## Increment 4180 — resolve effective page geometry and raster sizing (2026-12-26)
+
+- **Status:** IMPLEMENTED — added `Info.PageBoundsAt(index)` and `Info.RasterDimensionsAt(index, dpi, width, height)`.
+- **Selection:** page-local HiResBoundingBox wins, then page-local BoundingBox, then document-level bounds. Negative/out-of-range indexes are rejected. With no DSC page sections, only index 0 resolves to document bounds.
+- **Sizing:** supports DPI defaults, exact explicit width+height, and aspect-ratio-preserving single-dimension sizing against the selected page's bounds.
+- **Compatibility:** existing document-level `PageBounds()` and `RasterDimensions()` are unchanged.
+- **Coverage added:** page-local and document fallback, single-page metadata, invalid indexes, different page dimensions, width-only sizing, and explicit dimensions.
+- **Validation:** not executed in this GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`. User reports the complete suite passed on the immediately preceding revision; this increment has not yet been tested.
+- **Commits:** `fec93633`, `ae5cf58b`.
+- **Next:** integrate page-local geometry into raster snapshots and vector page serialization, including non-zero-origin crop offsets.
+
 ## Increment 4179 — parse page-local DSC geometry (2026-12-26)
 
 - **Status:** IMPLEMENTED — added `document.Page`, `Info.PageDetails`, and `Page.Bounds()`.
