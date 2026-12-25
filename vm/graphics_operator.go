@@ -526,9 +526,16 @@ func operatorCurrentMatrix(context *ExecutionContext) error {
 // backend. The in-memory target is retained rather than erased, so Render can
 // return the completed page. Multi-page separation is handled by a future API.
 
+func finiteGraphicsValues(values ...float64) bool {
+	for _, value := range values {
+		if math.IsNaN(value) || math.IsInf(value, 0) { return false }
+	}
+	return true
+}
+
 func inverseGraphicsMatrix(matrix graphics.Matrix) (graphics.Matrix, error) {
 	determinant := matrix.A*matrix.D - matrix.B*matrix.C
-	if !finite(determinant) || determinant == 0 {
+	if math.IsNaN(determinant) || math.IsInf(determinant, 0) || determinant == 0 {
 		return graphics.Matrix{}, postScriptLanguageError(ErrUndefinedResult, "vm: cannot invert a singular transformation matrix")
 	}
 	inverse := graphics.Matrix{
@@ -537,7 +544,7 @@ func inverseGraphicsMatrix(matrix graphics.Matrix) (graphics.Matrix, error) {
 	}
 	inverse.TX = -(inverse.A*matrix.TX + inverse.C*matrix.TY)
 	inverse.TY = -(inverse.B*matrix.TX + inverse.D*matrix.TY)
-	if !finite(inverse.A, inverse.B, inverse.C, inverse.D, inverse.TX, inverse.TY) {
+	if !finiteGraphicsValues(inverse.A, inverse.B, inverse.C, inverse.D, inverse.TX, inverse.TY) {
 		return graphics.Matrix{}, postScriptLanguageError(ErrUndefinedResult, "vm: inverse transformation matrix is outside the supported range")
 	}
 	return inverse, nil
@@ -549,7 +556,7 @@ func transformPoint(matrix graphics.Matrix, x, y float64, delta bool) (float64, 
 	} else {
 		x, y = matrix.A*x+matrix.C*y+matrix.TX, matrix.B*x+matrix.D*y+matrix.TY
 	}
-	if !finite(x, y) {
+	if !finiteGraphicsValues(x, y) {
 		return 0, 0, postScriptLanguageError(ErrRangeCheck, "vm: transformed coordinates are outside the supported range")
 	}
 	return x, y, nil
