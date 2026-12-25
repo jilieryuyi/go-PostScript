@@ -1,3 +1,10 @@
+## Increment 4117 — preserve nested PDF Encoding dictionary boundaries
+
+- Fixed both vector PDF font serializers: append `/ToUnicode` as a sibling entry, then close the outer font dictionary. Do not trim the final `>>` from the serialized font prefix, because it may close the nested `/Encoding` dictionary.
+- This corrects malformed dictionaries emitted for custom encodings with ToUnicode maps and explains the shared page-font validation failures in ligature, page-local CMap, and differing-encoding tests.
+- Added regression assertions that custom Encoding dictionaries close before the sibling `/ToUnicode` key in both the multi-page and single-page vector PDF paths.
+- Validation: source and regression tests committed; Go test execution remains pending in an environment with a repository checkout.
+
 ## Increment 4116 — reject duplicate top-level PDF font type keys
 
 - Tightened PDF font-object validation to require exactly one top-level `/Type` key and the `/Type /Font` declaration.
