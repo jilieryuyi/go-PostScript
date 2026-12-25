@@ -1468,6 +1468,39 @@ func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
 	if !strings.Contains(pdf.String()," c\n"){t.Fatalf("PDF dashed curve was flattened to line segments: %s",pdf.String())}
 }
 
+func TestVectorDashRunsPreserveOddPatternAndNegativePhaseAcrossCurves(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 24\n2 setlinewidth [5 3 2] -1.5 setdash newpath 2 18 moveto 2 0 28 0 28 18 curveto 2 12 moveto 2 6 28 6 28 12 curveto stroke\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG with odd dash pattern and negative phase: %v", err)
+	}
+	svgSource := svg.String()
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted a native dash array instead of explicit user-space runs: %s", svgSource)
+	}
+	svgCurves := strings.Count(svgSource, " C ")
+	if svgCurves < 2 {
+		t.Fatalf("SVG retained only %d cubic dash runs; want multiple runs across both subpaths: %s", svgCurves, svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF with odd dash pattern and negative phase: %v", err)
+	}
+	pdfSource := pdf.String()
+	pdfCurves := strings.Count(pdfSource, " c\n")
+	if pdfCurves < 2 {
+		t.Fatalf("PDF retained only %d cubic dash runs; want multiple runs across both subpaths: %s", pdfCurves, pdfSource)
+	}
+	if pdfCurves != svgCurves {
+		t.Fatalf("SVG/PDF cubic dash-run counts differ: SVG=%d PDF=%d", svgCurves, pdfCurves)
+	}
+	if strings.Contains(pdfSource, "[5.000000 3.000000 2.000000] -1.500000 d") {
+		t.Fatalf("PDF emitted an unexpanded native dash operator: %s", pdfSource)
+	}
+}
+
 
 func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
     source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A&<) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
