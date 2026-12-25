@@ -747,6 +747,13 @@ func (s *State) Show(data []byte) error {
 
 
 func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint color.RGBA) error {
+	if len(data) == 0 {
+		return nil
+	}
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
 	width := 0.0
 	advances := make([]float64, len(data))
 	glyphCodes := make([]byte, len(data))
@@ -756,15 +763,13 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 		glyphCode, ok := rasterGlyphCode(glyphName)
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
-		advance := glyphAdvance(s.font.Name, glyphCode)
+		advance := glyphAdvance(fontName, glyphCode)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
 		advances[i] = advance
 		width += advance
 		if !finite(width) { return ErrInvalidNumber }
 	}
-	if width == 0 || len(data) == 0 { return nil }
-	fontName, supported := Core14BaseFont(s.font.Name)
-	if !supported { return ErrUnsupportedFontMetrics }
+	if width == 0 { return nil }
 	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Bold" || fontName == "Times-BoldItalic"
 	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Italic" || fontName == "Times-BoldItalic"
 	extraWidth := 0.0
