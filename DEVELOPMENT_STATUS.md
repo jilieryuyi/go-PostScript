@@ -1483,3 +1483,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`, `2795bc51b487ab028fa1a651fbf07f37e336fc9e`, `75a865327ba8b3617a24e360cf16d0bf3d917c14`.
 - Go formatting and tests were not executed in this environment. Treat the code/tests as authored but unverified.
 - The pipeline now reaches a VM-ready object program; it does not yet execute it or render any output format.
+
+
+## Increment 3834 — VM operator test harness corrections (2026-12-25)
+- User reported 11 VM test failures; the available diagnostics showed control-flow operator tests failing because `ExecutionContext.ExecutionStack` was nil despite constructing an Interpreter.
+- Updated `newInterpreterForOperatorCoverage` to attach the interpreter-owned execution stack for direct operator callback tests. Production execution validation is unchanged.
+- Corrected the procedure `put` test: verify the mutation through the original procedure's shared child slice and assert the operand stack is empty after `put`.
+- Commit: `b8ee8218def19fe5e6b39290be4336e7bc6305cc`.
+- No Go commands were executed in this environment. The other eight failure names were not present in the truncated report; the next complete test output must determine whether any remain.
