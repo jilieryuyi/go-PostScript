@@ -4437,19 +4437,19 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
-}	streamFixture := func(dictionaryReference string, lineEnding string) ([]byte, []int) {
+	streamFixture := func(dictionaryReference string, lineEnding string) ([]byte, []int) {
 		var output bytes.Buffer
 		offsets := []int{0, 0, 0, 0}
 		offsets[1] = output.Len()
-		fmt.Fprintf(&output, "1 0 obj\\n<< /Note (stream\\n999 0 R) /Pages %s /Length 7 >>\\nstream%s999 0 R%sendstream\\nendobj\\n", dictionaryReference, lineEnding, lineEnding)
+		fmt.Fprintf(&output, "1 0 obj\n<< /Note (stream\n999 0 R) /Pages %s /Length 7 >>\nstream%s999 0 R%sendstream\nendobj\n", dictionaryReference, lineEnding, lineEnding)
 		offsets[2] = output.Len()
-		output.WriteString("2 0 obj\\n<<>>\\nendobj\\n")
+		output.WriteString("2 0 obj\n<<>>\nendobj\n")
 		offsets[3] = output.Len()
-		output.WriteString("3 0 obj\\n<<>>\\nendobj\\n")
+		output.WriteString("3 0 obj\n<<>>\nendobj\n")
 		return output.Bytes(), offsets
 	}
-	validCRLFStream, validCRLFOffsets := streamFixture("2 0 R", "\\r\\n")
-	badReferenceAfterLiteralStreamWord, badReferenceOffsets := streamFixture("9 0 R", "\\n")
+	validCRLFStream, validCRLFOffsets := streamFixture("2 0 R", "\r\n")
+	badReferenceAfterLiteralStreamWord, badReferenceOffsets := streamFixture("9 0 R", "\n")
 	streamTests := []struct {
 		name    string
 		output  []byte
@@ -4467,6 +4467,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
+}
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	tests := []struct {
