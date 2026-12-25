@@ -481,6 +481,105 @@ showpage
 }
 
 
+func TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop
+12 scalefont setfont 5 30 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with same-page encoding changes: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	page := objectBody(3)
+	fontDictionaryStart := strings.Index(page, "/Font <<")
+	fontDictionaryEnd := strings.Index(page[fontDictionaryStart:], ">>")
+	if fontDictionaryStart < 0 || fontDictionaryEnd < 0 {
+		t.Fatalf("page has no complete font resource dictionary: %s", page)
+	}
+	fontDictionary := page[fontDictionaryStart : fontDictionaryStart+fontDictionaryEnd+2]
+	fontRefs := make(map[string]int)
+	fields := strings.Fields(strings.NewReplacer("<<", " ", ">>", " ").Replace(fontDictionary))
+	for index := 0; index+2 < len(fields); index++ {
+		if !strings.HasPrefix(fields[index], "/F") || fields[index+1] == "" {
+			continue
+		}
+		var objectNumber int
+		if _, err := fmt.Sscanf(fields[index+1], "%d", &objectNumber); err == nil && fields[index+2] == "0" {
+			fontRefs[strings.TrimPrefix(fields[index], "/")] = objectNumber
+		}
+	}
+	if len(fontRefs) != 2 {
+		t.Fatalf("page font resources = %v; want two distinct encoding resources: %s", fontRefs, page)
+	}
+	firstFont, firstOK := fontRefs["F1"]
+	secondFont, secondOK := fontRefs["F2"]
+	if !firstOK || !secondOK || firstFont == secondFont {
+		t.Fatalf("expected distinct F1/F2 font objects, got %v", fontRefs)
+	}
+	fontAndCMap := func(fontObject int) (string, string) {
+		t.Helper()
+		fontBody := objectBody(fontObject)
+		start := strings.Index(fontBody, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, fontBody)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(fontBody[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return fontBody, objectBody(cmapObject)
+	}
+	firstDictionary, firstCMap := fontAndCMap(firstFont)
+	secondDictionary, secondCMap := fontAndCMap(secondFont)
+	if !strings.Contains(firstDictionary, "/BaseFont /Helvetica") ||
+		!strings.Contains(firstDictionary, "/Differences [ 65 /quoteright ]") {
+		t.Errorf("F1 does not retain the first encoding: %s", firstDictionary)
+	}
+	if !strings.Contains(secondDictionary, "/BaseFont /Helvetica") ||
+		!strings.Contains(secondDictionary, "/Differences [ 65 /Aacute ]") {
+		t.Errorf("F2 does not retain the second encoding: %s", secondDictionary)
+	}
+	if !strings.Contains(firstCMap, "<41> <2019>") {
+		t.Errorf("F1 ToUnicode mapping is incorrect: %s", firstCMap)
+	}
+	if !strings.Contains(secondCMap, "<41> <00C1>") {
+		t.Errorf("F2 ToUnicode mapping is incorrect: %s", secondCMap)
+	}
+	if firstCMap == secondCMap {
+		t.Fatal("same-page font encodings unexpectedly share a ToUnicode stream")
+	}
+	content := objectBody(4)
+	if strings.Count(content, "BT\n") != 2 ||
+		!strings.Contains(content, "/F1 1000 Tf") ||
+		!strings.Contains(content, "/F2 1000 Tf") ||
+		strings.Count(content, "<41> Tj") != 2 {
+		t.Fatalf("page content does not select both encoded fonts for their respective text: %s", content)
+	}
+}
+
 func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 6 6
