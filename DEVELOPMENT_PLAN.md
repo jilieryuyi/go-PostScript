@@ -2580,3 +2580,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add end-to-end partial-alpha color preservation coverage; run focused PDF/image tests, all render tests, and `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTATION AND STRUCTURAL REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.** No Go test pass is claimed in this session.
 - **Next:** validate with a PDF rasterizer and broaden PDF image alpha tests; then implement procedure-backed image sources.
+
+
+## Increment 3919 — partial-alpha PDF image sample regression
+
+- [x] Add a one-pixel partial-alpha RGB image resource regression using an RGBA-backed source image.
+- [x] Verify PDF image extraction writes unassociated RGB samples and retains the exact 8-bit alpha sample (128) for the SMask resource.
+- [x] Verify the serialized RGB image references its allocated soft-mask object.
+- [ ] Run gofmt, the focused partial-alpha and imagemask PDF tests, all render tests, and `go test ./... -json -timeout=300s` on this exact `main` revision.
+- **Status: REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** This GitHub-connected session cannot execute Go commands; no test pass is claimed.
+- **Checkout note:** the latest reported imagemask failure expects the former `ErrUnsupportedImageOutput` behavior. Current `main` instead expects `RenderPDF` success and validates the SMask stream. The reported test source is therefore older than the current `main` test source; synchronize the local checkout before interpreting that failure as a current regression.
+- **Next:** run the full suite on the synchronized revision, then add end-to-end PDF image stream checks for partial alpha and validate output with an independent PDF rasterizer before expanding procedure-backed image sources.
