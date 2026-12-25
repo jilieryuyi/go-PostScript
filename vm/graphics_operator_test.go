@@ -2259,25 +2259,36 @@ func TestStandardRegistryPublishesMiterLimitInSystemDictionary(t *testing.T) {
 // rectstroke consumes operands or mutates the current transformation matrix.
 func TestGraphicsRectStrokeMatrixErrorsPreserveOperandsAndCTM(t *testing.T) {
 	for _, test := range []struct {
-		name string
+		name   string
+		setup  string
 		source string
-		want error
+		want   error
 	}{
 		{name: "short matrix", source: "1 2 3 4 [1 2] rectstroke", want: ErrRangeCheck},
 		{name: "nonnumeric matrix component", source: "1 2 3 4 [1 0 0 1 0 (bad)] rectstroke", want: ErrTypeCheck},
-		{name: "matrix multiplication overflow", source: "1e308 1 scale 1 2 3 4 [2 0 0 1 0 0] rectstroke", want: ErrRangeCheck},
+		{name: "matrix multiplication overflow", setup: "1e308 1 scale", source: "1 2 3 4 [2 0 0 1 0 0] rectstroke", want: ErrRangeCheck},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(16, 16)
 			if err != nil { t.Fatal(err) }
 			state, err := graphics.NewState(surface)
 			if err != nil { t.Fatal(err) }
-			originalCTM := state.CTM()
 			context, err := NewExecutionContext(16, 8, 100)
 			if err != nil { t.Fatal(err) }
 			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 			if err != nil { t.Fatal(err) }
+			if test.setup != "" {
+				parsedSetup, err := parser.ParseSource([]byte(test.setup))
+				if err != nil { t.Fatal(err) }
+				setupProgram, err := object.Convert(parsedSetup)
+				if err != nil { t.Fatal(err) }
+				if err := interpreter.Execute(setupProgram); err != nil { t.Fatalf("setup execution: %v", err) }
+			}
+			// Compare against the CTM immediately before rectstroke. A preceding
+			// scale is valid setup and must not be mistaken for mutation by the
+			// failing optional-matrix operation.
+			originalCTM := state.CTM()
 			parsed, err := parser.ParseSource([]byte(test.source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
