@@ -1,3 +1,12 @@
+## Increment 4073 — reject unknown PDF image color-space metadata
+
+- User reports `go test ./... -json -timeout=300s` passes on the preceding main revision, including the repaired grayscale soft-mask fixture.
+- Harden `validatePDFImageResources`: accept only the explicit DeviceGray and DeviceRGB source-space enum values. Previously every non-Gray value silently fell through to the RGB validation/serialization path, allowing the Unknown sentinel or corrupted metadata to be emitted as DeviceRGB.
+- Add `TestValidatePDFImageResourcesRejectsUnknownColorSpace`, asserting that an Unknown color-space resource is rejected with `ErrInvalidOptions`.
+- This change affects malformed internal resource validation only; normal PostScript image, colorimage, and imagemask behavior is unchanged.
+- Validation: production and regression changes are committed. The user's full-suite pass applies to the preceding revision; this increment has not been run in a Go-enabled environment. Run `go test ./render -run '^TestValidatePDFImageResourcesRejectsUnknownColorSpace$' -count=1`, then the full suite.
+- Next: continue hardening PDF image-resource invariants (including alpha/mask object consistency and page-local allocation), while preserving existing imagemask polarity and stream-sample coverage.
+
 ## Increment 4072 — construct the translucent gray fixture as premultiplied RGBA
 
 - Follow-up evidence showed that replacing SetRGBA with Set(NRGBA) still produced a stored gray sample of 0x31 in the reported test run. That fixture construction did not reliably establish the intended byte-level premultiplied source value.
