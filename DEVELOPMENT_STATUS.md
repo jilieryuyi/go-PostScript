@@ -3652,3 +3652,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reports `go test ./... -json -timeout=300s` passes after synchronizing the test checkout with current `main` and incorporating the Increment 4524 affine-transform assertion corrections.
 - This resolves the three stale-checkout/assertion reports as a validation issue; it is not an independently executed test run by this assistant.
 - `go vet ./...` and independent visual/reference rendering checks have not been reported and remain outstanding. Keep affine stroke P0 in progress until those checks are complete.
+
+
+## Increment 4526 — assert page-local paint in encoded raster outputs
+
+- **Status: TEST COMMITTED; VALIDATION PENDING.**
+- Strengthened `TestRenderEncodedPagesPreservePageLocalDimensions`: after decoding each PNG page, assert the center pixel contains that page's expected opaque paint (red on page 1, blue on page 2), not merely the expected dimensions.
+- Added equivalent color-dominance assertions for decoded JPEG pages, ensuring encoding and per-page cropping preserve the correct page content as well as each page's distinct dimensions.
+- Commit: `742ac980c787585bb64fdbfb5c106b7d392af67b`.
+- The user's full-suite pass was reported on the preceding revision. This new regression has not yet been executed; focused and full tests plus `go vet ./...` remain pending.
