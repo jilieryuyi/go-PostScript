@@ -1193,8 +1193,11 @@ func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error 
 			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
 		}
 		glyphName, ok := s.font.GlyphName(data[i])
-		if ok && glyphName != ".notdef" {
-			if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
+		// Unknown names and .notdef are preserved as nonpainting text
+		// operations by Show. Keep xshow's preflight policy aligned with
+		// Show so an undecodable byte cannot fail before that event is kept.
+		if ok && glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
+			if _, ok := rasterGlyphCode(glyphName); !ok {
 				return ErrUnsupportedFontMetrics
 			}
 		}
