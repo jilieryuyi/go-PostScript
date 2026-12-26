@@ -30784,3 +30784,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Corrected the prior increment's targeting error: the fractional translation had been applied to a different reflected-shear test, while TestRasterAffineMiterAndBevelJoinCoverage still used the original integer translation.
 - Applied TX=48.37 and TY=3.29 specifically inside TestRasterAffineMiterAndBevelJoinCoverage, removing the exact pixel-center/stroke-edge coincidence reported at device pixel (25,43).
 - Kept the independent oracle and its existing tolerance unchanged. Production rendering code unchanged. Validation pending.
+
+
+## Increment 4661 — avoid exact stroke-edge pixel centers in shear join fixture (2026-12-27)
+
+- The latest shear failures inverse-map to (18, 9.9999999999999964), an interior point along the first horizontal segment but exactly on its half-width boundary y=10.
+- This is a raster fill edge-ownership convention, shared by all three join styles, not a miter/bevel wedge discrepancy.
+- Applied fractional device translation to the shear fixture specifically in TestRasterAffineMiterAndBevelJoinCoverage (TX=4.37, TY=3.29), matching the reflected-shear fixture strategy. Linear shear coefficients and full-mask coverage checks remain unchanged.
+- Production renderer and oracle unchanged. Validation pending.

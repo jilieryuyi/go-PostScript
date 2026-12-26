@@ -17932,3 +17932,10 @@ The initial inventory note overstated the object package production-file count. 
 - Root cause of the repeated identical report: Increment 4659 changed a different reflected-shear fixture (the cap coverage test), not the fixture used by TestRasterAffineMiterAndBevelJoinCoverage.
 - Applied the fractional device translation to the actual miter/bevel test matrix. The unchanged inverse-mapped coordinate in the user's report is now explained by the wrong fixture being edited previously.
 - No production code or oracle tolerance changed. Focused and full Go tests pending.
+
+
+## 2026-12-27 — Increment 4661: shear join edge-sample ambiguity
+
+- Diagnosed the reported shear pixel as an exact stroke-boundary sample along the first segment, explaining identical failures across miter, bevel, and miter-limit fallback.
+- Changed only the miter/bevel shear fixture translation to fractional device offsets. No production code or oracle tolerance changed.
+- Focused and full Go tests pending.
