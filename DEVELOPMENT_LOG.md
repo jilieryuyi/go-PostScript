@@ -1,4 +1,13 @@
 
+## 2026-12-27 — Increment 4656: affine miter-limit bevel regression
+
+- Added a raster regression for the affine join path under a non-uniform sheared CTM and a reflected sheared CTM.
+- The fixture uses a 90-degree join (miter ratio sqrt(2)) and samples a transformed pixel in the miter-only wedge. A limit of 1.2 must bevel and leave that pixel untouched; a limit of 2 must retain the miter and paint it.
+- This checks that miter-limit comparison is performed in user-space stroke geometry and that the transformed join polygon survives both positive- and negative-determinant CTMs.
+- Commit: `a9f84b4f8f3768fbdb5b07af877e7f346b7d85d0`.
+- The user-reported full-suite pass applies to the preceding revision only. The new regression and current HEAD remain pending validation.
+
+
 ## 2026-12-27 — Increment 4655: affine square-cap mismatch diagnostics
 
 - Investigated the three reported square-cap failures against the current production predicate. The failing pixel centers should be inside the mathematical square-cap region when evaluated against the test's authored endpoints, so widening tolerances or weakening the oracle would conceal rather than fix the defect.
