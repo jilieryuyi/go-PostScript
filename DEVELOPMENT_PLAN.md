@@ -31101,3 +31101,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused page-selection tests, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass applies to the preceding revision; this change requires a fresh run.
 - **Expected benefit:** A sparse selection such as a single high-numbered page no longer reserves an index slice proportional to that page number.
+
+
+## 2026-12-27 — Increment 4733 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` checkout after the sparse page-selection index allocation change.
+- [x] Mark Increment 4733's Go test acceptance as validated by the user's full-suite result; do not interpret this as independent execution by the editing session.
+- [ ] Run `go vet ./...` and confirm gofmt in a Go-capable checkout.
+- [ ] Continue with measured allocation/benchmark coverage for sparse page selection and external visual-reference validation.
+- **Status: TEST-VALIDATED (USER-REPORTED); static and visual validation remain open.**
