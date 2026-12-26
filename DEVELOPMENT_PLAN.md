@@ -1,3 +1,9 @@
+## Increment 4659 — closed dash-seam join styles (2026-12-27)
+
+- Extend the closed-contour dash-seam test to cover miter, round, and bevel joins on both SVG and PDF backends.
+- Preserve checks for merged seam geometry and dash-run count while asserting the matching SVG attribute and PDF join operator.
+- Validation pending; distinguish parameter serialization coverage from independent visual-renderer equivalence.
+
 ## Increment 4658 — affine closed-subpath seam join (2026-12-27)
 
 - Added a raster regression for the first-vertex join of a closed path under non-uniform shear and reflected shear.
