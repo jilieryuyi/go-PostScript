@@ -1361,3 +1361,21 @@ func TestValidatePDFObjectAllocationsChecksSharedAlphaIdentity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestBuildVectorPagesPDFSerializesExactExtGStateOpacity(t *testing.T) {
+	for _, alpha := range []uint8{0, 1, 128, 255} {
+		t.Run(fmt.Sprintf("alpha_%03d", alpha), func(t *testing.T) {
+			content := []byte(fmt.Sprintf("/GS%03d gs", alpha))
+			output, err := buildVectorPagesPDF([]pdfVectorPage{{content: content}}, 100, 100)
+			if err != nil {
+				t.Fatalf("buildVectorPagesPDF error = %v", err)
+			}
+			opacity := fmt.Sprintf("%.6f", float64(alpha)/255)
+			expected := fmt.Sprintf("/Type /ExtGState /ca %s /CA %s", opacity, opacity)
+			if !bytes.Contains(output, []byte(expected)) {
+				t.Fatalf("PDF does not contain expected ExtGState %q", expected)
+			}
+		})
+	}
+}
