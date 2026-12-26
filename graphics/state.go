@@ -1795,6 +1795,14 @@ func cubicSubsegment(p0,p1,p2,p3 Point,t0,t1 float64)(Point,Point,Point,Point){
 // 0 is butt, 1 is round, and 2 is square.
 func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 	if !finite(a.X, a.Y, b.X, b.Y) { return }
+	matrix := s.ctm
+	if matrix == (Matrix{}) { matrix = Identity() }
+	if matrix != Identity() && s.lineWidth > 0 {
+		if inverse, ok := matrix.Inverse(); ok {
+			s.drawSegmentAffine(bounds, a, b, matrix, inverse)
+			return
+		}
+	}
 	dx, dy := b.X-a.X, b.Y-a.Y
 	lengthSquared := dx*dx + dy*dy
 	radius := s.lineWidth / 2
@@ -1845,6 +1853,69 @@ func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 			if distanceSquared <= radius*radius && image.Pt(x, y).In(bounds) && s.clipContains(px, py) {
 				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
 			}
+		}
+	}
+}
+
+// drawSegmentAffine evaluates stroke coverage in user space and maps the
+// conservative stroke bounds through the active CTM. This preserves the
+// direction-dependent width produced by non-uniform scales and shears.
+func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point, matrix, inverse Matrix) {
+	a, b := inverse.Transform(deviceA), inverse.Transform(deviceB)
+	if !finite(a.X, a.Y, b.X, b.Y) { return }
+	dx, dy := b.X-a.X, b.Y-a.Y
+	lengthSquared := dx*dx + dy*dy
+	radius := s.lineWidth / 2
+	extension := 0.0
+	if s.lineCap != 0 { extension = radius }
+	margin := radius + extension
+	corners := [4]Point{
+		matrix.Transform(Point{X: math.Min(a.X,b.X)-margin, Y: math.Min(a.Y,b.Y)-margin}),
+		matrix.Transform(Point{X: math.Max(a.X,b.X)+margin, Y: math.Min(a.Y,b.Y)-margin}),
+		matrix.Transform(Point{X: math.Max(a.X,b.X)+margin, Y: math.Max(a.Y,b.Y)+margin}),
+		matrix.Transform(Point{X: math.Min(a.X,b.X)-margin, Y: math.Max(a.Y,b.Y)+margin}),
+	}
+	minX,maxX,minY,maxY := math.Inf(1),math.Inf(-1),math.Inf(1),math.Inf(-1)
+	for _, p := range corners {
+		if !finite(p.X,p.Y) { return }
+		minX,maxX = math.Min(minX,p.X),math.Max(maxX,p.X)
+		minY,maxY = math.Min(minY,p.Y),math.Max(maxY,p.Y)
+	}
+	if maxX < float64(bounds.Min.X) || minX > float64(bounds.Max.X-1) ||
+		maxY < float64(bounds.Min.Y) || minY > float64(bounds.Max.Y-1) { return }
+	left := int(math.Max(float64(bounds.Min.X),math.Floor(minX)))
+	right := int(math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)))
+	top := int(math.Max(float64(bounds.Min.Y),math.Floor(minY)))
+	bottom := int(math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)))
+	for y:=top; y<=bottom; y++ {
+		for x:=left; x<=right; x++ {
+			device := Point{X:float64(x)+0.5,Y:float64(y)+0.5}
+			if !s.clipContains(device.X,device.Y) { continue }
+			p := inverse.Transform(device)
+			if !finite(p.X,p.Y) { continue }
+			var distanceSquared float64
+			if lengthSquared == 0 {
+				if s.lineCap == 0 { continue }
+				ox,oy:=p.X-a.X,p.Y-a.Y
+				if s.lineCap == 2 {
+					if math.Abs(ox)>radius || math.Abs(oy)>radius { continue }
+					distanceSquared=0
+				} else { distanceSquared=ox*ox+oy*oy }
+			} else {
+				projection:=((p.X-a.X)*dx+(p.Y-a.Y)*dy)/lengthSquared
+				switch s.lineCap {
+				case 0: if projection<0 || projection>1 { continue }
+				case 2:
+					extensionRatio:=radius/math.Sqrt(lengthSquared)
+					if projection < -extensionRatio || projection > 1+extensionRatio { continue }
+				case 1:
+					if projection<0 { projection=0 }; if projection>1 { projection=1 }
+				}
+				nx,ny:=a.X+projection*dx,a.Y+projection*dy
+				ox,oy:=p.X-nx,p.Y-ny
+				distanceSquared=ox*ox+oy*oy
+			}
+			if distanceSquared<=radius*radius { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
 		}
 	}
 }
