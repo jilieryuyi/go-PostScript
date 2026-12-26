@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"image"
 	"crypto/sha256"
 	"fmt"
 	"image/color"
