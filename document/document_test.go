@@ -1380,3 +1380,40 @@ func TestParseDSCPageTrailerBoundsRejectConflictingDuplicates(t *testing.T) {
 		})
 	}
 }
+
+
+func TestParseDSCDescendingPageOrderPreservesDeclarationOrderAndBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 3\n" +
+		"%%PageOrder: Descend\n" +
+		"%%Page: last 3\n" +
+		"%%PageBoundingBox: 30 31 40 41\n" +
+		"%%Page: middle 2\n" +
+		"%%PageBoundingBox: 20 21 30 31\n" +
+		"%%Page: first 1\n" +
+		"%%PageBoundingBox: 10 11 20 21\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if info.PageOrder != "Descend" {
+		t.Fatalf("PageOrder = %q, want Descend", info.PageOrder)
+	}
+	wantOrdinals := []int{3, 2, 1}
+	wantBounds := []Box{
+		{LLX: 30, LLY: 31, URX: 40, URY: 41},
+		{LLX: 20, LLY: 21, URX: 30, URY: 31},
+		{LLX: 10, LLY: 11, URX: 20, URY: 21},
+	}
+	if len(info.PageDetails) != len(wantOrdinals) {
+		t.Fatalf("PageDetails count = %d, want %d", len(info.PageDetails), len(wantOrdinals))
+	}
+	for index := range wantOrdinals {
+		if got := info.PageDetails[index].Ordinal; got != wantOrdinals[index] {
+			t.Errorf("page index %d ordinal = %d, want %d", index, got, wantOrdinals[index])
+		}
+		if got, ok := info.PageBoundsAt(index); !ok || got != wantBounds[index] {
+			t.Errorf("PageBoundsAt(%d) = %+v, %v; want %+v, true", index, got, ok, wantBounds[index])
+		}
+	}
+}
