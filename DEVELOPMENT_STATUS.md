@@ -1,3 +1,12 @@
+## Increment 4222 — Level 2 image Decode clamping regression (2026-12-26)
+
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Extended the existing TestImageOperatorSupportsLevelTwoDecodeDictionaries table with a DeviceRGB case whose component Decode pairs include values below zero, above one, a reversed range, and a fractional range.
+- The expected pixel verifies each component is decoded independently and clamped to the supported device-color interval before 8-bit quantization.
+- No production change was needed: graphics.State.drawImageChannels already applies each component's Decode pair and clamps the decoded result.
+- The GitHub editing connection does not execute Go commands. Run gofmt -w vm/graphics_operator_test.go, the focused VM test, and go test ./... -json -timeout=300s against this commit.
+- **Next:** extend Level 2 image dictionary coverage to malformed optional entries and procedure-backed /DataSource without weakening execution-step and resource limits.
+
 ## Increment 4221 — PDF page-reference test compilation fix (2026-12-26)
 
 - **Status:** COMPILE-TIME TEST FIX COMMITTED; POST-FIX VALIDATION PENDING.
