@@ -1,3 +1,9 @@
+## Increment 4473 — rectstroke operand-stack isolation
+
+- **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
+- Optional matrix detection now requires the top array to have six elements before treating the preceding array as rectangle tuples. Ordinary array-form rectstroke does not consume or reinterpret unrelated lower stack operands.
+- Added regression coverage that verifies the unrelated lower operand remains on the stack after successful painting.
+
 ## Increment 4472 — rectstroke matrix error fidelity
 
 - **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.

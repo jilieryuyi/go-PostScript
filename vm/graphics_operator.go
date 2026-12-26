@@ -1662,10 +1662,16 @@ func operatorRectStroke(context *ExecutionContext) error {
 	arrayMatrixForm := false
 	if top.Kind == psobject.ArrayKind && stack.Len() >= 2 {
 		previous, _ := stack.Peek(1)
-		if previous.Kind == psobject.ArrayKind {
-			// In array form, the top operand is unambiguously the optional
-			// matrix. Preserve matrix-specific type/range/access errors instead
-			// of misreporting the six matrix entries as rectangle tuples.
+		topHasMatrixShape := false
+		if top.Children != nil {
+			topHasMatrixShape = len(top.Children) == graphicsMatrixArrayLength
+		} else if array, ok := top.Value.(*psobject.Array); ok && array != nil {
+			topHasMatrixShape = array.Len() == graphicsMatrixArrayLength
+		}
+		if previous.Kind == psobject.ArrayKind && topHasMatrixShape {
+			// A six-element top array in array form is the optional matrix.
+			// Preserve matrix-specific errors instead of treating its entries
+			// as rectangle tuples.
 			candidateMatrix, _, matrixErr := matrixFromArray(top)
 			if matrixErr != nil {
 				return matrixErr

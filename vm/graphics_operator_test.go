@@ -2894,6 +2894,7 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 		source string
 		wantErr error
 		expectedStackDepth int
+		remainingStackDepth int
 		check func(*testing.T, *raster.Surface)
 	}{
 		{
@@ -2914,6 +2915,14 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 			check: func(t *testing.T, surface *raster.Surface) {
 				if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Errorf("translated stroke alpha = %d; want 255", got) }
 				if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 { t.Errorf("untranslated stroke alpha = %d; want 0", got) }
+			},
+		},
+		{
+			name: "array with unrelated array below it",
+			source: "[] [1 1 4 4 8 1 4 4] rectstroke",
+			remainingStackDepth: 1,
+			check: func(t *testing.T, surface *raster.Surface) {
+				if got := surface.RGBA().RGBAAt(1, 3).A; got != 255 { t.Errorf("stroke alpha = %d; want 255", got) }
 			},
 		},
 		{
@@ -2954,7 +2963,7 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 				return
 			}
 			if err != nil { t.Fatal(err) }
-			if got := context.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
+			if got := context.OperandStack.Len(); got != test.remainingStackDepth { t.Fatalf("operand stack depth = %d; want %d", got, test.remainingStackDepth) }
 			test.check(t, surface)
 		})
 	}

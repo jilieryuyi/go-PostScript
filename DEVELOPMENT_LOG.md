@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4473: isolate rectstroke array operands
+
+- Refined array-plus-matrix recognition to require the top array's six-element matrix shape before considering a preceding array the rectangle list.
+- Added a stack-isolation regression proving an unrelated lower array remains after the top rectangle array is consumed.
+- Validation is pending; no Go command was executed in this environment.
+- Commit: pending.
+
 ## 2026-12-26 — Increment 4472: preserve rectstroke matrix errors
 
 - Changed optional array-matrix detection to propagate matrixFromArray errors when a rectangle array is directly below the top matrix operand.

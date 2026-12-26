@@ -1127,3 +1127,9 @@
 - Added VM regressions for malformed rectangle tuples with a matrix, a nonnumeric matrix component, stack-depth preservation, and unchanged CTM after failure.
 - The user reported the consolidated `bash test.sh` passed on the preceding revision. This increment has not been run in a Go runtime here; run gofmt, focused VM/render tests, and the full test script locally.
 - Next: extend affine/non-orthogonal matrix parity checks across raster, SVG, and PDF, then inspect array-backed runtime access and empty-array edge cases.
+
+## Increment 4473 — preserve unrelated operands below array-form rectstroke
+
+- Refined optional matrix detection: a preceding array is considered the rectangle-array operand only when the top array has the six-element matrix shape. A normal rectangle array remains usable when another unrelated array is already below it on the operand stack.
+- Added a regression with an unrelated array below a rectangle array and assert that rectstroke consumes only its own operand, leaving the unrelated object untouched.
+- This is a follow-up correctness refinement to Increment 4472. Local Go formatting and tests remain pending.
