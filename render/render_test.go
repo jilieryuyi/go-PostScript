@@ -17819,7 +17819,7 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 					cmap := []byte("begincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\nendcmap")
 					rgb := []byte{32, 96, 160}
 					if unique {
-						alpha = byte(64 + pageIndex%192)
+						alpha = byte(pageIndex)
 						cmap = []byte(fmt.Sprintf("begincmap\n%% page-%03d\nendcmap", pageIndex))
 						rgb = []byte{byte(pageIndex), byte(pageIndex >> 1), byte(pageIndex >> 2)}
 					}
