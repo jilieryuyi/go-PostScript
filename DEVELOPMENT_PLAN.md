@@ -2354,3 +2354,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This extends the page-delivery lifecycle regression beyond SVG/PDF to the raster backend without relying on a single antialiased pixel coordinate.
 - Commit: `61b361e93768afd355fcbea38f957cda862ec709`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4637 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with PNG raster assertions included in the cross-`showpage` current-path regression.
+- **Increment 4637: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4638 — current path across JPEG page delivery (2026-12-27)
+
+- Extended the same integration regression to call `RenderJPEGPages`, decode both pages, and count pixels that differ from the opaque-white JPEG background.
+- The first page must remain entirely white because its path is unfinished; the second page must contain non-white pixels after the path is continued and stroked.
+- This covers the lossy encoded raster API as well as PNG, SVG, and PDF.
+- Commit: `b8fe7b3e54d9d0a20bf42821047a196c2107704b`.
+- **Status: COMMITTED; VALIDATION PENDING.**
