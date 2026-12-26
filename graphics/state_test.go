@@ -3405,7 +3405,7 @@ func TestMiterLimitComparisonIsInclusiveAtExactRatio(t *testing.T) {
 			}
 			// Draw only the join. Stroked path segments would mask the bevel/miter difference.
 			identity := Matrix{A: 1, D: 1}
-			state.drawJoinAffine(surface.Bounds(), Point{X: 3, Y: 8}, Point{X: 8, Y: 8}, Point{X: 8, Y: 3}, identity, identity)
+			state.drawJoinAffine(surface.RGBA().Bounds(), Point{X: 3, Y: 8}, Point{X: 8, Y: 8}, Point{X: 8, Y: 3}, identity, identity)
 
 			// This sample is inside the miter triangle and outside the bevel triangle.
 			gotMiterTip := surface.RGBA().RGBAAt(9, 9).A != 0
