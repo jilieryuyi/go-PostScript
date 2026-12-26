@@ -17314,3 +17314,12 @@ The initial inventory note overstated the object package production-file count. 
 - Current verified source HEAD at investigation time: `25f252ef48aa6355ff7ed37961ffb016e611f559`. The source comparison is verified through GitHub; no local Go test was run because this environment cannot clone the repository (GitHub DNS resolution is unavailable).
 - Required next validation: fetch/reset the local checkout to the current `origin/main`, confirm `git rev-parse HEAD` equals the current remote HEAD, run `gofmt -w graphics/state_test.go render/render_test.go` only if formatting changes are needed, then run `go test ./graphics ./render -count=1` followed by `go test ./... -json -timeout=300s`. If failures remain, report the new failure output together with the tested commit SHA.
 - Next: once the current source is validated, continue EPS transformed-dash geometry and cross-backend parity; do not modify correct production geometry to satisfy stale expectations.
+
+
+## Increment 4587 — assert exact affine dash endpoints across vector backends
+
+- Extended `TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends` so its 15-unit on interval crosses a corner and terminates one user-space unit before the end of the path under a reflected, non-uniform CTM.
+- Added exact SVG path-data and PDF path-operator assertions for the expected run `(2,8) -> (10,8) -> (10,1)`. This checks more than the presence of a transform: both vector backends must expand the dash in the correct user-space metric, preserve the corner, inverse-map the run consistently, and serialize the same endpoint.
+- The existing raster comparison still verifies round cap/join behavior against butt/miter output under the same EPS transform.
+- Validation baseline: the user reported `go test ./... -json -timeout=300s` passed on the preceding main revision. This new regression has not yet been executed independently or by a subsequent user run; do not claim the new commit is covered by that earlier pass.
+- Next: run `go test ./render -run TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends -count=1`, then the full suite and `go vet ./...`. If the exact endpoint differs, inspect the generated SVG path and PDF operators before changing dash calculations.
