@@ -1,3 +1,11 @@
+## Increment 4723 — avoid transient snapshots for unselected raster pages (2026-12-27)
+
+- Change the selected raster page-delivery callback to allocate/crop/resize page snapshots only for pages included in the selection, even when the full document canvas fits within `MaxPixels`.
+- Preserve full-document canvas dimensions, absolute device origin, execution scale, interpreter execution, `showpage` delivery, and transparent surface clearing; only the pure per-page snapshot allocation is skipped for unselected pages.
+- Apply the same rule to a final undelivered painted page.
+- Existing parity regressions compare selected PNG/JPEG output byte-for-byte with full rendering, including fractional page origins, skipped image pages, and distant page boxes.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on parent revision `442c419`; this optimization has not been tested in this GitHub editing session, which cannot run Go tests or `gofmt`.
+
 ## Increment 4722 — apply CLI page selection before raster and SVG rendering (2026-12-27)
 
 - Route CLI PNG, JPEG, and SVG `-pages` requests through `RenderPNGPageSelection`, `RenderJPEGPageSelection`, and `RenderSVGPageSelection`, matching the existing PDF page-selection behavior.
