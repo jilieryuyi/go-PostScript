@@ -1,3 +1,11 @@
+## Increment 4219 — cross-page identical EPS image resource regression (2026-12-26)
+
+- **Status:** SOURCE-DRIVEN MULTI-PAGE RESOURCE TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
+- User reports the full Go suite passed on Increment 4218.
+- Added a two-page PostScript fixture painting the same grayscale image on both pages. SVG verifies one embedded image per independent page document; PDF verifies two paint placements and page dictionaries sharing a single image XObject.
+- No production change was indicated: PDF page serialization already performs digest-based shared image allocation, and this test exercises that behavior through real PS input.
+- **Next:** run `go test ./... -json -timeout=300s` on current `main`; then verify differing image samples remain isolated across pages and preserve page-local clipping/order.
+
 ## Increment 4218 — interleaved EPS vector/image paint-order regression (2026-12-26)
 
 - **Status:** SOURCE-DRIVEN CROSS-BACKEND TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
