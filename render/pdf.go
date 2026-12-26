@@ -141,6 +141,33 @@ func validPDFImageResourceName(name string) bool {
 	}
 	return true
 }
+// decodePDFFlateSamples inflates exactly the number of samples declared by
+// the image resource. Limiting the read to expectedLength+1 prevents a small
+// PDF stream from expanding without bound during validation.
+func decodePDFFlateSamples(compressedData []byte, expectedLength int) ([]byte, error) {
+	maxInt := int(^uint(0) >> 1)
+	if expectedLength < 0 || expectedLength == maxInt {
+		return nil, ErrInvalidOptions
+	}
+	compressed := bytes.NewReader(compressedData)
+	reader, err := zlib.NewReader(compressed)
+	if err != nil {
+		return nil, err
+	}
+	decoded, readErr := io.ReadAll(io.LimitReader(reader, int64(expectedLength)+1))
+	closeErr := reader.Close()
+	if readErr != nil {
+		return nil, readErr
+	}
+	if closeErr != nil {
+		return nil, closeErr
+	}
+	if compressed.Len() != 0 || len(decoded) != expectedLength {
+		return nil, ErrInvalidOptions
+	}
+	return decoded, nil
+}
+
 func validatePDFImageResources(images []pdfImageResource) error {
 	seenNames := make(map[string]struct{}, len(images))
 	maxInt := int64(^uint(0) >> 1)
@@ -1022,23 +1049,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// bytes after the first complete zlib member unread, allowing us to
 		// reject trailing garbage and concatenated members rather than silently
 		// accepting a valid prefix of the declared PDF stream payload.
-		compressed := bytes.NewReader(body[start:end])
-		reader, err := zlib.NewReader(compressed)
-		if err != nil {
-			return nil, err
-		}
-		decoded, readErr := io.ReadAll(reader)
-		closeErr := reader.Close()
-		if readErr != nil {
-			return nil, readErr
-		}
-		if closeErr != nil {
-			return nil, closeErr
-		}
-		if compressed.Len() != 0 {
-			return nil, ErrInvalidOptions
-		}
-		return decoded, nil
+		return decodePDFFlateSamples(body[start:end], expectedLength)
 	}
 	type pdfObjectExtent struct {
 		number int
