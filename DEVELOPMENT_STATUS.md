@@ -3452,3 +3452,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Specification basis: Adobe PLRM states that the optional matrix is concatenated after path definition and before stroke; it affects line width and dash pattern, not the path. It also states rectstroke neither reads nor alters the current path.
 - Earlier Increment 4501/4503 tests asserted that the optional matrix moved rectangle geometry. Those expectations were incorrect and are superseded by the corrected regressions in this increment.
 - No local Go test execution was available during this increment. The last user-reported full-suite pass still predates the rectstroke semantics changes. Run gofmt, focused rectstroke tests, full Go tests, and go vet on the new HEAD before treating this increment as verified.
+
+
+- Follow-up cleanup: `f1b1c14cf0d836cffcf03b8cdee7dce8fb288c96` removes the obsolete VM matrix-detection flag after the operator was redirected to the new graphics API.
+- Follow-up regression wording: `6001fba00a4cc8cbf2065d658b9ac0f5cb06d399` clarifies that the overflow case is a non-finite combined CTM, not transformed rectangle geometry.
