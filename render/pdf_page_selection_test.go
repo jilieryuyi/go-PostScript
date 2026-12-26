@@ -142,3 +142,53 @@ func TestRenderPDFPageSelectionPreservesClippedShearedImageMasks(t *testing.T) {
 	}
 
 }
+
+
+func TestSelectedPDFPagesMatchFullRenderWithFinalUndeliveredPage(t *testing.T) {
+	source := finalUndeliveredSelectionFixture()
+	var full bytes.Buffer
+	fullInfo, err := RenderPDF(source, &full, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if fullInfo.Pages != 2 || strings.Count(full.String(), "/Type /Page /Parent") != 2 {
+		t.Fatalf("full PDF pages = %d; page objects = %d; want 2", fullInfo.Pages, strings.Count(full.String(), "/Type /Page /Parent"))
+	}
+	fullStreams := [][]byte{
+		pdfPageContentForSelectionTest(t, full.Bytes(), 3),
+		pdfPageContentForSelectionTest(t, full.Bytes(), 5),
+	}
+	if !bytes.Contains(fullStreams[0], []byte("1.000000 0.000000 0.000000 rg")) {
+		t.Fatalf("first full PDF page has no red paint operator: %s", fullStreams[0])
+	}
+	if !bytes.Contains(fullStreams[1], []byte("0.000000 0.000000 1.000000 rg")) {
+		t.Fatalf("final full PDF page has no blue paint operator: %s", fullStreams[1])
+	}
+
+	for _, selection := range []string{"1", "2", "2,1"} {
+		t.Run(selection, func(t *testing.T) {
+			var selected bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &selected, Options{}, selection)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%s): %v", selection, err)
+			}
+			indices := []int{0}
+			if selection == "2" {
+				indices = []int{1}
+			} else if selection == "2,1" {
+				indices = []int{1, 0}
+			}
+			pdf := selected.Bytes()
+			if info.Pages != len(indices) || strings.Count(selected.String(), "/Type /Page /Parent") != len(indices) {
+				t.Fatalf("selected PDF pages = %d, page objects = %d; want %d", info.Pages, strings.Count(selected.String(), "/Type /Page /Parent"), len(indices))
+			}
+			for outputIndex, sourceIndex := range indices {
+				pageObject := 3 + 2*outputIndex
+				got := pdfPageContentForSelectionTest(t, pdf, pageObject)
+				if !bytes.Equal(got, fullStreams[sourceIndex]) {
+					t.Errorf("selected PDF output page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+				}
+			}
+		})
+	}
+}
