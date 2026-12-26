@@ -8024,11 +8024,11 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	first := pdfVectorPage{images: []pdfImageResource{{
 		Name: "Im1", Width: 2, Height: 1, RGB: []byte{12, 34, 56, 78, 90, 123},
-		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB,
+		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 101,
 	}}}
 	second := pdfVectorPage{images: []pdfImageResource{{
 		Name: "Im2", Width: 2, Height: 1, RGB: []byte{12, 34, 56, 78, 90, 123},
-		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB,
+		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 202,
 	}}}
 	set.sharePage(&first)
 	canonicalRGB := &first.images[0].RGB[0]
@@ -8039,6 +8039,9 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	}
 	if &second.images[0].Alpha[0] != canonicalAlpha {
 		t.Fatal("second page did not immediately reuse the first page alpha samples")
+	}
+	if second.images[0].Name != "Im2" || second.images[0].ObjectNumber != 202 {
+		t.Fatalf("sharing changed page-local image metadata: name=%q object=%d", second.images[0].Name, second.images[0].ObjectNumber)
 	}
 	if len(set.shared) != 1 {
 		t.Fatalf("unique digest count = %d, want 1", len(set.shared))
