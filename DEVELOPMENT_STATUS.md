@@ -3105,3 +3105,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production VM change was justified by this inspection; this increment locks down the existing error/rollback contract.
 - **Validation:** user previously reported `go test ./... -json -timeout=300s` passed before these tests were added. This report does not validate the new tests. The repository integration in this session supports GitHub file edits and commit verification, but not local Go test execution.
 - **Next:** inspect and cover negative rectangle dimensions under translated, rotated, and sheared CTMs at the graphics and conversion layers; also verify failed rectangle operations inside nested `gsave` scopes preserve subsequent `grestore` behavior.
+
+
+## Increment 4349 — negative rectangle geometry and nested restore (2026-12-26)
+
+- **Status:** graphics regressions and documentation committed; new tests not executed in this session.
+- Added `TestRectFillAndStrokeNegativeDimensionsPreserveGeometryAcrossCTMs`. It covers both `RectFill` and `RectStroke` with negative width and height under translated, rotated, and sheared affine transforms. It checks the recorded four-corner device-space geometry and distinguishes fill from stroke operations.
+- Added `TestNestedGraphicsStateRestoreAfterFailedRectFillKeepsPathAndCTM`. It enters two save levels, induces transformed-coordinate overflow in `RectFill`, verifies the failed call leaves the path and save depth intact, and checks both restores reinstate the expected CTM without changing the current path.
+- No production change was needed: current rectangle construction preserves signed dimensions and computes all transformed corners before replacing the path; Save/Restore already preserve the documented path-exclusion behavior.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression tests have not been run here.
+- **Next:** add VM-level nested `gsave`/`grestore` coverage around failed `rectfill`/`rectstroke` and compare negative-dimension geometry across raster, SVG, and PDF output paths.
