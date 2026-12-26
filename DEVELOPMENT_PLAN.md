@@ -1,15 +1,22 @@
+## Increment 4663 — verify clipped affine dash geometry in vector outputs (2026-12-27)
+
+- Strengthen `TestRenderEPSAffineClosedDashSeamClipAcrossBackends` beyond marker-presence checks.
+- Require the SVG document to be well-formed XML and retain multiple explicit move subpaths for the clip and dash runs.
+- Require the PDF clip operator to precede stroke painting and retain multiple explicit path subpaths, while continuing to reject native dash-array delegation.
+- **Validation pending:** run the focused render regression and the full Go test suite after this increment.
+
 ## Increment 4662 — correct affine closed-dash test coordinate space (2026-12-27)
 
 - Fix the failing `TestRasterAffineDashedClosedSeamPreservesJoinGeometry` fixture: `DashPath` consumes device-space path geometry while interpreting dash lengths through the inverse CTM; the test had passed untransformed user-space vertices with a non-identity CTM.
 - Transform the closed contour with `TransformSubpaths` before calling `DashPath`, then assert the seam-crossing vertices in device space using the same CTM.
 - This is a test-fixture correction, not a relaxation of production geometry or expected dash-run count.
-- **Validation unavailable in this GitHub editing session:** no Go execution or gofmt capability. The focused regression, `go test ./graphics -run '^TestRasterAffineDashedClosedSeamPreservesJoinGeometry$' -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain required before marking the increment validated.
+- **Validation: COMPLETED** — user reports `go test ./... -json -timeout=300s` passes after synchronizing the latest `main` revision.
 
 ## Increment 4661 — affine closed-dash seam clipping (2026-12-27)
 
 - Exercise a closed dashed contour whose first and last on-runs meet across the starting seam, while an affine shear and clipping path are active.
 - Verify raster clipping is a nonempty subset of unclipped coverage and that SVG/PDF preserve the clip, CTM, stroke style, and explicit dash geometry.
-- Validation pending.
+- **Validation: COMPLETED** — the user-reported full `go test ./... -json -timeout=300s` pass includes this regression on the synchronized `main` revision.
 
 ## Increment 4660 — affine dashed closed-seam raster geometry (2026-12-27)
 
