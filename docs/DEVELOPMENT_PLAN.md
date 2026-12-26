@@ -11903,3 +11903,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Confirm the rotated Poppler fixture correction from Increment 4561 is present on `main` (pre-CTM clip begins at X=25 for the rotated case).
 - [ ] Run the focused regressions and `go test ./... -json -timeout=300s`; execution is not available through the GitHub file-editing connection, so no passing test result is claimed.
 - **Implementation scope:** test-only correction; no PDF serialization or renderer behavior changed.
+
+## Increment 4684 — make rotated affine raster clip visibly restrictive (2026-12-27)
+
+- [x] Correct the rotated Poppler fixture: its pre-CTM device clip now covers X=25..70 and Y=0..20, while the post-CTM clip covers X=12..40 and Y=5..33.
+- [x] The transformed stroke runs at device X=30 over Y=6..43, so the intersected clips retain a visible segment and exclude the tail; this makes the strict-subset assertion meaningful rather than relying on an enclosing clip.
+- [x] Confirm the current main version of TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip tokenizes pdfContent bytes directly with pdfContentTokens; the user's pdfContentOperators failure text refers to a different/older test source snapshot and should be re-run against the latest commit.
+- [ ] Run TestRenderPDFEPSAffineDashedStrokeWithPoppler, TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip, and go test ./... -json -timeout=300s. GitHub file editing cannot execute Go tests; no passing result is claimed.
+- Implementation scope: regression fixture correction only; production rendering behavior is unchanged unless subsequent independent rendering demonstrates a backend defect.
