@@ -3270,3 +3270,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder` with `%%PageOrder: Descend`, metadata ordinals 3/2/1, and three distinguishable executed pages.
 - The test checks metadata order and verifies PNG, SVG, and PDF selection of output page 1 returns the first executed page (ordinal 3), without reordering by DSC ordinal.
 - No production code changed. Full-suite validation is pending.
+
+## Increment 4375 — normalize PNG color model in descending DSC selection regression (2026-12-26)
+
+- **Status:** test assertion correction committed; runtime validation pending.
+- The user reported that `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder` failed at the selected PNG center pixel even though the diagnostic value was `{255 0 0 255}`, exactly the expected opaque red channels.
+- Root cause: `png.Decode` returns an `image.Image` whose `At` method exposes a `color.Color` interface; direct interface comparison against a concrete `color.RGBA` can fail when the decoder's concrete color type differs.
+- Normalize the sampled pixel through `color.RGBAModel.Convert(...).(color.RGBA)` before comparing channels. No renderer production code changed; this corrects the test's color-model assumption.
+- Commit: `e65c24f48ecb890f2707ef80599e5e93ba0b0811`.
+- **Validation:** not executed in the GitHub editing environment. The user's reported failure predates this correction; run the focused regression and then `go test ./... -json -timeout=300s`.
+- **Next:** continue expanding execution-order coverage to JPEG and multi-page DSC selections after this regression passes.
