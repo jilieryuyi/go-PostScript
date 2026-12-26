@@ -1,6 +1,6 @@
 ## Increment 4724 — encode selected raster pages as they are delivered (2026-12-27)
 
-- Add a selected-page delivery callback to the raster page pipeline. PNG/JPEG page-selection APIs now encode each selected page at its `showpage` boundary and release its temporary RGBA snapshot before continuing interpreter execution.
+- Add a selected-page delivery callback to the raster page pipeline. PNG/JPEG multi-page APIs (both full-document and selected-page variants) now encode each page at its `showpage` boundary and release its temporary RGBA snapshot before continuing interpreter execution.
 - Keep only encoded page payloads until the document completes, then restore the caller-requested selector order (including nonascending selectors such as `3,1`). This avoids retaining all selected uncompressed page surfaces simultaneously without changing the public API.
 - Preserve the existing `RenderPages` surface-returning behavior through a collecting wrapper; SVG and PDF paths remain unchanged.
 - Add a PNG/JPEG regression asserting both pixel identity and requested output order for selection `3,1`.
