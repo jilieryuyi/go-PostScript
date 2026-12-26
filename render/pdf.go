@@ -22,6 +22,43 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+// orderedPDFPagesForSelection assembles captured pages in the exact order
+// written by the caller's one-based page selector. Interpreter delivery is
+// always sequential, so map iteration or capture order must never define output.
+func orderedPDFPagesForSelection(captured map[int]pdfVectorPage, selection pageSelection, total int) ([]pdfVectorPage, error) {
+	if total < 0 {
+		return nil, ErrInvalidOptions
+	}
+	pages := make([]pdfVectorPage, 0, total)
+	appendPage := func(pageNumber int) error {
+		if pageNumber < 1 || pageNumber > total {
+			return ErrInvalidOptions
+		}
+		page, exists := captured[pageNumber-1]
+		if !exists {
+			return fmt.Errorf("render: selected PDF page %d was not captured: %w", pageNumber, ErrInvalidOptions)
+		}
+		pages = append(pages, page)
+		return nil
+	}
+	if selection.all {
+		for pageNumber := 1; pageNumber <= total; pageNumber++ {
+			if err := appendPage(pageNumber); err != nil {
+				return nil, err
+			}
+		}
+		return pages, nil
+	}
+	for _, selectedRange := range selection.ranges {
+		for pageNumber := selectedRange.first; pageNumber <= selectedRange.last; pageNumber++ {
+			if err := appendPage(pageNumber); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return pages, nil
+}
+
 // RenderPDF renders every page of a PostScript document as a vector PDF.
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	return RenderPDFPageSelection(data, writer, options, "")
@@ -137,13 +174,8 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		}
 	}
 	if err := parsedSelection.validate(deliveredPages); err != nil { return info, err }
-	pageIndices := parsedSelection.indices(deliveredPages)
-	pages := make([]pdfVectorPage, 0, len(pageIndices))
-	for _, pageIndex := range pageIndices {
-		if page, exists := pagesByIndex[pageIndex]; exists {
-			pages = append(pages, page)
-		}
-	}
+	pages, err := orderedPDFPagesForSelection(pagesByIndex, parsedSelection, deliveredPages)
+	if err != nil { return info, err }
 	if len(pages) == 0 { return info, ErrInvalidOptions }
 	// Cross-page deduplication is complete. Drop its hash indexes before
 	// PDF object construction; page resources still own the canonical samples.
