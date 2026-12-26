@@ -24581,6 +24581,12 @@ func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
 	if got := pngImage.Bounds().Size(); got != (image.Point{X: 8, Y: 8}) {
 		t.Fatalf("DOS EPS PNG dimensions = %v, want 8x8", got)
 	}
+	if got := color.RGBAModel.Convert(pngImage.At(4, 4)).(color.RGBA); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("DOS EPS PNG center pixel = %+v, want opaque red", got)
+	}
+	if got := color.RGBAModel.Convert(pngImage.At(0, 0)).(color.RGBA); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("DOS EPS PNG corner pixel = %+v, want opaque red from full-page rectfill", got)
+	}
 
 	var jpegOutput bytes.Buffer
 	jpegInfo, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{})
@@ -24597,6 +24603,9 @@ func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
 	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 8, Y: 8}) {
 		t.Fatalf("DOS EPS JPEG dimensions = %v, want 8x8", got)
 	}
+	if got := color.NRGBAModel.Convert(jpegImage.At(4, 4)).(color.NRGBA); got.R < 240 || got.G > 20 || got.B > 20 {
+		t.Fatalf("DOS EPS JPEG center pixel = %+v, want lossy-compressed red", got)
+	}
 
 	var svgOutput bytes.Buffer
 	svgInfo, err := RenderSVG(source, &svgOutput, Options{})
@@ -24606,6 +24615,10 @@ func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
 	if svgInfo.Format != document.FormatEPS || !strings.Contains(svgOutput.String(), "<svg") {
 		t.Fatalf("DOS EPS SVG output: format=%v, body=%q", svgInfo.Format, svgOutput.String())
 	}
+	if !strings.Contains(svgOutput.String(), `viewBox="0 0 8 8"`) ||
+		!strings.Contains(svgOutput.String(), `fill="#ff0000"`) {
+		t.Fatalf("DOS EPS SVG omitted its 8x8 page geometry or red vector paint: %s", svgOutput.String())
+	}
 
 	var pdfOutput bytes.Buffer
 	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
@@ -24614,6 +24627,11 @@ func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
 	}
 	if pdfInfo.Format != document.FormatEPS || !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
 		t.Fatalf("DOS EPS PDF output: format=%v, header=%q", pdfInfo.Format, pdfOutput.Bytes()[:min(len(pdfOutput.Bytes()), 8)])
+	}
+	pdfSource := pdfOutput.String()
+	if !strings.Contains(pdfSource, "/MediaBox [0 0 8.000000 8.000000]") ||
+		!strings.Contains(pdfSource, "1.000000 0.000000 0.000000 rg") {
+		t.Fatalf("DOS EPS PDF omitted its 8x8 page geometry or red vector paint: %s", pdfSource)
 	}
 }
 
