@@ -20324,6 +20324,23 @@ func TestDocumentRasterGeometryMatchesSeparateBoundsAndScaleCalculations(t *test
 }
 
 
+func TestDocumentRasterGeometryFallsBackForInvalidPageBounds(t *testing.T) {
+	documentBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	invalid := document.Box{LLX: math.NaN(), LLY: 0, URX: 10, URY: 10}
+	info := document.Info{PageDetails: []document.Page{{BoundingBox: &invalid}}}
+	bounds, scaleX, scaleY, err := documentRasterGeometry(info, documentBounds, Options{})
+	if err != nil {
+		t.Fatalf("documentRasterGeometry with invalid page-local bounds: %v", err)
+	}
+	if bounds != documentBounds {
+		t.Fatalf("geometry bounds = %+v, want document fallback %+v", bounds, documentBounds)
+	}
+	if scaleX != 1 || scaleY != 1 {
+		t.Fatalf("geometry scale = (%v,%v), want (1,1)", scaleX, scaleY)
+	}
+}
+
+
 func TestRenderPagesFullSelectionUsesNonRecursivePageBounds(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
@@ -25654,6 +25671,38 @@ func TestRenderPageSelectionIgnoresUnselectedPageResolution(t *testing.T) {
 		t.Fatalf("selected PNG size = %v, want 100x100", decoded.Bounds())
 	}
 }
+
+func BenchmarkDocumentRasterGeometry100000Pages(b *testing.B) {
+	const pageCount = 100_000
+	info := document.Info{PageDetails: make([]document.Page, pageCount)}
+	for index := range info.PageDetails {
+		box := document.Box{LLX: float64(index), LLY: 0, URX: float64(index + 1), URY: 1}
+		info.PageDetails[index].BoundingBox = &box
+	}
+	documentBounds := document.Box{LLX: 0, LLY: 0, URX: float64(pageCount), URY: 1}
+	b.Run("combined-one-pass", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			documentRasterGeometryBenchmarkBounds, documentRasterGeometryBenchmarkX, documentRasterGeometryBenchmarkY, documentRasterGeometryBenchmarkErr = documentRasterGeometry(info, documentBounds, Options{})
+		}
+	})
+	b.Run("separate-two-passes", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			documentRasterGeometryBenchmarkBounds = expandedPageBounds(info, documentBounds)
+			documentRasterGeometryBenchmarkX, documentRasterGeometryBenchmarkY, documentRasterGeometryBenchmarkErr = pageRasterScale(info, documentBounds, Options{})
+		}
+	})
+}
+
+var (
+	documentRasterGeometryBenchmarkBounds document.Box
+	documentRasterGeometryBenchmarkX float64
+	documentRasterGeometryBenchmarkY float64
+	documentRasterGeometryBenchmarkErr error
+)
 
 func BenchmarkPageRasterScaleSparseSelection(b *testing.B) {
 	const pageCount = 100_000
