@@ -16813,3 +16813,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestDeclaredDSCPageCountDoesNotLimitDeliveredPages`, deliberately declaring one DSC page while providing two DSC page sections and three actual delivered pages.
 - Checked that parsing preserves declared metadata separately from runtime output counts, and that RenderPages/PNG/JPEG/SVG/PDF all return three pages. Selected page 3 is compared with the full render and checked for page-local content.
 - This is a test-only increment; no production behavior was changed. Awaiting the user's next full-suite result.
+
+## 2026-12-26 — Increment 4374: descending DSC page order
+
+- Recorded the user's full-suite pass for Increment 4373.
+- Added a three-page descending-order fixture to ensure DSC page ordinals and `%%PageOrder` metadata do not override actual PostScript execution order in page selection.
+- Parser metadata is checked in file order (ordinals 3, 2, 1); selected PNG/SVG/PDF page 1 is checked against the first executed page and its unique text/color marker.
+- Test-only change; waiting for the user's next full-suite result.
