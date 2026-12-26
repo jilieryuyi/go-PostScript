@@ -1,3 +1,9 @@
+## Increment 4751 — whitespace-normalized PDF matrix assertion (2026-12-27)
+
+- Updated the shared-font test to normalize PDF content whitespace and verify both full text matrices, including font-size scales and origins.
+- The printed PDF output from the reported failure appears to contain the required values; the new assertion avoids relying on raw whitespace formatting.
+- No production code changed. Test execution remains pending.
+
 ## Increment 4750 — shared-font PDF matrix assertion (2026-12-27)
 
 - Corrected a stale test expectation: compact PDF matrix zeros are emitted as `0`, not `0.000000`.
