@@ -1,4 +1,12 @@
 
+## 2026-12-27 — Increment 4655: affine square-cap mismatch diagnostics
+
+- Investigated the three reported square-cap failures against the current production predicate. The failing pixel centers should be inside the mathematical square-cap region when evaluated against the test's authored endpoints, so widening tolerances or weakening the oracle would conceal rather than fix the defect.
+- Added diagnostic values to the existing pixel-by-pixel regression failure: inverse-mapped user-space point, longitudinal projection, square-cap extension, perpendicular distance, and half-width.
+- Commit: `b55816c0d4764527fa7e5fd8291756a8d1fc6c1d`.
+- Focused/full Go tests remain unexecuted because this session cannot resolve github.com to obtain a runnable checkout. Next step is to run the focused regression and use the enriched failure to identify whether the renderer's recovered endpoints, candidate bounds, or clip predicate diverge.
+
+
 ## 2026-12-27 — Increment 4654: affine square-cap geometry and endpoint stability
 
 - Fixed production affine square-cap geometry: retain the cap's longitudinal extension, but test the perpendicular distance to the segment's supporting line. This yields a true square/rectangular cap instead of a rounded endpoint caused by clamping projection and measuring radial distance.
