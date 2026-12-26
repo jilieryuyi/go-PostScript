@@ -10552,3 +10552,48 @@ func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 100 100\n" +
+		"%%EndComments\n" +
+		"%%Page: portrait 1\n" +
+		"%%PageBoundingBox: 0 0 20 40\n" +
+		"newpath 0 0 moveto 20 0 lineto 20 40 lineto 0 40 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: landscape 2\n" +
+		"%%PageBoundingBox: 0 0 40 20\n" +
+		"newpath 0 0 moveto 40 0 lineto 40 20 lineto 0 20 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	tests := []struct {
+		name string
+		options Options
+		want []image.Point
+	}{
+		{name: "page-local dpi", options: Options{DPI: 144}, want: []image.Point{{X: 40, Y: 80}, {X: 80, Y: 40}}},
+		{name: "width only preserves each page ratio", options: Options{Width: 100}, want: []image.Point{{X: 100, Y: 200}, {X: 100, Y: 50}}},
+		{name: "height only preserves each page ratio", options: Options{Height: 60}, want: []image.Point{{X: 30, Y: 60}, {X: 120, Y: 60}}},
+		{name: "explicit dimensions apply to each page", options: Options{Width: 64, Height: 48}, want: []image.Point{{X: 64, Y: 48}, {X: 64, Y: 48}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pages, info, err := RenderPages(source, tt.options)
+			if err != nil {
+				t.Fatalf("RenderPages: %v", err)
+			}
+			if len(pages) != 2 || info.Pages != 2 {
+				t.Fatalf("pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+			}
+			for index, page := range pages {
+				if got := page.Bounds().Size(); got != tt.want[index] {
+					t.Errorf("page %d size = %v; want %v", index+1, got, tt.want[index])
+				}
+				if got := page.RGBA().RGBAAt(tt.want[index].X/2, tt.want[index].Y/2).A; got != 255 {
+					t.Errorf("page %d center alpha = %d; want 255", index+1, got)
+				}
+			}
+		})
+	}
+}
