@@ -19679,6 +19679,70 @@ func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
 
 // TestRenderRectStrokePreservesDashPatternAcrossBackends verifies that rectstroke
 // expands the active dash pattern consistently instead of emitting a solid outline.
+func TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends(t *testing.T) {
+	makeSource := func(cap, join int) []byte {
+		return []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 24 12
+[-1 0 0 0.5 24 0] concat
+2 setlinewidth
+%d setlinecap
+%d setlinejoin
+[15 4] 0 setdash
+newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
+%%%%EOF
+`, cap, join))
+	}
+	roundSource := makeSource(1, 1)
+	buttSource := makeSource(0, 0)
+
+	roundRaster, _, err := Render(roundSource, Options{})
+	if err != nil {
+		t.Fatalf("Render round dashed EPS stroke: %v", err)
+	}
+	buttRaster, _, err := Render(buttSource, Options{})
+	if err != nil {
+		t.Fatalf("Render butt dashed EPS stroke: %v", err)
+	}
+	if bytes.Equal(roundRaster.RGBA().Pix, buttRaster.RGBA().Pix) {
+		t.Fatal("raster output did not reflect round cap/join under reflected nonuniform CTM")
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(roundSource, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG round dashed EPS stroke: %v", err)
+	}
+	svgSource := svg.String()
+	for _, fragment := range []string{`stroke-linecap="round"`, `stroke-linejoin="round"`, `transform="matrix(`} {
+		if !strings.Contains(svgSource, fragment) {
+			t.Errorf("SVG omitted round stroke style or reflected affine transform %q: %s", fragment, svgSource)
+		}
+	}
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted native dash styling instead of explicit transformed runs: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(roundSource, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF round dashed EPS stroke: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "1", "J") {
+		t.Errorf("PDF omitted round line cap operator: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "1", "j") {
+		t.Errorf("PDF omitted round line join operator: %v", operators)
+	}
+	if !containsString(operators, "cm") {
+		t.Errorf("PDF omitted reflected nonuniform affine transform: %v", operators)
+	}
+	if strings.Contains(pdf.String(), "[15.000000 4.000000] 0.000000 d") {
+		t.Fatalf("PDF emitted native dash styling instead of explicit transformed runs: %s", pdf.String())
+	}
+}
+
 func TestRenderEPSDashedCornerPreservesCapJoinAndAffineCTMAcrossBackends(t *testing.T) {
 	makeSource := func(cap, join int) []byte {
 		return []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
