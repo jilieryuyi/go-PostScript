@@ -2360,7 +2360,8 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output *bytes.Bu
 	output.WriteString("\nstream\n")
 	streamOffset := output.Len()
 	compressor := zlib.NewWriter(output)
-	if _, err := pdfContextWriter{ctx: ctx, writer: compressor}.Write(samples); err != nil {
+	contextWriter := pdfContextWriter{ctx: ctx, writer: compressor}
+	if _, err := contextWriter.Write(samples); err != nil {
 		return fmt.Errorf("render: compress PDF stream object %d: %w", number, err)
 	}
 	if err := compressor.Close(); err != nil {
