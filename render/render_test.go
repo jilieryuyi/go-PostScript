@@ -17731,3 +17731,29 @@ func TestPDFSoftMaskResourceEqualityChecksDimensionsAndPayload(t *testing.T) {
 		t.Fatal("soft masks with different alpha samples were considered equal")
 	}
 }
+
+
+func TestPDFImageResourceDigestFromDigestsMatchesPayloadHelper(t *testing.T) {
+	tests := []struct {
+		name      string
+		color     graphics.ImageColorSpace
+		samples   []byte
+		alpha     []byte
+	}{
+		{name: "rgb opaque", color: graphics.ImageColorSpaceRGB, samples: []byte{1, 2, 3, 4, 5, 6}},
+		{name: "rgb alpha", color: graphics.ImageColorSpaceRGB, samples: []byte{1, 2, 3, 4, 5, 6}, alpha: []byte{255, 128}},
+		{name: "gray opaque", color: graphics.ImageColorSpaceGray, samples: []byte{1, 2}},
+		{name: "gray alpha", color: graphics.ImageColorSpaceGray, samples: []byte{1, 2}, alpha: []byte{255, 128}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			sampleDigest := sha256.Sum256(test.samples)
+			alphaDigest := sha256.Sum256(test.alpha)
+			got := pdfImageResourceDigestFromDigests(2, 1, test.color, sampleDigest, alphaDigest, len(test.alpha) > 0)
+			want := pdfImageResourceDigestWithColorSpace(2, 1, test.color, test.samples, test.alpha)
+			if got != want {
+				t.Fatalf("digest from precomputed parts = %x, want %x", got, want)
+			}
+		})
+	}
+}
