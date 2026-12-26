@@ -1,3 +1,10 @@
+## Increment 4201 — remove repeated trailing test declarations
+
+- Re-inspected the complete `render/render_test.go` tail after the repeated package-scope errors. Found that three complete test functions had been appended twice: `TestResizePageSurfacePreservesPremultipliedAlphaEdges`, `TestResizePageSurfaceEnforcesMaxPixels`, and `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas`.
+- Removed the second copy of those three functions from the end of the file, retaining the first complete implementations. This eliminates duplicate declarations and ensures there is no repeated orphaned tail. No production code or test assertions in the retained copies were changed.
+- Verified structurally that each of those function names now occurs once in the fetched file. This editing workflow still cannot execute `gofmt` or `go test`; run both after syncing.
+- Next: confirm the full suite compiles on the user's checkout. Once clean, add the planned PDF/SVG page-local image-resource regressions rather than extending the raster test tail blindly.
+
 ## Increment 4200 — remove duplicated package-scope test body
 
 - Investigated the new compiler location at line 10854 and found a second, orphaned copy of the invalid-region test body after `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas`. The earlier copy is already correctly wrapped in `TestResizePageRegionRejectsInvalidRegionsAndLimits`; the duplicate body had no function declaration and caused `expected declaration, found source`.
