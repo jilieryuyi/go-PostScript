@@ -951,3 +951,5 @@
 - Commits: `8762974105d6a4b94b4fa1d2c708d31793f0ded8` (index representation), `0866f99a3b9dc12ac6a834528b5d7809a6cce74b` (benchmark).
 - Validation: the user's full-suite pass covers the parent revision before these changes. The new benchmark and full suite await execution; no allocation improvement is claimed until benchmark results are available.
 - Next: run existing multi-page PDF image/soft-mask sharing tests and the new benchmark with `-benchmem`, then the full suite. Review allocations/op for repeated and unique workloads before further tuning.
+
+- Follow-up correction: the benchmark now supplies page dimensions as PDF point values (`float64`), matching the `pdfVectorPage` model. Commit: `e8839c18bdb6a0360c2cef664187ee2dc408d7fb`.
