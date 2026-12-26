@@ -3217,3 +3217,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Next:** run the focused test and full suite; then probe trailing state-only/blank content and final page resource cleanup.
 
 - Follow-up review gives each page a distinct font and asserts the selected PDF contains only the trailing page's font object; page content operators are tokenized directly from the selected content stream.
+
+## Increment 4368 — PDF paint-order assertion fix (2026-12-26)
+
+- **Status:** test-only fix committed; awaiting execution.
+- Fixed the image operator index calculation in both selected-page PDF paint-order tests.
+- The previous assertion found `/Im1 Do` in the remaining token suffix but stored the current loop index, which could be zero and did not represent the image's actual position.
+- The corrected assertion records the index only at the `/Im1` token immediately followed by `Do`.
+- **Validation:** the user reported one failing test before this fix. No post-fix test result has been reported or independently executed.
