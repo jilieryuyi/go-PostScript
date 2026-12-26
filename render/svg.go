@@ -379,14 +379,14 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 			// Unicode sequences and source glyph boundaries remain explicit.
 			textColor, textOpacity := svgPaintColor(operation.Color)
 			for _, run := range textRuns {
-				escapedText := new(strings.Builder)
-				if err := xml.EscapeText(escapedText, []byte(run.text)); err != nil {
+				escapedText, err := svgXMLText(run.text)
+				if err != nil {
 					return err
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
 					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
-					run.origin.X, run.origin.Y, clipAttribute, escapedText.String())
+					run.origin.X, run.origin.Y, clipAttribute, escapedText)
 			}
 			continue
 		}
@@ -787,10 +787,9 @@ func writeSVG(writer io.Writer, data []byte) error {
  // svgFontStyle maps PostScript Core 14 face names to SVG's family and style
  // attributes. Non-Core-14 fonts retain their original family name.
  // svgXMLAttribute escapes text for use inside a double-quoted XML attribute.
-func svgXMLAttribute(value string) (string, error) {
-	// XML 1.0 forbids most C0 controls and the U+FFFE/U+FFFF noncharacters.
-	// Replace them before escaping so arbitrary PostScript font names cannot
-	// make the generated SVG document ill-formed.
+// svgXMLSafeText replaces characters forbidden by XML 1.0 before any
+// text or attribute escaping is performed.
+func svgXMLSafeText(value string) string {
 	var valid strings.Builder
 	for _, character := range value {
 		if character == '\t' || character == '\n' || character == '\r' ||
@@ -802,8 +801,20 @@ func svgXMLAttribute(value string) (string, error) {
 			valid.WriteRune('\uFFFD')
 		}
 	}
+	return valid.String()
+}
+
+func svgXMLText(value string) (string, error) {
 	var escaped strings.Builder
-	if err := xml.EscapeText(&escaped, []byte(valid.String())); err != nil {
+	if err := xml.EscapeText(&escaped, []byte(svgXMLSafeText(value))); err != nil {
+		return "", err
+	}
+	return escaped.String(), nil
+}
+
+func svgXMLAttribute(value string) (string, error) {
+	var escaped strings.Builder
+	if err := xml.EscapeText(&escaped, []byte(svgXMLSafeText(value))); err != nil {
 		return "", err
 	}
 	return strings.NewReplacer("\"", "&quot;", "\t", "&#x9;", "\n", "&#xA;", "\r", "&#xD;").Replace(escaped.String()), nil
