@@ -622,3 +622,10 @@
 - Add two paint events using identical RGBA pixel content but independent affine placement matrices.
 - Assert the PDF serializer creates one shared image resource and preserves both `/Im1 Do` invocations.
 - Verify each paint retains its own matrix and the original operation order, while the shared SoftMask alpha samples remain intact.
+
+
+## Increment 4410 — cross-page PDF image indirect-object reuse
+
+- Build a two-page vector PDF whose pages use identical RGBA image samples under different page-local resource names.
+- Parse the final page dictionaries and assert both names resolve to the same image indirect object, with one shared SoftMask object.
+- Verify both page content streams retain their own image invocation and that different MediaBox dimensions remain page-local.
