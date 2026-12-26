@@ -1,3 +1,10 @@
+## Increment 4215 — multi-image SVG/PDF partial-alpha parity tests (2026-12-26)
+
+- Added `TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples`: two distinct image operations are serialized into one SVG document and PDF image-resource set; the test decodes both SVG PNG data URIs and compares unassociated RGB and alpha samples against the PDF RGB/soft-mask resource bytes.
+- Tightened `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments` to compare against the actual representable unassociated samples in the source `image.RGBA` buffer. Go's `image.RGBA` stores premultiplied channels, so converting an arbitrary NRGBA input into that buffer can quantize RGB; asserting the pre-conversion input bytes would be incorrect.
+- User reports the full suite passed on the revision preceding Increment 4214. No post-change Go test run is available through the GitHub connector; the new tests require user-side validation.
+- Next: verify the tests with `go test ./... -json -timeout=300s`, then extend real PS image-source parity and investigate image-operation sequencing/resource deduplication only where a failing case demonstrates a defect.
+
 ## Increment 4214 — SVG embedded image partial-alpha regression (2026-12-26)
 
 - Added `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments` to the existing render test suite.
