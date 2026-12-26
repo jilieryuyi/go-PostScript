@@ -674,3 +674,80 @@ func TestLoadProgramRejectsMalformedPostScript(t *testing.T) {
 		t.Fatalf("error = %v, want parse-stage context", err)
 	}
 }
+
+
+func TestParseDSCIgnoresEmbeddedDocumentMetadata(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Title: outer document\n" +
+		"%%BoundingBox: 0 0 200 100\n" +
+		"%%Pages: 2\n" +
+		"%%Page: outer-one 1\n" +
+		"%%PageBoundingBox: 0 0 200 100\n" +
+		"%%BeginDocument: embedded.eps\n" +
+		"%%Title: embedded document\n" +
+		"%%BoundingBox: 900 900 999 999\n" +
+		"%%Pages: 99\n" +
+		"%%Page: embedded-one 1\n" +
+		"%%PageBoundingBox: 900 900 999 999\n" +
+		"%%BeginDocument: nested.eps\n" +
+		"%%BoundingBox: 700 700 800 800\n" +
+		"%%Page: nested-one 1\n" +
+		"%%EndDocument\n" +
+		"%%EndDocument\n" +
+		"%%Page: outer-two 2\n" +
+		"%%PageBoundingBox: 10 20 110 70\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Title != "outer document" {
+		t.Fatalf("Title = %q, want outer document", info.Title)
+	}
+	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 200, 100}) {
+		t.Fatalf("document bounds = %+v, %v; want outer bounds", got, ok)
+	}
+	if info.Pages != 2 || len(info.PageDetails) != 2 {
+		t.Fatalf("page metadata = Pages:%d PageDetails:%d, want 2 and 2", info.Pages, len(info.PageDetails))
+	}
+	if info.PageDetails[0].Label != "outer-one" || info.PageDetails[1].Label != "outer-two" {
+		t.Fatalf("outer page labels = %q, %q", info.PageDetails[0].Label, info.PageDetails[1].Label)
+	}
+	if got, ok := info.PageBoundsAt(1); !ok || got != (Box{10, 20, 110, 70}) {
+		t.Fatalf("second outer page bounds = %+v, %v", got, ok)
+	}
+}
+
+func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
+	payload := []byte("%%EndDocument\n%%BoundingBox: 800 800 900 900\n%%Page: fake 1\n")
+	source := append([]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n%%BeginDocument: embedded.eps\n%%BeginBinary: "+strconv.Itoa(len(payload))+"\n"), payload...)
+	source = append(source, []byte("\n%%EndDocument\n%%Title: outer trailer\n")...)
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Title != "outer trailer" {
+		t.Fatalf("Title = %q, want outer trailer", info.Title)
+	}
+	if info.Pages != 0 || len(info.PageDetails) != 0 {
+		t.Fatalf("embedded binary metadata leaked into outer document: %+v", info)
+	}
+	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 100}) {
+		t.Fatalf("document bounds = %+v, %v; want outer bounds", got, ok)
+	}
+}
+
+func TestParseDSCRejectsUnbalancedEmbeddedDocumentSections(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		source string
+	}{
+		{name: "end without begin", source: "%!PS\n%%EndDocument\n"},
+		{name: "begin without end", source: "%!PS\n%%BeginDocument: embedded.eps\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := Parse([]byte(tc.source)); !errors.Is(err, ErrInvalidDSC) {
+				t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+			}
+		})
+	}
+}
