@@ -312,7 +312,10 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 		}
 		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
-			if !found { pageBounds = documentBounds }
+			if !found || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+				pageBounds = documentBounds
+			}
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
 			if deliver != nil {
@@ -333,7 +336,10 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 		deliveredPages++
 		if selection.contains(finalPage) {
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
-			if !found { pageBounds = documentBounds }
+			if !found || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+				pageBounds = documentBounds
+			}
 			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
 			if snapshotErr != nil { return info, snapshotErr }
 			if deliver != nil {
