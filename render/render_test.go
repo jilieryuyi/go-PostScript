@@ -13415,12 +13415,12 @@ func TestRenderEPSLevelTwoPackedGrayDecodeAcrossBackends(t *testing.T) {
 // scanline is independently byte-aligned. Per-component fractional Decode
 // pairs must survive raster, SVG, JPEG, and PDF output.
 func TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-		"%%BoundingBox: 0 0 2 2\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 2 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put dup /DataSource <1b90c6c0> put " +
-		"dup /Decode [0.1 0.9 0.2 0.8 0.3 0.7] put image\\n%%EOF\\n")
+		"dup /Decode [0.1 0.9 0.2 0.8 0.3 0.7] put image\n%%EOF\n")
 	want := []color.RGBA{
 		{R: 26, G: 102, B: 145, A: 255},
 		{R: 230, G: 153, B: 111, A: 255},
