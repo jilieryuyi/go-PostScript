@@ -2693,3 +2693,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User still reports `go test ./... -json -timeout=300s` exits 1 with zero captured test cases. The prior infinite recursion is fixed in source, but this latest report has no diagnostic output to attribute to a new root cause.
 - GitHub Actions backlog: latest sampled 100 Go CI runs are queued, with zero running or completed; therefore no CI pass/fail evidence is available. No local Go test was run in this session.
 - Next diagnostic: run plain `go test ./... -timeout=300s` to expose package build errors or runtime fatal output; if empty, isolate the two full-render bounds regression tests with `go test ./render -run 'TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage|TestRenderPagesFullSelectionUsesNonRecursivePageBounds' -count=1 -v`.
+
+
+## Increment 4305 — corrected image matrix fixture for page-selection parity (2026-12-26)
+
+- Fixed the failing parity test fixture: its 2x2 `colorimage` matrix scaled the image to 0.5x0.5 user units while clipping an 8x8 region, leaving both full-render page PNGs without covered pixel centers. Corrected the matrices so each image fills its intended 8x8 region, with distinct placement and pixel data.
+- Added a nontransparent-pixel assertion for each full-render PNG page to catch invalid image geometry directly.
+- Commit: 71464b8fcbae56318efb777d49d838f4fabd52f9.
+- Validation: not run locally; no passing claim. User should run the targeted test and then the full suite.
+- Next: verify selected PNG/SVG parity with the corrected fixture; if any failure remains, diagnose decoded image geometry and serialized SVG transforms.
