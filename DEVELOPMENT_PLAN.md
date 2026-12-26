@@ -1080,3 +1080,13 @@
 - Add a property-style fuzz target that constructs a valid EPS/DSC envelope around arbitrary bounded binary payload bytes and declares the exact payload length.
 - Vary LF and CRLF declaration boundaries; assert payload bytes resembling DSC terminators, page records, bounds, or title metadata cannot affect parsed outer metadata, and that metadata after the payload remains visible.
 - Acceptance: ordinary `go test` executes the fuzz seed corpus; sustained fuzzing finds no invariant violation; full Go suite passes.
+
+## Increment 4467 — support rectangle-array rectfill
+
+- Added graphics.State.RectFillMany to construct multiple consistently wound rectangle contours and fill them as one paint operation. Scalar RectFill now delegates to the shared implementation.
+- Extended VM rectfill to accept both the existing four-number form and a flat array of rectangle tuples, matching the input shape already supported by rectclip. Parser-produced literal arrays and runtime-backed arrays are both handled; malformed array length, inaccessible arrays, and nonnumeric entries fail before stack consumption.
+- Added an integration regression that checks pixels in both disjoint rectangles and outside their union, plus malformed-array error/operand-stack atomicity.
+- Updated the README support boundary.
+- Commits: 41b646d7 (graphics implementation), 6405b5ff (VM operator), d1929b06 (integration test), d684cc84 (documentation).
+- Validation: the user reported go test ./... -json -timeout=300s passed on the preceding revision. This increment has not been executed in a Go runtime in this editing session; run gofmt -w graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go, focused go test ./vm -run 'TestRectFillOperatorArrayFillsAllRectangles|TestRectClipOperator' -count=1, then go test ./... -json -timeout=300s. Do not mark the increment verified until those commands pass.
+- Next: implement the matching rectangle-array form for rectstroke, including the optional matrix operand and all-or-nothing validation, then validate scalar and array paint parity across raster, SVG, and PDF backends.
