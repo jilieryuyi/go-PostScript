@@ -1965,6 +1965,19 @@ func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix)
 	if !finite(strokeCTM.A, strokeCTM.B, strokeCTM.C, strokeCTM.D, strokeCTM.TX, strokeCTM.TY) {
 		return ErrInvalidNumber
 	}
+	// The optional rectstroke matrix transforms the stroke pen as well as
+	// the dash lengths. Raster strokes use a scalar device-space width, so
+	// approximate the matrix's area scale by the geometric mean of its
+	// principal scales. This is exact for rotations, reflections, and
+	// uniform scales; anisotropic pen outlines remain a raster limitation.
+	matrixDeterminant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(matrixDeterminant) {
+		return ErrInvalidNumber
+	}
+	strokeWidth := s.lineWidth * math.Sqrt(math.Abs(matrixDeterminant))
+	if !finite(strokeWidth) {
+		return ErrInvalidNumber
+	}
 
 	// Build the temporary rectangle path in the caller's original user space.
 	path := make([]Subpath, 0, len(rectangles))
@@ -1995,10 +2008,10 @@ func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix)
 		})
 	}
 
-	originalPath, originalCurrent, originalCTM := s.path, s.current, s.ctm
-	s.path, s.current, s.ctm = path, len(path)-1, strokeCTM
+	originalPath, originalCurrent, originalCTM, originalLineWidth := s.path, s.current, s.ctm, s.lineWidth
+	s.path, s.current, s.ctm, s.lineWidth = path, len(path)-1, strokeCTM, strokeWidth
 	err := s.Stroke()
-	s.path, s.current, s.ctm = originalPath, originalCurrent, originalCTM
+	s.path, s.current, s.ctm, s.lineWidth = originalPath, originalCurrent, originalCTM, originalLineWidth
 	return err
 }
 
