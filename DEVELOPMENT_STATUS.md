@@ -1,3 +1,16 @@
+## Increment 4540 — selected PDF image resources after a skipped page (2026-12-26)
+
+- Extended `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` to render its two-page image fixture as PDF.
+- The full PDF must retain two page-local image XObjects. Selecting page 2 must emit one page, one image XObject, and a local `/Im1 Do` paint operation without a stale `/Im2 Do`.
+- This closes the PDF backend gap in the skipped-image-page selection regression, which already compared PNG, JPEG, and SVG selected output against full-render page 2.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass applies to Increment 4539, before this PDF extension.
+- **Next:** run the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4539
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the selected PNG/JPEG pixel-content assertions were committed.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4539 — selected raster page pixel-content assertions (2026-12-26)
 
 - Extended `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` to decode the selected PNG and assert an opaque-blue center pixel, and to decode the selected JPEG and assert a blue center pixel within JPEG compression tolerance.
