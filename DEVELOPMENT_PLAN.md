@@ -6296,3 +6296,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user-reported full suite passed before this test-only correction. The updated tests have not been run in a Go runtime in this session; run `gofmt -w render/render_test.go`, `go test ./render -run '^(TestRenderSVGSerializesTextInPaintOrder|TestRenderSVGUsesPostScriptStandardEncodingGlyphNames|TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries)$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Status: this increment changes regression expectations only; rendering output remains per-source-glyph and all conversion backends remain PARTIAL.
 - Next: resume Type 1 Encoding Differences hardening after this SVG test regression is verified.
+
+
+## Increment 4249 — verify SVG glyph-order regressions and resume cross-backend geometry (2026-12-26)
+
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes after Increment 4248, including the per-glyph SVG paint-order and StandardEncoding punctuation regressions.
+- [x] Re-check the current `main` head and the existing image/clip regression coverage before selecting the next task. Existing tests already cover asymmetric 90-degree image matrices, source-sample preservation, nested curved clips, and page-local clipped images with offset page bounds; do not duplicate those fixtures.
+- [ ] Next implementation task: add a non-orthogonal (shear plus nonuniform scale) image-matrix fixture and compare the composed image-to-page transform numerically across SVG and PDF, while checking the decoded image samples remain unchanged. Extend the existing asymmetric-image test area in `render/render_test.go` rather than creating a new test file.
+- Validation: full-suite pass is user-reported for the current local checkout; no Go runtime is available through this GitHub editing session, so no new focused or full test execution is claimed here.
+- Status: SVG regression validation confirmed by user; all four conversion backends remain PARTIAL. This increment is a planning/validation record, not a new renderer implementation.
