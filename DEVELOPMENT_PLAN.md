@@ -858,3 +858,13 @@
 - Treat a zero miter limit in a manually constructed or legacy `PaintOperation` as the PostScript default of 10. Validate negative and non-finite values, and serialize the normalized value. This keeps SVG's direct paint-operation API backward-compatible while preserving explicit miter limits.
 - Selected raster rendering now uses the same full-document raster scale as full rendering, but still bounds the execution surface to selected pages. Its selected bounds are rounded outward onto the full-document device-pixel grid, anchored at the full expanded page bounds. This avoids fractional-origin shifts and restores byte-identical selected PNG/JPEG output without allocating the distant unselected page areas.
 - Validation: source-level review of the reported zero-valued miter fixture and fractional page-origin comparison. Full Go test and CI results remain pending.
+
+
+## Increment 4440 — keep repeated PDF image digest buckets compact
+
+- Changed `sharePDFPageImageSamples` to retain only distinct payload candidates for each SHA-256 digest. Once a page image matches an existing resource by dimensions, color space, and complete RGB/Gray/Alpha byte equality, it reuses the canonical sample slices without appending another copy of the same resource to the collision bucket.
+- This preserves collision-safe equality checks while preventing the repeated-image case from scanning a growing list of identical resources (quadratic candidate comparisons across pages).
+- Added a 128-page repeated-image sharing regression and `BenchmarkSharePDFPageImageSamples` covering 4, 64, and 256 pages with repeated and unique payloads. The existing end-to-end `BenchmarkRenderPDFMultipageImageResources` remains available for full conversion comparisons.
+- Commits: `7167fb80f0bb6e5671508bff09358945284afb2f` (implementation), `5a7de190b613a3bf8d1f95d084c0b2c25fed831e` (benchmark), `a3d8d2fb64c608d9c8c9224ab1b15db0d64044ea` (multi-page regression).
+- Validation: source-level review only. This editing environment cannot run Go; run `go test ./render -run 'TestSharePDFPageImageSamples' -count=1`, `go test ./render -run '^$' -bench '^BenchmarkSharePDFPageImageSamples$' -benchmem`, then `go test ./... -json -timeout=300s`.
+- Next: use the benchmark results to determine whether the digest bucket should be represented as a single canonical entry with a lazily allocated collision list, then extend the resource benchmark to repeated/page-unique font and ToUnicode payloads before changing serializer buffer ownership.
