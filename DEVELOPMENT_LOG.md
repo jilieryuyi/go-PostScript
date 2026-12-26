@@ -4,7 +4,7 @@
 - Added VM support for flat rectangle arrays and an optional matrix preceding the array, without changing the existing scalar or scalar-plus-matrix form.
 - Added focused tests for multiple rectangle outlines, matrix translation, empty arrays, malformed lengths and element types, operand preservation, and graphics-path atomicity.
 - Tests were not executable through the GitHub-only editing interface. Local formatting, focused tests, full tests, and vet remain required before marking the work verified.
-- Commit: pending in this increment.
+- Commit: `9c0be1b360bc882cfb5d750f17813e7ead64d3c0` (`feat(vm): support array-form rectstroke`).
 
 ## 2026-12-26 — Increment 4492: validate quiet consolidated test script
 
