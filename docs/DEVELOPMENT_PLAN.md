@@ -11375,7 +11375,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4125 — report precise PDF image-resource reference mismatches (2026-12-26)
 - [x] Replace the final opaque `ErrInvalidOptions` in page-local `/XObject` validation with a diagnostic that identifies the page, image resource name, actual object number, whether the entry exists, and expected object number.
 - [x] Preserve strict validation and error wrapping; no malformed PDF is accepted and no resource checks are weakened.
-- [ ] Add a focused malformed-XObject regression and run the PDF resource tests plus `go test ./... -json -timeout=300s`.
+- [x] Add a focused malformed-XObject regression asserting page, resource name, actual object number, and expected object number in the diagnostic.
+- [ ] Run the PDF resource tests plus `go test ./... -json -timeout=300s` after this regression.
 - **Validation:** source committed; this session did not execute Go tests. The previous full-suite pass remains user-reported and predates this diagnostic-only change.
 - **Commit:** `be7d73cade534727773652a77f500fd24fa1c33a`.
 - **Next:** add a regression that corrupts a generated page's XObject reference and asserts the diagnostic reports the exact resource mismatch; then continue PDF image soft-mask and vector geometry fidelity tests.
@@ -11389,3 +11390,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed before this increment. The current diagnostic change has not been independently tested in this session.
 - **Commit:** `969e083756d3919f0e150906d2adaea02ab6333e`.
 - **Next:** add malformed soft-mask and XObject-reference regression tests that assert diagnostic context; then validate page-local mask resources and PDF/SVG geometry against rendered outputs.
+
+### Increment 4127 — assert PDF image-resource diagnostics with malformed fixtures (2026-12-26)
+- [x] Add a focused resource-validator fixture that mutates a page-local `/XObject` reference and asserts the exact page number, resource name, actual object number, and expected object number are reported.
+- [x] Add malformed SoftMask-reference coverage and assert the missing expected indirect reference is identified.
+- [x] Add SoftMask dictionary color-space and stream-length regressions, asserting the diagnostic identifies the failing invariant.
+- [x] Assert malformed fixtures remain rejected through `errors.Is(err, ErrInvalidOptions)`.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed before these regression additions. This session cannot execute Go tests; the new fixtures require a fresh local run.
+- **Commits:** `205b98d14b63861149928aa1bdda9c38b2b7443b` (initial tests), `46299c63622b031a26b24b1a0a483c26f15e1f2d` (fixture line endings), `5f5791311a985a0792e502ef72e02cbe876cc797` (XObject regression).
+- **Next:** run focused validator tests and the full suite; then add PDF/SVG geometry transform comparisons and exercise nested clipping plus image transforms using decoded output semantics.
