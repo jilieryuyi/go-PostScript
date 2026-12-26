@@ -11586,3 +11586,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** this GitHub editing session cannot execute Go commands; no test pass is claimed for this commit.
 - **Commit:** `befb9f252072196681d85e60b4d759a69e46d755`.
 - **Next:** measure multi-page PDF retained-memory behavior using the existing repeated/unique image and font benchmarks, then target any measured duplicate serialization buffers.
+
+
+### Increment 4323 — propagate PNG destination short writes
+
+- [x] Address the reported `TestRenderRasterBackendsReportShortWrites` contract gap: the standard PNG encoder can return nil when a destination reports `n < len(p), err == nil`.
+- [x] Add a writer adapter in `raster/surface.go` that converts this invalid short-write result to `io.ErrShortWrite`.
+- [x] Preserve explicit writer errors and normal writer behavior; keep the adapter scoped to PNG encoding.
+- [x] Reuse the existing end-to-end render regression test; no duplicate fixture or test file.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` in a Go-enabled checkout.
+- **Validation:** code committed; Go tests were not executable in this GitHub editing session.
+- **Commit:** `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
+- **Next:** run the focused short-write test and full suite, then continue measured multi-page PDF resource-memory optimization.
