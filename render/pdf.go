@@ -64,10 +64,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		if err != nil { return metadata, err }
 	}
 	requestedScale := [2]float64{scaleX, scaleY}
-	// Page delivery is strictly sequential, so append selected pages directly
-	// in document order instead of retaining an index map and rebuilding a
-	// second slice after interpretation.
-	pages := make([]pdfVectorPage, 0)
+	// Page delivery is sequential, but the selection syntax preserves caller order.
+	// Keep source indexes so selections such as "3,1,2" serialize in that order.
+	pagesByIndex := make(map[int]pdfVectorPage)
 	imageSamples := newPDFPageImageSampleSet()
 	capturePage := func(pageIndex int, state *graphics.State) error {
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
@@ -94,7 +93,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			width: pageBounds.Width(), height: pageBounds.Height(),
 		}
 		imageSamples.sharePage(&page)
-		pages = append(pages, page)
+		pagesByIndex[pageIndex] = page
 		return nil
 	}
 	deliveredPages := 0
@@ -134,10 +133,17 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 				width: pageBounds.Width(), height: pageBounds.Height(),
 			}
 			imageSamples.sharePage(&page)
-			pages = append(pages, page)
+			pagesByIndex[finalIndex] = page
 		}
 	}
 	if err := parsedSelection.validate(deliveredPages); err != nil { return info, err }
+	pageIndices := parsedSelection.indices(deliveredPages)
+	pages := make([]pdfVectorPage, 0, len(pageIndices))
+	for _, pageIndex := range pageIndices {
+		if page, exists := pagesByIndex[pageIndex]; exists {
+			pages = append(pages, page)
+		}
+	}
 	if len(pages) == 0 { return info, ErrInvalidOptions }
 	// Cross-page deduplication is complete. Drop its hash indexes before
 	// PDF object construction; page resources still own the canonical samples.
