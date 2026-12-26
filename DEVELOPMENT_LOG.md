@@ -17396,3 +17396,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: `868e388049da666c0e1609e5245e3840ff07f379` (revert ineffective conversion), `cb8e571e071a7333a476c4beb266163b84e324f6` (raster test), `e224d63b3dd5d6ec60be6a7711ce478857958449` (render integration test), `4e6b1a5477fc7c9cbbf6f5aa4a9ac05e7f1d1335` (README).
 - **Validation: PARTIAL.** An isolated Go 1.23 program verified the JPEG behavior and the new 16x16 quadrant sample tolerance. The repository's focused tests, full `go test ./...`, and `go vet ./...` were not run because the environment cannot resolve github.com to clone the repository.
 - Next: execute focused raster and EPS tests on latest main, full Go suite, and vet; then add reflected/non-uniform RGB image transform coverage.
+
+## 2026-12-27 — Increment 4615: reflected chunky RGB transform parity
+
+- User reported `go test ./... -json -timeout=300s` passed on the prior main revision `85e3a67b8d01bf10948c5715a02361a7a450229d`, confirming the JPEG correction and prior sheared/non-uniform test changes.
+- Added `TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends` using a negative-X-scale image matrix `[-1 0 0 1 2 0]` and distinct red/green/blue/yellow samples.
+- The test validates PNG dimensions and color retention, SVG embedded PNG source-order samples and negative affine orientation, and PDF image-matrix orientation plus exact DeviceRGB sample order.
+- Commit: `928b60555b07f4e2e86a6fb7cba6ee4bd763ed72`.
+- **Validation: PENDING.** The user's full-suite pass was for the parent revision; this newly added regression has not yet been executed.
+- Next: run the focused reflected RGB regression, full Go suite, and vet; then cover reflected+sheared/non-uniform transforms and image clipping.
