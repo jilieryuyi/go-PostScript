@@ -1465,3 +1465,16 @@ Keep integration assertions tied to documented output contracts rather than inci
 - For each configuration, the selected PNG and JPEG encodings of page 2 must be byte-identical to page 2 from the full multi-page render. This checks both page crop geometry and encoded output parity, complementing Increment 4532's SVG/PDF checks.
 - **Validation pending:** the user's reported full-suite pass applies to the parent revision containing Increment 4532. This GitHub-only session cannot execute Go tests or `go vet` locally.
 - Next: run the focused raster parity regression, full suite, and `go vet ./...`. If parity fails, inspect the selected-page device bounds and resampling path before changing expected output.
+
+## Validation update — Increment 4533
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after Increment 4533 was committed, including explicit DPI/width/height selected PNG/JPEG parity checks.
+- This is a user-reported result; this GitHub-only session did not independently execute Go tests or `go vet`.
+
+## Increment 4534 — compact selected raster parity with explicit output sizing
+
+- Added `TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin` in `render/render_test.go`.
+- Reuses a two-page fixture with widely separated page boxes, fractional HiRes origins, clipping, and sheared imagemasks. The selected page is rendered with explicit 44×44 output dimensions and a 1,024-pixel shared-canvas budget, forcing the compact non-zero-origin device surface; the full-render reference uses the same dimensions without the restrictive budget.
+- PNG and JPEG selected-page bytes must match the corresponding full-render page exactly. This specifically combines the compact absolute-origin path with explicit output sizing, which the existing compact-origin regression covered only at default sizing.
+- **Validation pending:** the user's full-suite pass applies to the parent revision containing Increment 4533. This session cannot execute Go tests or `go vet` locally.
+- Next: run the focused compact-origin tests, full suite, and `go vet ./...`. If they differ, inspect device bounds, clone/crop offsets, and the page resampling path.
