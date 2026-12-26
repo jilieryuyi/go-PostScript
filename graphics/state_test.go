@@ -3989,6 +3989,83 @@ func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
 }
 
 
+func TestRasterHairlineJoinsAreDeviceSpaceInvariant(t *testing.T) {
+	for _, join := range []int{0, 1, 2} {
+		affineSurface, err := raster.NewSurface(48, 56)
+		if err != nil {
+			t.Fatal(err)
+		}
+		affineState, err := NewState(affineSurface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.SetCTM(Matrix{A: 2, D: 3}); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.SetLineWidth(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.SetLineCap(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.SetLineJoin(join); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.MoveTo(4, 8); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.LineTo(10, 8); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.LineTo(10, 14); err != nil {
+			t.Fatal(err)
+		}
+		if err := affineState.Stroke(); err != nil {
+			t.Fatal(err)
+		}
+
+		deviceSurface, err := raster.NewSurface(48, 56)
+		if err != nil {
+			t.Fatal(err)
+		}
+		deviceState, err := NewState(deviceSurface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.SetLineWidth(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.SetLineCap(0); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.SetLineJoin(join); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.MoveTo(8, 24); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.LineTo(20, 24); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.LineTo(20, 42); err != nil {
+			t.Fatal(err)
+		}
+		if err := deviceState.Stroke(); err != nil {
+			t.Fatal(err)
+		}
+
+		for y := 0; y < 56; y++ {
+			for x := 0; x < 48; x++ {
+				got := affineSurface.RGBA().RGBAAt(x, y)
+				want := deviceSurface.RGBA().RGBAAt(x, y)
+				if got != want {
+					t.Fatalf("join style %d differs at device pixel (%d,%d): affine=%+v direct=%+v", join, x, y, got, want)
+				}
+			}
+		}
+	}
+}
+
 func TestRasterHairlineMiterJoinSurvivesNonUniformCTM(t *testing.T) {
 	surface, err := raster.NewSurface(32, 48)
 	if err != nil {

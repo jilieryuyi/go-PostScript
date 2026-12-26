@@ -4688,3 +4688,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Zero-width strokes are no longer rejected by the join guard; negative widths remain rejected.
 - Added TestRasterHairlineMiterJoinSurvivesNonUniformCTM to verify the transformed miter vertex receives its expected device-space join pixel under scale(2,3).
 - The user reports the full Go test suite passed before this increment. **This increment is unvalidated until the focused and full test commands are rerun.**
+
+ 
+## Increment 4650 — assert affine hairline join device-space invariance
+
+- Added TestRasterHairlineJoinsAreDeviceSpaceInvariant for miter, round, and bevel joins.
+- The regression renders the same device-space right-angle path once through scale(2,3) and once directly in device coordinates, then compares every output pixel.
+- This verifies hairline width and join geometry are independent of the user-space CTM, including all supported join styles.
+- User reports go test ./... -json -timeout=300s passed before this test addition. **Validation of this increment is pending.**

@@ -2513,3 +2513,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Route zero-width hairline joins through device-space geometry, matching hairline segment rasterization.
 - [x] Add a non-uniform-CTM miter-hairline regression.
 - [ ] Run focused graphics test, full test suite, and go vet; validate round/bevel hairline sampling and singular-CTM behavior.
+
+
+## Increment 4650 — affine hairline join invariance (2026-12-27)
+
+- [x] Compare affine-transformed and directly specified device-space hairline paths pixel-for-pixel for miter, round, and bevel joins.
+- [ ] Run focused hairline tests, full Go suite, gofmt, and go vet.
