@@ -24,3 +24,16 @@ Run:
 ## Next
 
 Use measured allocation and runtime profiles to determine whether PDF image sample conversion or compressed stream construction causes avoidable peak memory. Do not change serializer behavior without measurements and regression coverage.
+## Increment 4282 — scanline-streamed raster serialization
+
+The PDF raster serializer now converts and compresses one scanline at a time. RGB bytes are converted from premultiplied RGBA to the same NRGBA samples as before and written directly to the Flate stream. Alpha bytes are streamed in a second pass to the soft-mask stream. This avoids retaining full-page RGB and alpha staging buffers simultaneously.
+
+Image resource hashing and page-level resource reuse are unchanged. A regression test decompresses both streams and compares them byte-for-byte against the existing reference sample conversion, including a non-zero image origin.
+
+The change is not yet locally validated. Run:
+
+    gofmt -w render/pdf.go render/render_test.go
+    go test ./render -run 'TestWriteCompressedPDFRasterStreamsMatchPixelSamples|TestBuildRasterPagesPDF' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
