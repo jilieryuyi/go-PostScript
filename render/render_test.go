@@ -16898,6 +16898,22 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 		!strings.Contains(imageTag, "href=\"data:image/png;base64,") {
 		t.Fatalf("SVG image is missing its nested clip reference or embedded pixels: %s", imageTag)
 	}
+	hrefStart := strings.Index(imageTag, "href=\"data:image/png;base64,") + len("href=\"data:image/png;base64,")
+	hrefEnd := strings.Index(imageTag[hrefStart:], "\"")
+	if hrefEnd < 0 {
+		t.Fatalf("SVG embedded image href is unterminated: %s", imageTag)
+	}
+	pngPayload, err := base64.StdEncoding.DecodeString(imageTag[hrefStart : hrefStart+hrefEnd])
+	if err != nil {
+		t.Fatalf("decode SVG embedded image: %v", err)
+	}
+	svgPixels, err := png.Decode(bytes.NewReader(pngPayload))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if got := svgPixels.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("SVG embedded image size = %v; want 2x2", got)
+	}
 	transformStart := strings.Index(imageTag, "transform=\"matrix(")
 	if transformStart < 0 {
 		t.Fatalf("SVG image transform is missing: %s", imageTag)
@@ -16963,6 +16979,34 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	}
 	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; math.Abs(determinant) < 1e-9 {
 		t.Fatalf("PDF affine image matrix is singular: %v", pdfMatrix)
+	}
+	// Compare all four image corners in device space. PDF basis vectors use
+	// sample-pixel units, so its unit-square corners are expressed over 2x2.
+	mapPoint := func(matrix [6]float64, x, y float64) (float64, float64) {
+		return matrix[0]*x + matrix[2]*y + matrix[4], matrix[1]*x + matrix[3]*y + matrix[5]
+	}
+	corners := [][2]float64{{0, 0}, {1, 0}, {0, 1}, {1, 1}}
+	for index, corner := range corners {
+		sx, sy := mapPoint(svgMatrix, corner[0], corner[1])
+		px, py := mapPoint(pdfMatrix, corner[0]*2, corner[1]*2)
+		if math.Abs(px-sx) > 1e-6 || math.Abs(py-sy) > 1e-6 {
+			t.Errorf("PDF/SVG device-space image corner %d differs: PDF=(%v,%v) SVG=(%v,%v)", index, px, py, sx, sy)
+		}
+	}
+	pdfGrayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(pdfGrayStreams) != 1 {
+		t.Fatalf("PDF grayscale image streams = %d; want 1", len(pdfGrayStreams))
+	}
+	wantSamples := []uint8{10, 80, 160, 240}
+	if !bytes.Equal(pdfGrayStreams[0], wantSamples) {
+		t.Fatalf("PDF grayscale samples = %v; want %v", pdfGrayStreams[0], wantSamples)
+	}
+	for index, want := range wantSamples {
+		x, y := index%2, index/2
+		got := color.GrayModel.Convert(svgPixels.At(x, y)).(color.Gray).Y
+		if got != want {
+			t.Errorf("SVG embedded grayscale sample (%d,%d) = %d; want %d", x, y, got, want)
+		}
 	}
 	if !strings.Contains(pdf, "/Subtype /Image") {
 		t.Errorf("PDF has no image XObject for affine clipped image")
