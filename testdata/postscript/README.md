@@ -105,3 +105,5 @@ The affine dashed-stroke fixture's render regression also samples interior pixel
 
 
 The affine dashed-stroke regression also inspects the emitted SVG red stroke path and PDF content stream. It requires independently serialized dash segments and matching SVG/PDF dash-run counts for the fixture that supplies a non-zero dash phase; exact phase placement remains a separate visual-validation task.
+
+The affine dashed-stroke regression now checks the exact SVG path data and PDF content-stream operands for all six dash runs. This pins the phase-expanded endpoints (including the shortened first and final runs) rather than merely comparing segment counts.
