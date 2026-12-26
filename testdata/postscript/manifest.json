@@ -22,7 +22,14 @@
         "third object is literal name doretreesave",
         "initial procedure is executable and non-empty",
         "last object is executable name restore",
-        "same-length Binary Token substitution preserves AST and source offsets"
+        "same-length Binary Token substitution preserves AST and source offsets",
+        "PNG decodes to 612x612 and sampled pixels contain at least eight colors with substantial paint outside the dominant background",
+        "JPEG decodes to 612x612 and sampled pixels contain at least eight colors with substantial paint outside the dominant background",
+        "SVG contains at least 100 vector paths",
+        "PDF contains a page, vector fill operation, and at least 100 path-construction operators"
+      ],
+      "render_tests": [
+        "render.TestRenderPublicDomainDoreTreeAcrossBackends"
       ]
     },
     {
