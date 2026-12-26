@@ -19679,6 +19679,76 @@ func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
 
 // TestRenderRectStrokePreservesDashPatternAcrossBackends verifies that rectstroke
 // expands the active dash pattern consistently instead of emitting a solid outline.
+func TestRenderEPSDashedCornerPreservesCapJoinAndAffineCTMAcrossBackends(t *testing.T) {
+	makeSource := func(cap, join int) []byte {
+		return []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 24 20
+[1 0.25 0.5 1 1 0] concat
+2 setlinewidth
+%d setlinecap
+%d setlinejoin
+[15 4] 0 setdash
+newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
+%%%%EOF
+`, cap, join))
+	}
+
+	// The first dash spans the corner, so line-join semantics are observable
+	// in addition to the cap style at the two exposed dash endpoints.
+	squareBevel := makeSource(2, 2)
+	buttMiter := makeSource(0, 0)
+	squareSurface, _, err := Render(squareBevel, Options{})
+	if err != nil {
+		t.Fatalf("Render square/bevel EPS stroke: %v", err)
+	}
+	buttSurface, _, err := Render(buttMiter, Options{})
+	if err != nil {
+		t.Fatalf("Render butt/miter EPS stroke: %v", err)
+	}
+	if bytes.Equal(squareSurface.RGBA().Pix, buttSurface.RGBA().Pix) {
+		t.Fatal("raster output did not reflect the EPS line cap/join changes")
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(squareBevel, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG square/bevel EPS stroke: %v", err)
+	}
+	svgSource := svg.String()
+	for _, fragment := range []string{
+		`stroke-linecap="square"`,
+			`stroke-linejoin="bevel"`,
+			`matrix(1.000000000 0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)`,
+	} {
+		if !strings.Contains(svgSource, fragment) {
+			t.Errorf("SVG omitted dashed stroke style or affine transform %q: %s", fragment, svgSource)
+		}
+	}
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG unexpectedly delegated explicit dash geometry to native dash styling: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(squareBevel, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF square/bevel EPS stroke: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "2", "J") {
+		t.Errorf("PDF omitted square line cap operator: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "2", "j") {
+		t.Errorf("PDF omitted bevel line join operator: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "1", "0.25", "0.5", "-1", "1", "20", "cm") {
+		t.Errorf("PDF omitted EPS affine CTM: %v", operators)
+	}
+	if containsOperatorSequence(operators, "15", "4", "0", "d") {
+		t.Fatalf("PDF unexpectedly emitted native dash operator instead of explicit runs: %v", operators)
+	}
+}
+
 func TestRenderEPSZeroDashEntriesAtExactPhaseBoundaryAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
