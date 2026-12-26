@@ -4320,6 +4320,43 @@ func TestRasterHairlineJoinsAreDeviceSpaceInvariant(t *testing.T) {
 	}
 }
 
+func TestRasterHairlineSingularCTMFallsBackToDeviceSpace(t *testing.T) {
+	matrix := Matrix{A: 1, C: 2, TX: 10, TY: 12}
+	for _, capStyle := range []int{0, 1, 2} {
+		t.Run(map[int]string{0: "butt", 1: "round", 2: "square"}[capStyle], func(t *testing.T) {
+			affineSurface, err := raster.NewSurface(40, 24)
+			if err != nil { t.Fatal(err) }
+			affineState, err := NewState(affineSurface)
+			if err != nil { t.Fatal(err) }
+			if err := affineState.SetCTM(matrix); err != nil { t.Fatal(err) }
+			if err := affineState.SetLineWidth(0); err != nil { t.Fatal(err) }
+			if err := affineState.SetLineCap(capStyle); err != nil { t.Fatal(err) }
+			if err := affineState.MoveTo(1, 1); err != nil { t.Fatal(err) }
+			if err := affineState.LineTo(7, 4); err != nil { t.Fatal(err) }
+			if err := affineState.Stroke(); err != nil { t.Fatal(err) }
+
+			deviceSurface, err := raster.NewSurface(40, 24)
+			if err != nil { t.Fatal(err) }
+			deviceState, err := NewState(deviceSurface)
+			if err != nil { t.Fatal(err) }
+			if err := deviceState.SetLineWidth(0); err != nil { t.Fatal(err) }
+			if err := deviceState.SetLineCap(capStyle); err != nil { t.Fatal(err) }
+			if err := deviceState.MoveTo(13, 12); err != nil { t.Fatal(err) }
+			if err := deviceState.LineTo(25, 12); err != nil { t.Fatal(err) }
+			if err := deviceState.Stroke(); err != nil { t.Fatal(err) }
+
+			for y := 0; y < 24; y++ {
+				for x := 0; x < 40; x++ {
+					got, want := affineSurface.RGBA().RGBAAt(x, y), deviceSurface.RGBA().RGBAAt(x, y)
+					if got != want {
+						t.Fatalf("singular-CTM hairline cap %d differs from its device-space image at (%d,%d): affine=%+v direct=%+v", capStyle, x, y, got, want)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterHairlineMiterJoinSurvivesNonUniformCTM(t *testing.T) {
 	surface, err := raster.NewSurface(32, 48)
 	if err != nil {
