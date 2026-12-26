@@ -1279,3 +1279,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This complements the direct CTM restoration assertion by verifying the observable geometry of a subsequent paint operation.
 - Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke and TestRectStrokeOperatorArraySupportsOptionalMatrix; full go test ./... -json -timeout=300s; go vet ./....
 - Validation of this new regression is pending execution on the updated main revision.
+
+
+## Increment 4504 — rectstroke optional-matrix overflow atomicity
+
+- Add a failure-path VM regression using a finite optional matrix whose transformed rectangle coordinates overflow device space.
+- Preserve a pre-existing current path before execution and assert rangecheck, unchanged operand stack, restored CTM, unchanged path, and no appended paint operations.
+- This covers the failure after matrix concatenation and during staged rectangle transformation, complementing malformed-matrix and successful consecutive-paint tests.
+- Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeMatrixOverflowIsAtomic plus the existing rectstroke matrix tests; full go test ./... -json -timeout=300s; go vet ./....
+- Validation is pending execution on the updated main revision.
