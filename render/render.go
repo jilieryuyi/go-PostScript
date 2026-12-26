@@ -228,7 +228,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	}, true)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
-	hasFinalPage := len(pages)==0 || hasVisiblePixels(surface)
+	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
 		if selection.contains(finalPage) {
