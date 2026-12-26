@@ -1015,3 +1015,9 @@
 
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Distinguish an explicit numeric `%%Pages` value from absent or `(atend)` metadata before inferring page counts.
+
+
+## Increment 4457 — conflicting DSC Pages declarations
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Require repeated numeric page-count declarations to agree while allowing `(atend)` placeholders.
