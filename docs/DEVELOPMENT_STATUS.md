@@ -11324,3 +11324,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Allocation benchmark added; execution pending.
 - [ ] Run gofmt, focused tests, full suite, and benchmark.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+## Increment 4697 validation
+- User-reported: `go test ./... -json -timeout=300s` passed.
+
+## Increment 4698 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added bounded initial path-buffer capacity estimation (64 KiB cap).
+- [x] Added append-versus-fmt reference benchmark subtests.
+- [ ] Run gofmt, focused tests, full suite, and benchmarks.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

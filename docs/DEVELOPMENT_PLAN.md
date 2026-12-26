@@ -12029,3 +12029,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add an allocation-reporting `BenchmarkSVGPathData` with an observable result sink.
 - [ ] Run gofmt, focused SVG path tests, full test suite, and benchmark.
 - **Purpose:** reduce formatting overhead and temporary allocations; performance improvement remains unmeasured until the benchmark is run.
+
+## Increment 4698 — bound SVG path preallocation (2026-12-27)
+
+- [x] Record Increment 4697 full-suite validation as user-reported passing.
+- [x] Add a bounded initial capacity estimate for SVG path serialization, capped at 64 KiB.
+- [x] Extend the path benchmark with an equivalent fmt-based reference sub-benchmark and allocation reporting.
+- [ ] Run gofmt, focused path tests, full test suite, and both benchmark variants.
+- **Purpose:** reduce slice growth for ordinary medium-sized paths while avoiding unbounded speculative allocation; performance remains unmeasured.

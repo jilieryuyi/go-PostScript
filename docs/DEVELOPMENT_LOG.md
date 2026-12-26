@@ -10434,3 +10434,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Retained the established six-decimal SVG path representation and validation of all coordinates and control points.
 - Added exact-output and invalid-coordinate tests plus an observable allocation benchmark.
 - No performance figures are claimed; benchmark and Go test execution are pending.
+
+## 2026-12-27 — Increment 4698 bounded path allocation
+- User reported `go test ./... -json -timeout=300s` passed after Increment 4697.
+- Added a capped 64 KiB capacity estimate to avoid repeated path-buffer growth on ordinary inputs without allocating proportionally to untrusted large path sizes.
+- Extended `BenchmarkSVGPathData` with append and fmt-reference variants for direct allocation/time comparison.
+- New code validation and benchmark execution remain pending.

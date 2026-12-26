@@ -556,7 +556,32 @@ func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
 }
 
 func svgPathData(subpaths []graphics.Subpath) (string, error) {
-	var path []byte
+	// Most paths are substantially smaller than the final SVG document. A
+	// bounded estimate avoids repeated growth for ordinary paths without
+	// reserving unbounded memory for unusually large inputs.
+	const maxInitialPathCapacity = 64 << 10
+	commandCount := 0
+	for _, subpath := range subpaths {
+		if len(subpath.Points) == 0 {
+			continue
+		}
+		commands := 1
+		if len(subpath.Segments) > 0 {
+			commands += len(subpath.Segments)
+		} else if len(subpath.Points) > 1 {
+			commands += len(subpath.Points) - 1
+		}
+		if subpath.Closed {
+			commands++
+		}
+		remaining := (maxInitialPathCapacity - commandCount*32) / 32
+		if commands >= remaining {
+			commandCount = maxInitialPathCapacity / 32
+			break
+		}
+		commandCount += commands
+	}
+	path := make([]byte, 0, commandCount*32)
 	for _, subpath := range subpaths {
 		if len(subpath.Points) == 0 {
 			continue

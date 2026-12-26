@@ -23614,17 +23614,62 @@ func TestSVGPathDataRejectsNonFiniteCoordinates(t *testing.T) {
 	if !errors.Is(err, ErrInvalidOptions) { t.Fatalf("svgPathData() error = %v, want ErrInvalidOptions", err) }
 }
 
-func BenchmarkSVGPathData(b *testing.B) {
+func benchmarkSVGPathFixture() []graphics.Subpath {
 	path := make([]graphics.Subpath, 128)
 	for i := range path {
 		path[i] = graphics.Subpath{Points: []graphics.Point{{X: float64(i), Y: 1}, {X: float64(i)+0.5, Y: 2}, {X: float64(i)+1, Y: 3}, {X: float64(i)+1.5, Y: 4}}, Closed: i%2 == 0}
 	}
-	b.ReportAllocs()
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		value, err := svgPathData(path)
-		if err != nil { b.Fatal(err) }
-		svgPathDataBenchmarkSink = value
+	return path
+}
+
+func svgPathDataFmtReference(subpaths []graphics.Subpath) (string, error) {
+	var path strings.Builder
+	for _, subpath := range subpaths {
+		if len(subpath.Points) == 0 { continue }
+		if !finite(subpath.Points[0].X, subpath.Points[0].Y) { return "", ErrInvalidOptions }
+		if path.Len() > 0 { path.WriteByte(' ') }
+		fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
+		if len(subpath.Segments) > 0 {
+			for _, segment := range subpath.Segments {
+				switch segment.Command {
+				case graphics.PathSegmentLine:
+					if !finite(segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
+					fmt.Fprintf(&path, " L %.6f %.6f", segment.End.X, segment.End.Y)
+				case graphics.PathSegmentCubic:
+					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
+					fmt.Fprintf(&path, " C %.6f %.6f %.6f %.6f %.6f %.6f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
+				default: return "", ErrInvalidOptions
+				}
+			}
+		} else {
+			for _, point := range subpath.Points[1:] {
+				if !finite(point.X, point.Y) { return "", ErrInvalidOptions }
+				fmt.Fprintf(&path, " L %.6f %.6f", point.X, point.Y)
+			}
+		}
+		if subpath.Closed { path.WriteString(" Z") }
+	}
+	return path.String(), nil
+}
+
+func BenchmarkSVGPathData(b *testing.B) {
+	path := benchmarkSVGPathFixture()
+	for _, benchmark := range []struct {
+		name string
+		encode func([]graphics.Subpath) (string, error)
+	}{
+		{name: "append", encode: svgPathData},
+		{name: "fmt_reference", encode: svgPathDataFmtReference},
+	} {
+		b.Run(benchmark.name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				value, err := benchmark.encode(path)
+				if err != nil { b.Fatal(err) }
+				svgPathDataBenchmarkSink = value
+			}
+		})
 	}
 }
 
