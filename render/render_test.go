@@ -12254,3 +12254,64 @@ func TestRenderVectorBackendsPreserveArrayShowGlyphOrigins(t *testing.T) {
 		})
 	}
 }
+
+// Array-show displacements are specified in user space and must pass through
+// a reflected/sheared CTM before both vector backends serialize glyph origins.
+func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t *testing.T) {
+	tests := []struct {
+		name      string
+		operator  string
+		array     string
+		svgSecond string
+		pdfSecond string
+	}{
+		{
+			name: "xshow", operator: "xshow", array: "[3 4]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 5.660000 25.165000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 5.660000 25.165000 Tm",
+		},
+		{
+			name: "yshow", operator: "yshow", array: "[3 4]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 12.410000 17.665000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 12.410000 17.665000 Tm",
+		},
+		{
+			name: "xyshow", operator: "xyshow", array: "[3 2 4 1]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 6.160000 19.165000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 6.160000 19.165000 Tm",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"[-2 0.5 0.25 3 40 5] concat " +
+				"/Helvetica findfont 10 scalefont setfont " +
+				"10 20 moveto (AB) " + test.array + " " + test.operator + "\n%%EOF\n")
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s with reflected/sheared CTM: %v", test.operator, err)
+			}
+			svg := svgOutput.String()
+			if got := strings.Count(svg, "<text "); got != 2 {
+				t.Fatalf("SVG glyph count = %d; want 2: %s", got, svg)
+			}
+			if !strings.Contains(svg, test.svgSecond) {
+				t.Errorf("SVG %s second glyph transform missing %q: %s", test.operator, test.svgSecond, svg)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s with reflected/sheared CTM: %v", test.operator, err)
+			}
+			pdf := pdfOutput.String()
+			if got := strings.Count(pdf, " Tm\n"); got != 2 {
+				t.Fatalf("PDF text matrix count = %d; want 2: %s", got, pdf)
+			}
+			if !strings.Contains(pdf, test.pdfSecond) {
+				t.Errorf("PDF %s second glyph matrix missing %q: %s", test.operator, test.pdfSecond, pdf)
+			}
+		})
+	}
+}
