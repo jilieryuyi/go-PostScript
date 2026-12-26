@@ -3567,7 +3567,7 @@ func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, s
 		object, ok := shared[alpha]
 		if !ok {
 			object = *nextObject
-			*nextObject++
+			*nextObject = *nextObject + 1
 			shared[alpha] = object
 		}
 		references = append(references, pdfAlphaReference{value: alpha, object: object})
