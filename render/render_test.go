@@ -26224,8 +26224,8 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 
 
 // TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
-// cross-page image and soft-mask digest indexes still compare full payloads.
-// Equal digests are only bucket keys; they must never alias distinct samples.
+// cross-page image and soft-mask digest indexes compare full payloads even
+// after multiple distinct resources occupy the same digest collision bucket.
 func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 	collisionDigest := [32]byte{0xa5, 0x5a}
 	makePage := func(name string, rgb, alpha []byte) pdfVectorPage {
@@ -26236,16 +26236,19 @@ func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 				RGB: append([]byte(nil), rgb...),
 				Alpha: append([]byte(nil), alpha...),
 				ColorSpace: graphics.ImageColorSpaceRGB,
-				// Force both the image and soft-mask indexes into the same
-				// digest buckets while retaining distinct source payloads.
+				// Force image and soft-mask indexes into the same digest buckets.
 				sampleDigest: collisionDigest, alphaDigest: collisionDigest,
 				sampleDigestsValid: true,
 			}},
 		}
 	}
+	firstRGB, secondRGB := []byte{10, 20, 30}, []byte{40, 50, 60}
+	firstAlpha, secondAlpha := []byte{64}, []byte{192}
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
-		makePage("Im1", []byte{10, 20, 30}, []byte{64}),
-		makePage("Im2", []byte{40, 50, 60}, []byte{192}),
+		makePage("Im1", firstRGB, firstAlpha),
+		makePage("Im2", secondRGB, secondAlpha),
+		makePage("Im3", firstRGB, firstAlpha),
+		makePage("Im4", secondRGB, secondAlpha),
 	}, 10, 10)
 	if err != nil {
 		t.Fatalf("build PDF with colliding image and soft-mask digests: %v", err)
@@ -26253,20 +26256,46 @@ func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
 		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
 	}
-	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
-	if len(rgbStreams) != 2 {
-		t.Fatalf("decoded RGB streams = %d; want 2", len(rgbStreams))
+	pageImageObject := func(pageObject int, name string) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("page object %d is missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("page object %d has no endobj", pageObject)
+		}
+		body := string(pdf[start : start+end])
+		prefix := "/" + name + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no %s resource: %s", pageObject, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/"+name+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d resource %s: %v", pageObject, name, err)
+		}
+		return object
 	}
-	if !bytes.Equal(rgbStreams[0], []byte{10, 20, 30}) ||
-		!bytes.Equal(rgbStreams[1], []byte{40, 50, 60}) {
-		t.Fatalf("RGB streams = %v; want distinct original samples", rgbStreams)
+	objects := []int{
+		pageImageObject(3, "Im1"), pageImageObject(5, "Im2"),
+		pageImageObject(7, "Im3"), pageImageObject(9, "Im4"),
+	}
+	if objects[0] == objects[1] {
+		t.Fatalf("distinct colliding images share object %d", objects[0])
+	}
+	if objects[0] != objects[2] || objects[1] != objects[3] {
+		t.Fatalf("collision bucket did not find prior equal resources: objects %v", objects)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 || !bytes.Equal(rgbStreams[0], firstRGB) || !bytes.Equal(rgbStreams[1], secondRGB) {
+		t.Fatalf("RGB streams = %v; want the two distinct original samples", rgbStreams)
 	}
 	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
-	if len(alphaStreams) != 2 {
-		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
-	}
-	if !bytes.Equal(alphaStreams[0], []byte{64}) ||
-		!bytes.Equal(alphaStreams[1], []byte{192}) {
-		t.Fatalf("soft-mask streams = %v; want distinct original alpha samples", alphaStreams)
+	if len(alphaStreams) != 2 || !bytes.Equal(alphaStreams[0], firstAlpha) || !bytes.Equal(alphaStreams[1], secondAlpha) {
+		t.Fatalf("soft-mask streams = %v; want the two distinct original alpha samples", alphaStreams)
 	}
 }
