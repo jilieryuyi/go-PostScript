@@ -1,9 +1,16 @@
+## Increment 4691 — exercise affine joins across turn angles (2026-12-27)
+
+- Extend the complete pixel-mask comparison against the independent segment-and-wedge oracle from a single right-angle path to acute, obtuse, and near-reversal turns.
+- Exercise miter, bevel, and miter-limit bevel fallback across non-uniform scale, shear, and reflected shear transforms.
+- The near-reversal fixture deliberately exceeds the default miter ratio and exercises fallback behavior; the smaller-turn fixtures cover both sides of the 90-degree case.
+- **Validation: pending.** Await a full go test ./... -json -timeout=300s run after this expanded geometry matrix.
+
 ## Increment 4690 — test the inclusive miter-limit boundary (2026-12-27)
 
 - Extend the affine 90-degree miter-limit regression to test the exact theoretical ratio sqrt(2) and its immediately adjacent representable float values.
 - Require the immediately smaller limit to bevel, while the exact limit and immediately larger limit permit the miter; run under both non-uniform shear and reflected shear fixtures.
 - This locks down the inclusive comparison and confirms that the public limit is expressed in stroke half-widths.
-- **Validation: pending.** Await a full go test ./... -json -timeout=300s run after this test-only change.
+- **Validation: passed.** User-reported go test ./... -json -timeout=300s completed successfully on 2026-12-27.
 
 ## Increment 4689 — clarify PostScript miter-limit units (2026-12-27)
 
