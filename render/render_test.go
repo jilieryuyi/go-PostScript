@@ -10160,6 +10160,48 @@ func BenchmarkBuildRasterPagesPDFLargeOpaquePages(b *testing.B) {
 	}
 }
 
+// BenchmarkBuildRasterPagesPDFLargeTranslucentPages measures the extra
+// image/soft-mask serialization work for large pages. Repeated pages exercise
+// digest-based resource sharing; unique pages exercise independent resources.
+func BenchmarkBuildRasterPagesPDFLargeTranslucentPages(b *testing.B) {
+	const width, height, pageCount = 1024, 1024, 4
+	for _, uniquePages := range []bool{false, true} {
+		name := "repeated-pages"
+		if uniquePages { name = "unique-pages" }
+		b.Run(name, func(b *testing.B) {
+			surfaces := make([]*raster.Surface, pageCount)
+			for pageIndex := range surfaces {
+				surface, err := raster.NewSurface(width, height)
+				if err != nil { b.Fatal(err) }
+				pixels := surface.RGBA().Pix
+				variant := 0
+				if uniquePages { variant = pageIndex }
+				for y := 0; y < height; y++ {
+					for x := 0; x < width; x++ {
+						offset := y*surface.RGBA().Stride + x*4
+						alpha := byte(96 + (x*13+y*7+variant*19)%160)
+						pixels[offset] = byte((x*17 + variant*13) % (int(alpha) + 1))
+						pixels[offset+1] = byte((y*29 + variant*7) % (int(alpha) + 1))
+						pixels[offset+2] = byte((x+y*3 + variant*19) % (int(alpha) + 1))
+						pixels[offset+3] = alpha
+					}
+				}
+				surfaces[pageIndex] = surface
+			}
+			b.ReportAllocs()
+			b.SetBytes(int64(pageCount * width * height * 4))
+			b.ResetTimer()
+			var outputBytes int
+			for i := 0; i < b.N; i++ {
+				pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+				if err != nil { b.Fatal(err) }
+				if len(pdf) == 0 { b.Fatal("buildRasterPagesPDF returned an empty document") }
+				outputBytes = len(pdf)
+			}
+			b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
+		})
+	}
+}
 func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) {
 	cmap := []byte("begincmap\nendcmap")
 	makePage := func(fontName, imageName string) pdfVectorPage {
