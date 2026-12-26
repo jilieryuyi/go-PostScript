@@ -5145,7 +5145,10 @@ func affineJoinOracleContains(point Point, points []Point, halfWidth float64, jo
 		projection = math.Max(0, math.Min(1, projection))
 		nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 		ox, oy := point.X-nearest.X, point.Y-nearest.Y
-		if ox*ox+oy*oy <= halfWidth*halfWidth {
+		// Keep exact stroke-edge samples inclusive after inverse affine
+		// mapping, which may introduce a few ULPs of distance error.
+		distanceLimit := halfWidth*halfWidth + 1e-12*math.Max(1, halfWidth*halfWidth)
+		if ox*ox+oy*oy <= distanceLimit {
 			return true
 		}
 	}

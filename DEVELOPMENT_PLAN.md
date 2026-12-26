@@ -30753,3 +30753,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Applied a scale-aware squared-distance tolerance to both segment strips and the round-join disk; production rasterization is unchanged.
 - The reported shear and reflected-shear failures map to the authored first segment endpoint and its exact half-width boundary (user-space y=10), with inverse mapping yielding y=9.9999999999999982.
 - Re-run the focused round-join regression and full suite; this editing session cannot execute Go tests or gofmt.
+
+
+## Increment 4657 — affine miter/bevel oracle boundary precision (2026-12-27)
+
+- Fixed the shared miter/bevel geometry oracle to use the same scale-aware inclusive stroke-edge tolerance as the round-join oracle.
+- The reported reflected-shear pixels inverse-map to the first segment endpoint at user-space y=9.9999999999999982, infinitesimally inside the exact half-width boundary.
+- Applied tolerance only to squared segment distance; join wedge geometry and production rasterization remain unchanged.
+- Validation pending: rerun all affine join-oracle subtests and the complete Go suite in a Go-capable checkout.

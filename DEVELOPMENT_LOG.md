@@ -17902,3 +17902,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a scale-aware 1e-12 squared-distance tolerance for segment coverage and the join disk, preserving inclusive boundary semantics without changing production code.
 - The mismatch is an oracle precision issue, not evidence of an affine renderer overdraw.
 - Validation pending: rerun the focused round-join test and go test ./... -json -timeout=300s; no local Go execution is available in this GitHub editing session.
+
+
+## 2026-12-27 — Increment 4657: miter/bevel oracle boundary precision
+
+- Fixed affineJoinOracleContains so segment-strip boundary pixels remain inclusive after floating-point inverse mapping.
+- The reported miter, bevel, and miter-limit fallback failures all point to the first butt-capped segment's endpoint boundary, not the outer join wedge.
+- Added the same scale-aware squared-distance tolerance used by the round-join oracle; no production renderer code was changed.
+- Validation pending: rerun TestRasterAffineMiterAndBevelJoinCoverage and the full Go suite; this session cannot execute Go tests.
