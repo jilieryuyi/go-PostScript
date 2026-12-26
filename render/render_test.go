@@ -17757,3 +17757,46 @@ func TestPDFImageResourceDigestFromDigestsMatchesPayloadHelper(t *testing.T) {
 		})
 	}
 }
+
+
+func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
+	const width, height = 64, 64
+	baseSamples := make([]byte, width*height*3)
+	for index := range baseSamples {
+		baseSamples[index] = byte((index*37 + index/width*11) % 256)
+	}
+	for _, pageCount := range []int{4, 64, 256} {
+		for _, uniqueImages := range []bool{false, true} {
+			name := "repeated"
+			if uniqueImages {
+				name = "unique"
+			}
+			b.Run(fmt.Sprintf("pages-%03d/%s", pageCount, name), func(b *testing.B) {
+				pages := make([]pdfVectorPage, pageCount)
+				for pageIndex := range pages {
+					samples := baseSamples
+					if uniqueImages {
+						samples = append([]byte(nil), baseSamples...)
+						samples[pageIndex%len(samples)] ^= byte(pageIndex + 1)
+					}
+					pages[pageIndex] = pdfVectorPage{
+						content: []byte("/Im001 Do\n"),
+						width:   width,
+						height:  height,
+						images: []pdfImageResource{{
+							Name: "Im001", Width: width, Height: height,
+							RGB: samples, ColorSpace: graphics.ImageColorSpaceRGB,
+						}},
+					}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for iteration := 0; iteration < b.N; iteration++ {
+					if _, err := buildVectorPagesPDF(pages, width, height); err != nil {
+						b.Fatalf("buildVectorPagesPDF: %v", err)
+					}
+				}
+			})
+		}
+	}
+}
