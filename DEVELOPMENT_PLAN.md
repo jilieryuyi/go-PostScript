@@ -701,3 +701,12 @@
 - Update the fixture to serialize the exact expected opacity and use real zlib-compressed RGB and alpha sample payloads with matching /Length values. The prior placeholder payloads were not valid Flate streams and could not satisfy decoded-sample validation.
 - No production validation was weakened; fixtures now model the serialized resource contract enforced by the validator.
 - The user reported one failing test before this repair. The corrected test has not yet been executed in this environment.
+
+
+## Increment 4420 — restore PDF raster sample validation and diagnostic fixtures
+
+- Fixed the production regression in raster-page PDF generation: the resource validator previously received dimensions and object references but no source RGB/alpha sample buffers. It now derives the exact normalized samples from each source raster surface and supplies them to PDF resource validation.
+- This preserves strict decoded-Flate comparison for generated raster PDFs, including transparent pages and page-local/shared image references.
+- Repaired the soft-mask diagnostic fixture to use real zlib-compressed RGB and alpha payloads, matching /Length values, and matching source sample metadata. This ensures malformed /SMask mutations reach the intended soft-mask diagnostic instead of failing earlier at sample decoding.
+- Kept the diagnostic ExtGState opacity consistent with the half-alpha fixture.
+- The reported failures were not reproduced by running Go tests in this environment; rerun the full suite to verify all nine reported failures and any additional regressions.
