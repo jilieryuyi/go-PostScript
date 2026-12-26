@@ -1,3 +1,11 @@
+## Increment 4188 — honor page-local raster sizing options
+
+- Multi-page raster delivery now derives the shared interpreter sampling scale from the maximum per-page X/Y scale required by `Info.RasterDimensionsAt`. This retains one PostScript interpreter CTM for the whole document while ensuring the shared canvas has enough samples for every page's requested output.
+- Each page snapshot is cropped using that shared scale, then bilinearly resampled in premultiplied RGBA space to its exact page-local target dimensions. DPI, width-only, height-only, and explicit width+height therefore follow the existing metadata sizing contract independently for each page.
+- Add integration coverage for portrait and landscape pages under all four option modes, including page count and visible center pixels.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. This implementation and its new test have not yet been run in this editing environment; run `gofmt -w render/render.go render/render_test.go`, `go test ./render -run TestRenderPagesUsePageLocalRasterDimensions -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: add edge/alpha fidelity tests for the bilinear resize path, benchmark the extra shared-canvas sampling cost, and verify MaxPixels behavior when the union surface is larger than any individual page.
+
 ## Increment 4187 — exercise negative and fractional page origins
 
 - Add raster page-delivery regressions for a page whose integer DSC box begins left/below the document origin and for a HiRes page box with fractional negative coordinates.
