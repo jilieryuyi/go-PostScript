@@ -629,3 +629,11 @@
 - Build a two-page vector PDF whose pages use identical RGBA image samples under different page-local resource names.
 - Parse the final page dictionaries and assert both names resolve to the same image indirect object, with one shared SoftMask object.
 - Verify both page content streams retain their own image invocation and that different MediaBox dimensions remain page-local.
+
+
+## Increment 4411 — same-page PDF image resource reuse
+
+- Add a serializer-level regression with two independently named image resources on one PDF page that contain identical DeviceRGB samples and alpha.
+- Verify both page-local resource names resolve to the same image XObject, the shared image retains its soft-mask reference, and each original `Do` paint invocation remains present exactly once.
+- Verify the serializer emits only one image XObject and one soft-mask XObject. This complements the existing cross-page resource-sharing regression by covering the same-page aliasing boundary.
+- Test-only change; no production behavior or format-support claims change. Run the focused PDF resource-sharing test and `go test ./... -json -timeout=300s` on the resulting `main` revision before recording validation as passed.
