@@ -1636,7 +1636,8 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 		// Keep token spans as slices into the PDF buffer. Converting every
 		// token to string copied names and keywords that are never parsed as
 		// numbers, creating avoidable allocations while scanning each object.
-		tokens := make([][]byte, 0, 16)
+		var tokenWindow [3][]byte
+		tokenCount := 0
 		for index := 0; index < len(body); {
 			value := body[index]
 			if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
@@ -1709,14 +1710,17 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				// be mistaken for indirect object references.
 				break
 			}
-			tokens = append(tokens, token)
-		}
-		for index := 0; index+2 < len(tokens); index++ {
-			if !bytes.Equal(tokens[index+2], []byte("R")) {
+			if tokenCount < len(tokenWindow) {
+				tokenWindow[tokenCount] = token
+				tokenCount++
+			} else {
+				tokenWindow[0], tokenWindow[1], tokenWindow[2] = tokenWindow[1], tokenWindow[2], token
+			}
+			if tokenCount < len(tokenWindow) || !bytes.Equal(tokenWindow[2], []byte("R")) {
 				continue
 			}
-			target, objectErr := strconv.Atoi(string(tokens[index]))
-			generation, generationErr := strconv.Atoi(string(tokens[index+1]))
+			target, objectErr := strconv.Atoi(string(tokenWindow[0]))
+			generation, generationErr := strconv.Atoi(string(tokenWindow[1]))
 			if objectErr != nil || generationErr != nil {
 				continue
 			}
