@@ -3559,6 +3559,17 @@ func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, s
 		}
 		seen[value] = true
 	}
+	resourceCount := 0
+	for _, present := range seen {
+		if present {
+			resourceCount++
+		}
+	}
+	if cap(references)-len(references) < resourceCount {
+		grown := make([]pdfAlphaReference, len(references), len(references)+resourceCount)
+		copy(grown, references)
+		references = grown
+	}
 	for value, present := range seen {
 		if !present {
 			continue
