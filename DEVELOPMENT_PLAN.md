@@ -5618,3 +5618,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This also restores the intended overflow test path: the four rectangle operands are now recognized, allowing CTM/matrix composition to return the expected `rangecheck`.
 - Validation: no Go runtime is available in this editing session. Run `gofmt -w vm/graphics_operator.go`, `go test ./vm -run 'TestGraphicsRectStroke(MatrixErrorsPreserveOperandsAndCTM|FromSource)$' -count=1`, `go test ./render -run '^TestRenderVectorBackendsPreserveRectStroke$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: after the focused and full suites pass, continue the PS/EPS integration-fixture audit; avoid further rectstroke changes unless runtime tests reveal another concrete defect.
+
+
+## Increment 4185 — preserve PostScript coordinates in nested SVG image clips
+
+- The reported nested-image regression showed that SVG image clip paths were serialized in device-space Y-down coordinates, while the SVG vector clip contract and regression expect PostScript Y-up coordinates.
+- Added an image-clip path serializer that converts the path data back to page-relative Y-up coordinates and applies the inverse SVG matrix to the clip path element. The inverse transform preserves the original device-space clipping geometry, including nested clip intersections, while making the serialized path coordinates consistent and inspectable.
+- Extended `TestRenderVectorBackendsPreserveNestedImageClips` to require the compensating transform in addition to both expected path geometries and the nested clip references.
+- Commits: `773af1d` (SVG clip coordinate serialization), `ecf6a67` (slice-copy implementation), and `bc7c7f2` (regression assertion).
+- Validation: GitHub editing tools do not provide a Go execution environment. The change is committed to `main`, but neither gofmt nor focused/full Go tests have been run here. The user-reported failure is the pre-fix baseline; do not claim this regression is fixed until `go test ./render -run '^TestRenderVectorBackendsPreserveNestedImageClips$' -count=1` and `go test ./... -json -timeout=300s` pass on the latest main.
+- Next: run the focused regression first. If it passes, run the full suite and inspect a non-symmetric image clip fixture to verify that the compensating transform preserves geometry when the clip is not centered or rectangular. Then continue per-page SVG/raster geometry work; do not treat this single nested-clip case as full SVG clipping conformance.
