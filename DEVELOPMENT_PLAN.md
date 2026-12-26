@@ -2148,3 +2148,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Enumerating the 8×8 device pixel centers under the same floor-based sampling rule reaches all four source texels (red, green, blue, yellow). The source image transform retains negative determinant, shear, and non-uniform scale; its device-space image transform has positive determinant after the PostScript-to-raster Y inversion.
 - The PNG multi-color assertion remains unchanged. No production code changed.
 - **Status: FIX COMMITTED; TEST VALIDATION PENDING.**
+
+
+## Increment 4621 — clipped reflected/sheared chunky RGB image parity
+
+- Added `TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends` using the device-sample-aligned reflected/sheared RGB matrix from Increment 4620 and a user-space rectangular clip.
+- The regression checks PNG visible color detail, SVG clip-path attachment and lossless embedded RGB sample order, plus PDF clipping operators before image painting and exact DeviceRGB source bytes.
+- The user's reported `go test ./... -json -timeout=300s` pass validates the preceding `main` revision `ddf59636d070cef49febe8b7048ee19079fc4a06` and therefore confirms Increment 4620. The new Increment 4621 test was added afterward and remains unvalidated.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** Run the focused test and full suite on the new `main` HEAD.
+- Next: if the clipped RGB regression passes, extend equivalent clip/sample parity to reflected image masks and transparent samples; investigate any backend disagreement before expanding fixtures.
