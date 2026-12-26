@@ -17722,3 +17722,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added affine-aware join rasterization. Miter/bevel wedges are calculated from user-space segment directions and line width, then transformed to device coordinates. Round joins test inverse-mapped pixel centers against the user-space radius.
 - Added `TestRasterStrokeJoinsFollowNonUniformCTM` for miter, round, and bevel joins under a non-uniform scale.
 - Remaining validation: clipping, dashed endpoints, singular CTMs, and zero-width hairlines. No Go test or gofmt execution was available in this session; the user's reported full-suite pass predates these edits.
+
+## 2026-12-27 — Increment 4590: reconcile affine stroke validation checkpoint
+
+- Re-read `main`, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_STATUS.md`, and `DEVELOPMENT_LOG.md`; current HEAD is `89eb40835bdaf282e7d26527096f3d9dd3ef60ba`.
+- Reconciled the P0 acceptance record with the latest affine stroke work and the user's recent full-suite pass reports.
+- Kept P0 **IN_PROGRESS**: the pass reports are user-reported, not locally reproduced here; `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+- No production code or tests were changed in this documentation-only checkpoint. The next implementation increment must continue the remaining EPS affine stroke/clipping cross-backend cases rather than repeat hairline join coverage.
