@@ -1973,17 +1973,21 @@ func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix)
 	// geometric-mean scale and stroke width are representable.
 	matrixScale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)),
 		math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
-	strokeScale := 0.0
-	if matrixScale > 0 {
+	strokeWidth := 0.0
+	if matrixScale > 0 && s.lineWidth > 0 {
 		a, b := matrix.A/matrixScale, matrix.B/matrixScale
 		c, d := matrix.C/matrixScale, matrix.D/matrixScale
 		normalizedDeterminant := a*d - b*c
-		strokeScale = matrixScale * math.Sqrt(math.Abs(normalizedDeterminant))
+		penScale := math.Sqrt(math.Abs(normalizedDeterminant))
+		// Combine all three positive factors with binary mantissas and
+		// exponents. The matrix scale itself may exceed MaxFloat64 even
+		// though multiplying it by a very small line width is representable.
+		lineMantissa, lineExponent := math.Frexp(s.lineWidth)
+		matrixMantissa, matrixExponent := math.Frexp(matrixScale)
+		penMantissa, penExponent := math.Frexp(penScale)
+		strokeWidth = math.Ldexp(lineMantissa*matrixMantissa*penMantissa,
+			lineExponent+matrixExponent+penExponent)
 	}
-	if !finite(strokeScale) {
-		return ErrInvalidNumber
-	}
-	strokeWidth := s.lineWidth * strokeScale
 	if !finite(strokeWidth) {
 		return ErrInvalidNumber
 	}
