@@ -6459,3 +6459,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: new regression not executed in this GitHub-only session; the user-reported pass applies to the preceding HEAD.
 - Status: test-only coverage; no production decoder changes.
 - Next: validate DeviceGray Decode inversion, then continue image Decode boundary and conversion fidelity checks.
+
+
+## Increment 4263 — packed DeviceGray Decode across output backends (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passes on main after Increment 4262.
+- Added a Level 2 ImageType 1 EPS fixture with 2-bit packed grayscale samples, two independently byte-aligned scanlines, and fractional `/Decode [0.25 0.75]`.
+- Assert exact decoded pixels in PNG and SVG, JPEG within lossy tolerance, and exact decoded DeviceGray samples in the PDF image stream.
+- Covers sub-byte sample extraction, per-row padding, non-identity Decode scaling, and backend agreement without changing production behavior.
+- Test commit: `27f83bf754cbbc73cb33cf60602101b409e9235c`.
+- Validation: the new regression has not been executed in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSLevelTwoPackedGrayDecodeAcrossBackends$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: validate packed grayscale decoding; then assess whether ImageType 1 DeviceRGB has equivalent packed Decode coverage before changing production code.
