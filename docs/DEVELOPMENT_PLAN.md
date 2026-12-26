@@ -12083,3 +12083,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./graphics -run '^TestMiterLimitComparisonIsInclusiveAtExactRatio$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failure was caused by a one-ULP mismatch in the test fixture's computed ratio, not by a demonstrated production comparison defect.
+
+### Increment 4555 follow-up — isolate join geometry
+- [x] Address the repeated failure: the full path's two stroke legs painted the sample pixel even when the join itself bevelled.
+- [x] Call `drawJoinAffine` directly on a blank surface with axis-aligned perpendicular segments.
+- [x] Keep the sample in the miter triangle but outside the bevel triangle, without stroke-leg coverage.
+- [ ] Run gofmt, the focused miter-limit test, and the full test suite.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
