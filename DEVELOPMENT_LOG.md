@@ -16780,3 +16780,10 @@ The initial inventory note overstated the object package production-file count. 
 - Reused each image's already-computed alpha digest when building the soft-mask fingerprint, eliminating a second SHA-256 pass over the same alpha bytes.
 - Added RGB/Gray and opaque/alpha digest parity tests to protect the existing fingerprint format.
 - Commits: 5e6282b9c60b41a0b712688b5ed4b3a12c92fa1c and 474efd925f358ca95c88591ea93dd14e478cb143. New tests await execution.
+
+
+## 2026-12-26 — Increment 4448: reduce PDF resource index allocations
+
+- Following the user's full-suite pass after Increment 4447, changed image and soft-mask indexes to keep the first digest candidate inline in the map value and allocate collision slices only for actual digest collisions. Full payload equality checks remain in place.
+- Added a direct serializer benchmark over 4/64/256 pages with repeated and unique image samples.
+- Commits: 8762974105d6a4b94b4fa1d2c708d31793f0ded8 and 0866f99a3b9dc12ac6a834528b5d7809a6cce74b. New benchmark and full tests await execution.
