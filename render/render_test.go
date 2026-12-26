@@ -12141,8 +12141,9 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 		strings.Count(content, "<41> Tj") != 2 {
 		t.Fatalf("content stream should select the shared font resource for both text runs: %s", content)
 	}
-	if !strings.Contains(content, "0.012000 0 0 -0.012000") ||
-		!strings.Contains(content, "0.024000 0 0 -0.024000") {
+	normalizedContent := strings.Join(strings.Fields(content), " ")
+	if !strings.Contains(normalizedContent, "0.012000 0 0 -0.012000 5.000000 15.000000 Tm") ||
+		!strings.Contains(normalizedContent, "0.024000 0 0 -0.024000 5.000000 45.000000 Tm") {
 		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
 	}
 }
