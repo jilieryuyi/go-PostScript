@@ -3262,3 +3262,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a fixture whose DSC header declares one page and has two `%%Page` sections, while the PostScript execution actually delivers three pages (two `showpage` calls plus a painted final page).
 - The test verifies `document.Parse` retains the declared DSC count and page-section metadata, while raster, PNG, JPEG, SVG, and PDF APIs report the three actual output pages. Page 3 selection is checked for all encoded formats and its content is isolated from pages 1 and 2.
 - No production code changed; this increment probes whether metadata counts accidentally cap execution-derived page output. Full-suite validation is pending.
+
+## Increment 4374 — descending DSC page order coverage (2026-12-26)
+
+- **Status:** test committed; awaiting execution.
+- User confirmed the full suite passed after Increment 4373.
+- Added `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder` with `%%PageOrder: Descend`, metadata ordinals 3/2/1, and three distinguishable executed pages.
+- The test checks metadata order and verifies PNG, SVG, and PDF selection of output page 1 returns the first executed page (ordinal 3), without reordering by DSC ordinal.
+- No production code changed. Full-suite validation is pending.
