@@ -4497,3 +4497,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test resolves the `/Contents` reference from each emitted page dictionary and validates the corresponding stream, avoiding coupling to unrelated PDF object allocation.
 - Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4636 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the PDF page-content assertions began resolving each page's `/Contents` reference.
+- **Increment 4636: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4637 — raster current-path page delivery
+
+- Added PNG page assertions to the current-path-across-`showpage` regression. Page one must contain no non-transparent pixels; page two must contain painted pixels after the path is continued and stroked.
+- Commit: `61b361e93768afd355fcbea38f957cda862ec709`.
+- **Status: COMMITTED; VALIDATION PENDING.**
