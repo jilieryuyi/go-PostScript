@@ -25999,10 +25999,10 @@ func TestPDFPathPreservesSubMicroGeometryPrecision(t *testing.T) {
 
 
 func TestRenderPDFPreservesSubMicroHiResPageDimensions(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-		"%%BoundingBox: 0 0 11 6\\n" +
-		"%%HiResBoundingBox: 0.0000001 0.0000002 10.0000005 5.0000007\\n" +
-		"newpath 1 1 moveto 9 1 lineto 9 4 lineto closepath stroke\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 11 6\n" +
+		"%%HiResBoundingBox: 0.0000001 0.0000002 10.0000005 5.0000007\n" +
+		"newpath 1 1 moveto 9 1 lineto 9 4 lineto closepath stroke\n")
 
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
@@ -26012,7 +26012,7 @@ func TestRenderPDFPreservesSubMicroHiResPageDimensions(t *testing.T) {
 		t.Fatalf("PDF MediaBox lost sub-micro HiResBoundingBox dimensions: %s", output.String())
 	}
 
-	rasterPDF := buildPDFWithResources([]byte("q\\nQ\\n"), 10.0000004, 5.0000005, nil, nil)
+	rasterPDF := buildPDFWithResources([]byte("q\nQ\n"), 10.0000004, 5.0000005, nil, nil)
 	if !bytes.Contains(rasterPDF, []byte("/MediaBox [0 0 10.0000004 5.0000005]")) {
 		t.Fatalf("raster PDF MediaBox lost sub-micro page dimensions: %s", rasterPDF)
 	}
