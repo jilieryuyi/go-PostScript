@@ -17405,3 +17405,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `928b60555b07f4e2e86a6fb7cba6ee4bd763ed72`.
 - **Validation: PENDING.** The user's full-suite pass was for the parent revision; this newly added regression has not yet been executed.
 - Next: run the focused reflected RGB regression, full Go suite, and vet; then cover reflected+sheared/non-uniform transforms and image clipping.
+
+## 2026-12-27 — Increment 4616: combined reflected/sheared RGB transform coverage
+
+- Added `TestRenderEPSReflectedShearedNonUniformChunkyRGBImageSamplesAcrossBackends` using affine matrix `[-2 0.5 1 3 4 0]`, combining reflection, shear, and non-uniform scale.
+- The test verifies non-empty PNG output and retained color detail, SVG embedded PNG source-order RGB/alpha and negative transform determinant, and PDF DeviceRGB samples plus negative image-matrix determinant.
+- Commit: `f7ffebfbbd77317d6c5704344732aeffb6749b5c`.
+- No production code changed; the increment adds focused regression coverage.
+- **Validation: PENDING.** The user's full-suite pass was reported before Increment 4615 and 4616. These new tests have not yet been run.
+- Next: run both reflected RGB focused tests, the full suite, and vet; then add reflected affine image clipping tests.
