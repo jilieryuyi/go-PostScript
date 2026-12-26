@@ -13537,12 +13537,12 @@ func TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends(t *testing.T) {
 // image. Decode must map each component independently without allowing the
 // two padding bits at the end of one row to shift the next row.
 func TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-		"%%BoundingBox: 0 0 2 2\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 1 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put dup /DataSource <1c54> put " +
-		"dup /Decode [0.1 0.9 0.2 0.8 0.3 0.7] put image\\n%%EOF\\n")
+		"dup /Decode [0.1 0.9 0.2 0.8 0.3 0.7] put image\n%%EOF\n")
 	want := []color.RGBA{
 		{R: 26, G: 51, B: 77, A: 255},
 		{R: 230, G: 204, B: 179, A: 255},

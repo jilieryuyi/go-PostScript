@@ -1,3 +1,11 @@
+## Increment 4270 — repair chunky RGB EPS fixture line endings (2026-12-26)
+
+- **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING.
+- The reported missing-page-bounds error came from incorrectly double-escaped newlines in the EPS test fixture. DSC metadata was concatenated onto the magic header line, so no BoundingBox comment could be recognized.
+- Corrected fixture line endings only; production parser/rendering code unchanged.
+- **Validation:** not run here. Required: `go test ./render -run '^TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends$' -count=1`, followed by `go test ./... -json -timeout=300s`.
+- **Next:** verify the exact regression and then full suite; address any subsequent pixel mismatch independently.
+
 ## Increment 4269 — shared PS/EPS conversion CLI (2026-12-26)
 
 - **Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
