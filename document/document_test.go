@@ -1282,3 +1282,55 @@ func TestParseDSCPageTrailerAtEndBoundingBoxesAcrossLineEndings(t *testing.T) {
 		})
 	}
 }
+
+func TestParseDSCPageTrailerBoundsFollowDeclarationOrderNotOrdinal(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%Pages: 3\n" +
+		"%%Page: printed-third 3\n" +
+		"%%PageBoundingBox: (atend)\n" +
+		"%%PageHiResBoundingBox: (atend)\n" +
+		"showpage\n" +
+		"%%PageTrailer\n" +
+		"%%PageBoundingBox: 30 31 40 41\n" +
+		"%%PageHiResBoundingBox: 30.25 31.5 40.75 41.875\n" +
+		"%%Page: printed-first 1\n" +
+		"%%PageBoundingBox: (atend)\n" +
+		"%%PageHiResBoundingBox: (atend)\n" +
+		"showpage\n" +
+		"%%PageTrailer\n" +
+		"%%PageBoundingBox: 10 11 20 21\n" +
+		"%%PageHiResBoundingBox: 10.25 11.5 20.75 21.875\n" +
+		"%%Page: printed-second 2\n" +
+		"%%PageBoundingBox: (atend)\n" +
+		"%%PageHiResBoundingBox: (atend)\n" +
+		"showpage\n" +
+		"%%PageTrailer\n" +
+		"%%PageBoundingBox: 20 21 30 31\n" +
+		"%%PageHiResBoundingBox: 20.25 21.5 30.75 31.875\n" +
+		"%%Trailer\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	wantOrdinals := []int{3, 1, 2}
+	wantBounds := []Box{
+		{LLX: 30.25, LLY: 31.5, URX: 40.75, URY: 41.875},
+		{LLX: 10.25, LLY: 11.5, URX: 20.75, URY: 21.875},
+		{LLX: 20.25, LLY: 21.5, URX: 30.75, URY: 31.875},
+	}
+	if len(info.PageDetails) != len(wantOrdinals) {
+		t.Fatalf("PageDetails count = %d, want %d", len(info.PageDetails), len(wantOrdinals))
+	}
+	for index := range wantOrdinals {
+		page := info.PageDetails[index]
+		if page.Ordinal != wantOrdinals[index] {
+			t.Errorf("page index %d ordinal = %d, want %d", index, page.Ordinal, wantOrdinals[index])
+		}
+		if page.HiResBoundingBox == nil || *page.HiResBoundingBox != wantBounds[index] {
+			t.Errorf("page index %d HiResBoundingBox = %+v, want %+v", index, page.HiResBoundingBox, wantBounds[index])
+		}
+		if got, ok := info.PageBoundsAt(index); !ok || got != wantBounds[index] {
+			t.Errorf("PageBoundsAt(%d) = %+v, %v; want %+v, true", index, got, ok, wantBounds[index])
+		}
+	}
+}
