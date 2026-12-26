@@ -3191,3 +3191,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - PDF assertions check two-page output, two image XObjects, page-local font/image references, and page-specific glyph isolation in each content stream.
 - **Validation:** user reported all tests passing before this increment; this does not validate the new test. Local Go execution remains dependent on an environment with a working repository checkout.
 - **Next:** after the focused and full suite pass, extend cross-page assertions to selected-page SVG/PDF output and verify skipped pages cannot leak paint resources into selected pages.
+
+- PDF follow-up: each page content stream is also required to contain vector line/fill operators, ensuring all three paint categories survive into PDF.
