@@ -1908,3 +1908,8 @@ The page-local vector transforms use the exact document execution scale, not a r
 ## Increment 4591 — image resources on out-of-document pages
 
 Extend the selected page-bound union acceptance to embedded images and page-local clipping, not only vector paths. Two pages with fractional negative/positive origins must retain separate SVG image payloads, exact page translations, clip chains, PDF image XObjects, page-local MediaBoxes, and per-page paint operations. Validation pending.
+
+
+## Increment 4592 — selected vector page coordinate-grid parity
+
+Selected SVG/PDF rendering must preserve the expanded full-document execution bounds, absolute device origin, and document-wide scale used by full rendering. Page selection may compact the allocated device window under MaxPixels, but must not redefine the CTM or vector-event origin. Keep SVG clip-coordinate height and PDF world-to-page transforms anchored to the full grid. Validate explicit width/height parity and compact distant-page selection.
