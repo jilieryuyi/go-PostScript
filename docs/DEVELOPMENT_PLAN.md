@@ -12088,5 +12088,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Address the repeated failure: the full path's two stroke legs painted the sample pixel even when the join itself bevelled.
 - [x] Call `drawJoinAffine` directly on a blank surface with axis-aligned perpendicular segments.
 - [x] Keep the sample in the miter triangle but outside the bevel triangle, without stroke-leg coverage.
-- [ ] Run gofmt, the focused miter-limit test, and the full test suite.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passed after this correction.
+- **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4556 — EPS page-trailer deferred bounds across output backends
+
+- [x] Add a two-page EPS/DSC fixture declaring `PageBoundingBox` and `PageHiResBoundingBox` as `(atend)` in each page body.
+- [x] Supply distinct page-local integer and HiRes bounds in each `%%PageTrailer` section.
+- [x] Assert `document.PageBoundsAt` resolves each page's own HiRes bounds.
+- [x] Assert raster dimensions and center-pixel colors for both pages.
+- [x] Assert SVG page viewBoxes and PDF page MediaBoxes preserve the page-trailer geometry.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestRenderPageTrailerBoundsAtEndAcrossBackends$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: TEST ADDED / VALIDATION PENDING.** The user's latest full-suite pass predates this new regression.
