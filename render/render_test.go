@@ -12767,6 +12767,26 @@ func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
 	}
 }
 
+func TestSVGXMLTextReplacesInvalidUTF8AndXMLControls(t *testing.T) {
+	value := "Before" + string([]byte{0xff, 0xc3, 0x28, 0x80, 0x01, 0x0b, 0x1f}) + "\t\n\rAfter🙂&<"
+	got, err := svgXMLText(value)
+	if err != nil {
+		t.Fatalf("svgXMLText: %v", err)
+	}
+
+	document := "<svg xmlns=\"http://www.w3.org/2000/svg\"><text>" + got + "</text></svg>"
+	var parsed struct {
+		Text string `xml:"text"`
+	}
+	if err := xml.Unmarshal([]byte(document), &parsed); err != nil {
+		t.Fatalf("escaped SVG text is not well-formed XML: %v; %s", err, document)
+	}
+	want := "Before\uFFFD\uFFFD(\uFFFD\uFFFD\uFFFD\uFFFD\t\n\rAfter🙂&<"
+	if parsed.Text != want {
+		t.Fatalf("decoded text = %q; want %q", parsed.Text, want)
+	}
+}
+
 func TestSVGXMLAttributeReplacesInvalidUTF8(t *testing.T) {
 	// PostScript font names originate in byte strings and may contain malformed
 	// UTF-8. SVG output must remain valid XML instead of copying invalid bytes.
