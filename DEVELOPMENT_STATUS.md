@@ -3169,3 +3169,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This is a test-fixture syntax correction, not a production VM change. The failure count included six cases; only three diagnostics were retained by the report.
 - **Validation:** the correction is committed, but no post-fix Go test result is available in this session. Do not treat the earlier six failures as resolved until the user reruns the full suite.
 - **Next:** rerun `go test ./... -json -timeout=300s`; address any remaining coordinate-parser or backend parity failures before adding further winding/stroke coverage.
+
+
+## Increment 4364 — cross-type paint ordering regression (2026-12-26)
+
+- **Status:** test and renderer documentation change prepared; Go execution pending.
+- Added a grouped renderer regression that records image, text, then vector paints in one graphics state, checks the merged event sequence is strictly increasing, and verifies SVG serializes the corresponding image, text, and path elements in that same order.
+- Added the nil-state behavior assertion for orderedPaintEvents.
+- Clarified the shared event-stream comment to include images, preventing the contract from being described as path/text-only.
+- **Validation:** the user-reported full-suite pass predates this increment. No independent Go test execution is available through the GitHub source-editing session; run the focused regression and go test ./... -json -timeout=300s on the resulting main commit.
+- **Next:** extend the same paint-order fixture to multi-page PS delivery and assert page-local image/text/vector ordering is preserved after each ResetPaintOperations boundary; only change backend logic if a failing observable case demonstrates a defect.
