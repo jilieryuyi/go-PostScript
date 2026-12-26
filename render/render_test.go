@@ -513,6 +513,37 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 	}
 }
 
+func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		ClipPaths: []graphics.ClipRegion{{
+			Path: []graphics.Subpath{{Points: []graphics.Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8}}, Closed: true}},
+			Rule: graphics.ClipNonZero,
+		}},
+		Stroke: true,
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: math.Sqrt2,
+		VectorLineWidth: 1,
+		StrokeCTM: graphics.Matrix{A: 2, D: 1},
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 7); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := output.String()
+	for _, fragment := range []string{
+		"d=\"M 1.000000 3.000000 L 5.000000 3.000000\"",
+		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
+		"stroke-width=\"1.000000\"",
+		"clip-7-stroke-0",
+		"d=\"M 0.000000 0.000000 L 5.000000 0.000000 L 5.000000 8.000000 Z\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG affine stroke output omitted %q: %s", fragment, svg)
+		}
+	}
+}
+
 func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
