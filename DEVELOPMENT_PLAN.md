@@ -1,3 +1,11 @@
+## Increment 4771 — record full-suite validation after PDF geometry hardening (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the Increment 4770 revision, including the PDF page-bound arithmetic overflow guards and their regression cases.
+- This result is user-reported; the GitHub source-editing connection does not provide a Go execution environment, so this session did not independently execute `go test`, `gofmt`, or `go vet`.
+- Increment 4770's code remains the validated source revision for this report; no implementation or test expectation was changed in this documentation-only increment.
+- **Validation:** full Go test suite reported passing by the user on the current `main` revision (Increment 4770). Independent local reproduction remains pending.
+- **Status: USER-REPORTED TEST PASS / INDEPENDENT VALIDATION UNAVAILABLE.**
+
 ## Increment 4770 — reject PDF page-bound arithmetic overflow (2026-12-27)
 
 - Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4769 revision.
