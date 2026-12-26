@@ -2075,3 +2075,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Corrected the source bytes to `ff0000 00ff00 0000ff ffff00`; retained the coordinate mapping and all three backend assertions.
 - The correction is committed; rerun `go test ./... -json -timeout=300s` on the latest main before treating Increment 4610 as validated.
 - Next: confirm the corrected rotation test and the sheared/non-uniform RGB regression together pass, then cover reflected/non-uniform RGB transforms.
+
+
+## Increment 4613 — fix RGB byte grouping in transformed fixtures
+
+- The user's rerun on `077d96b629b9cee5ab39176561fc0829c0a7bbd2` still failed the rotated RGB test and also exposed the same mismatch in the sheared/non-uniform RGB test.
+- Reinspection found the prior correction was malformed: it contained 13 bytes (`ff0000 00ff00 000000 ffffff 00`) rather than the intended 12 bytes. The `colorimage` operator consumes the first 12 bytes, so the effective pixels remained red, green, black, and white.
+- Corrected both transformed RGB fixtures to the exact 12-byte sequence `ff0000 00ff00 0000ff ffff00` (`ff000000ff000000ffffff00`). Expected samples and renderer code are unchanged.
+- Latest correction is committed; the user should rerun the full suite on the latest main to verify both tests.
+- Next: confirm these fixture corrections, then continue reflected/non-uniform RGB transform coverage.
