@@ -449,3 +449,8 @@
 - Build a DOS EPS binary container with a valid header and embedded EPS section.
 - Exercise CLI conversion of that container to PNG, JPEG, SVG, and PDF, checking decoded raster pixels and vector output content.
 - Run the focused integration test and complete Go suite before closing the compatibility increment.
+
+
+## Validation update — Increment 4381
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `b2b7b94805f039d5c4cc0ef1e8dd3d7b169fcdcb`.
