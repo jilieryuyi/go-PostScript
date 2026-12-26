@@ -3390,3 +3390,19 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reports `go test ./... -json -timeout=300s` passes for the preceding Increment 4499 revision.
 - Added `TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends` to combine `[3 2] 0 setdash` with rectstroke's temporary rotation matrix. Raster checks that dashed output is nonempty and paints fewer pixels than the solid outline; SVG/PDF check that the dash is expanded into additional transformed path runs rather than native dash operators.
 - The new regression is committed but has not been executed in this environment; the reported full-suite pass predates this increment.
+
+
+## Validation update — Increment 4500
+
+- **Status:** USER-REPORTED FULL-SUITE PASS.
+- User reports `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4500.
+- The result validates the original matrix-plus-dash regression as committed at that revision.
+
+## Increment 4501 — strengthen optional rectstroke matrix regression
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Commit: `6ce671635f0b1d63100257b2d4438656f5222522`.
+- The earlier regression compared dashed and solid output under the same optional matrix, but did not independently prove the matrix itself changed the geometry.
+- Added a no-matrix dashed control and explicit raster, SVG, and PDF comparisons against the matrix-transformed dashed output.
+- Existing checks still require dashed coverage to be nonempty and smaller than the solid outline, and require SVG/PDF explicit dash-run geometry rather than native dash operators.
+- The user's full-suite pass applies to the pre-strengthening revision; run gofmt, the focused regression, full Go tests, and go vet on the new HEAD before marking this increment verified.
