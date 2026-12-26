@@ -186,3 +186,12 @@
 - Verify SVG preserves vector path and the expected fill/stroke paint, and PDF preserves a closed path and the correct fill/stroke operator.
 - Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
 - Follow-up: exercise the same signed rectangles through VM source interpretation under translated, rotated, and sheared CTMs; only change production code if cross-backend geometry actually diverges.
+
+
+## Increment 4352 — signed rectangle affine-transform coverage
+
+- Exercise negative-width `rectfill` and `rectstroke` through PostScript source interpretation under translation, rotation, and shear.
+- Compare raster output against equivalent positive-dimension geometry for all six operation/transform combinations.
+- Verify SVG emits vector paths and PDF emits closed paths with the correct paint operator for both signed and normalized rectangles.
+- Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
+- Follow-up: compare actual normalized SVG/PDF path coordinates, then cover reflected CTMs, winding behavior, and stroke joins.
