@@ -144,17 +144,17 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             }
             clipID := ""
             for clipIndex, clip := range operation.ClipPaths {
-                clipData, err := svgPathData(clip.Path)
+                clipData, err := svgImageClipPathData(clip.Path, height)
                 if err != nil { return nil, err }
                 rule := "nonzero"
                 if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
                 output.WriteString("<defs>\n")
                 if clipIndex == 0 {
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, height, rule)
                 } else {
                     previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, height, rule, previous)
                 }
                 output.WriteString("</defs>\n")
                 clipID = id
@@ -240,6 +240,30 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
 	return []byte(output.String()), nil
 }
 
+
+// svgImageClipPathData serializes image clip geometry in PostScript's y-up
+// coordinate convention. The SVG path element is flipped back into device space
+// by the transform applied at the call site.
+func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, error) {
+    if !finite(height) || height <= 0 {
+        return "", ErrInvalidOptions
+    }
+    flipped := make([]graphics.Subpath, len(subpaths))
+    for i, subpath := range subpaths {
+        flipped[i] = subpath
+        flipped[i].Points = append([]graphics.Point(nil), subpath.Points...)
+        for j := range flipped[i].Points {
+            flipped[i].Points[j].Y = height - flipped[i].Points[j].Y
+        }
+        flipped[i].Segments = append([]graphics.PathSegment(nil), subpath.Segments...)
+        for j := range flipped[i].Segments {
+            flipped[i].Segments[j].Control1.Y = height - flipped[i].Segments[j].Control1.Y
+            flipped[i].Segments[j].Control2.Y = height - flipped[i].Segments[j].Control2.Y
+            flipped[i].Segments[j].End.Y = height - flipped[i].Segments[j].End.Y
+        }
+    }
+    return svgPathData(flipped)
+}
 
 // writeSVGPaintOperation emits a paint snapshot. Fill and stroke are separate
 // elements so each retains its own color; dashed strokes use dashed geometry
