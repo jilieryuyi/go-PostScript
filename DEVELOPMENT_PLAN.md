@@ -1,3 +1,12 @@
+## Increment 4765 — define representable float64 output for large PDF coordinates (2026-12-27)
+
+- Investigated the reported `1000000000000.0009` versus expected `1000000000000.0008` failure. At magnitude 1e12, float64 ULP is approximately 0.0001220703125; the decimal literals ending in .0008 and .0009 convert to the same float64 value (approximately 1e12 + 0.0008544921875).
+- This is information loss at float64 input conversion, not a formatter defect: no formatter receiving only the float64 can determine which original decimal literal was supplied. ULP-derived four-place formatting correctly rounds the represented value to .0009.
+- Update the regression contract so both source literals serialize canonically as `1000000000000.0009`, with an explanatory comment. Retain the existing .0004 case, which is a distinct representable float and continues to serialize as .0004.
+- If exact preservation of the caller's decimal spelling is required in the future, the upstream API must accept decimal text or a decimal/rational type rather than float64.
+- **Validation:** user's reported failure reproduced conceptually from float64 precision; regression expectation updated. Go tests are not executable in this GitHub editing session; run focused formatter test and full suite locally.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4764 — harden PDF precision at float64 extremes (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the Increment 4763 revision.
