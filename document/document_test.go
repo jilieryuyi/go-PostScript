@@ -5,8 +5,8 @@ import (
 	"errors"
 	"math"
 	"os"
-	"strings"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -104,7 +104,7 @@ func TestParseDSCPageBoundingBoxes(t *testing.T) {
 
 func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	for _, value := range []string{"", "1 extra", "1.5", "-1", "NaN", "two"} {
-		t.Run(fmt.Sprintf("pages_%q", value), func(t *testing.T) {
+		t.Run("pages_"+strconv.Quote(value), func(t *testing.T) {
 			source := []byte("%!PS-Adobe-3.0\n%%Pages: " + value + "\n")
 			if _, err := Parse(source); !errors.Is(err, ErrInvalidDSC) {
 				t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
