@@ -11866,3 +11866,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused Poppler regression and full Go suite against this commit. The user reported the preceding full suite passed; this newly added solid-control comparison has not yet been executed in this environment.
 - **Implementation commit:** `b1936fa10e9b9b26256c015a298f1b38b543733b`.
 - **Validation:** source-level review only; no new test execution is claimed.
+
+
+## Increment 4559 — cover rotated affine PDF dash raster output (2026-12-27)
+
+- [x] Extend the Poppler-backed regression with a 90-degree rotated CTM in addition to the existing sheared, non-uniformly scaled CTM.
+- [x] For each transform, compare clipped and unclipped dashed output and compare dashed coverage against an otherwise identical clipped solid stroke.
+- [x] Tune the rotated fixture's pre-CTM clip to intersect the transformed path; the original wide clip enclosed the rotated path and would not have exercised clip preservation.
+- [ ] Execute the focused Poppler test and full Go suite on this commit. The user reported the preceding full suite passed; the expanded rotated fixture is not yet executed here.
+- **Implementation commits:** `d479e6e69c4288bd83a81b65f81ea4104dc19920`, `2d08636e0337476d868fb6e5df9523868ca09896`.
+- **Validation:** reviewed the transformed path bounds and fixture intersection at source level; no test execution is claimed.
