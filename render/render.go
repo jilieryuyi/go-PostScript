@@ -4,6 +4,7 @@ package render
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -31,6 +32,8 @@ var (
 // independently to preserve the effective page aspect ratio. Multi-page raster
 // APIs apply these dimensions independently to each page's DSC bounds.
 type Options struct {
+	// Context optionally cancels parsing and PostScript execution. Nil disables cancellation.
+	Context context.Context
 	DPI                  float64
 	Width                int
 	Height               int
@@ -84,6 +87,7 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
 func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64, requestedDeviceBounds *image.Rectangle) (*raster.Surface, document.Info, *graphics.State, error) {
+	if options.Context != nil { if err := options.Context.Err(); err != nil { return nil, document.Info{}, nil, err } }
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -207,7 +211,7 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 	if err != nil {
 		return nil, info, nil, err
 	}
-	if err := interpreter.Execute(program); err != nil {
+	if err := interpreter.ExecuteWithOptions(program, vm.ExecuteOptions{Context: options.Context}); err != nil {
 		return nil, info, nil, fmt.Errorf("render: execute PostScript: %w", err)
 	}
 	return surface, info, state, nil
