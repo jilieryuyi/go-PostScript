@@ -3551,3 +3551,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Add a regression with vector fill, image paint, then another vector fill, each with increasing PostScript operation sequence numbers.
 - Assert the serialized PDF content paints the operations in exactly that order, including the image XObject invocation between the two vector paints.
 - Reuse an identical image payload where useful to verify resource deduplication does not collapse repeated paint operations.
+
+
+## Increment 4408 — interleaved PDF vector and image paint ordering (2026-12-26)
+
+- **Status:** regression committed; validation pending.
+- Add `TestPDFVectorAndImagePaintOperationsPreserveSequence` with vector fill → image paint → vector fill and increasing sequence numbers.
+- Assert the generated PDF content stream places the first vector path before `/Im1 Do` and the second vector path after it.
+- Assert the image resource is emitted exactly once; image resource creation/deduplication must not disturb repeated paint semantics.
+- **Commit:** `1569738e42d7404297e2d472c0d63b00a2f103a9`.
+- No production code changed.
+- **Validation:** pending focused and full Go tests on the resulting HEAD.
