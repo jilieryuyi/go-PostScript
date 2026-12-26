@@ -28,7 +28,8 @@ var (
 
 // Options controls page resolution, output dimensions, and interpreter limits.
 // Zero values select conservative defaults; Width and Height may be supplied
-// independently to preserve the page aspect ratio.
+// independently to preserve the effective page aspect ratio. Multi-page raster
+// APIs apply these dimensions independently to each page's DSC bounds.
 type Options struct {
 	DPI                  float64
 	Width                int
@@ -182,9 +183,10 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 }
 
 // RenderPages executes a PostScript document and returns an independent
-// raster snapshot for each showpage-delivered page. A final undelivered page
-// is included when it contains visible pixels; if the program never calls
-// showpage, its final surface is returned as the sole page.
+// raster snapshot for each showpage-delivered page. DPI and explicit output
+// dimensions are applied independently using each page's effective DSC bounds.
+// A final undelivered page is included when it contains visible pixels; if the
+// program never calls showpage, its final surface is returned as the sole page.
 func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info, error) {
 	if err := validateRenderOptions(options); err != nil {
 		return nil, document.Info{}, err
@@ -303,10 +305,8 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document.Box, info document.Info, options Options, pageIndex int, scaleX, scaleY float64) (*raster.Surface, error) {
 	if source == nil || source.RGBA() == nil ||
 		!finite(surfaceBounds.LLX, surfaceBounds.LLY, surfaceBounds.URX, surfaceBounds.URY,
-			documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY,
 			pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 		surfaceBounds.Width() <= 0 || surfaceBounds.Height() <= 0 ||
-		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrMissingPageBounds
 	}
