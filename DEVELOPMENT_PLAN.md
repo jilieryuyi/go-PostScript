@@ -796,3 +796,11 @@
 - Keep the existing maximum-int overflow guard and all ownership/type consistency checks unchanged.
 - Add a regression case using a near-maximum object count with no backing resources; it must return ErrInvalidOptions without attempting a huge allocation.
 - User reports `go test ./... -json -timeout=300s` passed before this increment. The new regression requires focused and full-suite execution on the updated main revision; no independent test pass is claimed here.
+
+
+## Increment 4432 — make PDF resource-reference preflight overflow-safe
+
+- Changed PDF object-allocation preflight to add page/content, font, alpha, and image collection lengths independently, checking overflow before each addition rather than evaluating a combined length expression first.
+- Added explicit invalid-count boundary cases for negative, below-minimum, maximum-int, and near-maximum unbacked object counts.
+- Preserved all object ownership and semantic resource-sharing checks.
+- Validation: the user-reported full suite passed before this increment. This GitHub editing environment cannot execute Go tests, so the changed revision still requires focused allocation tests and `go test ./... -json -timeout=300s`.

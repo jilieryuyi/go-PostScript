@@ -518,7 +518,12 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		return true
 	}
 	for _, page := range resources {
-		if !addReferences(2 + len(page.fonts) + len(page.alphas) + len(page.images)) {
+		// Add each independently sized collection separately. Summing their
+		// lengths first could overflow before addReferences sees the value.
+		if !addReferences(2) ||
+			!addReferences(len(page.fonts)) ||
+			!addReferences(len(page.alphas)) ||
+			!addReferences(len(page.images)) {
 			return ErrInvalidOptions
 		}
 		for _, font := range page.fonts {

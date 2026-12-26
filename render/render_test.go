@@ -7845,6 +7845,9 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
 			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
 		}, count: 9},
+		{name: "negative object count", count: -1, wantErr: true},
+		{name: "minimum object count", count: 1, wantErr: true},
+		{name: "maximum integer object count", count: int(^uint(0) >> 1), wantErr: true},
 		{name: "unbacked huge object count", count: int(^uint(0)>>1) - 1, wantErr: true},
 		{name: "missing page object", resources: []pdfVectorPageResources{{contentObject: 3}}, count: 3, wantErr: true},
 	}
