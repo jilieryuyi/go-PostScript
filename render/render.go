@@ -293,12 +293,19 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		if selection.contains(pageIndex) {
+		// When the complete document surface fits the pixel budget, run the
+		// exact same page-snapshot operation at every showpage boundary as
+		// RenderPages. Selection controls retention/encoding, not interpreter
+		// page-delivery behavior. This keeps full and selected executions
+		// identical even if snapshot creation later gains stateful bookkeeping.
+		if selection.contains(pageIndex) || fullFitsBudget {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
-			selectedPages[pageIndex] = snapshot
+			if selection.contains(pageIndex) {
+				selectedPages[pageIndex] = snapshot
+			}
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
@@ -312,12 +319,14 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
-		if selection.contains(finalPage) {
+		if selection.contains(finalPage) || fullFitsBudget {
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
 			if snapshotErr != nil { return nil, info, snapshotErr }
-			selectedPages[finalPage] = snapshot
+			if selection.contains(finalPage) {
+				selectedPages[finalPage] = snapshot
+			}
 		}
 	}
 	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
