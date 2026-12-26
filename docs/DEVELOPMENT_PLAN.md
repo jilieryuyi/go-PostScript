@@ -11652,3 +11652,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Capture `-benchmem` before/after or current baseline for combined and multi-page PDF resource benchmarks.
 - **Validation:** source change committed; post-change tests and measurements pending.
 - **Commit:** `efd08f7c97963e63aa293268b8263c28166ec8a8`.
+
+
+### Increment 4329 — eliminate temporary PDF alpha-key slices
+
+- [x] Append page-local alpha references directly from the validated content-token slice using a bounded 256-entry bitmap.
+- [x] Preserve ascending alpha-key order and reuse of canonical shared ExtGState object numbers across pages.
+- [x] Keep `pdfAlphaKeys` and its token helper available for existing direct tests and callers; the serializer no longer allocates the intermediate `[]uint8` key slice.
+- [ ] Run focused alpha-key, ExtGState validation, multi-page PDF resource-sharing, and full Go tests after the change.
+- [ ] Measure existing combined-resource and multi-page PDF benchmarks with `-benchmem`.
+- **Validation:** implementation committed; post-change tests and benchmark measurements pending.
+- **Commits:** `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
