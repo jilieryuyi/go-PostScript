@@ -1416,6 +1416,45 @@ func TestDecodePDFFlateSamplesEnforcesExpectedLength(t *testing.T) {
 			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
 		}
 	})
+	t.Run("accept empty sample stream", func(t *testing.T) {
+		got, err := decodePDFFlateSamples(compress(t, nil, nil), 0)
+		if err != nil {
+			t.Fatalf("decodePDFFlateSamples empty stream: %v", err)
+		}
+		if len(got) != 0 {
+			t.Fatalf("decoded empty stream has %d bytes, want 0", len(got))
+		}
+	})
+	t.Run("reject invalid zlib header", func(t *testing.T) {
+		if _, err := decodePDFFlateSamples([]byte{0, 1, 2, 3}, 2); err == nil {
+			t.Fatal("decodePDFFlateSamples accepted an invalid zlib stream")
+		}
+	})
+	t.Run("reject corrupted checksum", func(t *testing.T) {
+		payload := compress(t, []byte{1, 2, 3, 4}, nil)
+		payload[len(payload)-1] ^= 0xff
+		if _, err := decodePDFFlateSamples(payload, 4); err == nil {
+			t.Fatal("decodePDFFlateSamples accepted a corrupted zlib checksum")
+		}
+	})
+	t.Run("reject truncated zlib trailer", func(t *testing.T) {
+		payload := compress(t, []byte{1, 2, 3, 4}, nil)
+		payload = payload[:len(payload)-2]
+		if _, err := decodePDFFlateSamples(payload, 4); err == nil {
+			t.Fatal("decodePDFFlateSamples accepted a truncated zlib trailer")
+		}
+	})
+	t.Run("reject negative expected length", func(t *testing.T) {
+		if _, err := decodePDFFlateSamples(nil, -1); err != ErrInvalidOptions {
+			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("reject maximum integer expected length", func(t *testing.T) {
+		maxInt := int(^uint(0) >> 1)
+		if _, err := decodePDFFlateSamples(nil, maxInt); err != ErrInvalidOptions {
+			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
+		}
+	})
 	t.Run("reject trailing compressed data", func(t *testing.T) {
 		if _, err := decodePDFFlateSamples(compress(t, []byte{1, 2}, []byte{0, 1}), 2); err != ErrInvalidOptions {
 			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
