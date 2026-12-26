@@ -16297,14 +16297,18 @@ func TestSelectedBackendsIncludeFinalUndeliveredPaintedPage(t *testing.T) {
 %%EndComments
 %%Page: first 1
 1 0 0 setrgbcolor 1 1 6 6 rectfill
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (A) show
 showpage
 %%Page: second 2
 0 0 1 setrgbcolor 1 1 6 6 rectfill
+/Courier findfont 10 scalefont setfont
+0 1 moveto (B) show
 showpage
 %%Page: trailing 3
 0 1 0 setrgbcolor 1 1 6 6 rectfill
 1 1 8 [1 0 0 1 1 1] { <00> } { <ff> } { <00> } true 3 colorimage
-/Helvetica findfont 10 scalefont setfont
+/Times-Roman findfont 10 scalefont setfont
 0 1 moveto (C) show
 %%EOF
 `)
@@ -16393,6 +16397,9 @@ showpage
 	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Subtype /Image")); got != 1 {
 		t.Fatalf("selected trailing-page PDF image XObjects = %d; want 1", got)
 	}
+	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Type /Font")); got != 1 {
+		t.Fatalf("selected trailing-page PDF font objects = %d; want only the trailing page font", got)
+	}
 	pdf := selectedPDF.String()
 	if !strings.Contains(pdf, "(C) Tj") && !strings.Contains(pdf, "<43> Tj") {
 		t.Fatalf("selected PDF is missing trailing-page glyph C: %s", pdf)
@@ -16417,7 +16424,7 @@ showpage
 	if streamEnd < 0 {
 		t.Fatal("selected trailing-page PDF content stream is unterminated")
 	}
-	operators := pdfContentTokens(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
+	operators := strings.Fields(string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd]))
 	vectorIndex, imageIndex, textIndex := -1, -1, -1
 	for i, token := range operators {
 		if token == "f" && vectorIndex < 0 {
