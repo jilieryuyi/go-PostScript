@@ -187,19 +187,19 @@ func TestParseDSCPageOrderValidation(t *testing.T) {
 		want string
 		wantErr bool
 	}{
-		{name: "ascending", declarations: "%%PageOrder: Ascend\\n", want: "Ascend"},
-		{name: "descending", declarations: "%%PageOrder: Descend\\n", want: "Descend"},
-		{name: "special", declarations: "%%PageOrder: Special\\n", want: "Special"},
-		{name: "matching duplicate", declarations: "%%PageOrder: Ascend\\n%%PageOrder: Ascend\\n", want: "Ascend"},
-		{name: "conflicting duplicate", declarations: "%%PageOrder: Ascend\\n%%PageOrder: Descend\\n", wantErr: true},
-		{name: "empty", declarations: "%%PageOrder: \\n", wantErr: true},
-		{name: "unknown", declarations: "%%PageOrder: Random\\n", wantErr: true},
-		{name: "wrong case", declarations: "%%PageOrder: ascend\\n", wantErr: true},
-		{name: "extra token", declarations: "%%PageOrder: Ascend Descend\\n", wantErr: true},
+		{name: "ascending", declarations: "%%PageOrder: Ascend\n", want: "Ascend"},
+		{name: "descending", declarations: "%%PageOrder: Descend\n", want: "Descend"},
+		{name: "special", declarations: "%%PageOrder: Special\n", want: "Special"},
+		{name: "matching duplicate", declarations: "%%PageOrder: Ascend\n%%PageOrder: Ascend\n", want: "Ascend"},
+		{name: "conflicting duplicate", declarations: "%%PageOrder: Ascend\n%%PageOrder: Descend\n", wantErr: true},
+		{name: "empty", declarations: "%%PageOrder: \n", wantErr: true},
+		{name: "unknown", declarations: "%%PageOrder: Random\n", wantErr: true},
+		{name: "wrong case", declarations: "%%PageOrder: ascend\n", wantErr: true},
+		{name: "extra token", declarations: "%%PageOrder: Ascend Descend\n", wantErr: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			info, err := Parse([]byte("%!PS-Adobe-3.0\\n" + tc.declarations))
+			info, err := Parse([]byte("%!PS-Adobe-3.0\n" + tc.declarations))
 			if tc.wantErr {
 				if !errors.Is(err, ErrInvalidDSC) {
 					t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
