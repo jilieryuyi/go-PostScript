@@ -15666,6 +15666,37 @@ func svgPathCoordinateValues(data string) ([]float64, error) {
 	return values, nil
 }
 
+func TestSVGPathCoordinateValues(t *testing.T) {
+	tests := []struct {
+		name string
+		data string
+		want []float64
+	}{
+		{name: "spaced commands", data: "M 1 2 L 3 4 Z", want: []float64{1, 2, 3, 4}},
+		{name: "compact commands and commas", data: "M1,2L3,4z", want: []float64{1, 2, 3, 4}},
+		{name: "relative cubic curve", data: "m-1.5,2e1c3,4,5,6,7,8", want: []float64{-1.5, 3, 4, 5, 6, 7, 8, 20}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := svgPathCoordinateValues(test.data)
+			if err != nil {
+				t.Fatalf("svgPathCoordinateValues(%q): %v", test.data, err)
+			}
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("coordinates = %v; want %v", got, test.want)
+			}
+		})
+	}
+
+	for _, data := range []string{"M 1", "M 1 2 Q 3 4 5 6", "M 1e 2"} {
+		t.Run("invalid/"+data, func(t *testing.T) {
+			if _, err := svgPathCoordinateValues(data); err == nil {
+				t.Fatalf("svgPathCoordinateValues(%q) succeeded; want error", data)
+			}
+		})
+	}
+}
+
 func svgFirstPathCoordinates(source string) ([]float64, error) {
 	start := strings.Index(source, "<path d=\"")
 	if start < 0 {
