@@ -2495,3 +2495,8 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Use a sample inside the miter intersection wedge for miter joins.
 - [x] Use a sample inside the round/bevel corner coverage for round and bevel joins.
 - [ ] Verify TestRasterStrokeJoinsFollowNonUniformCTM and the complete Go test suite.
+
+## Increment 4647 — miter sample geometry correction (2026-12-27)
+
+- [x] Move miter sample from (21,21) to (21,24), inside the transformed miter triangle.
+- [ ] Confirm all join-style samples and full suite in GitHub Actions.

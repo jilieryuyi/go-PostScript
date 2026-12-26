@@ -4008,7 +4008,7 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			// corner near the vertex. Sample inside each transformed shape.
 			sample := image.Point{X: 20, Y: 22}
 			if join == 0 {
-				sample = image.Point{X: 21, Y: 21}
+				sample = image.Point{X: 21, Y: 24}
 			}
 			if got := surface.RGBA().RGBAAt(sample.X, sample.Y).A; got == 0 {
 				t.Fatalf("join style %d omitted transformed outer join pixel at %v", join, sample)

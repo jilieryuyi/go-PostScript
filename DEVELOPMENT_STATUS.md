@@ -4666,3 +4666,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This avoids asserting that a single pixel must belong to geometrically different miter and bevel wedges.
 - The preceding Increment 4645 coordinate-only correction is superseded by this per-style assertion.
 - **Validation pending:** run the focused test and full Go suite; no test execution/pass is claimed here.
+
+## Increment 4647 — correct miter regression sample
+
+- Corrected the miter-specific sample to device pixel (21,24), whose center lies inside the transformed miter triangle for the test's right-angle path, scale(2,3), and line width 2.
+- The previous (21,21) sample was outside the miter triangle; this correction prevents a false regression failure.
+- Round and bevel samples remain at (20,22), inside their respective transformed corner regions.
+- **Validation pending:** CI has not started executing jobs; no local project test result is available.
