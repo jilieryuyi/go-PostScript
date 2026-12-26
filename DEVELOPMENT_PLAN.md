@@ -1,3 +1,12 @@
+## Increment 4769 — reject non-finite affine stroke matrices before PDF path conversion (2026-12-27)
+
+- Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4768 revision.
+- Audit the vector PDF paint conversion path. Path coordinates, text matrices, and image matrices already receive finite-value checks, but a non-zero `StrokeCTM` was inverted or passed into dash-path generation without validating all six affine components.
+- Reject NaN and positive/negative infinity in A/B/C/D/TX/TY before dash expansion, inverse mapping, or CTM serialization. Preserve the zero-matrix sentinel behavior (it continues to mean identity).
+- Add regression cases for all six affine components and assert conversion returns `ErrInvalidOptions` without content bytes.
+- **Validation:** full suite reported passing by the user on the parent revision. This increment's tests and implementation have not been executed in this editing session; run focused and full Go tests.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4768 — validate single-page PDF MediaBox dimensions at serialization boundary (2026-12-27)
 
 - Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4767 revision.
