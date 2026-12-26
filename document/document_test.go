@@ -876,7 +876,6 @@ func TestParseDSCIgnoresEmbeddedTrailerForOuterPageScope(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 1\n" +
 		"%%Page: outer 1\n" +
-		"%%PageBoundingBox: 0 0 100 100\n" +
 		"%%BeginDocument: embedded.eps\n" +
 		"%%Page: embedded 1\n" +
 		"%%Trailer\n" +
