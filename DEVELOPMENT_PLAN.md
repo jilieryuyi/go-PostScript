@@ -1988,4 +1988,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Route the single-page RenderSVG API through the same page-local viewport and device-scale compensation used by multi-page SVG output.
 - Preserve fractional document HiResBoundingBox dimensions in default EPS/SVG output rather than exposing integer-ceiled raster surface dimensions.
 - Retain explicit DPI/width/height sizing through svgPageViewport and validate the generated SVG as well-formed XML.
-- Validation pending: run the new single-page HiRes regression, existing SVG and multi-page sizing tests, the full Go suite, and go vet locally.
+- Added regression coverage for both default fractional HiRes geometry and explicit non-uniform 21×8 SVG dimensions.
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the synchronized main revision before this additional explicit-sizing assertion was added. The new assertion and `go vet ./...` still require local execution.
+
+
+## Increment 4603 — lock single-page SVG explicit sizing
+
+- Extend the single-page fractional HiRes regression to verify that explicit non-uniform output dimensions remain exact while default output preserves physical HiRes units.
+- Validation status: the user reported a successful full Go test run on the prior main revision; the newly added assertion has not yet been executed locally.
