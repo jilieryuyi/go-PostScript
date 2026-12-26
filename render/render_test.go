@@ -5367,7 +5367,24 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 			t.Errorf("PDF soft-mask alpha sample %d = %d; want %d", index, got, expected.A)
 		}
 	}
-}
+
+	pdf := buildPDFWithResources([]byte("q /Im1 Do Q"), 8, 8, nil, resources)
+	pdfRGB := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(pdfRGB) != 1 || !bytes.Equal(pdfRGB[0], resource.RGB) {
+		t.Fatalf("serialized PDF RGB streams = %v; want one stream matching image resource %v", pdfRGB, resource.RGB)
+	}
+	pdfAlpha := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(pdfAlpha) != 1 || !bytes.Equal(pdfAlpha[0], resource.Alpha) {
+		t.Fatalf("serialized PDF soft-mask streams = %v; want one stream matching alpha resource %v", pdfAlpha, resource.Alpha)
+	}
+	for index, expected := range want {
+		if got := pdfRGB[0][index*3 : index*3+3]; !bytes.Equal(got, []byte{expected.R, expected.G, expected.B}) {
+			t.Errorf("serialized PDF RGB sample %d = %v; want [%d %d %d]", index, got, expected.R, expected.G, expected.B)
+		}
+		if got := pdfAlpha[0][index]; got != expected.A {
+			t.Errorf("serialized PDF soft-mask sample %d = %d; want %d", index, got, expected.A)
+		}
+	}}
 func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
