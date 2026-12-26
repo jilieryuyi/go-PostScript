@@ -3903,3 +3903,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The seed corpus covers valid classic xref serialization, truncated data, invalid `startxref` boundaries, and negative object offsets; fuzz inputs mutate the raw bytes and all offset parameters.
 - This is defensive test coverage for malformed PDF serialization, not a claim of broader PDF reader interoperability.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the parent revision. The new fuzz target has not yet been executed; run its 30-second fuzz command and the full suite on this commit. `go vet ./...` and external PDF viewer checks remain unverified.
+
+
+## Increment 4547 — PDF resource validator fuzz coverage
+
+- Added a render-package fuzz target for `validatePDFResourceObjectTypes`, seeded by an actual minimal PDF generated through the production vector PDF builder.
+- Mutations exercise raw PDF bytes, xref offsets, object offsets, and page-resource metadata; malformed seeds include truncated data and negative offsets.
+- **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 8437494f. Run the focused 30-second fuzz target, both PDF fuzz targets, full tests, and `go vet ./...` on this commit.

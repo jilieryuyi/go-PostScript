@@ -1634,3 +1634,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - The fuzz target asserts panic-free validation; the validator's existing strict structural checks continue to determine acceptance or rejection.
 - **Validation:** the user reports the complete `go test ./... -json -timeout=300s` suite passed on the parent `main` revision. The new fuzz target and seed corpus have not been executed in this GitHub-only editing session. Run `go test ./render -run '^$' -fuzz FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic -fuzztime=30s` and the full suite locally.
 - Next: fuzz the PDF resource-object validator with bounded generated object tables, then prioritize any reproducible crash or false acceptance.
+
+
+## Increment 4547 — fuzz PDF resource-object validation
+
+- Added `FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic` to exercise the PDF structural validator with arbitrary object-table bytes, object offsets, xref boundaries, and page-resource metadata.
+- The primary seed is a real minimal PDF produced by `buildVectorPagesPDF`, so mutations begin from a valid catalog/page tree/content stream and can reach deeper dictionary, stream-length, page-tree, and resource checks. Additional seeds cover truncated/non-PDF input and negative or out-of-range offsets.
+- The target checks panic resistance; it does not weaken acceptance criteria or claim that every mutated document should be accepted.
+- **Validation pending:** user-reported full-suite pass applies to parent revision 4546. Run `go test ./render -run '^$' -fuzz FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic -fuzztime=30s`, both PDF fuzz targets, and `go test ./... -json -timeout=300s` on this revision. GitHub-only editing did not execute Go tests.
+- Next: triage any fuzz crash/corpus finding, then expand resource invariants around image/soft-mask stream dimensions and font ToUnicode references.

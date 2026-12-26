@@ -19765,3 +19765,35 @@ func FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic(f *testing.F)
 		_ = validatePDFCrossReference(output, candidateOffsets, int(xrefOffset))
 	})
 }
+
+// FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic feeds
+// arbitrary PDF object tables and resource metadata to the structural
+// validator. A generated valid vector PDF is the primary seed so mutations
+// exercise parsing beyond the initial argument checks.
+func FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic(f *testing.F) {
+	validPDF, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte("q\nQ\n")}}, 10, 10)
+	if err != nil {
+		f.Fatalf("build valid PDF fuzz seed: %v", err)
+	}
+	xrefOffset := bytes.LastIndex(validPDF, []byte("xref\n0 "))
+	if xrefOffset < 0 {
+		f.Fatal("valid PDF fuzz seed has no classic xref table")
+	}
+	offsets := make([]int, 5)
+	for number := 1; number < len(offsets); number++ {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		offsets[number] = bytes.Index(validPDF[:xrefOffset], header)
+		if offsets[number] < 0 {
+			f.Fatalf("valid PDF fuzz seed is missing object %d", number)
+		}
+	}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+	f.Add(validPDF, uint16(xrefOffset), int32(offsets[1]), int32(offsets[2]), int32(offsets[3]), int32(offsets[4]))
+	f.Add([]byte("1 0 obj\n<< /Type /Catalog >>\nendobj\n"), uint16(0), int32(-1), int32(0), int32(0), int32(0))
+	f.Add([]byte("%PDF-1.7\n"), ^uint16(0), int32(1), int32(2), int32(3), int32(4))
+
+	f.Fuzz(func(t *testing.T, output []byte, xref uint16, first, second, third, fourth int32) {
+		candidateOffsets := []int{0, int(first), int(second), int(third), int(fourth)}
+		_ = validatePDFResourceObjectTypes(output, candidateOffsets, resources, int(xref))
+	})
+}
