@@ -10643,7 +10643,11 @@ func BenchmarkResizePageRegion(b *testing.B) {
 	if err != nil {
 		b.Fatalf("NewSurface: %v", err)
 	}
-	source.RGBA().Fill(color.RGBA{R: 80, G: 120, B: 200, A: 255})
+	for y := 0; y < 1024; y++ {
+		for x := 0; x < 1024; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{R: 80, G: 120, B: 200, A: 255})
+		}
+	}
 	region := image.Rect(128, 96, 896, 928)
 	target := image.Pt(512, 554)
 
