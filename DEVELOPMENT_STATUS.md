@@ -1,3 +1,12 @@
+## Increment 4514 — SVG affine stroke serialization (2026-12-26)
+
+- **Status:** IMPLEMENTED WITH REGRESSION TEST; VALIDATION PENDING.
+- PaintOperation now retains VectorLineWidth separately from LineWidth, preserving original user-space width for vector output while raster rendering continues using its scalar approximation. RectStrokeManyWithMatrix records its original line width.
+- SVG stroke paths and clip regions are inverse-mapped by StrokeCTM and emitted with the CTM applied to the SVG stroke element. Fill paths/clips remain in device space. Dashed paths are split before inverse mapping.
+- Added a regression covering anisotropic scale, original user-space width, and clip geometry.
+- **Validation:** local `go test ./...` remains blocked at compile time by insufficient space on E:\\go-build; zero tests executed. CI state is checked separately.
+- **Next:** implement equivalent PDF path/clip mapping with carefully verified content-stream matrix ordering.
+
 ## Increment 4513 — validated affine path transformation primitive (2026-12-26)
 
 - **Status:** IMPLEMENTED WITH UNIT TESTS; VALIDATION PENDING.
