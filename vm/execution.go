@@ -845,6 +845,7 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 	context.ExecutionStack = executionStack
 	var currentObject object.Object
 	hasCurrentObject := false
+	skipCurrentObjectAttribution := false
 	var operandValuesAtObjectStart []object.Object
 	handlingError := false
 	var originalLanguageError error
@@ -1210,7 +1211,7 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			}
 			handlingError = false
 		}
-		if executeErr == nil || !hasCurrentObject {
+		if executeErr == nil || skipCurrentObjectAttribution || !hasCurrentObject {
 			return
 		}
 		if currentObject.Kind == object.InvalidKind {
@@ -1257,8 +1258,9 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					// Clear the current-object attribution before returning so the
 					// deferred language-error wrapper never inspects its nil payload.
 					if marker == nil {
-						currentObject = object.Object{}
-						hasCurrentObject = false
+						// Keep malformed internal control data out of the deferred
+						// runtime-object attribution path entirely.
+						skipCurrentObjectAttribution = true
 					}
 					return err
 				}
