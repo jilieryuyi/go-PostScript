@@ -134,11 +134,34 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		scaleY = float64(surfaceSize.Height) / bounds.Height()
 	}
 
+	surfaceOrigin := image.Point{}
+	matrix := graphics.Matrix{
+		A:  scaleX,
+		D:  -scaleY,
+		TX: -surfaceBounds.LLX * scaleX,
+		TY: surfaceBounds.URY * scaleY,
+	}
+	if requestedMatrix != nil {
+		// The requested CTM retains the reference surface's global device
+		// coordinates. Move only the compact image rectangle to the matching
+		// integer device offset, rather than translating the CTM itself. This
+		// keeps inverse image transforms and clip sampling bit-for-bit aligned
+		// with a full render while allocating only the selected rectangle.
+		offsetX := math.Round(requestedMatrix.TX - matrix.TX)
+		offsetY := math.Round(requestedMatrix.TY - matrix.TY)
+		if !finite(offsetX, offsetY) || offsetX < float64(-int(^uint(0)>>1)-1) ||
+			offsetX > float64(int(^uint(0)>>1)) || offsetY < float64(-int(^uint(0)>>1)-1) ||
+			offsetY > float64(int(^uint(0)>>1)) {
+			return nil, info, nil, ErrInvalidOptions
+		}
+		surfaceOrigin = image.Pt(int(offsetX), int(offsetY))
+		matrix = *requestedMatrix
+	}
 	var surface *raster.Surface
 	if options.MaxPixels > 0 {
-		surface, err = raster.NewSurfaceWithLimit(surfaceSize.Width, surfaceSize.Height, options.MaxPixels)
+		surface, err = raster.NewSurfaceWithLimitAt(surfaceSize.Width, surfaceSize.Height, options.MaxPixels, surfaceOrigin)
 	} else {
-		surface, err = raster.NewSurface(surfaceSize.Width, surfaceSize.Height)
+		surface, err = raster.NewSurfaceWithLimitAt(surfaceSize.Width, surfaceSize.Height, raster.DefaultMaxPixels, surfaceOrigin)
 	}
 	if err != nil {
 		return nil, info, nil, fmt.Errorf(
@@ -152,20 +175,6 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 	state, err := graphics.NewState(surface)
 	if err != nil {
 		return nil, info, nil, err
-	}
-	matrix := graphics.Matrix{
-		A:  scaleX,
-		D:  -scaleY,
-		TX: -surfaceBounds.LLX * scaleX,
-		TY: surfaceBounds.URY * scaleY,
-	}
-	// A selected canvas may start at a fractional document coordinate. Its
-	// bounds are reconstructed from integer pixel offsets, and multiplying
-	// that reconstructed float by the scale can introduce a tiny rounding
-	// difference in the CTM translation. Preserve the full-render transform
-	// exactly by accepting the matrix computed from the document origin.
-	if requestedMatrix != nil {
-		matrix = *requestedMatrix
 	}
 	if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) {
 		return nil, info, nil, ErrInvalidOptions
