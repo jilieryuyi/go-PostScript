@@ -237,7 +237,7 @@ func TestRunSelectedRasterPageAvoidsAllocatingUnselectedPageCanvas(t *testing.T)
 %%EOF
 `
 	var stdout, stderr bytes.Buffer
-	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", input}, strings.NewReader(""), &stdout, &stderr); err != nil {
+	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil {
 		t.Fatalf("run() selected page: %v; stderr=%q", err, stderr.String())
 	}
 	encoded, err := os.ReadFile(output)
