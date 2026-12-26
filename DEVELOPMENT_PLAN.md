@@ -1,3 +1,11 @@
+## Increment 4760 — tighten regression coverage for PDF text/path arithmetic tails (2026-12-27)
+
+- User validation result for Increment 4759 / parent HEAD `05219af`: full `go test ./... -json -timeout=300s` still failed in 9 tests. The supplied output continues to show reflected FontMatrix text operands serialized as `-0.0035` rather than six-place `-0.003500`, and an affine dashed path endpoint serialized as `0.999999999999996` rather than `1.000000`.
+- The previous bounded relative tolerance (`1e-12), despite its absolute cap, did not absorb all accumulated transform arithmetic seen in the renderer. Increase the relative factor to `1e-9), retaining the `1e-8` absolute ceiling and no absolute floor. This remains magnitude-aware: tiny nonzero values cannot be rounded to zero merely due to a fixed epsilon, and large values cannot receive unbounded tolerance.
+- Add direct formatter regressions for `-0.00350000000001` and `0.999999999999996`, alongside existing sub-picounit and large-coordinate precision cases.
+- **Validation: pending.** Run formatter precision tests, both reflected FontMatrix widthshow tests, affine dashed-stroke clipping test, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Formatter commit: `1394048`; regression commit: `fb9047c`.
+
 ## Increment 4759 — bound PDF decimal normalization for accumulated matrix noise (2026-12-27)
 
 - User validation result for Increment 4758 / parent HEAD `f62da84`: full `go test ./... -json -timeout=300s` failed in 8 tests. The supplied failures show PDF text matrices emitting trimmed fallback decimals (for example `-0.0035` instead of established `-0.003500`) and affine clipping endpoints exposing accumulated arithmetic noise (`0.999999999999996` instead of `1.000000`).
