@@ -12372,3 +12372,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Add regression coverage for out-of-order disjoint ranges, positive/negative membership boundaries, and unchanged caller output order.
 - Increment 4734 and 4735 validation: user reports `go test ./... -json -timeout=300s` passed on HEAD 5829b4ac4363d4dc9b225f5ee18231c0caa378db. This result is user-reported, not independently executed in this GitHub-only session.
 - Validation for Increment 4736 pending: gofmt, focused tests, full suite, and go vet.
+
+
+## Increment 4737 — reuse parsed page-selection state in raster backends (2026-12-27)
+
+- RenderPNGPageSelection and RenderJPEGPageSelection already parse and retain the selector for ordered output assembly; pass that parsed pageSelection directly into the shared callback renderer instead of parsing the same potentially large range list a second time.
+- Move parsing to the renderPagesSelected wrapper for callers that still provide a selector string. The shared callback now accepts parsed selection state and preserves existing option validation, page validation, and output order.
+- This removes a redundant O(r log r) sort plus allocation/copy for raster selection calls with r ranges.
+- User reports `go test ./... -json -timeout=300s` passed on HEAD f2e5379e9cc9bf31ac0c377228fe8c807dd3f1a5, covering Increment 4736. Increment 4737 validation pending.

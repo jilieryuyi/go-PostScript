@@ -10506,3 +10506,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Replaced linear pageSelection.contains scanning with binary search. Large PS/EPS documents with many sparse selection ranges no longer rescan the complete selector for every delivered page.
 - Added coverage for unordered disjoint ranges, positive and negative boundaries, and preserved output order.
 - User reports `go test ./... -json -timeout=300s` passed on the preceding Increment 4735 HEAD; this closes validation reporting for Increments 4734 and 4735. Increment 4736 remains validation pending.
+
+
+## 2026-12-27 — Increment 4737: reuse parsed raster page selectors
+
+- Removed duplicate page-selector parsing from the PNG/JPEG selected-page rendering path. Those APIs already parse the selector to restore caller output order; the same parsed value now flows into the shared page-delivery renderer.
+- `renderPagesSelected` retains its string API and parses once before calling the shared callback helper.
+- Avoids a second sort, range-copy allocation, and parse pass for selectors with many disjoint ranges without changing selection semantics.
+- User reports `go test ./... -json -timeout=300s` passed on the preceding HEAD f2e5379e9cc9bf31ac0c377228fe8c807dd3f1a5. Increment 4737 validation pending.

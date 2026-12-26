@@ -11491,3 +11491,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `pageSelection.contains` uses binary search, reducing per-delivered-page selection checks from O(ranges) to O(log ranges).
 - Regression covers arbitrary caller order, selected/unselected boundaries, and unchanged result ordering.
 - Increment 4734 and 4735: user-reported `go test ./... -json -timeout=300s` pass on their combined HEAD. Increment 4736: validation pending.
+
+
+## Increment 4737 — avoid reparsing raster page selectors
+
+- PNG/JPEG selection paths now reuse the parsed selector for both page membership and output ordering rather than sorting/copying the range list a second time in the shared renderer.
+- The surface-returning wrapper parses its string selector once and passes the parsed value to the callback renderer.
+- Increment 4736: user-reported full-suite test pass. Increment 4737: validation pending.

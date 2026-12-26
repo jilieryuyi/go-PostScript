@@ -116,7 +116,7 @@ func RenderPNGPageSelection(data []byte, options Options, spec string) ([][]byte
 	selection, err := parsePageSelection(spec)
 	if err != nil { return nil, document.Info{}, err }
 	encoded := make(map[int][]byte)
-	info, err := renderPagesSelectedWithCallback(data, options, spec, func(pageIndex int, surface *raster.Surface) error {
+	info, err := renderPagesSelectedWithCallback(data, options, selection, func(pageIndex int, surface *raster.Surface) error {
 		var output bytes.Buffer
 		if err := surface.EncodePNG(&output); err != nil {
 			return fmt.Errorf("render: encode PNG page %d: %w", pageIndex+1, err)
@@ -147,7 +147,7 @@ func RenderJPEGPageSelection(data []byte, quality int, background color.Color, o
 	selection, err := parsePageSelection(spec)
 	if err != nil { return nil, document.Info{}, err }
 	encoded := make(map[int][]byte)
-	info, err := renderPagesSelectedWithCallback(data, options, spec, func(pageIndex int, surface *raster.Surface) error {
+	info, err := renderPagesSelectedWithCallback(data, options, selection, func(pageIndex int, surface *raster.Surface) error {
 		var output bytes.Buffer
 		if err := surface.EncodeJPEG(&output, quality, background); err != nil {
 			return fmt.Errorf("render: encode JPEG page %d: %w", pageIndex+1, err)

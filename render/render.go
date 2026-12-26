@@ -239,8 +239,12 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 // to the document-wide device grid, preserving pixel phase without allocating
 // the potentially enormous union of unselected page boxes.
 func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil {
+		return nil, document.Info{}, err
+	}
 	var pages []*raster.Surface
-	info, err := renderPagesSelectedWithCallback(data, options, spec, func(_ int, surface *raster.Surface) error {
+	info, err := renderPagesSelectedWithCallback(data, options, selection, func(_ int, surface *raster.Surface) error {
 		pages = append(pages, surface)
 		return nil
 	})
@@ -254,9 +258,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 // after each showpage. Consumers that encode pages can release each RGBA
 // surface before the interpreter advances, rather than retaining every
 // selected page surface until the complete document has executed.
-func renderPagesSelectedWithCallback(data []byte, options Options, spec string, deliver func(int, *raster.Surface) error) (document.Info, error) {
-	selection, err := parsePageSelection(spec)
-	if err != nil { return document.Info{}, err }
+func renderPagesSelectedWithCallback(data []byte, options Options, selection pageSelection, deliver func(int, *raster.Surface) error) (document.Info, error) {
 	if err := validateRenderOptions(options); err != nil { return document.Info{}, err }
 	metadata, err := document.Parse(data)
 	if err != nil { return metadata, err }
