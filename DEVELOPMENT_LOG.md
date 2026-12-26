@@ -18032,3 +18032,11 @@ The initial inventory note overstated the object package production-file count. 
 - Validation pending: this GitHub editing session cannot execute Go commands; run selector, PDF/raster page-selection, full-suite, and vet checks on this commit.
 
 - Follow-up hardening during Increment 4732: corrected the sorted overlap scan to track the maximum end across all earlier ranges, not merely the immediately previous range. This catches nested overlap chains such as `1-10,2-3,4-5`.
+
+
+## 2026-12-27 — Increment 4733: avoid sparse page-selection index over-allocation
+
+- Changed PNG and JPEG page-selection result assembly to pass `len(encoded)` as the index slice capacity hint instead of `selection.max` (the highest requested page number).
+- Explicit selections still enumerate the original ordered ranges; all-pages selections still sort map keys into document order.
+- This removes potentially disproportionate upfront allocation for sparse high-page selections without changing selected output ordering.
+- Validation pending: the user's latest full-suite pass applies to the preceding revision; this GitHub-only session cannot execute Go tests or `go vet`.
