@@ -69,7 +69,9 @@ Increment 4526 extends the multi-page BoundingBox workstream: decoded PNG and JP
 
 Increments 4526–4527 add observable page-local content assertions for encoded PNG/JPEG output and explicit document-HiRes fallback coverage for pages without local DSC bounds. Both are committed but unvalidated.
 
-Next action: run the focused encoded-page and page-bounds tests, full Go suite, and `go vet ./...`; then continue cross-backend multi-page HiResBoundingBox validation.
+Increment 4528 records the user's successful `go test ./... -json -timeout=300s` run after Increments 4526–4527. This is user-reported validation for the current working revision; it is not an independently executed result in this GitHub-only editing session. `go vet ./...` and independent PDF/SVG visual checks remain outstanding.
+
+Next action: extend multi-page document/page-local HiResBoundingBox fallback assertions across SVG and PDF page geometry, preserving per-page precedence and validating serialized page dimensions/transforms.
 
 ## Increment 4524 — affine transform expectation corrections
 
@@ -1405,3 +1407,11 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Verify fractional bounds feed `RasterDimensionsAt`, while a sibling page's explicit integer `PageBoundingBox` retains precedence over document-level bounds.
 - Acceptance: focused `TestPageBoundsAtFallsBackToDocumentHiResBounds`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - Test committed; validation pending.
+
+
+## Increment 4528 — record full-suite verification
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing after the HiRes document-bounds fallback regression.
+- This is a user-reported result; no independent Go execution is available in this GitHub editing session.
+- `go vet ./...` and independent PDF/SVG rendering checks remain unverified.
+- Next: extend HiResBoundingBox page-local fallback coverage to vector page geometry in SVG/PDF, including fractional origins and page-local override precedence.
