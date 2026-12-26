@@ -1652,7 +1652,7 @@ func operatorRectStroke(context *ExecutionContext) error {
 
 	top, _ := stack.Peek(0)
 	var rectangles [][4]float64
-	var matrix graphics.Matrix
+	matrix := graphics.Identity()
 	useMatrix := false
 	operandCount := 1
 
@@ -1778,18 +1778,7 @@ func operatorRectStroke(context *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	originalCTM := state.CTM()
-	if useMatrix {
-		if err := state.ConcatCTM(matrix); err != nil {
-			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke matrix: %v", err))
-		}
-	}
-	strokeErr := state.RectStrokeMany(rectangles)
-	if useMatrix {
-		if restoreErr := state.SetCTM(originalCTM); restoreErr != nil {
-			return restoreErr
-		}
-	}
+	strokeErr := state.RectStrokeManyWithMatrix(rectangles, matrix)
 	if strokeErr != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke: %v", strokeErr))
 	}
