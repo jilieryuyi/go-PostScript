@@ -174,7 +174,7 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 		}
 		return result, len(result) > 0
 	}
-	if strings.HasPrefix(name, "uni") && len(name) > 7 && (len(name)-3)%4 == 0 {
+	if strings.HasPrefix(name, "uni") && len(name) >= 7 && (len(name)-3)%4 == 0 {
 		units := make([]uint16, 0, (len(name)-3)/4)
 		for offset := 3; offset < len(name); offset += 4 {
 			value, err := strconv.ParseUint(name[offset:offset+4], 16, 16)
