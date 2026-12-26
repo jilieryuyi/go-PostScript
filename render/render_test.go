@@ -2253,8 +2253,20 @@ func TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends(t *testing.T
 	if err != nil {
 		t.Fatalf("decode PNG: %v", err)
 	}
-	if got := color.RGBAModel.Convert(raster.At(1, 2)).(color.RGBA); got != (color.RGBA{G: 255, A: 255}) {
-		t.Fatalf("raster overlap pixel = %+v; want final green vector paint", got)
+	greenPixels, redPixels := 0, 0
+	for y := raster.Bounds().Min.Y; y < raster.Bounds().Max.Y; y++ {
+		for x := raster.Bounds().Min.X; x < raster.Bounds().Max.X; x++ {
+			got := color.RGBAModel.Convert(raster.At(x, y)).(color.RGBA)
+			if got == (color.RGBA{G: 255, A: 255}) {
+				greenPixels++
+			}
+			if got == (color.RGBA{R: 255, A: 255}) {
+				redPixels++
+			}
+		}
+	}
+	if greenPixels == 0 || redPixels != 0 {
+		t.Fatalf("raster compositing found %d final green pixels and %d exposed red image pixels; want green vector to cover the red image", greenPixels, redPixels)
 	}
 
 	var svgOutput bytes.Buffer
