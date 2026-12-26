@@ -12275,10 +12275,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add regressions for a short prefix write and a short final-quote write.
 - [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
 - [ ] Run gofmt on `render/svg.go` and `render/render_test.go`.
-- [ ] Run `go test ./render -run '^(TestWriteSVGPNGDataURIStreamsTransparentImage|TestWriteSVGPNGDataURIRejectsShortWrites)
-- **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
- -count=1` and `go vet ./...`.
-- **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.** GitHub source editing cannot execute Go commands.
+- [ ] Run `go test ./render -run '^(TestWriteSVGPNGDataURIStreamsTransparentImage|TestWriteSVGPNGDataURIRejectsShortWrites)$' -count=1` and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.**
 - **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
 
 
