@@ -3204,7 +3204,7 @@ func TestRectStrokeManyWithMatrixScalesRasterPen(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(10, 9); got.A == 0 {
 		t.Fatalf("scaled stroke did not paint its outer edge pixel: %+v", got)
 	}
-	if got := state.LineWidth(); got != 4 {
+	if got := state.lineWidth; got != 4 {
 		t.Fatalf("rectstroke changed caller line width to %v; want 4", got)
 	}
 }
