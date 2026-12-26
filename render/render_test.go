@@ -12365,12 +12365,24 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	if err := validateFixture(wrongColorSpace); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
 		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
 	}
-	validMaskStream := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples))
-	invalidMaskStream := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples)+1, string(alphaSamples))
-	wrongStreamLength := bytes.Replace(output.Bytes(), []byte(validMaskStream), []byte(invalidMaskStream), 1)
-	if bytes.Equal(wrongStreamLength, output.Bytes()) {
-		t.Fatal("soft-mask stream-length mutation did not apply")
+	validMaskObject := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples))
+	invalidMaskObject := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples)+1, string(alphaSamples))
+	maskObjectStart := bytes.Index(output.Bytes(), []byte("8 0 obj\n"))
+	if maskObjectStart < 0 {
+		t.Fatal("soft-mask object 8 header not found")
 	}
+	maskObjectEnd := bytes.Index(output.Bytes()[maskObjectStart:], []byte("endobj"))
+	if maskObjectEnd < 0 {
+		t.Fatal("soft-mask object 8 terminator not found")
+	}
+	maskObjectEnd += maskObjectStart
+	maskObject := output.Bytes()[maskObjectStart:maskObjectEnd]
+	wrongMaskObject := bytes.Replace(maskObject, []byte(validMaskObject), []byte(invalidMaskObject), 1)
+	if bytes.Equal(wrongMaskObject, maskObject) {
+		t.Fatalf("soft-mask object 8 does not contain expected stream fixture %q", validMaskObject)
+	}
+	wrongStreamLength := append([]byte(nil), output.Bytes()...)
+	copy(wrongStreamLength[maskObjectStart:maskObjectEnd], wrongMaskObject)
 	assertDiagnostic("wrong soft-mask stream length", wrongStreamLength, "image object 7 soft-mask object 8 is invalid")
 	if err := validateFixture(wrongStreamLength); err == nil || !strings.Contains(err.Error(), "stream error=") {
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
