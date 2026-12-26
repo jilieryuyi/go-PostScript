@@ -6963,3 +6963,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: 71464b8fcbae56318efb777d49d838f4fabd52f9.
 - Validation: no local Go toolchain in this session; the test has not been executed here. Run `gofmt -w render/render_test.go`, then `go test ./render -run 'TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage' -count=1 -v`, then the full `go test ./... -json -timeout=300s`.
 - Next: if the corrected fixture still fails, inspect actual decoded pixel bounds and SVG image transforms before changing renderer behavior.
+
+
+## Increment 4290 — correct padded RGB image data in skipped-page parity fixture
+
+- Fixed `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage`: each 2×2 RGB `colorimage` declares an 8-byte scanline, so its source must contain 16 bytes (two 6-byte RGB rows plus two padding bytes per row). The fixture supplied only 12 bytes, leaving the second scanline incomplete and allowing both rendered pages to collapse to identical output.
+- Replaced the truncated samples with complete, deliberately distinct opaque red and blue scanlines. The test continues to assert that selected page 2 exactly matches full-render page 2 and that page 1/page 2 outputs differ for both PNG and SVG.
+- **Validation:** source and fixture byte counts were checked during the edit. The GitHub editing environment does not provide a local Go toolchain, so `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage$' -count=1` and `go test ./... -json -timeout=300s` remain to be run in a Go environment.
+- **Next:** run the focused regression and full suite; if either still fails, inspect the decoded page pixels and SVG image payloads before changing renderer semantics.
