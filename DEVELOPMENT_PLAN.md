@@ -6448,3 +6448,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: this test-only increment has not been executed in this GitHub-only session; prior user-reported full-suite pass applies to the preceding HEAD.
 - Status: coverage only; production image decoding remains unchanged.
 - Next: validate cross-backend gray image conversion, then inspect additional EPS Level 2 color-space and image Decode edge cases.
+
+
+## Increment 4262 — verify inverted DeviceGray Decode across vector backends (2026-12-26)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main `3c06f61913b373a4fa0ac78aa04d996592cea49c`, validating the prior procedure-backed DeviceGray conversion regression.
+- [x] Identified the remaining Decode coverage gap: DeviceGray procedure and direct data sources are tested with the identity Decode mapping, while the existing non-identity Decode regression exercises RGB only.
+- [x] Add a two-sample DeviceGray ImageType 1 direct DataSource with inverted `/Decode [1 0]`; assert the transformed samples in raster PNG, SVG's embedded PNG, and PDF's DeviceGray image stream.
+- [ ] Run gofmt, focused regression, and full suite.
+- Validation: new regression not executed in this GitHub-only session; the user-reported pass applies to the preceding HEAD.
+- Status: test-only coverage; no production decoder changes.
+- Next: validate DeviceGray Decode inversion, then continue image Decode boundary and conversion fidelity checks.
