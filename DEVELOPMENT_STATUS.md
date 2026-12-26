@@ -2589,3 +2589,18 @@
 - **Assertions:** four exact RGBA pixels.
 - **Commit:** `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
 - **Validation:** not run in the GitHub editing environment. Run `go test ./graphics -run '^TestImageDecodeReadsOneBitInterleavedRGBRows$' -count=1 -v`, then the full suite.
+
+## Main-branch status reconciliation — 2026-12-26
+
+The development plan has advanced beyond the older increment history above. The following recent work is present in the plan and repository:
+
+- **Increment 4289:** compact PDF indirect-reference graph and iterative reachability validation, including shared/cyclic references.
+- **Increments 4290–4291:** larger opaque multi-page PDF benchmarks and scanline-based PDF raster sample extraction/digesting. No benchmark speedup is claimed without measurements.
+- **Increment 4292:** validate mutable RGBA backing storage before SVG embedded-image encoding.
+- **Increments 4293–4294:** validate RGBA storage before PNG/JPEG encoding and before Surface.Fill, preventing malformed exposed buffers from reaching standard-library drawing/encoding operations.
+- **Increment 4295:** reject raster allocations whose RGBA row or complete backing-store byte counts overflow platform int.
+- **Increment 4296:** add nil-receiver/zero-value Surface lifecycle tests and verify Fill(nil) is a no-op; test commit is recorded in DEVELOPMENT_PLAN.md.
+
+The user reports go test ./... -json -timeout=300s passes on the preceding main revision. Increment 4296 is newly committed and still requires formatting plus focused and full-suite execution. No local Go execution is available in this GitHub editing session, so no new test pass is claimed here.
+
+Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next product-facing work should return to real PS/EPS rendering compatibility after the Increment 4296 tests are validated; code coverage remains a long-term target, not a feature gate.
