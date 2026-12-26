@@ -16812,3 +16812,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reports allocations and serialized PDF bytes per operation. It deliberately makes no performance claim until run with `-benchmem` on a Go runtime.
 - User reports `go test ./... -json -timeout=300s` passes on the parent revision. New benchmark compilation/execution and the full suite remain pending because this GitHub editing session has no Go execution environment.
 - Next: run the new benchmark with `-benchmem`, compare repeated versus unique resource workloads, then return to production conversion compatibility work rather than continuing serializer-only optimization without measured evidence.
+
+
+## Increment 4452 — make unique alpha benchmark keys collision-free
+
+- Corrected the combined PDF resource benchmark's unique-resource case to assign alpha values directly from page indices. This gives 256 distinct valid 8-bit ExtGState keys for the 256-page workload; the previous modulo pattern repeated 64 alpha values and understated the unique-state workload.
+- The shared-resource case continues to use one alpha value across all pages. Image alpha samples and soft-mask sharing remain part of the same workload.
+- This is a benchmark-fixture correction, not a production renderer change. Run the focused benchmark with `-benchmem` and the full suite before interpreting measurements.
+- The current session still has no Go execution facility; no new test or benchmark execution is claimed.
