@@ -1,3 +1,11 @@
+## Increment 4487 — fix missing bytes import in DOS EPS fuzz test
+
+- **Status:** COMPILATION ISSUE REPORTED BY USER; IMPORT FIX COMMITTED; REVALIDATION PENDING.
+- The user reported that the full test command failed during compilation with `undefined: bytes` at the `bytes.HasPrefix` assertion in `FuzzExtractPostScriptDOSHeader`. The fuzz target used the package without importing it.
+- Added the missing standard-library `bytes` import to `document/document_test.go`. No production code or fuzz assertions were changed.
+- **Validation:** the reported failure is a compile-time error, not a failing test case. The import correction has been committed, but no local Go toolchain is available here; the corrected package and full suite have not yet been run.
+- **Next:** rerun `go test ./... -json -timeout=300s`. If compilation succeeds, run both document fuzz seed targets and the bounded fuzz campaigns already listed in Increment 4486.
+
 ## Increment 4486 — fuzz raster dimension arithmetic
 
 - **Status:** RASTER GEOMETRY FUZZ TARGET COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; NEW TARGET VALIDATION PENDING.
