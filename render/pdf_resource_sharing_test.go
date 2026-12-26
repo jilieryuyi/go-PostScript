@@ -298,15 +298,17 @@ func TestValidatePDFRasterPageStructureAllowsIdenticalSharedSoftMasks(t *testing
 }
 
 func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
-	surface, err := raster.NewSurface(2, 1)
+	surface, err := raster.NewSurfaceWithLimitAt(2, 2, 4, image.Pt(7, 11))
 	if err != nil {
 		t.Fatal(err)
 	}
 	pixels := surface.RGBA()
-	pixels.SetRGBA(0, 0, color.RGBA{R: 64, G: 32, B: 16, A: 128})
-	pixels.SetRGBA(1, 0, color.RGBA{R: 7, G: 11, B: 13, A: 255})
+	pixels.SetRGBA(7, 11, color.RGBA{R: 64, G: 32, B: 16, A: 128})
+	pixels.SetRGBA(8, 11, color.RGBA{R: 7, G: 11, B: 13, A: 255})
+	pixels.SetRGBA(7, 12, color.RGBA{R: 32, G: 16, B: 8, A: 64})
+	pixels.SetRGBA(8, 12, color.RGBA{R: 17, G: 19, B: 23, A: 255})
 
-	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 1)
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 2)
 	if err != nil {
 		t.Fatalf("buildRasterPagesPDF: %v", err)
 	}
@@ -366,7 +368,7 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	if !bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")) {
 		t.Fatalf("image object %d is not DeviceRGB: %s", imageObject, imageBody)
 	}
-	wantRGB := []byte{128, 64, 32, 7, 11, 13}
+	wantRGB := []byte{128, 64, 32, 7, 11, 13, 128, 64, 32, 17, 19, 23}
 	if got := decodedStream(imageObject); !bytes.Equal(got, wantRGB) {
 		t.Fatalf("decoded PDF RGB samples = %v, want %v", got, wantRGB)
 	}
@@ -375,7 +377,7 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	if !bytes.Contains(maskBody, []byte("/ColorSpace /DeviceGray")) {
 		t.Fatalf("soft-mask object %d is not DeviceGray: %s", maskObject, maskBody)
 	}
-	wantAlpha := []byte{128, 255}
+	wantAlpha := []byte{128, 255, 64, 255}
 	if got := decodedStream(maskObject); !bytes.Equal(got, wantAlpha) {
 		t.Fatalf("decoded PDF alpha samples = %v, want %v", got, wantAlpha)
 	}
