@@ -11182,3 +11182,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing tests cover writer-error propagation, short writes, and JPEG decoding; no new test file.
 - Commit: `befb9f252072196681d85e60b4d759a69e46d755`.
 - Focused tests and full `go test ./... -json -timeout=300s` have not been executed in this editing environment.
+
+
+## Increment 4323 — PNG short-write handling implemented; validation pending
+- `raster.Surface.EncodePNG` detects non-conforming short writes and returns wrapped `io.ErrShortWrite`.
+- Existing `TestRenderRasterBackendsReportShortWrites` covers the exact regression.
+- Commit: `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
+- Focused and full Go tests still need to be executed; no pass is claimed.
