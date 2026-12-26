@@ -1,3 +1,11 @@
+## Increment 4230 — bypass object attribution for typed nil execution markers (2026-12-26)
+
+- **Status:** NIL-MARKER DEFERRED-ERROR PATH HARDENED; LOCAL EXECUTION PENDING.
+- **Reported failure:** `TestInterpreterRejectsNilExecutionMarkerAndRestoresContext` panicked while returning the expected malformed-marker error. The failing input is a marker object whose interface payload contains a typed nil `*executionMarker`.
+- **Change:** when marker validation rejects a typed nil marker, clear `currentObject` and `hasCurrentObject` before returning the validation error. This prevents the deferred current-object attribution/recovery path from treating malformed internal control data as an executable runtime object. The outer execution transaction still restores `context.ExecutionStack` and clears the interpreter execution stack.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/execution.go`, then `go test ./vm -run 'TestInterpreterRejectsNilExecutionMarkerAndRestoresContext|TestExecutionStackNilMarkerPayloadIsIgnoredSafely' -count=1`, followed by `go test ./... -json -timeout=300s`.
+- **Next:** verify this exact malformed-marker regression, then return to the pending image-procedure execution-budget cleanup issue.
+
 ## Increment 4229 — unwind all image-procedure operands on budget exhaustion (2026-12-26)
 
 - **Status:** RUNTIME CLEANUP HARDENING COMMITTED; LOCAL EXECUTION PENDING.
