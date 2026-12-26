@@ -19920,6 +19920,21 @@ func TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder(t *test
 	}
 }
 
+func TestPageSelectionIndicesHandlesMaximumPageWithoutIntegerWrap(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	selection, err := parsePageSelection(strconv.Itoa(maxInt))
+	if err != nil {
+		t.Fatalf("parse maximum page selection: %v", err)
+	}
+	indices := selection.indices(maxInt)
+	if want := []int{maxInt - 1}; !reflect.DeepEqual(indices, want) {
+		t.Fatalf("maximum-page indices = %v, want %v", indices, want)
+	}
+	if cap(indices) != 1 {
+		t.Fatalf("maximum-page index capacity = %d, want 1", cap(indices))
+	}
+}
+
 func TestPageSelectionIndicesAvoidsFullDocumentCapacityForSparseRanges(t *testing.T) {
 	selection, err := parsePageSelection("900001,3-4")
 	if err != nil {
