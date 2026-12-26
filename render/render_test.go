@@ -4606,6 +4606,150 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 	}
 }
 
+func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
+		"%%Page: 1 1\n%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"1 0 0 setrgbcolor 2 2 true [2 0.5 1 3 0 0] <8040> imagemask\nshowpage\n" +
+		"%%Page: 2 2\n%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"0 0 1 setrgbcolor 2 2 false [2 0.5 1 3 1 0] <8040> imagemask\nshowpage\n%%EOF\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if decoded.Bounds().Empty() {
+			t.Errorf("PNG page %d has empty bounds", index+1)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 100, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if decoded.Bounds().Empty() {
+			t.Errorf("JPEG page %d has empty bounds", index+1)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	var svgPayloads [2][]byte
+	var svgAlpha [2][]byte
+	for pageIndex, page := range svgPages {
+		decoder := xml.NewDecoder(bytes.NewReader(page))
+		imageCount := 0
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", pageIndex+1, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			imageCount++
+			attributes := make(map[string]string)
+			for _, attribute := range element.Attr {
+				attributes[attribute.Name.Local] = attribute.Value
+			}
+			if !strings.HasPrefix(attributes["clip-path"], "url(#image-clip-") {
+				t.Errorf("SVG page %d image clip-path = %q; want page-local image clip", pageIndex+1, attributes["clip-path"])
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attributes["href"], prefix) {
+				t.Fatalf("SVG page %d image href = %q; want embedded PNG", pageIndex+1, attributes["href"])
+			}
+			payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(attributes["href"], prefix))
+			if decodeErr != nil {
+				t.Fatalf("decode SVG page %d image data: %v", pageIndex+1, decodeErr)
+			}
+			embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+			if decodeErr != nil {
+				t.Fatalf("decode SVG page %d embedded PNG: %v", pageIndex+1, decodeErr)
+			}
+			svgPayloads[pageIndex] = payload
+			for y := 0; y < embedded.Bounds().Dy(); y++ {
+				for x := 0; x < embedded.Bounds().Dx(); x++ {
+					pixel := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+					svgAlpha[pageIndex] = append(svgAlpha[pageIndex], pixel.A)
+				}
+			}
+		}
+		if imageCount != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1", pageIndex+1, imageCount)
+		}
+	}
+	if bytes.Equal(svgPayloads[0], svgPayloads[1]) {
+		t.Error("SVG pages have identical embedded mask image payloads; want page-specific polarity/color samples")
+	}
+	if bytes.Equal(svgAlpha[0], svgAlpha[1]) {
+		t.Error("SVG pages have identical embedded alpha masks; want opposite imagemask polarity")
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 4 {
+		t.Fatalf("PDF image and soft-mask XObject count = %d; want 4", got)
+	}
+	if got := bytes.Count(pdf, []byte("/SMask ")); got != 2 {
+		t.Fatalf("PDF soft-mask references = %d; want 2", got)
+	}
+	if got := bytes.Count(pdf, []byte("/Im1 Do")); got != 2 {
+		t.Fatalf("PDF page-local image paints = %d; want 2", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(rgbStreams) != 2 || len(maskStreams) != 2 {
+		t.Fatalf("PDF RGB/soft-mask streams = %d/%d; want 2/2", len(rgbStreams), len(maskStreams))
+	}
+	if bytes.Equal(maskStreams[0], maskStreams[1]) {
+		t.Errorf("PDF page-local soft masks are identical: %v", maskStreams[0])
+	}
+	if !bytes.Equal(maskStreams[0], []byte{255, 0, 0, 255}) {
+		t.Errorf("PDF first page alpha samples = %v; want [255 0 0 255]", maskStreams[0])
+	}
+	if !bytes.Equal(maskStreams[1], []byte{0, 255, 255, 0}) {
+		t.Errorf("PDF second page alpha samples = %v; want [0 255 255 0]", maskStreams[1])
+	}
+	if bytes.Equal(rgbStreams[0], rgbStreams[1]) {
+		t.Errorf("PDF page-local RGB image streams are identical: %v", rgbStreams[0])
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
