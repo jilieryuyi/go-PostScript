@@ -243,17 +243,22 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, metadata, ErrMissingPageBounds
 	}
 
-	// Bound the execution canvas and raster scale to selected pages. Align
-	// the selected union to the document-wide pixel lattice so its integer
-	// device-space origin preserves sampling phase relative to a full render.
+	// Bound the execution canvas and raster scale to selected pages. A full
+	// render keeps its historical, unaligned bounds so fractional page origins
+	// retain the established outward-rounded crop dimensions. A selection is
+	// aligned to the full render's raster origin (not the document box), which
+	// preserves the same global pixel lattice without allocating other pages.
 	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
 	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil {
 		return nil, metadata, err
 	}
-	surfaceBounds, err = alignBoundsToRasterGrid(documentBounds, surfaceBounds, scaleX, scaleY)
-	if err != nil {
-		return nil, metadata, err
+	if !selection.all {
+		fullRasterBounds := expandedPageBounds(metadata, documentBounds)
+		surfaceBounds, err = alignBoundsToRasterGrid(fullRasterBounds, surfaceBounds, scaleX, scaleY)
+		if err != nil {
+			return nil, metadata, err
+		}
 	}
 	matrix := graphics.Matrix{
 		A:  scaleX,
