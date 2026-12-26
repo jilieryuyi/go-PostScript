@@ -3358,3 +3358,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - Result: all tests passed, including CLI selection of an execution-delivered trailing page beyond the DSC-declared page count across PNG, JPEG, SVG, and PDF.
 - This closes Increment 4379 validation.
+
+
+## Increment 4380 — document execution-based CLI page numbering (2026-12-26)
+
+- **Status:** documentation and formatting cleanup committed; runtime validation pending.
+- Clarify in README that `-pages` is resolved against pages actually delivered by PostScript execution, not only DSC `%%Pages` declarations or `%%Page` comments. Explicitly document that an implicit final page emitted at interpreter exit can be selected.
+- Restore gofmt-compatible standard-library import ordering in `cmd/gops/main.go` after the recent CLI selection changes.
+- Commits: `bc6c6ca5e2a53deadc82a2d49a5b46efbb9fecc7` (import order), `9ba61889c8758e84825f3787ef85ea1de3b72714` (README).
+- **Validation:** pending gofmt check and full Go suite on this revision. Increment 4379 full-suite pass was user-confirmed on `f74651b63fa9d0b0e2f50cd38a824feb8192a151`.
