@@ -3299,3 +3299,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - Result: all tests passed, including the descending DSC JPEG selection regression added in Increment 4376.
 - This closes the pending validation for Increment 4376; no failure is outstanding from that run.
+
+
+## Increment 4377 — non-leading descending DSC page selection coverage (2026-12-26)
+
+- **Status:** regression test committed; runtime validation pending.
+- Extend `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder` with selected pages 2 and 3, in addition to page 1.
+- For both selections, verify PNG, JPEG, and SVG return exactly one page and byte-match the corresponding page from full execution-order output. Verify SVG contains the expected page-local text (B or C).
+- Verify PDF returns one page and its extracted page content contains only the selected execution page's glyph, excluding glyphs from the other two pages.
+- This checks that non-leading selection indices map to delivered execution order rather than sorting by DSC ordinals. No production code changed.
+- Commits: `9293495fb9085e8c8e727062ca56d18e1c1fffab` (coverage), `62a8477ec6521165c11bde407eef2aeb5a3c5dea` (explicit SVG text assertion).
+- **Validation:** pending focused regression and full-suite run on this revision.
+- Increment 4376 validation was confirmed by the user: `go test ./... -json -timeout=300s` passed on revision `cca1650d5597cb3709aa7dae47256c7924d0b169`.
