@@ -331,3 +331,11 @@
 - Validation: the user's reported full-suite pass is the pre-change baseline. The new focused regression and full suite must be executed on this exact revision before it is marked verified.
 
 - Strengthened the fixture with distinct Helvetica, Courier, and Times-Roman page fonts so selected PDF font-object count detects neighboring-page font leakage. The content stream is tokenized directly from the selected page's object 4, without depending on an undefined helper.
+
+## Increment 4368 — correct PDF paint-order test indexing
+
+- Record the user's failure report for TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages.
+- Root cause: the test searched the remaining operator suffix for `/Im1 Do`, then incorrectly stored the current scan index, making the image index zero even when the image operator occurred later.
+- Correct both selected-page PDF order assertions to record the index only when the current token is `/Im1` and the following token is `Do`.
+- Reviewed the test file for the same suffix-search/index mismatch; both affected assertions were corrected.
+- Validation is pending on this exact revision. The reported failure is the evidence for the defect; do not mark the corrected tests passing without a new run.
