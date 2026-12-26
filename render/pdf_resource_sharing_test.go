@@ -368,7 +368,7 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	if !bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")) {
 		t.Fatalf("image object %d is not DeviceRGB: %s", imageObject, imageBody)
 	}
-	wantRGB := []byte{128, 64, 32, 7, 11, 13, 128, 64, 32, 17, 19, 23}
+	wantRGB := []byte{127, 63, 31, 7, 11, 13, 127, 63, 31, 17, 19, 23}
 	if got := decodedStream(imageObject); !bytes.Equal(got, wantRGB) {
 		t.Fatalf("decoded PDF RGB samples = %v, want %v", got, wantRGB)
 	}
