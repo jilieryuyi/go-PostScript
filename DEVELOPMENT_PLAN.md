@@ -2003,3 +2003,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The renderer intentionally wraps page paint events in a `<g transform="...">`; embedded `<image>` nodes are therefore descendants, not direct root children. The previous test structs silently decoded zero images despite valid serialized image elements.
 - Keep all image count, embedded PNG payload, affine matrix, clipping, and transparency assertions intact; this is a test-fixture XML traversal correction, not a renderer behavior change.
 - Validation: pending user/local execution of focused SVG image regressions and `go test ./... -json -timeout=300s`. This GitHub editing session cannot execute Go commands; no pass is claimed.
+
+
+## Increment 4605 — robust nested SVG image test decoding
+
+- The previous xml path-only correction did not resolve the user's rerun: all three reported SVG image counts remained zero. Do not treat that attempted correction as validated.
+- Replaced all 12 image-only XML test structs with a shared svgTestImageDocument custom decoder. It walks XML tokens and collects every element whose local name is image, including images nested below page transform and clipping groups.
+- The shared image record retains href, transform, clip-path, width, and height attributes, so existing resource, affine matrix, clipping, and geometry assertions remain active.
+- This is confined to test XML traversal; production SVG serialization is unchanged because the reported SVG strings already contain embedded image elements.
+- Validation: pending user/local execution. GitHub editing tools cannot run Go tests; no pass is claimed.
