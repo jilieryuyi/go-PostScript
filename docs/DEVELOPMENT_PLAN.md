@@ -11912,3 +11912,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run TestRenderPDFEPSAffineDashedStrokeWithPoppler, TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip, and go test ./... -json -timeout=300s. GitHub file editing cannot execute Go tests; no passing result is claimed.
 - Implementation scope: regression fixture correction only; production rendering behavior is unchanged unless subsequent independent rendering demonstrates a backend defect.
 - [x] Follow-up source review caught and corrected an escaped-newline typo in the generated PostScript clip fixture; the source now emits a real line break before the transform.
+
+## Increment 4685 — make affine clip regression intersect visible dash runs (2026-12-27)
+
+- [x] Narrow the rotated post-CTM clip's local X maximum from 32 to 20, so it cuts the transformed stroked segment earlier and does not merely remove a trailing interval that can coincide with dash gaps.
+- [x] Keep the pixel assertion strict: clipped output must remain nonempty and contain fewer painted pixels than the unclipped output.
+- [x] Correct the singular-CTM PDF test to compare content-stream coordinates (Y=2..4) under the emitted page flip matrix; these map to device coordinates Y=18..16 on a 20-point page.
+- [ ] Execute both focused tests and the complete Go test suite. The GitHub editing connection cannot run Go commands; results remain unverified.
+- Implementation scope: regression fixture and coordinate-space assertion corrections; no production backend behavior changed in this increment.
