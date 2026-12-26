@@ -1,3 +1,12 @@
+## Increment 4229 — guard malformed execution-marker error attribution (2026-12-26)
+
+- Fixed the `ExecuteWithOptions` deferred error-handler wrapping path: it previously called `withRuntimeObject` before checking `skipCurrentObjectAttribution`, so a typed-nil execution marker could still be dereferenced while an error handler was active.
+- Error-handler failures now retain their original error and are wrapped with runtime-object attribution only when a current object exists and attribution has not been explicitly suppressed.
+- Reused the existing regression `TestInterpreterRejectsNilExecutionMarkerAndRestoresContext`; no assertion was weakened or removed.
+- Commit: `cc8c26df87c05a0243804edcbb27d2a1b2320b35`.
+- Validation: not executable in the GitHub editing environment. The fix must be verified with `go test ./vm -run '^TestInterpreterRejectsNilExecutionMarkerAndRestoresContext$' -count=1` followed by `go test ./... -json -timeout=300s`. Do not claim either passed until run.
+- Next: verify the nil-marker regression and full suite, then resume the highest-value PS/EPS conversion fidelity gap rather than expanding unrelated language coverage.
+
 ## Increment 4228 — Level 2 image dictionaries and Decode mapping (2026-12-26)
 
 - User-confirmed validation baseline before this increment: `go test ./... -json -timeout=300s` passed.
