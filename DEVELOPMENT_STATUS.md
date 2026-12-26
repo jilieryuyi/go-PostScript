@@ -4108,3 +4108,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This closes the immediate coverage gap left by Increment 4577: singular affine fallback is now checked for both solid and dashed strokes across both vector backends.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been independently executed in this environment; validation of this commit remains pending.
 - Next: inspect closed-subpath seam handling and cap/join parity for dashed vector strokes, then move to EPS fixture-level cross-backend rendering comparisons.
+
+
+## Increment 4579 — closed dash seam and vector stroke-style parity
+
+- Added `TestVectorBackendsPreserveClosedDashSeamAndStrokeStyle` to the existing render regression suite.
+- Uses a closed 11-by-10 contour with a `[2 2]` dash pattern whose final on-run meets the initial on-run at the close-path seam. The test checks that the seam is serialized as one continuous partial run (not two capped subpaths), has no duplicate seam endpoint, and is not incorrectly marked as a fully closed dash.
+- Checks SVG/PDF subpath counts and the serialized square cap, bevel join, and miter limit values, guarding against backend drift in stroke-style state while dash geometry is expanded.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed in this environment; validation of this commit remains pending.
+- Next: add an explicit zero-length dash-entry matrix (especially zero-length off intervals) and exercise native and flattened paths through both vector serializers; then compare EPS fixtures across raster/SVG/PDF output.
