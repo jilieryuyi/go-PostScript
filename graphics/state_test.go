@@ -5140,9 +5140,13 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 						// Butt-capped segments include only their closed longitudinal
 						// interval. Do not clamp a near-outside projection to an endpoint:
 						// that would silently turn the endpoint into a round cap.
-						if projection < 0 || projection > 1 {
+						// Permit only inverse-transform round-off at a mathematically
+						// exact endpoint; this is not geometric cap extension.
+						const endpointTolerance = 32 * 2.220446049250313e-16
+						if projection < -endpointTolerance || projection > 1+endpointTolerance {
 							continue
 						}
+						projection = math.Max(0, math.Min(1, projection))
 						nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
 						if withinOracleRadius(offsetX, offsetY) {
@@ -5177,9 +5181,13 @@ func affineJoinOracleContains(point Point, points []Point, halfWidth float64, jo
 		// The source path uses butt caps. Keep the longitudinal interval
 		// closed, but never clamp an outside projection onto an endpoint:
 		// doing so would add round-cap coverage to the segment body.
-		if projection < 0 || projection > 1 {
+		// Permit only inverse-transform round-off at a mathematically
+		// exact endpoint; this is not geometric cap extension.
+		const endpointTolerance = 32 * 2.220446049250313e-16
+		if projection < -endpointTolerance || projection > 1+endpointTolerance {
 			continue
 		}
+		projection = math.Max(0, math.Min(1, projection))
 		nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 		ox, oy := point.X-nearest.X, point.Y-nearest.Y
 		distanceSquared := ox*ox + oy*oy
