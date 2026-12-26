@@ -12037,3 +12037,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend the path benchmark with an equivalent fmt-based reference sub-benchmark and allocation reporting.
 - [ ] Run gofmt, focused path tests, full test suite, and both benchmark variants.
 - **Purpose:** reduce slice growth for ordinary medium-sized paths while avoiding unbounded speculative allocation; performance remains unmeasured.
+
+
+### Increment 4552 — affine miter scale invariance
+
+- [x] Reuse the existing affine miter unit-test group in `graphics/state_test.go`.
+- [x] Cover equal and unequal segment lengths plus very small (`1e-150`) and very large (`1e150`) finite coordinate scales.
+- [x] Assert the normalized miter vector and ratio are invariant under uniform scaling of segment geometry.
+- [x] Keep the production raster/vector implementation unchanged; this increment strengthens numerical regression coverage around the shared miter calculation.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^TestAffineMiterVector(IsInvariantToSegmentScale|DegenerateAndNearReversal)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** GitHub editing tools do not provide a Go runtime. The previously user-reported passing full suite applies to the preceding revision, not this new test.
+
