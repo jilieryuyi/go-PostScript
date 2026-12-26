@@ -5270,6 +5270,104 @@ func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
 	}
 }
 
+func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *testing.T) {
+	samples := []color.NRGBA{
+		{R: 230, G: 70, B: 15, A: 128},
+		{R: 25, G: 160, B: 215, A: 64},
+		{R: 45, G: 190, B: 85, A: 192},
+		{R: 210, G: 35, B: 170, A: 32},
+	}
+	pixels := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	for index, sample := range samples {
+		pixels.SetNRGBA(index%2, index/2, sample)
+	}
+	want := make([]color.NRGBA, len(samples))
+	for index := range samples {
+		want[index] = color.NRGBAModel.Convert(pixels.At(index%2, index/2)).(color.NRGBA)
+	}
+	operation := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 0.5, B: 0.125, C: -0.25, D: -0.75, TX: 1, TY: 5},
+	}
+	events := []paintEvent{{sequence: 1, image: &operation}}
+
+	svg, err := renderSVGDocumentWithViewport(events, 8, 8, "", 1)
+	if err != nil {
+		t.Fatalf("render reflected/sheared SVG: %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svg))
+	var svgSamples []color.NRGBA
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		var href string
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local == "href" {
+				href = attribute.Value
+				break
+			}
+		}
+		const prefix = "data:image/png;base64,"
+		if !strings.HasPrefix(href, prefix) {
+			t.Fatalf("SVG image href = %q; want embedded PNG", href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG image data: %v", decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG embedded PNG: %v", decodeErr)
+		}
+		if got := embedded.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Fatalf("embedded image size = %v; want 2x2", got)
+		}
+		for y := 0; y < 2; y++ {
+			for x := 0; x < 2; x++ {
+				svgSamples = append(svgSamples, color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA))
+			}
+		}
+	}
+	if len(svgSamples) != len(want) {
+		t.Fatalf("SVG decoded samples = %d; want %d", len(svgSamples), len(want))
+	}
+	for index := range want {
+		if svgSamples[index] != want[index] {
+			t.Errorf("SVG sample %d = %+v; want unassociated RGBA %+v", index, svgSamples[index], want[index])
+		}
+	}
+
+	_, _, resources, err := pdfContentOrderedWithImages(events, 8, 8, 8, 8)
+	if err != nil {
+		t.Fatalf("build reflected/sheared PDF image resources: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("PDF image resources = %d; want 1", len(resources))
+	}
+	resource := resources[0]
+	if len(resource.RGB) != len(want)*3 || len(resource.Alpha) != len(want) {
+		t.Fatalf("PDF RGB/alpha sample lengths = %d/%d; want %d/%d", len(resource.RGB), len(resource.Alpha), len(want)*3, len(want))
+	}
+	for index, expected := range want {
+		gotRGB := resource.RGB[index*3 : index*3+3]
+		wantRGB := []byte{expected.R, expected.G, expected.B}
+		if !bytes.Equal(gotRGB, wantRGB) {
+			t.Errorf("PDF RGB sample %d = %v; want unassociated %v", index, gotRGB, wantRGB)
+		}
+		if got := resource.Alpha[index]; got != expected.A {
+			t.Errorf("PDF soft-mask alpha sample %d = %d; want %d", index, got, expected.A)
+		}
+	}
+}
 func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
