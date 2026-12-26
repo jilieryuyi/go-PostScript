@@ -1056,6 +1056,10 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	if s.font.Name == "" {
 		return ErrUnsupportedFontMetrics
 	}
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
 	if !finite(ax, ay) {
 		return ErrInvalidNumber
 	}
@@ -1070,6 +1074,15 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	// first glyph, so malformed runs cannot leave a partially advanced cursor.
 	position := s.textPosition
 	for _, code := range data {
+		glyphName, hasGlyph := s.font.GlyphName(code)
+		if !hasGlyph {
+			return ErrUnsupportedFontMetrics
+		}
+		if glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
+			if _, ok := rasterGlyphCode(glyphName); !ok {
+				return ErrUnsupportedFontMetrics
+			}
+		}
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
 			return err
@@ -1108,6 +1121,10 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 	if s.font.Name == "" {
 		return ErrUnsupportedFontMetrics
 	}
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
 	if !finite(wx, wy) {
 		return ErrInvalidNumber
 	}
@@ -1120,6 +1137,15 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 	}
 	position := s.textPosition
 	for _, code := range data {
+		glyphName, hasGlyph := s.font.GlyphName(code)
+		if !hasGlyph {
+			return ErrUnsupportedFontMetrics
+		}
+		if glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
+			if _, ok := rasterGlyphCode(glyphName); !ok {
+				return ErrUnsupportedFontMetrics
+			}
+		}
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
 			return err
