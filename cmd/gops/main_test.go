@@ -183,6 +183,9 @@ showpage
 `
 	var stdout, stderr bytes.Buffer
 	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", "-width", "20", "-height", "20", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil { t.Fatalf("run() error = %v; stderr = %q", err, stderr.String()) }
-	encoded, err := os.ReadFile(output); if err != nil { t.Fatal(err) }; if _, err := png.Decode(bytes.NewReader(encoded)); err != nil { t.Fatal(err) }
+	encoded, err := os.ReadFile(output); if err != nil { t.Fatal(err) }
+	img, err := png.Decode(bytes.NewReader(encoded)); if err != nil { t.Fatal(err) }
+	r, _, b, _ := img.At(15, 15).RGBA()
+	if b <= r { t.Fatalf("selected page pixel at (15,15) is not blue: R=%d B=%d", r, b) }
 	if _, err := os.Stat(filepath.Join(dir, "selected-002.png")); !os.IsNotExist(err) { t.Fatalf("unexpected numbered output: %v", err) }
 }

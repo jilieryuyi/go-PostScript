@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"image/color"
@@ -179,22 +180,33 @@ func writeOutputs(paths []string, contents [][]byte) error {
 	if len(paths) == 0 || len(paths) != len(contents) { return fmt.Errorf("output path/content count mismatch") }
 	type staged struct { path, temp, backup string; hadOriginal, installed bool }
 	files := make([]staged, len(paths))
-	defer func() { for _, f := range files { if f.temp != "" { _ = os.Remove(f.temp) }; if f.backup != "" { _ = os.Remove(f.backup) } } }()
+	defer func() { for _, file := range files { if file.temp != "" { _ = os.Remove(file.temp) }; if file.backup != "" && !file.hadOriginal { _ = os.Remove(file.backup) } } }()
 	seen := make(map[string]bool, len(paths))
 	for i, path := range paths {
 		clean := filepath.Clean(path); if path == "" || seen[clean] { return fmt.Errorf("empty or duplicate output path %q", path) }; seen[clean] = true
-		f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".stage-*"); if err != nil { return fmt.Errorf("stage output %q: %w", path, err) }
-		files[i].path, files[i].temp = path, f.Name()
-		if _, err := f.Write(contents[i]); err != nil { _ = f.Close(); return fmt.Errorf("stage output %q: %w", path, err) }
-		if err := f.Sync(); err != nil { _ = f.Close(); return fmt.Errorf("sync staged output %q: %w", path, err) }
-		if err := f.Close(); err != nil { return fmt.Errorf("close staged output %q: %w", path, err) }
+		file, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".stage-*"); if err != nil { return fmt.Errorf("stage output %q: %w", path, err) }
+		files[i].path, files[i].temp = path, file.Name()
+		if _, err := file.Write(contents[i]); err != nil { _ = file.Close(); return fmt.Errorf("stage output %q: %w", path, err) }
+		if err := file.Sync(); err != nil { _ = file.Close(); return fmt.Errorf("sync staged output %q: %w", path, err) }
+		if err := file.Close(); err != nil { return fmt.Errorf("close staged output %q: %w", path, err) }
+	}
+	restore := func() error {
+		var restoreErr error
+		for i := len(files)-1; i >= 0; i-- { if files[i].hadOriginal { if err := os.Rename(files[i].backup, files[i].path); err != nil { restoreErr = errors.Join(restoreErr, fmt.Errorf("restore %q from %q: %w", files[i].path, files[i].backup, err)) } else { files[i].backup = ""; files[i].hadOriginal = false } } }
+		return restoreErr
 	}
 	for i := range files {
-		placeholder, err := os.CreateTemp(filepath.Dir(files[i].path), "."+filepath.Base(files[i].path)+".backup-*"); if err != nil { return fmt.Errorf("prepare backup for %q: %w", files[i].path, err) }
-		files[i].backup = placeholder.Name(); if err := placeholder.Close(); err != nil { return err }; if err := os.Remove(files[i].backup); err != nil { return err }
-		if err := os.Rename(files[i].path, files[i].backup); err == nil { files[i].hadOriginal = true } else if os.IsNotExist(err) { files[i].backup = "" } else { return fmt.Errorf("preserve existing output %q: %w", files[i].path, err) }
+		placeholder, err := os.CreateTemp(filepath.Dir(files[i].path), "."+filepath.Base(files[i].path)+".backup-*"); if err != nil { return errors.Join(fmt.Errorf("prepare backup for %q: %w", files[i].path, err), restore()) }
+		files[i].backup = placeholder.Name(); if err := placeholder.Close(); err != nil { return errors.Join(fmt.Errorf("close backup placeholder: %w", err), restore()) }
+		if err := os.Remove(files[i].backup); err != nil { return errors.Join(fmt.Errorf("remove backup placeholder: %w", err), restore()) }
+		if err := os.Rename(files[i].path, files[i].backup); err == nil { files[i].hadOriginal = true } else if os.IsNotExist(err) { files[i].backup = "" } else { files[i].backup = ""; return errors.Join(fmt.Errorf("preserve existing output %q: %w", files[i].path, err), restore()) }
 	}
-	rollback := func() { for i := len(files)-1; i >= 0; i-- { if files[i].installed { _ = os.Remove(files[i].path) }; if files[i].hadOriginal { _ = os.Rename(files[i].backup, files[i].path); files[i].backup = "" } } }
-	for i := range files { if err := os.Rename(files[i].temp, files[i].path); err != nil { rollback(); return fmt.Errorf("install output %q: %w", files[i].path, err) }; files[i].temp = ""; files[i].installed = true }
+	rollback := func() error {
+		var rollbackErr error
+		for i := len(files)-1; i >= 0; i-- { if files[i].installed { if err := os.Remove(files[i].path); err != nil && !os.IsNotExist(err) { rollbackErr = errors.Join(rollbackErr, fmt.Errorf("remove partial output %q: %w", files[i].path, err)) } } }
+		return errors.Join(rollbackErr, restore())
+	}
+	for i := range files { if err := os.Rename(files[i].temp, files[i].path); err != nil { return errors.Join(fmt.Errorf("install output %q: %w", files[i].path, err), rollback()) }; files[i].temp = ""; files[i].installed = true }
+	for i := range files { if files[i].hadOriginal { _ = os.Remove(files[i].backup); files[i].backup = ""; files[i].hadOriginal = false } }
 	return nil
 }
