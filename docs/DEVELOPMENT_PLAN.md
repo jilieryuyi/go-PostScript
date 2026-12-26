@@ -12335,3 +12335,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run focused `TestRenderSVGPagesProducesWellFormedXMLForForbiddenGlyphUnicode` and related SVG page/text tests.
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: MULTI-PAGE REGRESSION ADDED / VALIDATION PENDING.** The reported passing suite predates Increment 4718; no test result is claimed for this new test.
+
+
+## Increment 4719 — fix single-scalar Adobe uni glyph decoding and correct SVG fallback expectations (2026-12-27)
+
+- [x] Investigate the reported failure in `TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode`: `GlyphNameUnicodeSequence` accepted multi-scalar `uniXXXXYYYY` names but incorrectly required more than one UTF-16 code unit, rejecting valid single-scalar `uniXXXX` names.
+- [x] Fix the lower bound from `len(name) > 7` to `len(name) >= 7`, retaining the four-hex-digit grouping validation.
+- [x] Add unit coverage for `uni0001`, `uni000B`, and `uniFFFE` in `graphics/encoding_test.go`.
+- [x] Correct the SVG integration assertions: these code points have no Core 14 glyph advance metrics, so the renderer intentionally falls back to vector outlines rather than emitting `<text>` nodes. The tests now validate well-formed SVG and the documented fallback, not an unsupported text-node guarantee.
+- [x] Record the user-reported failure of the prior expectation; it was a test-assumption failure, not evidence of malformed SVG output.
+- [ ] Run gofmt on `graphics/encoding.go`, `graphics/encoding_test.go`, and `render/render_test.go`.
+- [ ] Run focused glyph-name and SVG XML regression tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: CODE AND REGRESSION EXPECTATIONS UPDATED / VALIDATION PENDING.** No test result is claimed for this increment.
