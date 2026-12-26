@@ -2217,3 +2217,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Changed the fixture declaration to the explicit static type `var pixels *image.RGBA = image.NewRGBA(...)`; the assignment to `graphics.ImageOperation.Pixels` can no longer depend on inference or an accidentally retained NRGBA declaration.
 - Re-read the current `main` source at HEAD `ea5f8a6d6c50530ae5367708fc5e1f08d5a480db`: line 5280 already declared `image.NewRGBA`, while the reported error says the compiler saw `*image.NRGBA`. This means the repeated report does not match the source at that HEAD (most likely an older local checkout or a different uncommitted copy); the report alone cannot establish that the explicit RGBA correction failed.
 - **Status: EXPLICIT-TYPE FIX COMMITTED; VALIDATION PENDING**. Confirm the test is run against the new main revision before diagnosing any subsequent failure.
+
+
+## Increment 4629 — detached image-operation pixel snapshots
+
+- Added `TestImageOperationsReturnDetachedPixelSnapshots` in the graphics package. It records a two-pixel RGB image, verifies exact RGBA samples in the returned image-operation snapshot, mutates both the returned pixel buffer and matrix, then confirms a fresh snapshot still contains the original pixels and transform.
+- This protects the ownership boundary used by SVG/PDF renderers: callers can inspect or modify returned snapshots without corrupting the graphics state's retained image data. It complements the renderer's partial-alpha serialization checks without claiming PostScript RGB image data itself carries per-pixel alpha.
+- The user-reported full-suite pass applies to parent HEAD `905cb74fc5571b57abe4cdfd8d809a70f828423d`, validating Increment 4628. Increment 4629 was added afterward.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
+- Next: validate the snapshot-isolation regression and continue auditing image operation ownership and cross-backend sample parity.
