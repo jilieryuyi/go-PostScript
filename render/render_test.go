@@ -9795,20 +9795,15 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		// original PDF, so diagnostics reach the intended object validation.
 		fixtureOffsets := make([]int, len(objects)+1)
 		for number := 1; number < len(fixtureOffsets); number++ {
-			header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
-			search := append([]byte{'\\n'}, header...)
-			position := bytes.Index(pdf, search)
-			if position < 0 {
-				if bytes.HasPrefix(pdf, header) {
-					position = -1
-				} else {
-					return fmt.Errorf("fixture object %d header not found", number)
-				}
+			header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+			position := -1
+			if number == 1 {
+				position = bytes.Index(pdf, header)
 			} else {
-				position++
-			}
-			if number == 1 && bytes.HasPrefix(pdf, header) {
-				position = 0
+				search := append([]byte{'\n'}, header...)
+				if index := bytes.Index(pdf, search); index >= 0 {
+					position = index + 1
+				}
 			}
 			if position < 0 {
 				return fmt.Errorf("fixture object %d header not found", number)
