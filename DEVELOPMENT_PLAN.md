@@ -868,3 +868,13 @@
 - Commits: `7167fb80f0bb6e5671508bff09358945284afb2f` (implementation), `5a7de190b613a3bf8d1f95d084c0b2c25fed831e` (benchmark), `a3d8d2fb64c608d9c8c9224ab1b15db0d64044ea` (multi-page regression).
 - Validation: source-level review only. This editing environment cannot run Go; run `go test ./render -run 'TestSharePDFPageImageSamples' -count=1`, `go test ./render -run '^$' -bench '^BenchmarkSharePDFPageImageSamples$' -benchmem`, then `go test ./... -json -timeout=300s`.
 - Next: use the benchmark results to determine whether the digest bucket should be represented as a single canonical entry with a lazily allocated collision list, then extend the resource benchmark to repeated/page-unique font and ToUnicode payloads before changing serializer buffer ownership.
+
+
+## Increment 4441 — correct compact selected-page DSC bounding-box fixture
+
+- Follow-up to the still-reported `TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin` failure. The prior newline correction was incomplete: the fixture encoded fractional coordinates in integer-only DSC `%%BoundingBox` and `%%PageBoundingBox` fields.
+- Replaced those values with outward-rounded integer boxes and added exact fractional `%%HiResBoundingBox` / `%%PageHiResBoundingBox` declarations at document and page scope. This keeps the intended fractional-origin raster case while complying with DSC field semantics.
+- Added an explicit `document.Parse` assertion plus checks for the document and selected page's effective high-resolution bounds before invoking the raster APIs. A malformed fixture will now fail at the metadata assertion with a precise diagnosis rather than later appearing as a renderer bounds failure.
+- Commit: `44961dd1d0f6bd17c28be63780e33c769be59b35` (`test(render): use valid HiRes DSC bounds for compact page fixture`).
+- Validation: reviewed the committed fixture and parser contract through GitHub source. Go execution is not available in this editing environment; focused and full tests remain unverified.
+- Next: run the focused selected-page parity test, then the full suite. Only after it passes, resume PDF resource serialization profiling.
