@@ -68,7 +68,7 @@ func (s *Surface) RGBA() *image.RGBA {
 
 // Fill replaces every pixel with c.
 func (s *Surface) Fill(c color.Color) {
-	if s == nil || s.image == nil || c == nil {
+	if s == nil || s.image == nil || c == nil || !validRGBAStorage(s.image) {
 		return
 	}
 	draw.Draw(s.image, s.image.Bounds(), image.NewUniform(c), image.Point{}, draw.Src)
