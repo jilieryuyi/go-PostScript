@@ -16896,3 +16896,9 @@ The initial inventory note overstated the object package production-file count. 
 - Fixed DSC trailer handling so an embedded document's `%%Trailer` does not reset the containing document's active page index. Only a top-level trailer closes the outer page metadata scope.
 - Added a regression test ensuring page-local bounds appearing after an embedded document still attach to the correct outer page.
 - Corrected the fixture to use actual LF line endings. Validation of this increment remains pending; the user-reported full-suite pass predates the change.
+
+## Increment 4463 — defend DSC parsing against excessive embedded nesting
+
+- Added a 256-level maximum for nested embedded DSC documents to bound parser state and reject pathological nesting with `ErrInvalidDSC`.
+- Added boundary tests for exactly 256 levels (accepted) and 257 levels (rejected); fixture line endings were reviewed and corrected.
+- Full-suite validation for this change remains pending; the latest full-suite pass was reported by the user before this increment.
