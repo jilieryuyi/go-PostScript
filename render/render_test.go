@@ -12786,13 +12786,11 @@ func TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode(t *testing.T) {
 	if err := xml.Unmarshal(output.Bytes(), &parsed); err != nil {
 		t.Fatalf("RenderSVG produced malformed XML: %v\n%s", err, output.String())
 	}
-	if len(parsed.Texts) != 3 {
-		t.Fatalf("SVG text node count = %d; want 3: %#v", len(parsed.Texts), parsed.Texts)
-	}
-	for index, text := range parsed.Texts {
-		if text != "\uFFFD" {
-			t.Errorf("SVG text node %d = %q; want replacement character", index, text)
-		}
+	// These glyphs have valid Unicode mappings but no Core 14 advance metrics.
+	// The SVG renderer therefore falls back to vector outlines instead of
+	// emitting text nodes; the complete document must still remain valid XML.
+	if len(parsed.Texts) != 0 {
+		t.Fatalf("SVG unexpectedly emitted text nodes for glyphs without metrics: %#v", parsed.Texts)
 	}
 }
 
@@ -12822,8 +12820,10 @@ func TestRenderSVGPagesProducesWellFormedXMLForForbiddenGlyphUnicode(t *testing.
 			t.Errorf("SVG page %d is not well-formed XML: %v\n%s", index+1, err, page)
 			continue
 		}
-		if len(parsed.Texts) != 1 || parsed.Texts[0] != "\uFFFD" {
-			t.Errorf("SVG page %d text = %#v; want one U+FFFD text node", index+1, parsed.Texts)
+		// The custom glyph has no Core 14 advance metric, so this page is
+		// represented by vector outlines rather than an SVG text node.
+		if len(parsed.Texts) != 0 {
+			t.Errorf("SVG page %d unexpectedly emitted text nodes: %#v", index+1, parsed.Texts)
 		}
 	}
 }
