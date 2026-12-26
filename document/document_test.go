@@ -982,8 +982,8 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 // FuzzParseDSCBinaryPayloadIsolation checks that arbitrary bytes inside a
 // correctly sized DSC binary section cannot alter metadata after the payload.
 func FuzzParseDSCBinaryPayloadIsolation(f *testing.F) {
-	f.Add([]byte("%%EndDocument\\n%%Page: fake 1\\n%%BoundingBox: 900 900 999 999\\n"), false)
-	f.Add([]byte{0x00, 0xff, '\\r', '\\n', '%', '%', 'T', 'i', 't', 'l', 'e', ':'}, true)
+	f.Add([]byte("%%EndDocument\n%%Page: fake 1\n%%BoundingBox: 900 900 999 999\n"), false)
+	f.Add([]byte{0x00, 0xff, '\r', '\n', '%', '%', 'T', 'i', 't', 'l', 'e', ':'}, true)
 	f.Add([]byte{}, false)
 	f.Fuzz(func(t *testing.T, payload []byte, useCRLF bool) {
 		// Bound each generated input so fuzzing remains focused on parser
@@ -991,9 +991,9 @@ func FuzzParseDSCBinaryPayloadIsolation(f *testing.F) {
 		if len(payload) > 4096 {
 			payload = payload[:4096]
 		}
-		lineEnding := "\\n"
+		lineEnding := "\n"
 		if useCRLF {
-			lineEnding = "\\r\\n"
+			lineEnding = "\r\n"
 		}
 		header := []byte("%!PS-Adobe-3.0 EPSF-3.0" + lineEnding +
 			"%%BoundingBox: 0 0 100 80" + lineEnding +
