@@ -220,16 +220,43 @@ func TestGraphicsStateRestoreRestoresStrokeParameters(t *testing.T) {
 func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 	tests := []struct {
 		name       string
+		transform  Matrix
+		sample     image.Point
 		inner      []Point
 		wantFilled bool
 	}{
 		{
-			name: "nested contours with same winding remain filled",
+			name: "same winding contours",
+			transform: Identity(),
+			sample: image.Pt(6, 6),
 			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
 			wantFilled: true,
 		},
 		{
-			name: "oppositely wound inner contour creates a hole",
+			name: "opposite winding creates a hole",
+			transform: Identity(),
+			sample: image.Pt(6, 6),
+			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
+			wantFilled: false,
+		},
+		{
+			name: "reflection preserves same winding fill",
+			transform: Matrix{A: -1, D: 1, TX: 12},
+			sample: image.Pt(6, 6),
+			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
+			wantFilled: true,
+		},
+		{
+			name: "reflection preserves opposite winding hole",
+			transform: Matrix{A: -1, D: 1, TX: 12},
+			sample: image.Pt(6, 6),
+			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
+			wantFilled: false,
+		},
+		{
+			name: "shear preserves opposite winding hole",
+			transform: Matrix{A: 1, B: 0.5, C: 0, D: 1},
+			sample: image.Pt(6, 9),
 			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
 			wantFilled: false,
 		},
@@ -237,12 +264,15 @@ func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(12, 12)
+			surface, err := raster.NewSurface(16, 16)
 			if err != nil {
 				t.Fatal(err)
 			}
 			state, err := NewState(surface)
 			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetCTM(tt.transform); err != nil {
 				t.Fatal(err)
 			}
 
@@ -267,9 +297,9 @@ func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got := surface.RGBA().RGBAAt(6, 6).A == 255
+			got := surface.RGBA().RGBAAt(tt.sample.X, tt.sample.Y).A == 255
 			if got != tt.wantFilled {
-				t.Fatalf("center pixel filled = %v; want %v", got, tt.wantFilled)
+				t.Fatalf("sample pixel %v filled = %v; want %v", tt.sample, got, tt.wantFilled)
 			}
 		})
 	}
