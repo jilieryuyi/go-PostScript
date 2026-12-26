@@ -3644,3 +3644,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status: GRAPHICS-LAYER REGRESSION COMMITTED; VALIDATION PENDING.**
 - Added TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms to verify original-CTM rectangle geometry, optional-matrix StrokeCTM, and caller path/CTM preservation at the graphics API boundary.
 - The user's full-suite pass applies to the parent revision before this test was added. The new test and full suite still need execution.
+
+
+## Validation update — Increment 4524 (user-reported)
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passes after synchronizing the test checkout with current `main` and incorporating the Increment 4524 affine-transform assertion corrections.
+- This resolves the three stale-checkout/assertion reports as a validation issue; it is not an independently executed test run by this assistant.
+- `go vet ./...` and independent visual/reference rendering checks have not been reported and remain outstanding. Keep affine stroke P0 in progress until those checks are complete.
