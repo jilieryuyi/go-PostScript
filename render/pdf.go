@@ -3383,18 +3383,26 @@ func pdfFormatPreciseNumber(value float64) string {
 			}
 		}
 	}
-	// Fifteen significant digits suppress ordinary arithmetic tails for
-	// document-scale coordinates. At large magnitudes, however, deriving a
-	// fixed precision from the exponent can expose the exact binary float
-	// expansion (for example, 1000000000000.000366). Use Go's shortest
-	// round-tripping decimal there so representable fractional coordinates
-	// retain their intended decimal spelling.
-	precision := 15
-	if math.Abs(value) >= 1e10 {
-		precision = -1
+	if magnitude := math.Abs(value); magnitude >= 1e10 {
+		// Above this range, float64 spacing is large enough that the shortest
+		// round-trip string can expose binary representation noise as decimal
+		// digits (1e12 + .0004 is represented as ...000366). Round only to
+		// the decimal place justified by the local ULP, preserving all
+		// meaningful precision the float64 can carry at this magnitude.
+		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
+		decimalPlaces := int(math.Ceil(-math.Log10(ulp)))
+		if decimalPlaces < 0 {
+			decimalPlaces = 0
+		}
+		if decimalPlaces > 15 {
+			decimalPlaces = 15
+		}
+		return strconv.FormatFloat(value, 'f', decimalPlaces, 64)
 	}
-	// PDF numeric operands are emitted as plain decimal numbers.
-	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', precision, 64))
+	// Fifteen significant digits suppress ordinary arithmetic tails for
+	// document-scale coordinates. PDF numeric operands are emitted as plain
+	// decimal numbers rather than scientific notation.
+	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', 15, 64))
 }
 
 func pdfExpandScientificNumber(value string) string {
