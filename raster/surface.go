@@ -191,7 +191,25 @@ func (s *Surface) EncodeJPEG(w io.Writer, quality int, background color.Color) e
 	opaque := image.NewRGBA(bounds)
 	draw.Draw(opaque, bounds, image.NewUniform(background), image.Point{}, draw.Src)
 	draw.Draw(opaque, bounds, s.image, bounds.Min, draw.Over)
-	if err := jpeg.Encode(w, opaque, &jpeg.Options{Quality: quality}); err != nil {
+	// Preserve chroma at pixel boundaries. The standard encoder converts
+	// RGBA input to 4:2:0 YCbCr, averaging chroma over 2x2 blocks. That is
+	// especially destructive for small PostScript graphics with adjacent
+	// saturated colors (for example, tiny rotated or sheared colorimage
+	// samples). Supplying 4:4:4 YCbCr avoids spatial chroma bleeding while
+	// retaining ordinary lossy JPEG/DCT behavior.
+	ycbcr := image.NewYCbCr(bounds, image.YCbCrSubsampleRatio444)
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			pixel := opaque.RGBAAt(x, y)
+			y, cb, cr := color.RGBToYCbCr(pixel.R, pixel.G, pixel.B)
+			yIndex := ycbcr.YOffset(x, y)
+			cIndex := ycbcr.COffset(x, y)
+			ycbcr.Y[yIndex] = y
+			ycbcr.Cb[cIndex] = cb
+			ycbcr.Cr[cIndex] = cr
+		}
+	}
+	if err := jpeg.Encode(w, ycbcr, &jpeg.Options{Quality: quality}); err != nil {
 		return fmt.Errorf("raster: encode JPEG: %w", err)
 	}
 	return nil
