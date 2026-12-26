@@ -2734,6 +2734,7 @@ func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	font = font.WithEncoding(encoding)
 	if err := state.SetFont(font); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	before := append([]byte(nil), surface.RGBA().Pix...)
 	if err := state.AShow([]byte{'A', 0x80}, 1, 0); !errors.Is(err, ErrUnsupportedFontMetrics) {
 		t.Fatalf("AShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
 	}
@@ -2741,6 +2742,7 @@ func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	position, err := state.TextPosition()
 	if err != nil { t.Fatal(err) }
 	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed AShow advanced position to %+v", position) }
+	if !bytes.Equal(surface.RGBA().Pix, before) { t.Fatal("failed AShow painted pixels before rejecting the unmapped byte") }
 }
 
 
@@ -2895,6 +2897,7 @@ func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	font = font.WithEncoding(encoding)
 	if err := state.SetFont(font); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	before := append([]byte(nil), surface.RGBA().Pix...)
 	if err := state.WidthShow([]byte{'A', 0x80}, 1, 0, 'A'); !errors.Is(err, ErrUnsupportedFontMetrics) {
 		t.Fatalf("WidthShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
 	}
@@ -2902,6 +2905,7 @@ func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	position, err := state.TextPosition()
 	if err != nil { t.Fatal(err) }
 	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed WidthShow advanced position to %+v", position) }
+	if !bytes.Equal(surface.RGBA().Pix, before) { t.Fatal("failed WidthShow painted pixels before rejecting the unmapped byte") }
 }
 
 
