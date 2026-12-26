@@ -1,9 +1,18 @@
+## Increment 4531 — selected vector page HiRes geometry parity (2026-12-26)
+
+- Added `TestSelectedVectorPagesPreserveFractionalNegativeHiResGeometry`.
+- The selected second page has a fractional negative-origin `PageHiResBoundingBox` that overrides the integer page box, while a sibling page provides a wider document coordinate range.
+- Selected SVG must match the corresponding full-render SVG byte-for-byte and preserve the fractional viewport.
+- Selected PDF must contain one page with the expected fractional `/MediaBox`, and its page content stream must match page 2 from the full PDF.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass predates this new test. No local Go execution is available in this session.
+- **Next:** run the focused regression, full suite, and `go vet ./...` on this revision.
+
 ## Increment 4530 — fractional negative HiRes page geometry in SVG/PDF (2026-12-26)
 
 - Added `TestRenderVectorPagesUseFractionalNegativeHiResBounds` in `render/render_test.go`.
 - A page-level fractional negative `PageHiResBoundingBox` is paired with a broader integer `PageBoundingBox` and document HiRes bounds.
 - SVG checks fractional viewport dimensions and translated page origin; PDF checks fractional `/MediaBox` dimensions and the serialized page-normalization CTM.
-- **Status: COMMITTED; VALIDATION PENDING.** The current GitHub editing session cannot run Go tests locally.
+- **Status: USER-REPORTED TEST PASS.** The user reports `go test ./... -json -timeout=300s` passed after this regression was committed. `go vet ./...` and independent visual checks remain unverified.
 - **Next:** run the focused regression and `go test ./... -json -timeout=300s` on this revision; then add selected-page/DPI parity coverage if output confirms the geometry assertions.
 
 ## Increment 4529 — vector HiRes page fallback regression (2026-12-26)
