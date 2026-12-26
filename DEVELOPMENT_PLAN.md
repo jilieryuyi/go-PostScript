@@ -5653,3 +5653,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `8ba3645a20f0cb6c03bada190452921664eb3a58`.
 - Validation status: the full suite passed before this incremental test-only change according to the user. The newly added focused tests have not yet been executed in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSVGImageClipPathData' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: after validating these tests, extend the real-file regression matrix to asymmetric and curved nested image clips and compare SVG output geometry with PDF clipping behavior. Continue prioritizing conversion fidelity and real PS/EPS samples; statement coverage remains a non-blocking quality target.
+
+
+## Increment 4187 — asymmetric curved nested image-clip integration coverage
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed after Increment 4186. This is user-provided evidence for the preceding revision; it was not run in the GitHub editing environment.
+- Added an end-to-end EPS fixture with two asymmetric, non-rectangular cubic clipping paths (one nonzero and one even-odd) applied before an image paint.
+- The SVG assertions check well-formed XML, both page-surface-relative inverse transforms, nested clip references, and preservation of both native cubic path commands.
+- The PDF assertions check that both clipping operations and both cubic path commands are emitted before the image paint.
+- Commit: `d61b1a562f378e0ccbf67c9b360e7cc364283f47`.
+- Validation status: this new integration test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveAsymmetricCurvedNestedImageClips$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use the focused test result to decide whether any renderer change is needed. If it passes, extend the fixture to page-local SVG output and non-default BoundingBox origins; if it fails, correct the specific geometry or serialization mismatch rather than weakening the assertions. Keep real PS/EPS conversion fidelity ahead of coverage-only work.
