@@ -10479,3 +10479,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Formatting and test execution remain pending.
 
 - User reports `go test ./... -json -timeout=300s` passing with Increment 4557's LF, CR, and CRLF page-trailer regression included; Increment 4557 is complete.
+
+## 2026-12-27 — Increment 4558: page-trailer declaration order
+- Added a three-page DSC fixture with page ordinals `3, 1, 2`; each page defers integer and HiRes bounds to its own `%%PageTrailer`.
+- Asserted that trailer bounds remain attached to page declaration order and are returned correctly by `PageBoundsAt` for each index.
+- Formatting and test execution remain pending.
