@@ -4980,3 +4980,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reports `go test ./... -json -timeout=300s` passes on main at `2098ecf35aa0817c5e68b5623b7bdff02c760396`. This validates the prior bounded expansion and page-count fuzz properties on that revision.
 - Added parse and containment benchmarks for 16, 256, and 4096 disjoint ranges. The containment benchmark pre-parses its selection so lookup cost is measured independently.
 - Benchmark execution and all validation on the benchmark commit remain pending; no performance figures are claimed.
+
+
+## 2026-12-27 — sparse page-index allocation benchmark
+
+- User reports the full Go test suite passes on main at `05d2a75c80f0b1a02f698b906f60711b471aa34f`. This is before the new sparse-vs-all allocation benchmark.
+- Added `BenchmarkPageSelectionIndicesSparseVsAll`, comparing three selected indexes against all indexes for a 100,000-page input and reporting allocations.
+- No benchmark measurements are claimed. The new benchmark and full suite on its commit remain pending execution.
