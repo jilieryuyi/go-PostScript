@@ -1105,3 +1105,11 @@
 - Re-run `BenchmarkResizePageRegionDirectVsCrop` and confirm both strategies complete; compare `ns/op`, `B/op`, and `allocs/op`.
 - Re-run vector resource benchmarks with a calibrated duration (for example `-benchtime=250ms -count=5`) because the first comparison used one iteration per sample.
 - Capture benchmark environment, Go version, and repeated results before setting performance acceptance thresholds. Preserve correctness tests as the gate; do not infer production performance solely from synthetic shared/unique resource cases.
+
+## Increment 4470 — implement array-form rectstroke
+
+- Added graphics.State.RectStrokeMany; scalar RectStroke delegates to it so both forms share validation, path construction, clipping, dash, line-width, and paint behavior.
+- Extended VM rectstroke to accept a flat array of rectangle tuples and the optional matrix-before-array form (matrix rectangleArray rectstroke), while preserving existing scalar and scalar-plus-matrix signatures.
+- Added graphics and VM regression coverage for multiple outlines, translated array rendering, empty arrays, malformed tuple lengths/types, and all-or-nothing input validation.
+- Validation: not run in the GitHub editing environment. Run gofmt on the four changed Go files, focused graphics/VM tests, then go test ./... -json -timeout=300s and go vet ./.... Do not treat this increment as verified until local commands pass.
+- Next: validate rectstroke array semantics and matrix operand ordering against representative PS/EPS files; then add cross-backend SVG/PDF assertions for multi-rectangle strokes.

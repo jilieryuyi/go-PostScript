@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4470: implement array-form rectstroke
+
+- Added graphics.State.RectStrokeMany, with pre-validation of all rectangles and one combined stroke operation; retained scalar behavior by delegating RectStroke.
+- Added VM support for flat rectangle arrays and an optional matrix preceding the array, without changing the existing scalar or scalar-plus-matrix form.
+- Added focused tests for multiple rectangle outlines, matrix translation, empty arrays, malformed lengths and element types, operand preservation, and graphics-path atomicity.
+- Tests were not executable through the GitHub-only editing interface. Local formatting, focused tests, full tests, and vet remain required before marking the work verified.
+- Commit: pending in this increment.
+
 ## 2026-12-26 — Increment 4492: validate quiet consolidated test script
 
 - User ran `bash test.sh` on Go 1.26.4 and reported all six stages passing: full package tests, `go vet`, raster PDF benchmarks, resize benchmarks, PDF raster validation benchmarks, and Vector PDF resource benchmarks.

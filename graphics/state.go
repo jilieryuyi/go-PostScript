@@ -1887,18 +1887,31 @@ func (s *State) RectFillMany(rectangles [][4]float64) error {
 // RectStroke replaces the current path with a rectangle and strokes its
 // outline using the active line width, cap, join, dash, color, and clipping state.
 func (s *State) RectStroke(x, y, width, height float64) error {
+	return s.RectStrokeMany([][4]float64{{x, y, width, height}})
+}
+
+// RectStrokeMany replaces the current path with multiple closed rectangular
+// contours and strokes them in one paint operation. All rectangle coordinates
+// are validated before the current path is replaced.
+func (s *State) RectStrokeMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if !finite(x, y, width, height) || !finite(x+width, y+height) {
-		return ErrInvalidNumber
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		if !finite(x, y, width, height) || !finite(x+width, y+height) {
+			return ErrInvalidNumber
+		}
 	}
 	s.NewPath()
-	if err := s.MoveTo(x, y); err != nil { return err }
-	if err := s.LineTo(x+width, y); err != nil { return err }
-	if err := s.LineTo(x+width, y+height); err != nil { return err }
-	if err := s.LineTo(x, y+height); err != nil { return err }
-	if err := s.ClosePath(); err != nil { return err }
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		if err := s.MoveTo(x, y); err != nil { return err }
+		if err := s.LineTo(x+width, y); err != nil { return err }
+		if err := s.LineTo(x+width, y+height); err != nil { return err }
+		if err := s.LineTo(x, y+height); err != nil { return err }
+		if err := s.ClosePath(); err != nil { return err }
+	}
 	return s.Stroke()
 }
 

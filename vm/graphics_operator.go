@@ -1646,43 +1646,107 @@ func operatorRectStroke(context *ExecutionContext) error {
 		return fmt.Errorf("vm: rectstroke requires an operand stack")
 	}
 	stack := context.OperandStack
-	if stack.Len() < 4 {
+	if stack.Len() < 1 {
 		return ErrStackUnderflow
 	}
 
-	operandCount := 4
+	top, _ := stack.Peek(0)
+	var rectangles [][4]float64
 	var matrix graphics.Matrix
 	useMatrix := false
-	if stack.Len() >= 5 {
-		candidate, _ := stack.Peek(0)
-		if candidate.Kind == psobject.ArrayKind {
-			var err error
-			matrix, _, err = matrixFromArray(candidate)
-			if err != nil {
-				return err
+	operandCount := 1
+
+	// Preserve the scalar-plus-matrix signature: four numeric operands are
+	// followed by a six-element matrix on the operand stack.
+	scalarMatrixForm := false
+	if top.Kind == psobject.ArrayKind && stack.Len() >= 5 {
+		if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil {
+			allNumeric := true
+			for depth := 1; depth <= 4; depth++ {
+				value, _ := stack.Peek(depth)
+				if _, ok := numeric(value); !ok {
+					allNumeric = false
+					break
+				}
 			}
-			operandCount = 5
-			useMatrix = true
+			if allNumeric {
+				matrix = candidateMatrix
+				useMatrix = true
+				operandCount = 5
+				scalarMatrixForm = true
+			}
 		}
 	}
 
-	xObject, _ := stack.Peek(operandCount - 1)
-	yObject, _ := stack.Peek(operandCount - 2)
-	widthObject, _ := stack.Peek(operandCount - 3)
-	heightObject, _ := stack.Peek(operandCount - 4)
-	x, xOK := numeric(xObject)
-	y, yOK := numeric(yObject)
-	width, widthOK := numeric(widthObject)
-	height, heightOK := numeric(heightObject)
-	if !xOK || !yOK || !widthOK || !heightOK {
-		// Keep the failing stack shape in the error: this operator accepts two
-		// signatures, and a wrong operand offset must be diagnosable without
-		// mutating the caller operand stack.
-		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf(
-			"vm: rectstroke requires four finite numeric operands (stack depth %d, matrix form %t, operand kinds %s/%s/%s/%s)",
-			stack.Len(), useMatrix, xObject.Kind, yObject.Kind, widthObject.Kind, heightObject.Kind,
-		))
+	if scalarMatrixForm {
+		xObject, _ := stack.Peek(4)
+		yObject, _ := stack.Peek(3)
+		widthObject, _ := stack.Peek(2)
+		heightObject, _ := stack.Peek(1)
+		x, _ := numeric(xObject)
+		y, _ := numeric(yObject)
+		width, _ := numeric(widthObject)
+		height, _ := numeric(heightObject)
+		rectangles = [][4]float64{{x, y, width, height}}
+	} else if top.Kind == psobject.ArrayKind {
+		// Array form: a flat sequence of x/y/width/height tuples. An
+		// optional matrix precedes the rectangle array: matrix array rectstroke.
+		var values []psobject.Object
+		if top.Children != nil {
+			values = append([]psobject.Object(nil), top.Children...)
+		} else {
+			array, ok := top.Value.(*psobject.Array)
+			if !ok || array == nil {
+				return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires a readable rectangle array")
+			}
+			var err error
+			values, err = array.Values()
+			if err != nil {
+				return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectstroke: %v", err))
+			}
+		}
+		if len(values)%4 != 0 {
+			return postScriptLanguageError(ErrRangeCheck, "vm: rectstroke array length must be a multiple of four")
+		}
+		rectangles = make([][4]float64, len(values)/4)
+		for index, value := range values {
+			number, ok := numeric(value)
+			if !ok {
+				return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: rectstroke array element %d must be a finite number", index))
+			}
+			rectangles[index/4][index%4] = number
+		}
+		if stack.Len() >= 2 {
+			candidate, _ := stack.Peek(1)
+			if candidate.Kind == psobject.ArrayKind {
+				var err error
+				matrix, _, err = matrixFromArray(candidate)
+				if err != nil {
+					return err
+				}
+				useMatrix = true
+				operandCount = 2
+			}
+		}
+	} else {
+		if stack.Len() < 4 {
+			return ErrStackUnderflow
+		}
+		operandCount = 4
+		xObject, _ := stack.Peek(3)
+		yObject, _ := stack.Peek(2)
+		widthObject, _ := stack.Peek(1)
+		heightObject, _ := stack.Peek(0)
+		x, xOK := numeric(xObject)
+		y, yOK := numeric(yObject)
+		width, widthOK := numeric(widthObject)
+		height, heightOK := numeric(heightObject)
+		if !xOK || !yOK || !widthOK || !heightOK {
+			return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires four finite numeric operands")
+		}
+		rectangles = [][4]float64{{x, y, width, height}}
 	}
+
 	state, err := graphicsState(context, "rectstroke")
 	if err != nil {
 		return err
@@ -1693,7 +1757,7 @@ func operatorRectStroke(context *ExecutionContext) error {
 			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke matrix: %v", err))
 		}
 	}
-	strokeErr := state.RectStroke(x, y, width, height)
+	strokeErr := state.RectStrokeMany(rectangles)
 	if useMatrix {
 		if restoreErr := state.SetCTM(originalCTM); restoreErr != nil {
 			return restoreErr
@@ -1705,7 +1769,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 	stack.values = stack.values[:stack.Len()-operandCount]
 	return nil
 }
-
 func operatorGSave(context *ExecutionContext) error {
 	state, err := graphicsState(context, "gsave")
 	if err != nil {

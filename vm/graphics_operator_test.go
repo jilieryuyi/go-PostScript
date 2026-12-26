@@ -2883,3 +2883,71 @@ func TestRectFillOperatorArrayFillsAllRectangles(t *testing.T) {
 		t.Fatalf("malformed rectfill consumed operands: depth = %d; want 1", got)
 	}
 }
+
+
+// TestRectStrokeOperatorArraySupportsOptionalMatrix verifies array-form
+// rectstroke paints every rectangle, applies an optional leading matrix, and
+// preserves operands on malformed arrays.
+func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		source string
+		wantErr error
+		check func(*testing.T, *raster.Surface)
+	}{
+		{
+			name: "multiple rectangles",
+			source: "[1 1 4 4 8 1 4 4] rectstroke",
+			check: func(t *testing.T, surface *raster.Surface) {
+				for _, point := range [][2]int{{1, 3}, {3, 1}, {5, 3}, {8, 3}, {10, 1}, {12, 3}} {
+					if got := surface.RGBA().RGBAAt(point[0], point[1]).A; got != 255 { t.Errorf("stroke alpha at %v = %d; want 255", point, got) }
+				}
+				for _, point := range [][2]int{{3, 3}, {10, 3}} {
+					if got := surface.RGBA().RGBAAt(point[0], point[1]).A; got != 0 { t.Errorf("interior alpha at %v = %d; want 0", point, got) }
+				}
+			},
+		},
+		{
+			name: "optional matrix",
+			source: "[1 0 0 1 2 0] [1 1 4 4 8 1 4 4] rectstroke",
+			check: func(t *testing.T, surface *raster.Surface) {
+				if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Errorf("translated stroke alpha = %d; want 255", got) }
+				if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 { t.Errorf("untranslated stroke alpha = %d; want 0", got) }
+			},
+		},
+		{
+			name: "empty array",
+			source: "[] rectstroke",
+			check: func(t *testing.T, surface *raster.Surface) {
+				if got := surface.RGBA().RGBAAt(3, 3).A; got != 0 { t.Errorf("empty-array stroke alpha = %d; want 0", got) }
+			},
+		},
+		{name: "bad length", source: "[0 0 2] rectstroke", wantErr: ErrRangeCheck},
+		{name: "bad element", source: "[0 0 (bad) 2] rectstroke", wantErr: ErrTypeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(20, 12)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if test.wantErr != nil {
+				if !errors.Is(err, test.wantErr) { t.Fatalf("Execute error = %v; want %v", err, test.wantErr) }
+				if got := context.OperandStack.Len(); got != 1 { t.Fatalf("failed array rectstroke operand depth = %d; want 1", got) }
+				return
+			}
+			if err != nil { t.Fatal(err) }
+			if got := context.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
+			test.check(t, surface)
+		})
+	}
+}

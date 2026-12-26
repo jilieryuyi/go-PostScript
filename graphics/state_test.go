@@ -3062,3 +3062,35 @@ func TestCore14StrokedGlyphRasterAliasesKeepAFMMetrics(t *testing.T) {
 		}
 	}
 }
+
+ 
+// TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically verifies that
+// multiple rectangle outlines share one stroke operation and invalid input
+// does not replace an existing current path.
+func TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(18, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetStrokeRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(15, 9); err != nil { t.Fatal(err) }
+	if err := state.LineTo(16, 9); err != nil { t.Fatal(err) }
+	if err := state.RectStrokeMany([][4]float64{{1, 1, 4, 4}, {8, 1, 4, 4}}); err != nil { t.Fatal(err) }
+	for _, point := range []struct{x, y int}{{1, 3}, {3, 1}, {5, 3}, {3, 5}, {8, 3}, {10, 1}, {12, 3}, {10, 5}} {
+		got := surface.RGBA().RGBAAt(point.x, point.y)
+		if got != (color.RGBA{R: 255, A: 255}) { t.Errorf("stroke pixel (%d,%d) = %+v; want opaque red", point.x, point.y, got) }
+	}
+	if got := surface.RGBA().RGBAAt(3, 3); got.A != 0 { t.Errorf("first rectangle interior = %+v; want transparent", got) }
+	if got := surface.RGBA().RGBAAt(10, 3); got.A != 0 { t.Errorf("second rectangle interior = %+v; want transparent", got) }
+	if len(state.Path()) != 0 { t.Fatal("RectStrokeMany did not consume the path") }
+
+	if err := state.MoveTo(2, 8); err != nil { t.Fatal(err) }
+	if err := state.LineTo(6, 8); err != nil { t.Fatal(err) }
+	before := state.Path()
+	if err := state.RectStrokeMany([][4]float64{{1, 1, 2, 2}, {math.NaN(), 0, 1, 1}}); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("invalid rectangle error = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, before) { t.Fatalf("invalid RectStrokeMany changed current path: got %#v, want %#v", got, before) }
+	if err := state.RectStrokeMany(nil); err != nil { t.Fatalf("empty rectangle list: %v", err) }
+	if len(state.Path()) != 0 { t.Fatal("empty RectStrokeMany did not replace current path") }
+}
