@@ -31186,3 +31186,20 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the full test suite, gofmt, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
 - **Scope:** Benchmarks measure parser scaling and the binary-search range index without changing runtime behavior.
+
+
+## 2026-12-27 — Increment 4738 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main at `05d2a75c80f0b1a02f698b906f60711b471aa34f`, validating the prior parser and containment benchmark additions compile with the full test suite.
+- [x] Record the result as user-reported validation for the pre-existing benchmark revision.
+- [ ] Execute benchmarks with `-benchmem` and run `go vet ./...`.
+
+
+## Increment 4739 — sparse page-index allocation benchmark
+
+- [x] Add a benchmark comparing three selected pages from a 100,000-page document with selecting all 100,000 pages.
+- [x] Report allocations separately for sparse and all-pages expansion.
+- [ ] Run the focused page-selection benchmarks and capture baseline numbers.
+- [ ] Run the full suite, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
+- **Scope:** Benchmark-only change; production page-selection behavior is unchanged.
