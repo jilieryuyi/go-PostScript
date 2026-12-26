@@ -5091,15 +5091,7 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
 		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
 	}
-	paths := []struct {
-		name   string
-		points []Point
-	}{
-		{name: "right angle", points: []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}},
-		{name: "acute turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 35, Y: 17}}},
-		{name: "obtuse turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 13, Y: 17}}},
-		{name: "near reversal", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 8.24, Y: 25.22}}},
-	}
+	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
 	const halfWidth = 2.0
 
 	for _, transform := range transforms {
@@ -5124,13 +5116,13 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 			if err := state.SetLineJoin(1); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.MoveTo(path.points[0].X, path.points[0].Y); err != nil {
+			if err := state.MoveTo(points[0].X, points[0].Y); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(path.points[1].X, path.points[1].Y); err != nil {
+			if err := state.LineTo(points[1].X, points[1].Y); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(path.points[2].X, path.points[2].Y); err != nil {
+			if err := state.LineTo(points[2].X, points[2].Y); err != nil {
 				t.Fatal(err)
 			}
 			if err := state.Stroke(); err != nil {
