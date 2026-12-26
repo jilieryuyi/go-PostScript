@@ -16870,6 +16870,90 @@ showpage
 }
 
 
+// TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips exercises
+// the opposite determinant sign with reversed nested clip rules. Both vector
+// backends must preserve the reflected image transform and source samples.
+func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
+		"-1 0.25 0.5 1 24 2 6 array astore concat\n" +
+		"newpath 2 2 moveto 8 1 12 8 14 10 curveto 3 18 lineto closepath eoclip\n" +
+		"newpath 1 3 moveto 5 2 10 13 13 14 curveto 2 17 lineto closepath clip\n" +
+		"2 2 8 [2 0.5 1 3 1 2] <0a50a0f0> image\n")
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected affine nested clips: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<clipPath id=\"image-clip-"); got < 2 {
+		t.Fatalf("SVG clip paths = %d; want both nested clips", got)
+	}
+	imageStart := strings.Index(svg, "<image ")
+	if imageStart < 0 { t.Fatalf("SVG image element is missing: %s", svg) }
+	imageEnd := strings.Index(svg[imageStart:], ">")
+	if imageEnd < 0 { t.Fatalf("SVG image element is unterminated: %s", svg) }
+	imageTag := svg[imageStart : imageStart+imageEnd+1]
+	prefix := "href=\"data:image/png;base64,"
+	hrefAt := strings.Index(imageTag, prefix)
+	if hrefAt < 0 || !strings.Contains(imageTag, "clip-path=\"url(#image-clip-") {
+		t.Fatalf("SVG image lost embedded pixels or nested clip reference: %s", imageTag)
+	}
+	hrefStart := hrefAt + len(prefix)
+	hrefEnd := strings.Index(imageTag[hrefStart:], "\"")
+	if hrefEnd < 0 { t.Fatalf("SVG image href is unterminated: %s", imageTag) }
+	payload, err := base64.StdEncoding.DecodeString(imageTag[hrefStart : hrefStart+hrefEnd])
+	if err != nil { t.Fatalf("decode SVG image data: %v", err) }
+	decoded, err := png.Decode(bytes.NewReader(payload))
+	if err != nil { t.Fatalf("decode SVG embedded PNG: %v", err) }
+	if got, want := decoded.Bounds().Size(), (image.Point{X: 2, Y: 2}); got != want {
+		t.Fatalf("SVG embedded image size = %v; want %v", got, want)
+	}
+	var svgMatrix [6]float64
+	transformAt := strings.Index(imageTag, "transform=\"matrix(")
+	if transformAt < 0 { t.Fatalf("SVG image transform missing: %s", imageTag) }
+	matrixText := imageTag[transformAt+len("transform=\"matrix("): ]
+	if n, err := fmt.Sscanf(matrixText, "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != 6 {
+		t.Fatalf("parse reflected SVG image matrix (%d values, %v): %q", n, err, matrixText)
+	}
+	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant >= -1e-9 {
+		t.Fatalf("SVG image matrix determinant = %v; want reflected (negative)", determinant)
+	}
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected affine nested clips: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 { t.Fatalf("PDF image paint operation missing: %s", pdf) }
+	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
+		t.Fatalf("PDF clip operations before image paint = %d; want 2", got)
+	}
+	var pdfMatrix [6]float64
+	found := false
+	for _, line := range strings.Split(pdf[:paint], "\n") {
+		if !strings.HasSuffix(line, " cm") { continue }
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err == nil && n == 6 { found = true }
+	}
+	if !found { t.Fatalf("PDF reflected image matrix missing: %s", pdf) }
+	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; determinant >= -1e-9 {
+		t.Fatalf("PDF image matrix determinant = %v; want reflected (negative)", determinant)
+	}
+	for i := 0; i < 6; i++ {
+		want := svgMatrix[i]
+		if i < 4 { want *= 2 }
+		if math.Abs(pdfMatrix[i]-want) > 1e-6 {
+			t.Errorf("PDF/SVG reflected image matrix differs at component %d: PDF=%v SVG-derived=%v", i, pdfMatrix, want)
+		}
+	}
+	wantSamples := []byte{10, 80, 160, 240}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Fatalf("PDF reflected image samples = %v; want %v", pdfSamples, wantSamples)
+	}
+	for i, want := range wantSamples {
+		got := color.GrayModel.Convert(decoded.At(i%2, i/2)).(color.Gray).Y
+		if got != want { t.Errorf("SVG reflected image sample %d = %d; want %d", i, got, want) }
+	}
+}
 func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
 		"1 0.25 0.4 1 3 2 6 array astore concat\n" +
