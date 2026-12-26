@@ -490,3 +490,11 @@
 - The prior helper returned only the final image-local cm. Its determinant is not the device-space determinant: the omitted page transform reverses the Y axis. The same omission caused the reported PDF/SVG Y-coordinate and image-corner mismatches.
 - Replace the image-local extraction helper with a PDF affine composition helper that multiplies the page transform by the image transform. Apply reflection assertions and SVG/PDF device-space comparisons to the composed matrix, retaining strict numerical and corner checks.
 - No production rendering behavior is changed: the existing PDF stream already contains the required page transform. Run the two reported focused regressions and the complete Go suite on the exact new commit before marking validation passed.
+
+
+## Increment 4393 — multi-page PDF ToUnicode resource isolation
+
+- The user confirmed the full Go test suite passes on main after Increment 4392.
+- Add a three-page vector-PDF serializer regression with the same Type1 font and byte content on every page: pages 1 and 2 use identical ToUnicode mappings, while page 3 maps the same character code to a different Unicode scalar.
+- Assert identical font serialization is shared across pages, distinct ToUnicode mappings receive distinct font objects, each font has its own ToUnicode reference, and both CMap payloads are present. This protects semantic font-resource identity while retaining safe cross-page deduplication.
+- No production behavior is changed. Run the focused resource-sharing test and complete Go suite on the exact resulting main revision before recording validation.
