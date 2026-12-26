@@ -10304,3 +10304,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Re-audited `RenderPDFPageSelection`, `pdfPageImageSampleSet`, and `buildVectorPagesPDF`. The pipeline already incrementally shares page image sample backing arrays, deduplicates image/soft-mask/font/ToUnicode/alpha objects, and releases per-page paint events after conversion.
 - Found existing representative benchmarks for repeated/unique multi-page images, large image payloads, fonts/CMAPs, and combined resource sharing. Avoided adding redundant benchmarks or speculative serializer changes before obtaining current `-benchmem` measurements.
 - Next measurement command: `go test ./render -run '^$' -bench 'Benchmark(RenderPDFMultipageImageResources|BuildVectorPagesPDFCombinedResources|BuildVectorPagesPDFFontResources|BuildVectorPagesPDFImageResourceIndex)$' -benchmem -count=3`.
+
+
+## 2026-12-26 — Increment 4326 preallocated PDF page resource references
+
+- The user reports the full `go test ./... -json -timeout=300s` suite passes for the prior revision.
+- In `buildVectorPagesPDF`, preallocated per-page font, alpha, and image reference slices using their known upper bounds, avoiding repeated backing-array growth and copy during serialization setup.
+- Alpha resource keys are now computed once per page and reused for both capacity sizing and object lookup.
+- Canonical resource payload sharing and PDF object numbering semantics are unchanged.
+- Commit: `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
+- Tests and benchmark measurements after this new change remain pending; the earlier full-suite pass does not validate this commit.
