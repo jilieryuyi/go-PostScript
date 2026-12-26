@@ -3410,3 +3410,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commits: `7328f645d3bd55367609acef9f94511173bf53e6` (test), `7c8f7e269df7399c8b5849ae68283be7abab2775` (fixture line endings).
 - **Validation:** pending focused and full-suite runs on this revision.
 - Increment 4382 full-suite validation was user-confirmed on `1a4a053db8e2084e90e222aede6578665342f0c6`.
+
+
+## Increment 4401 — raster PDF shared image-object integration coverage (2026-12-26)
+
+- **Status:** regression test committed; validation pending on the new revision.
+- Add `TestBuildRasterPagesPDFSharesIdenticalImageObjectsAcrossPages` to the existing PDF resource-sharing test file.
+- Verify two identical translucent page images share one image XObject and one soft-mask XObject; a third page with a different alpha plane must receive distinct image and mask objects.
+- Assert the serialized PDF contains exactly two image objects and two soft-mask objects.
+- **Commit:** `5717ab63e92b6a42cae4584d173edd50d8075944`.
+- **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision `9bd6f41d2eec56cee68ed28431d1fcc465abc0dd`. The new test has not yet been run in this environment.
+- **Next:** run the focused resource-sharing test and full Go suite on the new revision; then prioritize output fidelity and image resource behavior over further isolated validator-only coverage.
