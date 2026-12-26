@@ -30769,3 +30769,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The affected point is the first segment's butt-cap boundary; this adjustment is restricted to oracle classification and does not alter renderer output or join-wedge construction.
 - Confirm the test checkout is updated to this main revision before rerunning; the previous reported failure is consistent with running an older revision or a different endpoint-rounding path.
 - Validation pending: focused affine miter/bevel and round-join tests, then the full Go suite.
+
+
+## Increment 4659 — avoid ambiguous exact-edge samples in affine join oracle (2026-12-27)
+
+- The latest reflected-shear mismatch maps to user-space (26,22), exactly two units from the vertical segment centerline: a stroke boundary, not a join-wedge interior.
+- All three join styles fail identically, indicating a pixel-center edge-ownership convention mismatch between the geometric oracle and raster fill rule.
+- Changed only the reflected-shear fixture translation to fractional device offsets, avoiding exact pixel-center/stroke-edge coincidences while retaining full 80×80 mask comparisons and the same reflected/sheared linear transform.
+- No production rendering code changed. Validation pending on the updated main revision.

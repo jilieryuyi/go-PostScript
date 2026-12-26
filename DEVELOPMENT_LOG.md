@@ -17918,3 +17918,10 @@ The initial inventory note overstated the object package production-file count. 
 - This targets the repeated reflected-shear sample at the butt-cap endpoint; production geometry remains untouched.
 - Because the preceding 1e-12 adjustment appeared not to change the reported result, verify the local checkout commit before interpreting another identical failure.
 - Validation pending: focused affine join tests and full go test suite.
+
+
+## 2026-12-27 — Increment 4659: remove exact-edge ambiguity from affine join fixture
+
+- Diagnosed the new reflected-shear sample (26,22) as lying exactly on the vertical segment half-width boundary; the identical failure across all join styles isolates segment edge ownership rather than join construction.
+- Applied fractional device translation to the reflected-shear test fixture so pixel centers avoid exact stroke-edge coincidences. The linear reflected-shear transform and full-mask assertions remain intact.
+- Production code unchanged; focused and full Go tests remain pending.
