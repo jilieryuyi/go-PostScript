@@ -6618,13 +6618,31 @@ showpage
 		strings.Contains(secondPage, "1.000000 4.000000 l\n") {
 		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
 	}
-	firstImageMatrix := "2.000000 -0.000000 -0.000000 2.000000 -0.000000 2.000000 cm"
-	secondImageMatrix := "1.000000 -0.000000 -0.000000 2.000000 -0.500000 1.000000 cm"
-	if !strings.Contains(firstPage, firstImageMatrix) || strings.Contains(firstPage, secondImageMatrix) {
-		t.Errorf("first PDF page has an incorrect or leaked image transform: %s", firstPage)
+	imageMatrix := func(content string) ([6]float64, bool) {
+		lines := strings.Split(content, "\n")
+		for index, line := range lines {
+			if strings.Contains(line, "/Im1 Do") {
+				for previous := index - 1; previous >= 0; previous-- {
+					if !strings.HasSuffix(strings.TrimSpace(lines[previous]), " cm") {
+						continue
+					}
+					var matrix [6]float64
+					count, err := fmt.Sscanf(strings.TrimSuffix(strings.TrimSpace(lines[previous]), " cm"),
+						"%f %f %f %f %f %f",
+						&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
+					return matrix, err == nil && count == len(matrix)
+				}
+			}
+		}
+		return [6]float64{}, false
 	}
-	if !strings.Contains(secondPage, secondImageMatrix) || strings.Contains(secondPage, firstImageMatrix) {
-		t.Errorf("second PDF page has an incorrect or leaked image transform: %s", secondPage)
+	firstMatrix, firstOK := imageMatrix(firstPage)
+	secondMatrix, secondOK := imageMatrix(secondPage)
+	if !firstOK || firstMatrix != [6]float64{2, 0, 0, 2, 0, 2} {
+		t.Errorf("first PDF page has an incorrect image transform: matrix=%v parsed=%t content=%s", firstMatrix, firstOK, firstPage)
+	}
+	if !secondOK || secondMatrix != [6]float64{1, 0, 0, 2, -0.5, 1} {
+		t.Errorf("second PDF page has an incorrect image transform: matrix=%v parsed=%t content=%s", secondMatrix, secondOK, secondPage)
 	}
 }
  
@@ -7151,8 +7169,10 @@ func TestRenderPDFImageMatrixPreservesSubMicroTranslation(t *testing.T) {
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderPDF with sub-micro image translation: %v", err)
 	}
-	if !strings.Contains(output.String(), "0.0000004 0 cm") {
-		t.Fatalf("PDF image matrix lost its sub-micro translation: %s", output.String())
+	// The PostScript image matrix maps user coordinates to image coordinates;
+	// the placement transform therefore contains the inverse translation.
+	if !strings.Contains(output.String(), "-0.0000004 0 cm") {
+		t.Fatalf("PDF image matrix lost or mis-signed its inverse sub-micro translation: %s", output.String())
 	}
 }
 
@@ -13708,9 +13728,22 @@ func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
 	if got := strings.Count(string(content), "/Im2 Do"); got != 1 {
 		t.Fatalf("Im2 paint count = %d; want 1 placement for distinct alpha samples", got)
 	}
-	if !strings.Contains(string(content), "1.000000 0.000000 0.000000 1.000000 1.000000 0.000000 cm") ||
-		!strings.Contains(string(content), "2.000000 0.000000 0.000000 2.000000 3.000000 0.000000 cm") {
-		t.Fatalf("deduplicating image samples changed per-placement transforms: %s", content)
+	var matrices [][6]float64
+	for _, line := range strings.Split(string(content), "\n") {
+		if !strings.HasSuffix(strings.TrimSpace(line), " cm") {
+			continue
+		}
+		var matrix [6]float64
+		count, scanErr := fmt.Sscanf(strings.TrimSuffix(strings.TrimSpace(line), " cm"),
+			"%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
+		if scanErr == nil && count == len(matrix) {
+			matrices = append(matrices, matrix)
+		}
+	}
+	wantMatrices := [][6]float64{{1, 0, 0, 1, 1, 0}, {2, 0, 0, 2, 3, 0}, {1, 0, 0, 1, 5, 0}}
+	if !reflect.DeepEqual(matrices, wantMatrices) {
+		t.Fatalf("deduplicating image samples changed per-placement transforms: got %v want %v; content: %s", matrices, wantMatrices, content)
 	}
 
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 10, 10)
