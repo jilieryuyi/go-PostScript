@@ -19197,6 +19197,22 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestParsePageSelectionPreservesOrderAndRejectsOverlaps(t *testing.T) {
+	selection, err := parsePageSelection("5-6,1,3-4")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	want := []pageRange{{first: 5, last: 6}, {first: 1, last: 1}, {first: 3, last: 4}}
+	if !reflect.DeepEqual(selection.ranges, want) {
+		t.Fatalf("parsed ranges = %#v; want caller order %#v", selection.ranges, want)
+	}
+	for _, spec := range []string{"1,1", "3-5,4", "5-7,1-5", "8-9,1,7-8"} {
+		if _, err := parsePageSelection(spec); err == nil {
+			t.Errorf("parsePageSelection(%q) succeeded; want overlap error", spec)
+		}
+	}
+}
+
 func TestOrderedPDFPagesForSelectionPreservesRequestedRangeOrder(t *testing.T) {
 	captured := map[int]pdfVectorPage{
 		0: {content: []byte("source-page-1")},
