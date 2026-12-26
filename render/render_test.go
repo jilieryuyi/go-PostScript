@@ -7489,11 +7489,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badToUnicodeStreamLength, objectOffsets, resources, len(badToUnicodeStreamLength)); err == nil {
 		t.Fatal("ToUnicode CMap stream with a mismatched /Length was accepted")
 	}
-	badImageStreamLength := mutateObjectLength(7, "14", "13")
+	imageStreamLength := strconv.Itoa(len(rgbSamples))
+	badImageStreamLength := mutateObjectLength(7, imageStreamLength, strconv.Itoa(len(rgbSamples)-1))
 	if err := validatePDFResourceObjectTypes(badImageStreamLength, objectOffsets, resources, len(badImageStreamLength)); err == nil {
 		t.Fatal("image stream with a mismatched /Length was accepted")
 	}
-	badMaskStreamLength := mutateObjectLength(8, "0", "1")
+	maskStreamLength := strconv.Itoa(len(alphaSamples))
+	badMaskStreamLength := mutateObjectLength(8, maskStreamLength, strconv.Itoa(len(alphaSamples)+1))
 	if err := validatePDFResourceObjectTypes(badMaskStreamLength, objectOffsets, resources, len(badMaskStreamLength)); err == nil {
 		t.Fatal("soft-mask stream with a mismatched /Length was accepted")
 	}
@@ -12363,7 +12365,9 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	if err := validateFixture(wrongColorSpace); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
 		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
 	}
-	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
+	validMaskStream := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples))
+	invalidMaskStream := fmt.Sprintf("/Length %d >>\nstream\n%s\nendstream", len(alphaSamples)+1, string(alphaSamples))
+	wrongStreamLength := bytes.Replace(output.Bytes(), []byte(validMaskStream), []byte(invalidMaskStream), 1)
 	if bytes.Equal(wrongStreamLength, output.Bytes()) {
 		t.Fatal("soft-mask stream-length mutation did not apply")
 	}
