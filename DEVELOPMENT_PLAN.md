@@ -6986,3 +6986,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Extend the page-selection validation matrix beyond integer page offsets: compare full-render and selected-page PNG/JPEG/SVG outputs for negative and positive fractional HiResBoundingBox origins.
 - Keep renderer semantics unchanged until a concrete mismatch is reproduced. The user reports the complete suite passed on the preceding revision; the new focused regression and subsequent full suite still require execution.
 - Acceptance: selected output for each page is byte-identical to the corresponding full-render output for all three formats, followed by a passing `go test ./... -json -timeout=300s`.
+
+
+## Increment 4308 — fractional-origin PDF page-selection isolation (2026-12-26)
+
+- Add PDF to the fractional-origin selection regression matrix. For each selected page, assert one-page output, presence of that page's unique vector fill color, and absence of the other page's color.
+- This targets page-local vector event delivery independently from raster crop parity. Renderer semantics remain unchanged unless a reproducible mismatch is reported.
+- Acceptance: focused fractional-origin regression and full Go test suite pass after formatting.

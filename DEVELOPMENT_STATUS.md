@@ -2720,3 +2720,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reports the full Go suite passed on the base revision `ae3d2336e8036089eba00f3ca8a9ac8b026e0f0d`. This newly added regression has not been run in this editing session; no pass is claimed for this increment.
 - Run `gofmt -w render/render_test.go`, the focused test `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - If the focused test exposes a mismatch, inspect `clonePageSurface` outward-rounded crop offsets and per-page raster scale before modifying shared CTM or clipping semantics.
+
+
+## Increment 4308 — PDF selection isolation for fractional page origins (2026-12-26)
+
+- Extended the negative/positive fractional HiResBoundingBox page-selection regression to vector PDF.
+- Each selected page must produce a one-page PDF, contain its own page's solid fill color, and exclude the other page's fill color. This verifies page-local vector event capture in addition to PNG/JPEG/SVG byte parity.
+- The user reports `go test ./... -json -timeout=300s` passed on base revision `1a9fea0bd508d8e137405fa1960cad83a3df0243`. The added PDF assertions have not been executed in this session; no new test pass is claimed.
+- Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- If PDF selection includes the opposite page's vector event, trace `orderedPaintEvents` capture/reset at each `showpage`; do not relax the page-color assertion.
