@@ -24434,3 +24434,50 @@ func TestSVGPathDataSkipsEmptySubpaths(t *testing.T) {
 		t.Fatalf("svgPathData() = %q, want %q", got, want)
 	}
 }
+
+
+// FuzzSVGPathDataHandlesArbitraryFloatBitsWithoutPanicking exercises the
+// vector serializer with finite, non-finite, subnormal, and extreme float
+// encodings. Invalid geometry may be rejected, but must never panic.
+func FuzzSVGPathDataHandlesArbitraryFloatBitsWithoutPanicking(f *testing.F) {
+	f.Add([]byte{0, 0, 0, 0, 0, 0, 240, 63, 0, 0, 0, 0, 0, 0, 0, 64, byte(graphics.PathSegmentLine)})
+	f.Add([]byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, byte(graphics.PathSegmentCubic)})
+	f.Add([]byte{0, 0, 0, 0, 0, 0, 240, 127, 0, 0, 0, 0, 0, 0, 240, 127, 255})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) < 17 {
+			return
+		}
+		readFloat := func(offset int) float64 {
+			var bits uint64
+			for index := 0; index < 8; index++ {
+				bits |= uint64(data[offset+index]) << (8 * index)
+			}
+			return math.Float64frombits(bits)
+		}
+		start := graphics.Point{X: readFloat(0), Y: readFloat(8)}
+		segment := graphics.PathSegment{
+			Command: data[16],
+			End: graphics.Point{X: readFloat(0), Y: readFloat(8)},
+			Control1: graphics.Point{X: readFloat(8), Y: readFloat(0)},
+			Control2: graphics.Point{X: readFloat(0), Y: readFloat(8)},
+		}
+		_, _ = svgPathData([]graphics.Subpath{{
+			Points: []graphics.Point{start},
+			Segments: []graphics.PathSegment{segment},
+		}})
+	})
+}
+
+func TestSVGPathDataPreservesSignedZero(t *testing.T) {
+	path := []graphics.Subpath{{
+		Points: []graphics.Point{{X: math.Copysign(0, -1), Y: 0}},
+	}}
+	got, err := svgPathData(path)
+	if err != nil {
+		t.Fatalf("svgPathData() error = %v", err)
+	}
+	want := "M -0.000000000 0.000000000"
+	if got != want {
+		t.Fatalf("svgPathData() = %q, want %q", got, want)
+	}
+}
