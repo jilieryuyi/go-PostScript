@@ -4374,6 +4374,64 @@ func TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends(t *testing.T
 	}
 }
 
+func TestRenderSVGPagesPreserveInterleavedPathTextImageOrderAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 4 4
+0 0 1 setrgbcolor 0 0 4 4 rectfill
+/Helvetica findfont 1 scalefont setfont
+0 0 moveto (A) show
+1 1 8 [1 0 0 1 1 1] <ff0000> false 3 colorimage
+0 1 0 setrgbcolor 0 0 1 1 rectfill
+showpage
+0 0 1 setrgbcolor 0 0 4 4 rectfill
+/Courier findfont 1 scalefont setfont
+0 0 moveto (B) show
+1 1 8 [1 0 0 1 1 1] <0000ff> false 3 colorimage
+1 0 0 setrgbcolor 0 0 1 1 rectfill
+showpage
+%%EOF
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	for pageIndex, wantText := range []string{"A", "B"} {
+		decoder := xml.NewDecoder(bytes.NewReader(pages[pageIndex]))
+		var paintOrder []string
+		var pageText strings.Builder
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", pageIndex+1, tokenErr)
+			}
+			switch element := token.(type) {
+			case xml.StartElement:
+				switch element.Name.Local {
+				case "path", "text", "image":
+					paintOrder = append(paintOrder, element.Name.Local)
+				}
+			case xml.CharData:
+				pageText.Write([]byte(element))
+			}
+		}
+		if got, want := strings.Join(paintOrder, ","), "path,text,image,path"; got != want {
+			t.Errorf("SVG page %d paint order = %q; want %q: %s", pageIndex+1, got, want, pages[pageIndex])
+		}
+		if !strings.Contains(pageText.String(), wantText) {
+			t.Errorf("SVG page %d text = %q; want glyph %q", pageIndex+1, pageText.String(), wantText)
+		}
+	}
+}
+
 func TestRenderEPSImagePaintOrderAgreesAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 1 1
