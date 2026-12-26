@@ -129,8 +129,8 @@ func parseBackground(value string) (color.Color, error) {
 	}
 	var rgb [3]uint8
 	for i := range rgb {
-		var component uint64
-		if _, err := fmt.Sscanf(value[i*2:i*2+2], "%02x", &component); err != nil {
+		component, err := strconv.ParseUint(value[i*2:i*2+2], 16, 8)
+		if err != nil {
 			return nil, fmt.Errorf("invalid background color %q", value)
 		}
 		rgb[i] = uint8(component)
