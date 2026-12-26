@@ -3,7 +3,7 @@
 - Refined array-plus-matrix recognition to require the top array's six-element matrix shape before considering a preceding array the rectangle list.
 - Added a stack-isolation regression proving an unrelated lower array remains after the top rectangle array is consumed.
 - Validation is pending; no Go command was executed in this environment.
-- Commit: pending.
+- Commit: `41ab5abb2a4acfae864c32ce75be77308c153898` (`fix(vm): isolate rectstroke array operands`).
 
 ## 2026-12-26 — Increment 4472: preserve rectstroke matrix errors
 
