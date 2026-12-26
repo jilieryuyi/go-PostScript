@@ -14653,3 +14653,11 @@ func TestRasterAndSVGPageSelectionSharePDFSelectionSemantics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSelectPageIndicesPreservesRequestedOrder(t *testing.T) {
+	got, err := selectPageIndices("3,1-2", 3)
+	if err != nil { t.Fatal(err) }
+	want := []int{2,0,1}
+	if !reflect.DeepEqual(got,want) { t.Fatalf("selectPageIndices() = %v, want %v",got,want) }
+}
