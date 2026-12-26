@@ -47,18 +47,23 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 ## Current verification checkpoint
 
-The latest source/test commits for Increment 4520 are `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`, and follow-up `818c4e8ec112003f5e0e6e77b0e1f155b67dfcc0`. SVG fill-only clipping uses the established short page-local IDs, stroke-only clipping keeps its stroke namespace, and combined fill/stroke passes remain independently namespaced. Dash and non-zero-origin EPS SVG tests now check the local path and its affine matrix together. These changes remain unverified by execution.
+Increment 4520 updated SVG clip IDs and affine SVG assertions. Fill-only clips use established short page-local IDs; stroke-only and combined fill/stroke clips retain distinct namespaces. Dash and non-zero-origin EPS SVG checks pair local path geometry with affine matrices. Execution remains pending.
 
-Increment 4521 changed CI concurrency from a unique group per commit to one group per branch, retaining an active run and only the newest pending revision. At inspection, the latest 100 GitHub Actions runs for `main` were all queued and none had started. This is hosted-runner scheduling blockage; there is no test outcome to report. The user-provided run had eight failures overall, only three detailed, plus an independent `object.test` linker error under `E:\\go-build`; the five omitted test failures remain unclassified.
+Increment 4521 changed CI concurrency to one group per branch with `cancel-in-progress: false`, allowing an active run to finish while retaining only the newest pending revision. This addresses unbounded pending-run creation but does not itself guarantee hosted runner capacity.
 
-Next action: allow the latest branch-head CI run to start, then inspect its complete test log. In parallel, obtain the missing five failure logs from the user's local run and rerun with a stable writable Go build cache. Do not claim validation from queued workflow runs.
+Increment 4522 updated PDF regression expectations to reflect the emitted nested CTM model: path operands remain in user coordinates, while page normalization and stroke transforms are expressed with PDF `cm` operators. The non-uniform stroke-width, non-uniform dash and non-zero-origin EPS tests now check path operands together with the corresponding matrices. Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
 
-## Increment 4521 — bound per-branch CI queue growth
+The latest user run reports six failures, but only three are included in the supplied excerpt; the other three remain unclassified. The previous `object.test` linker error under `E:\\go-build` is a separate cache artifact issue. No local Go tests or vet have been run in this environment. Do not treat queued Actions runs as a pass.
 
-- Change Go CI concurrency from a distinct group per commit to one group per branch, with `cancel-in-progress: false`. This lets an active run finish and keeps only the newest pending run, avoiding unbounded queues during rapid direct-to-main development.
-- Motivation: inspection found the latest 100 main-branch Actions runs all queued, with no jobs started. The previous `github.sha` group prevented GitHub from coalescing pending runs.
-- Commit: `ddd314fdcf86aefd3a483e23973141b8e7051fe6`.
-- Validation pending: wait for the latest head workflow to start and inspect test logs; queued is not a pass or fail.
+Next action: execute the three focused PDF regressions and the full suite with a stable writable `GOCACHE`, then inspect the omitted failure logs and validate rendered PDF appearance in independent viewers.
+
+## Increment 4522 — reconcile PDF affine path assertions
+
+- Verify user-space path operands and nested page/stroke CTMs as one transform contract; do not expect device-space coordinates to be baked into PDF path commands.
+- Validate non-uniform page scaling, non-uniform CTM dash expansion and non-zero-origin EPS page normalization through path + matrix assertions.
+- Acceptance: focused `TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale`, `TestVectorDashRunsRespectNonUniformCTM`, `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`; full `go test ./... -json -timeout=300s`; `go vet ./...`.
+- Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
+- Validation pending. The user reports six failing tests; three logs are omitted and need separate diagnosis.
 
 ## Historical implementation increments
 
