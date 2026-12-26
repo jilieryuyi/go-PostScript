@@ -4185,3 +4185,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added focused tests for nested/multiple SVG image discovery, preservation of href/dimensions/transform attributes, and rejection of truncated XML.
 - These two newly added tests have not yet been executed locally in this editing environment. Do not extend the prior full-suite pass claim to this newer revision until the user reruns the suite.
 - Next priority: sample-level EPS image fidelity across raster, SVG, and PDF backends; continue with production fixes only when a behavior mismatch is demonstrated.
+
+
+## Increment 4607 — strengthen SVG imagemask alpha validation (2026-12-26)
+
+- User-reported go test ./... -json -timeout=300s passed on main revision 094fd785d181cc2e0e5d6d9b88c4a865df0b8808, including the nested-image decoder tests added in Increment 4606.
+- Updated the SVG imagemask cross-backend assertion to use color.NRGBAModel instead of color.RGBAModel, so the comparison now includes alpha as well as color samples.
+- This latest test change is committed but not yet executed locally; do not extend the previous full-suite pass claim to the new HEAD until rerun.
+- Next: add corresponding sample/alpha checks for transformed RGB colorimage resources, then validate all output backends against shared raster references.
