@@ -3376,3 +3376,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The latest user-provided Dore tree failure still reports the removed `redFill` assertion and its old failure message. The current main revision no longer checks a fixed red palette; it checks only the SVG root and vector paths.
 - The current rotated-rectfill fixture also contains `[0 1 -1 0 16 0] concat`. The reported matrix type error therefore needs to be reconciled against the exact checked-out source before changing VM behavior.
 - **Action:** request the user's `git rev-parse HEAD`, `git status --short`, and the checked-out source around both tests. No new implementation change is justified until the actual compiled revision is established.
+
+
+## Increment 4499 — rectstroke dash-pattern backend regression
+
+- User reports `go test ./... -json -timeout=300s` passes after the Dore tree fixture and rotated-CTM test corrections.
+- Added `TestRenderRectStrokePreservesDashPatternAcrossBackends`: exercises `[3 2] 0 setdash` with `rectstroke`, checks raster on/off samples on a rectangle edge, and verifies SVG/PDF contain expanded dash runs rather than native dash-array operators.
+- Source is committed; this new regression has not yet been executed in this environment. The reported full-suite pass applies to the preceding main revision only.
