@@ -3358,44 +3358,101 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 			if len(operation.DashArray) > 0 && dashTotal == 0 { return nil, nil, nil, ErrInvalidOptions }
 		}
 		strokePath := operation.Path
+		strokeClips := operation.ClipPaths
+		strokeMatrix := graphics.Identity()
+		strokeWidth := operation.LineWidth
 		if operation.Stroke && len(operation.DashArray) > 0 {
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+		}
+		if operation.Stroke {
+			matrix := operation.StrokeCTM
+			if matrix == (graphics.Matrix{}) {
+				matrix = graphics.Identity()
+			}
+			if inverse, ok := matrix.Inverse(); ok {
+				localPath, valid := graphics.TransformSubpaths(strokePath, inverse)
+				if valid {
+					localClips := make([]graphics.ClipRegion, len(operation.ClipPaths))
+					for index, clip := range operation.ClipPaths {
+						localClip, clipValid := graphics.TransformSubpaths(clip.Path, inverse)
+						if !clipValid {
+							valid = false
+							break
+						}
+						localClips[index] = graphics.ClipRegion{Path: localClip, Rule: clip.Rule}
+					}
+					if valid {
+						strokePath, strokeClips, strokeMatrix = localPath, localClips, matrix
+						strokeWidth = operation.VectorLineWidth
+						if strokeWidth == 0 && operation.LineWidth != 0 {
+							strokeWidth = operation.LineWidth
+						}
+					}
+				}
+			}
 		}
 		content.WriteString("q\n")
 		fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
 		if operation.Fill {
+			content.WriteString("q\n")
 			writePDFAlpha(&content, operation.FillColor.A)
 			writePDFColor(&content, operation.FillColor, "rg")
+			for _, clipPath := range operation.ClipPaths {
+				if err := pdfWritePath(&content, clipPath.Path); err != nil {
+					return nil, nil, nil, err
+				}
+				if clipPath.Rule == graphics.ClipEvenOdd {
+					content.WriteString("W*\nn\n")
+				} else {
+					content.WriteString("W\nn\n")
+				}
+			}
+			if err := pdfWritePath(&content, operation.Path); err != nil {
+				return nil, nil, nil, err
+			}
+			if operation.FillRule == graphics.ClipEvenOdd {
+				content.WriteString("f*\n")
+			} else {
+				content.WriteString("f\n")
+			}
+			content.WriteString("Q\n")
 		}
 		if operation.Stroke {
+			content.WriteString("q\n")
+			if strokeMatrix != graphics.Identity() {
+				fmt.Fprintf(&content, "%s %s %s %s %s %s cm\n",
+					pdfFormatMatrixNumber(strokeMatrix.A), pdfFormatMatrixNumber(strokeMatrix.B),
+					pdfFormatMatrixNumber(strokeMatrix.C), pdfFormatMatrixNumber(strokeMatrix.D),
+					pdfFormatMatrixNumber(strokeMatrix.TX), pdfFormatMatrixNumber(strokeMatrix.TY))
+			}
 			writePDFAlpha(&content, operation.StrokeColor.A)
 			writePDFColor(&content, operation.StrokeColor, "RG")
-			width := operation.LineWidth
-			if width == 0 { width = 1 }
-			fmt.Fprintf(&content, "%.6f w\n", width)
+			if strokeWidth == 0 {
+				strokeWidth = 1
+			}
+			if !finite(strokeWidth) || strokeWidth < 0 {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+			fmt.Fprintf(&content, "%.6f w\n", strokeWidth)
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
 			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
 			content.WriteString("[] 0 d\n")
-		}
-		for _, clipPath := range operation.ClipPaths {
-			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
-			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
-		}
-		if operation.Fill && operation.Stroke && len(operation.DashArray) == 0 && operation.FillColor.A == operation.StrokeColor.A {
-			if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
-			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("B*\n") } else { content.WriteString("B\n") }
-		} else {
-			if operation.Fill {
-				writePDFAlpha(&content, operation.FillColor.A)
-				if err := pdfWritePath(&content, operation.Path); err != nil { return nil, nil, nil, err }
-				if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
+			for _, clipPath := range strokeClips {
+				if err := pdfWritePath(&content, clipPath.Path); err != nil {
+					return nil, nil, nil, err
+				}
+				if clipPath.Rule == graphics.ClipEvenOdd {
+					content.WriteString("W*\nn\n")
+				} else {
+					content.WriteString("W\nn\n")
+				}
 			}
-			if operation.Stroke {
-				writePDFAlpha(&content, operation.StrokeColor.A)
-				if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, nil, err }
-				content.WriteString("S\n")
+			if err := pdfWritePath(&content, strokePath); err != nil {
+				return nil, nil, nil, err
 			}
+			content.WriteString("S\n")
+			content.WriteString("Q\n")
 		}
 		content.WriteString("Q\n")
 	}
