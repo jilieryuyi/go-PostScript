@@ -1977,12 +1977,12 @@ func TestStandardFontASCIIStringWidthsUseAFMMetrics(t *testing.T) {
 	}
 }
 
-func TestStandardFontMetricsRejectUnsupportedEncoding(t *testing.T) {
+func TestStandardFontMetricsTreatNotdefEncodingAsZeroAdvance(t *testing.T) {
 	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
 	if err != nil { t.Fatal(err) }
 	for _, data := range [][]byte{{0}, {127}, {0x80}, {0xff}} {
-		if _, err := font.StringWidth(data); !errors.Is(err, ErrUnsupportedFontMetrics) {
-			t.Errorf("StringWidth(%v) error = %v, want ErrUnsupportedFontMetrics", data, err)
+		if got, err := font.StringWidth(data); err != nil || got != (Point{}) {
+			t.Errorf("StringWidth(%v) = %+v, %v; want zero advance without error", data, got, err)
 		}
 	}
 }
@@ -2271,56 +2271,42 @@ func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	}
 }
 
-func TestShowRejectsNotdefWithoutPartialPaintOrAdvance(t *testing.T) {
+func TestShowTreatsNotdefAsNonPaintingZeroAdvanceGlyph(t *testing.T) {
 	surface, err := raster.NewSurface(64, 24)
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: -0.01})
-	if err != nil {
-		t.Fatal(err)
-	}
+	if err != nil { t.Fatal(err) }
 	var encoding [256]string
 	encoding['A'] = "A"
 	// B is deliberately left empty: an empty Encoding entry is .notdef.
 	font = font.WithEncoding(encoding)
-	if _, err := font.StringWidth([]byte("B")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("StringWidth(.notdef) error = %v; want ErrUnsupportedFontMetrics", err)
+	if got, err := font.StringWidth([]byte("B")); err != nil || got != (Point{}) {
+		t.Fatalf("StringWidth(.notdef) = %+v, %v; want zero advance", got, err)
 	}
-	if err := state.SetFont(font); err != nil {
-		t.Fatal(err)
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(3, 12); err != nil { t.Fatal(err) }
+	if err := state.Show([]byte("AB")); err != nil { t.Fatalf("Show with trailing .notdef: %v", err) }
+	operations := state.TextOperations()
+	if len(operations) != 2 || operations[0].Text != "A" || operations[1].Text != "B" {
+		t.Fatalf("text operations = %+v; want separate A and nonpainting B operations", operations)
 	}
-	if err := state.MoveTo(3, 12); err != nil {
-		t.Fatal(err)
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	wantAdvance, err := font.StringWidth([]byte("A"))
+	if err != nil { t.Fatal(err) }
+	want := Point{X: 3 + wantAdvance.X, Y: 12 + wantAdvance.Y}
+	if math.Abs(position.X-want.X) > 1e-9 || math.Abs(position.Y-want.Y) > 1e-9 {
+		t.Fatalf("text position = %+v; want %+v (notdef contributes zero)", position, want)
 	}
-	before, err := state.TextPosition()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("AB")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("Show with trailing .notdef error = %v; want ErrUnsupportedFontMetrics", err)
-	}
-	if got := len(state.TextOperations()); got != 0 {
-		t.Fatalf("failed Show recorded %d operations; want none", got)
-	}
-	after, err := state.TextPosition()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if after != before {
-		t.Fatalf("failed Show advanced text position from %+v to %+v", before, after)
-	}
+	painted := false
 	for y := surface.RGBA().Bounds().Min.Y; y < surface.RGBA().Bounds().Max.Y; y++ {
 		for x := surface.RGBA().Bounds().Min.X; x < surface.RGBA().Bounds().Max.X; x++ {
-			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
-				t.Fatalf("failed Show partially painted pixel (%d,%d): %+v", x, y, got)
-			}
+			if surface.RGBA().RGBAAt(x, y).A != 0 { painted = true }
 		}
 	}
+	if !painted { t.Fatal("valid A glyph was not painted") }
 }
 
 func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
@@ -2419,11 +2405,11 @@ func TestShowRasterizationHonorsClip(t *testing.T) {
 	} }
 }
 
-func TestCourierStringWidthRejectsNonPrintableBytes(t *testing.T) {
+func TestCourierStringWidthTreatsNotdefAsZeroAdvance(t *testing.T) {
 	font, err := NewFont("Courier", Matrix{A:0.001, D:0.001})
 	if err != nil { t.Fatal(err) }
-	if _, err := font.StringWidth([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("Courier StringWidth error = %v; want ErrUnsupportedFontMetrics", err)
+	if got, err := font.StringWidth([]byte{0x80}); err != nil || got != (Point{}) {
+		t.Fatalf("Courier StringWidth(.notdef) = %+v, %v; want zero advance", got, err)
 	}
 }
 
