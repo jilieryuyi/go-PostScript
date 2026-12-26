@@ -1,3 +1,11 @@
+## Increment 4221 — PDF page-reference test compilation fix (2026-12-26)
+
+- **Status:** COMPILE-TIME TEST FIX COMMITTED; POST-FIX VALIDATION PENDING.
+- User reported compilation failure because PDF page-object bodies are strings while the test used `bytes.Index`.
+- Updated both cross-page image-resource test helpers to use `strings.Index` for string bodies. The byte-oriented PDF object-boundary search remains unchanged.
+- The failure prevented the test suite from starting; no runtime regression was observed or assessed.
+- **Next:** run `go test ./... -json -timeout=300s` on current `main`; then continue alpha/soft-mask resource isolation coverage.
+
 ## Increment 4220 — distinct cross-page EPS image payload isolation (2026-12-26)
 
 - **Status:** SOURCE-DRIVEN CROSS-PAGE RESOURCE TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
