@@ -1,9 +1,16 @@
+## Increment 4693 — share the exact affine miter calculation with its boundary test (2026-12-27)
+
+- Extract the affine miter offset and ratio into `affineMiterVector`; the rasterizer and exact-limit regression now use the same calculation and evaluation order.
+- Keep the miter-limit comparison inclusive (`ratio <= MiterLimit()`) and preserve the prior denominator evaluation order to avoid introducing unrelated floating-point changes.
+- Build test inputs from the exact device-space points produced by the test CTM, then inverse-transform them as the renderer does.
+- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this production/test refactor.
+
 ## Increment 4692 — make affine miter-boundary tests round-trip aware (2026-12-27)
 
 - Correct the exact-limit regression to derive the miter ratio from the actual device-to-user coordinate round trip used by `drawJoinAffine`, rather than assuming the ideal mathematical value `sqrt(2)` survives shear/reflection unchanged in floating-point arithmetic.
 - Test the immediately preceding representable limit, the computed exact ratio, and its immediate successor. Keep production miter-limit comparison unchanged.
 - The preceding Increment 4690 boundary test failed under both shear fixtures due to this test-oracle precision assumption; this increment replaces that assumption.
-- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this correction.
+- **Validation: failed.** The user reran the suite and the same two pixel-boundary assertions still failed; calculating the theoretical round-trip ratio separately did not reproduce the rasterizer's exact arithmetic. Superseded by Increment 4693, which shares the miter calculation.
 
 ## Increment 4691 — exercise affine joins across turn angles (2026-12-27)
 
