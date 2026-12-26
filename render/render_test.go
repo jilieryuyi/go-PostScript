@@ -6982,6 +6982,30 @@ func TestPDFAlphaResourceDiscoveryIgnoresCommentsAndStrings(t *testing.T) {
 	}
 }
 
+func TestValidatePDFAlphaReferencesRejectsNonCanonicalNames(t *testing.T) {
+	for _, content := range []string{
+		"/GS256 gs",
+		"/GS12 gs",
+		"/GSabc gs",
+		"/GS-01 gs",
+		"/GS128x gs",
+		"/NotAlpha gs",
+	} {
+		t.Run(content, func(t *testing.T) {
+			if err := validatePDFAlphaReferences([]byte(content)); err == nil {
+				t.Fatalf("validatePDFAlphaReferences(%q) succeeded, want an error", content)
+			}
+		})
+	}
+	for _, content := range []string{"/GS000 gs", "/GS064 gs", "/GS255 gs"} {
+		t.Run(content, func(t *testing.T) {
+			if err := validatePDFAlphaReferences([]byte(content)); err != nil {
+				t.Fatalf("validatePDFAlphaReferences(%q) failed: %v", content, err)
+			}
+		})
+	}
+}
+
 func TestParsePDFAlphaResourceName(t *testing.T) {
 	for _, test := range []struct {
 		name string
