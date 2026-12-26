@@ -4405,6 +4405,7 @@ showpage
 		decoder := xml.NewDecoder(bytes.NewReader(pages[pageIndex]))
 		var paintOrder []string
 		var pageText strings.Builder
+		var imagePixels []color.RGBA
 		for {
 			token, tokenErr := decoder.Token()
 			if tokenErr == io.EOF {
@@ -4416,8 +4417,33 @@ showpage
 			switch element := token.(type) {
 			case xml.StartElement:
 				switch element.Name.Local {
-				case "path", "text", "image":
+				case "path", "text":
 					paintOrder = append(paintOrder, element.Name.Local)
+				case "image":
+					paintOrder = append(paintOrder, element.Name.Local)
+					var href string
+					for _, attribute := range element.Attr {
+						if attribute.Name.Local == "href" {
+							href = attribute.Value
+							break
+						}
+					}
+					const dataPrefix = "data:image/png;base64,"
+					if !strings.HasPrefix(href, dataPrefix) {
+						t.Errorf("SVG page %d image href = %q; want embedded PNG", pageIndex+1, href)
+						continue
+					}
+					payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+					if decodeErr != nil {
+						t.Errorf("decode SVG page %d image data: %v", pageIndex+1, decodeErr)
+						continue
+					}
+					embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+					if decodeErr != nil {
+						t.Errorf("decode SVG page %d embedded PNG: %v", pageIndex+1, decodeErr)
+						continue
+					}
+					imagePixels = append(imagePixels, color.RGBAModel.Convert(embedded.At(0, 0)).(color.RGBA))
 				}
 			case xml.CharData:
 				pageText.Write([]byte(element))
@@ -4428,6 +4454,17 @@ showpage
 		}
 		if !strings.Contains(pageText.String(), wantText) {
 			t.Errorf("SVG page %d text = %q; want glyph %q", pageIndex+1, pageText.String(), wantText)
+		}
+		if len(imagePixels) != 1 {
+			t.Errorf("SVG page %d embedded image count = %d; want 1", pageIndex+1, len(imagePixels))
+		} else {
+			wantPixel := color.RGBA{R: 255, A: 255}
+			if pageIndex == 1 {
+				wantPixel = color.RGBA{B: 255, A: 255}
+			}
+			if got := imagePixels[0]; got != wantPixel {
+				t.Errorf("SVG page %d embedded image pixel = %+v; want %+v", pageIndex+1, got, wantPixel)
+			}
 		}
 	}
 }
