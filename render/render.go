@@ -335,25 +335,83 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	if maxPixels <= 0 {
 		maxPixels = raster.DefaultMaxPixels
 	}
-	snapshot, err := raster.NewSurfaceWithLimit(right-left, bottom-top, maxPixels)
-	if err != nil {
-		return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
-	}
-	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
-		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
+	crop := image.Rect(
+		sourceBounds.Min.X+left, sourceBounds.Min.Y+top,
+		sourceBounds.Min.X+right, sourceBounds.Min.Y+bottom,
+	)
 	// At the natural DPI, preserve the outward-rounded crop dimensions.
 	// A fractional page origin can legitimately add an edge pixel beyond
 	// ceil(page width/height * scale); resampling back to RasterDimensionsAt
-	// would silently discard that pixel. Explicit output dimensions retain
-	// their exact-size contract and are therefore resampled below.
+	// would silently discard that pixel.
 	if options.Width == 0 && options.Height == 0 {
+		snapshot, err := raster.NewSurfaceWithLimit(crop.Dx(), crop.Dy(), maxPixels)
+		if err != nil {
+			return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
+		}
+		draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(), crop.Min, draw.Src)
 		return snapshot, nil
 	}
 	target := image.Pt(targetSize.Width, targetSize.Height)
-	if snapshot.Bounds().Size() == target {
+	if crop.Size() == target {
+		snapshot, err := raster.NewSurfaceWithLimit(crop.Dx(), crop.Dy(), maxPixels)
+		if err != nil {
+			return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
+		}
+		draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(), crop.Min, draw.Src)
 		return snapshot, nil
 	}
-	return resizePageSurface(snapshot, target, maxPixels)
+	// Resample directly from the shared surface's page region. Avoiding an
+	// intermediate cropped surface lowers peak memory for explicitly sized
+	// pages while retaining the same crop-local bilinear sampling geometry.
+	return resizePageRegion(source, crop, target, maxPixels)
+}
+
+// resizePageRegion bilinearly resamples a rectangle of a source surface
+// without allocating an intermediate crop. Sampling coordinates are local to
+// region, so its output matches crop-then-resize while using one output buffer.
+func resizePageRegion(source *raster.Surface, region image.Rectangle, target image.Point, maxPixels int64) (*raster.Surface, error) {
+	if source == nil || source.RGBA() == nil || target.X <= 0 || target.Y <= 0 ||
+		region.Empty() || region.Intersect(source.RGBA().Bounds()) != region {
+		return nil, ErrInvalidOptions
+	}
+	resized, err := raster.NewSurfaceWithLimit(target.X, target.Y, maxPixels)
+	if err != nil {
+		return nil, fmt.Errorf("render: allocate resized page: %w", err)
+	}
+	src := source.RGBA()
+	dst := resized.RGBA()
+	sw, sh := region.Dx(), region.Dy()
+	dw, dh := dst.Bounds().Dx(), dst.Bounds().Dy()
+	for y := 0; y < dh; y++ {
+		sy := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
+		if sy < 0 { sy = 0 }
+		if sy > float64(sh-1) { sy = float64(sh-1) }
+		y0 := int(math.Floor(sy))
+		y1 := minRenderInt(y0+1, sh-1)
+		fy := sy-float64(y0)
+		for x := 0; x < dw; x++ {
+			sx := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
+			if sx < 0 { sx = 0 }
+			if sx > float64(sw-1) { sx = float64(sw-1) }
+			x0 := int(math.Floor(sx))
+			x1 := minRenderInt(x0+1, sw-1)
+			fx := sx-float64(x0)
+			p00 := src.PixOffset(region.Min.X+x0, region.Min.Y+y0)
+			p10 := src.PixOffset(region.Min.X+x1, region.Min.Y+y0)
+			p01 := src.PixOffset(region.Min.X+x0, region.Min.Y+y1)
+			p11 := src.PixOffset(region.Min.X+x1, region.Min.Y+y1)
+			out := dst.PixOffset(x, y)
+			for channel := 0; channel < 4; channel++ {
+				top := float64(src.Pix[p00+channel])*(1-fx) + float64(src.Pix[p10+channel])*fx
+				bottom := float64(src.Pix[p01+channel])*(1-fx) + float64(src.Pix[p11+channel])*fx
+				value := top*(1-fy) + bottom*fy
+				if value < 0 { value = 0 }
+				if value > 255 { value = 255 }
+				dst.Pix[out+channel] = uint8(math.Round(value))
+			}
+		}
+	}
+	return resized, nil
 }
 
 // resizePageSurface performs bilinear resampling in premultiplied RGBA space.
