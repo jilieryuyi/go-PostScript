@@ -16683,3 +16683,13 @@ The initial inventory note overstated the object package production-file count. 
 - Uses distinct per-channel Decode intervals, including reversed blue Decode, and checks PNG/SVG embedded PNG pixels, JPEG tolerance, and PDF decoded RGB stream bytes.
 - Test commit: `8292e6aed32c6ffe611419e119bde877389638b7`.
 - The new regression has not been executed; validation is pending.
+
+
+## 2026-12-26 — Increment 4264 failure analysis and correction
+
+- User-reported full-suite failure isolated to `TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends`.
+- PNG and PDF blue samples were 110 while the expected half-step quantization was 111. The Decode calculation produced 110.49999999999999 due to binary floating-point representation; advancing one ULP before half-away rounding stabilizes the mathematical tie.
+- Added a graphics-level regression for the 2-bit sample with Decode interval [0.3, 0.7].
+- SVG test was sampling a 2×2 embedded source PNG using 64×64 canvas coordinates. Changed it to assert the embedded dimensions and sample the four source pixels.
+- Fix commits: `b991f5c3f00fd04ea76e2786b76d000a1644d86e`, `1f4af2e24af1b89cf65a33a8ee78ead5359856aa`, `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61`.
+- These fixes have not yet been executed by Go tests. Increment 4264 remains pending validation; Increments 4263 and 4265 were not listed among the user's reported failures.
