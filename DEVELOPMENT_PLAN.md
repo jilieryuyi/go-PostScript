@@ -575,3 +575,12 @@
 - Exercise a translucent pixel beside an opaque pixel to verify alpha preservation and row serialization, not merely the presence of PDF objects or dictionaries.
 - Keep the regression in the existing PDF resource-sharing test module. No production code change unless the decoded-stream assertion exposes a real defect.
 - **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision `1d4225ed6fb514f92323a7ead631ab2e7c279aed`. The new regression is committed afterward and needs a fresh focused/full-suite run.
+
+
+## Increment 4404 — multi-row and offset-origin PDF raster stream fidelity
+
+- Strengthen the decoded PDF stream regression to use a 2×2 raster surface with a non-zero device-space origin.
+- Verify row-major RGB and alpha sample order across both rows, including partially transparent and opaque pixels.
+- Check the exact integer unpremultiplication rounding used by the PDF serializer, so the test protects byte-for-byte stream fidelity rather than approximate visual similarity.
+- No production behavior change unless the regression reveals a serializer defect.
+- **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on `main` revision `0e9eaca28aab74805f8743d4639d78c6116e69fa`. The Increment 4404 test update is committed afterward and requires a fresh focused and full-suite run.
