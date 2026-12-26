@@ -3182,3 +3182,29 @@ func TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms(t *testing.T) 
 		t.Fatalf("rectangle path = %#v; want original-CTM geometry", operation.Path)
 	}
 }
+
+
+// TestRectStrokeManyWithMatrixScalesRasterPen verifies that a uniform optional
+// matrix scales the stroke width as well as the dash geometry.
+func TestRectStrokeManyWithMatrixScalesRasterPen(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetLineWidth(4); err != nil { t.Fatal(err) }
+	matrix := Matrix{A: 2, D: 2}
+	if err := state.RectStrokeManyWithMatrix([][4]float64{{5, 5, 10, 8}}, matrix); err != nil {
+		t.Fatalf("RectStrokeManyWithMatrix: %v", err)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 { t.Fatalf("paint operation count = %d; want 1", len(operations)) }
+	if operations[0].LineWidth != 8 {
+		t.Fatalf("recorded stroke width = %v; want 8 after uniform scale", operations[0].LineWidth)
+	}
+	if got := surface.RGBA().RGBAAt(10, 9); got.A == 0 {
+		t.Fatalf("scaled stroke did not paint its outer edge pixel: %+v", got)
+	}
+	if got := state.LineWidth(); got != 4 {
+		t.Fatalf("rectstroke changed caller line width to %v; want 4", got)
+	}
+}
