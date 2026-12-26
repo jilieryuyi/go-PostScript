@@ -1,6 +1,7 @@
 package render
 
 import (
+	"context"
 	"bytes"
 	"compress/zlib"
 	"crypto/sha256"
@@ -26533,5 +26534,46 @@ func TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage(t *testing.T) {
 	}
 	if got := streamPayload(secondMapObject); !bytes.Equal(got, secondCMap) {
 		t.Fatalf("page two ToUnicode payload = %q, want %q", got, secondCMap)
+	}
+}
+
+
+func TestRenderBackendsHonorPreCanceledContextWithoutWriting(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	tests := []struct {
+		name string
+		run  func(io.Writer, Options) error
+	}{
+		{name: "PNG", run: func(writer io.Writer, options Options) error {
+			_, err := RenderPNG(source, writer, options)
+			return err
+		}},
+		{name: "JPEG", run: func(writer io.Writer, options Options) error {
+			_, err := RenderJPEG(source, writer, 80, color.White, options)
+			return err
+		}},
+		{name: "SVG", run: func(writer io.Writer, options Options) error {
+			_, err := RenderSVG(source, writer, options)
+			return err
+		}},
+		{name: "PDF", run: func(writer io.Writer, options Options) error {
+			_, err := RenderPDF(source, writer, options)
+			return err
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			var output bytes.Buffer
+			err := test.run(&output, Options{Context: ctx})
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("render error = %v; want context.Canceled", err)
+			}
+			if output.Len() != 0 {
+				t.Fatalf("writer received %d bytes after pre-cancellation; want no output", output.Len())
+			}
+		})
 	}
 }
