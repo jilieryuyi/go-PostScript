@@ -3,7 +3,7 @@
 - Reordered matrix-form detection so four numeric operands beneath the top array select scalar-plus-matrix parsing even when the matrix itself is malformed.
 - Matrix parser errors now propagate directly; the reported nonnumeric component case returns typecheck instead of being misread as a six-element rectangle array.
 - User-provided failing test remains the acceptance regression. No Go runtime is available in this editing workflow, so local focused/full tests are still pending.
-- Commit: pending.
+- Commit: `d87cf5191074119204ea07d65f0275d36d9f5768` (`fix(vm): preserve scalar rectstroke matrix errors`).
 
 ## 2026-12-26 — Increment 4473: isolate rectstroke array operands
 
