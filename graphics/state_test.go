@@ -4443,6 +4443,60 @@ func TestDashPathExactPatternBoundaryAtAffineCorner(t *testing.T) {
 	}
 }
 
+func TestDashPathAffineClosedSeamOnAndOffTopology(t *testing.T) {
+	source := Subpath{
+		Points: []Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 10}, {X: 0, Y: 10}},
+		Closed: true,
+	}
+	transforms := []struct {
+		name string
+		ctm  Matrix
+	}{
+		{name: "non_uniform_shear", ctm: Matrix{A: 1.5, B: 0.25, C: 0.4, D: 1.1, TX: 7, TY: 3}},
+		{name: "reflected_shear", ctm: Matrix{A: -1.2, B: 0.3, C: 0.5, D: 0.9, TX: 28, TY: 4}},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			device, ok := TransformSubpaths([]Subpath{source}, transform.ctm)
+			if !ok {
+				t.Fatal("failed to transform closed contour into device space")
+			}
+			seam := transform.ctm.Transform(source.Points[0])
+			onAtSeam := DashPath(device, []float64{6, 4}, 2, transform.ctm)
+			if len(onAtSeam) != 4 {
+				t.Fatalf("seam-crossing pattern produced %d runs; want 4 after joining first and last fragments: %+v", len(onAtSeam), onAtSeam)
+			}
+			joined := onAtSeam[0].Points
+			if len(joined) != 3 {
+				t.Fatalf("merged seam run has %d points; want final fragment, seam vertex, and initial fragment: %+v", len(joined), joined)
+			}
+			if joined[1] != seam {
+				t.Fatalf("merged seam vertex = %+v; want exactly one seam point %+v", joined[1], seam)
+			}
+			if joined[0] != transform.ctm.Transform(Point{X: 0, Y: 2}) ||
+				joined[2] != transform.ctm.Transform(Point{X: 4, Y: 0}) {
+				t.Fatalf("merged seam run endpoints = %+v..%+v; want transformed (0,2)..(4,0)", joined[0], joined[2])
+			}
+			if onAtSeam[0].Closed {
+				t.Fatal("partial dash crossing the seam was incorrectly marked as a closed contour")
+			}
+
+			offAtSeam := DashPath(device, []float64{6, 4}, 7, transform.ctm)
+			if len(offAtSeam) != 4 {
+				t.Fatalf("gap-at-seam pattern produced %d runs; want 4 separate runs: %+v", len(offAtSeam), offAtSeam)
+			}
+			last := offAtSeam[len(offAtSeam)-1].Points
+			first := offAtSeam[0].Points
+			if len(first) == 0 || len(last) == 0 {
+				t.Fatalf("gap-at-seam emitted an empty run: first=%+v last=%+v", first, last)
+			}
+			if first[0] == seam || last[len(last)-1] == seam {
+				t.Fatalf("runs were incorrectly merged across an off interval at the seam: first=%+v last=%+v", first, last)
+			}
+		})
+	}
+}
+
 func TestRasterAffineDashedClosedSeamPreservesJoinGeometry(t *testing.T) {
 	path := Subpath{
 		Points: []Point{{X: 10, Y: 10}, {X: 21, Y: 10}, {X: 21, Y: 20}, {X: 10, Y: 20}},

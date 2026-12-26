@@ -1,9 +1,16 @@
+## Increment 4673 — affine closed-path dash seam topology (2026-12-27)
+
+- Add direct DashPath assertions for a closed polygon under non-uniform shear and reflected shear.
+- Verify that an on interval crossing the close-path seam merges the final and initial fragments in traversal order, retains the seam vertex exactly once, and remains an open partial dash rather than becoming a closed contour.
+- Verify that an off interval at the seam keeps the first and last visible runs separate, preventing false joins across a real gap.
+- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+
 ## Increment 4672 — exact dash transition at an affine corner (2026-12-27)
 
 - Add a direct geometry test where the on-interval ends exactly at a polyline corner under sheared and reflected CTMs.
 - Require the first run to terminate at the corner, the off interval to advance along the next segment without emitting a zero-length run, and the following on-run to begin at its independently transformed expected point.
 - This covers the exact-boundary case between the immediately-before and immediately-after endpoint cases in Increments 4670–4671.
-- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+- **Validation: PARTIAL** — user reports `go test ./... -json -timeout=300s` passes on commit `03d857c782dba847255c8cac9d0a234438369216`, including the exact affine-corner boundary regression. Focused test execution and `go vet ./...` have not been independently confirmed.
 
 ## Increment 4671 — assert affine dash split coordinates at the corner (2026-12-27)
 
