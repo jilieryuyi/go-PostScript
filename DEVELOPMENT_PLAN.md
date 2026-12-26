@@ -1,3 +1,13 @@
+## Increment 4785 — verify atomic rejection of ashow/widthshow position overflow (2026-12-27)
+
+- [x] Add table-driven overflow regressions for `AShow` and `WidthShow` using finite but extreme character spacing that makes the second glyph's resulting text position non-finite.
+- [x] Assert both operations return `ErrInvalidNumber` before recording any text operation, changing the text cursor, or modifying raster pixels.
+- [x] Cover the atomicity guarantee independently of malformed-encoding failures: finite operands can still overflow after accumulated glyph advances and spacing.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^(TestSpacingShowRejectsOverflowBeforePainting|TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance|TestAShowRejectsInvalidRunBeforePainting|TestWidthShowRejectsInvalidRunBeforePainting)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The new cases are committed but have not been executed in this GitHub editing session; no test pass is claimed.
+
 ## Increment 4784 — cover mapped unknown glyphs in ashow/widthshow (2026-12-27)
 
 - [x] Add a regression for `AShow` where the middle byte of `ABC` is explicitly mapped to an unknown glyph name; verify all three source events remain recorded, the unknown glyph has zero advance and no pixels, neighboring origins and final cursor position are exact.
