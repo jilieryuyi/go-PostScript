@@ -9543,10 +9543,11 @@ func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing
 func TestPDFUnpremultiplyRGBAExactlyMatchesColorModel(t *testing.T) {
 	for alpha := 0; alpha <= 255; alpha++ {
 		for sample := 0; sample <= 255; sample++ {
-			gotRed, gotGreen, gotBlue := pdfUnpremultiplyRGBA(byte(sample), byte(sample), byte(sample), byte(alpha))
-			want := color.NRGBAModel.Convert(color.RGBA{R: byte(sample), G: byte(sample), B: byte(sample), A: byte(alpha)}).(color.NRGBA)
+			red, green, blue := byte(sample), byte(255-sample), byte((sample*37)%256)
+			gotRed, gotGreen, gotBlue := pdfUnpremultiplyRGBA(red, green, blue, byte(alpha))
+			want := color.NRGBAModel.Convert(color.RGBA{R: red, G: green, B: blue, A: byte(alpha)}).(color.NRGBA)
 			if gotRed != want.R || gotGreen != want.G || gotBlue != want.B {
-				t.Fatalf("sample=%d alpha=%d: got RGB=(%d,%d,%d), want (%d,%d,%d)", sample, alpha, gotRed, gotGreen, gotBlue, want.R, want.G, want.B)
+				t.Fatalf("input RGBA=(%d,%d,%d,%d): got RGB=(%d,%d,%d), want (%d,%d,%d)", red, green, blue, alpha, gotRed, gotGreen, gotBlue, want.R, want.G, want.B)
 			}
 		}
 	}
