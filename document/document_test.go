@@ -129,6 +129,34 @@ func TestParseDSCAtEndBoundingBoxesAcceptTrailerValues(t *testing.T) {
 	}
 }
 
+func TestParseDSCRejectsDuplicatePageOrdinals(t *testing.T) {
+	for _, source := range []string{
+		"%!PS\n%%Page: front 1\n%%Page: back 1\n",
+		"%!PS\n%%Page: front 2\n%%Page: back 2\n",
+	} {
+		if _, err := Parse([]byte(source)); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse(%q) error = %v, want ErrInvalidDSC", source, err)
+		}
+	}
+}
+
+func TestParseDSCAcceptsDistinctNonSequentialPageOrdinals(t *testing.T) {
+	source := []byte("%!PS\n%%Page: first 3\n%%Page: second 1\n%%Page: third 2\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []int{3, 1, 2}
+	if len(info.PageDetails) != len(want) {
+		t.Fatalf("page details = %d, want %d", len(info.PageDetails), len(want))
+	}
+	for i, ordinal := range want {
+		if info.PageDetails[i].Ordinal != ordinal {
+			t.Errorf("page %d ordinal = %d, want %d", i, info.PageDetails[i].Ordinal, ordinal)
+		}
+	}
+}
+
 func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	for _, value := range []string{"", "1 extra", "1.5", "-1", "NaN", "two"} {
 		t.Run("pages_"+strconv.Quote(value), func(t *testing.T) {
