@@ -25,7 +25,7 @@ func TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks(t *testing.
 	}
 	for index, selection := range []string{"1", "2"} {
 		t.Run(selection, func(t *testing.T) {
-			selected, info, err := renderSVGPagesSelected(source, Options{}, selection)
+			selected, info, err := RenderSVGPageSelection(source, Options{}, selection)
 			if err != nil {
 				t.Fatalf("renderSVGPagesSelected(%s): %v", selection, err)
 			}
@@ -43,5 +43,16 @@ func TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks(t *testing.
 				t.Fatalf("selected SVG page %s has no embedded image-mask resource", selection)
 			}
 		})
+	}
+
+	reordered, info, err := RenderSVGPageSelection(source, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection(2,1): %v", err)
+	}
+	if len(reordered) != 2 || info.Pages != 2 {
+		t.Fatalf("reordered SVG pages = %d, info.Pages = %d; want 2", len(reordered), info.Pages)
+	}
+	if !bytes.Equal(reordered[0], full[1]) || !bytes.Equal(reordered[1], full[0]) {
+		t.Fatal("multi-page SVG selection did not preserve the requested 2,1 order")
 	}
 }
