@@ -16872,7 +16872,7 @@ showpage
 
 func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
-		"1 0.25 0.4 1 3 2 concat\n" +
+		"[1 0.25 0.4 1 3 2] concat\n" +
 		"newpath 1 2 moveto 3 1 8 12 11 13 curveto 2 16 lineto closepath clip\n" +
 		"newpath 2 3 moveto 4 2 9 11 12 12 curveto 3 15 lineto closepath eoclip\n" +
 		"2 2 8 [2 0.5 1 3 1 2] <0a50a0f0> image\n")
