@@ -147,6 +147,43 @@ func TestParseDSCPagesAtEndAndExplicitZero(t *testing.T) {
 	}
 }
 
+func TestParseDSCPagesRejectsConflictingDeclarations(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		source string
+		wantErr bool
+	}{
+		{
+			name: "matching duplicate counts",
+			source: "%!PS-Adobe-3.0\n%%Pages: 2\n%%Pages: 2\n",
+		},
+		{
+			name: "conflicting duplicate counts",
+			source: "%!PS-Adobe-3.0\n%%Pages: 2\n%%Pages: 3\n",
+			wantErr: true,
+		},
+		{
+			name: "conflicting trailer after atend",
+			source: "%!PS-Adobe-3.0\n%%Pages: (atend)\n%%Pages: 2\n%%Trailer\n%%Pages: 3\n",
+			wantErr: true,
+		},
+		{
+			name: "matching trailer after atend",
+			source: "%!PS-Adobe-3.0\n%%Pages: (atend)\n%%Pages: 2\n%%Trailer\n%%Pages: 2\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := Parse([]byte(tc.source))
+			if tc.wantErr && !errors.Is(err, ErrInvalidDSC) {
+				t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+			}
+			if !tc.wantErr && err != nil {
+				t.Fatalf("Parse() error = %v, want nil", err)
+			}
+		})
+	}
+}
+
 func TestParseDSCPageMetadataRejectsInvalidOrdinalAndBounds(t *testing.T) {
 	for _, source := range []string{
 		"%!PS\n%%Page: only-label\n",
