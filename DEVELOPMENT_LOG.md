@@ -17423,3 +17423,10 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `45cf91f2474f452acaf2df648e30b8fa81fcc888`.
 - **Validation: PENDING.** The reported failure belongs to the parent revision. The corrected focused tests and full repository suite have not yet been run.
 - Next: run both reflected RGB tests and the full suite, then cover reflected affine image clipping.
+
+## 2026-12-27 — Increment 4618: correct reflected/sheared image fixture placement
+
+- User reported two failing reflected-image tests. The old negative-determinant failure text does not match current remote `main`, which has positive device-space determinant assertions from commit `45cf91f`; the test checkout is stale relative to remote `main`.
+- The combined reflected/sheared test also rendered only one visible PNG color. Matrix analysis showed the image footprint extended partly outside the EPS page bounds. Updated the matrix translation from `[-2 0.5 1 3 4 0]` to `[-2 0.5 1 3 4 3]`, retaining the affine linear transform (including reflection, shear, and non-uniform scale) while moving the image into the page.
+- Production renderer code unchanged. Commit: `4494240e246bb7c99efc55882a3c822da61aeb90`.
+- **Validation: PENDING.** No claim that focused or full tests pass until results are returned from the updated HEAD.
