@@ -240,3 +240,12 @@
 - Keep renderer behavior unchanged unless the new tests expose a concrete mismatch; reflection reverses the orientation of every contour together and must not change their relative winding relationship.
 - Acceptance: focused graphics winding tests, TestVectorBackendsPreserveNonZeroWindingUnderReflection, and full go test ./... -json -timeout=300s.
 - Validation note: user reported the full suite passed before these new regression tests were added; this environment has not executed the newly added tests.
+
+
+## Increment 4358 — keep PDF graphics-state operands out of path-coordinate assertions
+
+- Fix the PDF test helper `vectorPathCoordinateValues`: PDF content streams interleave path operators with graphics-state operators such as `J` (line cap), `j` (line join), and `M` (miter limit). The previous helper looked backward by token count and could accidentally parse one of those operator names as a coordinate.
+- Parse numeric operands as a pending operand stack, consume only the operands belonging to `m`, `l`, and `c`, and clear pending operands at every PDF operator boundary.
+- Add a focused regression test with path construction interleaved with `J`, `j`, and `M` operators.
+- This is a test-helper correction; no production PDF serialization behavior is changed.
+- Acceptance: `go test ./... -json -timeout=300s`, including all affine negative-dimension rectangle cases. The fix has been committed, but tests have not been executed in this environment.
