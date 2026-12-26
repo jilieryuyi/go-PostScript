@@ -21941,6 +21941,57 @@ newpath 0 8 moveto 12 8 lineto stroke
 	}
 }
 
+func TestRenderEPSZeroLengthOffEntriesPreserveContinuousClosedStrokeAcrossBackends(t *testing.T) {
+	makeSource := func(dash string) []byte {
+		return []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 20
+2 setlinewidth
+0 setlinecap
+0 setlinejoin
+` + dash + `
+newpath 2 2 moveto 18 2 lineto 18 14 lineto 2 14 lineto closepath stroke
+%%EOF
+`)
+	}
+
+	solid, _, err := Render(makeSource("[] 0 setdash"), Options{})
+	if err != nil {
+		t.Fatalf("render solid EPS reference: %v", err)
+	}
+	zeroGap, _, err := Render(makeSource("[1 0] 0 setdash"), Options{})
+	if err != nil {
+		t.Fatalf("render EPS stroke with zero-length off entries: %v", err)
+	}
+	if !bytes.Equal(solid.RGBA().Pix, zeroGap.RGBA().Pix) {
+		t.Fatal("zero-length off entries changed raster coverage or introduced dash caps at closed-path vertices")
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(makeSource("[1 0] 0 setdash"), &svgOutput, Options{}); err != nil {
+		t.Fatalf("render SVG zero-gap EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Contains(svg, "stroke-dasharray=") || strings.Count(svg, "<path") != 1 || !strings.Contains(svg, " Z") {
+		t.Fatalf("SVG should emit one explicitly closed continuous path without native dash delegation: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(makeSource("[1 0] 0 setdash"), &pdfOutput, Options{}); err != nil {
+		t.Fatalf("render PDF zero-gap EPS: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Contains(pdf, "] 0.000000 d") {
+		t.Fatalf("PDF delegated a zero-gap pattern to a native dash operator: %s", pdf)
+	}
+	operators, err := pdfContentOperators(pdf)
+	if err != nil {
+		t.Fatalf("read zero-gap PDF content operators: %v", err)
+	}
+	if !containsString(operators, "h") || !containsString(operators, "S") {
+		t.Fatalf("PDF omitted the closed continuous stroke path: %v", operators)
+	}
+}
+
 func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 16
