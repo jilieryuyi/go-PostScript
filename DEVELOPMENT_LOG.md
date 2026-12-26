@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4212: cover region-copy pixel-limit boundary
+
+- Reviewed the resize fast paths against `MaxPixels` validation. The full-surface test already asserted exact-limit acceptance and over-limit rejection, while the region test only asserted rejection.
+- Extended `TestResizePageRegionRejectsInvalidRegionsAndLimits` to check that a same-size region copy succeeds at exactly six pixels and rejects a five-pixel limit for the same six-pixel output.
+- This guards the direct row-copy branch and its destination allocation boundary without changing production code.
+- Test commit: `9df791a888a9d36c475ff828f99dba37ecf77950`.
+- User reported all tests passed on Increment 4211. No post-change test or gofmt execution is claimed.
+
 ## 2026-12-26 — Increment 4211: measure resize fast paths
 
 - Inspected the current resize benchmarks and found they primarily exercised resampled page regions; the new same-size copy branches and the full-surface resize path lacked dedicated benchmark cases.
