@@ -10498,3 +10498,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a three-page `PageOrder: Descend` fixture with page ordinals 3, 2, 1 and distinct page-local bounding boxes.
 - Asserted that parser metadata and `PageBoundsAt` preserve the source declaration order rather than sorting pages by ordinal.
 - Formatting and test execution remain pending.
+
+
+## 2026-12-27 — Increment 4736: logarithmic page-selection membership
+
+- Kept the parsed selector's original range list for output ordering and retained its sorted, overlap-validated copy for membership lookup.
+- Replaced linear pageSelection.contains scanning with binary search. Large PS/EPS documents with many sparse selection ranges no longer rescan the complete selector for every delivered page.
+- Added coverage for unordered disjoint ranges, positive and negative boundaries, and preserved output order.
+- User reports `go test ./... -json -timeout=300s` passed on the preceding Increment 4735 HEAD; this closes validation reporting for Increments 4734 and 4735. Increment 4736 remains validation pending.

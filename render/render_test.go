@@ -19799,6 +19799,27 @@ func TestRasterAndSVGPageSelectionSharePDFSelectionSemantics(t *testing.T) {
 }
 
 
+func TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder(t *testing.T) {
+	selection, err := parsePageSelection("900001-900003,3,100-102,20-21")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	for _, page := range []int{3, 20, 21, 100, 101, 102, 900001, 900002, 900003} {
+		if !selection.contains(page - 1) {
+			t.Errorf("contains(%d) = false; want true", page)
+		}
+	}
+	for _, page := range []int{1, 4, 19, 22, 99, 103, 900000, 900004} {
+		if selection.contains(page - 1) {
+			t.Errorf("contains(%d) = true; want false", page)
+		}
+	}
+	wantOrder := []int{900000, 900001, 900002, 2, 19, 20, 99, 100, 101}
+	if got := selection.indices(1_000_000); !reflect.DeepEqual(got, wantOrder) {
+		t.Fatalf("selection indices = %v, want caller order %v", got, wantOrder)
+	}
+}
+
 func TestPageSelectionIndicesAvoidsFullDocumentCapacityForSparseRanges(t *testing.T) {
 	selection, err := parsePageSelection("900001,3-4")
 	if err != nil {

@@ -15,9 +15,10 @@ import (
 type pageRange struct{ first, last int }
 
 type pageSelection struct {
-	all    bool
-	ranges []pageRange
-	max    int
+	all          bool
+	ranges       []pageRange
+	sortedRanges []pageRange
+	max          int
 }
 
 func parsePageSelection(spec string) (pageSelection, error) {
@@ -57,14 +58,21 @@ func parsePageSelection(spec string) (pageSelection, error) {
 			maxLast = ordered[index].last
 		}
 	}
+	parsed.sortedRanges = ordered
 	return parsed,nil
 }
 
+// contains uses a separately sorted range index so page delivery remains O(log n)
+// even when the caller supplies many disjoint ranges in an arbitrary order.
 func (s pageSelection) contains(index int) bool {
-	if s.all { return true }
-	page:=index+1
-	for _,r:=range s.ranges { if page>=r.first && page<=r.last { return true } }
-	return false
+	if s.all {
+		return true
+	}
+	page := index + 1
+	position := sort.Search(len(s.sortedRanges), func(i int) bool {
+		return s.sortedRanges[i].last >= page
+	})
+	return position < len(s.sortedRanges) && s.sortedRanges[position].first <= page
 }
 
 func (s pageSelection) validate(total int) error {

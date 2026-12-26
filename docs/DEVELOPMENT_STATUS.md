@@ -11483,3 +11483,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Implementation: explicit page selections now preallocate index slices from selected range lengths; the all-pages case still uses the full document page count.
 - Regression: a million-page synthetic selection verifies caller order and an exact three-entry capacity.
 - Status: IMPLEMENTED / VALIDATION PENDING. No Go test or formatting result is claimed.
+
+
+## Increment 4736 — logarithmic page-selection membership
+
+- Explicit selections now keep a sorted range index for membership checks while preserving original range order for output.
+- `pageSelection.contains` uses binary search, reducing per-delivered-page selection checks from O(ranges) to O(log ranges).
+- Regression covers arbitrary caller order, selected/unselected boundaries, and unchanged result ordering.
+- Increment 4734 and 4735: user-reported `go test ./... -json -timeout=300s` pass on their combined HEAD. Increment 4736: validation pending.

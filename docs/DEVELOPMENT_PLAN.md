@@ -12363,3 +12363,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - This particularly reduces SVG multi-page selection's temporary index allocation for sparse selections from very large PS documents; PNG/JPEG callers retain their existing order semantics.
 - Added a million-page synthetic regression for an out-of-order sparse selection, asserting both exact zero-based order and capacity equal to the three requested pages.
 - Validation pending: this GitHub-only editing session cannot run gofmt, focused tests, go test ./... -json -timeout=300s, or go vet ./....
+
+
+## Increment 4736 — index page-selection membership by sorted ranges (2026-12-27)
+
+- Preserve the caller-ordered ranges used for output, and retain the already sorted, overlap-validated range copy as a membership index.
+- Replace pageSelection.contains linear scanning of every requested range with sort.Search over the sorted range index, reducing each delivered-page membership check from O(number of ranges) to O(log number of ranges). This is especially relevant to large documents and selectors containing many disjoint ranges.
+- Add regression coverage for out-of-order disjoint ranges, positive/negative membership boundaries, and unchanged caller output order.
+- Increment 4734 and 4735 validation: user reports `go test ./... -json -timeout=300s` passed on HEAD 5829b4ac4363d4dc9b225f5ee18231c0caa378db. This result is user-reported, not independently executed in this GitHub-only session.
+- Validation for Increment 4736 pending: gofmt, focused tests, full suite, and go vet.
