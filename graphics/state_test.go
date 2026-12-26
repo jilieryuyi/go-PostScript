@@ -1612,6 +1612,12 @@ func TestCore14AccentedGlyphMetricsMatchBaseGlyphs(t *testing.T) {
 		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic",
 	}
 	for glyphName, baseCode := range latinAccentMetricCodes {
+		// Stroked glyphs use a base bitmap, but their AFM advances are
+		// face-specific. Keep them out of the accent-composite equality check
+		// even if a future raster alias is added to a shared lookup table.
+		if _, stroked := latinStrokeRasterCodes[glyphName]; stroked {
+			continue
+		}
 		for _, fontName := range fontNames {
 			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
 				font, err := NewFont(fontName, Matrix{A: 1, D: 1})
