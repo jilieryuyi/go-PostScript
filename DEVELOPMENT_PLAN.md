@@ -2021,3 +2021,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Add malformed/truncated XML coverage to ensure the decoder does not silently accept an incomplete SVG document.
 - User validation: `go test ./... -json -timeout=300s` passed on main at `d91eade` before these two tests were added. The new focused tests and complete suite still require execution on this increment.
 - Next: continue EPS image fidelity work by adding sample-level cross-backend assertions for mask alpha and transformed RGB images, then address any demonstrated production mismatch.
+
+
+## Increment 4607 — compare SVG imagemask alpha against raster output
+
+- Strengthen TestRenderEPSImageMaskPolarityAndTransparency: compare embedded SVG PNG pixels with the raster PNG using color.NRGBAModel, preserving the alpha channel.
+- The previous color.RGBAModel comparison discarded alpha and could allow an SVG soft-transparency regression to pass while RGB samples remained equal.
+- This is a regression-test sensitivity improvement; no production renderer change is made without a demonstrated output defect.
+- User-reported full-suite validation passed on main at 094fd785d181cc2e0e5d6d9b88c4a865df0b8808 before this assertion change. Focused and full-suite validation of this increment remain pending.
+- Next: extend equivalent alpha/sample comparisons to transformed RGB colorimage fixtures and compare SVG embedded resources with raster references; investigate production changes only for a reproduced mismatch.
