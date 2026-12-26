@@ -15546,3 +15546,72 @@ func TestRenderNegativeDimensionRectanglesAcrossBackends(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
+	transforms := []struct {
+		name   string
+		matrix string
+	}{
+		{name: "translated", matrix: "1 0 0 1 3 2 concat"},
+		{name: "rotated", matrix: "0 1 -1 0 12 0 concat"},
+		{name: "sheared", matrix: "1 0.5 0.25 1 2 1 concat"},
+	}
+	rectangles := []struct {
+		name       string
+		negative   string
+		normalized string
+		paint      string
+	}{
+		{name: "rectfill", negative: "6 2 -4 4 rectfill", normalized: "2 2 4 4 rectfill", paint: "f"},
+		{name: "rectstroke", negative: "6 2 -4 4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "S"},
+	}
+
+	for _, transform := range transforms {
+		for _, rectangle := range rectangles {
+			t.Run(transform.name+"/"+rectangle.name, func(t *testing.T) {
+				makeSource := func(rect string) []byte {
+					return []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 16 16\n" + transform.matrix + "\n" + rect + "\n%%EOF\n")
+				}
+				negativeSource := makeSource(rectangle.negative)
+				normalizedSource := makeSource(rectangle.normalized)
+
+				negativeSurface, _, err := Render(negativeSource, Options{})
+				if err != nil { t.Fatalf("Render(negative): %v", err) }
+				normalizedSurface, _, err := Render(normalizedSource, Options{})
+				if err != nil { t.Fatalf("Render(normalized): %v", err) }
+				if !bytes.Equal(negativeSurface.RGBA().Pix, normalizedSurface.RGBA().Pix) {
+					t.Fatalf("negative rectangle raster differs under %s CTM", transform.name)
+				}
+
+				var negativeSVG, normalizedSVG bytes.Buffer
+				if _, err := RenderSVG(negativeSource, &negativeSVG, Options{}); err != nil {
+					t.Fatalf("RenderSVG(negative): %v", err)
+				}
+				if _, err := RenderSVG(normalizedSource, &normalizedSVG, Options{}); err != nil {
+					t.Fatalf("RenderSVG(normalized): %v", err)
+				}
+				if !strings.Contains(negativeSVG.String(), "<path ") || !strings.Contains(normalizedSVG.String(), "<path ") {
+					t.Fatalf("SVG omitted %s path under %s CTM", rectangle.name, transform.name)
+				}
+
+				var negativePDF, normalizedPDF bytes.Buffer
+				if _, err := RenderPDF(negativeSource, &negativePDF, Options{}); err != nil {
+					t.Fatalf("RenderPDF(negative): %v", err)
+				}
+				if _, err := RenderPDF(normalizedSource, &normalizedPDF, Options{}); err != nil {
+					t.Fatalf("RenderPDF(normalized): %v", err)
+				}
+				negativeOps, err := pdfContentOperators(negativePDF.String())
+				if err != nil { t.Fatalf("negative PDF content: %v", err) }
+				normalizedOps, err := pdfContentOperators(normalizedPDF.String())
+				if err != nil { t.Fatalf("normalized PDF content: %v", err) }
+				for _, ops := range [][]string{negativeOps, normalizedOps} {
+					if !containsString(ops, rectangle.paint) || !containsString(ops, "m") || !containsString(ops, "l") || !containsString(ops, "h") {
+						t.Fatalf("PDF omitted expected %s closed path under %s CTM: %v", rectangle.name, transform.name, ops)
+					}
+				}
+			})
+		}
+	}
+}
