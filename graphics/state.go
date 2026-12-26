@@ -171,6 +171,8 @@ type PaintOperation struct {
 	StrokeColor color.RGBA
 	FillColor color.RGBA
 	LineWidth float64
+	// VectorLineWidth retains the original user-space width for affine vector backends.
+	VectorLineWidth float64
 	LineCap int
 	LineJoin int
 	MiterLimit float64
@@ -1414,7 +1416,7 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, MiterLimit: s.MiterLimit(), DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
+		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, VectorLineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, MiterLimit: s.MiterLimit(), DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
 		s.nextOperationSequence++
 	}
 	for _, sub := range s.path {
@@ -2096,8 +2098,12 @@ func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix)
 	}
 
 	originalPath, originalCurrent, originalCTM, originalLineWidth := s.path, s.current, s.ctm, s.lineWidth
+	operationCount := len(s.operations)
 	s.path, s.current, s.ctm, s.lineWidth = path, len(path)-1, strokeCTM, strokeWidth
 	err := s.Stroke()
+	if err == nil && len(s.operations) > operationCount {
+		s.operations[len(s.operations)-1].VectorLineWidth = originalLineWidth
+	}
 	s.path, s.current, s.ctm, s.lineWidth = originalPath, originalCurrent, originalCTM, originalLineWidth
 	return err
 }
