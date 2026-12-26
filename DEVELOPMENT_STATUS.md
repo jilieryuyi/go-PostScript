@@ -4942,3 +4942,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The report is recorded as **user-reported full-suite validation**; this GitHub-only session did not independently execute Go tests.
 - The reported result does not establish `go vet ./...`, gofmt cleanliness, or external visual-reference fidelity; those remain separate validation items.
 - Increment 4733 is therefore **COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE** for its test acceptance, with visual/corpus validation tracked separately.
+
+
+## Increment 4734 — maximum-page selection integer-wrap hardening (2026-12-27)
+
+- Updated `pageSelection.indices` to break on the final selected page before incrementing the loop counter. This prevents `MaxInt + 1` wraparound and an infinite loop for a selector whose last page is the maximum representable integer.
+- Added `TestPageSelectionIndicesHandlesMaximumPageWithoutIntegerWrap`, checking the expected zero-based index and that capacity remains one for the sparse selection.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. **That result does not validate the newly added implementation or regression test.**
+- The GitHub editing session cannot execute Go commands; focused/full test, gofmt, and vet validation remain pending.
