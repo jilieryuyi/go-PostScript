@@ -11630,3 +11630,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Measure existing PDF resource benchmarks with `-benchmem -count=3` to quantify allocation impact.
 - **Validation:** implementation committed; post-change Go tests and benchmarks are pending.
 - **Commit:** `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
+
+
+### Increment 4327 — reduce repeated PDF page resource discovery allocations
+
+- [x] Replace the per-call `map[uint8]bool` in `pdfAlphaKeys` with a fixed 256-entry bitmap; alpha resource identifiers are byte-sized, so this removes hash-map allocation and sorting while preserving ascending key order.
+- [x] Reuse the page font-name scratch slice across `buildVectorPagesPDF` iterations; the slice is consumed synchronously and is not retained by page resources.
+- [x] Preserve the existing alpha discovery tests for comments, strings, invalid names, duplicates, and sorted output.
+- [ ] Run focused alpha discovery and multi-page PDF resource tests plus the full Go suite after this source change.
+- [ ] Measure `-benchmem` results for combined-resource and multi-page resource benchmarks.
+- **Validation:** implementation committed; post-change tests and benchmark measurements are pending.
+- **Commit:** `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
