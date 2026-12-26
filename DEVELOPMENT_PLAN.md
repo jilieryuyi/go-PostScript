@@ -1,8 +1,9 @@
 ## Increment 4683 — verify singular-CTM collapsed strokes across output backends (2026-12-27)
 
-- Add one EPS integration fixture containing a nonzero user-space segment collapsed by a rank-one CTM, followed by a visible segment.
-- Validate raster output against the equivalent explicitly degenerate device-space reference for butt, round, and square caps.
-- Validate SVG and PDF output preserve the surviving geometry, active paint order, and finite serialized coordinates; reject NaN/Inf and unintended native dash delegation where the stroke is expanded by the renderer.
+- Add one EPS integration fixture containing a nonzero user-space segment collapsed by a rank-one CTM, followed by a visible segment. **Implemented** in `render/render_test.go` as `TestRenderEPSSingularCTMCollapsedSegmentPreservesFollowingStrokeAcrossBackends`.
+- Validate raster output against the equivalent explicitly degenerate device-space reference for butt, round, and square caps. The regression compares decoded PNG pixels exactly.
+- Validate SVG and PDF output against the explicit device-space reference and reject non-finite coordinate spellings. Native dash delegation remains outside this fixture and requires a separate dashed-path case.
+- **Validation note:** the user-reported full-suite pass was supplied before this regression test was added; rerun the suite against the new test before marking this increment complete.
 - Where Poppler is available, rasterize the generated PDF and compare its visible geometry with the PNG reference using bounded edge tolerance rather than requiring byte identity across different rasterizers.
 - Keep unsupported singular vector transforms explicit; do not claim cross-backend visual parity from structural checks alone.
 - **Status: IN_PROGRESS. Validation pending.**
