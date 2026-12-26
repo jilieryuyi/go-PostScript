@@ -68,6 +68,11 @@ jobs:
             done <<< "$unformatted"
             exit 1
           fi
+      - name: Install independent PDF rasterizer
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y poppler-utils
+
       - name: Run tests
         run: |
           set +e
