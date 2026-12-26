@@ -31058,3 +31058,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused image-sharing and PDF multi-page tests, render package tests, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass on the previous revision is the baseline only; this increment has not yet been tested.
 - **Expected benefit:** Reduces temporary map/bucket/reference retention during PDF object serialization without copying or freeing page-owned sample data.
+
+
+## Increment 4729 — preserve requested PDF page-selection order
+
+- [x] Restore the source-page index while capturing selected PDF pages; interpreter delivery order is not the same as caller-requested selection order.
+- [x] Assemble the final PDF page slice using `parsedSelection.indices(deliveredPages)`, preserving expressions such as `3,2,1` and `2,1`.
+- [x] Keep incremental image sample sharing during capture and release its temporary indexes after the reordered page slice is complete.
+- [x] Target the clipped/sheared image-mask and consecutive explicit blank-page regressions reported by the user.
+- [ ] Run both focused regressions, render package tests, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported failures are the baseline; this GitHub editing session cannot execute Go tests.
+- **Root cause:** Increment 4727 incorrectly equated sequential interpreter page delivery with requested output order, removing the source-index lookup needed for reordered selections.
