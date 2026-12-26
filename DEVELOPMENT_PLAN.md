@@ -11,6 +11,7 @@
 - Verify the rasterized output never escapes the established clip, while preserving the expected cap-versus-join topology at dash boundaries.
 - Cross-check the same EPS cases in SVG and PDF: expanded dash geometry, clip scope, and affine stroke geometry must agree with the raster reference rather than merely matching operator or attribute counts.
 - Keep production conversion compatibility as the primary objective; add any renderer fix only when the regression demonstrates a real output mismatch.
+- Add `TestRenderEPSAffineDashedCornerClipAcrossBackends`: establish a clip before the affine CTM, keep one explicit dash continuous across a corner, and compare clipped versus unclipped raster coverage while checking SVG clip references and PDF clip-before-stroke ordering.
 - **Validation pending:** focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing the new cases.
 
 ## Increment 4667 — decode SVG clips with or without a page transform group (2026-12-27)

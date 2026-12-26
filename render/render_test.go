@@ -21718,6 +21718,98 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	}
 }
 
+// TestRenderEPSAffineDashedCornerClipAcrossBackends verifies that a dash
+// which spans an affine corner remains clipped consistently in raster and
+// vector output. The clip is established before the CTM to exercise the
+// device-space clip chain independently of the transformed stroke geometry.
+func TestRenderEPSAffineDashedCornerClipAcrossBackends(t *testing.T) {
+	makeSource := func(withClip bool) []byte {
+		clip := ""
+		if withClip {
+			clip = "newpath 0 0 moveto 11 0 lineto 11 9 lineto 0 9 lineto closepath clip\\n"
+		}
+		return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
+			"%%BoundingBox: 0 0 24 20\\n" +
+			clip +
+			"[1 0.25 0.5 1 1 0] concat\\n" +
+			"2 setlinewidth\\n" +
+			"0 setlinecap\\n" +
+			"0 setlinejoin\\n" +
+			"[15 4] 0 setdash\\n" +
+			"newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke\\n" +
+			"%%EOF\\n")
+	}
+
+	clippedSource, unclippedSource := makeSource(true), makeSource(false)
+	clipped, _, err := Render(clippedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render clipped affine dashed corner: %v", err)
+	}
+	unclipped, _, err := Render(unclippedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render unclipped affine dashed corner: %v", err)
+	}
+	clippedPixels, unclippedPixels := clipped.RGBA(), unclipped.RGBA()
+	count := func(pixels *image.RGBA) int {
+		n := 0
+		for y := pixels.Bounds().Min.Y; y < pixels.Bounds().Max.Y; y++ {
+			for x := pixels.Bounds().Min.X; x < pixels.Bounds().Max.X; x++ {
+				if pixels.RGBAAt(x, y).A != 0 {
+					n++
+				}
+			}
+		}
+		return n
+	}
+	if got, want := count(clippedPixels), count(unclippedPixels); got == 0 || got >= want {
+		t.Fatalf("clipped affine corner painted %d pixels; want a nonempty strict subset of %d", got, want)
+	}
+	for y := clippedPixels.Bounds().Min.Y; y < clippedPixels.Bounds().Max.Y; y++ {
+		for x := clippedPixels.Bounds().Min.X; x < clippedPixels.Bounds().Max.X; x++ {
+			if clippedPixels.RGBAAt(x, y).A != 0 && unclippedPixels.RGBAAt(x, y).A == 0 {
+				t.Fatalf("clipped affine dash introduced coverage at (%d,%d)", x, y)
+			}
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(clippedSource, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG clipped affine dashed corner: %v", err)
+	}
+	svgText := svg.String()
+	if !strings.Contains(svgText, "<clipPath") || !strings.Contains(svgText, "clip-path=") ||
+		!strings.Contains(svgText, "stroke-linejoin=\\"miter\\"") {
+		t.Fatalf("SVG omitted the clipped affine dashed-corner geometry: %s", svgText)
+	}
+	if strings.Contains(svgText, "stroke-dasharray=") {
+		t.Fatalf("SVG delegated explicit dash geometry to native dash styling: %s", svgText)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(clippedSource, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF clipped affine dashed corner: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF clipped affine dashed-corner operators: %v", err)
+	}
+	clipIndex, strokeIndex := -1, -1
+	for i := 0; i+1 < len(operators); i++ {
+		if operators[i] == "W" && operators[i+1] == "n" && clipIndex < 0 {
+			clipIndex = i
+		}
+		if operators[i] == "S" {
+			strokeIndex = i
+		}
+	}
+	if clipIndex < 0 || strokeIndex <= clipIndex {
+		t.Fatalf("PDF did not apply the clip before the explicit dashed stroke: clip=%d stroke=%d operators=%v", clipIndex, strokeIndex, operators)
+	}
+	if strings.Contains(pdf.String(), "[15.000000 4.000000] 0.000000 d") {
+		t.Fatalf("PDF delegated explicit dash geometry to native dash styling: %s", pdf.String())
+	}
+}
+
 func TestRenderEPSZeroDashEntriesAtExactPhaseBoundaryAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
