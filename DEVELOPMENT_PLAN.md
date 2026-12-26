@@ -1,3 +1,10 @@
+## Increment 4654 — affine square-cap geometry and endpoint stability (2026-12-27)
+
+- Corrected affine raster square-cap coverage: longitudinal projection is extended by the original user-space half-width, while stroke width is measured perpendicular to the segment. The prior implementation clamped to the endpoint and applied radial distance, producing rounded corners rather than a square cap.
+- Updated the independent affine coverage oracle to use perpendicular distance for square caps, matching the rectangular Minkowski geometry while retaining the extended projection interval.
+- Added a narrowly bounded 32-ULP-scale projection tolerance in the affine butt-cap raster path to absorb device-to-user endpoint round-trip noise; the projection is clamped only after passing that endpoint tolerance.
+- **Validation pending:** GitHub editing API cannot run Go tests or gofmt. Re-run all cap subtests (butt/round/square) for non-uniform scale, shear, and reflected shear, then full `go test ./... -json -timeout=300s` and `go vet ./...`. Do not mark the affine stroke task complete until results pass.
+
 ## Increment 4653 — affine butt-cap oracle endpoint precision (2026-12-27)
 
 - Diagnosed the two reported shear/reflected-shear failures at device pixels whose centers coincide exactly with the transformed first endpoint of the test segment.
