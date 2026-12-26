@@ -1625,3 +1625,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Root cause was an over-constrained test assumption (`objectCount >= 7`), not evidence of a PDF writer defect. A single selected page without page-specific resource objects legitimately emits fewer objects than the noncontiguous selection.
 - Corrected the assertion to require a structurally nonempty xref subsection, enough lines for all entries and the trailer, and an explicit trailer marker. The existing per-object offset checks remain unchanged.
 - **Correction committed; revalidation pending.** The new Increment 4545 stream-length test also remains pending validation.
+
+
+## Increment 4546 — fuzz PDF cross-reference validation
+
+- Added `FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic` to the existing render test suite.
+- Seed corpus includes a canonical valid classic xref table, truncated xref data, an out-of-range `startxref` value, and negative object offsets. Fuzz mutations vary the serialized bytes, xref position, and object offsets to exercise malformed and boundary inputs without allocating large PDF fixtures.
+- The fuzz target asserts panic-free validation; the validator's existing strict structural checks continue to determine acceptance or rejection.
+- **Validation:** the user reports the complete `go test ./... -json -timeout=300s` suite passed on the parent `main` revision. The new fuzz target and seed corpus have not been executed in this GitHub-only editing session. Run `go test ./render -run '^$' -fuzz FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic -fuzztime=30s` and the full suite locally.
+- Next: fuzz the PDF resource-object validator with bounded generated object tables, then prioritize any reproducible crash or false acceptance.

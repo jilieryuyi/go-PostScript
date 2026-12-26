@@ -19741,3 +19741,27 @@ func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testin
 		t.Fatalf("selected JPEG page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
 	}
 }
+
+// FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic exercises the
+// cross-reference validator with arbitrary serialized bytes and offsets. The
+// valid seed ensures mutations start from a structurally correct classic xref
+// table; additional seeds cover invalid boundaries and negative offsets.
+func FuzzValidatePDFCrossReferenceRejectsMalformedDataWithoutPanic(f *testing.F) {
+	offsets := []int{0, 9, 29, 49}
+	var valid bytes.Buffer
+	fmt.Fprintf(&valid, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&valid, "%010d 00000 n \n", offsets[number])
+	}
+	xrefOffset := 128
+	fmt.Fprintf(&valid, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
+	validOutput := append(make([]byte, xrefOffset), valid.Bytes()...)
+	f.Add(validOutput, uint16(xrefOffset), int32(9), int32(29), int32(49))
+	f.Add([]byte("xref\n0 4\n"), uint16(0), int32(-1), int32(1), int32(2))
+	f.Add([]byte("startxref\n65535\n%%EOF"), ^uint16(0), int32(0), int32(0), int32(0))
+
+	f.Fuzz(func(t *testing.T, output []byte, xrefOffset uint16, first, second, third int32) {
+		candidateOffsets := []int{0, int(first), int(second), int(third)}
+		_ = validatePDFCrossReference(output, candidateOffsets, int(xrefOffset))
+	})
+}
