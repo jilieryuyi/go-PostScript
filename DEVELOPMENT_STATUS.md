@@ -1,3 +1,13 @@
+## Increment 4489 — stream single-page PNG encoding to the destination writer
+
+- **Status:** PNG OUTPUT MEMORY OPTIMIZATION COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; POST-CHANGE VALIDATION PENDING.
+- After the user confirmed the full suite passes again, resumed conversion-path work rather than adding another fuzz-only increment.
+- `RenderPNG` previously encoded the complete PNG into a `bytes.Buffer`, then copied that entire encoded payload to the caller's writer. It now calls `surface.EncodePNG(writer)` directly, removing the intermediate full-output buffer and copy.
+- This reduces peak memory by the encoded PNG size for the single-page streaming API; the decoded RGBA surface remains necessary. Multi-page APIs returning `[][]byte` intentionally retain per-page buffers because their return contract requires owned byte slices.
+- Existing regression tests `TestRenderBackendsPropagateWriterErrors` and `TestRenderRasterBackendsReportShortWrites` already cover writer errors and short writes for PNG, so no duplicate test was added.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The post-change tests and allocation measurements have not been run here; no quantified memory improvement is claimed.
+- **Next:** rerun the full suite, especially the existing PNG writer-error/short-write tests. If green, measure allocations for large PNG output and apply the same streaming approach only where the public API and failure semantics permit it.
+
 ## Increment 4488 — remove the unresolved bytes reference from EPS fuzz test
 
 - **Status:** REPEATED COMPILATION FAILURE REPORTED; TEST ASSERTION REWRITTEN TO USE EXISTING STRINGS IMPORT; REVALIDATION PENDING.
