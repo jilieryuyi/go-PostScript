@@ -11247,3 +11247,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Regression tests cover valid bounds and malformed token names.
 - Commits: `2530d3917`, `9433d1391`.
 - Post-change focused tests, full suite, and allocation benchmarks remain pending.
+
+
+## Increment 4332 — PDF alpha validation unified; validation pending
+- Resource discovery and `gs` reference validation now share one strict fixed-width canonical alpha-name parser.
+- Regression coverage includes valid boundary values and malformed/noncanonical names.
+- Commits: `7b8dbbfc4`, `a8f2fab0e`.
+- Post-change focused tests, full suite, and allocation benchmarks remain pending.
