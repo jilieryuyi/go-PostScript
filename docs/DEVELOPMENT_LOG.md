@@ -10557,3 +10557,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - Normalized the new string-backed object writer comment and expanded error-handling blocks to standard gofmt-style layout. No behavior changed.
 - This is a source-format cleanup only; validation remains pending.
+
+
+## 2026-12-27 — Increment 4743: reuse cross-page image sample digests
+
+- Recorded the user-reported full-suite pass for Increment 4742 on HEAD a5f3e46a4bc631dd61a5ce04f217810d76613657.
+- Extended internal PDF image resources with cached sample/alpha digests and a validity flag. The incremental page sample-sharing pass now computes each plane digest once and stores it with the canonicalized resource.
+- Vector PDF resource deduplication consumes the cached digests, including alpha soft-mask lookup, while preserving exact byte comparisons for digest collisions and a fallback for uncached callers.
+- Added assertions that RGB and alpha digests match their canonical sample buffers.
+- Validation pending; no local Go commands were run in this GitHub-only session.

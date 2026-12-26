@@ -12425,3 +12425,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add focused coverage for exact object bytes, xref offset tracking, nil output, and invalid object numbers.
 - [ ] Run gofmt, focused PDF serialization tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The reported test pass applies to the parent revision only.
+
+
+## Increment 4743 — reuse cross-page image sample digests (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for Increment 4742 on parent HEAD `a5f3e46a4bc631dd61a5ce04f217810d76613657`.
+- [x] Cache RGB/gray and alpha SHA-256 digests while canonicalizing sample planes across pages.
+- [x] Reuse cached digests during vector PDF image and soft-mask object deduplication, while retaining byte-wise equality checks for collision safety.
+- [x] Preserve the uncached digest path for callers that build PDF pages without the incremental sharing pass.
+- [x] Add regression assertions for cached sample and alpha digests.
+- [ ] Run gofmt, focused image-sharing/PDF serialization tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

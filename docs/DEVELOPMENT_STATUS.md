@@ -11535,3 +11535,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Applied it to catalog, page tree, page, font, and alpha dictionary objects.
 - Added focused writer tests for byte-exact output, object offsets, and invalid arguments.
 - Increment 4741: user-reported full-suite pass on parent HEAD 201c2211e4ca00cb7505bc316ecfb31c6fa92d93. Increment 4742 validation pending.
+
+
+## Increment 4743 — reuse image sample digests
+
+- Cross-page image sample canonicalization now records the RGB/gray and alpha SHA-256 digests on each image resource.
+- Vector PDF image and soft-mask deduplication reuses those digests instead of hashing the same pixel planes again. Digest buckets still require exact byte equality, preserving collision safety.
+- Direct serializer callers without cached digests retain the original hashing fallback.
+- Added tests for cache values and validity; Increment 4743 validation pending.

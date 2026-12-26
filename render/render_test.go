@@ -11197,6 +11197,17 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	if second.images[0].Name != "Im2" || second.images[0].ObjectNumber != 202 {
 		t.Fatalf("sharing changed page-local image metadata: name=%q object=%d", second.images[0].Name, second.images[0].ObjectNumber)
 	}
+	if first.images[0].sampleDigest != sha256.Sum256(first.images[0].RGB) ||
+		second.images[0].sampleDigest != sha256.Sum256(second.images[0].RGB) {
+		t.Fatal("shared RGB sample digest was not cached correctly")
+	}
+	if first.images[0].alphaDigest != sha256.Sum256(first.images[0].Alpha) ||
+		second.images[0].alphaDigest != sha256.Sum256(second.images[0].Alpha) {
+		t.Fatal("shared alpha sample digest was not cached correctly")
+	}
+	if !first.images[0].sampleDigestsValid || !second.images[0].sampleDigestsValid {
+		t.Fatal("sample digest cache was not marked valid")
+	}
 	if samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.alphaPlanes) != 2 {
 		t.Fatalf("unique sample plane count = %d, want 2", samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes))
 	}

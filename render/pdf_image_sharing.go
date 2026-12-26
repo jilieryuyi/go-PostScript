@@ -49,28 +49,37 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 	for imageIndex := range page.images {
 		image := &page.images[imageIndex]
 		if image.ColorSpace == graphics.ImageColorSpaceGray {
-			image.Gray = sharePDFImageSamplePlane(set.grayPlanes, image.Width, image.Height, image.Gray)
+			image.Gray, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(set.grayPlanes, image.Width, image.Height, image.Gray)
 		} else {
-			image.RGB = sharePDFImageSamplePlane(set.rgbPlanes, image.Width, image.Height, image.RGB)
+			image.RGB, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(set.rgbPlanes, image.Width, image.Height, image.RGB)
 		}
-		image.Alpha = sharePDFImageSamplePlane(set.alphaPlanes, image.Width, image.Height, image.Alpha)
+		image.Alpha, image.alphaDigest = sharePDFImageSamplePlaneWithDigest(set.alphaPlanes, image.Width, image.Height, image.Alpha)
+		image.sampleDigestsValid = true
 	}
 }
 
 func sharePDFImageSamplePlane(index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) []byte {
+	shared, _ := sharePDFImageSamplePlaneWithDigest(index, width, height, samples)
+	return shared
+}
+
+// sharePDFImageSamplePlaneWithDigest returns the canonical sample slice and
+// its content digest so PDF object deduplication can reuse the hashing work.
+func sharePDFImageSamplePlaneWithDigest(index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) ([]byte, [32]byte) {
 	if len(samples) == 0 {
-		return samples
+		return samples, sha256.Sum256(samples)
 	}
-	digest := pdfImageResourceDigestParts(width, height, false, sha256.Sum256(samples), [32]byte{})
+	sampleDigest := sha256.Sum256(samples)
+	digest := pdfImageResourceDigestParts(width, height, false, sampleDigest, [32]byte{})
 	for _, existing := range index[digest] {
 		if existing.width == width && existing.height == height && bytes.Equal(existing.samples, samples) {
-			return existing.samples
+			return existing.samples, sampleDigest
 		}
 	}
 	index[digest] = append(index[digest], pdfImageSamplePlaneReference{
 		width: width, height: height, samples: samples,
 	})
-	return samples
+	return samples, sampleDigest
 }
 
 // release drops the temporary lookup indexes after page collection. Page image

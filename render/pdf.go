@@ -2467,8 +2467,11 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
 				samples = image.Gray
 			}
-			sampleDigest := sha256.Sum256(samples)
-			alphaDigest := sha256.Sum256(image.Alpha)
+			sampleDigest, alphaDigest := image.sampleDigest, image.alphaDigest
+			if !image.sampleDigestsValid {
+				sampleDigest = sha256.Sum256(samples)
+				alphaDigest = sha256.Sum256(image.Alpha)
+			}
 			digest := pdfImageResourceDigestFromDigests(
 				image.Width, image.Height, image.ColorSpace, sampleDigest, alphaDigest, len(image.Alpha) > 0,
 			)
@@ -3123,6 +3126,9 @@ type pdfImageResource struct {
 	Alpha []byte
 	ObjectNumber int
 	SoftMaskObjectNumber int
+	sampleDigest         [32]byte
+	alphaDigest          [32]byte
+	sampleDigestsValid   bool
 }
 
 // pdfSerializedFont stores the data needed to write a canonical font object.
