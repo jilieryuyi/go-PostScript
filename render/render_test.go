@@ -16159,3 +16159,118 @@ showpage
 		})
 	}
 }
+
+
+// TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages
+// ensures selecting a middle page preserves its own image/text/vector order
+// without carrying page-local paint data or resources from neighboring pages.
+func TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (A) show
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+0 0 1 setrgbcolor 1 1 6 6 rectfill
+showpage
+%%Page: selected 2
+0 0 1 setrgbcolor 1 1 6 6 rectfill
+1 1 8 [1 0 0 1 1 1] { <00> } { <ff> } { <00> } true 3 colorimage
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (B) show
+showpage
+%%Page: last 3
+1 0 0 setrgbcolor 1 1 6 6 rectfill
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (C) show
+1 1 8 [1 0 0 1 0 0] { <00> } { <00> } { <ff> } true 3 colorimage
+showpage
+%%EOF
+`)
+
+	allSVG, _, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	selectedSVG, info, err := RenderSVGPageSelection(source, Options{}, "2")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection: %v", err)
+	}
+	if info.Pages != 1 || len(allSVG) != 3 || len(selectedSVG) != 1 {
+		t.Fatalf("SVG page counts: full=%d selected=%d info.Pages=%d; want 3, 1, 1", len(allSVG), len(selectedSVG), info.Pages)
+	}
+	if !bytes.Equal(selectedSVG[0], allSVG[1]) {
+		t.Fatal("selected SVG differs from page two of the full render")
+	}
+	selectedDocument := string(selectedSVG[0])
+	if !strings.Contains(selectedDocument, ">B</text>") {
+		t.Fatalf("selected SVG is missing page-two glyph B: %s", selectedDocument)
+	}
+	for _, glyph := range []string{"A", "C"} {
+		if strings.Contains(selectedDocument, ">"+glyph+"</text>") {
+			t.Fatalf("selected SVG leaked unselected page glyph %q: %s", glyph, selectedDocument)
+		}
+	}
+	positions := []int{
+		strings.Index(selectedDocument, "<path "),
+		strings.Index(selectedDocument, "<image "),
+		strings.Index(selectedDocument, "<text "),
+	}
+	for i, position := range positions {
+		if position < 0 {
+			t.Fatalf("selected SVG is missing paint category %d: %s", i, selectedDocument)
+		}
+		if i > 0 && positions[i-1] >= position {
+			t.Fatalf("selected SVG paint order = %v; want vector → image → text", positions)
+		}
+	}
+
+	var fullPDF, selectedPDF bytes.Buffer
+	if _, err := RenderPDF(source, &fullPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdfInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection: %v", err)
+	}
+	if pdfInfo.Pages != 1 || bytes.Count(selectedPDF.Bytes(), []byte("/Type /Page /Parent")) != 1 {
+		t.Fatalf("selected PDF page count = %d, page objects = %d; want 1", pdfInfo.Pages, bytes.Count(selectedPDF.Bytes(), []byte("/Type /Page /Parent")))
+	}
+	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Subtype /Image")); got != 1 {
+		t.Fatalf("selected PDF image XObjects = %d; want only selected page's image", got)
+	}
+	pdf := selectedPDF.String()
+	for _, glyph := range []string{"(B) Tj", "<42> Tj"} {
+		if strings.Contains(pdf, glyph) {
+			break
+		}
+	}
+	if !strings.Contains(pdf, "(B) Tj") && !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("selected PDF is missing page-two glyph B: %s", pdf)
+	}
+	if strings.Contains(pdf, "(A) Tj") || strings.Contains(pdf, "<41> Tj") ||
+		strings.Contains(pdf, "(C) Tj") || strings.Contains(pdf, "<43> Tj") {
+		t.Fatalf("selected PDF leaked text from an unselected page: %s", pdf)
+	}
+	operators, err := pdfContentOperators(pdf)
+	if err != nil {
+		t.Fatalf("selected PDF content: %v", err)
+	}
+	vectorIndex, imageIndex, textIndex := -1, -1, -1
+	for i, token := range operators {
+		if token == "f" && vectorIndex < 0 {
+			vectorIndex = i
+		}
+		if containsOperatorSequence(operators[i:], "/Im1", "Do") && imageIndex < 0 {
+			imageIndex = i
+		}
+		if token == "BT" && textIndex < 0 {
+			textIndex = i
+		}
+	}
+	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 || !(vectorIndex < imageIndex && imageIndex < textIndex) {
+		t.Fatalf("selected PDF paint order indices vector=%d image=%d text=%d; want vector → image → text; operators=%v", vectorIndex, imageIndex, textIndex, operators)
+	}
+}
