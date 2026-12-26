@@ -9,110 +9,84 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 )
 
-// selectPageIndices parses a one-based page selection such as "2", "1-3",
-// or "1,3-4". An empty selection means all pages. Duplicate and out-of-range
-// page numbers are rejected rather than silently normalized.
-func selectPageIndices(spec string, total int) ([]int, error) {
-	if total < 1 {
-		return nil, fmt.Errorf("render: document has no pages")
-	}
+type pageRange struct{ first, last int }
+
+type pageSelection struct {
+	all    bool
+	ranges []pageRange
+	max    int
+}
+
+func parsePageSelection(spec string) (pageSelection, error) {
 	spec = strings.TrimSpace(spec)
-	if spec == "" {
-		indices := make([]int, total)
-		for i := range indices {
-			indices[i] = i
-		}
-		return indices, nil
-	}
-	seen := make(map[int]bool)
-	var indices []int
+	if spec == "" { return pageSelection{all:true}, nil }
+	parsed := pageSelection{}
 	for _, item := range strings.Split(spec, ",") {
 		item = strings.TrimSpace(item)
-		if item == "" {
-			return nil, fmt.Errorf("render: invalid empty page selector in %q", spec)
-		}
+		if item == "" { return pageSelection{}, fmt.Errorf("render: invalid empty page selector in %q", spec) }
 		parts := strings.Split(item, "-")
-		if len(parts) > 2 {
-			return nil, fmt.Errorf("render: invalid page range %q", item)
+		if len(parts)>2 { return pageSelection{}, fmt.Errorf("render: invalid page range %q",item) }
+		first,err:=strconv.Atoi(strings.TrimSpace(parts[0]))
+		if err!=nil||first<1 { return pageSelection{},fmt.Errorf("render: invalid page number %q",parts[0]) }
+		last:=first
+		if len(parts)==2 {
+			last,err=strconv.Atoi(strings.TrimSpace(parts[1]))
+			if err!=nil||last<first { return pageSelection{},fmt.Errorf("render: invalid page range %q",item) }
 		}
-		start, err := strconv.Atoi(strings.TrimSpace(parts[0]))
-		if err != nil || start < 1 {
-			return nil, fmt.Errorf("render: invalid page number %q", parts[0])
+		for _,existing:=range parsed.ranges {
+			if first<=existing.last && last>=existing.first { return pageSelection{},fmt.Errorf("render: page selection %q contains duplicate pages",item) }
 		}
-		end := start
-		if len(parts) == 2 {
-			end, err = strconv.Atoi(strings.TrimSpace(parts[1]))
-			if err != nil || end < start {
-				return nil, fmt.Errorf("render: invalid page range %q", item)
-			}
-		}
-		if end > total {
-			return nil, fmt.Errorf("render: page selection %q exceeds document page count %d", item, total)
-		}
-		for page := start; page <= end; page++ {
-			if seen[page] {
-				return nil, fmt.Errorf("render: page %d is selected more than once", page)
-			}
-			seen[page] = true
-			indices = append(indices, page-1)
-		}
+		parsed.ranges=append(parsed.ranges,pageRange{first:first,last:last})
+		if last>parsed.max { parsed.max=last }
 	}
-	return indices, nil
+	return parsed,nil
 }
 
-// RenderPNGPageSelection renders and encodes only the selected one-based pages.
-// The selection syntax is shared with RenderPDFPageSelection.
+func (s pageSelection) contains(index int) bool {
+	if s.all { return true }
+	page:=index+1
+	for _,r:=range s.ranges { if page>=r.first && page<=r.last { return true } }
+	return false
+}
+
+func (s pageSelection) validate(total int) error {
+	if total<1 { return fmt.Errorf("render: document has no pages") }
+	if !s.all && s.max>total { return fmt.Errorf("render: page selection exceeds document page count %d",total) }
+	return nil
+}
+
+func selectPageIndices(spec string,total int)([]int,error){
+	selection,err:=parsePageSelection(spec);if err!=nil{return nil,err}
+	if err:=selection.validate(total);err!=nil{return nil,err}
+	indices:=make([]int,0,total)
+	for i:=0;i<total;i++ { if selection.contains(i) { indices=append(indices,i) } }
+	return indices,nil
+}
+
+// RenderPNGPageSelection renders and encodes only selected pages. Unselected
+// page snapshots and PNG encodings are skipped.
 func RenderPNGPageSelection(data []byte, options Options, selection string) ([][]byte, document.Info, error) {
-	pages, info, err := RenderPNGPages(data, options)
-	if err != nil {
-		return nil, info, err
-	}
-	indices, err := selectPageIndices(selection, len(pages))
-	if err != nil {
-		return nil, info, err
-	}
-	selected := make([][]byte, 0, len(indices))
-	for _, index := range indices {
-		selected = append(selected, pages[index])
-	}
-	info.Pages = len(selected)
-	return selected, info, nil
+	surfaces,info,err:=renderPagesSelected(data,options,selection)
+	if err!=nil{return nil,info,err}
+	pages:=make([][]byte,0,len(surfaces))
+	for i,surface:=range surfaces { var output bytes.Buffer; if err:=surface.EncodePNG(&output);err!=nil{return nil,info,fmt.Errorf("render: encode PNG page %d: %w",i+1,err)};pages=append(pages,output.Bytes()) }
+	return pages,info,nil
 }
 
-// RenderJPEGPageSelection renders and encodes only the selected one-based pages.
-// A nil background selects opaque white for transparent source pixels.
+// RenderJPEGPageSelection renders and encodes only selected pages. A nil
+// background selects opaque white for transparent source pixels.
 func RenderJPEGPageSelection(data []byte, quality int, background color.Color, options Options, selection string) ([][]byte, document.Info, error) {
-	pages, info, err := RenderJPEGPages(data, quality, background, options)
-	if err != nil {
-		return nil, info, err
-	}
-	indices, err := selectPageIndices(selection, len(pages))
-	if err != nil {
-		return nil, info, err
-	}
-	selected := make([][]byte, 0, len(indices))
-	for _, index := range indices {
-		selected = append(selected, pages[index])
-	}
-	info.Pages = len(selected)
-	return selected, info, nil
+	if quality<1||quality>100{return nil,document.Info{},raster.ErrInvalidJPEGQuality}
+	if background==nil{background=color.White}
+	surfaces,info,err:=renderPagesSelected(data,options,selection)
+	if err!=nil{return nil,info,err}
+	pages:=make([][]byte,0,len(surfaces))
+	for i,surface:=range surfaces { var output bytes.Buffer; if err:=surface.EncodeJPEG(&output,quality,background);err!=nil{return nil,info,fmt.Errorf("render: encode JPEG page %d: %w",i+1,err)};pages=append(pages,output.Bytes()) }
+	return pages,info,nil
 }
 
-// RenderSVGPageSelection renders only the selected one-based pages.
-// The selection syntax is shared with RenderPDFPageSelection.
+// RenderSVGPageSelection serializes only selected pages; paint events from
+// unselected pages are discarded at each showpage boundary.
 func RenderSVGPageSelection(data []byte, options Options, selection string) ([][]byte, document.Info, error) {
-	pages, info, err := RenderSVGPages(data, options)
-	if err != nil {
-		return nil, info, err
-	}
-	indices, err := selectPageIndices(selection, len(pages))
-	if err != nil {
-		return nil, info, err
-	}
-	selected := make([][]byte, 0, len(indices))
-	for _, index := range indices {
-		selected = append(selected, pages[index])
-	}
-	info.Pages = len(selected)
-	return selected, info, nil
+	return renderSVGPagesSelected(data,options,selection)
 }
