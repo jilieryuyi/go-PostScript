@@ -2324,20 +2324,25 @@ func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
     font, err := NewFont("Helvetica", Matrix{A:0.001, D:0.001})
     if err != nil { t.Fatal(err) }
     if err := state.SetFont(font); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
-        t.Fatalf("Show unsupported encoding error = %v; want ErrUnsupportedFontMetrics", err)
+    if err := state.Show([]byte{0x80}); err != nil {
+        t.Fatalf("Show .notdef byte: %v", err)
     }
-    if got := len(state.TextOperations()); got != 0 { t.Fatalf("failed Show recorded %d operations; want 0", got) }
+    if got := len(state.TextOperations()); got != 1 || state.TextOperations()[0].Text != string([]byte{0x80}) {
+        t.Fatalf("Show .notdef operations = %+v; want preserved source byte", state.TextOperations())
+    }
     var unknownEncoding [256]string
     unknownEncoding['A'] = "notARealGlyph"
     if err := state.SetFont(font.WithEncoding(unknownEncoding)); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-        t.Fatalf("Show unknown glyph name error = %v; want ErrUnsupportedFontMetrics", err)
+    if err := state.Show([]byte("A")); err != nil {
+        t.Fatalf("Show unknown glyph name: %v", err)
     }
-    if got := len(state.TextOperations()); got != 0 { t.Fatalf("unknown glyph Show recorded %d operations; want 0", got) }
+    operations := state.TextOperations()
+    if got := len(operations); got != 2 || operations[1].Text != "A" {
+        t.Fatalf("unknown glyph operations = %+v; want preserved A text event", operations)
+    }
     position, err := state.TextPosition()
     if err != nil { t.Fatal(err) }
-    if position != (Point{X:1, Y:1}) { t.Fatalf("failed Show advanced text position: %+v", position) }
+    if position != (Point{X:1, Y:1}) { t.Fatalf("nonpainting glyph advanced text position: %+v", position) }
 }
 
 func TestTextAndPathOperationsShareExecutionOrder(t *testing.T) {
