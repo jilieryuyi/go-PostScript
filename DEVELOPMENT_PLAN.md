@@ -1,3 +1,11 @@
+## Increment 4773 — verify PDF digest collision-bucket reuse (2026-12-27)
+
+- Extend the cross-page PDF image/soft-mask digest-collision regression from two distinct resources to four pages: two distinct RGB+alpha payloads followed by duplicates of each payload, all deliberately assigned the same precomputed image and alpha digests.
+- Assert the two distinct payloads receive different image XObjects, while each later duplicate resolves to the correct earlier resource even though that resource is stored in the digest collision bucket rather than the primary digest entry.
+- Decode the emitted RGB and DeviceGray streams and verify that exactly two unique image/mask payloads survive serialization.
+- This complements existing equal-image reuse tests and the prior collision-isolation regression; production code is unchanged.
+- **Validation:** test source committed on `main`; this GitHub editing session cannot execute Go. The user's earlier full-suite pass applies to the prior revision only. Run `go test ./render -run TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: REGRESSION COVERAGE EXPANDED / EXECUTION PENDING.**
 ## Increment 4772 — cover PDF cross-page image digest collisions (2026-12-27)
 
 - Continue from the user's report that `go test ./... -json -timeout=300s` passes on Increment 4770; Increment 4771 only recorded that result.
