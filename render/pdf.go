@@ -593,6 +593,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 		}
 		for _, image := range page.images {
+			// A soft-mask object is the serialized representation of the
+			// image's alpha plane. Neither side may exist independently.
+			if (len(image.Alpha) == 0) != (image.SoftMaskObjectNumber == 0) {
+				return ErrInvalidOptions
+			}
 			if err := markShared(image.ObjectNumber, pdfObjectImage); err != nil {
 				return err
 			}
