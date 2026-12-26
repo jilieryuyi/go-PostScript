@@ -4057,3 +4057,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added six direct geometry cases to `graphics/state_test.go`: phases `0.5`, `10.5`, and `-4.5` must be equivalent; phases `3`, `-2`, and `8` must be equivalent at the on/off boundary.
 - Assertions compare all resulting subpath endpoints, not just the number of dash runs.
 - No production code changed. Focused graphics/render tests, full `go test ./...`, and vet remain pending on this revision.
+
+## 2026-12-26 — PostScript setdash vector phase equivalence (Increment 4570)
+
+- Added `TestRenderSetDashEquivalentPhasesAcrossVectorBackends`, which renders EPS inputs using phase groups `0.5/10.5/-4.5` and `3/-2/8`.
+- The test extracts path coordinates from both SVG and PDF, verifies cross-backend coordinate equality, and checks equivalent phases within each backend.
+- No production code changed. The user's full-suite pass was on the parent revision; the new focused render test, full suite, and vet remain pending.
