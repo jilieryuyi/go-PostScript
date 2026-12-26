@@ -487,6 +487,22 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 // documentRasterGeometry computes the full-document raster grid in one pass.
 // Bounds and scale both depend on every page, so keeping them together avoids
 // repeating the same metadata traversal for selected-page rendering.
+// rasterDimensionsForPage calculates dimensions from the already validated
+// effective bounds. It overlays those bounds on a shallow Info copy so an
+// invalid page-local DSC box cannot be re-read by RasterDimensionsAt.
+func rasterDimensionsForPage(info document.Info, pageIndex int, bounds document.Box, options Options) (document.RasterSize, error) {
+	pageInfo := info
+	if len(info.PageDetails) > 0 && pageIndex >= 0 && pageIndex < len(info.PageDetails) {
+		pageInfo.PageDetails = append([]document.Page(nil), info.PageDetails...)
+		pageInfo.PageDetails[pageIndex].BoundingBox = &bounds
+		pageInfo.PageDetails[pageIndex].HiResBoundingBox = nil
+	} else {
+		pageInfo.BoundingBox = &bounds
+		pageInfo.HiResBoundingBox = nil
+	}
+	return pageInfo.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+}
+
 func documentRasterGeometry(info document.Info, documentBounds document.Box, options Options) (document.Box, float64, float64, error) {
 	bounds := documentBounds
 	pageCount := len(info.PageDetails)
@@ -508,12 +524,9 @@ func documentRasterGeometry(info document.Info, documentBounds document.Box, opt
 		bounds.URX = math.Max(bounds.URX, pageBounds.URX)
 		bounds.URY = math.Max(bounds.URY, pageBounds.URY)
 
-		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
+		size, err := rasterDimensionsForPage(info, index, pageBounds, options)
 		if err != nil {
-			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
-			if err != nil {
-				return document.Box{}, 0, 0, err
-			}
+			return document.Box{}, 0, 0, err
 		}
 		scaleX = math.Max(scaleX, float64(size.Width)/pageBounds.Width())
 		scaleY = math.Max(scaleY, float64(size.Height)/pageBounds.Height())
@@ -536,14 +549,9 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 			bounds.Width() <= 0 || bounds.Height() <= 0 {
 			bounds = documentBounds
 		}
-		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
+		size, err := rasterDimensionsForPage(info, index, bounds, options)
 		if err != nil {
-			// Metadata may omit individual page boxes. The document box remains
-			// the defined fallback for raster delivery in that case.
-			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
-			if err != nil {
-				return err
-			}
+			return err
 		}
 		if bounds.Width() <= 0 || bounds.Height() <= 0 {
 			return ErrMissingPageBounds
@@ -604,12 +612,9 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrMissingPageBounds
 	}
-	targetSize, err := info.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+	targetSize, err := rasterDimensionsForPage(info, pageIndex, pageBounds, options)
 	if err != nil {
-		targetSize, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
-		if err != nil {
-			return nil, err
-		}
+		return nil, err
 	}
 	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
 		return nil, ErrInvalidOptions
