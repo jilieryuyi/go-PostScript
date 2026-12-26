@@ -1,8 +1,15 @@
+## Increment 4699 — verify SVG font whitespace end to end (2026-12-27)
+
+- Add `TestSVGWriterPreservesWhitespaceInFontFamilyAttribute`, exercising the SVG document writer with a font family containing tab, LF, and CR.
+- Parse the complete SVG with `encoding/xml` and assert that the decoded `font-family` attribute exactly matches the original value. This verifies that the attribute helper is actually used by production serialization, not merely correct in isolation.
+- **Validation: pending.** The user reports the full test suite passed on Increment 4698; this new regression test has not yet been run in this editing environment.
+- This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4698 — preserve whitespace in SVG XML attributes (2026-12-27)
 
 - Extend `svgXMLAttribute` to encode tab, line-feed, and carriage-return characters as numeric XML character references, preventing XML attribute whitespace normalization from changing valid PostScript font names.
 - Strengthen `TestSVGXMLAttributeEscapesQuotesAndMarkup` with quote, markup, tab, LF, and CR characters and verify exact round-trip decoding through `encoding/xml`.
-- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision; this follow-up requires a fresh run.
+- **Validation: passed (user-reported).** The user reports `go test ./... -json -timeout=300s` passed on this revision before the subsequent Increment 4699 test-only change.
 - This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
 
 ## Increment 4697 — escape SVG font-family as an XML attribute (2026-12-27)
