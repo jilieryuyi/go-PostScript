@@ -1941,14 +1941,24 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 			projection := ((p.X-a.X)*dx + (p.Y-a.Y)*dy) / lengthSquared
 			switch s.lineCap {
 			case 0: // Butt: no extension beyond either endpoint.
-				if projection < 0 || projection > 1 {
+				// The endpoints are transformed to device space and inverted
+				// again above. Ignore only the resulting floating-point noise
+				// when a sample lies exactly on an endpoint.
+				const endpointTolerance = 32 * 2.220446049250313e-16
+				if projection < -endpointTolerance || projection > 1+endpointTolerance {
 					continue
 				}
-			case 2: // Square: extend by the original user-space half-width.
+				projection = math.Max(0, math.Min(1, projection))
+			case 2: // Square: extend longitudinally, but measure width normal to the segment.
 				extensionRatio := capRadius / math.Sqrt(lengthSquared)
 				if projection < -extensionRatio || projection > 1+extensionRatio {
 					continue
 				}
+				normalDistance := ((p.X-a.X)*dy - (p.Y-a.Y)*dx) / math.Sqrt(lengthSquared)
+				if normalDistance*normalDistance <= coverageRadius*coverageRadius {
+					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+				}
+				continue
 			case 1: // Round: preserve the true longitudinal cap radius while
 				// allowing only the normal sampling radius to grow.
 				if projection < 0 || projection > 1 {
