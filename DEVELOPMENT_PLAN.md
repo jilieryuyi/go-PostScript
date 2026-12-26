@@ -1,3 +1,10 @@
+## Increment 4212 — lock down same-size region pixel limits
+
+- Strengthened `TestResizePageRegionRejectsInvalidRegionsAndLimits` to assert that a same-size region copy succeeds exactly at its `MaxPixels` boundary and fails one pixel below it.
+- This explicitly protects the no-interpolation fast path against accidentally bypassing the destination allocation limit.
+- User reported `go test ./... -json -timeout=300s` passed on Increment 4211. The new assertion has not yet been run locally; no benchmark execution or performance claim is made.
+- Next: run gofmt, focused region-limit and same-size tests, resize benchmarks with `-benchmem`, and the full suite.
+
 ## Increment 4211 — benchmark resize fast paths
 
 - Added `BenchmarkResizePageSurfaceScenarios` to measure same-size row-copy, half-size bilinear downsampling, and fractional-ratio upscaling from a preinitialized 2048×2048 source.
