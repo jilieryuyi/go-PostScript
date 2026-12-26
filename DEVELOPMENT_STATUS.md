@@ -2891,3 +2891,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** not run in this session. Run `gofmt -w render/render.go`, `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1`, then `go test ./... -json -timeout=300s`. No pass is claimed until those commands execute.
 - **Trade-off / follow-up:** selected raster requests may allocate the full document canvas again. After correctness is confirmed, any memory optimization must preserve identical raster execution bounds/CTM, for example via an origin-stable tile/surface abstraction rather than changing the interpreter canvas.
 - **Next:** verify the focused regression and full suite, then assess whether origin-stable raster tiling can safely recover selected-page memory savings.
+
+
+## Increment 4328 — make raster page selection a pure post-render filter (2026-12-26)
+
+- **Status:** IMPLEMENTATION COMMITTED; TEST EXECUTION NOT YET CONFIRMED.
+- The user reran `go test ./... -json -timeout=300s` and reported that `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` still fails for selected PNG/JPEG page 1 versus full-render page 2 after Increment 4327.
+- Reassessment: making the selected path use the same canvas and CTM was not sufficient. It still used a separate page-delivery branch that skipped snapshot creation for unselected pages. This left two subtly different raster delivery paths, so the prior fix was incomplete.
+- Changed `renderPagesSelected`: any non-empty page selection now recursively invokes the canonical all-pages raster path (`renderPagesSelected(data, options, "")`), validates the requested indices against the rendered page count, and filters the completed snapshots in the exact requested order. The all-pages path remains the only raster execution/snapshot implementation. This deliberately trades selected-page execution/memory savings for a single correctness path and exact output parity.
+- The existing `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` is the direct regression test: it compares reordered selected PNG/JPEG/SVG outputs with full rendering and checks page-local image/soft-mask pairing in PDF. No test assertion was weakened.
+- **Validation:** not executed in this session. Required: `gofmt -w render/render.go`, `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1`, and `go test ./... -json -timeout=300s`. Do not treat the code commit as a passing test result.
+- **Next:** verify the regression first. If it still fails, capture decoded pixel diffs for full page 2 versus selected page 1 and trace the exact surface snapshots; do not add another speculative canvas adjustment. After parity is confirmed, separately design memory savings around the canonical renderer.
