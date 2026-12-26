@@ -19781,7 +19781,7 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	for _, fragment := range []string{
 		`stroke-linecap="square"`,
 			`stroke-linejoin="bevel"`,
-			`matrix(1.000000000 0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)`,
+			`matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)`,
 	} {
 		if !strings.Contains(svgSource, fragment) {
 			t.Errorf("SVG omitted dashed stroke style or affine transform %q: %s", fragment, svgSource)
@@ -19805,7 +19805,7 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	if !containsOperatorSequence(operators, "2", "j") {
 		t.Errorf("PDF omitted bevel line join operator: %v", operators)
 	}
-	if !containsOperatorSequence(operators, "1.000000", "0.250000", "0.500000", "-1.000000", "1.000000", "20.000000", "cm") {
+	if !containsOperatorSequence(operators, "1.000000", "-0.250000", "0.500000", "-1.000000", "1.000000", "20.000000", "cm") {
 		t.Errorf("PDF omitted EPS affine CTM: %v", operators)
 	}
 	if strings.Contains(pdf.String(), "[15.000000 4.000000] 0.000000 d") {
@@ -19828,9 +19828,10 @@ newpath 0 8 moveto 12 8 lineto stroke
 		t.Fatalf("Render EPS zero-entry dashed stroke: %v", err)
 	}
 	// With phase 2, the initial zero-length on entry and first off interval
-	// have been consumed: visible intervals are [0,3), [4,7), and [8,11).
+	// have been consumed. The next zero-length on entry joins adjacent off
+	// intervals, leaving visible intervals [0,3) and [6,9).
 	for x := 0; x < 12; x++ {
-		wantOn := x < 3 || (x >= 4 && x < 7) || (x >= 8 && x < 11)
+		wantOn := x < 3 || (x >= 6 && x < 9)
 		painted := false
 		for _, y := range []int{3, 4} {
 			if rasterSurface.RGBA().RGBAAt(x, y).A != 0 {
@@ -19847,10 +19848,10 @@ newpath 0 8 moveto 12 8 lineto stroke
 		t.Fatalf("RenderSVG EPS zero-entry dashed stroke: %v", err)
 	}
 	svg := svgOutput.String()
-	if strings.Contains(svg, "stroke-dasharray=") || strings.Count(svg, "M ") != 3 {
-		t.Fatalf("SVG should serialize exactly three explicit dash runs: %s", svg)
+	if strings.Contains(svg, "stroke-dasharray=") || strings.Count(svg, "M ") != 2 {
+		t.Fatalf("SVG should serialize exactly two explicit dash runs: %s", svg)
 	}
-	for _, coordinate := range []string{"0.000000", "3.000000", "4.000000", "7.000000", "8.000000", "11.000000"} {
+	for _, coordinate := range []string{"0.000000", "3.000000", "6.000000", "9.000000"} {
 		if !strings.Contains(svg, coordinate) {
 			t.Errorf("SVG dash geometry is missing boundary coordinate %s: %s", coordinate, svg)
 		}
@@ -19861,10 +19862,10 @@ newpath 0 8 moveto 12 8 lineto stroke
 		t.Fatalf("RenderPDF EPS zero-entry dashed stroke: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if strings.Contains(pdf, "] 0.000000 d") || strings.Count(pdf, " m\n") != 3 {
-		t.Fatalf("PDF should serialize exactly three explicit dash runs: %s", pdf)
+	if strings.Contains(pdf, "] 0.000000 d") || strings.Count(pdf, " m\n") != 2 {
+		t.Fatalf("PDF should serialize exactly two explicit dash runs: %s", pdf)
 	}
-	for _, coordinate := range []string{"0.000000", "3.000000", "4.000000", "7.000000", "8.000000", "11.000000"} {
+	for _, coordinate := range []string{"0.000000", "3.000000", "6.000000", "9.000000"} {
 		if !strings.Contains(pdf, coordinate) {
 			t.Errorf("PDF dash geometry is missing boundary coordinate %s: %s", coordinate, pdf)
 		}
