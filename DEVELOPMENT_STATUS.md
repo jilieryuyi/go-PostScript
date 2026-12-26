@@ -3012,3 +3012,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestRenderEPSRectClipToPNG`, an EPS-to-PNG integration regression that paints a full-page rectangle after `rectclip` and checks both an interior red pixel and an exterior transparent pixel.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run TestRenderEPSRectClipToPNG -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** fix any conversion-test failures before extending the rectangular clipping operator matrix to multiple rectangles or transformed EPS fixtures.
+
+
+## Increment 4339 — verify intersecting rectclip regions in raster and vector output (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Added `TestRenderEPSIntersectingRectClipsAcrossBackends`: two successive EPS `rectclip` operators are checked against PNG interior/exterior pixels, nested SVG clip-path serialization, and two PDF nonzero clipping operators.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipToPNG|TestRenderEPSIntersectingRectClipsAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** address any clipping conversion mismatch before extending to negative dimensions and rotated/sheared rectangles.
