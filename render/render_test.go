@@ -6985,6 +6985,7 @@ func TestPDFAlphaResourceDiscoveryIgnoresCommentsAndStrings(t *testing.T) {
 func TestValidatePDFAlphaReferencesRejectsNonCanonicalNames(t *testing.T) {
 	for _, content := range []string{
 		"/GS256 gs",
+		"/GS999 gs",
 		"/GS12 gs",
 		"/GSabc gs",
 		"/GS-01 gs",
@@ -7016,6 +7017,7 @@ func TestParsePDFAlphaResourceName(t *testing.T) {
 		{name: "/GS064", want: 64, valid: true},
 		{name: "/GS255", want: 255, valid: true},
 		{name: "/GS256"},
+		{name: "/GS999"},
 		{name: "/GS12"},
 		{name: "/GSabc"},
 		{name: "/GS-01"},
@@ -7034,7 +7036,7 @@ func TestParsePDFAlphaResourceName(t *testing.T) {
 }
 
 func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
-	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
+	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS999 gs /GS12 gs /GSabc gs"))
 	want := []uint8{0, 255}
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("pdfAlphaKeys() = %v, want %v", got, want)
