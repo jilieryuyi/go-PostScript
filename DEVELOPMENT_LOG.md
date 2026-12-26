@@ -17467,3 +17467,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `f6a667016db0496b314952fbe35592eff9278544`.
 - **Validation: PENDING** on the new HEAD.
 - Next: validate the regression, then add direct alpha/polarity sample parity for reflected image masks.
+
+
+## 2026-12-27 — Increment 4623: inverse-polarity reflected imagemask clipping
+
+- Added `TestRenderEPSReflectedShearedInverseImageMaskPreservesClipAcrossBackends` as the false-polarity counterpart to Increment 4622.
+- It holds the affine transform and clip constant while switching `imagemask` polarity, and repeats PNG opacity/color, SVG clip/embedded alpha, and PDF clipping/soft-mask checks.
+- The user-reported `go test ./... -json -timeout=300s` pass validates parent revision `7b1648a61434a81d89a5a7d5c9103c008f887ba1` (Increment 4622); the new companion test was committed afterward and remains unvalidated.
+- Commit: `2a35b28e804b47ae417b7c0d1e3e18a1f5fd7334`.
+- **Validation: PENDING** on current HEAD.
+- Next: run both reflected imagemask polarity regressions and the full suite, then add exact alpha sample assertions.
