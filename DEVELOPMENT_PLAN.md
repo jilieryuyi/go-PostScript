@@ -1,3 +1,10 @@
+## Increment 4692 — make affine miter-boundary tests round-trip aware (2026-12-27)
+
+- Correct the exact-limit regression to derive the miter ratio from the actual device-to-user coordinate round trip used by `drawJoinAffine`, rather than assuming the ideal mathematical value `sqrt(2)` survives shear/reflection unchanged in floating-point arithmetic.
+- Test the immediately preceding representable limit, the computed exact ratio, and its immediate successor. Keep production miter-limit comparison unchanged.
+- The preceding Increment 4690 boundary test failed under both shear fixtures due to this test-oracle precision assumption; this increment replaces that assumption.
+- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this correction.
+
 ## Increment 4691 — exercise affine joins across turn angles (2026-12-27)
 
 - Extend the complete pixel-mask comparison against the independent segment-and-wedge oracle from a single right-angle path to acute, obtuse, and near-reversal turns.
@@ -10,7 +17,7 @@
 - Extend the affine 90-degree miter-limit regression to test the exact theoretical ratio sqrt(2) and its immediately adjacent representable float values.
 - Require the immediately smaller limit to bevel, while the exact limit and immediately larger limit permit the miter; run under both non-uniform shear and reflected shear fixtures.
 - This locks down the inclusive comparison and confirms that the public limit is expressed in stroke half-widths.
-- **Validation: passed.** User-reported go test ./... -json -timeout=300s completed successfully on 2026-12-27.
+- **Validation: failed.** A subsequent user-reported full test run exposed two exact-boundary assertions that assumed an ideal sqrt(2) ratio after affine inverse-transform rounding. Increment 4692 replaces the test calculation; no production rendering change is indicated by these failures.
 
 ## Increment 4689 — clarify PostScript miter-limit units (2026-12-27)
 
