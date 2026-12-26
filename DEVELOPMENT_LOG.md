@@ -17893,3 +17893,12 @@ The initial inventory note overstated the object package production-file count. 
 - The expected geometry is inverse-mapped from device pixel centers and compared against every pixel in the raster output.
 - No production rendering behavior changed in this increment.
 - Validation pending: the user-reported full-suite pass preceded this increment; this GitHub-only session cannot run gofmt, Go tests, or go vet.
+
+
+## 2026-12-27 — Increment 4656: round-join oracle boundary precision
+
+- Fixed TestRasterAffineRoundJoinMatchesInverseMappedCoverage's expected-mask calculation.
+- The reported device pixels inverse-map to the first segment's exact butt-cap boundary, but floating-point inversion produces a perpendicular distance infinitesimally greater than the half-width.
+- Added a scale-aware 1e-12 squared-distance tolerance for segment coverage and the join disk, preserving inclusive boundary semantics without changing production code.
+- The mismatch is an oracle precision issue, not evidence of an affine renderer overdraw.
+- Validation pending: rerun the focused round-join test and go test ./... -json -timeout=300s; no local Go execution is available in this GitHub editing session.

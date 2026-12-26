@@ -5092,6 +5092,10 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 			if !ok {
 				t.Fatal("test matrix unexpectedly has no inverse")
 			}
+			// Inverse affine mapping can move mathematically exact boundary
+			// samples by a few ULPs. Keep the oracle inclusive at the stroke
+			// edge without masking meaningful geometric differences.
+			coverageLimit := halfWidth*halfWidth + 1e-12*math.Max(1, halfWidth*halfWidth)
 			for y := 0; y < 80; y++ {
 				for x := 0; x < 80; x++ {
 					user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
@@ -5106,14 +5110,14 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 						}
 						nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
-						if offsetX*offsetX+offsetY*offsetY <= halfWidth*halfWidth {
+						if offsetX*offsetX+offsetY*offsetY <= coverageLimit {
 							want = true
 							break
 						}
 					}
 					if !want {
 						dx, dy := user.X-points[1].X, user.Y-points[1].Y
-						want = dx*dx+dy*dy <= halfWidth*halfWidth
+						want = dx*dx+dy*dy <= coverageLimit
 					}
 					got := surface.RGBA().RGBAAt(x, y).A != 0
 					if got != want {

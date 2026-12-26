@@ -30745,3 +30745,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Added full pixel-mask comparisons for miter joins, bevel joins, and miter-limit bevel fallback.
 - Exercises non-uniform scale, shear, and reflected shear; checks the full 80×80 output rather than selected sample pixels.
 - The reported full-suite pass applies to the preceding revision; this increment still requires focused and full-suite verification.
+
+
+## Increment 4656 — affine round-join oracle boundary tolerance (2026-12-27)
+
+- Corrected the inverse-mapped round-join pixel oracle to treat mathematically exact stroke-boundary samples as inclusive despite floating-point round-trip error.
+- Applied a scale-aware squared-distance tolerance to both segment strips and the round-join disk; production rasterization is unchanged.
+- The reported shear and reflected-shear failures map to the authored first segment endpoint and its exact half-width boundary (user-space y=10), with inverse mapping yielding y=9.9999999999999982.
+- Re-run the focused round-join regression and full suite; this editing session cannot execute Go tests or gofmt.
