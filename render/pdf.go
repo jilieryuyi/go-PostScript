@@ -3309,7 +3309,40 @@ func pdfFormatPreciseNumber(value float64) string {
 	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil && rounded == value {
 		return formatted
 	}
-	return strconv.FormatFloat(value, 'f', -1, 64)
+	// 'g' selects the shortest decimal that round-trips to the same float64.
+	// Expand its exponent because PDF numeric operands are emitted as plain
+	// decimal numbers throughout this serializer.
+	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', -1, 64))
+}
+
+func pdfExpandScientificNumber(value string) string {
+	exponentIndex := strings.IndexAny(value, "eE")
+	if exponentIndex < 0 {
+		return value
+	}
+	exponent, err := strconv.Atoi(value[exponentIndex+1:])
+	if err != nil {
+		return value
+	}
+	mantissa := value[:exponentIndex]
+	sign := ""
+	if strings.HasPrefix(mantissa, "-") || strings.HasPrefix(mantissa, "+") {
+		sign, mantissa = mantissa[:1], mantissa[1:]
+	}
+	decimalIndex := strings.IndexByte(mantissa, '.')
+	if decimalIndex < 0 {
+		decimalIndex = len(mantissa)
+	}
+	digits := strings.ReplaceAll(mantissa, ".", "")
+	decimalIndex += exponent
+	switch {
+	case decimalIndex <= 0:
+		return sign + "0." + strings.Repeat("0", -decimalIndex) + digits
+	case decimalIndex >= len(digits):
+		return sign + digits + strings.Repeat("0", decimalIndex-len(digits))
+	default:
+		return sign + digits[:decimalIndex] + "." + digits[decimalIndex:]
+	}
 }
 
 func pdfFormatMatrixNumber(value float64) string {
