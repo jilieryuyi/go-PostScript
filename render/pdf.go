@@ -1026,7 +1026,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// decodeFlateStream returns the exact decoded sample bytes from a
 	// validated direct-length Flate stream. Stream boundaries are derived
 	// from /Length, never by searching binary payloads for endstream.
-	decodeFlateStream := func(body []byte) ([]byte, error) {
+	decodeFlateStream := func(body []byte, expectedLength int) ([]byte, error) {
 		lengthIndex, lengthFound := findPDFLengthIndex(body)
 		streamStart, streamFound := findPDFStreamStart(body)
 		if !lengthFound || !streamFound || lengthIndex > streamStart {
@@ -1616,7 +1616,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
-			decodedSamples, decodeErr := decodeFlateStream(body)
+			decodedSamples, decodeErr := decodeFlateStream(body, len(expectedSamples))
 			expectedSamples := image.RGB
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
 				expectedSamples = image.Gray
@@ -1672,7 +1672,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						maskSubtypeKeys, maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
 						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
 				}
-				decodedMask, maskDecodeErr := decodeFlateStream(mask)
+				decodedMask, maskDecodeErr := decodeFlateStream(mask, len(image.Alpha))
 				if maskDecodeErr != nil || !bytes.Equal(decodedMask, image.Alpha) {
 					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
