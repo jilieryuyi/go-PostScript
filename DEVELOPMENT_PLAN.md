@@ -1457,3 +1457,11 @@ Keep integration assertions tied to documented output contracts rather than inci
 
 - **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after Increment 4531 was committed, including the selected-page fractional HiRes geometry regression.
 - This result is attributed to the user's local execution; it was not independently run in this GitHub-only session. `go vet ./...` and independent PDF/SVG viewer checks remain unverified.
+
+## Increment 4533 — selected raster page parity with explicit output sizing
+
+- Added `TestSelectedRasterPagesMatchFullRenderWithExplicitOutputSizing` in `render/render_test.go`.
+- Uses two pages with fractional negative and positive page origins, distinct page-local paint, and four output configurations: explicit DPI, width-only, height-only, and width-plus-height.
+- For each configuration, the selected PNG and JPEG encodings of page 2 must be byte-identical to page 2 from the full multi-page render. This checks both page crop geometry and encoded output parity, complementing Increment 4532's SVG/PDF checks.
+- **Validation pending:** the user's reported full-suite pass applies to the parent revision containing Increment 4532. This GitHub-only session cannot execute Go tests or `go vet` locally.
+- Next: run the focused raster parity regression, full suite, and `go vet ./...`. If parity fails, inspect the selected-page device bounds and resampling path before changing expected output.
