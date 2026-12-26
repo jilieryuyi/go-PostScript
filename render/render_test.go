@@ -15653,21 +15653,30 @@ func TestRenderNegativeDimensionRectanglesAcrossBackends(t *testing.T) {
 
 func vectorPathCoordinateValues(tokens []string) ([]float64, error) {
 	var values []float64
-	for index, token := range tokens {
+	var operands []float64
+	for _, token := range tokens {
+		if value, err := strconv.ParseFloat(token, 64); err == nil {
+			operands = append(operands, value)
+			continue
+		}
+
 		count := 0
 		switch token {
-		case "M", "L", "m", "l":
+		case "m", "l":
 			count = 2
-		case "C", "c":
+		case "c":
 			count = 6
 		}
-		if count == 0 { continue }
-		if index < count { return nil, fmt.Errorf("path operator %q has only %d preceding values", token, index) }
-		for _, raw := range tokens[index-count:index] {
-			value, err := strconv.ParseFloat(raw, 64)
-			if err != nil { return nil, fmt.Errorf("parse path coordinate %q: %w", raw, err) }
-			values = append(values, value)
+		if count != 0 {
+			if len(operands) < count {
+				return nil, fmt.Errorf("path operator %q has only %d preceding numeric operands", token, len(operands))
+			}
+			values = append(values, operands[len(operands)-count:]...)
 		}
+		// Every PDF operator consumes its operand stack. In particular,
+		// graphics-state operators such as J, j, and M must not be mistaken
+		// for path coordinates by a later m/l/c operator.
+		operands = operands[:0]
 	}
 	sort.Float64s(values)
 	return values, nil
@@ -15808,6 +15817,18 @@ func svgFirstPathCoordinates(source string) ([]float64, error) {
 		return nil, fmt.Errorf("SVG path data terminator not found")
 	}
 	return svgPathCoordinateValues(source[start : start+end])
+}
+
+func TestVectorPathCoordinateValuesIgnoreInterleavedPDFOperators(t *testing.T) {
+	tokens := []string{"2", "3", "m", "4", "5", "l", "2", "J", "1", "j", "10", "M", "6", "7", "l", "S"}
+	got, err := vectorPathCoordinateValues(tokens)
+	if err != nil {
+		t.Fatalf("vectorPathCoordinateValues: %v", err)
+	}
+	want := []float64{2, 3, 4, 5, 6, 7}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("path coordinates = %v; want %v", got, want)
+	}
 }
 
 func pdfPathCoordinates(source string) ([]float64, error) {
