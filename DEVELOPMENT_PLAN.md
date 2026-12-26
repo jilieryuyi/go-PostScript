@@ -6652,3 +6652,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Benchmark commit: 7bf716d7b25e71fdcdf7e20c1f760182928d41ef.
 - Validation: this GitHub-only session did not run gofmt, Go tests, or benchmarks. Run `gofmt -w render/render_test.go`, `go test ./...`, and `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3`. Compare both sub-benchmark outputs before asserting measured speed or allocation improvements.
 - Next: use the benchmark data to decide whether digesting all pages before serialization is worthwhile for unique-page workloads; if unique-page overhead is material, investigate a streaming one-pass design without retaining converted sample buffers.
+
+
+## Increment 4285 — fix raster PDF sharing regressions and bound object counts (2026-12-26)
+
+- User reports three failures after Increment 4284: stale image-resource parsing in the identical-page test, a stale second-page object number in the page-local resource test, and an oversized object-count validation case.
+- Updated the shared-image regression helper to parse the actual page-local image resource name (`Im1` or `Im2`) instead of assuming both pages use `Im1`.
+- Corrected the page-local isolation test to inspect the second page object (object 5); object 7 is now the first shared image XObject because page/content objects are allocated before image resources.
+- Hardened `validatePDFRasterPageStructure`: reject object counts above `2 + 4*len(pages)` before allocating the `seen` table. This is a conservative upper bound for two page-local objects and one image plus one optional soft mask per page, and prevents untrusted near-MaxInt counts from causing huge allocations.
+- Fix commits: a87b520ae04be6c6c44a1ccadd140e80b1329e71 and 0f1b3610a5691efa5a5b7181c38b32651e70e7ee.
+- Validation: this GitHub-only session did not execute gofmt or Go tests. Run gofmt on `render/pdf.go` and `render/render_test.go`, then run the three reported tests and `go test ./... -json -timeout=300s`.
+- Next: after the suite passes, run the repeated/unique raster PDF benchmark and review whether digest computation is justified for unique pages.
