@@ -1,3 +1,11 @@
+## Increment 4212 — validation reported passed (2026-12-26)
+
+- **Status:** USER-REPORTED FULL TEST PASS.
+- User reports `go test ./... -json -timeout=300s` passed on the current Increment 4212 `main` revision, including the same-size region-copy exact-`MaxPixels` acceptance and one-pixel-under rejection regression.
+- This is user-provided evidence, not a test run performed by the GitHub editing connector.
+- Resize fast-path correctness coverage now includes same-size row copies, independent destination storage, offset crop copies, precomputed sampling parity, and exact pixel-limit boundaries. Benchmarks are present but have not been measured here.
+- **Next:** resume conversion fidelity work with multi-page image/transparency parity across PNG, SVG, and PDF, prioritizing intermediate-alpha cases supported by the graphics model.
+
 ## Increment 4212 — same-size region pixel-limit boundary covered (2026-12-26)
 
 - **Status:** TEST CHANGE COMMITTED; validation pending.
