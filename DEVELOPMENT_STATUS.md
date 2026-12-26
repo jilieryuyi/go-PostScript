@@ -1,3 +1,9 @@
+## Increment 4476 — malformed rectstroke array error precedence
+
+- **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
+- Rectangle arrays now report element `typecheck` before tuple-length `rangecheck`; matrix parsing accepts inline and pointer-backed array representations.
+- Target regression: `nonnumeric_matrix_component`. Full suite not yet verified.
+
 ## Increment 4475 — scalar rectstroke malformed matrix classification
 
 - **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.

@@ -1146,3 +1146,9 @@
 - Follow-up to the repeated `nonnumeric_matrix_component` failure. Removed the unreliable numeric-value probe over the four lower stack entries; select scalar-plus-matrix parsing from the operator's five-operand signature before examining matrix contents.
 - This ensures malformed top matrix arrays are passed to `matrixFromArray`, preserving `typecheck` / `rangecheck` instead of falling through to rectangle tuple length validation.
 - Local Go tests remain required; do not mark verified until the reported regression and full suite pass.
+
+## Increment 4476 — preserve typecheck for malformed six-element rectstroke arrays
+
+- The repeated regression shows the malformed matrix is reaching the rectangle-array validation path in the actual interpreter execution, despite the attempted scalar-matrix stack detection. Corrected the underlying error precedence there: validate array element types before checking that the element count is divisible by four. A nonnumeric component now yields `typecheck`; a fully numeric six-element rectangle array still yields `rangecheck`.
+- Hardened `matrixFromArray` to accept both inline `Children` and pointer-backed `*object.Array` representations, matching the VM object model.
+- Local focused and full Go tests remain pending.

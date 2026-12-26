@@ -1709,6 +1709,14 @@ func operatorRectStroke(context *ExecutionContext) error {
 				return nil, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectstroke: %v", err))
 			}
 		}
+		// Validate element types before tuple cardinality. This preserves
+		// typecheck for a six-element malformed matrix that reaches this
+		// array path, rather than masking its bad component as rangecheck.
+		for index, value := range values {
+			if _, ok := numeric(value); !ok {
+				return nil, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: rectstroke array element %d must be a finite number", index))
+			}
+		}
 		if len(values)%4 != 0 {
 			return nil, postScriptLanguageError(ErrRangeCheck, "vm: rectstroke array length must be a multiple of four")
 		}
@@ -1818,16 +1826,27 @@ func matrixFromArray(value psobject.Object) (graphics.Matrix, *psobject.Array, e
 	if value.Kind != psobject.ArrayKind {
 		return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, "vm: matrix operand must be an array")
 	}
-	array, ok := value.Value.(*psobject.Array)
-	if !ok || array == nil {
-		return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, "vm: matrix operand must be an array")
+	var values []psobject.Object
+	var array *psobject.Array
+	if value.Children != nil {
+		values = append([]psobject.Object(nil), value.Children...)
+	} else {
+		var ok bool
+		array, ok = value.Value.(*psobject.Array)
+		if !ok || array == nil {
+			return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, "vm: matrix operand must be an array")
+		}
+		if array.Len() != graphicsMatrixArrayLength {
+			return graphics.Matrix{}, nil, postScriptLanguageError(ErrRangeCheck, "vm: matrix array must contain exactly six elements")
+		}
+		var err error
+		values, err = array.Values()
+		if err != nil {
+			return graphics.Matrix{}, nil, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: read matrix array: %v", err))
+		}
 	}
-	if array.Len() != graphicsMatrixArrayLength {
+	if len(values) != graphicsMatrixArrayLength {
 		return graphics.Matrix{}, nil, postScriptLanguageError(ErrRangeCheck, "vm: matrix array must contain exactly six elements")
-	}
-	values, err := array.Values()
-	if err != nil {
-		return graphics.Matrix{}, nil, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: read matrix array: %v", err))
 	}
 	components := make([]float64, graphicsMatrixArrayLength)
 	for i, component := range values {
