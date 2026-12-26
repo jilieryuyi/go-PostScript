@@ -11347,9 +11347,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Updated the miter-only sample pixel for the revised join geometry.
 - [ ] Run gofmt and the focused miter-limit regression.
 - [ ] Run `go test ./... -json -timeout=300s`.
-- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The failure report exposed a floating-point fixture issue; no production rendering code was changed.
+- **Status: COMPLETED (user-reported full-suite validation).** The failure report exposed a floating-point fixture issue; no production rendering code was changed.
 
 ### Increment 4555 follow-up
 - [x] Isolated join rendering from the stroke legs; the earlier pixel assertion was contaminated by segment coverage.
-- [ ] Run gofmt and focused/full Go tests.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the isolated-join correction.
 - **Status: FIX IMPLEMENTED / VALIDATION PENDING.**
