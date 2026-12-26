@@ -12195,3 +12195,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Kept the existing nested-image-clip and page-local-image-clip regression expectations at nine decimals.
 - [ ] Run gofmt, the three reported image-clip tests, the render package tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTATION UPDATED / VALIDATION PENDING.** No Go command was executed in the GitHub editing environment.
+
+
+## Increment 4706 — regression coverage for fractional image-clip height (2026-12-27)
+
+- [x] Added a focused SVG writer regression test using clip height `10.123456789`, so six-decimal formatting can no longer pass accidentally.
+- [x] Asserted the serialized image clip matrix retains the exact nine-decimal translation.
+- [ ] Run gofmt, the new regression and related image-clip tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** No Go command was executed in the GitHub editing environment.
