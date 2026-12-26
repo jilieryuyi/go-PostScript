@@ -1496,14 +1496,15 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 	makeSource := func(withClip, dashed bool, matrix string) []byte {
 		clip := ""
 		if withClip {
-			clipLeft, clipRight := "0", "70"
+			clipLeft, clipRight, clipTop := "0", "70", "50"
 			if strings.Contains(matrix, "[0 1 -1 0") {
-				// The post-CTM clip maps to device X=12..40. Keep the
-				// pre-CTM clip over the rotated vertical stroke at X=30;
-				// a 0..25 clip would be disjoint after both clips intersect.
-				clipLeft = "25"
+				// The post-CTM clip maps to device X=12..40, Y=5..33.
+				// The rotated stroke runs vertically at X=30, Y=6..43.
+				// Restrict the pre-CTM device clip to Y=0..20 so the
+				// intersection retains a visible segment but excludes its tail.
+				clipLeft, clipTop = "25", "20"
 			}
-			clip = "newpath " + clipLeft + " 0 moveto " + clipRight + " 0 lineto " + clipRight + " 50 lineto " + clipLeft + " 50 lineto closepath clip\n"
+			clip = "newpath " + clipLeft + " 0 moveto " + clipRight + " 0 lineto " + clipRight + " " + clipTop + " lineto " + clipLeft + " " + clipTop + " lineto closepath clip\\n"
 		}
 		dash := ""
 		if dashed {
