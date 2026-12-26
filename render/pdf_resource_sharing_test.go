@@ -348,6 +348,81 @@ func TestPDFFontResourceSerializationKeyIncludesEncodingAndBaseFont(t *testing.T
 }
 
 
+func TestBuildVectorPagesPDFSharesIdenticalImageObjectsAcrossPages(t *testing.T) {
+	imageResource := func(name string) pdfImageResource {
+		return pdfImageResource{
+			Name: name, Width: 2, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{40, 80, 120, 20, 60, 100},
+			Alpha: []byte{128, 255},
+		}
+	}
+	pages := []pdfVectorPage{
+		{content: []byte("/ImA Do\n"), width: 100, height: 80, images: []pdfImageResource{imageResource("ImA")}},
+		{content: []byte("/ImB Do\n"), width: 120, height: 90, images: []pdfImageResource{imageResource("ImB")}},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 100, 80)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("endobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	reference := func(body, key string) int {
+		t.Helper()
+		needle := "/" + key + " "
+		at := strings.Index(body, needle)
+		if at < 0 {
+			t.Fatalf("dictionary is missing %s: %s", needle, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len(needle):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse %s reference: %v", needle, err)
+		}
+		return object
+	}
+	pageA, pageB := objectBody(3), objectBody(5)
+	imageA := reference(pageA, "ImA")
+	imageB := reference(pageB, "ImB")
+	if imageA != imageB {
+		t.Fatalf("identical page images use objects %d and %d; want one shared image object", imageA, imageB)
+	}
+	imageBody := objectBody(imageA)
+	if !strings.Contains(imageBody, "/Width 2 /Height 1 /ColorSpace /DeviceRGB") {
+		t.Fatalf("shared image dictionary has unexpected dimensions or color space: %s", imageBody)
+	}
+	maskA := reference(imageBody, "SMask")
+	if maskA < 1 {
+		t.Fatalf("shared image soft-mask reference = %d, want a valid object", maskA)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("serialized image and soft-mask objects = %d, want 2", got)
+	}
+	contentA := objectBody(reference(pageA, "Contents"))
+	contentB := objectBody(reference(pageB, "Contents"))
+	if !strings.Contains(contentA, "/ImA Do") || !strings.Contains(contentB, "/ImB Do") {
+		t.Fatalf("page-local image invocations were not preserved: page A %s; page B %s", contentA, contentB)
+	}
+	if strings.Contains(contentA, "/ImB Do") || strings.Contains(contentB, "/ImA Do") {
+		t.Fatalf("page-local resource names leaked across pages: page A %s; page B %s", contentA, contentB)
+	}
+	if !strings.Contains(pageA, "/MediaBox [0 0 100.000000 80.000000]") ||
+		!strings.Contains(pageB, "/MediaBox [0 0 120.000000 90.000000]") {
+		t.Fatalf("page dimensions were not kept independent: page A %s; page B %s", pageA, pageB)
+	}
+}
+
 func TestBuildVectorPagesPDFSharesOnlyIdenticalAlphaStates(t *testing.T) {
 	page := func(alpha uint8) pdfVectorPage {
 		content := []byte(fmt.Sprintf("/GS%03d gs\n", alpha))
