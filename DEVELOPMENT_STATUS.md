@@ -4450,3 +4450,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added coverage that `ResetPaintOperations` clears vector, text, and image snapshots while preserving CTM and the global operation sequence for subsequent paint.
 - **Status: COMMITTED; VALIDATION PENDING.**
 - Next: run the focused reset lifecycle test and full `go test ./... -json -timeout=300s` suite.
+
+
+## Increment 4632 correction — dash snapshot test semantics (2026-12-27)
+
+- The reported failure showed the dash assertions were incorrectly placed in a fill-only test. Dash state is part of stroke operations, not fill operations.
+- Split the dash regression into `TestPaintOperationsPreserveVectorDashSnapshots`, exercising an actual dashed `Stroke`.
+- The previous reported full-suite pass is superseded by the later failure. **Increment 4632: VALIDATION PENDING** until the corrected test and full suite pass.
+- Corrective commit: `cf6873a864f1827f76803681a75f36f79291030c`.
