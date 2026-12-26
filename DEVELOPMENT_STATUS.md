@@ -4075,3 +4075,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestDashPathExpandsOddLengthPatternAsRepeatedAlternation` with exact expected run endpoints for `[2 1 3]`.
 - This covers the PostScript rule that odd-length dash arrays are repeated to form an even-length alternating sequence.
 - No production code changed. Focused and full test execution remain pending.
+
+## 2026-12-26 — zero-length dash-entry geometry (Increment 4573)
+
+- Added `TestDashPathZeroLengthEntriesPreserveAlternation` for zero on, zero off, and mixed zero/positive entries.
+- Runs each case through flattened and native line path representations; checks output geometry and native segment structure.
+- No production code changed. Focused graphics/render tests, full suite, and vet remain pending on this revision.
