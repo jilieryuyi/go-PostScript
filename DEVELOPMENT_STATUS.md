@@ -4282,3 +4282,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Coverage checks PNG detail, SVG/PDF negative transform orientation, lossless SVG/PDF source sample ordering, and PDF DeviceRGB image emission.
 - **Status: COMMITTED; VALIDATION PENDING.** The last user-reported full-suite pass was on the parent of Increment 4615; neither newly added regression has a reported test run yet.
 - Next: execute both focused reflected-image tests, the complete suite, and `go vet ./...`; then add reflected image clipping coverage.
+
+## Increment 4617 — reflected image determinant assertion correction (2026-12-27)
+
+- Fixed test expectations after the user reported SVG determinant `+1) and PDF determinant `+4) for the reflected RGB image.
+- The assertions now account for the device-space Y-axis inversion: one negative determinant from page-coordinate conversion combines with the source reflection, yielding positive determinant. PDF's image-width/height basis scaling multiplies the determinant by the image area.
+- Updated both the simple reflected test and combined reflected/sheared test. Production renderer code is unchanged.
+- **Status: COMMITTED; VALIDATION PENDING.** Awaiting focused and full-suite results for the corrected HEAD.
+- Next: validate the two reflected tests, then add reflected affine image clipping coverage.
