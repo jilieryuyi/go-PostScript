@@ -1452,3 +1452,8 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This closes a gap between page-selection parity and the public output-sizing controls; it tests geometry under the exact same options rather than assuming default sizing is representative.
 - **Validation:** the user reports the full `go test ./... -json -timeout=300s` suite passed on the parent revision containing Increment 4531. This new test is committed but pending execution. This GitHub-only session cannot run Go tests or `go vet` locally.
 - Next: run `go test ./render -run 'TestSelectedVectorPagesPreserve(FractionalNegativeHiResGeometry|HiResGeometryWithExplicitOutputSizing)' -count=1`, then the full suite and `go vet ./...`. If any case differs, inspect the SVG viewport and PDF content streams before modifying renderer behavior.
+
+## Validation update — Increment 4531
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after Increment 4531 was committed, including the selected-page fractional HiRes geometry regression.
+- This result is attributed to the user's local execution; it was not independently run in this GitHub-only session. `go vet ./...` and independent PDF/SVG viewer checks remain unverified.
