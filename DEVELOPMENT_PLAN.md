@@ -1,10 +1,18 @@
+## Increment 4666 — verify PDF clip scope is restored by grestore (2026-12-27)
+
+- Strengthen `TestRenderEPSGRestoreRestoresClipForSubsequentPaint` to inspect the order and scope of PDF clipping operators around the two fills.
+- Require the saved-state red paint to receive both the outer and inner clips, while the post-`grestore` blue paint receives only the outer clip.
+- Require a PDF graphics-state restore between the two fill operations, preventing a leaked inner clip from silently constraining later paint.
+- Keep raster pixel sampling and SVG clip-reference checks as independent backend assertions.
+- **Validation pending:** run the focused restore regression and full Go suite.
+
 ## Increment 4665 — verify SVG nested clip references structurally (2026-12-27)
 
 - Extend `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends` to parse the SVG XML and inspect actual clip definitions.
 - Require the first clip definition to be unchained, the second to reference the first, and the third to reference the second, preserving the PostScript source order.
 - Require the stroked paint path to reference the final clip definition, rather than relying only on aggregate reference counts.
 - Retain raster, PDF operator ordering, affine transform, and explicit-dash checks.
-- **Validation pending:** run the focused nested-clip regression and full Go suite after this increment.
+- **Validation: COMPLETED** — user reports `go test ./... -json -timeout=300s` passes on the latest `main` revision containing this regression.
 
 ## Increment 4664 — preserve nested clip operator order before affine dashed stroke (2026-12-27)
 
