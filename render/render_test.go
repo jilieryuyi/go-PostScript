@@ -3768,6 +3768,96 @@ showpage
 	}
 }
 
+// TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage
+// exercises image-resource deduplication through the PostScript interpreter.
+func TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with repeated transparent images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		const marker = "/XObject << /Im1 "
+		start := strings.Index(page, marker)
+		if start < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[start:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("page %d image object %d has no soft mask: %s", pageObject, imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
+		}
+		if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+			t.Fatalf("page %d soft-mask object %d is not DeviceGray: %s",
+				pageObject, maskObject, objectBody(maskObject))
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := pageImageAndMask(3)
+	secondImage, secondMask := pageImageAndMask(5)
+	if firstImage != secondImage {
+		t.Fatalf("identical images use objects %d and %d; want one shared image XObject", firstImage, secondImage)
+	}
+	if firstMask != secondMask {
+		t.Fatalf("identical images use soft masks %d and %d; want one shared soft-mask XObject", firstMask, secondMask)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image and soft-mask XObject definitions = %d; want 2", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{
+		255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0,
+	}) {
+		t.Fatalf("shared RGB image streams = %v; want one identical red image", rgbStreams)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{255, 0, 0, 255}) {
+		t.Fatalf("shared soft-mask streams = %v; want one alpha stream [255 0 0 255]", maskStreams)
+	}
+}
+
 func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 	for _, polarity := range []bool{true, false} {
 		t.Run(fmt.Sprintf("polarity_%t", polarity), func(t *testing.T) {
