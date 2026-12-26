@@ -2235,3 +2235,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - User-reported full-suite pass applies to parent HEAD `df64712fddd44e6b71f867f67b8df020d6945f09`, validating Increment 4629. Increment 4630 was added afterward.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
 - Next: validate the focused graphics regressions and full suite; then inspect whether other retained paint snapshots have similar layout assumptions.
+
+
+## Validation checkpoint — Increment 4630 (2026-12-27)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout at HEAD `97e89a2ec181f152a100407f3f02e222a9ad6bc2`.
+- This full-suite result validates Increment 4630, including the non-zero RGBA bounds, padded-stride snapshot-copy regression, and the existing repository tests.
+- Evidence classification: user-reported full-suite pass; no independent Go execution is claimed by this editing session.
+- **Increment 4630 status: COMPLETED (user-reported full-suite validation).**
+- Next priority: inspect other retained paint-operation snapshot/copy paths for the same backing-buffer, bounds, stride, and detached-ownership invariants; add focused regressions in the existing module test files before changing production code.
