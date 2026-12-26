@@ -11704,3 +11704,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Treat this as an infrastructure/resource failure, not a source regression. The rectstroke optional-matrix vector regression corrections in Increment 4508 remain unverified until a build can complete.
 - Recovery: free sufficient space on the cache volume or set `GOCACHE` to a volume with adequate free capacity; then run focused rectstroke tests, the complete Go test suite, and `go vet ./...`. Do not weaken tests or change source solely to suppress the cache-write error.
 - **Next implementation priority:** once validation is runnable, continue vector fidelity work across SVG/PDF, prioritizing exact affine stroke behavior where the current geometric-mean approximation is explicitly documented for anisotropic scale/shear. Preserve the raster/vector regression suite and avoid claiming completion until tested.
+
+
+### Increment 4510 — normalize rectstroke matrix scale before determinant calculation
+
+- [x] Avoid intermediate overflow when computing the geometric-mean rectstroke pen scale from large finite affine matrix coefficients.
+- [x] Preserve explicit rejection of non-finite scale/width results.
+- [x] Add a regression combining a 1e200 uniform matrix with a 1e-200 line width; expected recorded stroke width is 1.
+- [ ] Run focused graphics rectstroke tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Validation blocker:** latest user report still shows Go build-cache writes failing on the full `E:\\go-build` volume, with zero test cases executed/failed.
+- **Commits:** `6d5c2f085`, `ffb15a0be`.
+- **Limit:** this is numeric hardening of the existing scalar approximation, not exact anisotropic pen geometry. Exact affine pen outlines remain open work.
