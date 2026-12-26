@@ -12060,4 +12060,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w graphics/state_test.go`.
 - [ ] Run `go test ./graphics -run '^TestMiterLimitComparisonIsInclusiveAtExactRatio$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass predates this increment; no result is claimed for the new boundary test.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this increment.
+- **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4554 — EPS trailer HiResBoundingBox end-to-end conversion
+
+- [x] Add an EPS fixture declaring document `BoundingBox` and `HiResBoundingBox` as `(atend)`, with actual values in `%%Trailer`.
+- [x] Use a negative fractional HiResBoundingBox origin and distinct integer BoundingBox to prove HiRes precedence.
+- [x] Verify resolved page bounds, raster dimensions, and painted color.
+- [x] Exercise PNG at 144 DPI, JPEG, SVG, and PDF output dimensions and paint serialization.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestRenderEPSAtEndHiResBoundingBoxAcrossBackends$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported passing suite applies to the revision before this new end-to-end regression.
