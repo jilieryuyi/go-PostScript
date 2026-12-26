@@ -4821,6 +4821,23 @@ func TestPDFTextMatrixPreservesSubMicroUnitPrecision(t *testing.T) {
 	}
 }
 
+func TestPDFMatrixNumberPreservesSubMicroPrecision(t *testing.T) {
+	for _, test := range []struct {
+		value float64
+		want  string
+	}{
+		{value: 0.0000004, want: "0.0000004"},
+		{value: -0.0000006, want: "-0.0000006"},
+		{value: 12.0000004, want: "12.0000004"},
+		{value: 1.25, want: "1.250000"},
+		{value: 0, want: "0"},
+	} {
+		if got := pdfFormatMatrixNumber(test.value); got != test.want {
+			t.Errorf("pdfFormatMatrixNumber(%v) = %q, want %q", test.value, got, test.want)
+		}
+	}
+}
+
 func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
 	for _, name := range []string{"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique", "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"} {
 		if got, ok := pdfBaseFont(name); !ok || got != name { t.Errorf("pdfBaseFont(%q) = %q, %v", name, got, ok) }
