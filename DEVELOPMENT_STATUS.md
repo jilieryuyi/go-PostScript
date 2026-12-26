@@ -3186,3 +3186,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `/GS999` cases to parser, validator, and discovery coverage.
 - Commits: `c292adf8a63a1836bc59fb98d7fac0fbd3455863`, `031ae5e3d7c83d07e16f10a791ba477760e5dafe`.
 - The focused render regressions and full `go test ./...` remain to be executed.
+
+## Increment 4469 — repair resize benchmark pixel budgets
+
+- **Status:** BENCHMARK FIX COMMITTED; RE-RUN PENDING.
+- User-provided benchmarks show strong repeated-resource reuse gains: raster repeated pages produce PDFs about 4× smaller than unique pages; large translucent repeated pages use about 32% less allocated memory and take about half the time. Vector resource-sharing benchmarks show similarly large reductions at 64 and 256 pages, especially for image resources and combined resources.
+- Fixed both branches of `BenchmarkResizePageRegionDirectVsCrop` to pass `raster.DefaultMaxPixels` instead of zero. `NewSurfaceWithLimit` rejects non-positive pixel budgets, so the prior benchmark failed during destination allocation before measuring either strategy.
+- Commit: `ecc85eb1a3e2a2097f0d878a582c6d386e640d39`.
+- Validation: the user reported successful raster PDF and vector resource benchmark runs, but `BenchmarkResizePageRegionDirectVsCrop` must be rerun after this fix. No post-fix execution is available in this session.
