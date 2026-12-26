@@ -3730,3 +3730,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Four sizing modes are tested against two pages with fractional origins. For each mode, selected page 2's PNG and JPEG bytes must match the corresponding full-render page exactly.
 - Commit: `6ab444ac5e280f3d2b564b1cbe2a4a7a0d417434`.
 - The user's full-suite pass applies to the parent revision (Increment 4532), not this new test. Focused/full tests and `go vet ./...` remain pending.
+
+## Validation update — Increment 4533
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4533 was committed, including selected PNG/JPEG parity across four explicit sizing modes.
+- This is user-reported and was not independently executed in this GitHub-only session. `go vet ./...` and independent visual checks remain unverified.
+
+## Increment 4534 — compact selected raster parity with explicit output sizing
+
+- **Status: REGRESSION TEST COMMITTED; VALIDATION PENDING.**
+- Added `TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin` to `render/render_test.go`.
+- Forces selected page 2 through the compact absolute-origin canvas with explicit 44×44 output sizing and `MaxPixels: 1024`, while comparing PNG/JPEG bytes against full rendering at identical dimensions.
+- Commit: `7d0473b55a961aa94bfbbb073597c49308db56bb`.
+- The user's full-suite pass applies to the parent revision (Increment 4533), not this new regression. Focused/full tests and `go vet ./...` remain pending.
