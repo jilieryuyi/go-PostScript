@@ -1097,3 +1097,59 @@ func TestValidatePDFObjectAllocationsRejectsCrossRoleImageAliases(t *testing.T) 
 		})
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsRejectsImageIdentityMismatch(t *testing.T) {
+	image := func(pageObject, contentObject, imageObject, maskObject, width, height int, colorSpace graphics.ImageColorSpace, rgb, gray, alpha []byte) pdfVectorPageResources {
+		return pdfVectorPageResources{
+			pageObject: pageObject, contentObject: contentObject,
+			images: []pdfImageResource{{
+				Name: "Im1", Width: width, Height: height, ColorSpace: colorSpace,
+				RGB: rgb, Gray: gray, Alpha: alpha,
+				ObjectNumber: imageObject, SoftMaskObjectNumber: maskObject,
+			}},
+		}
+	}
+	first := image(3, 4, 5, 6, 2, 1, graphics.ImageColorSpaceRGB,
+		[]byte{10, 20, 30, 40, 50, 60}, nil, []byte{80, 160})
+	if err := validatePDFObjectAllocations([]pdfVectorPageResources{first, first}, 6); err != nil {
+		t.Fatalf("identical shared image and soft mask should be valid: %v", err)
+	}
+	tests := []struct {
+		name string
+		second pdfVectorPageResources
+	}{
+		{
+			name: "different RGB samples",
+			second: image(7, 8, 5, 6, 2, 1, graphics.ImageColorSpaceRGB,
+				[]byte{10, 20, 30, 40, 50, 61}, nil, []byte{80, 160}),
+		},
+		{
+			name: "different image dimensions",
+			second: image(7, 8, 5, 6, 1, 2, graphics.ImageColorSpaceRGB,
+				[]byte{10, 20, 30, 40, 50, 60}, nil, []byte{80, 160}),
+		},
+		{
+			name: "different color space",
+			second: image(7, 8, 5, 6, 2, 1, graphics.ImageColorSpaceGray,
+				nil, []byte{10, 20}, []byte{80, 160}),
+		},
+		{
+			name: "different alpha samples",
+			second: image(7, 8, 5, 6, 2, 1, graphics.ImageColorSpaceRGB,
+				[]byte{10, 20, 30, 40, 50, 60}, nil, []byte{80, 161}),
+		},
+		{
+			name: "different soft mask object",
+			second: image(7, 8, 5, 9, 2, 1, graphics.ImageColorSpaceRGB,
+				[]byte{10, 20, 30, 40, 50, 60}, nil, []byte{80, 160}),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := validatePDFObjectAllocations([]pdfVectorPageResources{first, test.second}, 9); err != ErrInvalidOptions {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
