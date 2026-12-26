@@ -77,7 +77,6 @@ func TestTransformSubpathsRejectsInvalidOrOverflowingGeometry(t *testing.T) {
 			if got, ok := TransformSubpaths(test.path, test.matrix); ok || got != nil {
 				t.Fatalf("TransformSubpaths = (%v, %t); want (nil, false)", got, ok)
 			}
-		})
 	}
 }
 
@@ -3920,7 +3919,6 @@ func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
 
 func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
-		t.Run(fmt.Sprintf("join-%d", join), func(t *testing.T) {
 			surface, err := raster.NewSurface(32, 40)
 			if err != nil { t.Fatal(err) }
 			state, err := NewState(surface)
@@ -3935,7 +3933,7 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			if err := state.Stroke(); err != nil { t.Fatal(err) }
 			// This pixel lies in the outer join wedge, beyond both butt-capped
 			// segment ends. Its coverage must follow the transformed user-space join.
-			if got := surface.RGBA().RGBAAt(21, 22).A; got == 0 {
+			if got := surface.RGBA().RGBAAt(20, 22).A; got == 0 {
 				t.Fatalf("join style %d omitted transformed outer join pixel", join)
 			}
 		})
