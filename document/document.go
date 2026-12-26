@@ -45,6 +45,7 @@ const (
 	dosEPSMagic = uint32(0xC6D3D0C5)
 	dosEPSHeaderSize = 30
 	maxDSCLine = 1024 * 1024
+	maxDSCEmbeddedDepth = 256
 )
 
 // Box is a page rectangle in PostScript points, with an origin at the
@@ -400,6 +401,9 @@ func parseDSC(source []byte, info *Info) error {
 		line := string(source[lineStart:lineEnd])
 		offset = nextOffset
 		if line == "%%BeginDocument" || strings.HasPrefix(line, "%%BeginDocument:") {
+			if documentDepth >= maxDSCEmbeddedDepth {
+				return fmt.Errorf("%w: embedded document nesting exceeds %d levels", ErrInvalidDSC, maxDSCEmbeddedDepth)
+			}
 			documentDepth++
 			continue
 		}
