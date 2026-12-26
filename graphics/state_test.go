@@ -3146,3 +3146,39 @@ func TestRectFillManyPreservesPathWhenTransformedRectangleOverflows(t *testing.T
 		t.Fatalf("transformed overflow appended paint operations: got %d, want %d", len(got), len(beforeOperations))
 	}
 }
+
+
+// TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms verifies that
+// the optional rectstroke matrix is recorded for stroking while rectangle
+// geometry remains defined by the original CTM and the caller path is intact.
+func TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 3, TY: 4}); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(20, 18); err != nil { t.Fatal(err) }
+	if err := state.LineTo(24, 18); err != nil { t.Fatal(err) }
+	callerPath := state.Path()
+	originalCTM := state.CTM()
+	optional := Matrix{A: 2, D: 2, TX: 5, TY: -2}
+	if err := state.RectStrokeManyWithMatrix([][4]float64{{2, 3, 6, 5}}, optional); err != nil {
+		t.Fatalf("RectStrokeManyWithMatrix: %v", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, callerPath) {
+		t.Fatalf("rectstroke changed caller path: got %#v, want %#v", got, callerPath)
+	}
+	if got := state.CTM(); got != originalCTM {
+		t.Fatalf("rectstroke changed caller CTM: got %+v, want %+v", got, originalCTM)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 { t.Fatalf("paint operation count = %d; want 1", len(operations)) }
+	operation := operations[0]
+	wantStrokeCTM := originalCTM.Multiply(optional)
+	if operation.StrokeCTM != wantStrokeCTM {
+		t.Fatalf("stroke CTM = %+v; want %+v", operation.StrokeCTM, wantStrokeCTM)
+	}
+	if len(operation.Path) != 1 || !reflect.DeepEqual(operation.Path[0].Points, []Point{{5, 7}, {11, 7}, {11, 12}, {5, 12}}) {
+		t.Fatalf("rectangle path = %#v; want original-CTM geometry", operation.Path)
+	}
+}
