@@ -49,6 +49,43 @@ func (m Matrix) Multiply(n Matrix) Matrix {
 	}
 }
 
+// Inverse returns the inverse affine transform when its coefficients are
+// finite and its linear component is nonsingular. Normalizing the linear
+// coefficients before forming the determinant avoids unnecessary overflow
+// for large, finite transforms.
+func (m Matrix) Inverse() (Matrix, bool) {
+	if !finite(m.A, m.B, m.C, m.D, m.TX, m.TY) {
+		return Matrix{}, false
+	}
+	scale := math.Max(math.Max(math.Abs(m.A), math.Abs(m.B)),
+		math.Max(math.Abs(m.C), math.Abs(m.D)))
+	if scale == 0 {
+		return Matrix{}, false
+	}
+	a, b := m.A/scale, m.B/scale
+	c, d := m.C/scale, m.D/scale
+	determinant := a*d - b*c
+	if determinant == 0 || !finite(determinant) {
+		return Matrix{}, false
+	}
+	inverseScale := 1 / scale
+	inverse := Matrix{
+		A: (d / determinant) * inverseScale,
+		B: (-b / determinant) * inverseScale,
+		C: (-c / determinant) * inverseScale,
+		D: (a / determinant) * inverseScale,
+	}
+	if !finite(inverse.A, inverse.B, inverse.C, inverse.D) {
+		return Matrix{}, false
+	}
+	inverse.TX = -(inverse.A*m.TX + inverse.C*m.TY)
+	inverse.TY = -(inverse.B*m.TX + inverse.D*m.TY)
+	if !finite(inverse.TX, inverse.TY) {
+		return Matrix{}, false
+	}
+	return inverse, true
+}
+
 // Subpath is an immutable snapshot of one path contour.
 const (
 	PathSegmentLine byte = 'L'
