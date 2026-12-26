@@ -36,9 +36,24 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	}
 	parsedSelection, err := parsePageSelection(selection)
 	if err != nil { return document.Info{}, err }
+	// Keep the shared interpreter canvas large enough for the selected
+	// page boxes. A page-local DSC box may extend beyond the document box;
+	// clipping it here would silently discard vector paint before PDF encoding.
+	metadata, err := document.Parse(data)
+	if err != nil { return document.Info{}, err }
+	documentBounds, ok := metadata.PageBounds()
+	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
+		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
+		return metadata, ErrMissingPageBounds
+	}
+	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, parsedSelection)
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	if err != nil { return metadata, err }
+	requestedScale := [2]float64{scaleX, scaleY}
 	pagesByIndex := make(map[int]pdfVectorPage)
 	deliveredPages := 0
-	surface, info, state, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
+	surface, info, state, err := renderWithPageDeliveryBoundsForSurface(
+		data, options, func(state *graphics.State) error {
 		pageIndex := deliveredPages
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
@@ -50,14 +65,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		state.ResetPaintOperations()
 		state.Surface().Fill(color.Transparent)
 		return nil
-	})
+	}, true, &surfaceBounds, &requestedScale, nil)
 	if err != nil { return info, err }
 	if surface == nil || surface.RGBA() == nil || state == nil { return info, ErrInvalidOptions }
-	documentBounds, ok := info.PageBounds()
-	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
-		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
-		return info, ErrMissingPageBounds
-	}
 	finalEvents := orderedPaintEvents(state)
 	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
 		finalIndex := deliveredPages
@@ -83,7 +93,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			return info, ErrMissingPageBounds
 		}
 		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPage(
-			page.events, float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), documentBounds, pageBounds,
+			page.events, float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), surfaceBounds, pageBounds,
 		)
 		if contentErr != nil { return info, contentErr }
 		page.content, page.fonts, page.images = content, fonts, images
