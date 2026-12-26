@@ -568,3 +568,10 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - The check tolerates JPEG lossiness and complements the existing PNG pixel-diversity assertion, SVG path-count check, and PDF vector path/fill checks.
 - The external corpus manifest now registers this render test and its backend assertions. The original public-domain source and provenance remain unchanged.
 - Validation of the new JPEG assertions is pending a fresh focused and full Go test run.
+
+
+## Increment 4720 — Dore tree PNG/JPEG sample agreement (2026-12-27)
+
+- The Dore tree regression now compares decoded PNG and quality-85 JPEG RGB samples at a fixed 4-pixel grid across the 612×612 page.
+- The mean absolute per-channel error must remain at or below 20, a lossy-tolerant consistency check that complements each format's independent paint-diversity checks.
+- The corpus manifest records this cross-raster criterion. It compares the project's own backends, not an independent Ghostscript golden image; validation is pending a fresh Go test run.
