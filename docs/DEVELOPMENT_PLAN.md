@@ -11574,3 +11574,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commit:** `44e95090cbc535a120366bf84f9340538b58239d` (`test(render): fix compact page selection PS fixture newlines`).
 - **Validation:** source change reviewed through GitHub; this environment cannot execute `go test`, so the reported failure is not yet independently confirmed fixed. Run the focused test first, then `go test ./... -json -timeout=300s`.
 - **Next:** if the focused regression passes, resume PDF multi-page resource serialization benchmarks; if it fails, inspect actual parsed document/page bounds and selected-page device rectangle before changing renderer behavior.
+
+
+### Increment 4322 — stream JPEG encoding directly to destination
+
+- [x] Reuse the existing PS/EPS render pipeline and `RasterSurface.EncodeJPEG` writer API.
+- [x] Remove the complete intermediate JPEG `bytes.Buffer` from `RenderJPEG`; encode directly to the caller-provided writer, matching the PNG streaming path.
+- [x] Preserve early writer/quality validation, background compositing, and wrapped encoder errors.
+- [x] Existing `TestRenderBackendsPropagateWriterErrors` and `TestRenderRasterBackendsReportShortWrites` cover destination failures and short writes; existing JPEG decode tests cover output validity.
+- [ ] Run focused RenderJPEG writer/encoding tests and `go test ./... -json -timeout=300s` on a Go-enabled checkout.
+- **Validation:** this GitHub editing session cannot execute Go commands; no test pass is claimed for this commit.
+- **Commit:** `befb9f252072196681d85e60b4d759a69e46d755`.
+- **Next:** measure multi-page PDF retained-memory behavior using the existing repeated/unique image and font benchmarks, then target any measured duplicate serialization buffers.
