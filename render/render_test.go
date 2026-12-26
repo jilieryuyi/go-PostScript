@@ -11412,7 +11412,13 @@ func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) 
 
 func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T) {
 	cmap := []byte("begincmap\nendcmap")
-	encoding := [256]string{}
+	// Model a real StandardEncoding-derived vector with one customized glyph.
+	// A zero-value array means explicit .notdef entries for every other code,
+	// which is a different encoding and must be serialized as such.
+	var encoding [256]string
+	for code := range encoding {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
 	encoding[65] = "Aacute"
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		{fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true, ToUnicode: cmap}}},
