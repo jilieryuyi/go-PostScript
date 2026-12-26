@@ -1,3 +1,12 @@
+## Increment 4229 — unwind all image-procedure operands on budget exhaustion (2026-12-26)
+
+- **Status:** RUNTIME CLEANUP HARDENING COMMITTED; LOCAL EXECUTION PENDING.
+- The repeated failure demonstrates that cleaning only the one returned string at the marker-charge boundary is too narrow: an execution limit can also be raised while charging an object or operator inside the data-source procedure, while the image continuation is still pending on the execution stack.
+- Added a shared cleanup path that finds the active image-source marker and truncates the operand stack to its recorded caller baseline whenever `ErrExecutionLimit` aborts the source procedure. It handles both a marker already popped for dispatch and a marker still pending below procedure work. This removes all procedure-owned intermediate values while preserving caller operands.
+- The marker dispatch path now uses the same baseline-based cleanup instead of a one-value pop. Existing caller-operand regression remains the guard against deleting caller state.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/execution.go`, `go test ./vm -run 'TestImageDictionaryProcedureDataSource(HonorsExecutionBudget|BudgetPreservesCallerOperands)' -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** confirm the reported regression on this exact main revision; then add budget-exhaustion tests for procedure-backed `imagemask`, interleaved `colorimage`, and later planar component continuations.
+
 ## Increment 4228 — clean image chunks at the continuation budget boundary (2026-12-26)
 
 - **Status:** TARGETED RUNTIME HARDENING COMMITTED; LOCAL EXECUTION PENDING.
