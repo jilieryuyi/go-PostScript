@@ -1622,12 +1622,16 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		imageReferences := pdfPageImageReferences(page)
 		imageNames := make(map[string]struct{}, len(imageReferences))
-		for _, image := range imageReferences {
+		for imageIndex, image := range imageReferences {
 			if err := claimObjectRole(image.ObjectNumber, "image"); err != nil {
 				return err
 			}
-			if image.SoftMaskObjectNumber != 0 {
-				if err := claimObjectRole(image.SoftMaskObjectNumber, "soft-mask"); err != nil {
+			payload, ok := resolveImageForPage(page, image, imageIndex)
+			if !ok {
+				return fmt.Errorf("page %d image object %d has no canonical payload: %w", page.pageObject, image.ObjectNumber, ErrInvalidOptions)
+			}
+			if payload.SoftMaskObjectNumber != 0 {
+				if err := claimObjectRole(payload.SoftMaskObjectNumber, "soft-mask"); err != nil {
 					return err
 				}
 			}
