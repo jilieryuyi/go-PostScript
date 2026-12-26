@@ -7171,8 +7171,25 @@ func TestRenderPDFImageMatrixPreservesSubMicroTranslation(t *testing.T) {
 	}
 	// The PostScript image matrix maps user coordinates to image coordinates;
 	// the placement transform therefore contains the inverse translation.
-	if !strings.Contains(output.String(), "-0.0000004 0 cm") {
-		t.Fatalf("PDF image matrix lost or mis-signed its inverse sub-micro translation: %s", output.String())
+	// Parse the placement matrix rather than depending on decimal padding or
+	// the page CTM's independent Y translation.
+	pdf := output.String()
+	imageUse := strings.Index(pdf, "/Im1 Do")
+	if imageUse < 0 {
+		t.Fatalf("PDF image placement is missing: %s", pdf)
+	}
+	matrixLine := ""
+	for _, line := range strings.Split(pdf[:imageUse], "\n") {
+		if strings.HasSuffix(strings.TrimSpace(line), " cm") {
+			matrixLine = strings.TrimSuffix(strings.TrimSpace(line), " cm")
+		}
+	}
+	var matrix [6]float64
+	count, scanErr := fmt.Sscanf(matrixLine, "%f %f %f %f %f %f",
+		&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
+	if scanErr != nil || count != len(matrix) ||
+		math.Abs(matrix[4]+0.0000004) > 1e-12 || math.Abs(matrix[5]-4) > 1e-12 {
+		t.Fatalf("PDF image matrix lost or mis-signed its inverse sub-micro translation: matrix=%v parse=(%d,%v) PDF=%s", matrix, count, scanErr, pdf)
 	}
 }
 
@@ -16411,13 +16428,29 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 		return stream
 	}
 	firstPDF, secondPDF := pageContent(3), pageContent(5)
-	if !strings.Contains(firstPDF, "0.000000 60.750000 m") ||
-		!strings.Contains(firstPDF, "1.000000 0.000000 0.000000 rg") {
-		t.Errorf("PDF page 1 lost negative-origin geometry or red paint: %s", firstPDF)
+	firstMove := func(content string) ([2]float64, bool) {
+		for _, line := range strings.Split(content, "\n") {
+			line = strings.TrimSpace(line)
+			if !strings.HasSuffix(line, " m") {
+				continue
+			}
+			var point [2]float64
+			count, scanErr := fmt.Sscanf(strings.TrimSuffix(line, " m"), "%f %f", &point[0], &point[1])
+			if scanErr == nil && count == len(point) {
+				return point, true
+			}
+		}
+		return [2]float64{}, false
 	}
-	if !strings.Contains(secondPDF, "50.750000 20.000000 m") ||
+	firstPoint, firstPointOK := firstMove(firstPDF)
+	secondPoint, secondPointOK := firstMove(secondPDF)
+	if !firstPointOK || math.Abs(firstPoint[0]) > 1e-9 || math.Abs(firstPoint[1]-60.75) > 1e-9 ||
+		!strings.Contains(firstPDF, "1.000000 0.000000 0.000000 rg") {
+		t.Errorf("PDF page 1 lost negative-origin geometry or red paint: point=%v parsed=%t content=%s", firstPoint, firstPointOK, firstPDF)
+	}
+	if !secondPointOK || math.Abs(secondPoint[0]-50.75) > 1e-9 || math.Abs(secondPoint[1]-20) > 1e-9 ||
 		!strings.Contains(secondPDF, "0.000000 0.000000 1.000000 rg") {
-		t.Errorf("PDF page 2 lost positive-origin geometry or blue paint: %s", secondPDF)
+		t.Errorf("PDF page 2 lost positive-origin geometry or blue paint: point=%v parsed=%t content=%s", secondPoint, secondPointOK, secondPDF)
 	}
 
 	// Selection must compute the canvas from the selected page, not require
