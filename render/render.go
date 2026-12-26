@@ -271,12 +271,28 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil { return metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
+
+	// Match full-document rendering's sampling grid whenever that grid can
+	// represent the requested selection within its pixel budget. This keeps
+	// selected-page output byte-identical to the corresponding full-render
+	// page for ordinary documents and explicit output sizing. If an unselected
+	// page would force an impractically large selected canvas, retain the
+	// selection-local scale instead of allowing that page to exhaust memory.
+	if !selection.all {
+		fullScaleX, fullScaleY, scaleErr := pageRasterScale(metadata, documentBounds, options)
+		if scaleErr != nil { return metadata, scaleErr }
+		fullSelectionBounds, boundsErr := pageBoundsToDeviceRect(selectedBounds, fullBounds, fullScaleX, fullScaleY)
+		if boundsErr == nil && int64(fullSelectionBounds.Dx()) <= maxPixels/int64(fullSelectionBounds.Dy()) {
+			scaleX, scaleY = fullScaleX, fullScaleY
+		}
+	}
+
 	fullWidth, err := scaledRasterDimension(fullBounds.Width() * scaleX)
 	if err != nil { return metadata, err }
 	fullHeight, err := scaledRasterDimension(fullBounds.Height() * scaleY)
 	if err != nil { return metadata, err }
-	maxPixels := options.MaxPixels
-	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
 	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
 	var deviceBounds image.Rectangle
 	if fullFitsBudget {
