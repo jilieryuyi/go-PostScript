@@ -2500,3 +2500,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Move miter sample from (21,21) to (21,24), inside the transformed miter triangle.
 - [ ] Confirm all join-style samples and full suite in GitHub Actions.
+
+
+## Increment 4648 - bevel interior sample correction (2026-12-27)
+
+- [x] Sample bevel coverage at pixel (20,23), strictly inside the transformed bevel triangle.
+- [ ] Verify focused join regression and full Go test suite.

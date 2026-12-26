@@ -4673,3 +4673,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The previous (21,21) sample was outside the miter triangle; this correction prevents a false regression failure.
 - Round and bevel samples remain at (20,22), inside their respective transformed corner regions.
 - **Validation pending:** CI has not started executing jobs; no local project test result is available.
+
+
+## Increment 4648 - move bevel sample strictly inside its triangle
+
+- Corrected the bevel sample from pixel (20,22) to (20,23). With device-space vertices (20,21), (21,24), and (20,24), pixel center (20.5,22.5) lies on the sloped boundary, while (20.5,23.5) is strictly inside the triangle.
+- Miter and round sample locations are unchanged.
+- Validation pending: run the focused graphics test and full suite; no test pass is claimed.

@@ -4009,6 +4009,8 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			sample := image.Point{X: 20, Y: 22}
 			if join == 0 {
 				sample = image.Point{X: 21, Y: 24}
+			} else if join == 2 {
+				sample = image.Point{X: 20, Y: 23}
 			}
 			if got := surface.RGBA().RGBAAt(sample.X, sample.Y).A; got == 0 {
 				t.Fatalf("join style %d omitted transformed outer join pixel at %v", join, sample)
