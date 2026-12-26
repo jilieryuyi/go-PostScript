@@ -11766,6 +11766,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Apply the original StrokeCTM with a nested `cm` while emitting the stroke, using the original vector user-space line width.
 - [x] Separate fill and stroke into independent saved graphics-state scopes so fill geometry/clips remain in device space while stroke geometry/clips use local coordinates.
 - [x] Add PDF content-stream regressions for anisotropic scaling, local clip geometry, original stroke width, device-space fill preservation, shear, and rotation.
-- [ ] Validate PDF matrix concatenation and clipping behavior with an independent PDF renderer; add shear/rotation and combined fill/stroke integration coverage.
+- [ ] Validate PDF matrix concatenation and clipping behavior with an independent PDF renderer and a non-identity page transform.
 - [ ] Run focused tests, full Go tests, and go vet ./...; local Go cache remains blocked by insufficient space on E:\\go-build.
 - **Scope:** PDF vector serialization now follows the SVG affine stroke model; independent renderer validation remains pending.
+
+
+### Increment 4516 — preserve dashed strokes and singular-transform fallback in vector backends
+
+- [x] Add PDF regression proving dash runs are expanded in device space before inverse-mapping through an anisotropic stroke CTM.
+- [x] Add SVG regression for the same dashed affine path, retaining separate move boundaries between dash runs.
+- [x] Add PDF singular-CTM regression proving fallback retains device-space geometry and the legacy scalar line width.
+- [ ] Validate the new tests in CI and locally after resolving the Go build-cache disk-space error.
+- [ ] Add a non-identity page-transform PDF test and verify output with an independent PDF renderer.
+- **Scope:** regression coverage only; production serialization is unchanged in this increment.
