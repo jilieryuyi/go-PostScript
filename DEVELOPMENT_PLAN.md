@@ -2254,3 +2254,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This protects the common SVG/PDF backend input boundary against accidental mutation through nested clip slices, complementing the image pixel-buffer ownership tests.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD. No test execution is claimed by this GitHub-only editing session.
 - Next: run the focused graphics regression and `go test ./... -json -timeout=300s`; then compare image placement and alpha handling across SVG/PDF with rendered fixtures.
+
+
+## Increment 4631 validation — 2026-12-27
+
+- User reports `go test ./... -json -timeout=300s` passes after the Increment 4631 nested clipping-snapshot regression was committed.
+- **Increment 4631 status: COMPLETED (user-reported full-suite pass).**
+- The test covers vector, text, and image snapshot accessors and verifies detached ownership of nested clip rules, points, cubic controls, and endpoints.
+- Validation provenance: user-reported; this session did not independently execute Go tests.
+- Next priority: audit vector snapshot accessors for complete detachment of both retained path geometry and dash-array slices; add any missing focused regression to the existing graphics state test file.
