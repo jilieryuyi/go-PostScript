@@ -1,3 +1,10 @@
+## Increment 4199 — restore invalid-region test declaration
+
+- Fixed the package-level syntax error in `render/render_test.go`: the `TestResizePageRegionRejectsInvalidRegionsAndLimits` function declaration was accidentally omitted while inserting the single-pixel acceptance regression, leaving its body at package scope.
+- Restored the named test function around the existing invalid/empty/out-of-bounds and pixel-budget assertions. The valid single-pixel regression remains a separate test; production validation is unchanged.
+- The user reports a compile-time package failure on the prior commit. This GitHub workflow cannot run gofmt or Go tests; after syncing, run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s`.
+- Next: verify compilation first, then run the direct-region benchmark and continue PDF/SVG resource-lifetime coverage.
+
 ## Increment 4198 — fix benchmark fixture initialization
 
 - Fixed `BenchmarkResizePageRegion` compilation: `*image.RGBA` has no `Fill` method. Initialize the 1024×1024 fixture with `SetRGBA` loops using the existing `image/color` import, without adding dependencies or changing benchmarked code paths.
