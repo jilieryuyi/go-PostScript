@@ -6405,3 +6405,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: source-level state-flow inspection confirms `DrawImageMaskWithColor` snapshots the active clip paths into each image operation, while `grestore` restores the prior clipping state before the next page. Go tests have not been executed in this GitHub-only session.
 - Status: test-fixture semantics correction only; no production renderer change. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
 - Next: verify the focused test and full suite; if they pass, continue end-to-end page-local alpha compositing coverage.
+
+
+## Increment 4258 — verify per-page JPEG transparency compositing (2026-12-26)
+
+- [x] Confirm the preceding multi-page clipped/sheared imagemask regression passes in the user's local full-suite run (go test ./... -json -timeout=300s).
+- [x] Extend end-to-end multi-page transparency coverage to RenderJPEGPages: decode the corresponding PNG and JPEG outputs for each page, sample opaque and transparent mask cells, and verify JPEG pixels match PNG-over-background compositing within lossy-encoding tolerance.
+- [x] Use a non-white opaque background and page-specific red/blue mask paints so wrong background handling or cross-page content leakage is detectable.
+- [ ] Run gofmt, the focused JPEG regression, and the full Go test suite.
+- Validation: test added from the existing two-page imagemask transparency fixture; this GitHub-only session cannot execute Go tests. User-reported full-suite success applies to the prior HEAD, not this new test.
+- Status: regression coverage added; no production rendering behavior changed. JPEG output remains intentionally opaque; PNG/SVG/PDF retain alpha.
+- Next: use focused/full test results to assess whether JPEG flattening is correct for all page snapshots, then prioritize the next uncovered conversion contract.
