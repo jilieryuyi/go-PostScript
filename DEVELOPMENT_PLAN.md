@@ -31456,3 +31456,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the three reported regressions, adjacent PDF image/clip tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
 - **Status: TEST FIXES IMPLEMENTED / VALIDATION PENDING.** No local Go execution environment was available through the connected GitHub operations, so the user's three failures are not yet claimed as passing.
 - **Failure analysis:** The page clipping and resource-sharing tests compared exact six-decimal spellings and signed-zero tokens, which are no longer stable after PDF numbers began using shortest round-trip formatting. The resource-sharing assertion also needs to distinguish per-image placement matrices from page CTMs. For the sub-micro test, `State.drawImageChannels` stores the inverse of the supplied PostScript image mapping; a positive input translation therefore correctly appears as a negative placement translation in the emitted PDF.
+
+
+## Increment 4753 — stabilize PDF image and page-geometry regression checks (2026-12-27)
+
+- [x] Parse the PDF image placement matrix numerically in the sub-micro translation regression, including both inverse X translation and the independent page-origin Y translation.
+- [x] Parse page-local PDF move-to coordinates numerically in the multi-page out-of-document-bounds regression instead of requiring six decimal places and trailing zeros.
+- [x] Retain paint-color checks so geometry assertions do not weaken red/blue page isolation coverage.
+- [x] Keep image-resource reuse checks scoped to the matrix immediately preceding each image `Do` operation.
+- [ ] Run all reported regressions (including the three omitted failures), adjacent PDF image and multi-page tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
+- **Status: ASSERTION FIXES IMPLEMENTED / VALIDATION PENDING.** The reported output demonstrates that the PDF contains the expected inverse translation (`-0.0000004`) alongside the page Y offset (`4`), but the old test searched for a matrix fragment that cannot occur as a standalone line. The multi-page failure similarly arose because the serializer emitted the valid numeric token `0` rather than the test's padded spelling `0.000000`. No Go test execution is available through the remote GitHub editing connection, so no pass is claimed.
