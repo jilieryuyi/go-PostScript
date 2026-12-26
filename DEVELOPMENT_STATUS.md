@@ -3323,3 +3323,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed both branches of `BenchmarkResizePageRegionDirectVsCrop` to pass `raster.DefaultMaxPixels` instead of zero. `NewSurfaceWithLimit` rejects non-positive pixel budgets, so the prior benchmark failed during destination allocation before measuring either strategy.
 - Commit: `ecc85eb1a3e2a2097f0d878a582c6d386e640d39`.
 - Validation: the user reported successful raster PDF and vector resource benchmark runs, but `BenchmarkResizePageRegionDirectVsCrop` must be rerun after this fix. No post-fix execution is available in this session.
+
+
+## Increment 4496 — follow-up review
+
+- Corrected the SVG assertions in the preceding array-fill integration test to check the emitted fill color and nonzero fill-rule attributes without incorrectly escaped quote sequences.
+- Added rotation and negative-dimension regression coverage to raster, SVG, and PDF.
+- **Validation:** the user-reported full-suite pass applies to the main revision before Increment 4496; the current Increment 4496 test additions and assertion correction require a fresh run.
