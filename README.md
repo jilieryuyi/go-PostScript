@@ -560,3 +560,11 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - SVG checks its 100×100 page geometry and native black vector stroke; PDF checks the matching MediaBox and stroke operator.
 - The corpus manifest and provenance README now record this rendering coverage. Fixture bytes and upstream attribution are unchanged.
 - The user's full-suite pass reported immediately before this increment does not include these newly added assertions; rerun the focused regression and full suite.
+
+
+## Increment 4719 — Dore tree JPEG paint verification (2026-12-27)
+
+- The existing render.TestRenderPublicDomainDoreTreeAcrossBackends regression now samples decoded JPEG pixels, requiring color diversity and substantial coverage outside the dominant background.
+- The check tolerates JPEG lossiness and complements the existing PNG pixel-diversity assertion, SVG path-count check, and PDF vector path/fill checks.
+- The external corpus manifest now registers this render test and its backend assertions. The original public-domain source and provenance remain unchanged.
+- Validation of the new JPEG assertions is pending a fresh focused and full Go test run.
