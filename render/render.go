@@ -775,7 +775,7 @@ func scaledRasterDimension(value float64) (int, error) {
 	if !finite(value) || value <= 0 || value >= float64(maxIntValue) {
 		return 0, ErrInvalidOptions
 	}
-	return int(math.Ceil(value)), nil
+	return int(math.Ceil(rasterPixelEdge(value))), nil
 }
 
 func minRenderInt(a, b int) int {
