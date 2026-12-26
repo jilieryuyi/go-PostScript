@@ -3012,6 +3012,51 @@ func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	}
 }
 
+func decodePDFSoftMaskSamples(t *testing.T, pdf []byte) []byte {
+	t.Helper()
+	const reference = "/SMask "
+	index := bytes.Index(pdf, []byte(reference))
+	if index < 0 {
+		t.Fatal("PDF image has no soft-mask reference")
+	}
+	var objectNumber int
+	if _, err := fmt.Sscanf(string(pdf[index:]), "/SMask %d 0 R", &objectNumber); err != nil || objectNumber <= 0 {
+		t.Fatalf("parse PDF soft-mask reference: object=%d err=%v", objectNumber, err)
+	}
+	marker := []byte(fmt.Sprintf("%d 0 obj", objectNumber))
+	objectAt := bytes.Index(pdf, marker)
+	if objectAt < 0 {
+		t.Fatalf("PDF soft-mask object %d is missing", objectNumber)
+	}
+	streamMarker := []byte("stream\n")
+	streamRelative := bytes.Index(pdf[objectAt:], streamMarker)
+	if streamRelative < 0 {
+		t.Fatal("PDF soft-mask stream is missing")
+	}
+	streamAt := objectAt + streamRelative + len(streamMarker)
+	dictionary := string(pdf[objectAt:streamAt])
+	lengthAt := strings.Index(dictionary, "/Length ")
+	if lengthAt < 0 {
+		t.Fatal("PDF soft-mask stream has no length")
+	}
+	var compressedLength int
+	if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &compressedLength); err != nil || compressedLength < 0 || streamAt+compressedLength > len(pdf) {
+		t.Fatalf("invalid PDF soft-mask stream length %d: %v", compressedLength, err)
+	}
+	reader, err := zlib.NewReader(bytes.NewReader(pdf[streamAt:streamAt+compressedLength]))
+	if err != nil {
+		t.Fatalf("open PDF soft-mask stream: %v", err)
+	}
+	data, readErr := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if readErr != nil {
+		t.Fatalf("decode PDF soft-mask samples: %v", readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close PDF soft-mask stream: %v", closeErr)
+	}
+	return data
+}
 func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][]byte {
 	t.Helper()
 	marker := []byte("/ColorSpace " + colorSpace)
@@ -6333,6 +6378,22 @@ func TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends(t *testin
 	if !strings.Contains(pdf, "/SMask ") || !strings.Contains(pdf, "/ColorSpace /DeviceGray") {
 		t.Fatalf("clipped imagemask PDF is missing its grayscale soft mask: %s", pdf)
 	}
+	alphaSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if len(alphaSamples) != embedded.Bounds().Dx()*embedded.Bounds().Dy() {
+		t.Fatalf("PDF soft-mask sample count = %d; want %d", len(alphaSamples), embedded.Bounds().Dx()*embedded.Bounds().Dy())
+	}
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			want := color.NRGBAModel.Convert(embedded.At(embedded.Bounds().Min.X+x, embedded.Bounds().Min.Y+y)).(color.NRGBA).A
+			got := alphaSamples[y*embedded.Bounds().Dx()+x]
+			if got != want {
+				t.Errorf("PDF soft-mask alpha sample (%d,%d) = %d; SVG embedded PNG alpha = %d", x, y, got, want)
+			}
+		}
+	}
+	if len(alphaSamples) != 4 || (alphaSamples[0] != 0 && alphaSamples[0] != 255) {
+		t.Fatalf("unexpected reflected imagemask alpha samples: %v", alphaSamples)
+	}
 }
 
 func TestRenderEPSReflectedShearedInverseImageMaskPreservesClipAcrossBackends(t *testing.T) {
@@ -6423,6 +6484,22 @@ func TestRenderEPSReflectedShearedInverseImageMaskPreservesClipAcrossBackends(t 
 	}
 	if !strings.Contains(pdf, "/SMask ") || !strings.Contains(pdf, "/ColorSpace /DeviceGray") {
 		t.Fatalf("clipped imagemask PDF is missing its grayscale soft mask: %s", pdf)
+	}
+	alphaSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if len(alphaSamples) != embedded.Bounds().Dx()*embedded.Bounds().Dy() {
+		t.Fatalf("PDF soft-mask sample count = %d; want %d", len(alphaSamples), embedded.Bounds().Dx()*embedded.Bounds().Dy())
+	}
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			want := color.NRGBAModel.Convert(embedded.At(embedded.Bounds().Min.X+x, embedded.Bounds().Min.Y+y)).(color.NRGBA).A
+			got := alphaSamples[y*embedded.Bounds().Dx()+x]
+			if got != want {
+				t.Errorf("PDF soft-mask alpha sample (%d,%d) = %d; SVG embedded PNG alpha = %d", x, y, got, want)
+			}
+		}
+	}
+	if len(alphaSamples) != 4 || (alphaSamples[0] != 0 && alphaSamples[0] != 255) {
+		t.Fatalf("unexpected reflected imagemask alpha samples: %v", alphaSamples)
 	}
 }
 
