@@ -735,3 +735,11 @@
 - Resolve the reported render package build failure in validatePDFResourceObjectTypes: select the expected RGB or Gray sample slice before passing its length to decodeFlateStream.
 - Keep the sample selection adjacent to the image color-space decision, so the decoder receives the correct expected decoded length for both supported image spaces.
 - The user reported the full Go suite stopped at compile time with undefined expectedSamples at render/pdf.go:1619. This is a declaration-order fix; the full test suite must be rerun after this commit. No test pass is claimed for the new revision until verified.
+
+
+## Increment 4424 — make PDF image sample scope explicit
+
+- Respond to the reported render package compile failure at validatePDFResourceObjectTypes by selecting each image's source sample slice at the start of its page-image loop, before object validation and stream decoding.
+- Rename the local from expectedSamples to sourceSamples consistently across decoded-length checks, byte comparisons, mismatch diagnostics, and source-length reporting. No references to the old identifier remain in render/pdf.go.
+- This is a defensive scope/readability refactor on top of Increment 4423. The current GitHub main source previously showed a declaration at the reported line, so the user's error may also reflect a stale local checkout; rerun tests after syncing the latest main commit.
+- No test pass is claimed until the updated revision is built and tested.
