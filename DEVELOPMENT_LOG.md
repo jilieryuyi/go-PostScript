@@ -16882,3 +16882,10 @@ The initial inventory note overstated the object package production-file count. 
 - `%%Trailer` now resets the active page index while parsing DSC metadata. This prevents page-level BoundingBox and HiResBoundingBox comments in the trailer from being attributed to the last body page.
 - Added a regression test proving trailer page-bound comments do not overwrite the page-section bounds.
 - The user reported `go test ./... -json -timeout=300s` passed before this increment. No local Go runtime is available in this session, so focused and full-suite validation of this new change remains pending.
+
+## Increment 4461 — reject invalid DSC PageOrder declarations
+
+- Added strict validation for the DSC `%%PageOrder` field. The accepted values are `Ascend`, `Descend`, and `Special`; malformed values and conflicting repeated declarations now return `ErrInvalidDSC`.
+- Matching duplicate declarations remain accepted. The parser deliberately does not impose a physical page ordering, preserving `Special` and valid non-sequential page ordinals.
+- Added focused regression cases for the three supported values and malformed/conflicting declarations.
+- Validation remains pending because this session has no local Go execution environment; the user's reported full-suite pass predates this increment.
