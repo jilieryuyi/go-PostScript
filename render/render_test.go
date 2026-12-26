@@ -15141,8 +15141,12 @@ func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
 	}
 
 	var pngOutput bytes.Buffer
-	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{})
+	if err != nil {
 		t.Fatalf("RenderPNG repository EPS fixture: %v", err)
+	}
+	if pngInfo.Format != document.FormatEPS {
+		t.Fatalf("PNG source format = %v; want EPS", pngInfo.Format)
 	}
 	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
 	if err != nil {
@@ -15151,10 +15155,26 @@ func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
 	if got := pngImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
 		t.Fatalf("PNG dimensions = %v; want 100x100 from EPS BoundingBox", got)
 	}
+	paintedPNG := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			_, _, _, alpha := pngImage.At(x, y).RGBA()
+			if alpha != 0 {
+				paintedPNG++
+			}
+		}
+	}
+	if paintedPNG == 0 {
+		t.Fatal("PNG contains no painted pixels for the EPS diagonal stroke")
+	}
 
 	var jpegOutput bytes.Buffer
-	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{}); err != nil {
+	jpegInfo, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{})
+	if err != nil {
 		t.Fatalf("RenderJPEG repository EPS fixture: %v", err)
+	}
+	if jpegInfo.Format != document.FormatEPS {
+		t.Fatalf("JPEG source format = %v; want EPS", jpegInfo.Format)
 	}
 	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
 	if err != nil {
@@ -15163,42 +15183,53 @@ func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
 	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
 		t.Fatalf("JPEG dimensions = %v; want 100x100 from EPS BoundingBox", got)
 	}
+	darkJPEG := 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			r, g, b, _ := jpegImage.At(x, y).RGBA()
+			if r < 0x8000 && g < 0x8000 && b < 0x8000 {
+				darkJPEG++
+			}
+		}
+	}
+	if darkJPEG == 0 {
+		t.Fatal("JPEG contains no dark pixels for the EPS diagonal stroke")
+	}
 
 	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+	svgInfo, err := RenderSVG(source, &svgOutput, Options{})
+	if err != nil {
 		t.Fatalf("RenderSVG repository EPS fixture: %v", err)
 	}
 	svg := svgOutput.String()
-	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
-		!strings.Contains(svg, "stroke=") {
-		t.Fatalf("SVG output is missing the EPS vector stroke: %s", svg)
+	if svgInfo.Format != document.FormatEPS ||
+		!strings.Contains(svg, `width="100" height="100"`) ||
+		!strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, `stroke="#000000"`) {
+		t.Fatalf("SVG output lost the EPS page geometry or black vector stroke: %s", svg)
 	}
 
 	var pdfOutput bytes.Buffer
-	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
 		t.Fatalf("RenderPDF repository EPS fixture: %v", err)
 	}
 	pdf := pdfOutput.String()
-	pdfTokens := strings.Fields(pdf)
 	hasStrokeOperator := false
-	for _, token := range pdfTokens {
+	for _, token := range strings.Fields(pdf) {
 		if token == "S" {
 			hasStrokeOperator = true
 			break
 		}
 	}
-	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
+	if pdfInfo.Format != document.FormatEPS ||
+		!strings.HasPrefix(pdf, "%PDF-") ||
+		!strings.Contains(pdf, "/MediaBox [0 0 100.000000 100.000000]") ||
 		!hasStrokeOperator {
-		t.Fatalf("PDF output is missing a page or vector stroke operator: %s", pdf)
+		t.Fatalf("PDF output lost the EPS page geometry or vector stroke operator: %s", pdf)
 	}
 }
 
-
-// TestRenderPublicDomainDoreTreeAcrossBackends exercises a substantial
-// public-domain Level 1 PostScript document, not a hand-written test snippet.
-// TestRenderRepositoryEPSFixtureAtHighResolution verifies that the real
-// public-domain EPS fixture scales consistently when rasterized above its
-// native 72-DPI point dimensions.
 func TestRenderRepositoryEPSFixtureAtHighResolution(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
 	if err != nil {
@@ -15361,96 +15392,6 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 		if !strings.Contains(pdf, token) {
 			t.Errorf("PDF does not contain expected page-local vector token %q", token)
 		}
-	}
-}
-
-func TestRenderPublicDomainSimpleEPSAcrossBackends(t *testing.T) {
-	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
-	if err != nil {
-		t.Fatalf("read public-domain simple EPS fixture: %v", err)
-	}
-
-	var pngOutput bytes.Buffer
-	pngInfo, err := RenderPNG(source, &pngOutput, Options{})
-	if err != nil {
-		t.Fatalf("RenderPNG simple EPS fixture: %v", err)
-	}
-	if pngInfo.Format != document.FormatEPS {
-		t.Fatalf("PNG source format = %v, want EPS", pngInfo.Format)
-	}
-	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
-	if err != nil {
-		t.Fatalf("decode simple EPS PNG: %v", err)
-	}
-	if got := pngImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
-		t.Fatalf("simple EPS PNG dimensions = %v, want 100x100", got)
-	}
-	paintedPNG := 0
-	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
-		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
-			_, _, _, alpha := pngImage.At(x, y).RGBA()
-			if alpha != 0 {
-				paintedPNG++
-			}
-		}
-	}
-	if paintedPNG == 0 {
-		t.Fatal("simple EPS PNG contains no painted pixels for its diagonal stroke")
-	}
-
-	var jpegOutput bytes.Buffer
-	jpegInfo, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{})
-	if err != nil {
-		t.Fatalf("RenderJPEG simple EPS fixture: %v", err)
-	}
-	if jpegInfo.Format != document.FormatEPS {
-		t.Fatalf("JPEG source format = %v, want EPS", jpegInfo.Format)
-	}
-	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
-	if err != nil {
-		t.Fatalf("decode simple EPS JPEG: %v", err)
-	}
-	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
-		t.Fatalf("simple EPS JPEG dimensions = %v, want 100x100", got)
-	}
-	darkJPEG := 0
-	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
-		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
-			r, g, b, _ := jpegImage.At(x, y).RGBA()
-			if r < 0x8000 && g < 0x8000 && b < 0x8000 {
-				darkJPEG++
-			}
-		}
-	}
-	if darkJPEG == 0 {
-		t.Fatal("simple EPS JPEG contains no dark pixels for its diagonal stroke")
-	}
-
-	var svgOutput bytes.Buffer
-	svgInfo, err := RenderSVG(source, &svgOutput, Options{})
-	if err != nil {
-		t.Fatalf("RenderSVG simple EPS fixture: %v", err)
-	}
-	svg := svgOutput.String()
-	if svgInfo.Format != document.FormatEPS ||
-		!strings.Contains(svg, `width="100" height="100"`) ||
-		!strings.Contains(svg, "<path ") ||
-		!strings.Contains(svg, `stroke="#000000"`) {
-		t.Fatalf("simple EPS SVG lost its page geometry or black vector stroke: %s", svg)
-	}
-
-	var pdfOutput bytes.Buffer
-	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
-	if err != nil {
-		t.Fatalf("RenderPDF simple EPS fixture: %v", err)
-	}
-	pdf := pdfOutput.String()
-	if pdfInfo.Format != document.FormatEPS ||
-		!strings.HasPrefix(pdf, "%PDF-") ||
-		!strings.Contains(pdf, "/MediaBox [0 0 100.000000 100.000000]") ||
-		!strings.Contains(pdf, "0.000000 100.000000 l") ||
-		!strings.Contains(pdf, "\nS\n") {
-		t.Fatalf("simple EPS PDF lost its 100x100 page geometry or diagonal vector stroke: %s", pdf)
 	}
 }
 
