@@ -37,58 +37,56 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 // RenderSVGPages renders each showpage-delivered page as an independent SVG
 // document. It preserves vector paths, text and embedded image resources.
 func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, error) {
-	if err := validateRenderOptions(options); err != nil {
-		return nil, document.Info{}, err
-	}
+	return renderSVGPagesSelected(data, options, "")
+}
+
+func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte, document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil { return nil, document.Info{}, err }
+	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
 	metadata, err := document.Parse(data)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return nil, metadata, err }
 	deviceBounds, ok := metadata.PageBounds()
 	if !ok || !finite(deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY) ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-
 	var pages [][]byte
+	deliveredPages := 0
 	surface, info, state, err := renderWithPageDelivery(data, options, func(pageState *graphics.State) error {
+		pageIndex := deliveredPages
+		deliveredPages++
 		if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no SVG page surface")
 		}
-		bounds := pageState.Surface().Bounds()
-		pageIndex := len(pages)
-		pageBounds, found := metadata.PageBoundsAt(pageIndex)
-		if !found {
-			pageBounds = deviceBounds
+		if selection.contains(pageIndex) {
+			bounds := pageState.Surface().Bounds()
+			pageBounds, found := metadata.PageBoundsAt(pageIndex)
+			if !found { pageBounds = deviceBounds }
+			svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
+			if err != nil { return err }
+			pages = append(pages, svg)
 		}
-		svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
-		if err != nil {
-			return err
-		}
-		pages = append(pages, svg)
 		pageState.ResetPaintOperations()
 		pageState.Surface().Fill(color.Transparent)
 		return nil
 	})
-	if err != nil {
-		return nil, info, err
-	}
-	if surface == nil || state == nil {
-		return nil, info, ErrInvalidOptions
-	}
+	if err != nil { return nil, info, err }
+	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
-	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
-		bounds := surface.Bounds()
-		pageBounds, found := metadata.PageBoundsAt(len(pages))
-		if !found {
-			pageBounds = deviceBounds
+	if len(pages)==0 || hasVisiblePixels(surface) || len(finalEvents)>0 {
+		finalIndex := deliveredPages
+		deliveredPages++
+		if selection.contains(finalIndex) {
+			bounds := surface.Bounds()
+			pageBounds, found := metadata.PageBoundsAt(finalIndex)
+			if !found { pageBounds = deviceBounds }
+			svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
+			if svgErr != nil { return nil, info, svgErr }
+			pages = append(pages, svg)
 		}
-		svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
-		if svgErr != nil {
-			return nil, info, svgErr
-		}
-		pages = append(pages, svg)
 	}
+	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
 	info.Pages = len(pages)
 	return pages, info, nil
 }
