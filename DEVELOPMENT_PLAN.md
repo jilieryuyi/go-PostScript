@@ -512,3 +512,11 @@
 - Add a three-page vector-PDF regression for alpha ExtGState resource sharing: identical alpha states on separate pages must reuse the same indirect object, while a different alpha value must use a distinct object.
 - Inspect page-local ExtGState references and serialized ca and CA values to ensure the shared resource remains semantically correct and page dictionaries keep their own names.
 - The serializer currently keys ExtGState objects by the alpha byte; the test locks down that invariant. No production behavior is changed. Run the focused test and full Go suite on the resulting main revision.
+
+
+## Increment 4396 — cross-image PDF soft-mask deduplication
+
+- Reuse a DeviceGray soft-mask XObject when separate image XObjects have identical dimensions and alpha samples, even if their RGB sample data differs.
+- Keep image-object identity tied to the full color and alpha sample set; only the semantically independent soft-mask object is shared.
+- Write each shared soft-mask stream exactly once and validate that pages with matching alpha planes reference the same mask while differing alpha planes remain isolated.
+- Add a three-page regression with distinct RGB images, two identical alpha planes, and one different alpha plane. Run focused and full Go tests on the resulting main revision.

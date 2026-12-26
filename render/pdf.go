@@ -1967,6 +1967,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	serializedPages := make([]pdfVectorPage, len(pages))
 	copy(serializedPages, pages)
 	sharedImages := make(map[[32]byte]pdfImageResource)
+	sharedSoftMasks := make(map[[32]byte]int)
 	sharedFonts := make(map[string]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
 	for pageIndex, page := range pages {
@@ -2043,8 +2044,16 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			image.ObjectNumber = nextObject
 			nextObject++
 			if len(image.Alpha) > 0 {
-				image.SoftMaskObjectNumber = nextObject
-				nextObject++
+				alphaDigest := pdfImageResourceDigestParts(
+					image.Width, image.Height, true, sha256.Sum256(nil), sha256.Sum256(image.Alpha),
+				)
+				if maskObject, exists := sharedSoftMasks[alphaDigest]; exists {
+					image.SoftMaskObjectNumber = maskObject
+				} else {
+					image.SoftMaskObjectNumber = nextObject
+					nextObject++
+					sharedSoftMasks[alphaDigest] = image.SoftMaskObjectNumber
+				}
 			}
 			sharedImages[digest] = *image
 		}
@@ -2110,6 +2119,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 	}
 	writtenImages := make(map[int]bool)
+	writtenSoftMasks := make(map[int]bool)
 	writtenFonts := make(map[int]bool)
 	writtenAlphas := make(map[int]bool)
 	for index, page := range serializedPages {
@@ -2167,7 +2177,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
-			if image.SoftMaskObjectNumber != 0 {
+			if image.SoftMaskObjectNumber != 0 && !writtenSoftMasks[image.SoftMaskObjectNumber] {
+				writtenSoftMasks[image.SoftMaskObjectNumber] = true
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
 				if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF alpha: %w", err)

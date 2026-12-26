@@ -211,3 +211,90 @@ func TestBuildVectorPagesPDFSharesOnlyIdenticalAlphaStates(t *testing.T) {
 		t.Fatal("PDF is missing the 192/255 alpha state")
 	}
 }
+
+
+func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossImages(t *testing.T) {
+	alphaA := []byte{32, 96}
+	alphaB := []byte{32, 96}
+	alphaC := []byte{32, 128}
+	page := func(name string, rgb, alpha []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte(fmt.Sprintf("/%s Do\n", name)),
+			width: 2, height: 1,
+			images: []pdfImageResource{{
+				Name: name, Width: 2, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: rgb, Alpha: alpha,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		page("ImA", []byte{255, 0, 0, 255, 0, 0}, alphaA),
+		page("ImB", []byte{0, 255, 0, 0, 255, 0}, alphaB),
+		page("ImC", []byte{0, 0, 255, 0, 0, 255}, alphaC),
+	}, 2, 1)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("endobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	resourceObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		needle := "/" + name + " "
+		at := strings.Index(body, needle)
+		if at < 0 {
+			t.Fatalf("page object %d has no %s resource: %s", pageObject, needle, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len(needle):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse %s reference on page object %d: %v", needle, pageObject, err)
+		}
+		return object
+	}
+	softMaskObject := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		at := strings.Index(body, "/SMask ")
+		if at < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len("/SMask "):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse soft mask reference for image object %d: %v", imageObject, err)
+		}
+		return object
+	}
+
+	imageA := resourceObject(3, "ImA")
+	imageB := resourceObject(5, "ImB")
+	imageC := resourceObject(7, "ImC")
+	if imageA == imageB || imageA == imageC || imageB == imageC {
+		t.Fatalf("different RGB images unexpectedly share objects: %d, %d, %d", imageA, imageB, imageC)
+	}
+	maskA := softMaskObject(imageA)
+	maskB := softMaskObject(imageB)
+	maskC := softMaskObject(imageC)
+	if maskA != maskB {
+		t.Fatalf("identical alpha planes use soft-mask objects %d and %d; want sharing", maskA, maskB)
+	}
+	if maskA == maskC {
+		t.Fatalf("different alpha planes unexpectedly share soft-mask object %d", maskA)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 5 {
+		t.Fatalf("serialized image and soft-mask objects = %d; want 5", got)
+	}
+}
