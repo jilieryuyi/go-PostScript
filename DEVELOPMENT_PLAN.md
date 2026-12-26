@@ -6971,3 +6971,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Replaced the truncated samples with complete, deliberately distinct opaque red and blue scanlines. The test continues to assert that selected page 2 exactly matches full-render page 2 and that page 1/page 2 outputs differ for both PNG and SVG.
 - **Validation:** source and fixture byte counts were checked during the edit. The GitHub editing environment does not provide a local Go toolchain, so `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage$' -count=1` and `go test ./... -json -timeout=300s` remain to be run in a Go environment.
 - **Next:** run the focused regression and full suite; if either still fails, inspect the decoded page pixels and SVG image payloads before changing renderer semantics.
+
+
+## Increment 4291 — correct colorimage sample sizing in page-parity fixture
+
+- Corrected Increment 4290's mistaken scanline interpretation: in `2 2 8 ... colorimage`, the `8` operand is bits per component, not a row stride. An interleaved 2×2 RGB image at 8 bits/component contains exactly 12 sample bytes; the renderer byte-aligns each row, which is already six bytes here.
+- Replaced the temporary 16-byte samples with valid 12-byte payloads: four solid red pixels on page 1 and four solid blue pixels on page 2. This keeps the fixture valid PostScript image data while making the expected page distinction unambiguous.
+- **Validation:** verified the source lengths (12 bytes per image) and distinct RGB payloads. No Go test execution is available in this GitHub editing environment; the focused regression and full suite remain unverified and must be run locally.
+- **Next:** run the focused regression. If page outputs remain identical, treat it as a renderer defect and trace the `colorimage` matrix/CTM and page-delivery surface reset rather than weakening the assertion.
