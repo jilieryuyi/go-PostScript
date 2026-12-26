@@ -1,3 +1,12 @@
+## Increment 4596 — EPS gsave/grestore clip restoration across backends (2026-12-27)
+
+- [x] Add an EPS integration fixture with an outer clip, a narrower `rectclip` inside `gsave`, an inner red paint, `grestore`, and a later blue paint.
+- [x] Raster assertions verify that the post-restore paint reaches the area outside the inner clip but remains inside the outer clip, while pixels outside the outer clip remain transparent.
+- [x] SVG assertions verify the two clip definitions for the saved paint and the independent outer-only clip reference on the post-restore blue path.
+- [x] PDF assertions verify three serialized clip operators across the two paint snapshots and paint-level graphics-state restores.
+- [ ] Re-run focused and full Go tests after this increment. The user-reported full-suite pass predates this new gsave/grestore regression.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Increment 4595 — affine mixed-rule three-level clipping (2026-12-27)
 
 - [x] Extend the existing sheared-EPS cross-backend regression from two clipping levels to three: nonzero `clip`, compound even-odd `eoclip`, then a second nonzero `rectclip`.
