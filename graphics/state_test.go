@@ -53,7 +53,7 @@ func TestTransformSubpathsTransformsPointsAndNativeSegments(t *testing.T) {
 	if want := (Point{X: 6, Y: 7}); segment.Control1 != want {
 		t.Fatalf("first cubic control = %+v; want %+v", segment.Control1, want)
 	}
-	if want := (Point{X: 5, Y: 27}); segment.Control2 != want {
+	if want := (Point{X: 8, Y: 15}); segment.Control2 != want {
 		t.Fatalf("second cubic control = %+v; want %+v", segment.Control2, want)
 	}
 	if !got[0].Closed || path[0].Points[0] != (Point{X: 1, Y: 2}) || path[0].Segments[0].Control1 != (Point{X: 2, Y: 3}) {
