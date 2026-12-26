@@ -11886,3 +11886,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused regression and full Go suite on this commit. The user reported the preceding full suite passed; this new singular-CTM clip case is pending execution.
 - **Implementation commit:** `8b61a1cf71e5812b472ca6a6336ed82a07f60bce`.
 - **Validation:** source-level inspection only; no Go test execution is claimed.
+
+
+## Increment 4561 — correct rotated Poppler clip fixture (2026-12-27)
+
+- [x] Diagnose the reported zero-pixel rotated raster: the pre-CTM clip was X=0..25, while the post-CTM clip mapped to X=12..40; their intersection excluded the actual rotated stroke segment at X=30.
+- [x] Move the pre-CTM clip to X=25..70 so its intersection with the post-CTM clip retains the transformed vertical stroke, while still clipping the full transformed stroke.
+- [ ] Re-run `TestRenderPDFEPSAffineDashedStrokeWithPoppler` and `go test ./... -json -timeout=300s`; the geometry correction has not yet been executed here.
+- **Implementation commit:** `0dcb575a35b3c1e5b721f7a0956e62b5d5a7ca76`.
+- **Validation:** source-coordinate intersection analysis based on CTM `[0 1 -1 0 40 5]`; no test execution is claimed.
