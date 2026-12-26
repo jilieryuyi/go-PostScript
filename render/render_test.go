@@ -11386,6 +11386,9 @@ func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) 
 	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
 		t.Fatalf("font object definitions = %d; want 1", got)
 	}
+	if !strings.Contains(string(pdf), "/Aacute") {
+		t.Fatal("shared font object lost its canonical encoding differences")
+	}
 	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 2 {
 		t.Fatalf("image plus soft-mask XObject definitions = %d; want 2", got)
 	}
@@ -11412,9 +11415,11 @@ func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) 
 
 func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T) {
 	cmap := []byte("begincmap\nendcmap")
+	encoding := [256]string{}
+	encoding[65] = "Aacute"
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
-		{fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}}},
-		{fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}}},
+		{fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true, ToUnicode: cmap}}},
+		{fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true, ToUnicode: append([]byte(nil), cmap...)}}},
 	}, 100, 100)
 	if err != nil {
 		t.Fatalf("build PDF with repeated font resources: %v", err)
