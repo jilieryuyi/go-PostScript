@@ -11495,3 +11495,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the repeated failure demonstrates that the prior literal-array-only correction did not resolve the user's runtime result. The dynamic-array fixture is committed but not executed in this environment; confirm it before treating the regression as fixed.
 - **Commits:** `82bd10b9df3a9629adf5e851aa4ed19b1d8bc9f3` (initial literal-array correction), `49d1d4f2794e7d6ad76c82fccbeba790e320c19d` (dynamic array construction).
 - **Next:** if the dynamic `astore` form still fails, isolate parser-to-VM array materialization with a minimal render test and fix that underlying path rather than changing the affine test further.
+
+### Increment 4389 — verify affine image corner mapping and decoded samples (2026-12-26)
+
+- [x] Decode the embedded SVG PNG from the combined affine/nested-clip image regression and assert its 2x2 dimensions.
+- [x] Decode the PDF DeviceGray Flate image stream and compare its four samples with the source grayscale bytes; verify the SVG embedded PNG preserves the same samples.
+- [x] Map all four normalized image corners through SVG and sample-scaled PDF matrices and compare device-space coordinates.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after these new assertions.
+- **Validation:** Increment 4388 full-suite pass is user-reported and predates these new sample/corner assertions. This increment has been committed but not independently executed in this environment.
+- **Commit:** `80655e12175c7d418081bcda662a4b3529d8efd9`.
+- **Next:** use user test results to validate decoded sample ordering and corner mapping; if any assertion fails, trace the specific PDF/SVG image resource or coordinate conversion.
