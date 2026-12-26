@@ -3266,6 +3266,69 @@ func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
 }
 
 
+func TestAffineMiterVectorDegenerateAndNearReversal(t *testing.T) {
+	tests := []struct {
+		name string
+		a, vertex, b Point
+		wantOK bool
+		wantRatio float64
+	}{
+		{
+			name: "right angle",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 1, Y: 1},
+			wantOK: true, wantRatio: math.Sqrt2,
+		},
+		{
+			name: "straight continuation",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 2, Y: 0},
+			wantOK: false,
+		},
+		{
+			name: "exact reversal",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 0, Y: 0},
+			wantOK: false,
+		},
+		{
+			name: "near reversal below denominator threshold",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 0, Y: 1e-6},
+			wantOK: false,
+		},
+		{
+			name: "near reversal above denominator threshold",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 0, Y: 2e-6},
+			wantOK: true,
+		},
+		{
+			name: "zero length incoming segment",
+			a: Point{X: 1, Y: 1}, vertex: Point{X: 1, Y: 1}, b: Point{X: 2, Y: 2},
+			wantOK: false,
+		},
+		{
+			name: "non-finite endpoint",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: math.Inf(1), Y: 1},
+			wantOK: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, ratio, ok := affineMiterVector(tc.a, tc.vertex, tc.b)
+			if ok != tc.wantOK {
+				t.Fatalf("affineMiterVector valid = %t, want %t (ratio=%g)", ok, tc.wantOK, ratio)
+			}
+			if !ok {
+				return
+			}
+			if !finite(ratio) || ratio <= 1 {
+				t.Fatalf("valid miter ratio = %g; want finite value greater than one", ratio)
+			}
+			if tc.wantRatio != 0 && math.Abs(ratio-tc.wantRatio) > 1e-12 {
+				t.Fatalf("miter ratio = %.17g, want %.17g", ratio, tc.wantRatio)
+			}
+		})
+	}
+}
+
 func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
 	surface, err := raster.NewSurface(17, 12)
 	if err != nil {
