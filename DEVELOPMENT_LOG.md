@@ -17707,3 +17707,11 @@ The initial inventory note overstated the object package production-file count. 
 - No renderer code was changed in this audit: a scalar width multiplier cannot correctly represent direction-dependent width and transformed cap/join geometry under a general affine matrix. Avoided shipping an incomplete approximation.
 - Next implementation target: affine-aware raster stroke coverage with correct caps, joins, and clip evaluation, followed by pixel-level EPS regression tests.
 - Validation: source audit only; no Go tests were executed in this GitHub-only session.
+
+
+## 2026-12-27 — Increment 4643 partial implementation
+
+- Implemented affine-aware raster segment coverage for invertible non-identity CTMs. Segment centerline endpoints are inverse-mapped to user space; pixel-center distance and cap tests use user-space line width, while a transformed conservative bounding box limits device-space iteration.
+- Added `TestRasterStrokeWidthFollowsNonUniformCTM`, checking the expected transformed thickness under `Matrix{A:2,D:3}`.
+- Scope is intentionally partial: `drawJoin` still uses its legacy device-space scalar width, so joins can remain inconsistent under affine transforms. Hairline behavior and clipping/dash edge cases need further review.
+- No Go tests or gofmt were run in this GitHub-only session. The previously reported full-suite pass predates these changes and does not validate this increment.

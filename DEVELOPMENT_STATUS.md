@@ -4603,3 +4603,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Open:** raster backend affine stroke width/shape fidelity. The path is device-transformed, while raster coverage uses an untransformed scalar line width in `drawSegment` / `drawJoin`; non-identity CTMs can therefore diverge from SVG/PDF and PostScript stroke semantics.
 - Existing vector backend tests cover affine strokes and singular fallback, but do not resolve raster affine stroke coverage.
 - No code fix or test-pass claim is made in this audit. Implement full affine-aware raster stroke geometry (caps/joins/clips) before marking this P0 item complete.
+
+
+## Increment 4643 — partial affine raster stroke implementation (2026-12-27)
+
+- Added affine-aware segment rasterization for invertible non-identity CTMs and a non-uniform-scale width regression test.
+- **Not complete:** join geometry still uses legacy scalar device-space width; clipping/dash/hairline edge cases remain to be verified.
+- **Validation pending:** no test run or gofmt was available in this GitHub-only session. The user's earlier full-suite pass is not evidence for this new change.

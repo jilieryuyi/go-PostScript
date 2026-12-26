@@ -2437,3 +2437,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Implement affine-aware raster stroke coverage (including caps, joins, and clipping) rather than applying a single guessed scale factor; preserve existing user-space dash metric and vector backend behavior.
 - [ ] Add end-to-end EPS fixtures that compare raster output against the same affine stroke geometry serialized by SVG/PDF, including uniform scale, non-uniform scale, shear, and singular CTM fallback.
 - Acceptance: pixel-level geometry checks for stroke width and cap/join extent; `go test ./...`, `go vet ./...`, and visual/reference validation.
+
+
+## Increment 4643 — affine-aware raster segment coverage (2026-12-27)
+
+- [x] Add an affine-aware raster segment coverage path for invertible, non-identity CTMs. Pixel centers are inverse-mapped into user space for stroke-distance and cap evaluation; conservative user-space stroke bounds are transformed to device space.
+- [x] Add a non-uniform-scale regression: a horizontal two-unit stroke under a Y scale of three must occupy the corresponding six-device-pixel band.
+- [ ] Extend the same affine treatment to joins (miter/bevel/round) and verify dashed-run endpoints, clipping, singular fallback, and zero-width hairlines.
+- **Status: PARTIAL IMPLEMENTATION; NOT VALIDATED.** The GitHub-only workflow cannot execute Go tests or gofmt. User's full-suite pass predates this code change and must not be treated as validation of this increment.
