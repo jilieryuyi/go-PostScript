@@ -10324,3 +10324,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing tests already cover comments/strings, malformed names, duplicate keys, and sort order; no redundant test was added.
 - Commit: `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
 - Focused/full Go tests and fresh benchmark results remain pending.
+
+
+## 2026-12-26 — Increment 4328 reuse PDF content tokens
+
+- User reports the full `go test ./... -json -timeout=300s` suite passes for Increment 4327 (`89b77cae` and its documentation commits).
+- Audited `buildVectorPagesPDF`: it independently tokenized each page content stream for image-reference validation, font-reference validation, alpha-reference validation, and alpha resource discovery.
+- Added token-slice helper variants while preserving the existing byte-slice helper entry points. The vector-page builder now calls `pdfContentTokens` once per page and reuses the resulting immutable token slice across all four consumers.
+- This removes three redundant full tokenizations and their token/string allocations per page; it does not change parsing, resource names, validation ordering, or serialized PDF objects.
+- Commit: `efd08f7c97963e63aa293268b8263c28166ec8a8`.
+- Post-change focused/full tests and `-benchmem` measurements remain pending.
