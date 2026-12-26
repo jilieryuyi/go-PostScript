@@ -2810,3 +2810,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `render/pdf_page_selection_test.go` to compare each selected PDF page against the same page in a full multi-page PDF. The fixture uses offset page boxes, distinct clipping paths, sheared image-mask transforms, and opposite mask polarities.
 - The regression checks page-local PDF content-stream equality, one selected RGB image plus its DeviceGray soft-mask XObject, and exact decoded RGB/alpha samples. It exercises selection of both the first and second page so page-local resources cannot accidentally leak across showpage boundaries.
 - The new test is committed but has not been run in this environment. Validate it with `go test ./render -run '^TestRenderPDFPageSelectionPreservesClippedShearedImageMasks$' -count=1`, then run `go test ./... -json -timeout=300s` before treating this increment as accepted.
+
+
+## Increment 4319 — selected SVG page parity for clipped sheared image masks (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the main revision containing the selected PDF image-mask regression coverage.
+- Added `render/svg_page_selection_test.go` to compare each selected SVG page byte-for-byte with its counterpart from `RenderSVGPages` using the same two-page fixture as the PDF regression: offset page bounds, independent clipping paths, sheared image-mask matrices, and opposite mask polarities.
+- The test also checks one-page selection metadata, well-formed XML, and the presence of an embedded PNG image resource. It exercises both page indices, covering the selected-page serialization path and page-local image snapshot reset.
+- The new test is committed but not executed in this environment. Run `go test ./render -run '^TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks$' -count=1`, followed by `go test ./... -json -timeout=300s`, before marking this increment validated.
