@@ -17166,3 +17166,12 @@ The initial inventory note overstated the object package production-file count. 
 - No production rendering code changed; this is a focused regression assertion for the existing EPS fixture.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the parent revision. This new assertion has not yet been executed. Run the focused affine EPS test, full suite, and vet before treating it as validated.
 - Next: if exact geometry passes, add phase-shifted fixture variants to cover phase normalization across pattern boundaries; if it fails, inspect the dash expansion path before changing serializers.
+
+## Increment 4569 — dash phase cycle-normalization regressions
+
+- Added direct `graphics.DashPath` geometry assertions for the `[3 2]` pattern on a 25-unit line.
+- Equivalent phases `0.5`, `10.5`, and `-4.5` must produce identical six-run geometry, including the shortened first and final runs.
+- Boundary phases `3`, `-2`, and `8` must all begin in the off interval and produce the same five visible runs. This covers positive multi-cycle and negative phase normalization, including an exact on/off boundary.
+- No production code changed; these tests isolate phase normalization below the SVG/PDF serializers.
+- **Validation:** not executed in this GitHub-only session. Run `go test ./graphics -run '^TestDashPathNormalizesPhaseAcrossPatternCycles$' -count=1`, the affine EPS render regression, the full suite, and `go vet ./...`.
+- Next: if these direct geometry cases pass, exercise the same equivalent phase classes through PS interpreter input and compare the vector backend output; change implementation only if an inconsistency is reproduced.
