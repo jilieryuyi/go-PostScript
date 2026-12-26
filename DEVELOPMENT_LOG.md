@@ -18003,3 +18003,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestPDFPageImageSampleSetReleasePreservesPageSamples`, covering cleared indexes, preserved shared RGB/Alpha payloads, and idempotent release.
 - No public API or PDF resource naming/object-number behavior changed.
 - Validation pending: the user-reported full-suite pass was on the previous revision; this GitHub-only session cannot execute gofmt, Go tests, or go vet.
+
+
+## 2026-12-27 — Increment 4729: preserve requested PDF page-selection order
+
+- The user reported two full-suite regressions: reordered clipped/sheared image-mask PDF selections produced page resources/content in the wrong order, and selection `3,2,1` reversed the first and last blank pages.
+- Root cause confirmed in `render/pdf.go`: Increment 4727 appended pages in interpreter delivery order and removed the later `parsedSelection.indices(deliveredPages)` assembly step. The parser deliberately preserves caller range order, so sequential delivery cannot replace selection ordering.
+- Restored a source-page-indexed page map and reconstructs the output slice in the exact requested selection order. Per-page content, image streams, soft masks, and page-local resources travel together as one `pdfVectorPage`.
+- Retained the Increment 4728 image-index release after reordered page assembly; canonical sample buffers remain page-owned.
+- Validation pending: both reported regressions and the full suite must be rerun on this revision.
