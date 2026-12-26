@@ -2684,3 +2684,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** 746392051f95217a47b3878f41c4b4352d409d4a and 23810f10bf3ef3c17fd50eb85ef20e068d559c6e.
 - **Validation:** the user reported the previous full-suite command exited 1 with no captured test failures. Increment 4303 has not been run locally; do not mark it passing until the targeted and full suites complete.
 - **Next:** run the targeted bounds/selection tests and full suite, then cover selected-page parity for negative/fractional origins and inherited CTM/clipping.
+
+
+## Increment 4304 — public full-render bounds regression test (2026-12-26)
+
+- Added `TestRenderPagesFullSelectionUsesNonRecursivePageBounds`, exercising the public `RenderPages` full-selection path over two pages and asserting two distinct non-nil page surfaces.
+- Commit: adc4a921ca31eed95c6a2697421dc7801bcd36c6.
+- User still reports `go test ./... -json -timeout=300s` exits 1 with zero captured test cases. The prior infinite recursion is fixed in source, but this latest report has no diagnostic output to attribute to a new root cause.
+- GitHub Actions backlog: latest sampled 100 Go CI runs are queued, with zero running or completed; therefore no CI pass/fail evidence is available. No local Go test was run in this session.
+- Next diagnostic: run plain `go test ./... -timeout=300s` to expose package build errors or runtime fatal output; if empty, isolate the two full-render bounds regression tests with `go test ./render -run 'TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage|TestRenderPagesFullSelectionUsesNonRecursivePageBounds' -count=1 -v`.
