@@ -34,78 +34,69 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
 	}
-	var pages []pdfVectorPage
+	parsedSelection, err := parsePageSelection(selection)
+	if err != nil { return document.Info{}, err }
+	pagesByIndex := make(map[int]pdfVectorPage)
+	deliveredPages := 0
 	surface, info, state, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
+		pageIndex := deliveredPages
+		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no graphics surface")
 		}
-		pages = append(pages, pdfVectorPage{events: orderedPaintEvents(state)})
+		if parsedSelection.contains(pageIndex) {
+			pagesByIndex[pageIndex] = pdfVectorPage{events: orderedPaintEvents(state)}
+		}
 		state.ResetPaintOperations()
 		state.Surface().Fill(color.Transparent)
 		return nil
 	})
-	if err != nil {
-		return info, err
-	}
-	if surface == nil || surface.RGBA() == nil || state == nil {
-		return info, ErrInvalidOptions
-	}
+	if err != nil { return info, err }
+	if surface == nil || surface.RGBA() == nil || state == nil { return info, ErrInvalidOptions }
 	documentBounds, ok := info.PageBounds()
 	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return info, ErrMissingPageBounds
 	}
 	finalEvents := orderedPaintEvents(state)
-	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
-		pages = append(pages, pdfVectorPage{events: finalEvents})
+	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
+		finalIndex := deliveredPages
+		deliveredPages++
+		if parsedSelection.contains(finalIndex) {
+			pagesByIndex[finalIndex] = pdfVectorPage{events: finalEvents}
+		}
 	}
+	if err := parsedSelection.validate(deliveredPages); err != nil { return info, err }
 	pixelBounds := surface.Bounds()
-	if pixelBounds.Empty() {
-		return info, ErrInvalidOptions
-	}
-	for index := range pages {
+	if pixelBounds.Empty() { return info, ErrInvalidOptions }
+	pages := make([]pdfVectorPage, 0, len(pagesByIndex))
+	for _, pageIndex := range parsedSelection.indices(deliveredPages) {
+		page, exists := pagesByIndex[pageIndex]
+		if !exists { continue }
 		pageBounds := documentBounds
-		if index < len(info.PageDetails) {
-			if selected, exists := info.PageBoundsAt(index); exists {
-				pageBounds = selected
-			}
+		if pageIndex < len(info.PageDetails) {
+			if selected, exists := info.PageBoundsAt(pageIndex); exists { pageBounds = selected }
 		}
 		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 			return info, ErrMissingPageBounds
 		}
 		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPage(
-			pages[index].events,
-			float64(pixelBounds.Dx()), float64(pixelBounds.Dy()),
-			documentBounds, pageBounds,
+			page.events, float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), documentBounds, pageBounds,
 		)
-		if contentErr != nil {
-			return info, contentErr
-		}
-		pages[index].content = content
-		pages[index].fonts = fonts
-		pages[index].images = images
-		pages[index].width = pageBounds.Width()
-		pages[index].height = pageBounds.Height()
-	}
-	selected, err := selectPageIndices(selection, len(pages))
-	if err != nil { return info, err }
-	if len(selected) != len(pages) {
-		chosen := make([]pdfVectorPage, 0, len(selected))
-		for _, index := range selected { chosen = append(chosen, pages[index]) }
-		pages = chosen
+		if contentErr != nil { return info, contentErr }
+		page.content, page.fonts, page.images = content, fonts, images
+		page.width, page.height = pageBounds.Width(), pageBounds.Height()
+		pages = append(pages, page)
 	}
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
-	if err != nil {
-		return info, err
-	}
+	if err != nil { return info, err }
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
 		return info, fmt.Errorf("render: write PDF: %w", err)
 	}
 	info.Pages = len(pages)
 	return info, nil
 }
-
 
 
 type pdfVectorPage struct {
