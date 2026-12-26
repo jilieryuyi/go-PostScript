@@ -10,15 +10,16 @@ import (
 // across pages. Processing pages as they are converted prevents duplicate
 // full-size sample planes from remaining live until the entire document has
 // been converted.
+//
 // pdfImageSampleReference keeps only canonical sample-plane metadata. Resource
 // names and PDF object numbers are page-local and do not belong in this index.
 type pdfImageSampleReference struct {
-	width int
-	height int
+	width      int
+	height     int
 	colorSpace graphics.ImageColorSpace
-	rgb []byte
-	gray []byte
-	alpha []byte
+	rgb        []byte
+	gray       []byte
+	alpha      []byte
 }
 
 type pdfPageImageSampleSet struct {
@@ -67,8 +68,12 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 		// references immediately reuse the canonical buffers above.
 		if !matched {
 			set.shared[digest] = append(set.shared[digest], pdfImageSampleReference{
-				width: image.Width, height: image.Height, colorSpace: image.ColorSpace,
-				rgb: image.RGB, gray: image.Gray, alpha: image.Alpha,
+				width:      image.Width,
+				height:     image.Height,
+				colorSpace: image.ColorSpace,
+				rgb:        image.RGB,
+				gray:       image.Gray,
+				alpha:      image.Alpha,
 			})
 		}
 	}
