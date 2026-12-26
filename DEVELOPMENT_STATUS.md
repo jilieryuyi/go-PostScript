@@ -2860,3 +2860,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The test verifies full PNG/JPEG/SVG/PDF page counts, confirms the blank raster pages remain transparent (PNG) or white (JPEG), validates blank SVG XML and absence of painted paths/images, then checks selections `1`, `2`, `1-2`, and reversed `3,2,1` against full-render page outputs for all four backends. PDF page content streams and page-object counts are checked independently.
 - This is regression coverage only; explicit `showpage` delivery already snapshots pages regardless of pixel visibility, while the implicit final-page rule intentionally remains separate.
 - The new test has not been run in this environment. Validate with `go test ./render -run '^TestSelectedBackendsPreserveConsecutiveExplicitBlankPages$' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4325 — reordered clipped/sheared imagemask resource parity (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the previous main revision, including consecutive explicit blank-page selection parity.
+- Extended `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` with a reversed `2,1` selected-render pass across PNG, JPEG, SVG, and PDF.
+- Raster and SVG selected pages are compared byte-for-byte with the corresponding full-render pages. PDF validation checks page count, image/soft-mask object counts, and verifies that reversed RGB image streams, DeviceGray soft-mask streams, and page content streams remain paired with the correct source page.
+- The fixture deliberately uses different page-local clip paths, sheared image matrices, and opposite imagemask polarities. This guards against resource leakage or re-association when selected pages are emitted in a different order.
+- No production code changed. The new assertions have not been run in this environment. Validate with `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1`, then `go test ./... -json -timeout=300s`.
