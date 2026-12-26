@@ -63,7 +63,9 @@ No renderer implementation changed in this increment. Validation remains pending
 
 The earlier `object.test` linker error under `E:\\go-build` remains a separate cache artifact issue. No local Go tests or vet have been run in this environment. Do not treat pending/queued Actions runs as test results.
 
-Next action: execute the three focused regressions and full `go test ./... -json -timeout=300s` on the exact latest main revision, then inspect actual vector appearance and any new failure logs.
+Increment 4525 records the user's successful full-suite run after synchronizing the working checkout with the current affine regression assertions. The result is user-reported, not independently executed here. `go vet ./...` and independent visual/reference checks remain outstanding; P0 stays in progress until those acceptance checks are completed.
+
+Next action: complete static analysis and visual/reference validation for affine SVG/PDF strokes, then proceed with the multi-page per-page BoundingBox workstream.
 
 ## Increment 4524 — affine transform expectation corrections
 
