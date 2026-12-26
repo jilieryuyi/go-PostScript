@@ -2971,3 +2971,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a raster test covering non-zero device origin, pixel access, and PNG encoding. Existing `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` exercises the end-to-end selected/full parity regression.
 - **Validation:** not run locally. Required: `gofmt -w raster/surface.go raster/surface_test.go render/render.go`; `go test ./raster -run 'TestNewSurfaceWithLimitAtPreservesDeviceOrigin|TestSurfaceRejectsInvalidAndExcessiveDimensions|TestNewSurfaceAndPNGAlphaRoundTrip' -count=1`; `go test ./render -run 'TestRenderMultiPageClippedShearedImageMasksRemainPageLocal|TestSelectedRasterPagesMatchFullRenderWithExplicitDimensions|TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins|TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes|TestPageRasterScaleForSelectionIgnoresUnselectedPageResolution' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** verify the non-zero-origin selected canvas against full render for clipped/sheared imagemasks and all existing selected-page parity cases; confirm unselected oversized pages remain unallocated under MaxPixels.
+
+
+## Increment 4336 — snap reconstructed raster dimensions at integer pixel edges (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT RUN LOCALLY.
+- Updated `scaledRasterDimension` to apply the existing `rasterPixelEdge` ULP normalization before ceiling. Integer pixel extents reconstructed through floating-point page bounds no longer gain an unintended extra row/column, while genuine fractional extents still round outward.
+- Extended `TestRasterPixelEdgesSnapOnlyFloatingPointNoise` with direct `scaledRasterDimension` assertions for `10.000000000000002` (10 pixels) and `10.25` (11 pixels).
+- **Validation:** not run. This environment cannot resolve github.com for cloning and has no local checkout. Required: `go test ./render -run 'TestRasterPixelEdgesSnapOnlyFloatingPointNoise|TestRenderMultiPageClippedShearedImageMasksRemainPageLocal|TestSelectedRasterPagesMatchFullRenderWithExplicitDimensions' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** rerun the focused parity tests. If the imagemask mismatch persists, capture decoded PNG dimensions and pixel diffs, then compare selected surface origin, crop rectangle, and image operation device bounds before changing the image sampler.
