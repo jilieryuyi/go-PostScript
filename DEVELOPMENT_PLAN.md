@@ -1,3 +1,11 @@
+## Increment 4271 — assert EPS DSC bounds before cross-backend rendering (2026-12-26)
+
+- **Follow-up report:** the same `ErrMissingPageBounds` failure was reported again at the PNG call site after Increment 4270.
+- **Revision check:** current `main` is `20580ec1c3aa18e008c13f190214dbf6d4c4f576`; the committed fixture now contains real Go newline escapes, so the DSC BoundingBox is a physical second line. The repeated report does not identify the tested checkout SHA.
+- **Diagnostic hardening:** added an explicit `document.Parse`/`PageBounds` preflight assertion to this regression. It checks that the exact fixture parses as EPS with bounds `(0,0)-(2,2)` before invoking `RenderPNG`, distinguishing stale/malformed fixture input from a later render-pipeline defect.
+- **Validation:** not executable in this GitHub editing environment. Run the focused test on the new main revision, then the full suite. If it still fails, include `git rev-parse HEAD`; the metadata assertion will identify whether the test source actually includes the corrected fixture.
+- **Next:** if the bounds preflight passes but rendering fails, trace `LoadProgram`/`RenderPNG` metadata handling; if preflight fails, reconcile the local checkout with the committed fixture before changing production parsing.
+
 ## Increment 4270 — fix malformed EPS fixture line endings in chunky RGB regression (2026-12-26)
 
 - **Reported failure:** `TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends` failed before image decoding with `document has no usable page bounds`.
