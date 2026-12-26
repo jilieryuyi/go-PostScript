@@ -685,3 +685,11 @@
 - Add end-to-end vector PDF serialization coverage for alpha values 0, 1, 128, and 255, checking the actual ExtGState dictionary bytes.
 - This closes a validation gap: previous checks verified the ExtGState object type and resource reference, but did not verify that the serialized fill/stroke opacity matched the resource identity.
 - The user reports the full Go test suite passed before this increment. New code and tests have not been executed locally in the available GitHub editing environment.
+
+
+## Increment 4418 — verify decoded PDF image and soft-mask samples
+
+- Strengthen vector-PDF post-serialization validation by decoding each Flate-compressed image stream using its declared /Length and comparing the exact decoded bytes with the source RGB or Gray samples.
+- Apply the same decoded-byte check to each soft-mask stream against the source alpha samples.
+- Stream boundaries are derived from the declared payload length rather than searching binary data for endstream, so embedded terminator-like bytes cannot truncate validation.
+- This verifies actual serialized image content, not only dictionary metadata, dimensions, and indirect references. The user reports the full Go test suite passed before this increment; new code has not been executed locally in the available GitHub editing environment.
