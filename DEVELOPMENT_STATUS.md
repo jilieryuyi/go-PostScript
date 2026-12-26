@@ -1,3 +1,11 @@
+## Increment 4214 — SVG embedded image partial-alpha regression (2026-12-26)
+
+- **Status:** TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
+- Added `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments` to `render/render_test.go`.
+- The test creates two page-local graphics image operations with distinct partial-alpha colors, renders each through the SVG document backend, decodes the embedded PNG, and verifies exact unassociated RGBA samples, valid XML, 1x1 dimensions, and resource distinction.
+- The user's reported full-suite pass applies to the preceding revision, not this new test. The GitHub editing connector does not execute Go tests.
+- **Next:** run `go test ./... -json -timeout=300s`; then add only source-driven transparency cases supported by the implemented PS subset and continue cross-backend parity work.
+
 ## Increment 4213 — multi-page transparency parity review (2026-12-26)
 
 - **Status:** REVIEW COMPLETED; USER-REPORTED FULL-SUITE PASS.
