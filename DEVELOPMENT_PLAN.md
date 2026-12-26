@@ -1033,3 +1033,9 @@
 
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Require unique positive page ordinals without imposing sequential ordering.
+
+## Increment 4460 — end DSC page scope at trailer
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Reset the active page metadata scope at `%%Trailer` so trailing page-level bounding-box comments cannot overwrite the final page's bounds.
+- Acceptance: regression test preserves page-section `%%PageBoundingBox` and `%%PageHiResBoundingBox` when similarly named comments occur in the trailer; focused and full Go test suites pass.
