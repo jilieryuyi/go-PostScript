@@ -3354,3 +3354,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the SVG assertions in the preceding array-fill integration test to check the emitted fill color and nonzero fill-rule attributes without incorrectly escaped quote sequences.
 - Added rotation and negative-dimension regression coverage to raster, SVG, and PDF.
 - **Validation:** the user-reported full-suite pass applies to the main revision before Increment 4496; the current Increment 4496 test additions and assertion correction require a fresh run.
+
+
+## Validation follow-up — Dore tree SVG assertion source mismatch
+
+- The user again reported a parser error at render/render_test.go:12264, with expected operand, found 'if'. A fresh read of main showed that line 12264 was already a valid t.Fatalf statement, indicating the tested working tree did not match the then-current remote file.
+- Rewrote the Dore tree SVG check into three independent boolean declarations (hasSVGRoot, hasVectorPath, hasRedFill) and a single condition. The remote file was fetched back and verified after commit 3be8b3199b5e3acfcc2d5ab2b5be55782d27e851.
+- Validation: source-level remote verification only. No Go compiler or test suite was run here. The user must ensure their checkout is at or beyond this commit before rerunning tests.
