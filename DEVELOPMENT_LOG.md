@@ -16806,3 +16806,10 @@ The initial inventory note overstated the object package production-file count. 
 - Follow-up to the repeated failures in the selected-page PDF paint-order tests: newline-specific matching continued to produce missing offsets despite the stream dump visibly showing the operators.
 - Both tests now locate `f`, `/Im1 Do`, and `BT` without depending on whitespace or line endings, while retaining the vector-before-image-before-text ordering assertion.
 - This is a test assertion adjustment only. Increment 4370 lifecycle coverage and the full suite still require validation.
+
+## 2026-12-26 — Increment 4373: DSC count under-reporting regression
+
+- User confirmed the complete Go test suite passed on Increment 4372.
+- Added `TestDeclaredDSCPageCountDoesNotLimitDeliveredPages`, deliberately declaring one DSC page while providing two DSC page sections and three actual delivered pages.
+- Checked that parsing preserves declared metadata separately from runtime output counts, and that RenderPages/PNG/JPEG/SVG/PDF all return three pages. Selected page 3 is compared with the full render and checked for page-local content.
+- This is a test-only increment; no production behavior was changed. Awaiting the user's next full-suite result.
