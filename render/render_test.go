@@ -4829,6 +4829,8 @@ func TestPDFMatrixNumberPreservesSubMicroPrecision(t *testing.T) {
 		{value: 0.0000004, want: "0.0000004"},
 		{value: -0.0000006, want: "-0.0000006"},
 		{value: 12.0000004, want: "12.0000004"},
+		{value: 26.340000000000003, want: "26.34"},
+		{value: 0.0000000004, want: "0.0000000004"},
 		{value: 1.25, want: "1.250000"},
 		{value: 0, want: "0"},
 	} {
