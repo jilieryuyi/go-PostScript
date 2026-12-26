@@ -16789,3 +16789,10 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 8762974105d6a4b94b4fa1d2c708d31793f0ded8 and 0866f99a3b9dc12ac6a834528b5d7809a6cce74b. New benchmark and full tests await execution.
 
 - Follow-up correction: benchmark page dimensions use the serializer's `float64` point fields. Commit: e8839c18bdb6a0360c2cef664187ee2dc408d7fb.
+
+
+## 2026-12-26 — Increment 4449: dense PDF object write tracking
+
+- User confirmed full-suite success after Increment 4448.
+- Replaced per-resource `map[int]bool` write-once sets with object-number-indexed boolean slices for images, soft masks, fonts, and alpha graphics states. The PDF allocator validates the dense object-number range before serialization.
+- Commit: 089640a8a0483683918689ddb54efd32edc1f90c. Existing shared-resource/object-reference tests and the full suite await execution on this revision.
