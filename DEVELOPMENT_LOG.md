@@ -17771,3 +17771,12 @@ The initial inventory note overstated the object package production-file count. 
 - PDF now must emit exactly two nonzero `W n` and one even-odd `W* n` clip operators.
 - Raster still checks that the rendered stroke is nonempty and bounded by the active clips.
 - The user's reported full-suite pass was before this new regression extension; this increment is pending fresh validation.
+
+## 2026-12-27 — Increment 4596: EPS gsave/grestore clipping restoration
+
+- Added `TestRenderEPSGRestoreRestoresClipForSubsequentPaint` to exercise clip-stack restoration through the actual EPS interpreter.
+- The fixture paints red under an inner `rectclip` saved by `gsave`, restores graphics state, then paints blue under only the outer clip.
+- Raster checks sample pixels inside the outer clip but outside the restored inner clip, inside both regions, and outside the outer clip.
+- SVG checks the saved paint's two clip definitions and that the later blue path references only its own outer clip.
+- PDF checks the per-paint clip operators and Q restores.
+- This new regression has not been executed in this GitHub connector session. The user's full-suite pass refers to the preceding three-level mixed-rule clip test.
