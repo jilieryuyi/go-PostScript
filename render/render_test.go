@@ -16274,7 +16274,7 @@ showpage
 		if token == "f" && vectorIndex < 0 {
 			vectorIndex = i
 		}
-		if containsOperatorSequence(operators[i:], "/Im1", "Do") && imageIndex < 0 {
+		if token == "/Im1" && i+1 < len(operators) && operators[i+1] == "Do" && imageIndex < 0 {
 			imageIndex = i
 		}
 		if token == "BT" && textIndex < 0 {
@@ -16430,7 +16430,7 @@ showpage
 		if token == "f" && vectorIndex < 0 {
 			vectorIndex = i
 		}
-		if containsOperatorSequence(operators[i:], "/Im1", "Do") && imageIndex < 0 {
+		if token == "/Im1" && i+1 < len(operators) && operators[i+1] == "Do" && imageIndex < 0 {
 			imageIndex = i
 		}
 		if token == "BT" && textIndex < 0 {
