@@ -1256,6 +1256,37 @@ func TestDashMetricCubicLengthIsScaleInvariant(t *testing.T) {
 	}
 }
 
+func TestDashPathPreservesTinyPositiveIntervalsForFlattenedAndNativeLines(t *testing.T) {
+	const interval = 5e-13
+	const length = 2.5e-11
+	pathVariants := []struct {
+		name string
+		path Subpath
+	}{
+		{name: "flattened", path: Subpath{Points: []Point{{}, {X: length}}}},
+		{name: "native", path: Subpath{
+			Points: []Point{{}, {X: length}},
+			Segments: []PathSegment{{Command: PathSegmentLine, End: Point{X: length}}},
+		}},
+	}
+	for _, variant := range pathVariants {
+		t.Run(variant.name, func(t *testing.T) {
+			runs := DashPath([]Subpath{variant.path}, []float64{interval, interval}, 0, Identity())
+			if len(runs) != 25 {
+				t.Fatalf("tiny positive line dashes produced %d runs; want 25", len(runs))
+			}
+			for i, run := range runs {
+				if len(run.Points) != 2 {
+					t.Fatalf("run %d has %d points; want two endpoints: %+v", i, len(run.Points), run)
+				}
+				if math.Abs((run.Points[1].X-run.Points[0].X)-interval) > interval*1e-8 {
+					t.Fatalf("run %d length = %.17g; want %.17g", i, run.Points[1].X-run.Points[0].X, interval)
+				}
+			}
+		})
+	}
+}
+
 func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
 	// Positive dash intervals below the geometric integration tolerance are
 	// still real intervals and must not be treated as zero-length entries.
