@@ -18450,7 +18450,7 @@ func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
 	pixels := surface.RGBA()
 	// The 4-unit outline is centered on the rectangle boundary. These points
 	// distinguish the requested width from a one-unit default stroke.
-	for _, point := range []image.Point{{X: 3, Y: 12}, {X: 14, Y: 12}, {X: 8, Y: 3}} {
+	for _, point := range []image.Point{{X: 3, Y: 12}, {X: 14, Y: 12}, {X: 8, Y: 7}} {
 		got := pixels.RGBAAt(point.X, point.Y)
 		if got != (color.RGBA{B: 255, A: 255}) {
 			t.Errorf("styled rectstroke edge at %v = %+v; want opaque blue", point, got)
