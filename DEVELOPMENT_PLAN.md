@@ -1,3 +1,10 @@
+## Increment 4761 — preserve large PDF coordinates and repair RGB soft-mask fixture (2026-12-27)
+
+- Fix `pdfFormatPreciseNumber` for large magnitudes: the exponent-derived 17-digit fixed precision exposed the exact binary float expansion for values such as `1000000000000.0004`. Use shortest-round-trip formatting for magnitudes at or above `1e10`, while retaining the existing 15-significant-digit arithmetic-noise normalization for ordinary document-scale values and the six-decimal bounded-noise fast path.
+- Correct `TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages`: both 2×2 DeviceRGB fixtures previously supplied only six samples (two pixels), despite declaring four pixels. Supply twelve samples per image; keep distinct RGB payloads and identical four-byte alpha planes so the test continues to verify independent image identity and shared soft-mask identity.
+- **Validation:** user supplied two failing tests on parent HEAD `210e52e`. This GitHub editing environment cannot execute Go tests, `gofmt`, or `go vet`; focused and full-suite validation remain pending on the resulting commit.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4760 — tighten regression coverage for PDF text/path arithmetic tails (2026-12-27)
 
 - User validation result for Increment 4759 / parent HEAD `05219af`: full `go test ./... -json -timeout=300s` still failed in 9 tests. The supplied output continues to show reflected FontMatrix text operands serialized as `-0.0035` rather than six-place `-0.003500`, and an affine dashed path endpoint serialized as `0.999999999999996` rather than `1.000000`.
