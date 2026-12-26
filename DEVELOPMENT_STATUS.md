@@ -2460,3 +2460,14 @@
 - **Coverage:** a two-sample DeviceGray ImageType 1 image uses direct byte data and `/Decode [1 0]`; PNG pixels, SVG embedded PNG pixels, and the PDF DeviceGray stream must all contain the inverted samples `[223 63]`.
 - **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - **Next:** use focused and full-suite results to validate grayscale Decode semantics before moving to further image sample edge cases.
+
+
+## Increment 4263 — packed DeviceGray Decode across output backends
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Baseline:** user reports `go test ./... -json -timeout=300s` passes after Increment 4262.
+- **Coverage:** 2-bit ImageType 1 DeviceGray samples across two independently padded rows, using fractional `/Decode [0.25 0.75]`.
+- **Backends:** PNG/SVG exact decoded pixels, JPEG lossy-tolerant pixels, and exact PDF DeviceGray image samples.
+- **Commit:** `27f83bf754cbbc73cb33cf60602101b409e9235c`.
+- **Validation:** not run in the GitHub editing environment. Run gofmt, the focused test, and the full Go suite.
+- **Next:** verify packed grayscale decoding, then inspect packed RGB Decode coverage for equivalent row-padding and component handling.
