@@ -237,36 +237,24 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, metadata, ErrMissingPageBounds
 	}
 
-	// Preserve the full-render pixel lattice while allocating only the
-	// selected pages' device-space region. The selected canvas origin is
-	// snapped to integer pixels on the full-document grid, so fractional
-	// page origins retain exactly the same sampling phase.
+	// Execute selected-page renders on the exact same document-wide canvas
+	// and CTM as full rendering. A smaller canvas with a translated CTM can
+	// change rasterizer edge coverage for clipped/sheared imagemasks even when
+	// its origin is aligned to the same pixel grid. Selection still avoids
+	// retaining and encoding unselected page snapshots below.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
-	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	// All pages in a document share one interpreter CTM. Match the full
-	// renderer's document-wide scale so fractional page origins land on the
-	// same pixel lattice, while keeping the allocated canvas bounded to the
-	// selected page boxes below.
+	surfaceBounds := fullBounds
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil {
 		return nil, metadata, err
 	}
-	surfaceBounds, err = alignBoundsToRasterGrid(fullBounds, surfaceBounds, scaleX, scaleY)
-	if err != nil {
-		return nil, metadata, err
-	}
-	// Keep the selected canvas on precisely the same device-space lattice as
-	// the full canvas. Derive translation from the original document origin
-	// and integral pixel offsets instead of multiplying reconstructed bounds.
-	pixelOffsetX := math.Round((surfaceBounds.LLX - fullBounds.LLX) * scaleX)
-	pixelOffsetY := math.Round((fullBounds.URY - surfaceBounds.URY) * scaleY)
 	matrix := graphics.Matrix{
 		A:  scaleX,
 		D:  -scaleY,
-		TX: -fullBounds.LLX*scaleX - pixelOffsetX,
-		TY: fullBounds.URY*scaleY - pixelOffsetY,
+		TX: -fullBounds.LLX * scaleX,
+		TY: fullBounds.URY * scaleY,
 	}
-	if !finite(pixelOffsetX, pixelOffsetY, matrix.TX, matrix.TY) {
+	if !finite(matrix.TX, matrix.TY) {
 		return nil, metadata, ErrInvalidOptions
 	}
 
