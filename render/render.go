@@ -55,6 +55,11 @@ const (
 // The page's lower-left origin is translated to pixel (0,height), and the
 // PostScript y-up axis is inverted for the raster's top-down coordinate system.
 func validateRenderOptions(options Options) error {
+	if options.Context != nil {
+		if err := options.Context.Err(); err != nil {
+			return err
+		}
+	}
 	if !finite(options.DPI) || options.DPI < 0 ||
 		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
 		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
