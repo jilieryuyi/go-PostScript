@@ -2515,7 +2515,7 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 		return [32]byte{}, false
 	}
 	bounds := pixels.Bounds()
-	rgbHash, alphaHash := sha256.New(), sha256.New()
+	rgbHash := sha256.New()
 	// Hash the exact samples written to the PDF. DeviceGray stores only the
 	// normalized red component, while DeviceRGB stores all three components.
 	// Batch writes by scanline to keep scratch memory bounded by image width.
@@ -2524,7 +2524,8 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 		sampleRowSize = bounds.Dx()
 	}
 	sampleRow := make([]byte, sampleRowSize)
-	alphaRow := make([]byte, bounds.Dx())
+	var alphaHash hash.Hash
+	var alphaRow []byte
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
@@ -2536,17 +2537,33 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 				offset := column * 3
 				sampleRow[offset], sampleRow[offset+1], sampleRow[offset+2] = pixel.R, pixel.G, pixel.B
 			}
-			alphaRow[column] = pixel.A
-			if pixel.A != 255 {
+			if pixel.A != 255 && !hasAlpha {
+				// Opaque images do not serialize an alpha plane. Avoid allocating
+				// or hashing one unless transparency is actually present.
 				hasAlpha = true
+				alphaHash = sha256.New()
+				alphaRow = make([]byte, bounds.Dx())
+				for index := range alphaRow {
+					alphaRow[index] = 255
+				}
+				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
+					_, _ = alphaHash.Write(alphaRow)
+				}
+			}
+			if hasAlpha {
+				alphaRow[column] = pixel.A
 			}
 		}
 		_, _ = rgbHash.Write(sampleRow)
-		_, _ = alphaHash.Write(alphaRow)
+		if hasAlpha {
+			_, _ = alphaHash.Write(alphaRow)
+		}
 	}
 	var sampleDigest, alphaDigest [32]byte
 	copy(sampleDigest[:], rgbHash.Sum(nil))
-	copy(alphaDigest[:], alphaHash.Sum(nil))
+	if hasAlpha {
+		copy(alphaDigest[:], alphaHash.Sum(nil))
+	}
 	digest := pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, sampleDigest, alphaDigest)
 	if colorSpace != graphics.ImageColorSpaceRGB {
 		hash := sha256.New()
