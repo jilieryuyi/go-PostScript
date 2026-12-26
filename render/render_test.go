@@ -15832,10 +15832,11 @@ showpage
 	for _, page := range []struct {
 		selection string
 		glyph     string
+		svgText   string
 		other     []string
 	}{
-		{selection: "2", glyph: "<42> Tj", other: []string{"<41> Tj", "<43> Tj"}},
-		{selection: "3", glyph: "<43> Tj", other: []string{"<41> Tj", "<42> Tj"}},
+		{selection: "2", glyph: "<42> Tj", svgText: "B", other: []string{"<41> Tj", "<43> Tj"}},
+		{selection: "3", glyph: "<43> Tj", svgText: "C", other: []string{"<41> Tj", "<42> Tj"}},
 	} {
 		t.Run("selection_"+page.selection, func(t *testing.T) {
 			selectedPNG, pngInfo, err := RenderPNGPageSelection(source, options, page.selection)
@@ -15875,10 +15876,8 @@ showpage
 				!bytes.Equal(selectedSVG[0], fullSVG[sourceIndex]) {
 				t.Fatalf("selection %s differs from full-render execution page %d", page.selection, sourceIndex+1)
 			}
-			if !strings.Contains(string(selectedSVG[0]), ">"+strings.Trim(page.glyph, "<> Tj")+"</text>") {
-				// The PDF glyph assertion below is authoritative; SVG's text
-				// encoding can vary with font handling, so report only the bytes.
-				t.Logf("selected SVG page %s: %s", page.selection, selectedSVG[0])
+			if !strings.Contains(string(selectedSVG[0]), ">"+page.svgText+"</text>") {
+				t.Fatalf("SVG selection %s lacks execution-page text %q: %s", page.selection, page.svgText, selectedSVG[0])
 			}
 			pdfContent := pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3)
 			if !bytes.Contains(pdfContent, []byte(page.glyph)) {
