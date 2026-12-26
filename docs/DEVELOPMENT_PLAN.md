@@ -11565,3 +11565,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - This confirms the regression is accepted by the user's current local checkout; this editing environment does not expose a Go runtime or writable repository checkout, so no independent execution is claimed here.
 - The parity investigation is no longer the immediate blocker. Return focus to the conversion pipeline's PDF backend: add reproducible allocation/throughput benchmarks for multi-page PDF serialization with repeated and page-unique image/font resources, then use measurements to target avoidable copies and retained buffers.
 - **Next:** inspect PDF page/resource serialization allocations, add benchmarks in the existing render test organization, and validate with the focused benchmark plus `go test ./... -json -timeout=300s` in a Go-enabled checkout.
+
+## Increment 4321 — repair malformed compact-page PostScript regression fixture (2026-12-26)
+
+- **Status:** SOURCE COMMITTED; LOCAL VALIDATION NOT AVAILABLE IN THIS EDITING ENVIRONMENT.
+- The reported `TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin` failure occurred before the renderer reached its intended compact-surface scenario: every newline in the test's PostScript byte fixture was double-escaped in the Go string literals, so the input contained literal backslash-plus-`n` bytes rather than line breaks. The parser consequently did not recognize usable DSC page/document bounds.
+- Corrected the fixture to use actual Go newline escapes throughout the two-page PS sample. This preserves the intended distant-page / compact-origin / sheared-imagemask regression scenario while making its DSC comments and page content parseable.
+- **Commit:** `44e95090cbc535a120366bf84f9340538b58239d` (`test(render): fix compact page selection PS fixture newlines`).
+- **Validation:** source change reviewed through GitHub; this environment cannot execute `go test`, so the reported failure is not yet independently confirmed fixed. Run the focused test first, then `go test ./... -json -timeout=300s`.
+- **Next:** if the focused regression passes, resume PDF multi-page resource serialization benchmarks; if it fails, inspect actual parsed document/page bounds and selected-page device rectangle before changing renderer behavior.
