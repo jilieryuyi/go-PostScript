@@ -49,3 +49,10 @@
 - Cover consecutive blank pages delivered by explicit `showpage`, including a state-only page with no visible paint operations.
 - Verify PNG/JPEG/SVG/PDF full-render page counts and selected-page parity for individual, range, and reversed selections; ensure blank pages are retained rather than collapsed or dropped.
 - Acceptance: focused cross-backend blank-page regression test and the complete Go test suite.
+
+
+## Increment 4325 — reordered page-local image and soft-mask resources
+
+- Extend the multi-page clipped/sheared imagemask regression to selected output in reverse page order for PNG/JPEG/SVG/PDF.
+- Compare selected raster/vector pages with full-render counterparts and verify PDF RGB image, soft-mask, and content streams retain the correct page association.
+- Acceptance: focused clipped/sheared imagemask regression and the complete Go test suite.
