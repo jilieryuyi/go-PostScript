@@ -9793,6 +9793,33 @@ func TestPDFContentPreservesMultiScalarGlyphNameFromPostScriptEncoding(t *testin
 }
 
 
+// TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode verifies the
+// explicit .notdef glyph survives the complete PostScript-to-PDF path.
+func TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /.notdef put pop
+12 scalefont setfont 5 20 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil { t.Fatalf("RenderPDF with explicit .notdef encoding: %v", err) }
+	if info.Pages != 1 { t.Fatalf("PDF page count = %d; want 1", info.Pages) }
+	pdf := output.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /.notdef ]") {
+		t.Fatalf("PDF font dictionary lost explicit .notdef encoding: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Fatalf("PDF content stream did not preserve original encoded byte 0x41: %s", pdf)
+	}
+	if strings.Contains(pdf, "<41> <0000>") || strings.Contains(pdf, "<41> <0041>") {
+		t.Fatalf("PDF invented a ToUnicode mapping for .notdef byte 0x41: %s", pdf)
+	}
+	if strings.Contains(pdf, "begincmap") {
+		t.Fatalf("PDF emitted an unnecessary ToUnicode CMap for a page containing only .notdef text: %s", pdf)
+	}
+}
 func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
 	operation := graphics.TextOperation{
 		FontName: "Helvetica",
