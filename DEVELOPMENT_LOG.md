@@ -17610,3 +17610,11 @@ The initial inventory note overstated the object package production-file count. 
 - Extended `TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence` to seed an unfinished path before `ResetPaintOperations`, assert the path is unchanged afterward, then continue and stroke it. This guards the distinction between discarding completed paint snapshots and preserving live interpreter path state.
 - Increment 4634 test commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
 - **Increment 4634 validation: PENDING**; the newly extended regression has not yet been run in this session.
+
+
+## 2026-12-27 — Increment 4635: current path across page delivery
+
+- Added `TestVectorBackendsPreserveCurrentPathAcrossShowPage`. The fixture leaves an unfinished path live at the first `showpage`, then extends and strokes it on page two. Assertions ensure SVG/PDF page one has no premature path paint and page two contains the stroke.
+- This tests the real integration of `ResetPaintOperations` with showpage delivery rather than only the graphics-state method in isolation.
+- Commits: `12383d852c112c707f9e8fbee1b08ecc10149f14` (test), `4bcf93e62aab09e3ce94438b32a80e067c4cdf4d` (correct PDF stream delimiters).
+- **Validation pending.** The current-path unit-test extension from Increment 4634 and this integration test have not been executed in this session.
