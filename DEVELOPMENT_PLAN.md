@@ -31080,3 +31080,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Rerun the two user-reported integration regressions, focused helper tests, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** This environment cannot execute Go tests; do not treat prior test output as validation of this increment.
 - **Diagnostic note:** The previous index-map restoration did not resolve the reported output ordering, so this increment removes ambiguity by assembling directly from the parser's ordered range list and checking every selected page is present.
+
+
+## Increment 4731 — make page-selector overlap validation scalable
+
+- [x] Remove the quadratic scan of all previously parsed ranges for every new selector item.
+- [x] Validate duplicate/overlapping page ranges using a sorted copy in O(n log n), while retaining the original caller-specified range order for output.
+- [x] Add tests proving reversed/mixed range order remains unchanged and overlapping ranges are rejected, including overlaps between non-adjacent input items.
+- [ ] Run selector tests, PDF and raster page-selection regressions, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to Increment 4730; this parser optimization needs a fresh run.
+- **Expected benefit:** Avoids quadratic CPU growth when parsing selectors containing many disjoint page ranges without changing the public selection syntax or output order.
