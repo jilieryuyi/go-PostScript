@@ -6597,3 +6597,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: GitHub-only session; Go tests and gofmt have not been run. Do not treat the reported failure as resolved until the focused test and full suite pass on this exact commit. The displayed failure stream already contains both paint operations, so if the new token assertions still fail, inspect tokenization and confirm the test was run against this commit rather than an older checkout.
 - Status: regression-test diagnostics and parsing improved; no production PDF serialization behavior changed. JPEG/PNG/SVG/PDF remain PARTIAL per the support matrix.
 - Next: run `go test ./render -run '^TestRenderPDFPageSelectionKeepsPageLocalImageAndFontResources$' -count=1 -v`, then `go test ./... -json -timeout=300s`. If green, strengthen page-local resource-reference validation (font and image object references must resolve to the selected page's actual objects); if not, use the emitted token sequence to isolate the precise mismatch.
+
+
+## Increment 4280 — benchmark multipage PDF image-resource memory and deduplication (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passes on the preceding `main` head, validating the PDF selected-page content-stream regression and resource-isolation tests.
+- Added `BenchmarkRenderPDFMultipageImageResources` in the existing renderer test file. It measures end-to-end four-page PS-to-PDF conversion for 64x64 RGB images in two workloads: identical image payloads (cross-page XObject deduplication) and page-unique payloads (no deduplication).
+- Benchmark reports Go allocations, input throughput, and output PDF bytes per operation, making resource reuse and serialization cost observable without introducing production instrumentation or changing rendering behavior.
+- Validation: benchmark source committed, but neither benchmark nor tests were executable in this GitHub-only editing session. Run `gofmt -w render/render_test.go`, `go test ./... -json -timeout=300s`, and `go test ./render -run '^$' -bench '^BenchmarkRenderPDFMultipageImageResources$' -benchmem -count=3` on the new commit. User-reported passing tests apply to the preceding head only.
+- Status: benchmark coverage added; no production PDF backend behavior changed. Conversion support remains PARTIAL for PNG/JPEG/SVG/PDF as documented in README.
+- Next: use benchmark numbers to identify whether image sample retention, hashing, zlib compression, or output buffering dominates before making targeted memory/performance changes.
