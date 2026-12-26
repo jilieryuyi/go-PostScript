@@ -106,6 +106,10 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 	scaleY := float64(size.Height) / bounds.Height()
 	surfaceSize := size
 	if includePageBounds {
+		scaleX, scaleY, err = pageRasterScale(info, bounds, options)
+		if err != nil {
+			return nil, info, nil, err
+		}
 		surfaceSize.Width, err = scaledRasterDimension(surfaceBounds.Width() * scaleX)
 		if err != nil {
 			return nil, info, nil, err
@@ -205,7 +209,7 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 		if !found {
 			pageBounds = documentBounds
 		}
-		snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, documentBounds, pageBounds, metadata, options)
+		snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, len(pages))
 		if snapshotErr != nil {
 			return snapshotErr
 		}
@@ -221,7 +225,7 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 		if !found {
 			pageBounds = documentBounds
 		}
-		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, documentBounds, pageBounds, metadata, options)
+		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, len(pages))
 		if snapshotErr != nil {
 			return nil, info, snapshotErr
 		}
@@ -254,10 +258,45 @@ func expandedPageBounds(info document.Info, documentBounds document.Box) documen
 	return bounds
 }
 
+// pageRasterScale selects a shared interpreter resolution high enough to
+// produce every page's requested output dimensions. Individual snapshots are
+// then downsampled to their exact page-local RasterDimensionsAt size.
+func pageRasterScale(info document.Info, documentBounds document.Box, options Options) (float64, float64, error) {
+	pageCount := len(info.PageDetails)
+	if pageCount == 0 {
+		pageCount = 1
+	}
+	var scaleX, scaleY float64
+	for index := 0; index < pageCount; index++ {
+		bounds, ok := info.PageBoundsAt(index)
+		if !ok {
+			bounds = documentBounds
+		}
+		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
+		if err != nil {
+			// Metadata may omit individual page boxes. The document box remains
+			// the defined fallback for raster delivery in that case.
+			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+			if err != nil {
+				return 0, 0, err
+			}
+		}
+		if bounds.Width() <= 0 || bounds.Height() <= 0 {
+			return 0, 0, ErrMissingPageBounds
+		}
+		scaleX = math.Max(scaleX, float64(size.Width)/bounds.Width())
+		scaleY = math.Max(scaleY, float64(size.Height)/bounds.Height())
+	}
+	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
+		return 0, 0, ErrInvalidOptions
+	}
+	return scaleX, scaleY, nil
+}
+
 // clonePageSurface crops one page's effective DSC box from the shared device
-// surface. Pixel edges are rounded outward so fractional-point page bounds do
-// not lose their outermost covered samples.
-func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pageBounds document.Box, info document.Info, options Options) (*raster.Surface, error) {
+// surface and returns the page-local requested raster dimensions. Pixel edges
+// are rounded outward before resampling so fractional bounds are not clipped.
+func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document.Box, info document.Info, options Options, pageIndex int) (*raster.Surface, error) {
 	if source == nil || source.RGBA() == nil ||
 		!finite(surfaceBounds.LLX, surfaceBounds.LLY, surfaceBounds.URX, surfaceBounds.URY,
 			documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY,
@@ -267,12 +306,17 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pag
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrMissingPageBounds
 	}
-	baseSize, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
+	targetSize, err := info.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+	if err != nil {
+		targetSize, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+		if err != nil {
+			return nil, err
+		}
+	}
+	scaleX, scaleY, err := pageRasterScale(info, pageBounds, options)
 	if err != nil {
 		return nil, err
 	}
-	scaleX := float64(baseSize.Width) / documentBounds.Width()
-	scaleY := float64(baseSize.Height) / documentBounds.Height()
 	left := int(math.Floor((pageBounds.LLX - surfaceBounds.LLX) * scaleX))
 	top := int(math.Floor((surfaceBounds.URY - pageBounds.URY) * scaleY))
 	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
@@ -295,7 +339,57 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pag
 	}
 	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
 		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
-	return snapshot, nil
+	if snapshot.Bounds().Size() == targetSize {
+		return snapshot, nil
+	}
+	return resizePageSurface(snapshot, targetSize, maxPixels)
+}
+
+// resizePageSurface performs bilinear resampling in premultiplied RGBA space.
+// Raster surfaces use premultiplied channels, so interpolating each channel
+// independently preserves correct alpha behavior at transparent edges.
+func resizePageSurface(source *raster.Surface, target image.Point, maxPixels int64) (*raster.Surface, error) {
+	if source == nil || source.RGBA() == nil || target.X <= 0 || target.Y <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	resized, err := raster.NewSurfaceWithLimit(target.X, target.Y, maxPixels)
+	if err != nil {
+		return nil, fmt.Errorf("render: allocate resized page: %w", err)
+	}
+	src := source.RGBA()
+	dst := resized.RGBA()
+	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+	dw, dh := dst.Bounds().Dx(), dst.Bounds().Dy()
+	for y := 0; y < dh; y++ {
+		sy := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
+		if sy < 0 { sy = 0 }
+		if sy > float64(sh-1) { sy = float64(sh-1) }
+		y0 := int(math.Floor(sy))
+		y1 := minRenderInt(y0+1, sh-1)
+		fy := sy-float64(y0)
+		for x := 0; x < dw; x++ {
+			sx := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
+			if sx < 0 { sx = 0 }
+			if sx > float64(sw-1) { sx = float64(sw-1) }
+			x0 := int(math.Floor(sx))
+			x1 := minRenderInt(x0+1, sw-1)
+			fx := sx-float64(x0)
+			p00 := src.PixOffset(x0, y0)
+			p10 := src.PixOffset(x1, y0)
+			p01 := src.PixOffset(x0, y1)
+			p11 := src.PixOffset(x1, y1)
+			out := dst.PixOffset(x, y)
+			for channel := 0; channel < 4; channel++ {
+				top := float64(src.Pix[p00+channel])*(1-fx) + float64(src.Pix[p10+channel])*fx
+				bottom := float64(src.Pix[p01+channel])*(1-fx) + float64(src.Pix[p11+channel])*fx
+				value := top*(1-fy) + bottom*fy
+				if value < 0 { value = 0 }
+				if value > 255 { value = 255 }
+				dst.Pix[out+channel] = uint8(math.Round(value))
+			}
+		}
+	}
+	return resized, nil
 }
 
 func scaledRasterDimension(value float64) (int, error) {
