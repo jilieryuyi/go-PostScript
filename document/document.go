@@ -46,6 +46,8 @@ const (
 	dosEPSHeaderSize = 30
 	maxDSCLine = 1024 * 1024
 	maxDSCEmbeddedDepth = 256
+	// maxDSCPages bounds metadata allocations for adversarial documents.
+	maxDSCPages = 100000
 )
 
 // Box is a page rectangle in PostScript points, with an origin at the
@@ -435,6 +437,9 @@ func parseDSC(source []byte, info *Info) error {
 		}
 		switch key {
 		case "Page":
+			if len(info.PageDetails) >= maxDSCPages {
+				return fmt.Errorf("%w: page declarations exceed %d", ErrInvalidDSC, maxDSCPages)
+			}
 			fields := strings.Fields(value)
 			if len(fields) < 2 {
 				return fmt.Errorf("%w: Page: expected a label and ordinal, got %q", ErrInvalidDSC, value)
