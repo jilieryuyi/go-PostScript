@@ -16744,3 +16744,5 @@ The initial inventory note overstated the object package production-file count. 
 - Added PDF checks for page count, image resource count, page-local font/image references, and glyph isolation in content streams.
 - No production renderer change was made without a demonstrated behavior defect.
 - Validation remains pending on this exact revision; the user's previous full-suite pass predates this test.
+
+- Added a PDF vector-content assertion requiring line and fill operators on each page in addition to image and text paints.
