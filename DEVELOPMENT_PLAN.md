@@ -272,3 +272,11 @@
 - Add `TestOperationsReturnsDeepCopiesOfPaintAndClipGeometry` to verify that callers can mutate returned paint paths, clip points, and native cubic control points without mutating the renderer's retained operation snapshots.
 - The current `Operations()` implementation already deep-copies nested path and clip data; this regression protects that isolation contract for downstream SVG/PDF serialization and callers inspecting operations.
 - Validation: the full suite was reported passing by the user before this increment; the new regression has not been executed in this environment and must be included in the next local full-suite run.
+
+
+## Increment 4362 — verify detached text and image operation snapshots
+
+- Extend snapshot-isolation coverage beyond vector paint operations to the other retained paint streams.
+- Add `TestTextAndImageOperationsReturnDeepCopiedSnapshots`, verifying that mutating returned decoded image pixels, image clip geometry, and text clip geometry cannot mutate the renderer's retained snapshots.
+- Keep production code unchanged: `ImageOperations()` and `TextOperations()` already clone pixel buffers and nested clip paths; this test locks down that API contract across all three paint-operation accessors.
+- Validation: not executed in this environment. The user reported the full suite passing before this increment; rerun `go test ./... -json -timeout=300s` to include both new snapshot-isolation tests.
