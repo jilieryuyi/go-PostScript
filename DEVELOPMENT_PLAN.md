@@ -1,8 +1,16 @@
+## Increment 4696 — preserve adjacent valid SVG glyphs during XML character replacement (2026-12-27)
+
+- Strengthen `TestRenderSVGReplacesCharactersForbiddenByXML10` to render a third, ordinary StandardEncoding glyph after two custom glyphs mapped to XML 1.0-forbidden U+0001 and U+FFFE.
+- Continue requiring well-formed XML and exactly two U+FFFD replacements; additionally assert that the following valid “C” glyph remains in the SVG text output.
+- This checks that sanitizing unsupported XML characters does not truncate or discard subsequent source glyphs.
+- **Validation: pending.** The user reports the full suite passed on the parent revision; this strengthened assertion still needs a fresh run.
+- This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4695 — keep SVG valid for XML-forbidden glyph mappings (2026-12-27)
 
 - Add an end-to-end EPS regression where custom PostScript Encoding entries resolve to U+0001 and U+FFFE, both valid Unicode scalars but forbidden in XML 1.0.
 - Verify SVG output remains well-formed XML, substitutes the forbidden characters with U+FFFD, and never emits the original invalid scalars.
-- **Validation: passed (user-reported, 2026-12-27).** The user confirms `go test ./... -json -timeout=300s` completed with all tests passing. This report applies to the repository state before Increment 4695; the new regression is pending an independent rerun.
+- **Validation: passed (user-reported, 2026-12-27).** The user confirms `go test ./... -json -timeout=300s` completed with all tests passing. The user subsequently confirmed `go test ./... -json -timeout=300s` passed with Increment 4695 present (2026-12-27); this is user-reported validation, not a test run performed by this GitHub session.
 - This GitHub editing session cannot execute Go tests or `go vet ./...`.
 
 ## Increment 4694 — cover degenerate and near-reversal affine miter calculations (2026-12-27)

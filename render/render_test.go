@@ -12662,7 +12662,7 @@ func TestRenderSVGReplacesCharactersForbiddenByXML10(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 40
 /Helvetica findfont dup /Encoding get dup 65 /uni0001 put dup 66 /uniFFFE put pop
-12 scalefont setfont 5 20 moveto (AB) show
+12 scalefont setfont 5 20 moveto (ABC) show
 %%EOF
 `)
 	var output bytes.Buffer
@@ -12674,6 +12674,9 @@ func TestRenderSVGReplacesCharactersForbiddenByXML10(t *testing.T) {
 	}
 	if got := strings.Count(output.String(), ">�</text>"); got != 2 {
 		t.Fatalf("SVG replacement glyph count = %d; want 2: %s", got, output.String())
+	}
+	if !strings.Contains(output.String(), ">C</text>") {
+		t.Fatalf("SVG did not preserve the valid glyph following XML-forbidden mappings: %s", output.String())
 	}
 	if strings.ContainsRune(output.String(), rune(1)) || strings.ContainsRune(output.String(), rune(0xfffe)) {
 		t.Fatalf("SVG leaked a character forbidden by XML 1.0: %q", output.String())
