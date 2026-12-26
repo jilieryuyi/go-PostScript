@@ -2707,6 +2707,116 @@ func TestWidthShowAddsSpacingOnlyAfterSelectedCharacter(t *testing.T) {
 	}
 }
 
+func TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance(t *testing.T) {
+	newState := func(t *testing.T, custom bool) (*State, *raster.Surface) {
+		t.Helper()
+		surface, err := raster.NewSurface(64, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if custom {
+			encoding := font.Encoding
+			encoding['B'] = "notARealGlyph"
+			font = font.WithEncoding(encoding)
+		}
+		if err := state.SetFont(font); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(10, 20); err != nil {
+			t.Fatal(err)
+		}
+		return state, surface
+	}
+
+	t.Run("ashow", func(t *testing.T) {
+		state, surface := newState(t, true)
+		if err := state.AShow([]byte("ABC"), 1, 0); err != nil {
+			t.Fatalf("AShow with mapped unknown glyph: %v", err)
+		}
+		operations := state.TextOperations()
+		if len(operations) != 3 {
+			t.Fatalf("ashow operations = %+v; want three source-preserving events", operations)
+		}
+		wantOrigins := []Point{{X: 10, Y: 20}, {X: 17.67, Y: 20}, {X: 18.67, Y: 20}}
+		for i, want := range wantOrigins {
+			if operations[i].Origin != want {
+				t.Errorf("ashow glyph %d origin = %+v; want %+v", i, operations[i].Origin, want)
+			}
+		}
+		if got := []string{operations[0].Text, operations[1].Text, operations[2].Text}; !reflect.DeepEqual(got, []string{"A", "B", "C"}) {
+			t.Fatalf("ashow source events = %q; want [A B C]", got)
+		}
+		position, err := state.TextPosition()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if math.Abs(position.X-26.34) > 1e-9 || position.Y != 20 {
+			t.Fatalf("ashow final position = %+v; want (26.34,20)", position)
+		}
+		baseline, baselineSurface := newState(t, false)
+		if err := baseline.Show([]byte("A")); err != nil {
+			t.Fatal(err)
+		}
+		if err := baseline.MoveTo(18.67, 20); err != nil {
+			t.Fatal(err)
+		}
+		if err := baseline.Show([]byte("C")); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+			t.Fatal("ashow mapped unknown glyph painted pixels or shifted neighboring glyphs")
+		}
+	})
+
+	t.Run("widthshow", func(t *testing.T) {
+		state, surface := newState(t, true)
+		if err := state.WidthShow([]byte("ABC"), 2, 0, 'B'); err != nil {
+			t.Fatalf("WidthShow with mapped unknown glyph: %v", err)
+		}
+		operations := state.TextOperations()
+		if len(operations) != 3 {
+			t.Fatalf("widthshow operations = %+v; want three source-preserving events", operations)
+		}
+		wantOrigins := []Point{{X: 10, Y: 20}, {X: 16.67, Y: 20}, {X: 18.67, Y: 20}}
+		for i, want := range wantOrigins {
+			if operations[i].Origin != want {
+				t.Errorf("widthshow glyph %d origin = %+v; want %+v", i, operations[i].Origin, want)
+			}
+		}
+		if got := []string{operations[0].Text, operations[1].Text, operations[2].Text}; !reflect.DeepEqual(got, []string{"A", "B", "C"}) {
+			t.Fatalf("widthshow source events = %q; want [A B C]", got)
+		}
+		position, err := state.TextPosition()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if math.Abs(position.X-25.34) > 1e-9 || position.Y != 20 {
+			t.Fatalf("widthshow final position = %+v; want (25.34,20)", position)
+		}
+		baseline, baselineSurface := newState(t, false)
+		if err := baseline.Show([]byte("A")); err != nil {
+			t.Fatal(err)
+		}
+		if err := baseline.MoveTo(18.67, 20); err != nil {
+			t.Fatal(err)
+		}
+		if err := baseline.Show([]byte("C")); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+			t.Fatal("widthshow mapped unknown glyph painted pixels or shifted neighboring glyphs")
+		}
+	})
+}
+
 func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	surface, err := raster.NewSurface(16, 16)
 	if err != nil { t.Fatal(err) }
