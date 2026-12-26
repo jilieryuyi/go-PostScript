@@ -1853,10 +1853,7 @@ func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.
 	if err != nil {
 		t.Fatalf("pdfContent: %v", err)
 	}
-	operators, err := pdfContentOperators(string(pdfBytes))
-	if err != nil {
-		t.Fatalf("pdfContentOperators: %v", err)
-	}
+	operators := pdfContentTokens(pdfBytes)
 	clipIndex, strokeIndex := -1, -1
 	for index, operator := range operators {
 		if index+1 < len(operators) && operator == "W" && operators[index+1] == "n" && clipIndex < 0 {
