@@ -57,12 +57,22 @@ func (s pageSelection) validate(total int) error {
 	return nil
 }
 
+func (s pageSelection) indices(total int) []int {
+	indices:=make([]int,0,total)
+	if s.all {
+		for i:=0;i<total;i++ { indices=append(indices,i) }
+		return indices
+	}
+	for _,r:=range s.ranges {
+		for page:=r.first;page<=r.last;page++ { indices=append(indices,page-1) }
+	}
+	return indices
+}
+
 func selectPageIndices(spec string,total int)([]int,error){
 	selection,err:=parsePageSelection(spec);if err!=nil{return nil,err}
 	if err:=selection.validate(total);err!=nil{return nil,err}
-	indices:=make([]int,0,total)
-	for i:=0;i<total;i++ { if selection.contains(i) { indices=append(indices,i) } }
-	return indices,nil
+	return selection.indices(total),nil
 }
 
 // RenderPNGPageSelection renders and encodes only selected pages. Unselected
