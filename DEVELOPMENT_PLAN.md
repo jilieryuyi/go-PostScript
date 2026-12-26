@@ -1,9 +1,10 @@
 ## Increment 4663 — verify clipped affine dash geometry in vector outputs (2026-12-27)
 
 - Strengthen `TestRenderEPSAffineClosedDashSeamClipAcrossBackends` beyond marker-presence checks.
-- Require the SVG document to be well-formed XML and retain multiple explicit move subpaths for the clip and dash runs.
-- Require the PDF clip operator to precede stroke painting and retain multiple explicit path subpaths, while continuing to reject native dash-array delegation.
-- **Validation pending:** run the focused render regression and the full Go test suite after this increment.
+- Require the SVG document to be well-formed XML; inspect the actual stroked path element and verify it references the clip and contains multiple explicit dash-run subpaths.
+- Require the PDF clip operator to precede stroke painting and count move operators only within the clipped stroke path, rather than including clip geometry in the assertion.
+- Continue to reject native dash-array delegation in both vector backends.
+- **Validation pending:** run the focused render regression and the full Go test suite after this increment; the GitHub editing session cannot execute Go tests or gofmt.
 
 ## Increment 4662 — correct affine closed-dash test coordinate space (2026-12-27)
 
