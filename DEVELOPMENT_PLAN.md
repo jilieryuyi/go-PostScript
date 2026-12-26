@@ -430,3 +430,10 @@
 ## Validation update — Increment 4379
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `f74651b63fa9d0b0e2f50cd38a824feb8192a151`, including the CLI execution-page-count regression across all four output formats.
+
+
+## Increment 4380 — clarify CLI execution-page semantics
+
+- Document that CLI page numbers follow execution-delivered pages, including an implicit final page, rather than relying only on DSC declarations.
+- Restore standard-library import ordering in the CLI after the selection fix.
+- Run gofmt verification and the complete Go suite before closing.
