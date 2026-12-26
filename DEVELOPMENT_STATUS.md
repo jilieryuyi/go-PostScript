@@ -4169,3 +4169,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The reported `SVG image count = 0` failures are caused by test XML structs selecting `image` only as a direct child of the SVG root. Current SVG output correctly nests paint elements under the page-level `<g transform="...">` wrapper.
 - Updated the eight SVG image test selectors to `xml:"g>image"`, preserving all existing payload, matrix, alpha, clipping, and count assertions.
 - Status: TEST FIX COMMITTED; local focused/full-suite validation pending. No Go test or vet result is claimed from the GitHub editing environment.
+
+
+## Validation correction — SVG image decoder follow-up (2026-12-26)
+
+- The user reran the suite after Increment 4604 and reported the same 10 failures, including SVG image count = 0. Therefore the xml path-selector-only change was insufficient and must not be considered fixed.
+- Replaced the path selector in all 12 SVG image test decoders with a shared token-walking UnmarshalXML helper that collects image elements at any nesting depth and retains all attributes asserted by the tests.
+- Production renderer was not changed: supplied SVG output visibly contains embedded image elements.
+- Status: decoder rewrite committed; focused/full Go test validation still pending. No test execution is available in this GitHub editing session.
