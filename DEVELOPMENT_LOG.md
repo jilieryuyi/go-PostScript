@@ -16860,3 +16860,11 @@ The initial inventory note overstated the object package production-file count. 
 - A leading `(atend)` remains a placeholder and does not conflict with the later numeric trailer value.
 - Added regression cases for matching duplicates, conflicting duplicates, and both matching/conflicting values following `(atend)`.
 - Validation pending; the user's reported full-suite pass applies to the parent revision.
+
+
+## Increment 4458 — reject conflicting DSC bounding boxes
+
+- Repeated numeric document-level and page-level BoundingBox/HiResBoundingBox declarations must agree; conflicting rectangles now return `ErrInvalidDSC` instead of silently keeping the first value.
+- `(atend)` placeholders remain supported and do not block the later numeric trailer value.
+- Added regression coverage for all four bounding-box keys and valid trailer resolution.
+- Validation pending; the user's reported full-suite pass applies to the parent revision.
