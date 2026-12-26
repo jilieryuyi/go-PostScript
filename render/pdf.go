@@ -697,6 +697,7 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				alphaValues[alpha.object] = alpha.value
 			}
 		}
+		imageReferences := pdfPageImageReferences(page)
 		for imageIndex, imageReference := range imageReferences {
 			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return ErrInvalidOptions }
