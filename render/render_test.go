@@ -24373,6 +24373,15 @@ func benchmarkSVGCurvePathFixture() []graphics.Subpath {
 	return path
 }
 
+func TestWriteSVGDocumentPreservesWriterErrorOverLaterValidationError(t *testing.T) {
+	writerErr := errors.New("header write failed")
+	events := []paintEvent{{text: &graphics.TextOperation{}}}
+	err := writeSVGDocumentWithViewport(failingSVGWriter{err: writerErr}, events, 10, 10, "", 10)
+	if !errors.Is(err, writerErr) {
+		t.Fatalf("writeSVGDocumentWithViewport() error = %v; want original writer error %v", err, writerErr)
+	}
+}
+
 func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	data := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 1 1 moveto 9 9 lineto stroke\nshowpage\n")
 	var got bytes.Buffer
