@@ -19407,7 +19407,11 @@ func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testin
 	if len(pages) != 1 || info.Pages != 1 {
 		t.Fatalf("selected page count = %d, info.Pages = %d; want 1", len(pages), info.Pages)
 	}
-	if got := pages[0].Bounds().Size(); got != image.Pt(deviceBounds.Dx(), deviceBounds.Dy()) {
+	decodedConfig, err := png.DecodeConfig(bytes.NewReader(pages[0]))
+	if err != nil {
+		t.Fatalf("decode selected PNG config: %v", err)
+	}
+	if got := image.Pt(decodedConfig.Width, decodedConfig.Height); got != image.Pt(deviceBounds.Dx(), deviceBounds.Dy()) {
 		t.Fatalf("selected raster size = %v, want compact canvas size %v",
 			got, deviceBounds.Size())
 	}
