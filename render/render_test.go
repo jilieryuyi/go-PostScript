@@ -12585,7 +12585,7 @@ func TestVectorBackendsPreserveOverlappingPartialAlphaImagePaintOrderPerPage(t *
 			}
 		}
 
-		content, _, _, resources, err := pdfContentOrderedWithImages(events, 1, 1, 1, 1)
+		content, _, resources, err := pdfContentOrderedWithImages(events, 1, 1, 1, 1)
 		if err != nil {
 			t.Fatalf("page %d build PDF image resources: %v", pageIndex+1, err)
 		}
