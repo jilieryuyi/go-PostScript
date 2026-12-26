@@ -615,3 +615,10 @@
 - Add a focused PDF content regression with a vector fill, an image XObject paint, and a second vector fill in increasing operation sequence.
 - Assert the serialized content stream retains vector → image → vector paint order, ensuring resource deduplication does not reorder or eliminate image paint events.
 - Keep this as a serializer-level integration test over the same ordered event stream consumed by PDF page generation.
+
+
+## Increment 4409 — repeated PDF image paint and resource reuse
+
+- Add two paint events using identical RGBA pixel content but independent affine placement matrices.
+- Assert the PDF serializer creates one shared image resource and preserves both `/Im1 Do` invocations.
+- Verify each paint retains its own matrix and the original operation order, while the shared SoftMask alpha samples remain intact.
