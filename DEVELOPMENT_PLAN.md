@@ -1,3 +1,11 @@
+## Increment 4653 — affine butt-cap oracle endpoint precision (2026-12-27)
+
+- Diagnosed the two reported shear/reflected-shear failures at device pixels whose centers coincide exactly with the transformed first endpoint of the test segment.
+- The inverse-mapped pixel center differs from the authored user-space endpoint by floating-point round-trip noise (on the order of a few ULPs), making the strict `projection >= 0` oracle reject a mathematically on-boundary pixel.
+- Updated only the independent test oracle: accept a 1e-12 dimensionless projection tolerance for butt-cap endpoint round trips, clamp the accepted projection to [0, 1], then retain the exact user-space half-width distance check.
+- No production raster behavior or stroke footprint threshold was relaxed. The full pixel-by-pixel coverage assertion remains.
+- **Validation pending:** this GitHub editing session cannot execute Go tests or gofmt. Run `go test ./graphics -run '^TestRasterAffineStrokeMatchesInverseMappedCoverage$' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`. Do not mark P0 complete until those runs and independent backend fidelity checks pass.
+
 ## Increment 4597 — Correct SVG nested clip reference accounting (2026-12-27)
 
 - [x] Correct the three-clip affine dashed-stroke regression: three SVG `clipPath` definitions produce two references between successive clip definitions plus one reference from the painted path to the final clip.
