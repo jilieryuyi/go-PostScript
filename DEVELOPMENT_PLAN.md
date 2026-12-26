@@ -1288,3 +1288,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This covers the failure after matrix concatenation and during staged rectangle transformation, complementing malformed-matrix and successful consecutive-paint tests.
 - Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeMatrixOverflowIsAtomic plus the existing rectstroke matrix tests; full go test ./... -json -timeout=300s; go vet ./....
 - Validation is pending execution on the updated main revision.
+
+
+## Increment 4505 — correct rectstroke optional-matrix and current-path semantics
+
+- Correct the optional matrix order to match the PostScript Language Reference: define rectangle geometry using the original CTM, then concatenate the optional matrix for stroking. The matrix affects stroke width/dash behavior, not rectangle position or shape.
+- Ensure rectstroke does not read, replace, or clear the caller's current path. Stage the temporary rectangle contours, stroke them with the effective stroke CTM, and restore the caller's path and CTM.
+- Update VM and raster/vector backend regressions that previously encoded the incorrect matrix-transforms-rectangle behavior. Add successful-path current-path preservation and combined-CTM overflow atomicity assertions.
+- Acceptance: gofmt graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go render/render_test.go; focused rectstroke VM and render tests; full go test ./... -json -timeout=300s; go vet ./....
+- Validation is pending execution on the updated main revision.
