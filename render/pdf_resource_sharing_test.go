@@ -1381,6 +1381,56 @@ func TestBuildVectorPagesPDFSerializesExactExtGStateOpacity(t *testing.T) {
 }
 
 
+func TestValidatePDFImageResourcesChecksSampleDimensionsAndNames(t *testing.T) {
+	tests := []struct {
+		name    string
+		images  []pdfImageResource
+		wantErr bool
+	}{
+		{
+			name: "valid RGB with alpha",
+			images: []pdfImageResource{{
+				Name: "Im001", Width: 2, Height: 1,
+				RGB: []byte{1, 2, 3, 4, 5, 6}, Alpha: []byte{0, 255},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			name: "valid Gray",
+			images: []pdfImageResource{{
+				Name: "Gray1", Width: 2, Height: 1,
+				Gray: []byte{10, 20}, ColorSpace: graphics.ImageColorSpaceGray,
+			}},
+		},
+		{name: "empty name", images: []pdfImageResource{{Name: "", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "delimiter in name", images: []pdfImageResource{{Name: "Im/001", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "duplicate names", images: []pdfImageResource{
+			{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB},
+			{Name: "Im1", Width: 1, Height: 1, RGB: []byte{4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB},
+		}, wantErr: true},
+		{name: "zero width", images: []pdfImageResource{{Name: "Im1", Width: 0, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "negative height", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: -1, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "RGB sample mismatch", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2}, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "Gray sample mismatch", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Gray: []byte{1, 2}, ColorSpace: graphics.ImageColorSpaceGray}}, wantErr: true},
+		{name: "unexpected RGB for Gray", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceGray}}, wantErr: true},
+		{name: "unexpected Gray for RGB", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Gray: []byte{1}, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "alpha sample mismatch", images: []pdfImageResource{{Name: "Im1", Width: 2, Height: 1, RGB: []byte{1, 2, 3, 4, 5, 6}, Alpha: []byte{1}, ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+		{name: "unsupported color space", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpace(255)}}, wantErr: true},
+		{name: "sample count overflow", images: []pdfImageResource{{Name: "Im1", Width: int(^uint(0) >> 1), Height: int(^uint(0) >> 1), ColorSpace: graphics.ImageColorSpaceRGB}}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFImageResources(test.images)
+			if test.wantErr && err == nil {
+				t.Fatal("validatePDFImageResources succeeded, want an error")
+			}
+			if !test.wantErr && err != nil {
+				t.Fatalf("validatePDFImageResources error = %v, want nil", err)
+			}
+		})
+	}
+}
+
 func TestDecodePDFFlateSamplesEnforcesExpectedLength(t *testing.T) {
 	compress := func(t *testing.T, samples []byte, trailing []byte) []byte {
 		t.Helper()
