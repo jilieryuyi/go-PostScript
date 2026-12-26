@@ -249,3 +249,11 @@
 - Add a focused regression test with path construction interleaved with `J`, `j`, and `M` operators.
 - This is a test-helper correction; no production PDF serialization behavior is changed.
 - Acceptance: `go test ./... -json -timeout=300s`, including all affine negative-dimension rectangle cases. The fix has been committed, but tests have not been executed in this environment.
+
+
+## Increment 4359 — exercise the complete PDF path-coordinate extraction chain
+
+- The reported `parse path coordinate "j"` failure is inconsistent with the current `vectorPathCoordinateValues` implementation already present on main, which treats nonnumeric PDF operator tokens as operand-stack boundaries instead of passing them to `strconv.ParseFloat` as coordinates.
+- Add a regression at the exact `pdfPathCoordinates` entry point, using a content stream with `J`, `j`, and `M` interleaved between path construction operators. This covers token extraction and path-coordinate collection together, rather than testing only the lower-level helper.
+- Keep the parser change from Increment 4358 and add this end-to-end helper regression; no production renderer change is warranted by this test-helper failure.
+- Validation: not executed in this environment. Ensure the failing local checkout is updated to main HEAD before rerunning, because the reported error matches the pre-Increment-4358 parser behavior.
