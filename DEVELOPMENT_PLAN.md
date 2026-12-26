@@ -1,3 +1,11 @@
+## Increment 4211 — benchmark resize fast paths
+
+- Added `BenchmarkResizePageSurfaceScenarios` to measure same-size row-copy, half-size bilinear downsampling, and fractional-ratio upscaling from a preinitialized 2048×2048 source.
+- Added `BenchmarkResizePageRegionSameSizeCopy` to measure copying an offset 1536×1536 crop without resampling.
+- All benchmark source initialization occurs before `ResetTimer`; benchmarks report bytes processed and allocations. The fractional upscale target remains within the default pixel budget.
+- User reported the full suite passed on the preceding Increment 4210 revision. Benchmark compilation and execution on this increment are pending; no performance figures are claimed.
+- Next: run gofmt, focused resize tests, all resize benchmarks with `-benchmem`, and the full test suite. Compare same-size copy against scaled paths and retain optimization only if correctness and measured behavior are sound.
+
 ## Increment 4210 — bypass interpolation for same-size copies
 
 - Added a no-resampling fast path to `resizePageSurface` when source and destination dimensions match. It copies each RGBA row into the newly allocated destination, avoiding X/Y sample-table allocations and all interpolation work.
