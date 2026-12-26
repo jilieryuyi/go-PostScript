@@ -1,3 +1,11 @@
+## Increment 4756 — preserve sub-picounit PDF operands (2026-12-27)
+
+- Audit of the precise-number formatter found that its absolute tolerance floor (`1e-12`) could classify a real operand such as `0.0000000000004` as harmless noise and serialize it as six-decimal zero.
+- Replace the absolute floor with a strictly relative tolerance (`abs(value) * 1e-12`). This still absorbs accumulated binary arithmetic noise at ordinary magnitudes but cannot erase small nonzero coordinates, scales, or translations merely because their absolute magnitude is small.
+- Extend the direct formatter regression to cover positive and negative 4e-13 values.
+- **Validation: pending.** The user reported the complete `go test ./... -json -timeout=300s` suite passed on the parent revision before this increment. Run the focused formatter and PDF geometry/stroke regressions, then the full suite and `go vet ./...` on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Serializer commit: `afaf57b`; regression commit: `8844ab4`.
+
 ## Increment 4755 — normalize floating-point noise in precise PDF numbers (2026-12-27)
 
 - **Failure addressed:** `TestRenderPDFPreservesSubMicroHiResPageDimensions` showed values such as `10.000000400000001` and `5.0000005000000005` in the PDF MediaBox. The previous shortest-round-trip fallback preserved binary float artifacts instead of the intended decimal geometry.
