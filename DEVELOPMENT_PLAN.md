@@ -1794,3 +1794,12 @@ Increment 4572 adds exact geometry coverage for odd-length PostScript dash array
 ## Latest P0 increment — 2026-12-26
 
 Increment 4573 adds zero-length dash-entry geometry coverage for both flattened and native line paths. It verifies `[0 2]`, `[2 0]`, and mixed `[0 2 3 1]` alternation, including exact visible endpoints and native line-segment retention. No production code changed. Focused and full test validation is pending.
+
+
+## Increment 4575 — stable dash metric for flattened paths
+
+- Replaced the flattened-path dash implementation's separate inverse-CTM calculation and absolute determinant cutoff with the shared compensated `dashMetric` used by native vector paths.
+- This prevents a nearly singular but invertible CTM from silently switching flattened paths to device-space dash lengths while native paths continue to use user-space lengths.
+- Added a regression using the smallest representable determinant above 1.0 and verifies exact expected dash endpoints for both flattened and native line paths.
+- Production and regression changes are committed to `main`. **Validation pending:** the execution environment cannot resolve `github.com`, so a local checkout could not be synchronized and `go test ./... -json -timeout=300s` / `go vet ./...` were not run on this revision. Do not treat earlier user-reported test passes as validation of this new commit.
+- Next: run the focused graphics dash test and full suite on the current HEAD; then continue P0 affine stroke reconciliation only where backend output comparisons show a concrete mismatch.
