@@ -16757,3 +16757,4 @@ The initial inventory note overstated the object package production-file count. 
 - Validation is pending on this exact commit; the user's preceding full-suite pass predates this test.
 
 - Refined PDF order validation to inspect page 2's `/Contents` stream directly; this avoids confusing image XObject data streams with the page's drawing operators.
+- Follow-up review corrected PDF object and stream delimiter literals before validation; no test execution is claimed.
