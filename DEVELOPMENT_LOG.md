@@ -17682,3 +17682,11 @@ The initial inventory note overstated the object package production-file count. 
 - This removes substring-based false positives such as a search for `"f"` matching unrelated content.
 - Commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57` (`test(render): match selected PDF paint operators exactly`).
 - **Increment 4642 validation: PENDING** focused and full test runs against this commit.
+
+
+## 2026-12-27 — Increment 4642 test correction
+
+- User reported two failures in `TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal`: the PDF assertions expected `re`, but actual content streams encode rectangles as `m/l/h/f` paths. The renderer output preserved image/text/vector order; the test's path-operator assumption was invalid.
+- Updated the multi-page and selected-page PDF checks to accept either `m` or `re` as the path start and require a later exact `f` token. Kept exact `/Im1 Do` token pairing and relative vector → image → text ordering.
+- Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b` (`test(render): accept PDF path construction operators`).
+- **Validation: PENDING** rerun of the two failing subtests and full suite.

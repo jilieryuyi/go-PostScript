@@ -2411,3 +2411,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Increment 4642 hardens the existing selected-page PDF paint-order assertion: compare complete whitespace-delimited content-stream operators, require the rectangle `re f` pair and image `/Im1 Do` pair, then assert vector → image → text order. This avoids false positives from substring matching (notably searching for the single character `f`).
 - Test commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57`.
 - **Increment 4642: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4642 correction — 2026-12-27
+
+- User-reported full-suite run exposed two failures in the new PDF order assertions: the renderer emits rectangle fills as a path sequence using `m`, `l`, `h`, `f`, not necessarily the compact `re` operator.
+- Corrected both affected assertions to recognize a path start (`m` or `re`) followed later by the fill operator `f`, while retaining exact `/Im1 Do` pairing and vector → image → text ordering.
+- Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b`.
+- **Status: CORRECTED; VALIDATION PENDING.** Re-run the two reported subtests and full suite.

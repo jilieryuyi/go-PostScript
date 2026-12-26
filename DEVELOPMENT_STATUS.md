@@ -4578,3 +4578,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57`.
 - **Status: COMMITTED; VALIDATION PENDING.**
 - Next: run the focused `TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages`, then `go test ./... -json -timeout=300s` and `go vet ./...`.
+
+
+## Increment 4642 correction — PDF path operator representation
+
+- Addressed the two user-reported failures caused by assuming PDF rectangles always use `re f`.
+- Assertions now accept a complete path beginning with `m` or `re` and ending at a later `f`, matching the renderer's emitted `m/l/h/f` rectangle representation.
+- Exact image invocation (`/Im1 Do`) and text operator checks remain in place.
+- Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b`.
+- **Status: CORRECTED; VALIDATION PENDING.**
