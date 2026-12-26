@@ -2456,7 +2456,7 @@ func TestImageDictionaryProcedureDataSourceHonorsExecutionBudget(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 12)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 	if err != nil {
 		t.Fatal(err)
 	}
