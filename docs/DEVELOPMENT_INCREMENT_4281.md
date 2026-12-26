@@ -72,3 +72,15 @@ The user reported the full suite passed after Increment 4284. The benchmark has 
     go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4286 — in-place PDF xref validation
+
+Replaced the expected-table `bytes.Buffer` construction in `validatePDFCrossReference` with direct sequential comparisons against the existing serialized xref bytes. Numeric values use a reusable fixed-size local buffer, avoiding a second full xref-table copy and per-entry formatting calls. Added regression cases for malformed padding, generation numbers, trailing data, negative offsets, and over-width offsets.
+
+The user reported the full test suite passed after Increment 4285. This increment has not yet been run locally. Suggested verification:
+
+    gofmt -w render/pdf.go render/render_test.go
+    go test ./render -run '^TestValidatePDFCrossReference$' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
