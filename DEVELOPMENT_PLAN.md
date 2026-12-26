@@ -1,3 +1,10 @@
+## Increment 4695 — keep SVG valid for XML-forbidden glyph mappings (2026-12-27)
+
+- Add an end-to-end EPS regression where custom PostScript Encoding entries resolve to U+0001 and U+FFFE, both valid Unicode scalars but forbidden in XML 1.0.
+- Verify SVG output remains well-formed XML, substitutes the forbidden characters with U+FFFD, and never emits the original invalid scalars.
+- **Validation: passed (user-reported, 2026-12-27).** The user confirms `go test ./... -json -timeout=300s` completed with all tests passing. This report applies to the repository state before Increment 4695; the new regression is pending an independent rerun.
+- This GitHub editing session cannot execute Go tests or `go vet ./...`.
+
 ## Increment 4694 — cover degenerate and near-reversal affine miter calculations (2026-12-27)
 
 - Add direct regression coverage for right-angle miter ratio, straight continuation, exact reversal, zero-length segments, and non-finite endpoints.

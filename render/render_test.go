@@ -12655,6 +12655,31 @@ func TestSVGTextFromEncodingRejectsUndefinedGlyphNames(t *testing.T) {
 	}
 }
 
+func TestRenderSVGReplacesCharactersForbiddenByXML10(t *testing.T) {
+	// PostScript glyph names can map to valid Unicode scalars that XML 1.0
+	// cannot represent (for example, C0 controls and Unicode noncharacters).
+	// SVG must remain parseable rather than leaking those scalars into markup.
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /uni0001 put dup 66 /uniFFFE put pop
+12 scalefont setfont 5 20 moveto (AB) show
+%%EOF
+`)
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with XML-forbidden glyph mappings: %v", err)
+	}
+	if err := xml.Unmarshal(output.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("SVG containing XML-forbidden glyph mappings is not well-formed XML: %v\n%s", err, output.String())
+	}
+	if got := strings.Count(output.String(), ">�</text>"); got != 2 {
+		t.Fatalf("SVG replacement glyph count = %d; want 2: %s", got, output.String())
+	}
+	if strings.ContainsRune(output.String(), rune(1)) || strings.ContainsRune(output.String(), rune(0xfffe)) {
+		t.Fatalf("SVG leaked a character forbidden by XML 1.0: %q", output.String())
+	}
+}
+
 func TestSVGTextFromEncodingUsesStandardEncodingByDefault(t *testing.T) {
 	operation := graphics.TextOperation{Text: "A"}
 	got, ok := svgTextFromEncoding(operation)

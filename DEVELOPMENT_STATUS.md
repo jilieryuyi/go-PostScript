@@ -1,3 +1,10 @@
+## Increment 4695 — SVG XML character-safety regression (2026-12-27)
+
+- Added `TestRenderSVGReplacesCharactersForbiddenByXML10`: an EPS custom Encoding maps two source glyphs to U+0001 and U+FFFE.
+- The test requires the rendered SVG to parse with Go's XML decoder, replace each XML-forbidden scalar with U+FFFD, and contain neither original forbidden scalar.
+- The user's full-suite pass (`go test ./... -json -timeout=300s`) was reported before this new test was added. Increment 4695 is **PENDING VALIDATION**.
+- This GitHub editing session did not run Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4694 — affine miter calculation edge-case regression validated (2026-12-27)
 
 - Covers right-angle miter ratio, straight continuation, exact reversal, zero-length segments, and non-finite endpoints.
