@@ -4208,6 +4208,79 @@ func TestRasterHairlineMiterJoinSurvivesNonUniformCTM(t *testing.T) {
 	}
 }
 
+func TestRasterAffineMiterLimitBevelsTransformedJoin(t *testing.T) {
+	cases := []struct {
+		name   string
+		matrix Matrix
+		sample image.Point
+	}{
+		{
+			name:   "non_uniform_shear",
+			matrix: Matrix{A: 2, B: 0.5, C: 0.75, D: 1.5, TX: 8, TY: 5},
+			sample: image.Pt(67, 48),
+		},
+		{
+			name:   "reflected_shear",
+			matrix: Matrix{A: -2, B: 0.5, C: 0.75, D: 1.5, TX: 60, TY: 5},
+			sample: image.Pt(33, 48),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			render := func(miterLimit float64) *image.RGBA {
+				surface, err := raster.NewSurface(96, 80)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetCTM(tc.matrix); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineWidth(4); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineCap(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineJoin(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetMiterLimit(miterLimit); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.MoveTo(8, 20); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(20, 20); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(20, 8); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Stroke(); err != nil {
+					t.Fatal(err)
+				}
+				return surface.RGBA()
+			}
+
+			// A 90-degree join has a sqrt(2) miter ratio. The selected
+			// pixel maps into the miter wedge but outside the bevel fallback.
+			beveled := render(1.2)
+			if got := beveled.RGBAAt(tc.sample.X, tc.sample.Y).A; got != 0 {
+				t.Fatalf("miter-limit bevel fallback painted outer miter pixel (%d,%d): alpha=%d", tc.sample.X, tc.sample.Y, got)
+			}
+			mitered := render(2)
+			if got := mitered.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
+				t.Fatalf("permitted miter omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+			}
+		})
+	}
+}
+
 func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
 			surface, err := raster.NewSurface(32, 40)
