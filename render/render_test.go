@@ -16291,7 +16291,7 @@ showpage
 // painted after the final showpage is treated as its own page by every backend,
 // including page selection and page-local vector resources.
 func TestSelectedBackendsIncludeFinalUndeliveredPaintedPage(t *testing.T) {
-	source := []byte(\`%!PS-Adobe-3.0
+	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 3
 %%BoundingBox: 0 0 8 8
 %%EndComments
@@ -16307,7 +16307,7 @@ showpage
 /Helvetica findfont 10 scalefont setfont
 0 1 moveto (C) show
 %%EOF
-\`)
+`)
 	options := Options{Width: 32, Height: 32}
 
 	fullPNG, pngInfo, err := RenderPNGPages(source, options)
