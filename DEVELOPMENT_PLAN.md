@@ -2489,3 +2489,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Move the outer-join coverage sample from (20,21) to (20,22), based on the transformed bevel triangle and pixel-center sampling convention.
 - [ ] Verify all three join styles and the full Go test suite in CI or a Go-capable checkout.
+
+## Increment 4646 — join-style-specific affine pixel assertions (2026-12-27)
+
+- [x] Use a sample inside the miter intersection wedge for miter joins.
+- [x] Use a sample inside the round/bevel corner coverage for round and bevel joins.
+- [ ] Verify TestRasterStrokeJoinsFollowNonUniformCTM and the complete Go test suite.

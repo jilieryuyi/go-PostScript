@@ -4658,3 +4658,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The previous (20,21) pixel center lies outside the bevel triangle; the failure was an invalid sample expectation, not evidence of missing bevel coverage.
 - Kept the miter, round, and bevel style loop and common join-coverage assertion.
 - **Validation pending:** run the focused test and full go test ./... -json -timeout=300s; no execution/pass is claimed here.
+
+## Increment 4646 — assert join-style-specific affine footprints
+
+- Refined TestRasterStrokeJoinsFollowNonUniformCTM to use a geometry-appropriate pixel for each join style.
+- Miter samples its transformed miter extension at (21,21); round and bevel sample the corner region at (20,22).
+- This avoids asserting that a single pixel must belong to geometrically different miter and bevel wedges.
+- The preceding Increment 4645 coordinate-only correction is superseded by this per-style assertion.
+- **Validation pending:** run the focused test and full Go suite; no test execution/pass is claimed here.

@@ -4003,10 +4003,15 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			if err := state.LineTo(10, 8); err != nil { t.Fatal(err) }
 			if err := state.LineTo(10, 14); err != nil { t.Fatal(err) }
 			if err := state.Stroke(); err != nil { t.Fatal(err) }
-			// This pixel lies in the outer join wedge, beyond both butt-capped
-			// segment ends. Its coverage must follow the transformed user-space join.
-			if got := surface.RGBA().RGBAAt(20, 22).A; got == 0 {
-				t.Fatalf("join style %d omitted transformed outer join pixel", join)
+			// Each join style has a different outer footprint: miter extends
+			// toward the miter intersection, while round and bevel cover the
+			// corner near the vertex. Sample inside each transformed shape.
+			sample := image.Point{X: 20, Y: 22}
+			if join == 0 {
+				sample = image.Point{X: 21, Y: 21}
+			}
+			if got := surface.RGBA().RGBAAt(sample.X, sample.Y).A; got == 0 {
+				t.Fatalf("join style %d omitted transformed outer join pixel at %v", join, sample)
 			}
 	}
 }
