@@ -218,3 +218,37 @@ func TestRunSelectsRequestedPDFPage(t *testing.T) {
 	if !strings.Contains(pdf, "/Count 1") || !strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") { t.Fatalf("PDF does not contain selected page: %s", pdf) }
 	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("PDF contains unselected page-one content") }
 }
+
+
+func TestRunSelectsOriginalPageNumbersAcrossOutputBackends(t *testing.T) {
+	dir := t.TempDir()
+	input := `%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: one 1
+1 0 0 setrgbcolor 1 1 9 9 rectfill showpage
+%%Page: two 2
+0 0 1 setrgbcolor 1 1 9 9 rectfill showpage
+%%Page: three 3
+0 1 0 setrgbcolor 1 1 9 9 rectfill showpage
+%%EOF
+`
+	for _, format := range []string{"png", "jpg", "svg"} {
+		t.Run(format, func(t *testing.T) {
+			output := filepath.Join(dir, "selected."+format)
+			var stdout, stderr bytes.Buffer
+			args := []string{"-o", output, "-format", format, "-pages", "3,1", "-width", "20", "-height", "20", "-"}
+			if err := run(args, strings.NewReader(input), &stdout, &stderr); err != nil {
+				t.Fatalf("run() error = %v; stderr = %q", err, stderr.String())
+			}
+			for _, page := range []int{1, 3} {
+				path := pageOutputPath(output, page)
+				if _, err := os.Stat(path); err != nil { t.Fatalf("expected selected page output %q: %v", path, err) }
+			}
+			if _, err := os.Stat(pageOutputPath(output, 2)); !os.IsNotExist(err) {
+				t.Fatalf("unselected page output unexpectedly exists: %v", err)
+			}
+		})
+	}
+}
