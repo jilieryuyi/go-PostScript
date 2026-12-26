@@ -2891,3 +2891,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - `%%Pages` now rejects empty, multi-token, fractional, negative, and non-numeric declarations while retaining `(atend)` support.
 - Added malformed-count regression cases. New tests have not been executed in this environment.
+
+
+## Increment 4456 — DSC explicit zero-page metadata
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Explicit `%%Pages: 0` is preserved; page-section inference now runs only when no numeric declaration was encountered.
+- Added tests for `(atend)` trailer count, inferred `(atend)`, and explicit zero.
