@@ -122,3 +122,12 @@
 - Add an EPS conversion regression for a zero-height rectangle followed by a full-page paint.
 - Assert that PNG output remains fully transparent and SVG/PDF retain the empty clipping operation without allowing paint to escape.
 - Acceptance: focused zero-height clipping test and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4345 — verify zero-area rectclip across output backends
+
+- Add an EPS integration fixture using `rectclip` with both dimensions zero.
+- Verify that PNG remains fully transparent after a subsequent full-page fill, and that SVG/PDF preserve the degenerate clipping operation.
+- Keep the regression in the existing render integration test file.
+- Acceptance: focused zero-area rectclip test and `go test ./... -json -timeout=300s`.
+- Follow-up: validate finite operand, endpoint-overflow, and CTM-overflow handling for `rectclip` across VM and graphics layers.
