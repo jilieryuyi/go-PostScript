@@ -3421,3 +3421,19 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `5717ab63e92b6a42cae4584d173edd50d8075944`.
 - **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision `9bd6f41d2eec56cee68ed28431d1fcc465abc0dd`. The new test has not yet been run in this environment.
 - **Next:** run the focused resource-sharing test and full Go suite on the new revision; then prioritize output fidelity and image resource behavior over further isolated validator-only coverage.
+
+
+## Validation update — Increment 4401 (2026-12-26)
+
+- **Status:** full-suite validation passed on main revision `3e430ebd0da0c528c8959d47e4d45c388b348782`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- This validates the Increment 4401 raster PDF image-object sharing integration regression and closes Increment 4401 validation.
+
+## Increment 4402 — PDF image digest and serialized-sample identity (2026-12-26)
+
+- **Status:** regression test committed; validation pending on the new revision.
+- Add `TestPDFImagePixelsDigestMatchesSerializedColorSamples` in the existing PDF resource-sharing test module.
+- Verify DeviceGray digest ignores green/blue samples that are not serialized, DeviceRGB digest retains all RGB channels, alpha differences remain identity-significant, non-zero image bounds work, and opaque images do not claim an alpha plane.
+- Commits: `5103b9098a6627832c547424ea4fb0ecb4108a1b` (test), `75f723e3934f22e8dc8c7719b5f3ef24768e338c` (premultiplied fixture correction).
+- **Validation baseline:** user confirmed `go test ./... -json -timeout=300s` passed on preceding revision `3e430ebd0da0c528c8959d47e4d45c388b348782`. The new Increment 4402 test has not yet been run.
+- **Next:** validate the focused PDF resource-sharing tests and full Go suite, then prioritize an end-to-end PDF open/render comparison against source raster content rather than more isolated identity checks.
