@@ -12,6 +12,47 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestPDFImagePixelsDigestMatchesSerializedColorSamples(t *testing.T) {
+	first := image.NewRGBA(image.Rect(3, 5, 5, 6))
+	first.SetRGBA(3, 5, color.RGBA{R: 90, G: 20, B: 10, A: 128})
+	first.SetRGBA(4, 5, color.RGBA{R: 40, G: 70, B: 100, A: 255})
+
+	sameGraySamples := image.NewRGBA(image.Rect(3, 5, 5, 6))
+	sameGraySamples.SetRGBA(3, 5, color.RGBA{R: 90, G: 220, B: 190, A: 128})
+	sameGraySamples.SetRGBA(4, 5, color.RGBA{R: 40, G: 10, B: 5, A: 255})
+
+	firstGray, firstHasAlpha := pdfImagePixelsDigestWithColorSpace(first, graphics.ImageColorSpaceGray)
+	secondGray, secondHasAlpha := pdfImagePixelsDigestWithColorSpace(sameGraySamples, graphics.ImageColorSpaceGray)
+	if !firstHasAlpha || !secondHasAlpha {
+		t.Fatal("translucent DeviceGray images must report alpha")
+	}
+	if firstGray != secondGray {
+		t.Fatal("DeviceGray resource identity must depend on serialized red samples and alpha, not discarded green/blue channels")
+	}
+	firstRGB, _ := pdfImagePixelsDigestWithColorSpace(first, graphics.ImageColorSpaceRGB)
+	secondRGB, _ := pdfImagePixelsDigestWithColorSpace(sameGraySamples, graphics.ImageColorSpaceRGB)
+	if firstRGB == secondRGB {
+		t.Fatal("DeviceRGB resources with different green/blue samples unexpectedly share identity")
+	}
+
+	differentAlpha := image.NewRGBA(image.Rect(3, 5, 5, 6))
+	differentAlpha.SetRGBA(3, 5, color.RGBA{R: 90, G: 20, B: 10, A: 96})
+	differentAlpha.SetRGBA(4, 5, color.RGBA{R: 40, G: 70, B: 100, A: 255})
+	differentGray, _ := pdfImagePixelsDigestWithColorSpace(differentAlpha, graphics.ImageColorSpaceGray)
+	if firstGray == differentGray {
+		t.Fatal("DeviceGray resources with different alpha samples unexpectedly share identity")
+	}
+
+	opaque := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	opaque.SetRGBA(0, 0, color.RGBA{R: 1, G: 2, B: 3, A: 255})
+	if _, hasAlpha := pdfImagePixelsDigestWithColorSpace(opaque, graphics.ImageColorSpaceRGB); hasAlpha {
+		t.Fatal("opaque image unexpectedly reports an alpha plane")
+	}
+	if _, hasAlpha := pdfImagePixelsAlphaDigest(opaque); hasAlpha {
+		t.Fatal("opaque image unexpectedly has an alpha digest")
+	}
+}
+
 func TestSharePDFPageImageSamplesReusesOnlyIdenticalResources(t *testing.T) {
 	first := pdfImageResource{
 		Name: "Im1", Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
