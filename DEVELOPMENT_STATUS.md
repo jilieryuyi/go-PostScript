@@ -2442,3 +2442,12 @@
 - **Coverage:** a two-page source brackets xshow glyphs on page 1 and yshow glyphs on page 2 with vector strokes; SVG page documents and PDF content are checked for path → first glyph → second glyph → path ordering.
 - **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderArrayShowGlyphsPreservePaintOrderAcrossPages$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - **Next:** validate this cross-backend ordering regression and only change production sequencing if it exposes a real defect.
+
+
+## Increment 4261 — Level 2 DeviceGray procedure image conversion
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Baseline:** user reports the full Go suite passes on `efc15e7141a2077a2666a770a206716c8f07c44e`.
+- **Coverage:** a two-pixel ImageType 1 DeviceGray image reads samples from a procedure DataSource; PNG and embedded SVG PNG must preserve exact gray values, JPEG is checked within lossy tolerance, and the PDF DeviceGray stream must preserve exact samples.
+- **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- **Next:** validate this cross-backend contract and continue source-driven Level 2 image coverage.
