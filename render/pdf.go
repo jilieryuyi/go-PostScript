@@ -139,6 +139,10 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	}
 	if err := parsedSelection.validate(deliveredPages); err != nil { return info, err }
 	if len(pages) == 0 { return info, ErrInvalidOptions }
+	// Cross-page deduplication is complete. Drop its hash indexes before
+	// PDF object construction; page resources still own the canonical samples.
+	imageSamples.release()
+
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
