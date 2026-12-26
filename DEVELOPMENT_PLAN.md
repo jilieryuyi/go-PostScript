@@ -828,3 +828,10 @@
 - Added a test-only extractor that locates the exact generation-zero indirect object, verifies its stream delimiters, and returns a copy of the payload without the serializer's trailing newline.
 - The helper fails with focused diagnostics for invalid object numbers, missing objects, or malformed stream boundaries rather than silently comparing empty content.
 - Validation: inspected the current main source and confirmed the seven call sites and missing definition; this GitHub editing environment cannot execute Go tests. Run the focused selection tests and `go test ./... -json -timeout=300s` in the checkout at the committed HEAD.
+
+
+## Increment 4436 — correct PDF test helper stream delimiters
+
+- Corrected the Go string literals in the new page-content test helper so they match actual newline-delimited PDF object and stream markers (rather than literal backslash-plus-n characters).
+- This is a source-level follow-up to Increment 4435; the previous helper version would have failed to locate valid generated streams.
+- Validation: inspected the committed source and corrected all three delimiters; Go tests remain to be run in the user's checkout.

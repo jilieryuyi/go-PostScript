@@ -17390,18 +17390,18 @@ func pdfPageContentForSelectionTest(t *testing.T, output []byte, objectNumber in
 	if objectNumber <= 0 {
 		t.Fatalf("invalid PDF content object number %d", objectNumber)
 	}
-	objectHeader := []byte(fmt.Sprintf("%d 0 obj\\n", objectNumber))
+	objectHeader := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
 	objectStart := bytes.Index(output, objectHeader)
 	if objectStart < 0 {
 		t.Fatalf("PDF content object %d not found", objectNumber)
 	}
-	streamMarker := []byte("\\nstream\\n")
+	streamMarker := []byte("\nstream\n")
 	streamStart := bytes.Index(output[objectStart+len(objectHeader):], streamMarker)
 	if streamStart < 0 {
 		t.Fatalf("PDF content object %d has no stream", objectNumber)
 	}
 	streamStart += objectStart + len(objectHeader) + len(streamMarker)
-	streamEnd := bytes.Index(output[streamStart:], []byte("\\nendstream"))
+	streamEnd := bytes.Index(output[streamStart:], []byte("\nendstream"))
 	if streamEnd < 0 {
 		t.Fatalf("PDF content object %d has no endstream marker", objectNumber)
 	}
