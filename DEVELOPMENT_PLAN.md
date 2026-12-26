@@ -677,3 +677,11 @@
 - Reject reuse of one ExtGState object number for different opacity values.
 - Confirm distinct ExtGState objects may represent the same opacity without being conflated.
 - Test-only regression coverage; production serializer behavior and format-support claims remain unchanged. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
+
+
+## Increment 4417 — validate serialized PDF ExtGState opacity
+
+- Strengthen the written-PDF resource validator: each ExtGState must contain exactly one /ca and /CA entry, and both values must match the alpha resource's expected six-decimal opacity.
+- Add end-to-end vector PDF serialization coverage for alpha values 0, 1, 128, and 255, checking the actual ExtGState dictionary bytes.
+- This closes a validation gap: previous checks verified the ExtGState object type and resource reference, but did not verify that the serialized fill/stroke opacity matched the resource identity.
+- The user reports the full Go test suite passed before this increment. New code and tests have not been executed locally in the available GitHub editing environment.
