@@ -107,3 +107,32 @@ func TestSelectedPageDeliveryHonorsCancellation(t *testing.T) {
 		})
 	}
 }
+
+type cancelOnWriteWriter struct {
+	cancel context.CancelFunc
+	writes int
+}
+
+func (writer *cancelOnWriteWriter) Write(data []byte) (int, error) {
+	writer.writes++
+	if writer.writes == 1 {
+		writer.cancel()
+	}
+	return len(data), nil
+}
+
+func TestSVGContextWriterStopsAfterCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	output := &cancelOnWriteWriter{cancel: cancel}
+	writer := svgContextWriter{ctx: ctx, writer: output}
+	if n, err := writer.Write([]byte("first")); err != nil || n != len("first") {
+		t.Fatalf("first SVG write = (%d, %v); want (%d, nil)", n, err, len("first"))
+	}
+	if n, err := writer.Write([]byte("second")); !errors.Is(err, context.Canceled) || n != 0 {
+		t.Fatalf("second SVG write = (%d, %v); want (0, context.Canceled)", n, err)
+	}
+	if output.writes != 1 {
+		t.Fatalf("underlying writer calls = %d; want 1 after cancellation", output.writes)
+	}
+}
