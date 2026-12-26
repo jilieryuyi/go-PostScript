@@ -15573,13 +15573,110 @@ func vectorPathCoordinateValues(tokens []string) ([]float64, error) {
 	return values, nil
 }
 
+func svgPathCoordinateValues(data string) ([]float64, error) {
+	// SVG path data places commands before their parameters, unlike PDF
+	// content streams. Tokenize command letters and numbers independently so
+	// both spaced and compact forms (for example, "M1,2L3,4") are accepted.
+	tokens := make([]string, 0, len(data)/2)
+	for index := 0; index < len(data); {
+		char := data[index]
+		if char == ',' || char == ' ' || char == '\n' || char == '\r' || char == '\t' {
+			index++
+			continue
+		}
+		if (char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z') {
+			tokens = append(tokens, string(char))
+			index++
+			continue
+		}
+
+		start := index
+		if char == '+' || char == '-' {
+			index++
+		}
+		digits := 0
+		for index < len(data) && data[index] >= '0' && data[index] <= '9' {
+			index++
+			digits++
+		}
+		if index < len(data) && data[index] == '.' {
+			index++
+			for index < len(data) && data[index] >= '0' && data[index] <= '9' {
+				index++
+				digits++
+			}
+		}
+		if digits == 0 {
+			return nil, fmt.Errorf("invalid SVG path data near %q", data[start:])
+		}
+		if index < len(data) && (data[index] == 'e' || data[index] == 'E') {
+			exponent := index
+			index++
+			if index < len(data) && (data[index] == '+' || data[index] == '-') {
+				index++
+			}
+			exponentDigits := 0
+			for index < len(data) && data[index] >= '0' && data[index] <= '9' {
+				index++
+				exponentDigits++
+			}
+			if exponentDigits == 0 {
+				return nil, fmt.Errorf("invalid SVG exponent near %q", data[exponent:])
+			}
+		}
+		tokens = append(tokens, data[start:index])
+	}
+
+	var values []float64
+	for index := 0; index < len(tokens); {
+		command := tokens[index]
+		index++
+		count := 0
+		switch command {
+		case "M", "m", "L", "l":
+			count = 2
+		case "C", "c":
+			count = 6
+		case "Z", "z":
+			continue
+		default:
+			return nil, fmt.Errorf("unsupported SVG path command %q", command)
+		}
+
+		start := index
+		for index < len(tokens) {
+			token := tokens[index]
+			if len(token) == 1 && ((token[0] >= 'A' && token[0] <= 'Z') || (token[0] >= 'a' && token[0] <= 'z')) {
+				break
+			}
+			index++
+		}
+		if (index-start)%count != 0 {
+			return nil, fmt.Errorf("SVG path command %q has %d parameters; expected a multiple of %d", command, index-start, count)
+		}
+		for _, raw := range tokens[start:index] {
+			value, err := strconv.ParseFloat(raw, 64)
+			if err != nil {
+				return nil, fmt.Errorf("parse SVG path coordinate %q: %w", raw, err)
+			}
+			values = append(values, value)
+		}
+	}
+	sort.Float64s(values)
+	return values, nil
+}
+
 func svgFirstPathCoordinates(source string) ([]float64, error) {
 	start := strings.Index(source, "<path d=\"")
-	if start < 0 { return nil, fmt.Errorf("SVG path data not found") }
+	if start < 0 {
+		return nil, fmt.Errorf("SVG path data not found")
+	}
 	start += len("<path d=\"")
 	end := strings.Index(source[start:], "\"")
-	if end < 0 { return nil, fmt.Errorf("SVG path data terminator not found") }
-	return vectorPathCoordinateValues(strings.Fields(source[start:start+end]))
+	if end < 0 {
+		return nil, fmt.Errorf("SVG path data terminator not found")
+	}
+	return svgPathCoordinateValues(source[start : start+end])
 }
 
 func pdfPathCoordinates(source string) ([]float64, error) {
