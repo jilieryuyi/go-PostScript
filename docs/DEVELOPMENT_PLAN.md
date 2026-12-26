@@ -12265,3 +12265,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Run `go test ./... -json -timeout=300s` (user-reported all tests passed on the resulting main revision).
 - [ ] Run `gofmt -w render/render_test.go`, the focused SVG XML attribute test, and `go vet ./...`.
 - **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.** The existing production sanitizer already performs the XML 1.0 filtering; this increment closes a regression gap.
+
+
+## Increment 4713 — detect short writes in SVG PNG data URIs (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for the prior SVG XML control-character regression and the unused-import correction (Increment 4711/4712).
+- [x] Add a complete-string writer helper that retries positive partial writes and returns `io.ErrShortWrite` on zero progress or invalid write counts.
+- [x] Use the helper for both the PNG data-URI prefix and closing quote, preventing silently truncated SVG attributes with non-conforming custom writers.
+- [x] Add regressions for a short prefix write and a short final-quote write.
+- [ ] Run gofmt on `render/svg.go` and `render/render_test.go`.
+- [ ] Run `go test ./render -run '^(TestWriteSVGPNGDataURIStreamsTransparentImage|TestWriteSVGPNGDataURIRejectsShortWrites)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass predates this increment and does not validate these new changes. GitHub source editing cannot execute Go commands.
+- **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
