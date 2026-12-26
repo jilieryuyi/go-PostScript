@@ -18426,3 +18426,74 @@ func TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends(t *testing.
 		t.Fatal("PDF backend ignored the rotated current transformation matrix")
 	}
 }
+
+
+// TestRenderRectStrokePreservesLineStyleAcrossBackends verifies that rectstroke
+// carries the active width, cap, join, and miter limit into raster and vector
+// output rather than treating rectangle outlines as a special unstyled path.
+func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 20
+4 setlinewidth
+2 setlinecap
+2 setlinejoin
+3 setmiterlimit
+0 0 1 setrgbcolor
+3 3 12 10 rectstroke
+%%EOF
+`)
+
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render styled rectstroke: %v", err)
+	}
+	pixels := surface.RGBA()
+	// The 4-unit outline is centered on the rectangle boundary. These points
+	// distinguish the requested width from a one-unit default stroke.
+	for _, point := range []image.Point{{X: 3, Y: 12}, {X: 14, Y: 12}, {X: 8, Y: 3}} {
+		got := pixels.RGBAAt(point.X, point.Y)
+		if got != (color.RGBA{B: 255, A: 255}) {
+			t.Errorf("styled rectstroke edge at %v = %+v; want opaque blue", point, got)
+		}
+	}
+	if got := pixels.RGBAAt(8, 12); got.A != 0 {
+		t.Fatalf("styled rectstroke interior = %+v; want unpainted interior", got)
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG styled rectstroke: %v", err)
+	}
+	for _, fragment := range []string{
+		`stroke-width="4.000000"`,
+		`stroke-linecap="square"`,
+		`stroke-linejoin="bevel"`,
+		`stroke-miterlimit="3.000000"`,
+		`stroke="#0000ff"`,
+	} {
+		if !strings.Contains(svg.String(), fragment) {
+			t.Errorf("SVG styled rectstroke missing %q: %s", fragment, svg.String())
+		}
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF styled rectstroke: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF styled rectstroke operators: %v", err)
+	}
+	for _, sequence := range [][]string{
+		{"4.000000", "w"},
+		{"2", "J"},
+		{"2", "j"},
+		{"3.000000", "M"},
+		{"0.000000", "0.000000", "1.000000", "RG"},
+		{"S"},
+	} {
+		if !containsOperatorSequence(operators, sequence...) {
+			t.Errorf("PDF styled rectstroke missing operator sequence %v: %v", sequence, operators)
+		}
+	}
+}
