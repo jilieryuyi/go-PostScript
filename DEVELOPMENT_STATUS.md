@@ -3562,3 +3562,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `1569738e42d7404297e2d472c0d63b00a2f103a9`.
 - No production code changed.
 - **Validation:** pending focused and full Go tests on the resulting HEAD.
+
+
+## Validation update — Increment 4408 (2026-12-26)
+
+- **Status:** full-suite validation passed, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- **Validated HEAD:** `6e39b9f9bc34baa168bb33ab244879237271b8bd`.
+- This confirms the interleaved vector → image → vector PDF paint-order regression on that revision.
