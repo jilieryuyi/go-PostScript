@@ -71,7 +71,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := pageState.Surface().Bounds()
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), surfaceBounds, pageBounds)
+			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(bounds.Dy()), surfaceBounds, pageBounds)
 			if err != nil { return err }
 			selectedPages[pageIndex] = svg
 		}
@@ -89,7 +89,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := surface.Bounds()
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), surfaceBounds, pageBounds)
+			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(bounds.Dy()), surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
 			selectedPages[finalIndex] = svg
 		}
@@ -106,24 +106,31 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 }
 
 func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, deviceBounds, pageBounds document.Box) ([]byte, error) {
-	if pixelWidth <= 0 || pixelHeight <= 0 ||
-		!finite(deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
-			pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+	if pixelWidth <= 0 || pixelHeight <= 0 || deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	return renderSVGDocumentForPageAtScale(events,
+		float64(pixelWidth)/deviceBounds.Width(), float64(pixelHeight)/deviceBounds.Height(),
+		float64(pixelHeight), deviceBounds, pageBounds)
+}
+
+func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
+	if !finite(scaleX, scaleY, clipHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
+		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	scaleX := float64(pixelWidth) / deviceBounds.Width()
-	scaleY := float64(pixelHeight) / deviceBounds.Height()
 	width := pageBounds.Width() * scaleX
 	height := pageBounds.Height() * scaleY
 	translateX := (deviceBounds.LLX - pageBounds.LLX) * scaleX
 	translateY := (pageBounds.URY - deviceBounds.URY) * scaleY
-	if !finite(scaleX, scaleY, width, height, translateX, translateY) || width <= 0 || height <= 0 {
+	if !finite(width, height, translateX, translateY) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
-	return renderSVGDocumentWithViewport(events, width, height, transform, float64(pixelHeight))
+	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
 
 func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, transform string, clipHeight float64) ([]byte, error) {
