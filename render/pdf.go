@@ -884,6 +884,21 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return -1
 	}
+	findPDFLengthIndex := func(body []byte) (int, bool) {
+		lengthMarker := []byte("/Length ")
+		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
+			candidate := bytes.Index(body[searchFrom:], lengthMarker)
+			if candidate < 0 {
+				return 0, false
+			}
+			candidate += searchFrom
+			if isPDFSyntaxPosition(body, candidate) {
+				return candidate, true
+			}
+			searchFrom = candidate + 1
+		}
+		return 0, false
+	}
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
 		for searchFrom := 0; searchFrom <= len(body)-len(streamToken); {
@@ -994,9 +1009,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// validated direct-length Flate stream. Stream boundaries are derived
 	// from /Length, never by searching binary payloads for endstream.
 	decodeFlateStream := func(body []byte) ([]byte, error) {
-		lengthIndex := bytes.Index(body, []byte("/Length "))
+		lengthIndex, lengthFound := findPDFLengthIndex(body)
 		streamStart, streamFound := findPDFStreamStart(body)
-		if lengthIndex < 0 || !streamFound || lengthIndex > streamStart {
+		if !lengthFound || !streamFound || lengthIndex > streamStart {
 			return nil, ErrInvalidOptions
 		}
 		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamStart]))
