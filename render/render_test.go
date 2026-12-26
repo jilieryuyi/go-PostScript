@@ -1680,6 +1680,14 @@ newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath 1 0 0 setrgbcolor 
 	if err := xml.Unmarshal(output.Bytes(), new(struct{})); err != nil {
 		t.Fatalf("SVG is not well-formed XML: %v", err)
 	}
+
+	var explicitlySized bytes.Buffer
+	if _, err := RenderSVG(source, &explicitlySized, Options{Width: 21, Height: 8}); err != nil {
+		t.Fatalf("RenderSVG with explicit dimensions: %v", err)
+	}
+	if !strings.Contains(explicitlySized.String(), `width="21" height="8" viewBox="0 0 21 8"`) {
+		t.Fatalf("explicit SVG dimensions were not retained: %s", explicitlySized.String())
+	}
 }
 
 func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
