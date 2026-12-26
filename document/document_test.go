@@ -778,7 +778,7 @@ func TestParseDSCRejectsUnbalancedEmbeddedDocumentSections(t *testing.T) {
 func TestExtractPostScriptSupportsOutOfOrderDOSSections(t *testing.T) {
 	wmf := []byte("WMF preview bytes")
 	tiff := []byte("TIFF preview bytes")
-	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 12 12\\nshowpage\\n")
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 12\nshowpage\n")
 
 	wmfOffset := uint32(dosEPSHeaderSize)
 	tiffOffset := wmfOffset + uint32(len(wmf))
