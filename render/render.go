@@ -802,9 +802,6 @@ func RenderPNGPages(data []byte, options Options) ([][]byte, document.Info, erro
 // RenderJPEGPages renders every page in a PS document and returns one encoded
 // JPEG byte slice per page. A nil background selects opaque white for
 // transparent source pixels.
-// RenderJPEGPages renders every page in a PS document and returns one encoded
-// JPEG byte slice per page. A nil background selects opaque white for
-// transparent source pixels.
 func RenderJPEGPages(data []byte, quality int, background color.Color, options Options) ([][]byte, document.Info, error) {
 	return RenderJPEGPageSelection(data, quality, background, options, "")
 }
