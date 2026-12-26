@@ -1,3 +1,11 @@
+## Increment 4767 — record passing suite and finish formatter documentation (2026-12-27)
+
+- Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4766 revision.
+- Re-audit `pdfFormatPreciseNumber` comments after the ULP-based implementation. Replace the remaining stale reference to shortest-round-trip serialization with an accurate explanation that ULP-derived fixed-point precision suppresses binary representation tails while retaining the precision available in float64.
+- No formatting behavior changed in this increment.
+- **Validation:** full test suite reported passing by the user on the parent revision. Comment-only change; no new test execution claimed.
+- **Status: IMPLEMENTED.**
+
 ## Increment 4766 — make the large-coordinate precision contract explicit (2026-12-27)
 
 - The latest user report still expects `1000000000000.0008` for the `.0009` input, while the current main test table from Increment 4765 expects `.0009` for both inputs. The reported failure therefore indicates the test source being executed does not yet match the current main revision (or the test expectation was locally restored).
