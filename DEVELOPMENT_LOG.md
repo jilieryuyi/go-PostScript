@@ -16734,3 +16734,13 @@ The initial inventory note overstated the object package production-file count. 
 - Attempted to obtain an executable main checkout with a shallow Git clone so the focused regression and full Go suite could run locally.
 - The clone failed before checkout because github.com could not be resolved by DNS. No Go tests ran on the Increment 4364 revision; the earlier user-reported passing result predates this increment.
 - No CI status was consulted. Retry local validation when a Go-capable checkout is available.
+
+
+## 2026-12-26 — Increment 4365: multi-page mixed paint order
+
+- Added TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal.
+- The two-page PostScript fixture paints image → text → vector on page one and vector → image → text on page two, ensuring the test cannot pass by assuming one fixed paint-type grouping.
+- Added SVG checks for independent documents, element order, and page-local glyphs.
+- Added PDF checks for page count, image resource count, page-local font/image references, and glyph isolation in content streams.
+- No production renderer change was made without a demonstrated behavior defect.
+- Validation remains pending on this exact revision; the user's previous full-suite pass predates this test.
