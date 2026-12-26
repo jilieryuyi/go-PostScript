@@ -1,0 +1,26 @@
+# Development increment 4281 — large translucent PDF raster benchmark
+
+## Scope
+
+This increment extends the existing PDF serializer performance coverage without changing production serialization behavior.
+
+## Work
+
+- Reviewed the existing four-page 1024×1024 raster PDF benchmark: it compares repeated and unique opaque page payloads.
+- Added a corresponding large translucent workload with per-pixel alpha variation and premultiplied RGB channels.
+- The benchmark compares repeated pages, which should reuse the image/soft-mask resource pair, against unique pages, which require separate resource pairs.
+- Reports Go allocations, input throughput, and resulting PDF bytes per operation.
+
+## Validation
+
+The user reported that go test ./... -json -timeout=300s passed after the preceding increment. The new benchmark itself has not been executed because the connected GitHub editing environment does not expose a Go runtime.
+
+Run:
+
+    gofmt -w render/render_test.go
+    go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
+## Next
+
+Use measured allocation and runtime profiles to determine whether PDF image sample conversion or compressed stream construction causes avoidable peak memory. Do not change serializer behavior without measurements and regression coverage.
