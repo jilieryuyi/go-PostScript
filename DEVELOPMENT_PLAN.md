@@ -317,3 +317,5 @@
 - Compare selected SVG page 2 byte-for-byte with page 2 from the full SVG render; verify the selected document contains only glyph B and retains vector/image/text element order.
 - Verify selected PDF has exactly one page and one image XObject, contains page-two glyph B but neither neighboring page's glyph, and preserves vector fill → image draw → text paint order in its content stream.
 - Validation: the reported full-suite pass is the baseline before this increment. The new regression still requires focused and full-suite execution on this exact revision.
+
+- The PDF paint-order assertion reads the selected page's referenced content object (rather than the first stream in the file, which may be a compressed image XObject), so the vector/image/text ordering check is scoped to the actual page content stream.
