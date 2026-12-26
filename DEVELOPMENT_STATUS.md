@@ -2786,3 +2786,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Selected-page rendering already aligns its bounded canvas to the full-document raster grid, but reconstructing floating-point bounds and multiplying them again can perturb CTM translation by a few ULPs. Compute the selected CTM translation from the original full-document origin plus the rounded integral pixel offset, preserving the full-render sampling transform exactly.
 - Keep selected canvas allocation bounded to selected page boxes and retain the document-wide scale. The existing fractional-origin byte-parity test and selected-page MaxPixels regression are the acceptance checks.
 - Local Go validation is unavailable in this execution environment (GitHub network clone failed); do not treat these changes as test-passed until `gofmt`, focused tests, and `go test ./... -json -timeout=300s` run in a Go environment.
+
+
+## Increment 4316 — reconcile the repeated CLI stdin failure report (2026-12-26)
+
+- The newly supplied failure still reports that the selected-raster regression passes the complete PostScript fixture as the positional input argument, which makes `run` correctly attempt to open that string as a filename.
+- Rechecked current `main`: `TestRunSelectedRasterPageAvoidsAllocatingUnselectedPageCanvas` now passes `"-"` as the positional input and supplies the PostScript program with `strings.NewReader(input)`. The CLI implementation explicitly reads stdin when the positional input is `-`.
+- Commit `5702e096e14846d25aaef45f567e75822998170d` contains this exact test correction. The reported failing invocation therefore corresponds to a test checkout/build predating that commit, or to a test runner that has not refreshed its source; it is not a remaining defect in the current `main` version of this test.
+- Verified the current `main` source and commit diff through GitHub. No Go test execution result is available in this environment, so this is not marked as test-passed. Re-run the focused test and full suite against the latest `main` HEAD.
