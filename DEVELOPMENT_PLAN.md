@@ -2175,3 +2175,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `7b1648a61434a81d89a5a7d5c9103c008f887ba1`, validating Increment 4622.
 - **Status: IMPLEMENTED; VALIDATION PENDING** for Increment 4623.
 - Next: verify both mask polarities on current HEAD; then add exact alpha sample/polarity assertions for PDF soft-mask streams and compare PNG/SVG decoded alpha maps.
+
+
+## Increment 4624 — exact reflected imagemask alpha parity
+
+- Added `decodePDFSoftMaskSamples` to decode the Flate-compressed DeviceGray soft-mask stream referenced by a PDF image's `/SMask`.
+- Strengthened both reflected/sheared clipped imagemask polarity regressions (true and false) to compare every decoded PDF soft-mask alpha sample against the corresponding alpha byte in the SVG embedded PNG, including an exact 2×2 sample-count check.
+- The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `351915f74a736678c10474dcb0dcbd25d0aa82e6`, validating Increment 4623. Increment 4624 was added afterward.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
+- Next: verify the focused polarity pair and full suite; if sample ordering differs, trace image orientation and soft-mask serialization rather than weakening the byte-level comparison.
