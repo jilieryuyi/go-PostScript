@@ -6863,3 +6863,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: a5bca7d16d2b5eebb5b8c93548029a59760959c0.
 - Validation: pending on the updated main revision. Run gofmt -w raster/surface_test.go, go test ./raster -count=1, and go test ./... -json -timeout=300s.
 - Next: resume end-to-end PS/EPS compatibility work, prioritizing a concrete source-driven rendering gap rather than further PDF micro-optimization.
+## Increment 4297 — isolate embedded-document DSC metadata (2026-12-26)
+
+- Updated `document.parseDSC` to track nested `%%BeginDocument` / `%%EndDocument` sections. Metadata inside an embedded document (title, page count, page labels, document BoundingBox, and page BoundingBoxes) no longer leaks into the containing PS/EPS document.
+- Continue honoring `%%BeginBinary` and `%%BeginData` declarations inside embedded documents so payload bytes that resemble DSC comments or `%%EndDocument` cannot terminate the parent section or corrupt its metadata.
+- Reject unmatched `%%EndDocument` and unterminated embedded-document sections with `ErrInvalidDSC` rather than silently interpreting malformed nesting.
+- Added document-package regressions for nested and doubly nested EPS metadata isolation, embedded binary and BeginData byte payload skipping, and unbalanced section delimiters. Tests remain grouped in `document/document_test.go`.
+- Implementation commits: `8d39fb5cfc65345c1e61c0370bb5a07f77067c78`, `d95efefb23e89c15277cfea4adc8af74b93df92f`.
+- Test commits: `c540e2f76a414e2a53d17d06e5f96dd8998c2944`, `2430eee73f4873c1de6558099f703df8a578a254`.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The Increment 4297 changes have not been executed in this GitHub editing environment; run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: return to end-to-end conversion compatibility, with DSC-driven page selection and page metadata behavior as a candidate after validating this parser fix.
