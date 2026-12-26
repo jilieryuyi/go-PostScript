@@ -1,3 +1,10 @@
+## Increment 4204 — PDF page-local SoftMask sample isolation (2026-12-26)
+
+- **Status:** TEST STRENGTHENED; post-change runtime validation pending.
+- Existing vector PDF regression already checked distinct image and /SMask object references and decoded RGB/alpha streams. Changed page two's alpha fixture from [128,255] to [64,255], and asserted each decoded mask's exact page-specific samples.
+- User reported the full Go suite passed on the preceding main revision; that result predates this change and is not represented as validation of the updated test.
+- **Next:** exercise the same distinct-alpha invariant through public RenderPDF multi-page execution, then run focused and full tests.
+
 ## Increment 4203 — PDF page-local image XObject verification (2026-12-26)
 
 - **Status:** TEST ADDED; runtime validation pending.
