@@ -31269,3 +31269,23 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused selected-raster tests, the full Go suite, gofmt, and go vet on this exact revision.
 - **Status: FIXTURE ADJUSTED / RASTER PARITY REGRESSION OPEN.**
 - **Validation:** GitHub source edits only; no local Go toolchain execution was available for this revision.
+
+
+## 2026-12-27 — Increment 4744 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing the selected-page intermediate pixel-budget fixture adjustment.
+- [x] Record the result as user-reported validation for that revision; it does not validate later source changes.
+- [ ] Re-run the focused selected-raster tests and full suite after subsequent changes.
+- **Status: TEST-VALIDATED (USER-REPORTED); later revisions require fresh validation.**
+
+
+## Increment 4745 — combine full-document raster geometry traversal
+
+- [x] Introduce a single metadata traversal that computes the full-document raster bounds and shared raster scale together.
+- [x] Reuse the combined geometry in selected-page rendering, eliminating separate full-document bounds and scale scans.
+- [x] Preserve the selection-local scale fallback when the full-document sampling rectangle exceeds the configured pixel budget.
+- [x] Add regression coverage comparing combined geometry against the existing independent bounds and scale calculations across default, DPI, width, height, and explicit width/height options.
+- [ ] Run focused geometry and selected-raster tests, then `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Expected impact:** Retains full-document sampling semantics while reducing selected-render metadata traversal from two full-document passes to one, in addition to the selected-range pass.
