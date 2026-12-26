@@ -27,6 +27,48 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+// svgTestImageDocument collects SVG image elements at any depth. The renderer
+// wraps page content in transform groups (and may add nested clipping groups),
+// so tests must not assume that every image is a direct child of one fixed group.
+type svgTestImageDocument struct {
+	Images []svgTestImage
+}
+
+type svgTestImage struct {
+	Href      string `xml:"href,attr"`
+	Transform string `xml:"transform,attr"`
+	ClipPath  string `xml:"clip-path,attr"`
+	Width     int    `xml:"width,attr"`
+	Height    int    `xml:"height,attr"`
+}
+
+func (document *svgTestImageDocument) UnmarshalXML(decoder *xml.Decoder, start xml.StartElement) error {
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			if err == io.EOF {
+				return nil
+			}
+			return err
+		}
+		switch element := token.(type) {
+		case xml.StartElement:
+			if element.Name.Local == "image" {
+				var image svgTestImage
+				if err := decoder.DecodeElement(&image, &element); err != nil {
+					return err
+				}
+				document.Images = append(document.Images, image)
+			}
+		case xml.EndElement:
+			if element.Name == start.Name {
+				return nil
+			}
+		}
+	}
+}
+
+
 func TestRenderEPSFilledRectangle(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 15 25 moveto 25 25 lineto 25 35 lineto 15 35 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
 	surface,info,err:=Render(source,Options{})
@@ -3769,14 +3811,7 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));err!=nil||decodedJPEG.Bounds().Dx()!=2||decodedJPEG.Bounds().Dy()!=2{t.Fatalf("JPEG image decode: bounds=%v err=%v",func() image.Rectangle {if decodedJPEG==nil{return image.Rectangle{}};return decodedJPEG.Bounds()}(),err)}
  var svgOutput,pdfOutput bytes.Buffer
  if _,err:=RenderSVG(source,&svgOutput,Options{});err!=nil{t.Fatalf("RenderSVG: %v",err)}
- var svgDocument struct {
-  Images []struct {
-   Href string `xml:"href,attr"`
-   Transform string `xml:"transform,attr"`
-   Width int `xml:"width,attr"`
-   Height int `xml:"height,attr"`
-  } `xml:"g>image"`
- }
+ var svgDocument svgTestImageDocument
  if err:=xml.Unmarshal(svgOutput.Bytes(),&svgDocument);err!=nil{t.Fatalf("SVG XML is invalid: %v",err)}
  if len(svgDocument.Images)!=1{t.Fatalf("SVG image count=%d; want 1: %s",len(svgDocument.Images),svgOutput.String())}
  imageElement:=svgDocument.Images[0]
@@ -3849,11 +3884,7 @@ showpage
 	const prefix = "data:image/png;base64,"
 	wantSamples := []uint8{128, 64}
 	for pageIndex, page := range svgPages {
-		var document struct {
-			Images []struct {
-				Href string `xml:"href,attr"`
-			} `xml:"g>image"`
-		}
+		var document svgTestImageDocument
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
 		}
@@ -3959,11 +3990,7 @@ showpage
 	}
 	const prefix = "data:image/png;base64,"
 	for pageIndex, page := range svgPages {
-		var document struct {
-			Images []struct {
-				Href string `xml:"href,attr"`
-			} `xml:"g>image"`
-		}
+		var document svgTestImageDocument
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
 		}
@@ -4128,11 +4155,7 @@ func TestRenderEPSImagePaintOrderAgreesAcrossBackends(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG: %v", err)
 	}
-	var svgDocument struct {
-		Images []struct {
-			Href string `xml:"href,attr"`
-		} `xml:"g>image"`
-	}
+	var svgDocument svgTestImageDocument
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("decode SVG: %v", err)
 	}
@@ -4227,11 +4250,7 @@ func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG(planar colorimage): %v", err)
 	}
-	var svgDocument struct {
-		Images []struct {
-			Href string `xml:"href,attr"`
-		} `xml:"g>image"`
-	}
+	var svgDocument svgTestImageDocument
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("decode SVG: %v", err)
 	}
@@ -4560,11 +4579,7 @@ func TestRenderEPSPlanarColorImageProcedureChunksAcrossBackends(t *testing.T) {
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 				t.Fatalf("RenderSVG: %v", err)
 			}
-			var svgDocument struct {
-				Images []struct {
-					Href string `xml:"href,attr"`
-				} `xml:"g>image"`
-			}
+			var svgDocument svgTestImageDocument
 			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 				t.Fatalf("decode SVG: %v", err)
 			}
@@ -5345,12 +5360,7 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG image clip and transform: %v", err)
 	}
-	var svgDocument struct {
-		Images []struct {
-			Transform string `xml:"transform,attr"`
-			ClipPath  string `xml:"clip-path,attr"`
-		} `xml:"g>image"`
-	}
+	var svgDocument svgTestImageDocument
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("parse SVG image geometry: %v; SVG: %s", err, svgOutput.String())
 	}
@@ -5707,9 +5717,7 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 				t.Fatalf("RenderSVG: %v", err)
 			}
-			var svgDocument struct {
-				Images []struct { Href string `xml:"href,attr"` } `xml:"g>image"`
-			}
+			var svgDocument svgTestImageDocument
 			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 				t.Fatalf("decode SVG: %v", err)
 			}
@@ -5867,12 +5875,7 @@ func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG with sheared image matrix: %v", err)
 	}
-	var svgDocument struct {
-		Images []struct {
-			Transform string `xml:"transform,attr"`
-			Href      string `xml:"href,attr"`
-		} `xml:"g>image"`
-	}
+	var svgDocument svgTestImageDocument
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("decode sheared-image SVG: %v", err)
 	}
@@ -6024,12 +6027,7 @@ func TestRenderMultiPageShearedImageMatricesRemainPageLocal(t *testing.T) {
 	wantSamples := [][]byte{{10, 80, 160, 240}, {20, 40, 60, 80}}
 	const prefix = "data:image/png;base64,"
 	for pageIndex, page := range svgPages {
-		var document struct {
-			Images []struct {
-				Transform string `xml:"transform,attr"`
-				Href      string `xml:"href,attr"`
-			} `xml:"g>image"`
-		}
+		var document svgTestImageDocument
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
 		}
@@ -6141,13 +6139,7 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
 	}
 	for pageIndex, page := range svgPages {
-		var document struct {
-			Images []struct {
-				Transform string `xml:"transform,attr"`
-				ClipPath  string `xml:"clip-path,attr"`
-				Href      string `xml:"href,attr"`
-			} `xml:"g>image"`
-		}
+		var document svgTestImageDocument
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
 		}
@@ -6456,12 +6448,7 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG: %v", err)
 	}
-	var svgDocument struct {
-		Images []struct {
-			Transform string `xml:"transform,attr"`
-			Href      string `xml:"href,attr"`
-		} `xml:"g>image"`
-	}
+	var svgDocument svgTestImageDocument
 	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("decode SVG: %v", err)
 	}
