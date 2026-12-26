@@ -4044,3 +4044,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated SVG/PDF affine transform expectations to account for page-space Y-axis inversion: emitted inner CTM is `[1 -0.5 0.25 -1 4 27]`.
 - Updated parser corpus inventory's hard-coded repository-authored fixture count from one to two, matching the existing manifest entries.
 - No production code changed. The user's failures on the parent revision identified stale test expectations; this revision still requires focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` execution.
+
+## 2026-12-26 — exact affine EPS dash phase geometry (Increment 4568)
+
+- The SVG regression now compares the complete red stroke path data against six expected move/line dash runs.
+- The PDF regression compares all numeric operands and path operators between clipping and stroke against the same six runs.
+- The assertions pin exact phase-expanded endpoints, including the shortened initial and final dash segments; they are stronger than a run-count comparison.
+- No production code changed. The user's full-suite pass applies to the parent revision; focused test, full suite, and vet remain pending for this new assertion.
