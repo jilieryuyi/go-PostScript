@@ -46,7 +46,7 @@ func TestParseBackground(t *testing.T) {
 	if got != want {
 		t.Fatalf("parseBackground() = %#v, want %#v", got, want)
 	}
-	for _, value := range []string{"", "#fff", "#gg0000", "1234567"} {
+	for _, value := range []string{"", "#fff", "#gg0000", "1234567", "#1g0000", "#00-000", "#0 0000"} {
 		if _, err := parseBackground(value); err == nil {
 			t.Errorf("parseBackground(%q) succeeded, want error", value)
 		}
