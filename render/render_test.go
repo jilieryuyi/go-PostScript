@@ -24349,3 +24349,88 @@ showpage
 		}
 	}
 }
+
+
+func TestSVGPathDataRejectsInvalidSegmentCoordinates(t *testing.T) {
+	tests := []struct {
+		name string
+		path []graphics.Subpath
+	}{
+		{
+			name: "line endpoint",
+			path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}},
+				Segments: []graphics.PathSegment{{
+					Command: graphics.PathSegmentLine,
+					End: graphics.Point{X: math.Inf(1), Y: 1},
+				}},
+			}},
+		},
+		{
+			name: "cubic first control",
+			path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}},
+				Segments: []graphics.PathSegment{{
+					Command: graphics.PathSegmentCubic,
+					Control1: graphics.Point{X: 1, Y: math.NaN()},
+					Control2: graphics.Point{X: 2, Y: 2},
+					End: graphics.Point{X: 3, Y: 3},
+				}},
+			}},
+		},
+		{
+			name: "cubic second control",
+			path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}},
+				Segments: []graphics.PathSegment{{
+					Command: graphics.PathSegmentCubic,
+					Control1: graphics.Point{X: 1, Y: 1},
+					Control2: graphics.Point{X: math.Inf(-1), Y: 2},
+					End: graphics.Point{X: 3, Y: 3},
+				}},
+			}},
+		},
+		{
+			name: "cubic endpoint",
+			path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}},
+				Segments: []graphics.PathSegment{{
+					Command: graphics.PathSegmentCubic,
+					Control1: graphics.Point{X: 1, Y: 1},
+					Control2: graphics.Point{X: 2, Y: 2},
+					End: graphics.Point{X: 3, Y: math.NaN()},
+				}},
+			}},
+		},
+		{
+			name: "unknown segment command",
+			path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}},
+				Segments: []graphics.PathSegment{{Command: graphics.PathSegmentCommand(255)}},
+			}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := svgPathData(test.path); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("svgPathData() error = %v, want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+func TestSVGPathDataSkipsEmptySubpaths(t *testing.T) {
+	path := []graphics.Subpath{
+		{},
+		{Points: []graphics.Point{{X: 1, Y: 2}}},
+		{},
+	}
+	got, err := svgPathData(path)
+	if err != nil {
+		t.Fatalf("svgPathData() error = %v", err)
+	}
+	want := "M 1.000000000 2.000000000"
+	if got != want {
+		t.Fatalf("svgPathData() = %q, want %q", got, want)
+	}
+}
