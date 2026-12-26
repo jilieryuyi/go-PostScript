@@ -581,6 +581,56 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestPDFAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 2, VectorLineWidth: 1, StrokeCTM: graphics.Matrix{A: 2, D: 1},
+		DashArray: []float64{2, 2},
+	}
+	content, err := pdfContent([]graphics.PaintOperation{operation}, 24, 12, 24, 12)
+	if err != nil {
+		t.Fatalf("pdfContent: %v", err)
+	}
+	pdf := string(content)
+	for _, fragment := range []string{
+		"1.000000 3.000000 m\n3.000000 3.000000 l",
+		"5.000000 3.000000 m\n7.000000 3.000000 l",
+		"[] 0 d",
+		"1.000000 w",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF dashed affine stroke omitted %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Contains(pdf, "1.000000 3.000000 m\n9.000000 3.000000 l") {
+		t.Fatalf("PDF emitted an unsegmented dashed stroke: %s", pdf)
+	}
+}
+
+func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1.5, VectorLineWidth: 1,
+		StrokeCTM: graphics.Matrix{A: 1, B: 0, C: 2, D: 0},
+	}
+	content, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+	if err != nil {
+		t.Fatalf("pdfContent: %v", err)
+	}
+	pdf := string(content)
+	if !strings.Contains(pdf, "2.000000 3.000000 m\n10.000000 3.000000 l") {
+		t.Fatalf("singular CTM fallback changed device-space path: %s", pdf)
+	}
+	if !strings.Contains(pdf, "1.500000 w") {
+		t.Fatalf("singular CTM fallback did not retain scalar width: %s", pdf)
+	}
+	if strings.Contains(pdf, "1.000000 3.000000 m\n5.000000 3.000000 l") {
+		t.Fatalf("singular CTM unexpectedly inverse-mapped the path: %s", pdf)
+	}
+}
+
 func TestPDFStrokeRoundTripsShearAndRotation(t *testing.T) {
 	tests := []struct {
 		name   string
