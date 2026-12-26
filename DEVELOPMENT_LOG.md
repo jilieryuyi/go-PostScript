@@ -17755,3 +17755,10 @@ The initial inventory note overstated the object package production-file count. 
 - No production renderer change was made in this increment; this is an observable-output regression expansion targeting remaining P0 behavior.
 
 - Follow-up correction: changed the nested SVG clip-chain assertion to match the literal XML attribute rather than a backslash-escaped quote. New test remains pending execution.
+
+## 2026-12-27 — Increment 4594: formatting checkpoint for nested clip regression
+
+- Corrected the extra indentation on the SVG nested-clip chain assertion, satisfying the expected gofmt layout.
+- The user reports the full `go test ./... -json -timeout=300s` suite passed with the nested-clip assertions before this whitespace-only follow-up.
+- Formatting-only follow-up commit requires CI confirmation; no local Go command was executed in this GitHub connector session.
+- The nested-clip test still asserts two EPS clip regions, chained SVG clipPath references, two PDF W n operators, and raster pixel containment.
