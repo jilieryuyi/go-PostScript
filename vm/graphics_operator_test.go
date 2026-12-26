@@ -2910,11 +2910,11 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 			},
 		},
 		{
-			name: "optional matrix",
+			name: "optional matrix affects stroke but not rectangle geometry",
 			source: "[1 1 4 4 8 1 4 4] [1 0 0 1 2 0] rectstroke",
 			check: func(t *testing.T, surface *raster.Surface) {
-				if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Errorf("translated stroke alpha = %d; want 255", got) }
-				if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 { t.Errorf("untranslated stroke alpha = %d; want 0", got) }
+				if got := surface.RGBA().RGBAAt(1, 3).A; got != 255 { t.Errorf("original rectangle stroke alpha = %d; want 255", got) }
+				if got := surface.RGBA().RGBAAt(3, 3).A; got != 0 { t.Errorf("optional matrix incorrectly translated rectangle: alpha = %d", got) }
 			},
 		},
 		{
@@ -2997,8 +2997,11 @@ func TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The first rectangle is translated by rectstroke's optional matrix. The
-	// second rectangle must use the caller's original CTM, not the temporary one.
+	// rectstroke must preserve the caller's current path. Its optional matrix
+	// affects stroke parameters, not the rectangle's device-space geometry.
+	if err := state.MoveTo(2, 9); err != nil { t.Fatal(err) }
+	if err := state.LineTo(6, 9); err != nil { t.Fatal(err) }
+	beforePath := state.Path()
 	source := "[1 1 4 4] [1 0 0 1 2 0] rectstroke [10 1 4 4] rectstroke"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
@@ -3017,13 +3020,16 @@ func TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke(t *testing.T) {
 	if got := context.OperandStack.Len(); got != 0 {
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
-	for _, point := range [][2]int{{3, 3}, {10, 3}} {
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("rectstroke changed the caller's current path: got %#v, want %#v", got, beforePath)
+	}
+	for _, point := range [][2]int{{1, 3}, {10, 3}} {
 		if got := surface.RGBA().RGBAAt(point[0], point[1]).A; got != 255 {
 			t.Errorf("stroke alpha at %v = %d; want 255", point, got)
 		}
 	}
-	if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 {
-		t.Errorf("first rectangle was unexpectedly drawn without its matrix: alpha = %d", got)
+	if got := surface.RGBA().RGBAAt(3, 3).A; got != 0 {
+		t.Errorf("optional matrix incorrectly changed first rectangle geometry: alpha = %d", got)
 	}
 }
 
@@ -3047,6 +3053,9 @@ func TestRectStrokeMatrixOverflowIsAtomic(t *testing.T) {
 	}
 	beforePath := state.Path()
 	beforeOperations := state.Operations()
+	if err := state.SetCTM(graphics.Matrix{A: 1e308, D: 1}); err != nil {
+		t.Fatal(err)
+	}
 	originalCTM := state.CTM()
 
 	context, err := NewExecutionContext(32, 16, 1000)
@@ -3060,7 +3069,7 @@ func TestRectStrokeMatrixOverflowIsAtomic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := "[2 1 2 2] [1e308 0 0 1 0 0] rectstroke"
+	source := "[0.1 1 0.1 1] [2 0 0 1 0 0] rectstroke"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
 		t.Fatal(err)
@@ -3070,7 +3079,7 @@ func TestRectStrokeMatrixOverflowIsAtomic(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
-		t.Fatalf("rectstroke transformed-coordinate overflow error = %v; want rangecheck", err)
+		t.Fatalf("rectstroke combined-matrix overflow error = %v; want rangecheck", err)
 	}
 	if got := context.OperandStack.Len(); got != 2 {
 		t.Fatalf("failed rectstroke operand depth = %d; want 2", got)
