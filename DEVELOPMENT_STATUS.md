@@ -3032,8 +3032,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4341 — verify rectclip under a sheared CTM (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the preceding rectclip conversion regressions (increments 4338–4340).
 - Added `TestRenderEPSRectClipWithShearedCTMAcrossBackends`. It applies a shear matrix before `rectclip`, checks a pixel inside the transformed quadrilateral and one outside it in PNG, and confirms SVG/PDF emit clipping.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithShearedCTMAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** validate rotation and degenerate rectangle dimensions, including their backend parity.
+
+
+## Increment 4342 — verify rectclip under a rotated CTM (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the sheared-CTM regression in increment 4341.
+- Added `TestRenderEPSRectClipWithRotatedCTMAcrossBackends`. It rotates and translates the CTM before clipping, checks an interior and exterior PNG pixel, and verifies SVG/PDF clipping serialization.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithRotatedCTMAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** cover zero-area rectangles and confirm their behavior is consistent across raster and vector backends.
