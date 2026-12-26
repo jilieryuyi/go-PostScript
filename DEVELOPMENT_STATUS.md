@@ -3415,3 +3415,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended `TestRectStrokeOperatorArraySupportsOptionalMatrix` so successful array-form rectstroke cases assert the graphics state's CTM is unchanged from before execution. The existing malformed-input cases already assert CTM preservation on failure.
 - This verifies the temporary optional matrix is scoped to rectstroke and cannot leak into subsequent drawing.
 - The user-reported full-suite pass predates this new assertion. Run gofmt, the focused VM regression, full Go tests, and go vet on the new HEAD before marking it verified.
+
+
+## Validation update — Increment 4502
+
+- **Status:** USER-REPORTED FULL-SUITE PASS.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4502 was committed. This result is recorded as user-reported and is not an execution performed by this assistant.
+
+## Increment 4503 — rectstroke temporary matrix isolation across consecutive paints
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Commit: `5d2c5046218c1ebad704a1106fabe0900d2064d8`.
+- Added `TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke`. It draws one array-form rectangle with a temporary translation matrix and then a second rectangle without a matrix on the same graphics state.
+- The regression checks both expected raster locations, the absence of the untranslated first location, unchanged CTM, and an empty operand stack.
+- The user's reported full-suite pass applies to the preceding Increment 4502 revision. Run gofmt, both focused rectstroke tests, full Go tests, and go vet on this new HEAD before marking Increment 4503 verified.
