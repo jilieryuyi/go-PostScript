@@ -10376,7 +10376,7 @@ showpage
 		if got := strings.Count(string(page), "<clipPath "); got != 1 {
 			t.Errorf("SVG page %d clipPath count = %d; want 1: %s", index, got, page)
 		}
-		if !bytes.Contains(page, []byte(`clip-path="url(#image-clip-0-0)"`)) {
+		if !bytes.Contains(page, []byte("clip-path=\"url(#image-clip-0-0)\"")) {
 			t.Errorf("SVG page %d image is not associated with its page-local clip path: %s", index, page)
 		}
 		if !bytes.Contains(page, []byte("<image ")) || !bytes.Contains(page, []byte("data:image/png;base64,")) {
@@ -13768,7 +13768,7 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 	}
 	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
 	for index, output := range []string{firstSVG, secondSVG} {
-		if !strings.Contains(output, `width="20" height="20" viewBox="0 0 20 20"`) {
+		if !strings.Contains(output, "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"") {
 			t.Errorf("SVG page %d has incorrect local viewport: %s", index+1, output)
 		}
 	}
@@ -13893,11 +13893,11 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 	}
 	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
 	if !strings.Contains(firstSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
-		!strings.Contains(firstSVG, `transform="translate(0.000000000 -40.750000000)"`) {
+		!strings.Contains(firstSVG, "transform=\"translate(0.000000000 -40.750000000)\"") {
 		t.Errorf("negative-origin SVG page has incorrect viewport or offset: %s", firstSVG)
 	}
 	if !strings.Contains(secondSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
-		!strings.Contains(secondSVG, `transform="translate(-50.750000000 0.000000000)"`) {
+		!strings.Contains(secondSVG, "transform=\"translate(-50.750000000 0.000000000)\"") {
 		t.Errorf("positive-origin SVG page has incorrect viewport or offset: %s", secondSVG)
 	}
 
