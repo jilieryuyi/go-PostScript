@@ -87,7 +87,11 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
 func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64, requestedDeviceBounds *image.Rectangle) (*raster.Surface, document.Info, *graphics.State, error) {
-	if options.Context != nil { if err := options.Context.Err(); err != nil { return nil, document.Info{}, nil, err } }
+	if options.Context != nil {
+		if err := options.Context.Err(); err != nil {
+			return nil, document.Info{}, nil, err
+		}
+	}
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
