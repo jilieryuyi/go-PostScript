@@ -1,3 +1,12 @@
+## Increment 4513 — validated affine path transformation primitive (2026-12-26)
+
+- **Status:** IMPLEMENTED WITH UNIT TESTS; VALIDATION PENDING.
+- Added graphics.TransformSubpaths to transform copied point and native segment coordinates, preserving closed contours and source immutability.
+- Rejects non-finite matrices, unknown segment commands, and non-finite transformed point/control/end coordinates.
+- Added positive cubic/line geometry coverage and invalid/overflowing input cases.
+- **Validation:** local Go tests remain blocked by insufficient space on E:\\go-build; zero cases executed. GitHub Actions must be checked separately.
+- **Next:** integrate inverse StrokeCTM mapping for stroke paths and clip geometry in SVG/PDF serialization.
+
 ## Increment 4512 — add affine inverse primitive for vector backend fidelity (2026-12-26)
 
 - **Status:** IMPLEMENTED WITH UNIT TESTS; LOCAL VALIDATION BLOCKED BY GO BUILD-CACHE DISK EXHAUSTION; CI NOT YET COMPLETE.
