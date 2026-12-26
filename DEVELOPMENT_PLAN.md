@@ -1594,3 +1594,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Select each page independently and assert one font resource/ToUnicode reference, the correct glyph name and Unicode sequence, and absence of the other page's mapping.
 - This extends page-selection coverage from single-scalar custom encodings to multi-scalar ToUnicode mappings.
 - **Validation pending:** run focused test, full suite, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4543
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with selected-page ligature ToUnicode isolation coverage present.
+- This is the user's local result; this GitHub-only session did not independently execute Go tests. `go vet ./...` remains unverified.
+
+## Increment 4544 — selected PDF cross-reference integrity
+
+- Add a regression for both a single middle-page selection and a noncontiguous two-page selection.
+- Validate the selected page-tree count/order, `startxref` target, xref subsection bounds, and every in-use object offset against its actual object header.
+- This extends existing full-document xref validation to the page-selection serialization path.
+- **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
