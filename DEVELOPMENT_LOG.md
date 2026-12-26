@@ -16820,3 +16820,12 @@ The initial inventory note overstated the object package production-file count. 
 - The shared-resource case continues to use one alpha value across all pages. Image alpha samples and soft-mask sharing remain part of the same workload.
 - This is a benchmark-fixture correction, not a production renderer change. Run the focused benchmark with `-benchmem` and the full suite before interpreting measurements.
 - The current session still has no Go execution facility; no new test or benchmark execution is claimed.
+
+
+## Increment 4453 — reject unknown SVG winding rules
+
+- Added a single SVG winding-rule conversion helper for nonzero and even-odd rules. Unknown enum values now return `ErrInvalidOptions` rather than being silently serialized as nonzero.
+- Applied validation consistently to vector fill rules and clipping rules on paint, text, and image events.
+- Added focused tests for both supported mappings and invalid fill/clip rule values.
+- This is a correctness hardening change: silently coercing an invalid rule could alter filled regions or clip geometry in exported SVG. The user's reported full-suite pass covers the parent revision; this change still needs focused and full-suite execution.
+- Next: run the SVG winding-rule test and full suite, then continue on real PS/EPS output compatibility.
