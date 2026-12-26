@@ -1,3 +1,11 @@
+## Increment 4227 — preserve caller operands on image-source budget failure (2026-12-26)
+
+- **Status:** CALLER-STACK REGRESSION TEST COMMITTED; LOCAL EXECUTION PENDING.
+- Audited all five `markerImageSource` construction paths: Level 1 `image`, dictionary `image`, `imagemask`, interleaved `colorimage`, and planar `colorimage`. Their recorded operand baselines match the operand counts each operator consumes when scheduling its continuation.
+- Added `TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands`. It places a caller-owned integer below the dictionary image operands, triggers the same execution-budget exhaustion as the existing regression, and asserts that the caller value remains intact while no incomplete image operation is recorded.
+- This complements `TestImageDictionaryProcedureDataSourceHonorsExecutionBudget`, which continues to assert that the temporary procedure-returned string is removed when no caller operands exist.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/graphics_operator_test.go`, `go test ./vm -run 'TestImageDictionaryProcedureDataSource(HonorsExecutionBudget|BudgetPreservesCallerOperands)' -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** exercise budget exhaustion for procedure-backed `imagemask` and both `colorimage` data-source forms, including planar sources where a later component continuation exhausts the budget.
 ## Increment 4226 — clean up image procedure chunks when the execution budget expires (2026-12-26)
 
 - **Status:** RUNTIME FIX COMMITTED; USER-REPORTED REGRESSION IDENTIFIED; LOCAL RE-TEST PENDING.
