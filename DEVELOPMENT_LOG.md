@@ -17487,3 +17487,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `3fb864acb80d328915d4cbc23abe20442f9090a7`.
 - **Validation: PENDING** on current HEAD.
 - Next: run focused reflected polarity tests and the complete test suite, then cover partially transparent reflected RGB images.
+
+
+## 2026-12-27 — Increment 4625: reflected/sheared partial-alpha RGB sample parity
+
+- Added `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` with a 2×2 source image containing four unique RGB samples and alpha values 128, 64, 192, and 32.
+- Uses the reflected/sheared matrix `{A: 0.5, B: 0.125, C: -0.25, D: -0.75, TX: 1, TY: 5}`. It decodes SVG's embedded PNG and checks every unassociated RGB/alpha sample; it also checks PDF image-resource RGB and soft-mask bytes exactly.
+- User-reported `go test ./... -json -timeout=300s` pass validates parent revision `274aa2b22de38617c4d02cdaee4eff69d533b4e2` (Increment 4624); the new test was committed afterward and remains unvalidated.
+- Commit: `cc39a5a4e1199f08777564563b0af135cc54f863`.
+- **Validation: PENDING** on current HEAD.
+- Next: validate the focused regression and full suite, then extend to raster PNG and decoded PDF Flate payloads.
