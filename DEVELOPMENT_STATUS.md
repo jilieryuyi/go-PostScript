@@ -1,3 +1,14 @@
+## Increment 4482 — make shared ToUnicode allocation validation collision-safe
+
+- **Status:** VALIDATOR HARDENING AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Found a semantic gap in `validatePDFObjectAllocations`: shared ToUnicode stream ownership was checked using the SHA-256 digest only, even though the PDF image/font sharing paths otherwise treat digests as lookup accelerators and confirm full payload equality.
+- The validator now retains the canonical payload slice for each ToUnicode object and requires both digest equality and `bytes.Equal` before allowing another font resource to reference that shared stream object. This prevents a digest collision from making distinct CMap streams appear semantically interchangeable during allocation validation.
+- Updated the legacy single-page font-resource validation reference to carry its actual ToUnicode payload, keeping the same validation contract across single-page and multi-page PDF builders.
+- Added a regression case with deliberately identical digest values and different CMap bytes; the allocation validator must reject the shared object. Existing tests for differing digests and identical stream bytes remain in place.
+- No PDF output format or normal font-sharing behavior changes; valid identical CMaps continue to share.
+- **Validation:** not executable in the GitHub editing environment. Run `gofmt -w render/pdf.go render/render_test.go`, focused `go test ./render -run '^TestValidatePDFObjectAllocations$' -count=1`, then `go test ./... -json -timeout=300s` locally.
+- **Next:** after the suite passes, collect `BenchmarkBuildVectorPagesPDFCombinedResources -benchmem` at 4/64/256 pages before further resource-metadata optimization; then return to real PS/EPS corpus and conversion fidelity.
+
 ## Increment 4481 — correct shared-font encoding regression fixture
 
 - **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING.
