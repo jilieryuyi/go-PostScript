@@ -2648,7 +2648,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		if !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
 			return nil, fmt.Errorf("render: invalid PDF page dimensions on page %d", index+1)
 		}
-		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", pageWidth, pageHeight, pageResources.String(), resources[index].contentObject)
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources <<%s >> /Contents %d 0 R >>", pdfFormatPreciseNumber(pageWidth), pdfFormatPreciseNumber(pageHeight), pageResources.String(), resources[index].contentObject)
 		if err := writePDFObjectString(&output, offsets, resources[index].pageObject, pageObject); err != nil {
 			return nil, err
 		}
@@ -3102,9 +3102,9 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	writtenImageObjects := make(map[int]struct{}, len(resourceObjects))
 	writtenSoftMaskObjects := make(map[int]struct{}, len(sharedSoftMasks))
 	for index, page := range pages {
-		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
+		content := fmt.Sprintf("q\n%s 0 0 %s 0 0 cm\n/Im%d Do\nQ\n", pdfFormatPreciseNumber(pageWidth), pdfFormatPreciseNumber(pageHeight), index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
-		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, pageResourceDictionary, page.contentObject)
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources %s /Contents %d 0 R >>", pdfFormatPreciseNumber(pageWidth), pdfFormatPreciseNumber(pageHeight), pageResourceDictionary, page.contentObject)
 		writeObjectString(page.pageObject, pageObject)
 		writeContentStream(page.contentObject, content)
 
@@ -4045,7 +4045,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
         for _, image := range images { fmt.Fprintf(&resources, " /%s %d 0 R", image.Name, image.ObjectNumber) }
         resources.WriteString(" >>")
     }
-	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents 4 0 R >>", width, height, resources.String())
+	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources <<%s >> /Contents 4 0 R >>", pdfFormatPreciseNumber(width), pdfFormatPreciseNumber(height), resources.String())
 	writeObject(3, []byte(page))
 	contentDictionary := fmt.Sprintf("<< /Length %d >>", len(content))
 	if err := writePDFStreamObject(&output, offsets, 4, contentDictionary, content); err != nil {
