@@ -16778,3 +16778,10 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected both PDF paint-order checks to detect the exact `/Im1` token followed by `Do` and record that token's actual index.
 - This is a test assertion correction; no production rendering code was changed because the reported stream demonstrates the output order itself was correct.
 - Awaiting a fresh focused and full-suite run on this commit.
+
+## 2026-12-26 — Increment 4369: direct PDF content-stream order checks
+
+- Follow-up to Increment 4368: user's rerun still showed the identical `imageIndex=0` failures in both selected-page tests, while the logged PDF stream clearly ordered vector fill before `/Im1 Do` before text `BT`.
+- Hardened both assertions to compare direct byte offsets in the extracted content stream (` f `, `/Im1 Do`, ` BT `) rather than token indices.
+- No renderer production code changed; the observed PDF stream already shows the expected drawing sequence.
+- Awaiting focused and full-suite verification on the new commit.
