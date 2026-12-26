@@ -6979,3 +6979,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Replaced the temporary 16-byte samples with valid 12-byte payloads: four solid red pixels on page 1 and four solid blue pixels on page 2. This keeps the fixture valid PostScript image data while making the expected page distinction unambiguous.
 - **Validation:** verified the source lengths (12 bytes per image) and distinct RGB payloads. No Go test execution is available in this GitHub editing environment; the focused regression and full suite remain unverified and must be run locally.
 - **Next:** run the focused regression. If page outputs remain identical, treat it as a renderer defect and trace the `colorimage` matrix/CTM and page-delivery surface reset rather than weakening the assertion.
+
+
+## Increment 4307 — fractional page-origin selection parity (2026-12-26)
+
+- Extend the page-selection validation matrix beyond integer page offsets: compare full-render and selected-page PNG/JPEG/SVG outputs for negative and positive fractional HiResBoundingBox origins.
+- Keep renderer semantics unchanged until a concrete mismatch is reproduced. The user reports the complete suite passed on the preceding revision; the new focused regression and subsequent full suite still require execution.
+- Acceptance: selected output for each page is byte-identical to the corresponding full-render output for all three formats, followed by a passing `go test ./... -json -timeout=300s`.
