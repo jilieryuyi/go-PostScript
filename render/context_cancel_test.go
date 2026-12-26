@@ -178,3 +178,36 @@ func TestRenderPDFReportsCancellationDuringFinalWrite(t *testing.T) {
 		t.Fatalf("PDF destination writes = %d; want exactly one completed write", output.writes)
 	}
 }
+
+type cancelOnStringWriteWriter struct {
+	cancel context.CancelFunc
+	writes int
+}
+
+func (writer *cancelOnStringWriteWriter) Write(data []byte) (int, error) {
+	return len(data), nil
+}
+
+func (writer *cancelOnStringWriteWriter) WriteString(value string) (int, error) {
+	writer.writes++
+	n := len(value)
+	if writer.writes == 1 && writer.cancel != nil {
+		writer.cancel()
+	}
+	return n, nil
+}
+
+func TestSVGContextWriterPreservesStringWriterAndCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	output := &cancelOnStringWriteWriter{cancel: cancel}
+	writer := svgContextWriter{ctx: ctx, writer: output}
+	if n, err := io.WriteString(writer, "first"); err != nil || n != len("first") {
+		t.Fatalf("first SVG string write = (%d, %v); want (%d, nil)", n, err, len("first"))
+	}
+	if n, err := io.WriteString(writer, "second"); !errors.Is(err, context.Canceled) || n != 0 {
+		t.Fatalf("second SVG string write = (%d, %v); want (0, context.Canceled)", n, err)
+	}
+	if output.writes != 1 {
+		t.Fatalf("underlying StringWriter calls = %d; want 1", output.writes)
+	}
+}
