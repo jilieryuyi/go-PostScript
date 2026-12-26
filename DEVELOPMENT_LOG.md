@@ -16829,3 +16829,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added focused tests for both supported mappings and invalid fill/clip rule values.
 - This is a correctness hardening change: silently coercing an invalid rule could alter filled regions or clip geometry in exported SVG. The user's reported full-suite pass covers the parent revision; this change still needs focused and full-suite execution.
 - Next: run the SVG winding-rule test and full suite, then continue on real PS/EPS output compatibility.
+
+
+## Increment 4454 — cover text and image SVG clip-rule rejection
+
+- Extended the winding-rule regression coverage beyond vector paints to the text and embedded-image serialization branches.
+- Added invalid clip-rule fixtures for text and image events and asserted that full SVG document serialization returns `ErrInvalidOptions`.
+- User reports the full suite passed after Increment 4453. This incremental test addition itself still requires focused and full-suite execution.
