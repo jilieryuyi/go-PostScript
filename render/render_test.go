@@ -1632,6 +1632,84 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	}
 }
 
+
+func TestBuildRasterPagesPDFSharesIdenticalImageAndSoftMaskAcrossPages(t *testing.T) {
+	first, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(first.RGBA().Pix, []byte{128, 0, 0, 128, 0, 64, 0, 128})
+	copy(second.RGBA().Pix, []byte{128, 0, 0, 128, 0, 64, 0, 128})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF with repeated pages: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 2 {
+		t.Fatalf("image and soft-mask XObjects = %d; want 2 shared objects", got)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
+		t.Fatalf("soft-mask references = %d; want one shared mask reference", got)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		at := strings.Index(body, "/Im")
+		if at < 0 {
+			t.Fatalf("page object %d has no image resource: %s", pageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/Im1 %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		return object
+	}
+	firstImage, secondImage := imageReference(3), imageReference(5)
+	if firstImage != secondImage {
+		t.Fatalf("identical raster pages reference image objects %d and %d; want shared object", firstImage, secondImage)
+	}
+	imageBody := objectBody(firstImage)
+	maskAt := strings.Index(imageBody, "/SMask ")
+	if maskAt < 0 {
+		t.Fatalf("shared image object has no soft mask: %s", imageBody)
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(imageBody[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse shared soft-mask reference: %v", err)
+	}
+	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im2 Do") {
+		t.Fatal("each page must retain its own content stream and local image resource name")
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")); got != 1 {
+		t.Fatalf("decoded RGB image streams = %d; want one", got)
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceGray")); got != 1 {
+		t.Fatalf("decoded soft-mask streams = %d; want one", got)
+	}
+	if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft-mask object %d is not DeviceGray", maskObject)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 	transparent, err := raster.NewSurface(1, 1)
 	if err != nil {
