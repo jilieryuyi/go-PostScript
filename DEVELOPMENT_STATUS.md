@@ -4177,3 +4177,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Replaced the path selector in all 12 SVG image test decoders with a shared token-walking UnmarshalXML helper that collects image elements at any nesting depth and retains all attributes asserted by the tests.
 - Production renderer was not changed: supplied SVG output visibly contains embedded image elements.
 - Status: decoder rewrite committed; focused/full Go test validation still pending. No test execution is available in this GitHub editing session.
+
+
+## Validation — full suite passed; SVG decoder tests added (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed completely on main revision `d91eade1c4d8ece53825cf83ac8d1034d6e27239`, validating the nested SVG image decoder correction.
+- Added focused tests for nested/multiple SVG image discovery, preservation of href/dimensions/transform attributes, and rejection of truncated XML.
+- These two newly added tests have not yet been executed locally in this editing environment. Do not extend the prior full-suite pass claim to this newer revision until the user reruns the suite.
+- Next priority: sample-level EPS image fidelity across raster, SVG, and PDF backends; continue with production fixes only when a behavior mismatch is demonstrated.
