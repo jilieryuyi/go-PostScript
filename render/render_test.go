@@ -4851,6 +4851,71 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 	if bytes.Equal(rgbStreams[0], rgbStreams[1]) {
 		t.Errorf("PDF page-local RGB image streams are identical: %v", rgbStreams[0])
 	}
+
+	// Reordered page selection must keep each page's sheared image, clip,
+	// RGB payload, and opposite-polarity soft mask paired with that page.
+	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection(2,1): %v", err)
+	}
+	selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 100, color.White, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection(2,1): %v", err)
+	}
+	selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection(2,1): %v", err)
+	}
+	if len(selectedPNG) != 2 || selectedPNGInfo.Pages != 2 ||
+		len(selectedJPEG) != 2 || selectedJPEGInfo.Pages != 2 ||
+		len(selectedSVG) != 2 || selectedSVGInfo.Pages != 2 {
+		t.Fatalf("reordered selected page counts PNG=%d/%d JPEG=%d/%d SVG=%d/%d; want 2 each",
+			len(selectedPNG), selectedPNGInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages,
+			len(selectedSVG), selectedSVGInfo.Pages)
+	}
+	for outputIndex, sourceIndex := range []int{1, 0} {
+		if !bytes.Equal(selectedPNG[outputIndex], pngPages[sourceIndex]) {
+			t.Errorf("selected PNG page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+		if !bytes.Equal(selectedJPEG[outputIndex], jpegPages[sourceIndex]) {
+			t.Errorf("selected JPEG page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+		if !bytes.Equal(selectedSVG[outputIndex], svgPages[sourceIndex]) {
+			t.Errorf("selected SVG page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+	}
+
+	var selectedPDF bytes.Buffer
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(2,1): %v", err)
+	}
+	selectedPDFBytes := selectedPDF.Bytes()
+	if selectedPDFInfo.Pages != 2 || bytes.Count(selectedPDFBytes, []byte("/Subtype /Image")) != 4 ||
+		bytes.Count(selectedPDFBytes, []byte("/SMask ")) != 2 {
+		t.Fatalf("reordered PDF pages/resources = %d/%d images/%d soft masks; want 2/4/2",
+			selectedPDFInfo.Pages, bytes.Count(selectedPDFBytes, []byte("/Subtype /Image")),
+			bytes.Count(selectedPDFBytes, []byte("/SMask ")))
+	}
+	selectedRGB := decodePDFFlateImageStreams(t, selectedPDFBytes, "/DeviceRGB")
+	selectedMasks := decodePDFFlateImageStreams(t, selectedPDFBytes, "/DeviceGray")
+	if len(selectedRGB) != 2 || len(selectedMasks) != 2 {
+		t.Fatalf("reordered PDF RGB/soft-mask streams = %d/%d; want 2/2", len(selectedRGB), len(selectedMasks))
+	}
+	for outputIndex, sourceIndex := range []int{1, 0} {
+		if !bytes.Equal(selectedRGB[outputIndex], rgbStreams[sourceIndex]) {
+			t.Errorf("selected PDF RGB stream %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+		if !bytes.Equal(selectedMasks[outputIndex], maskStreams[sourceIndex]) {
+			t.Errorf("selected PDF soft-mask stream %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+		selectedContent := pdfPageContentForSelectionTest(t, selectedPDFBytes, 3+2*outputIndex)
+		fullContent := pdfPageContentForSelectionTest(t, pdf, 3+2*sourceIndex)
+		if !bytes.Equal(selectedContent, fullContent) {
+			t.Errorf("selected PDF page content %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+		}
+	}
+}
 }
 
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
