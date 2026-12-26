@@ -1,3 +1,12 @@
+## Increment 4224 — correct multi-page PDF image-name assertions (2026-12-26)
+
+- Fixed the reported `TestRenderEPSDifferentImageResourcesAcrossShowPage` failure. The test incorrectly expected page two to use document-global `/Im2`; PDF XObject resource names are scoped to each page resource dictionary, so both pages may correctly use `/Im1`.
+- The test now checks each page dictionary independently, confirms both page content streams paint their local `/Im1` exactly once, and verifies the referenced image object numbers differ.
+- Strengthened the regression by decoding both DeviceGray image streams and asserting their actual samples remain distinct (`[128]` and `[64]`). Existing SVG embedded-PNG sample checks remain in place.
+- No production serializer change was made: the observed output is valid page-local resource naming, not a cross-page resource collision.
+- **Validation:** the user supplied the failing full-suite result before this fix. The revised test is committed but has not been executed in this GitHub editing environment. Run `go test ./render -run '^TestRenderEPSDifferentImageResourcesAcrossShowPage$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use subsequent user test output to resolve any real rendering defects; do not force globally unique resource names when PDF page scoping is correct.
+
 ## Increment 4223 — end-to-end reuse of identical transparent PS images across PDF pages (2026-12-26)
 
 - Added `TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage` using a two-page PostScript source that paints the same RGB `imagemask` with identical color, dimensions, transform, and mask samples on both pages.
