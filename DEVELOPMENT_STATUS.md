@@ -2842,3 +2842,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestSelectedRasterPagesMatchFullRenderWithFinalUndeliveredPage` to cover a two-page PS document where page 1 ends with `showpage` and page 2 is delivered only when execution finishes. The test compares selected PNG/JPEG bytes against full-render output for selections `1`, `2`, and `2,1`, with explicit output dimensions, and verifies output page counts and ordering.
 - This closes a gap between existing full-render final-page coverage and selected raster APIs: the latter must preserve the final undelivered page as well as ordinary showpage-delivered pages.
 - The new test has not been run in this environment. Validate with `go test ./render -run '^TestSelectedRasterPagesMatchFullRenderWithFinalUndeliveredPage$' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4323 — SVG/PDF selection parity for final undelivered pages (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the previous main revision, which added selected PNG/JPEG parity for a final page delivered at interpreter exit without `showpage`.
+- Added a shared two-page PostScript fixture with a normal red page followed by a blue final page without `showpage`. Added `TestSelectedSVGPagesMatchFullRenderWithFinalUndeliveredPage` and `TestSelectedPDFPagesMatchFullRenderWithFinalUndeliveredPage`.
+- Both vector-backend tests cover selections `1`, `2`, and `2,1`; compare selected output pages against full-render counterparts, verify page counts/order, and check SVG XML or PDF page content streams. This ensures the final undelivered page survives page selection in all four output families (PNG, JPEG, SVG, PDF).
+- No production behavior change was necessary: this increment adds regression coverage around the existing final-page delivery path.
+- The new SVG/PDF tests have not been run in this environment. Validate with `go test ./render -run 'TestSelected(SVG|PDF)PagesMatchFullRenderWithFinalUndeliveredPage' -count=1`, then `go test ./... -json -timeout=300s`.
