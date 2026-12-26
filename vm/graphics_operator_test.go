@@ -2836,7 +2836,7 @@ func TestGraphicsRectFillAndStrokeOverflowPreserveOperandsAndState(t *testing.T)
 			if err := state.LineTo(6, 1); err != nil { t.Fatal(err) }
 			beforePath := state.Path()
 			beforeCTM := state.CTM()
-			beforeOperations := len(state.PaintOperations())
+			beforeOperations := len(state.Operations())
 			if test.name == "rectfill transformed overflow" || test.name == "rectstroke transformed overflow" {
 				if err := state.SetCTM(graphics.Matrix{A: math.MaxFloat64, D: 1}); err != nil { t.Fatal(err) }
 				beforeCTM = state.CTM()
@@ -2861,7 +2861,7 @@ func TestGraphicsRectFillAndStrokeOverflowPreserveOperandsAndState(t *testing.T)
 			if got := state.CTM(); got != beforeCTM {
 				t.Fatalf("%s changed CTM: got %+v, want %+v", test.operator, got, beforeCTM)
 			}
-			if got := len(state.PaintOperations()); got != beforeOperations {
+			if got := len(state.Operations()); got != beforeOperations {
 				t.Fatalf("%s recorded paint operations on failure: got %d, want %d", test.operator, got, beforeOperations)
 			}
 			if got := surface.RGBA().RGBAAt(4, 4); got.A != 0 {
@@ -2886,7 +2886,7 @@ func TestGraphicsRectStrokeOverflowWithOptionalMatrixRestoresCTMAndOperands(t *t
 	for _, value := range []float64{2, 0, 1, 1} {
 		if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: value}); err != nil { t.Fatal(err) }
 	}
-	matrix, err := object.NewArray([]object.Object{
+	matrix := object.ArrayFrom([]object.Object{
 		{Kind: object.RealKind, Value: math.MaxFloat64},
 		{Kind: object.IntegerKind, Value: int64(0)},
 		{Kind: object.IntegerKind, Value: int64(0)},
@@ -2894,7 +2894,6 @@ func TestGraphicsRectStrokeOverflowWithOptionalMatrixRestoresCTMAndOperands(t *t
 		{Kind: object.IntegerKind, Value: int64(0)},
 		{Kind: object.IntegerKind, Value: int64(0)},
 	})
-	if err != nil { t.Fatal(err) }
 	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: matrix}); err != nil { t.Fatal(err) }
 
 	err = NewStandardOperatorRegistry().Execute("rectstroke", context)
