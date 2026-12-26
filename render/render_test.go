@@ -14662,3 +14662,56 @@ func TestSelectPageIndicesPreservesRequestedOrder(t *testing.T) {
 	want := []int{2,0,1}
 	if !reflect.DeepEqual(got,want) { t.Fatalf("selectPageIndices() = %v, want %v",got,want) }
 }
+
+
+func TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 16 16
+%%EndComments
+%%Page: image-one 1
+newpath 0 0 moveto 8 0 lineto 8 8 lineto 0 8 lineto closepath clip
+2 2 8 [4 0 0 -4 0 8] <ff00008000ff00ff0000ffff> false 3 colorimage
+showpage
+%%Page: image-two 2
+newpath 8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath clip
+2 2 8 [4 0 0 -4 8 16] <0000ffff00ff00ffff000080> false 3 colorimage
+showpage
+%%EOF
+`)
+	allPNG, _, err := RenderPNGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderPNGPages: %v", err) }
+	selectedPNG, _, err := RenderPNGPageSelection(source, Options{}, "2")
+	if err != nil { t.Fatalf("RenderPNGPageSelection: %v", err) }
+	if len(allPNG) != 2 || len(selectedPNG) != 1 { t.Fatalf("PNG pages full=%d selected=%d",len(allPNG),len(selectedPNG)) }
+	if !bytes.Equal(selectedPNG[0], allPNG[1]) { t.Fatal("selected PNG differs from page 2 of full render") }
+
+	allSVG, _, err := RenderSVGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
+	selectedSVG, _, err := RenderSVGPageSelection(source, Options{}, "2")
+	if err != nil { t.Fatalf("RenderSVGPageSelection: %v", err) }
+	if len(allSVG) != 2 || len(selectedSVG) != 1 { t.Fatalf("SVG pages full=%d selected=%d",len(allSVG),len(selectedSVG)) }
+	if !bytes.Equal(selectedSVG[0], allSVG[1]) { t.Fatal("selected SVG differs from page 2 of full render") }
+}
+
+func BenchmarkRenderPNGPageSelectionMultiPage(b *testing.B) {
+	const pageCount = 12
+	var source strings.Builder
+	source.WriteString("%!PS-Adobe-3.0\n%%Pages: 12\n%%BoundingBox: 0 0 256 256\n%%EndComments\n")
+	for page:=0;page<pageCount;page++ {
+		fmt.Fprintf(&source,"%%%%Page: page-%d %d\n",page+1,page+1)
+		fmt.Fprintf(&source,"%0.3f %0.3f %0.3f setrgbcolor 0 0 256 256 rectfill showpage\n",float64(page%3)/2,float64((page+1)%3)/2,float64((page+2)%3)/2)
+	}
+	input:=[]byte(source.String())
+	for _,selection:=range []struct{name,spec string}{{"all-pages",""},{"last-page","12"}} {
+		b.Run(selection.name,func(b *testing.B){
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i:=0;i<b.N;i++ {
+				pages,_,err:=RenderPNGPageSelection(input,Options{},selection.spec)
+				if err!=nil { b.Fatal(err) }
+				if len(pages)==0 { b.Fatal("no pages rendered") }
+			}
+		})
+	}
+}
