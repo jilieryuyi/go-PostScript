@@ -6213,3 +6213,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: GitHub editing tools do not provide a Go runtime; formatting and execution have not been verified here. Run `gofmt -w graphics/font.go graphics/state_test.go`, `go test ./graphics -run '^TestShowRasterizesAdditionalLatinDiacritics$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Status: implementation and regression source are committed; runtime validation is pending. This does not upgrade general font rendering beyond PARTIAL.
 - Next: validate the added cases, then extend source-driven raster/vector text parity only where the supported glyph encoding and actual document samples demonstrate a concrete fidelity gap.
+
+## Increment 4241 — extend Core 14 raster and metric coverage for Central European glyphs (2026-12-26)
+
+- Compared the built-in Adobe glyph-name Unicode map against the Core 14 raster/advance path. Several valid Unicode glyph names (Abreve, Dcaron, Gbreve, Lacute/Lcaron, Racute/Rcaron, Sacute/Scaron, Tcaron, Uhungarumlaut, and Zacute/Zcaron, including lowercase forms) were recognized for text extraction but lacked Core 14 base-letter metric aliases and raster accent masks. They therefore fell back to unsupported metrics or the generic '?' raster glyph.
+- Added base-letter AFM metric aliases for 26 upper/lowercase glyph names, retaining each base glyph's Core 14 advance. Added compact breve, caron, acute, and double-acute masks so the raster path draws the base glyph with a visible diacritic.
+- Added `TestShowRasterizesCentralEuropeanDiacritics` in the existing graphics test file. It verifies each glyph's Unicode mapping, mask, base-letter raster code, AFM advance equivalence, and rendered pixels distinct from the unaccented base glyph.
+- Commits: `aa32eee13f83fb2689c5a4aa4aef5243aba3d5b4` (font mappings and masks), `843f795c127276420c88fe83ee4e84815bfc0c98` (regression test), `eb6eb080c3b280ab6534f4c7ead5a484906138e0` (README support description).
+- Validation: user reported `go test ./... -json -timeout=300s` passed before this increment. The new increment has not yet been run in a Go runtime; run `gofmt -w graphics/font.go graphics/state_test.go`, `go test ./graphics -run '^TestShowRasterizesCentralEuropeanDiacritics$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Status: code, regression source, and support documentation committed; runtime validation for this increment is pending. Overall font rendering and all four conversion backends remain PARTIAL.
+- Next: validate the new cases, then use real EPS/PS samples to prioritize glyphs and encoding behavior actually exercised by documents rather than expanding glyph tables speculatively.
