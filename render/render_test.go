@@ -1499,7 +1499,7 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		if withClip {
 			clipLeft, clipRight, clipTop := "0", "70", "50"
 			if strings.Contains(matrix, "[0 1 -1 0") {
-				// The post-CTM clip maps to device X=12..40, Y=5..33.
+				// With postClipRight=20, the post-CTM clip maps to device X=12..40, Y=5..25.
 				// The rotated stroke runs vertically at X=30, Y=6..43.
 				// Restrict the pre-CTM device clip to Y=0..20 so the
 				// intersection retains a visible segment but excludes its tail.
