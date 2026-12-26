@@ -2923,3 +2923,29 @@ func TestShowRasterizesStandardEncodingLigatureSlots(t *testing.T) {
 		})
 	}
 }
+
+
+func TestCore14StrokedGlyphRasterAliasesKeepAFMMetrics(t *testing.T) {
+	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
+		for _, glyphName := range []string{"Oslash", "oslash", "Lslash", "lslash"} {
+			want, ok := glyphs[glyphName]
+			if !ok { t.Fatalf("missing %s AFM width for %s", glyphName, fontName) }
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				font, err := NewFont(fontName, Matrix{A: 1, D: 1})
+				if err != nil { t.Fatal(err) }
+				var encoding [256]string
+				encoding['X'] = glyphName
+				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
+				if err != nil { t.Fatalf("StringWidth(%q): %v", glyphName, err) }
+				if got != (Point{X: float64(want)}) {
+					t.Fatalf("AFM advance for %s/%s = %+v; want %d", fontName, glyphName, got, want)
+				}
+				rasterCode, ok := rasterGlyphCode(glyphName)
+				baseCode := latinStrokeRasterCodes[glyphName]
+				if !ok || rasterCode != baseCode {
+					t.Fatalf("rasterGlyphCode(%q) = %q, %v; want base %q", glyphName, rasterCode, ok, baseCode)
+				}
+			})
+		}
+	}
+}
