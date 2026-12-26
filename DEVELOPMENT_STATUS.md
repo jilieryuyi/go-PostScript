@@ -2472,3 +2472,15 @@
 - **Commit:** `27f83bf754cbbc73cb33cf60602101b409e9235c`.
 - **Validation:** not run in the GitHub editing environment. Run gofmt, the focused test, and the full Go suite.
 - **Next:** verify packed grayscale decoding, then inspect packed RGB Decode coverage for equivalent row-padding and component handling.
+
+
+
+## Increment 4264 — packed DeviceRGB Decode across output backends
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Baseline:** user-reported full-suite pass applies to Increment 4262 only; it does not include the Increment 4263/4264 test additions.
+- **Coverage:** 2-bit interleaved DeviceRGB samples across two independently byte-aligned rows, with distinct fractional Decode pairs for R, G, and B.
+- **Backends:** exact PNG/SVG sampled pixels, JPEG tolerance, and exact PDF DeviceRGB stream bytes.
+- **Commit:** `a8abd1645a399ec8090896dcf9646f7d97276377`.
+- **Validation:** not run here. Run gofmt, both packed DeviceGray and DeviceRGB focused tests, then the full Go suite.
+- **Next:** validate both packed Decode regressions before changing production image decoding code.
