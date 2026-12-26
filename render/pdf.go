@@ -92,7 +92,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		// alongside every other page's PDF output; image events can otherwise
 		// keep full source RGBA buffers alive throughout PDF serialization.
 		page.events = nil
-		pagesByIndex[pageIndex] = pdfVectorPage{}
+		delete(pagesByIndex, pageIndex)
 		pages = append(pages, page)
 	}
 	sharePDFPageImageSamples(pages)
