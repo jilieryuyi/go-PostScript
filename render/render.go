@@ -236,7 +236,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
 			if snapshotErr != nil { return nil, info, snapshotErr }
-			pages = append(pages, snapshot)
+			selectedPages[finalPage] = snapshot
 		}
 	}
 	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
