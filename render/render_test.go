@@ -16370,6 +16370,26 @@ func TestSVGClipRuleRejectsUnknownValues(t *testing.T) {
 	}
 }
 
+func TestSVGImageClipTransformPreservesSubMicroUnitHeight(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}, {X: 1, Y: 8},
+	}, Closed: true}}
+	operation := &graphics.ImageOperation{
+		Pixels: image.NewRGBA(image.Rect(0, 0, 1, 1)),
+		Matrix: graphics.Identity(),
+		ClipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipNonZero}},
+	}
+	const clipHeight = 10.123456789
+	svg, err := renderSVGDocumentWithViewport([]paintEvent{{image: operation}}, 2, 2, "", clipHeight)
+	if err != nil {
+		t.Fatalf("renderSVGDocumentWithViewport: %v", err)
+	}
+	const want = `transform="matrix(1 0 0 -1 0 10.123456789)"`
+	if !strings.Contains(string(svg), want) {
+		t.Fatalf("SVG image clip transform lost sub-micro-unit precision; missing %q in %s", want, svg)
+	}
+}
+
 func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
 	points := []graphics.Point{{X: 1, Y: 2}, {X: 7, Y: 8}}
 	segments := []graphics.PathSegment{{
