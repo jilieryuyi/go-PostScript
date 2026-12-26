@@ -379,19 +379,35 @@ func dscLineBounds(source []byte, start int) (lineEnd, next int) {
 
 func parseDSC(source []byte, info *Info) error {
 	currentPage := -1
+	documentDepth := 0
 	// DSC comments may be followed by arbitrary binary payloads. A normal
 	// line scanner would interpret payload bytes that happen to begin with
 	// "%%" as metadata, potentially corrupting page bounds or rejecting an
-	// otherwise valid EPS. Walk source offsets so BeginBinary can skip its
-	// declared byte count exactly.
+	// otherwise valid EPS. Walk source offsets so BeginBinary/BeginData can
+	// skip their declared payloads exactly.
+	//
+	// Embedded documents have their own DSC namespace. Their page and document
+	// metadata must not leak into the containing document, but their binary
+	// payload declarations still need to be honored while walking the source.
 	for offset := 0; offset < len(source); {
 		lineStart := offset
 		lineEnd, nextOffset := dscLineBounds(source, lineStart)
 		if lineEnd-lineStart > maxDSCLine {
 			return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine)
 		}
-		line := string(source[lineStart:lineEnd])
+		line := strings.TrimSpace(string(source[lineStart:lineEnd]))
 		offset = nextOffset
+		if line == "%%BeginDocument" || strings.HasPrefix(line, "%%BeginDocument:") {
+			documentDepth++
+			continue
+		}
+		if line == "%%EndDocument" {
+			if documentDepth == 0 {
+				return fmt.Errorf("%w: EndDocument without matching BeginDocument", ErrInvalidDSC)
+			}
+			documentDepth--
+			continue
+		}
 		if !strings.HasPrefix(line, "%%") {
 			continue
 		}
@@ -400,6 +416,9 @@ func parseDSC(source []byte, info *Info) error {
 			continue
 		}
 		value = strings.TrimSpace(value)
+		if documentDepth > 0 && key != "BeginBinary" && key != "BeginData" {
+			continue
+		}
 		switch key {
 		case "Page":
 			fields := strings.Fields(value)
@@ -509,6 +528,9 @@ func parseDSC(source []byte, info *Info) error {
 				info.LanguageLevel = n
 			}
 		}
+	}
+	if documentDepth != 0 {
+		return fmt.Errorf("%w: unterminated embedded document section", ErrInvalidDSC)
 	}
 	if info.Pages == 0 && len(info.PageDetails) > 0 {
 		info.Pages = len(info.PageDetails)
