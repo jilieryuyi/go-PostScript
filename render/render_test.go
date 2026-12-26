@@ -224,6 +224,65 @@ func TestRenderEPSRectClipWithShearedCTMAcrossBackends(t *testing.T) {
 // TestRenderAffineDashedEPSFixtureAcrossBackends exercises an actual checked-in
 // EPS file through PNG, JPEG, SVG, and PDF rather than constructing paint
 // operations directly in the test.
+// TestRenderSetDashEquivalentPhasesAcrossVectorBackends verifies that
+// phase values separated by complete dash-pattern cycles produce identical
+// geometry after PostScript interpretation, not only in graphics.DashPath.
+func TestRenderSetDashEquivalentPhasesAcrossVectorBackends(t *testing.T) {
+	phaseGroups := []struct {
+		name   string
+		values []string
+	}{
+		{name: "same on interval after cycles", values: []string{"0.5", "10.5", "-4.5"}},
+		{name: "same off interval boundary", values: []string{"3", "-2", "8"}},
+	}
+	for _, group := range phaseGroups {
+		t.Run(group.name, func(t *testing.T) {
+			var wantSVG, wantPDF []float64
+			for index, phase := range group.values {
+				source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 10\n" +
+					"[3 2] " + phase + " setdash\nnewpath 0 5 moveto 25 5 lineto stroke\n%%EOF\n")
+				var svg bytes.Buffer
+				if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+					t.Fatalf("RenderSVG phase %s: %v", phase, err)
+				}
+				svgStart := strings.Index(svg.String(), "<path d=\"")
+				if svgStart < 0 {
+					t.Fatalf("SVG phase %s has no path data: %s", phase, svg.String())
+				}
+				svgStart += len("<path d=\"")
+				svgEnd := strings.Index(svg.String()[svgStart:], "\"")
+				if svgEnd < 0 {
+					t.Fatalf("SVG phase %s has unterminated path data", phase)
+				}
+				svgCoordinates, err := svgPathCoordinateValues(svg.String()[svgStart : svgStart+svgEnd])
+				if err != nil {
+					t.Fatalf("parse SVG phase %s path: %v", phase, err)
+				}
+
+				var pdf bytes.Buffer
+				if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+					t.Fatalf("RenderPDF phase %s: %v", phase, err)
+				}
+				pdfCoordinates, err := pdfPathCoordinates(pdf.String())
+				if err != nil {
+					t.Fatalf("parse PDF phase %s path: %v", phase, err)
+				}
+				if !reflect.DeepEqual(svgCoordinates, pdfCoordinates) {
+					t.Fatalf("phase %s SVG/PDF path coordinates differ: SVG=%v PDF=%v", phase, svgCoordinates, pdfCoordinates)
+				}
+				if index == 0 {
+					wantSVG, wantPDF = svgCoordinates, pdfCoordinates
+					continue
+				}
+				if !reflect.DeepEqual(svgCoordinates, wantSVG) || !reflect.DeepEqual(pdfCoordinates, wantPDF) {
+					t.Fatalf("equivalent phase %s changed vector geometry: SVG=%v (want %v), PDF=%v (want %v)",
+						phase, svgCoordinates, wantSVG, pdfCoordinates, wantPDF)
+				}
+			}
+		})
+	}
+}
+
 func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/affine-dashed-stroke.eps")
 	if err != nil { t.Fatalf("read affine dashed EPS fixture: %v", err) }
