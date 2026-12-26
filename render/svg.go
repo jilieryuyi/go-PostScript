@@ -734,8 +734,22 @@ func writeSVG(writer io.Writer, data []byte) error {
  // attributes. Non-Core-14 fonts retain their original family name.
  // svgXMLAttribute escapes text for use inside a double-quoted XML attribute.
 func svgXMLAttribute(value string) (string, error) {
+	// XML 1.0 forbids most C0 controls and the U+FFFE/U+FFFF noncharacters.
+	// Replace them before escaping so arbitrary PostScript font names cannot
+	// make the generated SVG document ill-formed.
+	var valid strings.Builder
+	for _, character := range value {
+		if character == '\t' || character == '\n' || character == '\r' ||
+			(character >= 0x20 && character <= 0xD7FF) ||
+			(character >= 0xE000 && character <= 0xFFFD) ||
+			(character >= 0x10000 && character <= 0x10FFFF) {
+			valid.WriteRune(character)
+		} else {
+			valid.WriteRune('\uFFFD')
+		}
+	}
 	var escaped strings.Builder
-	if err := xml.EscapeText(&escaped, []byte(value)); err != nil {
+	if err := xml.EscapeText(&escaped, []byte(valid.String())); err != nil {
 		return "", err
 	}
 	return strings.NewReplacer("\"", "&quot;", "\t", "&#x9;", "\n", "&#xA;", "\r", "&#xD;").Replace(escaped.String()), nil

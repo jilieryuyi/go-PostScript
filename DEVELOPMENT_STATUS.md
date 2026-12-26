@@ -1,3 +1,10 @@
+## Increment 4700 — sanitize XML-forbidden SVG font attributes (2026-12-27)
+
+- Harden `svgXMLAttribute` to replace XML 1.0-forbidden code points (including C0 controls and U+FFFE/U+FFFF) with U+FFFD before XML escaping.
+- Extend the attribute round-trip test with U+0001 and U+FFFE and verify the parsed attribute remains well-formed and preserves the expected replacement characters.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision; this production change requires a fresh run.
+- This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4698 — preserve whitespace in SVG XML attributes (2026-12-27)
 
 - Extend `svgXMLAttribute` to encode tab, line-feed, and carriage-return characters as numeric XML character references, preventing XML attribute whitespace normalization from changing valid PostScript font names.
