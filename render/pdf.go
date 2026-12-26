@@ -3369,15 +3369,15 @@ func pdfFormatPreciseNumber(value float64) string {
 	formatted := fmt.Sprintf("%.6f", value)
 	if math.Abs(value) < 1e10 {
 		if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
-		// Arithmetic such as 19.67 + 6.67 can land one ULP away
-		// from its intended decimal. Keep the established six-place output
-		// for that representation noise, but never round meaningful
-		// sub-micro values or other genuine precision away.
-		// Absorb small relative arithmetic noise while imposing an
-		// absolute ceiling. The ceiling keeps large coordinates from gaining
-		// an unbounded tolerance, while the relative term preserves tiny
-		// nonzero operands instead of rounding them to zero.
-		tolerance := math.Min(math.Abs(value)*1e-9, 1e-8)
+			// Arithmetic such as 19.67 + 6.67 can land one ULP away
+			// from its intended decimal. Keep the established six-place output
+			// for that representation noise, but never round meaningful
+			// sub-micro values or other genuine precision away.
+			// Absorb small relative arithmetic noise while imposing an
+			// absolute ceiling. The ceiling keeps large coordinates from gaining
+			// an unbounded tolerance, while the relative term preserves tiny
+			// nonzero operands instead of rounding them to zero.
+			tolerance := math.Min(math.Abs(value)*1e-9, 1e-8)
 			if math.Abs(rounded-value) <= tolerance {
 				return formatted
 			}
