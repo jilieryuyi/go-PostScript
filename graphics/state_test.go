@@ -3936,6 +3936,5 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			if got := surface.RGBA().RGBAAt(20, 22).A; got == 0 {
 				t.Fatalf("join style %d omitted transformed outer join pixel", join)
 			}
-		})
 	}
 }
