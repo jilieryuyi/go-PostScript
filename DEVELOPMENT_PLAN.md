@@ -1,3 +1,11 @@
+## Increment 4191 — page resampling alpha and allocation boundaries
+
+- Added focused tests for bilinear page resampling between opaque colored and transparent pixels. The assertions verify interpolated RGB remains proportional to alpha in premultiplied RGBA, preventing dark or colored fringes, and that fully transparent output remains transparent black.
+- Added exact-boundary and over-limit checks for `resizePageSurface`: allocations at the configured `MaxPixels` succeed, while outputs one pixel over the budget return an error discoverable as `raster.ErrImageTooLarge`. Both small and larger target dimensions are covered.
+- Tests committed as `a6cab84a`. The test source imports already include `image`, `image/color`, `math`, `errors`, and the raster package, so no import changes were needed.
+- Go formatting and test execution are not available through the GitHub repository editing workflow. Run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` on the latest `main` before treating these tests as verified.
+- Next: exercise the allocation limit through the multi-page `RenderPages` public path, including the shared execution surface versus page-local output allocation distinction.
+
 ## Increment 4190 — fix page raster size type mismatch
 
 - Fixed the compile error in `clonePageSurface`: `document.RasterSize` is converted explicitly to `image.Point` using its `Width` and `Height` fields before comparing the cropped surface size or calling `resizePageSurface`.
