@@ -11964,5 +11964,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Fix the VM execution boundary so a context canceled by the final operator is reported even when no subsequent object exists to trigger the normal between-object cancellation check.
 - [x] Add a VM regression whose final registered operator cancels the context; assert errors.Is(err, context.Canceled) and no unintended operand-stack effects.
-- [ ] Run the focused VM cancellation test and go test ./... -json -timeout=300s; this GitHub-only edit session has not executed Go locally.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 - Scope: cooperative cancellation completion semantics; an already-running native operator remains non-preemptible.
+
+## Increment 4692 — stream embedded PNG data into SVG (2026-12-27)
+
+- [x] Replace the temporary PNG buffer plus separately allocated base64 string with direct PNG-to-base64 streaming into the SVG builder.
+- [x] Preserve the existing data URI, PNG encoding, image dimensions, alpha samples, transform, and clip attributes.
+- [x] Add focused regressions that decode the generated data URI and compare opaque and partial-alpha pixels; reject nil inputs.
+- [ ] Run gofmt, focused SVG image-resource tests, and the full Go test suite on this increment.
+- **Expected impact:** removes the full intermediate PNG buffer and base64 payload string; final SVG output remains buffered as before.

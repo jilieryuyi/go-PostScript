@@ -1,7 +1,6 @@
 package render
 
 import (
-	"bytes"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -167,6 +166,26 @@ func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, 
 		float64(pixelHeight), float64(pixelWidth), float64(pixelHeight), deviceBounds, pageBounds)
 }
 
+// writeSVGPNGDataURI streams a PNG image into an SVG data URI. Writing
+// through the base64 encoder avoids retaining both a complete PNG byte slice
+// and a second, base64-expanded copy while constructing large SVG documents.
+func writeSVGPNGDataURI(output *strings.Builder, pixels image.Image) error {
+	if output == nil || pixels == nil {
+		return ErrInvalidOptions
+	}
+	output.WriteString(`href="data:image/png;base64,`)
+	encoder := base64.NewEncoder(base64.StdEncoding, output)
+	if err := png.Encode(encoder, pixels); err != nil {
+		_ = encoder.Close()
+		return fmt.Errorf("render: encode SVG image resource: %w", err)
+	}
+	if err := encoder.Close(); err != nil {
+		return fmt.Errorf("render: finish SVG image resource: %w", err)
+	}
+	output.WriteByte('"')
+	return nil
+}
+
 func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
 	if !finite(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
@@ -218,10 +237,6 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             // order. The image-to-device matrix already carries the page's
             // negative Y scale, so flipping the resource here would apply the
             // coordinate conversion twice.
-            var encoded bytes.Buffer
-            if err := png.Encode(&encoded, operation.Pixels); err != nil {
-                return nil, fmt.Errorf("render: encode SVG image resource: %w", err)
-            }
             clipID := ""
             for clipIndex, clip := range operation.ClipPaths {
                 clipData, err := svgImageClipPathData(clip.Path, clipHeight)
@@ -242,10 +257,13 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             clipAttribute := ""
             if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
             matrix := operation.Matrix
-            payload := base64.StdEncoding.EncodeToString(encoded.Bytes())
-            fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" href=\"data:image/png;base64,%s\"%s/>\n",
+            fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" ",
                 operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
-                matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY, payload, clipAttribute)
+                matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY)
+            if err := writeSVGPNGDataURI(&output, operation.Pixels); err != nil {
+                return nil, err
+            }
+            fmt.Fprintf(&output, "%s/>\\n", clipAttribute)
             continue
         }
 		if event.text != nil {

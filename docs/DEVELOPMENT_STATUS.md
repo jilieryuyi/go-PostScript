@@ -11254,3 +11254,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Regression coverage includes valid boundary values and malformed/noncanonical names.
 - Commits: `7b8dbbfc4`, `a8f2fab0e`.
 - Post-change focused tests, full suite, and allocation benchmarks remain pending.
+
+## Increment 4692 — IMPLEMENTED / VALIDATION PENDING
+
+- [x] SVG embedded PNG resources are encoded directly through a base64 writer into the document builder.
+- [x] Added data URI round-trip tests for image dimensions, opaque pixels, and partial alpha.
+- [x] Added nil-input error tests.
+- [ ] Run gofmt and focused SVG tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session does not execute Go locally.
