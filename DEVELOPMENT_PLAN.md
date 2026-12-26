@@ -1875,3 +1875,8 @@ Increment 4573 adds zero-length dash-entry geometry coverage for both flattened 
 - This extends the prior square/bevel + shear coverage to round styling and reflection/nonuniform scaling without changing rendering implementation absent a demonstrated defect.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed here; rerun the full suite to validate raster differences and backend serialization expectations.
 - Next: add stable geometric bounds assertions for dash endpoints under reflection/nonuniform scaling, then move to EPS fixture-level raster/vector comparisons.
+
+
+## Current validation note
+
+The latest supplied failure report expects obsolete three-run dash geometry and a +0.25 EPS matrix coefficient. Current main has the corrected two-run/-0.25 expectations. Reconcile the test checkout SHA before making further renderer changes; do not change correct output to satisfy stale tests.
