@@ -7143,6 +7143,19 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 // TestRenderEPSShearedNonUniformImageMatrixAcrossBackends verifies that a
 // non-orthogonal image matrix survives SVG and PDF serialization without
 // changing the original grayscale sample order.
+
+func TestRenderPDFImageMatrixPreservesSubMicroTranslation(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
+		"2 2 8 [1 0 0 1 0.0000004 0] <0a50a0f0> image\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sub-micro image translation: %v", err)
+	}
+	if !strings.Contains(output.String(), "0.0000004 0 cm") {
+		t.Fatalf("PDF image matrix lost its sub-micro translation: %s", output.String())
+	}
+}
+
 func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
 		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\n%%EOF\n")
