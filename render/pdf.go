@@ -2210,7 +2210,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 type pdfRasterPage struct {
 	width, height int
 	rgb, alpha []byte
-	maskDigest [32]byte
+	imageDigest, maskDigest [32]byte
 	imageObject, maskObject, pageObject, contentObject int
 }
 
@@ -2260,6 +2260,7 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 	}
 	type rasterResource struct {
 		width, height int
+		imageDigest [32]byte
 		maskObject int
 	}
 	type rasterSoftMask struct {
@@ -2282,11 +2283,15 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 			return err
 		}
 		if existing, ok := resources[page.imageObject]; ok {
-			if existing.width != page.width || existing.height != page.height || existing.maskObject != page.maskObject {
+			if existing.width != page.width || existing.height != page.height ||
+				existing.imageDigest != page.imageDigest || existing.maskObject != page.maskObject {
 				return ErrInvalidOptions
 			}
 		} else {
-			resources[page.imageObject] = rasterResource{width: page.width, height: page.height, maskObject: page.maskObject}
+			resources[page.imageObject] = rasterResource{
+				width: page.width, height: page.height,
+				imageDigest: page.imageDigest, maskObject: page.maskObject,
+			}
 		}
 		if page.maskObject != 0 {
 			if err := markShared(page.maskObject, rasterObjectSoftMask); err != nil {
@@ -2458,6 +2463,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	}
 	for i, surface := range surfaces {
 		digest, hasTransparency := pdfImagePixelsDigest(surface.RGBA())
+		pages[i].imageDigest = digest
 		if resource, ok := resourceObjects[digest]; ok {
 			pages[i].imageObject = resource.imageObject
 			pages[i].maskObject = resource.maskObject

@@ -541,3 +541,10 @@
 - Deduplicate raster PDF soft-mask XObjects independently from full RGB image XObjects when dimensions and alpha samples match.
 - Keep distinct color images independent while reusing the same DeviceGray mask stream, and write each shared mask only once.
 - Extend raster object-graph validation to permit only semantically identical shared masks, and add direct validator plus serialized-PDF regressions.
+
+
+## Increment 4400 — raster PDF image-object identity validation
+
+- Record the normalized raster image digest alongside each allocated image XObject.
+- Require every page that references a shared raster image object to agree on dimensions, image digest, and soft-mask object identity.
+- Add a negative object-graph regression proving different RGB payload identities cannot alias one image object.
