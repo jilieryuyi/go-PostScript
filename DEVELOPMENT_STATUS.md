@@ -4299,3 +4299,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `4494240e246bb7c99efc55882a3c822da61aeb90`.
 - **Status: COMMITTED; VALIDATION PENDING.** Focused and full-suite tests are still required on the updated HEAD.
 - Next: synchronize local `main`, rerun the reflected tests and full suite, then add reflected affine image clipping coverage.
+
+## Increment 4619 — enlarge reflected/sheared raster test footprint (2026-12-27)
+
+- User confirmed the prior translation-only fixture adjustment still yielded one PNG color. The image's inverse-mapped footprint remained too small for reliable multi-texel raster sampling.
+- Replaced the combined test matrix with `[-0.5 0.125 0.25 0.75 2 -2.5]`. Its linear transform remains reflected, sheared, and non-uniformly scaled; the inverse-mapped 2×2 image corners now span a multi-pixel region within the EPS page.
+- Kept all source RGB values and the multi-color raster assertion. No production code changed.
+- Commit: `ab439146bfe058da342c688f733ca5ece6072c07`.
+- **Status: COMMITTED; VALIDATION PENDING.**
