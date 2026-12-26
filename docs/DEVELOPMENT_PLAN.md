@@ -11780,3 +11780,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a non-identity page-transform PDF content-stream test to assert page `cm` precedes stroke `cm`.
 - [ ] Verify the combined transform and clipping output with an independent PDF renderer.
 - **Scope:** regression coverage only; production serialization is unchanged in this increment.
+
+
+### Increment 4517 — reconcile legacy page tests with affine vector geometry
+
+- [x] Update PDF page-local tests to assert that document-space path coordinates remain intact under page and device transforms, rather than expecting eagerly translated path points.
+- [x] Update SVG page tests to assert user-space stroke geometry, its affine matrix, and the page-local group translation.
+- [x] Update rectangle-array SVG regression to assert original user-space line width plus the optional scale matrix.
+- [x] Preserve the compact PDF `B`/`B*` combined-paint operators when fill and stroke share an alpha value, have no dash pattern, and use identity stroke transform; affine/dashed cases retain separate fill and stroke scopes.
+- [ ] Execute full test suite and vet after CI starts; confirm the remaining 9 failures from the user's report are resolved.
