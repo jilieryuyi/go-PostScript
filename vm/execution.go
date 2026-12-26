@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"math"
@@ -565,6 +566,8 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 // operators are intentionally outside this VM increment.
 // ExecuteOptions controls opt-in PostScript language execution behavior.
 type ExecuteOptions struct {
+	// Context cancels execution between PostScript objects. A nil context disables cancellation.
+	Context context.Context
 	// RecoverLanguageOperands restores the operand stack to the start of the
 	// failing PostScript object and pushes that object when its error has a
 	// stable PostScript language classification. Host/integrity/resource
@@ -587,6 +590,9 @@ func (i *Interpreter) Execute(program *object.Program) error {
 // object once. DispatchErrorHandlers additionally invokes a matching errordict
 // procedure in the same execution transaction and implies operand recovery.
 func (i *Interpreter) ExecuteWithOptions(program *object.Program, options ExecuteOptions) (executeErr error) {
+	if options.Context != nil {
+		if err := options.Context.Err(); err != nil { return err }
+	}
 	if i == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
@@ -1247,6 +1253,9 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		operandStack.values = append(operandStack.values, currentObject)
 	}()
 	for executionStack.Len() > 0 {
+		if options.Context != nil {
+			if err := options.Context.Err(); err != nil { return err }
+		}
 		hasCurrentObject = false
 		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != executionStack {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
