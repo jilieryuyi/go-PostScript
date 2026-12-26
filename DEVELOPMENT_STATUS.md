@@ -1,3 +1,13 @@
+## Increment 4510 — stabilize rectstroke scale calculation for large finite matrices (2026-12-26)
+
+- **Status:** IMPLEMENTED WITH REGRESSION TEST; LOCAL VALIDATION BLOCKED BY BUILD-CACHE DISK EXHAUSTION.
+- `RectStrokeManyWithMatrix` previously formed `A*D-B*C` directly. Large but finite matrix coefficients could overflow the intermediate determinant to infinity even when the geometric-mean scale and final stroke width were representable.
+- Normalize the four linear matrix coefficients by their maximum absolute magnitude before calculating the determinant, then restore the scale after the square root. Continue rejecting non-finite resulting stroke scales and widths.
+- Added `TestRectStrokeManyWithMatrixHandlesLargeFiniteScale`: a 1e200 uniform matrix combined with a 1e-200 line width must produce a finite recorded stroke width of 1 while preserving the caller's configured width.
+- **Commits:** `6d5c2f085b52355080b11487b2d81049de54db86` (implementation), `ffb15a0be7984422d66d777d19ab3a1bd6a90905` (regression test).
+- **Validation:** not run in the GitHub editing environment. The user's latest full-suite report again fails before test execution because the `E:\\go-build` volume has insufficient free space (zero failed test cases). This does not verify or invalidate Increment 4510.
+- **Next:** restore build-cache capacity and run the focused graphics rectstroke tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`. Then continue vector/raster affine stroke fidelity; the scalar raster pen remains an explicitly documented approximation for anisotropic transforms.
+
 ## Increment 4509 — classify local Go test failure as build-cache disk exhaustion (2026-12-26)
 
 - **Status:** ENVIRONMENT BLOCKED; NO CODE REGRESSION ESTABLISHED.
