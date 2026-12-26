@@ -6629,3 +6629,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Regression test commit: bdcebd7bcd6a602d887237b2a150855239472376.
 - Validation: this GitHub-only session did not run gofmt or Go tests. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestPDF(ReusesDeviceGrayImagesWithDifferentUnusedRGBChannels|GrayImagePixelsDigestMatchesSerializedSamples)$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - Next: after validation, examine raster PDF page resource allocation: unlike vector PDF pages, current raster-page assembly allocates one image and optional soft mask per page without cross-page deduplication. Determine whether a safe shared-object implementation is warranted, with page-local references and transparency isolation tests.
+
+
+## Increment 4283 — deduplicate identical raster PDF page image resources (2026-12-26)
+
+- User reports the full `go test ./... -json -timeout=300s` suite passes after Increment 4282.
+- Raster PDF assembly now fingerprints each page's normalized RGB and alpha samples before allocating serialized sample buffers. Pages with identical dimensions, RGB samples, and alpha payloads reuse the same image XObject and, when present, the same soft-mask XObject.
+- Page objects, content streams, and page-local resource names remain distinct. Different pixels or transparency remain separate resources. Sample extraction and compression are still performed once per unique image resource; per-page content streams continue to paint their own `/ImN` name.
+- Updated raster object-graph validation to allow shared image/mask references while requiring unique page/content objects, consistent dimensions and mask mapping for every shared image, and a complete contiguous object table.
+- Added `TestBuildRasterPagesPDFSharesIdenticalImageAndSoftMaskAcrossPages`; existing tests continue to cover distinct page-local image references and transparency isolation.
+- Implementation commits: 765604dc3bfb7b6fbb512b647f836ca61faec8a4 and 67c4ff8f2dce55c83b7472287fac9432a30ce8c7.
+- Regression-test commit: 7483943b7c094eceb3b618b7683269e8ad95acd7.
+- Validation: this GitHub-only session did not run gofmt or Go tests. Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run '^TestBuildRasterPagesPDF(SharesIdenticalImageAndSoftMaskAcrossPages|PreservesAlphaWithSoftMasks|PreservesPageLocalImageReferences|ContentStreamLengthMatchesPayload)$' -count=1 -v`, then `go test ./... -json -timeout=300s`. Also compare `BenchmarkBuildRasterPagesPDFMultiPage` with `-benchmem` using repeated-page and unique-page fixtures before making further memory/performance claims.
+- Next: consider a benchmark fixture with repeated raster pages and inspect whether digest scanning cost is offset by reduced Flate compression and output size; do not broaden sharing beyond byte-identical normalized samples.
