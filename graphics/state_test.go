@@ -4509,10 +4509,10 @@ func TestRasterAffineStrokeJoinsRespectDeviceSpaceClip(t *testing.T) {
 			if err := state.MoveTo(0, 0); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(60, 0); err != nil {
+			if err := state.LineTo(50, 0); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(60, 80); err != nil {
+			if err := state.LineTo(50, 80); err != nil {
 				t.Fatal(err)
 			}
 			if err := state.LineTo(0, 80); err != nil {
@@ -4555,7 +4555,7 @@ func TestRasterAffineStrokeJoinsRespectDeviceSpaceClip(t *testing.T) {
 					if surface.RGBA().RGBAAt(x, y).A == 0 {
 						continue
 					}
-					if x >= 60 {
+					if x >= 50 {
 						t.Fatalf("%s join escaped device-space clip at (%d,%d)", join.name, x, y)
 					}
 					paintedInside++
