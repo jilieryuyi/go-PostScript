@@ -269,13 +269,17 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 	if selection.all { return expandedPageBounds(info, documentBounds) }
 	var bounds document.Box
 	hasBounds := false
+	includeDocumentBounds := false
 	pageCount := len(info.PageDetails)
 	if pageCount == 0 { pageCount = 1 }
 	for index := 0; index < pageCount; index++ {
 		if !selection.contains(index) { continue }
 		page, ok := info.PageBoundsAt(index)
 		if !ok || !finite(page.LLX, page.LLY, page.URX, page.URY) ||
-			page.Width() <= 0 || page.Height() <= 0 { continue }
+			page.Width() <= 0 || page.Height() <= 0 {
+			includeDocumentBounds = true
+			continue
+		}
 		if !hasBounds {
 			bounds, hasBounds = page, true
 			continue
@@ -285,9 +289,16 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 		bounds.URX = math.Max(bounds.URX, page.URX)
 		bounds.URY = math.Max(bounds.URY, page.URY)
 	}
-	// A selected page without local DSC bounds uses the document box. This
-	// also provides a safe canvas for a final undelivered page with no entry.
+	// A selected final page without a DSC entry, or any selected page without
+	// local bounds, falls back to the document box.
+	if selection.max > pageCount { includeDocumentBounds = true }
 	if !hasBounds { return documentBounds }
+	if includeDocumentBounds {
+		bounds.LLX = math.Min(bounds.LLX, documentBounds.LLX)
+		bounds.LLY = math.Min(bounds.LLY, documentBounds.LLY)
+		bounds.URX = math.Max(bounds.URX, documentBounds.URX)
+		bounds.URY = math.Max(bounds.URY, documentBounds.URY)
+	}
 	return bounds
 }
 
