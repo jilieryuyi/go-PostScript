@@ -2030,3 +2030,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This is a regression-test sensitivity improvement; no production renderer change is made without a demonstrated output defect.
 - User-reported full-suite validation passed on main at 094fd785d181cc2e0e5d6d9b88c4a865df0b8808 before this assertion change. Focused and full-suite validation of this increment remain pending.
 - Next: extend equivalent alpha/sample comparisons to transformed RGB colorimage fixtures and compare SVG embedded resources with raster references; investigate production changes only for a reproduced mismatch.
+
+
+## Increment 4608 — compare planar RGB SVG resources with raster pixels
+
+- Extend TestRenderEPSPlanarColorImageAcrossBackends with a direct per-pixel comparison between the decoded SVG-embedded PNG resource and the PNG raster backend.
+- Use color.NRGBAModel so the assertion compares alpha as well as RGB samples; retain the existing explicit RGB expectations and PDF DeviceRGB stream checks.
+- This tightens cross-backend regression detection without changing renderer behavior absent a reproduced production defect.
+- User-reported `go test ./... -json -timeout=300s` passed on main at bd66f4a0b9cd420ccaa0cfe53706167856380cb7 before this test extension. Focused and full-suite validation of the new assertion remain pending.
+- Next: apply equivalent source-order-aware comparisons to chunky RGB and transformed image fixtures, then investigate any concrete raster/vector divergence.
