@@ -82,12 +82,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	// pages actually delivered by executing the PostScript program. Let the
 	// renderer validate explicit selectors against its execution-derived page
 	// count instead of rejecting valid trailing pages from metadata alone.
-	selected, err := selectPageIndices(*pageSelection, 0)
-	if err != nil {
-		return err
-	}
-
-	// Use the renderer's page-selection entry points instead of rendering and
+ 	// Use the renderer's page-selection entry points instead of rendering and
 	// encoding every page before discarding unrequested output. This keeps
 	// distant or high-resolution unselected pages out of the raster budget.
 	var pages [][]byte
@@ -101,6 +96,13 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	default:
 		return fmt.Errorf("unsupported output format %q", format)
 	}
+	if err != nil {
+		return err
+	}
+	// The renderer has now validated explicit page numbers against the number
+	// of pages actually delivered by execution. Parse the selector afterward
+	// so large, invalid ranges are rejected before we expand them here.
+	selected, err := selectPageIndices(*pageSelection, 0)
 	if err != nil {
 		return err
 	}
