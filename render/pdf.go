@@ -2407,16 +2407,19 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	// Object numbers are dense and bounded by objectCount. A direct
 	// bitmap avoids four hash maps while tracking which shared resources
 	// have already been serialized.
-	writtenImages := make([]bool, objectCount+1)
-	writtenSoftMasks := make([]bool, objectCount+1)
-	writtenFonts := make([]bool, objectCount+1)
-	writtenAlphas := make([]bool, objectCount+1)
+	const (
+		writtenImage uint8 = 1 << iota
+		writtenSoftMask
+		writtenFont
+		writtenAlpha
+	)
+	writtenObjects := make([]uint8, objectCount+1)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
-			if writtenFonts[fontRef.object] {
+			if (writtenObjects[fontRef.object]&writtenFont != 0) {
 				continue
 			}
-			writtenFonts[fontRef.object] = true
+			writtenObjects[fontRef.object] |= writtenFont
 			font := page.fonts[fontRef.name]
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
@@ -2439,19 +2442,19 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 		}
 		for _, alpha := range resources[index].alphas {
-			if writtenAlphas[alpha.object] {
+			if (writtenObjects[alpha.object]&writtenAlpha != 0) {
 				continue
 			}
-			writtenAlphas[alpha.object] = true
+			writtenObjects[alpha.object] |= writtenAlpha
 			value := float64(alpha.value) / 255
 			body := []byte(fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value))
 			writeObject(alpha.object, body)
 		}
 		for _, image := range resources[index].images {
-			if writtenImages[image.ObjectNumber] {
+			if (writtenObjects[image.ObjectNumber]&writtenImage != 0) {
 				continue
 			}
-			writtenImages[image.ObjectNumber] = true
+			writtenObjects[image.ObjectNumber] |= writtenImage
 			samples := image.RGB
 			colorSpace := "/DeviceRGB"
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
@@ -2466,8 +2469,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
-			if image.SoftMaskObjectNumber != 0 && !writtenSoftMasks[image.SoftMaskObjectNumber] {
-				writtenSoftMasks[image.SoftMaskObjectNumber] = true
+			if image.SoftMaskObjectNumber != 0 && (writtenObjects[image.SoftMaskObjectNumber]&writtenSoftMask == 0) {
+				writtenObjects[image.SoftMaskObjectNumber] |= writtenSoftMask
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
 				if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF alpha: %w", err)
