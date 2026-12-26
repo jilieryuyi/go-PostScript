@@ -462,3 +462,8 @@
 - Verify valid checksummed section offsets are accepted across PNG, JPEG, SVG, and PDF.
 - Verify an overlapping preview range is rejected without leaving an output artifact.
 - Run the focused CLI test and complete Go suite before closing the increment.
+
+
+## Validation update — Increment 4382
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `1a4a053db8e2084e90e222aede6578665342f0c6`.
