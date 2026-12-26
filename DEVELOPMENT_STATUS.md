@@ -4307,3 +4307,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Kept all source RGB values and the multi-color raster assertion. No production code changed.
 - Commit: `ab439146bfe058da342c688f733ca5ece6072c07`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+## Increment 4620 — device-sample-aligned reflected RGB fixture
+
+- The prior fixture still sampled only one visible color. The cause was a mismatch between the assumed footprint and the actual device-pixel-center sampling grid.
+- Re-derived the image matrix using the renderer's `deviceToImage = imageMatrix × inverse(CTM)` contract. For the 8×8 EPS CTM `[1 0 0 -1 0 8]`, matrix `[0.5 0.125 -0.25 -0.75 1 5]` produces `[0.5 0.125 0.25 0.75 -1 -1]`.
+- A deterministic enumeration of the 64 pixel centers confirms that all four source texels are sampled. Reflection (negative PostScript image-matrix determinant), shear, and non-uniform scaling remain covered. No production renderer change.
+- Commit: `d2f5bdce4d5d5aa34f3612864201185c3426ff9c`.
+- **Validation pending:** focused test and full Go suite have not been run here.
