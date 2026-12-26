@@ -69,6 +69,43 @@ func (document *svgTestImageDocument) UnmarshalXML(decoder *xml.Decoder, start x
 }
 
 
+func TestSVGTestImageDocumentDecodesNestedImages(t *testing.T) {
+	const source = `<svg xmlns="http://www.w3.org/2000/svg">
+		<g transform="translate(1 2)">
+			<defs><clipPath id="clip"><path d="M0 0"/></clipPath></defs>
+			<g clip-path="url(#clip)">
+				<image href="data:image/png;base64,AA==" width="2" height="3" transform="matrix(1 0 0 -1 0 3)"/>
+				<g><image href="data:image/png;base64,AQ==" width="4" height="5"/></g>
+			</g>
+		</g>
+	</svg>`
+	var document svgTestImageDocument
+	if err := xml.Unmarshal([]byte(source), &document); err != nil {
+		t.Fatalf("decode nested SVG images: %v", err)
+	}
+	if len(document.Images) != 2 {
+		t.Fatalf("decoded SVG image count = %d; want 2", len(document.Images))
+	}
+	if document.Images[0].Href != "data:image/png;base64,AA==" ||
+		document.Images[0].Width != 2 || document.Images[0].Height != 3 ||
+		document.Images[0].Transform != "matrix(1 0 0 -1 0 3)" {
+		t.Errorf("first nested SVG image = %+v; attributes were not preserved", document.Images[0])
+	}
+	if document.Images[1].Href != "data:image/png;base64,AQ==" ||
+		document.Images[1].Width != 4 || document.Images[1].Height != 5 {
+		t.Errorf("second nested SVG image = %+v; attributes were not preserved", document.Images[1])
+	}
+}
+
+func TestSVGTestImageDocumentRejectsTruncatedXML(t *testing.T) {
+	const source = `<svg xmlns="http://www.w3.org/2000/svg"><g><image href="data:image/png;base64,AA=="`
+	var document svgTestImageDocument
+	if err := xml.Unmarshal([]byte(source), &document); err == nil {
+		t.Fatal("decoding truncated SVG unexpectedly succeeded")
+	}
+}
+
+
 func TestRenderEPSFilledRectangle(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 15 25 moveto 25 25 lineto 25 35 lineto 15 35 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
 	surface,info,err:=Render(source,Options{})
