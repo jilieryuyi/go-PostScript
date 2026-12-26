@@ -3160,3 +3160,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production code change: this increment tightens geometric regression assertions; no runtime discrepancy has yet been demonstrated.
 - **Validation:** the user's full-suite pass is the pre-change baseline. The expanded eight-case test and coordinate parsers have not been executed in this session.
 - **Next:** run focused and full tests in a Go-capable environment; if coordinate parity exposes a mismatch, fix the responsible backend. Then add compound-path winding and reflected stroke-join coverage.
+
+
+## Increment 4354 — repair affine CTM test operands (2026-12-26)
+
+- **Regression report:** user ran `go test ./... -json -timeout=300s` and reported six failures in `TestRenderNegativeDimensionRectanglesUnderAffineCTMs`. The retained failures show `concat` rejecting six bare numeric operands because it requires one matrix array operand.
+- Corrected all four affine transform fixtures in `render/render_test.go` to pass PostScript matrix arrays: `[a b c d e f] concat` (translation, rotation, shear, reflection).
+- This is a test-fixture syntax correction, not a production VM change. The failure count included six cases; only three diagnostics were retained by the report.
+- **Validation:** the correction is committed, but no post-fix Go test result is available in this session. Do not treat the earlier six failures as resolved until the user reruns the full suite.
+- **Next:** rerun `go test ./... -json -timeout=300s`; address any remaining coordinate-parser or backend parity failures before adding further winding/stroke coverage.
