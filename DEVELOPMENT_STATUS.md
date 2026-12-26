@@ -1,3 +1,11 @@
+## Increment 4469 — verify rendered page counts ignore DSC hints
+
+- **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Audited downstream consumers: raster page rendering and vector PDF generation retain pages delivered by the interpreter and set `Info.Pages` from the actual output count; they do not preallocate output pages from the DSC `%%Pages` hint.
+- Added a render regression test with `%%Pages: 100000` but only one delivered page; it asserts one raster page and `Info.Pages == 1`.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4468. This environment did not execute Go tests or gofmt after this increment; validation remains pending.
+- **Next:** continue checking page-selection and PDF output paths for bounded retention of per-page vector and raster resources.
+
 ## Increment 4468 — cap declared DSC page counts
 
 - **Status:** PARSER GUARD AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
