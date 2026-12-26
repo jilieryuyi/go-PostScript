@@ -4051,3 +4051,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The PDF regression compares all numeric operands and path operators between clipping and stroke against the same six runs.
 - The assertions pin exact phase-expanded endpoints, including the shortened initial and final dash segments; they are stronger than a run-count comparison.
 - No production code changed. The user's full-suite pass applies to the parent revision; focused test, full suite, and vet remain pending for this new assertion.
+
+## 2026-12-26 — dash phase cycle-normalization coverage (Increment 4569)
+
+- Added six direct geometry cases to `graphics/state_test.go`: phases `0.5`, `10.5`, and `-4.5` must be equivalent; phases `3`, `-2`, and `8` must be equivalent at the on/off boundary.
+- Assertions compare all resulting subpath endpoints, not just the number of dash runs.
+- No production code changed. Focused graphics/render tests, full `go test ./...`, and vet remain pending on this revision.
