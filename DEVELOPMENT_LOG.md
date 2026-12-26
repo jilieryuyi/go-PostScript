@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4660: affine dashed closed-seam raster geometry
+
+- Added a graphics raster regression for a closed rectangular contour whose dash pattern merges the first and last dash runs across the starting seam.
+- Verifies the merged run traverses the seam continuously, then compares miter, round, and bevel raster output under non-uniform shear and reflected shear. Every join style must produce distinct pixel coverage.
+- This complements Increment 4659's SVG/PDF style serialization checks with actual raster geometry coverage.
+- User-reported full-suite pass predates this test; validation remains pending.
+- Commit: `324a6b66d50f1e3430553d6312e9b3f1b697b0ff`.
+
 ## 2026-12-27 — Increment 4659: closed dash-seam join styles
 
 - Expanded the closed-contour dash-seam vector-backend regression from bevel-only to miter, round, and bevel.
