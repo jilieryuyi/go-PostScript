@@ -1770,3 +1770,7 @@ Increment 4566 adds real-fixture vector geometry checks: the SVG red stroke path
 ## Latest regression correction — Increment 4567
 
 The affine dashed EPS test now expects the page-space transform produced after the output backend's vertical-axis conversion, and the parser corpus inventory test expects both repository-authored integration fixtures already listed in the manifest. These are test-expectation corrections only; no production code changed. Run focused tests, the full suite, and vet before treating the correction as validated. Once green, continue with independent rendered-reference comparison of SVG/PDF dash placement and clipping.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4568 upgrades the affine dashed EPS integration regression from comparing SVG/PDF dash-run counts to checking every serialized dash endpoint in both formats. The expected geometry includes the shortened first and final runs caused by the fixture's non-zero phase. Validation is pending on this revision. If green, extend coverage to phase values that cross dash-pattern boundaries; fix production code only when a reproducible mismatch is established.
