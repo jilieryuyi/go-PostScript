@@ -1422,3 +1422,28 @@ func TestDecodePDFFlateSamplesEnforcesExpectedLength(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParsePDFDirectLengthSkipsWhitespaceAndComments(t *testing.T) {
+	tests := []struct { name, input string; want int }{
+		{name: "space", input: " 42 /Next", want: 42}, {name: "tab", input: "\t42 /Next", want: 42},
+		{name: "line feed", input: "\n42 /Next", want: 42}, {name: "carriage return", input: "\r42 /Next", want: 42},
+		{name: "form feed", input: "\f42 /Next", want: 42}, {name: "comment before value", input: "% decoy /Length 999\r\n42 /Next", want: 42},
+		{name: "comment after value", input: "42 % trailing comment\n/Next", want: 42}, }
+	for _, test := range tests { t.Run(test.name, func(t *testing.T) {
+		got, end, err := parsePDFDirectLength([]byte(test.input), 0, len(test.input))
+		if err != nil { t.Fatalf("parsePDFDirectLength error = %v", err) }
+		if got != test.want { t.Fatalf("parsed length = %d, want %d", got, test.want) }
+		if next := skipPDFTrivia([]byte(test.input), end, len(test.input)); next >= len(test.input) || test.input[next] != '/' { t.Fatalf("next dictionary token starts at %d, want /Next", next) }
+	}) }
+}
+
+func TestParsePDFDirectLengthRejectsInvalidValues(t *testing.T) {
+	tests := []struct { name, input string }{
+		{name: "missing value", input: " % no value\n"}, {name: "negative value", input: "-1"},
+		{name: "fractional value", input: "1.5"}, {name: "indirect reference", input: "12 0 R"},
+		{name: "name value", input: "/Length"}, {name: "integer overflow", input: "999999999999999999999999999999999"}, }
+	for _, test := range tests { t.Run(test.name, func(t *testing.T) {
+		if _, _, err := parsePDFDirectLength([]byte(test.input), 0, len(test.input)); err == nil { t.Fatal("parsePDFDirectLength succeeded, want an error") }
+	}) }
+}
