@@ -941,3 +941,13 @@
 - Commits: `5e6282b9c60b41a0b712688b5ed4b3a12c92fa1c` (implementation), `474efd925f358ca95c88591ea93dd14e478cb143` (tests).
 - Validation: the user's full-suite pass applies to the parent revision before this increment. New parity test and full suite await execution.
 - Next: run the digest parity test and PDF image-sharing regressions, then the full suite. For measurable performance claims, compare relevant benchmark results before and after rather than assuming the saved hash is material.
+
+
+## Increment 4448 — reduce allocation overhead for collision-safe PDF resource indexes
+
+- User confirmed `go test ./... -json -timeout=300s` passes after Increment 4447, including digest parity coverage.
+- Changed image and soft-mask digest indexes to store the common first candidate directly in the map and allocate a collision slice only if a digest bucket actually contains distinct payloads. Exact byte comparisons remain mandatory; this changes only the common-case index representation, not equality semantics.
+- Added `BenchmarkBuildVectorPagesPDFImageResourceIndex` for 4, 64, and 256 pages with repeated and unique image payloads, directly exercising vector PDF resource indexing and reporting allocations.
+- Commits: `8762974105d6a4b94b4fa1d2c708d31793f0ded8` (index representation), `0866f99a3b9dc12ac6a834528b5d7809a6cce74b` (benchmark).
+- Validation: the user's full-suite pass covers the parent revision before these changes. The new benchmark and full suite await execution; no allocation improvement is claimed until benchmark results are available.
+- Next: run existing multi-page PDF image/soft-mask sharing tests and the new benchmark with `-benchmem`, then the full suite. Review allocations/op for repeated and unique workloads before further tuning.
