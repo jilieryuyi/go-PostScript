@@ -288,3 +288,12 @@
 - Add `TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence` to exercise image, text, and vector paint streams together, clear the delivered-page snapshots, and verify the next page's operation sequence remains strictly monotonic.
 - The test also verifies that all retained operation accessors are empty and `HasImages()` is false after reset. It protects the existing page-delivery lifecycle without changing graphics-state semantics or production code.
 - Validation: not executed in this environment; the full suite was reported passing by the user before this increment. Run `go test ./... -json -timeout=300s` to validate the new regression.
+
+
+## Increment 4364 — preserve image, text, and vector paint order across backends
+
+- Extend the shared paint-event regression beyond the prior independent snapshot tests: create image, text, and vector paints in one graphics state and verify orderedPaintEvents merges all three snapshot collections in strictly increasing PostScript sequence order.
+- Exercise SVG serialization from that merged event stream and assert that the image, text, and path elements remain in the original image → text → vector order. Also cover the nil-state helper contract.
+- Clarify the paintEvent documentation: images are first-class events alongside text and vector operations; grouping by paint type would alter compositing semantics.
+- Keep production rendering behavior unchanged unless the regression exposes an actual ordering mismatch.
+- Validation: pending execution of the focused test and go test ./... -json -timeout=300s on this exact main revision. The user-reported pass before this increment is not validation of these changes.
