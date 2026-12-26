@@ -11936,3 +11936,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Retain the independent scalar stroke-width assertion (`1.500000 w`) and the raw-byte device clip assertion.
 - [ ] Verify the focused test and full Go CI for commit `074c291`; do not mark passing before the hosted job completes.
 - Scope: regression expectation only; no production rendering changes.
+
+## Increment 4688 — make singular-CTM clip assertion whitespace-independent (2026-12-27)
+
+- [x] Replace the byte-for-byte PDF clip substring check with a token-sequence assertion for the device-space rectangle and `h W n` operators.
+- [x] Keep clip-before-stroke ordering, expanded dash-run geometry, and scalar-width checks independent.
+- [ ] Verify focused and full Go CI for commit `4c81fc4`; pending until the hosted workflow completes.
+- Scope: regression-test robustness only; production PDF serialization is unchanged.
