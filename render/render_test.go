@@ -10553,6 +10553,45 @@ func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
 	}
 }
 
+func TestRenderPagesFractionalOriginWithExplicitRasterSizing(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 1\n" +
+		"%%HiResBoundingBox: 0 0 10 10\n" +
+		"%%EndComments\n" +
+		"%%Page: fractional 1\n" +
+		"%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5\n" +
+		"newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	tests := []struct {
+		name string
+		options Options
+		want image.Point
+	}{
+		{name: "explicit DPI", options: Options{DPI: 144}, want: image.Point{X: 19, Y: 20}},
+		{name: "explicit width", options: Options{Width: 20}, want: image.Point{X: 20, Y: 22}},
+		{name: "explicit height", options: Options{Height: 11}, want: image.Point{X: 11, Y: 11}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pages, _, err := RenderPages(source, tt.options)
+			if err != nil {
+				t.Fatalf("RenderPages: %v", err)
+			}
+			if len(pages) != 1 {
+				t.Fatalf("pages = %d; want one page", len(pages))
+			}
+			if got := pages[0].Bounds().Size(); got != tt.want {
+				t.Fatalf("page size = %v; want %v", got, tt.want)
+			}
+			if got := pages[0].RGBA().RGBAAt(tt.want.X/2, tt.want.Y/2).A; got != 255 {
+				t.Fatalf("page center alpha = %d; want fully covered pixel", got)
+			}
+		})
+	}
+}
+
 func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 2\n" +
