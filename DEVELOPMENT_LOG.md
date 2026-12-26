@@ -16734,3 +16734,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added pre-render metadata assertions for the global and selected-page effective bounds.
 - Commit: 44961dd1d0f6bd17c28be63780e33c769be59b35.
 - Focused and full Go tests have not been run in this editing environment.
+
+
+## 2026-12-26 — Increment 4442: isolate fractional page HiRes bounds
+
+- The user-reported renderer error names document `BoundingBox` and the fractional document HiRes lower-left coordinate. Kept the document box integer-only while preserving fractional per-page HiRes bounds and the compact selected-page mask parity scenario.
+- Added/retained metadata preconditions for integer document bounds and fractional selected-page bounds.
+- Commit: 81586d36d203acf1ad94c44ff54f1ceadf309157.
+- Focused/full Go tests remain unverified. The underlying discrepancy on the document-level HiRes loading path remains a separate follow-up investigation.
