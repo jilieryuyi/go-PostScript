@@ -11233,3 +11233,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Alpha ordering and cross-page ExtGState sharing remain deterministic.
 - Commits: `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
 - Post-change focused tests, full suite, and `-benchmem` measurements remain pending.
+
+
+## Increment 4330 — PDF alpha-reference capacity fix implemented; validation pending
+- Directly discovered page alpha references now reserve the required destination capacity in one allocation based on the fixed bitmap population count.
+- The temporary key slice remains eliminated; ordering and shared ExtGState references are unchanged.
+- Commit: `2e309dc51699e81f426d187abd053feacede746c`.
+- Post-change focused tests, full suite, and `-benchmem` measurements are pending.
