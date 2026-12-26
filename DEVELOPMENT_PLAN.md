@@ -3,7 +3,8 @@
 - Move vector PDF page content conversion into the `showpage` delivery callback. Selected pages now turn their ordered path/text/image event snapshots into PDF content and page-local resources immediately, then the interpreter resets the page operations; the full document no longer retains every page's original paint-event graph.
 - Canonicalize RGB/Gray/alpha image sample planes as each page is converted. Cross-page sample sharing, page-local resource names, font and alpha resource allocation, selector ordering, and final PDF object/xref serialization remain in the existing document-wide serializer.
 - Apply the same conversion to a final visible page that has no trailing `showpage`.
-- Existing regressions cover image/font/soft-mask page locality, cross-page image and font sharing, selected page resources, and PDF xref/stream lengths. Validation remains pending on this increment; the user's reported full-suite pass applies to parent `239fa423`.
+- Existing regressions cover image/font/soft-mask page locality, cross-page image and font sharing, selected page resources, and PDF xref/stream lengths.
+- **Validation: passed (user-reported, 2026-12-27).** The user reports `go test ./... -json -timeout=300s` completed with all tests passing on the current working revision. This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
 
 ## Increment 4724 — encode selected raster pages as they are delivered (2026-12-27)
 
