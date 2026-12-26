@@ -2352,17 +2352,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
-		alphaKeys := pdfAlphaKeysFromTokens(contentTokens)
-		resources[pageIndex].alphas = make([]pdfAlphaReference, 0, len(alphaKeys))
-		for _, alpha := range alphaKeys {
-			object, ok := sharedAlphas[alpha]
-			if !ok {
-				object = nextObject
-				nextObject++
-				sharedAlphas[alpha] = object
-			}
-			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: object})
-		}
+		resources[pageIndex].alphas = appendPDFAlphaReferences(
+			contentTokens, resources[pageIndex].alphas, sharedAlphas, &nextObject,
+		)
 		resources[pageIndex].imageReferences = make([]pdfImageReference, 0, len(page.images))
 		for imageIndex := range page.images {
 			// Keep only the page-local resource name and object number here.
@@ -3545,6 +3537,42 @@ func pdfAlphaKeysFromTokens(tokens []string) []uint8 {
 		}
 	}
 	return keys
+}
+
+// appendPDFAlphaReferences discovers alpha resources directly into the
+// page-local reference slice. This avoids allocating an intermediate key
+// slice during PDF serialization while preserving ascending resource order.
+func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, shared map[uint8]int, nextObject *int) []pdfAlphaReference {
+	var seen [256]bool
+	for index := 0; index+1 < len(tokens); index++ {
+		token := tokens[index]
+		if tokens[index+1] != "gs" || !strings.HasPrefix(token, "/GS") {
+			continue
+		}
+		name := strings.TrimPrefix(token, "/")
+		if len(name) != 5 {
+			continue
+		}
+		value, err := strconv.Atoi(name[2:])
+		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+			continue
+		}
+		seen[value] = true
+	}
+	for value, present := range seen {
+		if !present {
+			continue
+		}
+		alpha := uint8(value)
+		object, ok := shared[alpha]
+		if !ok {
+			object = *nextObject
+			*nextObject++
+			shared[alpha] = object
+		}
+		references = append(references, pdfAlphaReference{value: alpha, object: object})
+	}
+	return references
 }
 
 func buildPDFWithFontResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
