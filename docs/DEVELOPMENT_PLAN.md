@@ -11747,3 +11747,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Add backend regressions for anisotropic scale, shear, rotation, dashes, and clips; run focused/full tests and go vet.
 - **Validation:** implementation and unit tests committed; local Go tests remain blocked by insufficient space on E:\\go-build (zero cases executed). CI state must be checked before claiming validation.
 - **Scope:** reusable geometry primitive only; backend serialization is not yet changed.
+
+
+### Increment 4514 — serialize affine stroke geometry in SVG
+
+- [x] Preserve the original user-space line width separately from the raster scalar width in PaintOperation; rectstroke records both values.
+- [x] SVG strokes inverse-map device-space path geometry and active clip paths through StrokeCTM, then apply that CTM to the emitted SVG stroke element.
+- [x] Keep fill geometry and fill clipping in device space; keep dash splitting in device space before inverse mapping so dash traversal remains consistent.
+- [x] Add an SVG regression for anisotropic scaling, user-space width, and transformed clipping geometry.
+- [ ] Apply the same split fill/stroke coordinate treatment to PDF content streams and validate PDF cm/clip ordering.
+- [ ] Run focused tests, full Go tests, and go vet ./...; current local cache disk-space failure prevents test execution.
+- **Scope:** SVG integration only; PDF serialization remains unchanged in this increment.
