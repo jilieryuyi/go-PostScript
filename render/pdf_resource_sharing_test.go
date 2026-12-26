@@ -1315,3 +1315,49 @@ func TestValidatePDFObjectAllocationsChecksSharedFontIdentity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsChecksSharedAlphaIdentity(t *testing.T) {
+	alphaPage := func(pageObject, contentObject, alphaObject int, value uint8) pdfVectorPageResources {
+		return pdfVectorPageResources{
+			pageObject: pageObject,
+			contentObject: contentObject,
+			alphas: []pdfAlphaReference{{value: value, object: alphaObject}},
+		}
+	}
+	first := alphaPage(3, 4, 5, 128)
+	tests := []struct {
+		name string
+		second pdfVectorPageResources
+		objectCount int
+		wantErr bool
+	}{
+		{
+			name: "identical alpha state shared across pages",
+			second: alphaPage(6, 7, 5, 128),
+			objectCount: 7,
+		},
+		{
+			name: "same alpha object with different opacity",
+			second: alphaPage(6, 7, 5, 192),
+			objectCount: 7,
+			wantErr: true,
+		},
+		{
+			name: "different alpha objects with identical opacity",
+			second: alphaPage(6, 7, 8, 128),
+			objectCount: 8,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectAllocations([]pdfVectorPageResources{first, test.second}, test.objectCount)
+			if test.wantErr && err != ErrInvalidOptions {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+			}
+			if !test.wantErr && err != nil {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want nil", err)
+			}
+		})
+	}
+}
