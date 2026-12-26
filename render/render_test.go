@@ -9809,6 +9809,9 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("wrong soft-mask reference diagnostic = %v; want expected object and missing-reference context", err)
 	}
 	wrongColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray"), []byte("/ColorSpace /DeviceCMYK"), 1)
+	if bytes.Equal(wrongColorSpace, output.Bytes()) || len(wrongColorSpace) != len(output.Bytes()) {
+		t.Fatal("soft-mask color-space mutation must change the fixture without shifting object offsets")
+	}
 	assertDiagnostic("wrong soft-mask color space", wrongColorSpace, "image object 7 soft-mask object 8 is invalid")
 	if err := validatePDFResourceObjectTypes(wrongColorSpace, offsets, resources, len(wrongColorSpace)); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
 		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
