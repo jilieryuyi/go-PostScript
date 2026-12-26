@@ -1,3 +1,18 @@
+## Validation update — Increment 4494
+
+- **Status:** USER-REPORTED FULL-SUITE PASS.
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing after the VM rectfill atomicity regression was committed.
+- This report applies to Increment 4494 and the then-current main revision only; it does not validate Increment 4495.
+
+## Increment 4495 — cross-backend rectangle-array fill fidelity
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Added `TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends` to `render/render_test.go`.
+- Exercises two-contour array-form `rectfill` in raster, SVG, and PDF, including a sheared CTM.
+- Checks filled raster pixels and transparent gap; checks SVG vector contours, fill color and nonzero fill rule; checks PDF contour, fill and color operators.
+- Requires transformed output to differ across all three backends.
+- Run gofmt, the focused test, full Go tests and go vet before treating this increment as verified.
+
 ## Increment 4495 — cross-backend rectangle-array fill fidelity
 
 - **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
