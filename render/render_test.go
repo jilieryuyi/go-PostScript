@@ -2236,6 +2236,99 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 }
 
 
+func TestRenderEPSIdenticalImageResourcesAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 1 1
+%%Page: 1 1
+1 1 8 [1 0 0 -1 0 1] <80> image
+showpage
+%%Page: 2 2
+1 1 8 [1 0 0 -1 0 1] <80> image
+showpage
+%%EOF
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	const prefix = "data:image/png;base64,"
+	for pageIndex, page := range svgPages {
+		var document struct {
+			Images []struct {
+				Href string `xml:"href,attr"`
+			} `xml:"image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
+		}
+		if len(document.Images) != 1 || !strings.HasPrefix(document.Images[0].Href, prefix) {
+			t.Fatalf("SVG page %d image resources = %+v; want one embedded PNG: %s",
+				pageIndex+1, document.Images, page)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image: %v", pageIndex+1, err)
+		}
+		embedded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d PNG: %v", pageIndex+1, err)
+		}
+		if got := color.GrayModel.Convert(embedded.At(0, 0)).(color.Gray).Y; got != 128 {
+			t.Errorf("SVG page %d image sample = %d; want 128", pageIndex+1, got)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 1 {
+		t.Fatalf("PDF image XObject count = %d; want one shared resource for identical page samples", got)
+	}
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF image paint count = %d; want one placement on each page", got)
+	}
+	readImageReference := func(objectNumber int) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF page object %d is missing", objectNumber)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page object %d has no endobj", objectNumber)
+		}
+		body := pdf[start : start+end]
+		reference := bytes.Index(body, []byte("/Im1 "))
+		if reference < 0 {
+			t.Fatalf("PDF page object %d has no /Im1 resource: %s", objectNumber, body)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(string(body[reference:]), "/Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse PDF page %d image reference: %v", objectNumber, err)
+		}
+		return imageObject
+	}
+	firstImageObject := readImageReference(3)
+	secondImageObject := readImageReference(5)
+	if firstImageObject != secondImageObject {
+		t.Fatalf("identical image on separate pages references objects %d and %d; want shared object",
+			firstImageObject, secondImageObject)
+	}
+}
+
 func TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 4 4
