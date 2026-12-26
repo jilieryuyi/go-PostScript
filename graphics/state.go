@@ -899,7 +899,7 @@ func (s *State) Show(data []byte) error {
 		sequence, hasUnicodeSequence := GlyphNameUnicodeSequence(glyphName)
 		if hasUnicodeSequence && len(sequence) > 1 {
 			flushOrdinary()
-			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance})
+			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance, paint: true})
 		} else {
 			ordinary.data = append(ordinary.data, code)
 			ordinary.advance.X += deviceAdvance.X
