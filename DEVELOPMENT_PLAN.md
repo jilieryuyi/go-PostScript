@@ -339,3 +339,10 @@
 - Correct both selected-page PDF order assertions to record the index only when the current token is `/Im1` and the following token is `Do`.
 - Reviewed the test file for the same suffix-search/index mismatch; both affected assertions were corrected.
 - Validation is pending on this exact revision. The reported failure is the evidence for the defect; do not mark the corrected tests passing without a new run.
+
+## Increment 4369 — make PDF paint-order assertions representation-independent
+
+- The user reran the suite and both selected-page paint-order tests still reported `imageIndex=0`, despite the prior exact-token scan being present on `main`.
+- To avoid relying on the token helper or a potentially stale local test binary/source checkout, both assertions now inspect the extracted PDF content stream directly with `strings.Index` for ` f `, `/Im1 Do`, and ` BT `, and compare byte offsets.
+- The failure output itself continues to show the correct emitted order (vector fill, image Do, text BT); this change makes the assertion measure that stream order directly.
+- Awaiting a fresh test run on the current main commit.
