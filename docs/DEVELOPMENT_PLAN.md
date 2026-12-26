@@ -11592,4 +11592,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a nested-dictionary `/Filter` case proving it does not disable unfiltered-stream EOL compatibility.
 - [x] Add a top-level `/Filter` case proving filtered streams reject EOL-inclusive `/Length` values.
 - [x] Keep fixture object offsets coherent after dictionary-size mutations.
-- [ ] Run `go test ./render -run '^TestValidatePDFResourceObjectTypes -count=1` and the full suite on this revision.
+- [x] User reports `go test ./... -json -timeout=300s` passes on this revision (`a040d49dd5f9d89b5104d85d1e9526ec7f88193a`).
+
+### Increment 4427 — harden PDF endstream token boundaries
+
+- [x] Accept CR, LF, and CRLF end-of-line markers before `endstream`.
+- [x] Require a token boundary after `endstream`, including in the unfiltered compatibility path.
+- [x] Add regressions for CR-only termination and an invalid `endstreamX` suffix.
+- [ ] Run the focused PDF resource test and full suite on this revision.
