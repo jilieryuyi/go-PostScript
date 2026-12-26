@@ -11341,3 +11341,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run `go test ./render -run '^TestRenderEPSAtEndHiResBoundingBoxAcrossBackends$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this regression.
+
+## Increment 4555 — miter threshold fixture correction
+- [x] Replaced the diagonal 90-degree path with an axis-aligned 90-degree path to avoid a one-ULP-low computed ratio.
+- [x] Updated the miter-only sample pixel for the revised join geometry.
+- [ ] Run gofmt and the focused miter-limit regression.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The failure report exposed a floating-point fixture issue; no production rendering code was changed.
