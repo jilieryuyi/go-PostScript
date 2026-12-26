@@ -17107,3 +17107,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added table-driven PDF regressions for combined Fill+Stroke with an active clip under translated shear and translated quarter-turn rotation.
 - The tests verify device-space clip/path are emitted for fill before the stroke CTM, then user-space clip/path are emitted after restoring the affine CTM for stroke. They also assert separate fill/stroke paint operators and preserved user-space width.
 - User reports the full suite passed on commit 47852bf; the new SVG/PDF affine tests have not yet been executed on the current revision. Run focused render tests, the full suite, and vet.
+
+
+## Increment 4562 — combined affine dashed fill/stroke across vector backends
+
+- Added a shared SVG/PDF regression for a combined Fill+Stroke operation with a non-zero dash phase, an active clip, and a translated shear CTM.
+- The expected stroke geometry is independently computed by expanding the dash pattern in device space and inverse-mapping the resulting segments. Assertions require fill geometry/clip to remain in device space while the dashed stroke and clip are emitted in user space under the restored CTM.
+- User reports `go test ./... -json -timeout=300s` passed on parent commit 67b43c0. This new regression has not yet been executed; run the focused test, full suite, and vet on the resulting commit.
+- Next: use real PS/EPS fixtures to compare rendered SVG/PDF geometry and continue production changes only where output differences are demonstrated.

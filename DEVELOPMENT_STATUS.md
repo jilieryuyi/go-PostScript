@@ -4004,3 +4004,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added combined Fill+Stroke PDF coverage under translated shear and rotation with active clips. Tests assert device-space fill clip/path precede the stroke CTM, while inverse-mapped clip/path follow it, with separate fill/stroke operators and preserved user-space width.
 - Validation remains pending for the new tests; the user's reported full-suite pass applies to ancestor commit 47852bf.
+
+
+## 2026-12-26 — combined affine dashed fill/stroke regression
+
+- Added a shared SVG/PDF test for a combined fill and dashed stroke under a translated shear and active clip. It checks device-space fill and inverse-mapped user-space dashed stroke/clip with restored CTM and user-space width.
+- User reports full-suite tests passed on parent commit 67b43c0; this test remains unexecuted pending the next validation run.

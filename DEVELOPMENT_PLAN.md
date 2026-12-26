@@ -1741,3 +1741,8 @@ Increment 4560 corrects XML quote escaping in the new shear/rotation SVG regress
 
 
 Increment 4561 mirrors the SVG combined affine shear/rotation coverage in PDF. Next compare equivalent SVG/PDF fixtures and fix any demonstrated mismatch. Run the focused tests, full suite, and vet on the current revision before claiming validation.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4562 adds combined affine dashed Fill+Stroke coverage shared by SVG and PDF. It validates dash expansion before inverse mapping, device-space fill, local stroke clipping/path, and restored CTM. Next move from synthetic operation tests to representative real PS/EPS fixture comparisons; validate this revision first.

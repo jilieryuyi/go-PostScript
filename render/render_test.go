@@ -731,6 +731,87 @@ func TestPDFCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
 	}
 }
 
+func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *testing.T) {
+	matrix := graphics.Matrix{A: 1, B: 0.5, C: 0.25, D: 1, TX: 2, TY: 1}
+	localPath := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 2}, {X: 17, Y: 2}}}}
+	localClip := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 0, Y: 0}, {X: 20, Y: 0}, {X: 20, Y: 8}, {X: 0, Y: 8},
+	}, Closed: true}}
+	devicePath, valid := graphics.TransformSubpaths(localPath, matrix)
+	if !valid { t.Fatal("transform path failed") }
+	deviceClip, valid := graphics.TransformSubpaths(localClip, matrix)
+	if !valid { t.Fatal("transform clip failed") }
+	dashedDevicePath := graphics.DashPath(devicePath, []float64{2, 2}, 0.5, matrix)
+	inverse, ok := matrix.Inverse()
+	if !ok { t.Fatal("test matrix unexpectedly singular") }
+	expectedStrokePath, valid := graphics.TransformSubpaths(dashedDevicePath, inverse)
+	if !valid { t.Fatal("inverse-map dashed path failed") }
+	fillPathData, err := svgPathData(devicePath)
+	if err != nil { t.Fatalf("svgPathData fill: %v", err) }
+	strokePathData, err := svgPathData(expectedStrokePath)
+	if err != nil { t.Fatalf("svgPathData stroke: %v", err) }
+	fillClipData, err := svgPathData(deviceClip)
+	if err != nil { t.Fatalf("svgPathData fill clip: %v", err) }
+	strokeClipData, err := svgPathData(localClip)
+	if err != nil { t.Fatalf("svgPathData stroke clip: %v", err) }
+	operation := graphics.PaintOperation{
+		Path: devicePath,
+		ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+		Fill: true, Stroke: true,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 3, VectorLineWidth: 2, StrokeCTM: matrix,
+		DashArray: []float64{2, 2}, DashPhase: 0.5,
+	}
+	var svgOutput strings.Builder
+	if err := writeSVGPaintOperation(&svgOutput, operation, 11); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-fill-0)\"", fillPathData),
+		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-stroke-0)\"", strokePathData),
+		fmt.Sprintf("d=\"%s\"", fillClipData),
+		fmt.Sprintf("d=\"%s\"", strokeClipData),
+		"stroke-width=\"2.000000\"",
+		"transform=\"matrix(1.000000000 0.500000000 0.250000000 1.000000000 2.000000000 1.000000000)\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG combined dashed affine paint omitted %q: %s", fragment, svg)
+		}
+	}
+
+	pdfContentBytes, err := pdfContent([]graphics.PaintOperation{operation}, 40, 40, 40, 40)
+	if err != nil { t.Fatalf("pdfContent: %v", err) }
+	pdf := string(pdfContentBytes)
+	pathText := func(path []graphics.Subpath) string {
+		var output bytes.Buffer
+		if err := pdfWritePath(&output, path); err != nil { t.Fatalf("pdfWritePath: %v", err) }
+		return output.String()
+	}
+	fillClipText := pathText(deviceClip)
+	fillPathText := pathText(devicePath)
+	strokeClipText := pathText(localClip)
+	strokePathText := pathText(expectedStrokePath)
+	matrixCommand := fmt.Sprintf("%s %s %s %s %s %s cm",
+		pdfFormatMatrixNumber(matrix.A), pdfFormatMatrixNumber(matrix.B),
+		pdfFormatMatrixNumber(matrix.C), pdfFormatMatrixNumber(matrix.D),
+		pdfFormatMatrixNumber(matrix.TX), pdfFormatMatrixNumber(matrix.TY))
+	fillClipIndex := strings.Index(pdf, fillClipText)
+	fillPathIndex := strings.Index(pdf, fillPathText)
+	matrixIndex := strings.Index(pdf, matrixCommand)
+	strokeClipIndex := strings.Index(pdf, strokeClipText)
+	strokePathIndex := strings.Index(pdf, strokePathText)
+	if fillClipIndex < 0 || fillPathIndex <= fillClipIndex ||
+		matrixIndex <= fillPathIndex || strokeClipIndex <= matrixIndex ||
+		strokePathIndex <= strokeClipIndex {
+		t.Fatalf("PDF combined dashed affine paint used inconsistent fill/stroke coordinate spaces: %s", pdf)
+	}
+	if !strings.Contains(pdf, "2.000000 w") || !strings.Contains(pdf, "f\n") || !strings.Contains(pdf, "S\n") {
+		t.Fatalf("PDF combined dashed affine paint lost user-space width, fill, or stroke: %s", pdf)
+	}
+}
+
 func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},
