@@ -17688,3 +17688,46 @@ func TestPDFFontResourceSerializationKeyExcludesToUnicodePayload(t *testing.T) {
 		t.Fatalf("font dictionary key did not change with encoding: %q", got)
 	}
 }
+
+
+func TestPDFImageResourceEqualityChecksCompletePayload(t *testing.T) {
+	base := pdfImageResource{
+		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{1, 2, 3, 4, 5, 6}, Alpha: []byte{255, 128},
+	}
+	tests := []struct {
+		name string
+		edit func(*pdfImageResource)
+		want bool
+	}{
+		{name: "identical payload", edit: func(*pdfImageResource) {}, want: true},
+		{name: "different dimensions", edit: func(image *pdfImageResource) { image.Width++ }},
+		{name: "different color space", edit: func(image *pdfImageResource) { image.ColorSpace = graphics.ImageColorSpaceGray }},
+		{name: "different samples", edit: func(image *pdfImageResource) { image.RGB[0]++ }},
+		{name: "different alpha", edit: func(image *pdfImageResource) { image.Alpha[0]-- }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			candidate := base
+			candidate.RGB = append([]byte(nil), base.RGB...)
+			candidate.Alpha = append([]byte(nil), base.Alpha...)
+			test.edit(&candidate)
+			if got := pdfImageResourcesEqual(base, candidate); got != test.want {
+				t.Fatalf("pdfImageResourcesEqual() = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestPDFSoftMaskResourceEqualityChecksDimensionsAndPayload(t *testing.T) {
+	base := pdfSoftMaskReference{width: 2, height: 1, alpha: []byte{255, 128}, object: 9}
+	if !pdfSoftMaskResourcesEqual(base, 2, 1, []byte{255, 128}) {
+		t.Fatal("identical soft-mask payload was not considered equal")
+	}
+	if pdfSoftMaskResourcesEqual(base, 1, 2, []byte{255, 128}) {
+		t.Fatal("soft masks with different dimensions were considered equal")
+	}
+	if pdfSoftMaskResourcesEqual(base, 2, 1, []byte{255, 127}) {
+		t.Fatal("soft masks with different alpha samples were considered equal")
+	}
+}
