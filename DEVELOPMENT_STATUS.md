@@ -4489,3 +4489,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Increment 4634: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - **Increment 4635: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - No independent Go test execution is claimed.
+
+
+## Increment 4636 — PDF page-content reference robustness
+
+- Removed hard-coded PDF content object IDs from the cross-`showpage` current-path regression.
+- Test resolves the `/Contents` reference from each emitted page dictionary and validates the corresponding stream, avoiding coupling to unrelated PDF object allocation.
+- Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
+- **Status: COMMITTED; VALIDATION PENDING.**
