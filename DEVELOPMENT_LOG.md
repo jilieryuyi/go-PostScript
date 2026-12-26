@@ -17984,3 +17984,13 @@ The initial inventory note overstated the object package production-file count. 
 - The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`7de9a80`), before this increment.
 - Added writer-error and short-write tests for PNG, JPEG, and PDF. Existing SVG tests already exercise both writer failure modes, so the coverage now spans all four streaming writer backends.
 - No production code changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new tests remains pending.
+
+
+## 2026-12-27 — Increment 4727: append PDF pages in delivery order
+
+- Replaced the `pagesByIndex` map with an ordered `[]pdfVectorPage` populated as selected pages are delivered.
+- The page callback is sequential; filtered-out pages are skipped, selected pages are appended in document order, and the final page without a trailing `showpage` uses the same append path.
+- Removed the later map-to-slice reconstruction, reducing retained map entries and an extra page-slice allocation/copy pass.
+- Kept selection validation and added a defensive rejection for an empty selected-page result before serialization.
+- No public API or intended PDF output semantics changed.
+- Validation pending: this environment cannot run gofmt, focused page-selection tests, `go test ./... -json -timeout=300s`, or `go vet ./...`.
