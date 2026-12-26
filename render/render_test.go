@@ -13824,6 +13824,8 @@ showpage
 			info, err := RenderPDFPageSelection(source, &output, Options{}, test.page)
 			if err != nil { t.Fatalf("RenderPDFPageSelection: %v", err) }
 			if info.Pages != 1 { t.Fatalf("selected pages = %d, want 1", info.Pages) }
+			if got := bytes.Count(output.Bytes(), []byte("/Subtype /Image")); got != 1 { t.Fatalf("selected PDF image XObject definitions = %d, want 1", got) }
+			if got := bytes.Count(output.Bytes(), []byte("/Type /Font")); got != 1 { t.Fatalf("selected PDF font object definitions = %d, want 1", got) }
 			pdf := output.Bytes()
 			pageHeader := []byte("3 0 obj\n")
 			pageStart := bytes.Index(pdf, pageHeader)
