@@ -4878,7 +4878,10 @@ func TestPDFPreciseNumberNormalizesFloatNoise(t *testing.T) {
 		{value: 0.0000000000004, want: "0.0000000000004"},
 		{value: -0.0000000000004, want: "-0.0000000000004"},
 		{value: 1000000000000.0004, want: "1000000000000.0004"},
-		{value: 1000000000000.0008, want: "1000000000000.0008"},
+		// At this magnitude .0008 and .0009 are the same float64 value;
+		// canonical formatting follows the represented value, not the lost literal.
+		{value: 1000000000000.0008, want: "1000000000000.0009"},
+		{value: 1000000000000.0009, want: "1000000000000.0009"},
 		{value: -1000000000000.0004, want: "-1000000000000.0004"},
 		{value: math.MaxFloat64, want: strconv.FormatFloat(math.MaxFloat64, 'f', 0, 64)},
 		{value: -math.MaxFloat64, want: strconv.FormatFloat(-math.MaxFloat64, 'f', 0, 64)},
