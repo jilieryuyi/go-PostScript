@@ -1122,6 +1122,49 @@ func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
 	}
 }
 
+func TestVectorBackendsSingularAffineStrokeFallbackAgree(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1.5, VectorLineWidth: 1,
+		StrokeCTM: graphics.Matrix{A: 1, B: 0, C: 2, D: 0},
+	}
+
+	var svgOutput strings.Builder
+	if err := writeSVGPaintOperation(&svgOutput, operation, 17); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		"d=\"M 2.000000 3.000000 L 10.000000 3.000000\"",
+		"stroke-width=\"1.500000\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG singular-CTM fallback omitted %q: %s", fragment, svg)
+		}
+	}
+	if strings.Contains(svg, "transform=\"matrix(") {
+		t.Fatalf("SVG singular-CTM fallback emitted a non-invertible transform: %s", svg)
+	}
+
+	pdfContentBytes, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+	if err != nil {
+		t.Fatalf("pdfContent: %v", err)
+	}
+	pdf := string(pdfContentBytes)
+	for _, fragment := range []string{
+		"2.000000 3.000000 m\n10.000000 3.000000 l",
+		"1.500000 w",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF singular-CTM fallback omitted %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Contains(pdf, "1.000000 3.000000 m\n5.000000 3.000000 l") {
+		t.Fatalf("PDF singular-CTM fallback inverse-mapped device geometry: %s", pdf)
+	}
+}
+
 func TestPDFStrokeRoundTripsShearAndRotation(t *testing.T) {
 	tests := []struct {
 		name   string
