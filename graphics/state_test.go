@@ -927,6 +927,42 @@ func TestDashPathUsesCompensatedMetricForNearlySingularCTM(t *testing.T) {
 	}
 }
 
+// TestDashPathUsesDeviceMetricForSingularCTM keeps flattened and native
+// paths consistent when the CTM has no inverse and user-space dash lengths
+// cannot be recovered from device-space geometry.
+func TestDashPathUsesDeviceMetricForSingularCTM(t *testing.T) {
+	ctm := Matrix{A: 1, B: 2, C: 2, D: 4}
+	devicePath := Subpath{Points: []Point{{X: 0, Y: 0}, {X: 8, Y: 0}}}
+	nativePath := Subpath{
+		Points:   []Point{{X: 0, Y: 0}, {X: 8, Y: 0}},
+		Segments: []PathSegment{{Command: PathSegmentLine, End: Point{X: 8, Y: 0}}},
+	}
+	pattern := []float64{2, 2}
+	flattened := DashPath([]Subpath{devicePath}, pattern, 0, ctm)
+	native := DashPath([]Subpath{nativePath}, pattern, 0, ctm)
+	want := []Subpath{
+		{Points: []Point{{X: 0, Y: 0}, {X: 2, Y: 0}}},
+		{Points: []Point{{X: 4, Y: 0}, {X: 6, Y: 0}}},
+	}
+	for name, got := range map[string][]Subpath{"flattened": flattened, "native": native} {
+		t.Run(name, func(t *testing.T) {
+			if len(got) != len(want) {
+				t.Fatalf("dash run count = %d; want %d: %#v", len(got), len(want), got)
+			}
+			for i := range want {
+				if len(got[i].Points) != len(want[i].Points) {
+					t.Fatalf("run %d point count = %d; want %d: %#v", i, len(got[i].Points), len(want[i].Points), got[i])
+				}
+				for j := range want[i].Points {
+					if got[i].Points[j] != want[i].Points[j] {
+						t.Fatalf("run %d point %d = %+v; want %+v", i, j, got[i].Points[j], want[i].Points[j])
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestDashPathExpandsOddLengthPatternAsRepeatedAlternation(t *testing.T) {
 	path := []Subpath{{Points: []Point{{X: 0, Y: 2}, {X: 24, Y: 2}}}}
 	got := DashPath(path, []float64{2, 1, 3}, 0, Identity())
