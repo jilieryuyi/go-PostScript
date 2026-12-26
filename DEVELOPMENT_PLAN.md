@@ -1,3 +1,14 @@
+## Increment 4786 — correct spacing-text regression expectations and unmapped-byte fixtures (2026-12-27)
+
+- [x] Address the three user-reported graphics failures from the full-suite run.
+- [x] Correct the xshow final-cursor expectation from `(29.34,20)` to `(29.89,20)`. The final C glyph uses Helvetica's actual 722-unit advance; the earlier expectation incorrectly used a narrower width. Existing origin and raster-baseline assertions remain unchanged.
+- [x] Correct the ashow/widthshow atomic-rejection fixtures: the default StandardEncoding assigns a glyph name at byte `0x80`, so it is not a genuinely unmapped byte. Explicitly clear Encoding slot `0x80` in each fixture before asserting `ErrUnsupportedFontMetrics`.
+- [x] Keep production behavior unchanged: current `AShow` and `WidthShow` preflight already reject a missing Encoding mapping; the reported nil errors exposed a test-fixture assumption, not a production regression.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^(TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance|TestAShowRejectsInvalidRunBeforePainting|TestWidthShowRejectsInvalidRunBeforePainting|TestSpacingShowRejectsOverflowBeforePainting)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST EXPECTATIONS/FIXTURES CORRECTED / VALIDATION PENDING.** No Go commands were executed in the GitHub editing session; the user-reported failures motivated the corrections, and no post-fix pass is claimed.
+
 ## Increment 4785 — verify atomic rejection of ashow/widthshow position overflow (2026-12-27)
 
 - [x] Add table-driven overflow regressions for `AShow` and `WidthShow` using finite but extreme character spacing that makes the second glyph's resulting text position non-finite.
