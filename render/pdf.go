@@ -1650,11 +1650,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
-			decodedSamples, decodeErr := decodeFlateStream(body, len(expectedSamples))
 			expectedSamples := image.RGB
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
 				expectedSamples = image.Gray
 			}
+			decodedSamples, decodeErr := decodeFlateStream(body, len(expectedSamples))
 			if decodeErr != nil {
 				return fmt.Errorf("image object %d decoded samples: %v: %w", image.ObjectNumber, decodeErr, ErrInvalidOptions)
 			}
