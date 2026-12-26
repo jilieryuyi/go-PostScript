@@ -15751,6 +15751,75 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderPDFPageSelectionWritesValidXrefOffsets(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 12 12
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 0 0 4 4 rectfill showpage
+%%Page: second 2
+0 1 0 setrgbcolor 4 4 8 8 rectfill showpage
+%%Page: third 3
+0 0 1 setrgbcolor 8 8 12 12 rectfill showpage
+%%EOF
+`)
+	for _, selection := range []struct {
+		name, pages, pageTree string
+	}{
+		{name: "single_middle_page", pages: "2", pageTree: "/Type /Pages /Kids [ 3 0 R ] /Count 1"},
+		{name: "noncontiguous_pages", pages: "1,3", pageTree: "/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2"},
+	} {
+		t.Run(selection.name, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, selection.pages)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%q): %v", selection.pages, err)
+			}
+			if info.Pages != strings.Count(selection.pages, ",")+1 {
+				t.Fatalf("selected page count = %d; want %d", info.Pages, strings.Count(selection.pages, ",")+1)
+			}
+			pdf := output.Bytes()
+			if !bytes.Contains(pdf, []byte(selection.pageTree)) {
+				t.Fatalf("selected PDF page tree does not match %q", selection.pageTree)
+			}
+			start := bytes.LastIndex(pdf, []byte("startxref\n"))
+			if start < 0 {
+				t.Fatal("selected PDF is missing startxref")
+			}
+			var xrefOffset int
+			if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+				t.Fatalf("parse selected PDF startxref: %v", err)
+			}
+			if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+				t.Fatalf("selected PDF startxref offset %d does not point to xref", xrefOffset)
+			}
+			lines := strings.Split(string(pdf[xrefOffset:]), "\n")
+			if len(lines) < 4 || lines[0] != "xref" {
+				t.Fatalf("malformed selected PDF xref section: %q", lines[:min(len(lines), 4)])
+			}
+			var firstObject, objectCount int
+			if _, err := fmt.Sscanf(lines[1], "%d %d", &firstObject, &objectCount); err != nil {
+				t.Fatalf("parse selected PDF xref subsection: %v", err)
+			}
+			if firstObject != 0 || objectCount < 7 || len(lines) < objectCount+2 {
+				t.Fatalf("selected PDF xref subsection is incomplete: first=%d count=%d lines=%d", firstObject, objectCount, len(lines))
+			}
+			for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
+				var offset, generation int
+				var status byte
+				if _, err := fmt.Sscanf(lines[2+objectNumber], "%d %d %c", &offset, &generation, &status); err != nil {
+					t.Fatalf("parse selected PDF xref entry %d: %v", objectNumber, err)
+				}
+				expected := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+				if status != 'n' || generation != 0 || offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], expected) {
+					t.Fatalf("selected PDF xref entry %d is invalid: offset=%d generation=%d status=%q", objectNumber, offset, generation, status)
+				}
+			}
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionEmitsOnlyRequestedPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
