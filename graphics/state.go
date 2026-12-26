@@ -876,7 +876,10 @@ func (s *State) Show(data []byte) error {
 	// for unsupported glyphs and invalid metrics.
 	for _, code := range data {
 		glyphName, hasGlyph := s.font.GlyphName(code)
-		if !hasGlyph || glyphName == ".notdef" {
+		if !hasGlyph || glyphName == ".notdef" || glyphNameAdvance(fontName, glyphName) <= 0 {
+			// Preserve undecodable source bytes as non-painting text events.
+			// PDF can retain their font encoding; SVG validates Unicode
+			// extraction later and reports an unsupported text operation.
 			flushOrdinary()
 			runs = append(runs, textRun{data: []byte{code}})
 			continue
