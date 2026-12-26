@@ -1009,3 +1009,9 @@
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Require one non-negative integer for `%%Pages`, while preserving `(atend)`; reject trailing tokens and malformed counts.
 - Acceptance: focused parser regression and full Go test suite pass.
+
+
+## Increment 4456 — DSC explicit zero-page metadata
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Distinguish an explicit numeric `%%Pages` value from absent or `(atend)` metadata before inferring page counts.
