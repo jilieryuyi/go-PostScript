@@ -78,6 +78,12 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // include every DSC page box. Page snapshots can then crop their own geometry
 // without losing content whose page-local bounds extend beyond the document box.
 func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
+	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil)
+}
+
+// renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
+// to constrain the shared device canvas while the interpreter executes all pages.
+func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -99,6 +105,9 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 	var scaleX, scaleY float64
 	if includePageBounds {
 		surfaceBounds = expandedPageBounds(info, bounds)
+		if requestedSurfaceBounds != nil {
+			surfaceBounds = *requestedSurfaceBounds
+		}
 		scaleX, scaleY, err = pageRasterScale(info, bounds, options)
 		if err != nil {
 			return nil, info, nil, err
@@ -204,13 +213,13 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	surfaceBounds := expandedPageBounds(metadata, documentBounds)
-	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
+	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil { return nil, metadata, err }
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
-	surface, info, _, err := renderWithPageDeliveryBounds(data, options, func(state *graphics.State) error {
+	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(data, options, func(state *graphics.State) error {
 		pageIndex := deliveredPages
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
@@ -225,7 +234,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
-	}, true)
+	}, true, &surfaceBounds)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
@@ -250,17 +259,21 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 // page boxes. The shared execution surface must cover this union because the
 // interpreter keeps one CTM while showpage delivers successive page snapshots.
 func expandedPageBounds(info document.Info, documentBounds document.Box) document.Box {
+	return expandedPageBoundsForSelection(info, documentBounds, pageSelection{all: true})
+}
+
+// expandedPageBoundsForSelection bounds the shared interpreter canvas by the
+// document box and only the selected page boxes. Drawing on skipped pages is
+// still executed, but geometry outside this device region is clipped.
+func expandedPageBoundsForSelection(info document.Info, documentBounds document.Box, selection pageSelection) document.Box {
 	bounds := documentBounds
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 {
-		pageCount = 1
-	}
+	if pageCount == 0 { pageCount = 1 }
 	for index := 0; index < pageCount; index++ {
+		if !selection.contains(index) { continue }
 		page, ok := info.PageBoundsAt(index)
 		if !ok || !finite(page.LLX, page.LLY, page.URX, page.URY) ||
-			page.Width() <= 0 || page.Height() <= 0 {
-			continue
-		}
+			page.Width() <= 0 || page.Height() <= 0 { continue }
 		bounds.LLX = math.Min(bounds.LLX, page.LLX)
 		bounds.LLY = math.Min(bounds.LLY, page.LLY)
 		bounds.URX = math.Max(bounds.URX, page.URX)
@@ -273,12 +286,15 @@ func expandedPageBounds(info document.Info, documentBounds document.Box) documen
 // produce every page's requested output dimensions. Individual snapshots are
 // then downsampled to their exact page-local RasterDimensionsAt size.
 func pageRasterScale(info document.Info, documentBounds document.Box, options Options) (float64, float64, error) {
+	return pageRasterScaleForSelection(info, documentBounds, options, pageSelection{all: true})
+}
+
+func pageRasterScaleForSelection(info document.Info, documentBounds document.Box, options Options, selection pageSelection) (float64, float64, error) {
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 {
-		pageCount = 1
-	}
+	if pageCount == 0 { pageCount = 1 }
 	var scaleX, scaleY float64
 	for index := 0; index < pageCount; index++ {
+		if !selection.contains(index) { continue }
 		bounds, ok := info.PageBoundsAt(index)
 		if !ok {
 			bounds = documentBounds
