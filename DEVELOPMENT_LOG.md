@@ -17157,3 +17157,12 @@ The initial inventory note overstated the object package production-file count. 
 - No production rendering or parser behavior changed. The reported failures were incorrect regression expectations, not evidence of a conversion defect.
 - **Validation:** fixes committed through GitHub; this session cannot execute Go. Run `gofmt -w render/render_test.go parser/parser_test.go`, the focused parser/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...`. The earlier failure report is from the parent revision; this correction remains unverified until those commands run.
 - Next: validate the corrected integration test. Then add independent rendered SVG/PDF comparisons for dash phase and clipping; avoid asserting source-space matrices directly against page-space serialized output.
+
+## Increment 4568 — assert exact affine EPS dash phase geometry
+
+- Strengthened the real affine dashed EPS cross-backend test from dash-run counts to exact serialized geometry.
+- SVG path data must match all six expected move/line dash runs, including the shortened first run and final run produced by the fixture's non-zero dash phase.
+- PDF content-stream operands between the clip and stroke operators must match the same six coordinate pairs exactly. This makes SVG/PDF agreement sensitive to phase placement, not only the number of subpaths.
+- No production rendering code changed; this is a focused regression assertion for the existing EPS fixture.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the parent revision. This new assertion has not yet been executed. Run the focused affine EPS test, full suite, and vet before treating it as validated.
+- Next: if exact geometry passes, add phase-shifted fixture variants to cover phase normalization across pattern boundaries; if it fails, inspect the dash expansion path before changing serializers.
