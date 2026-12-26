@@ -250,12 +250,38 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	deviceBounds, err := pageBoundsToDeviceRect(selectedBounds, fullBounds, scaleX, scaleY)
+
+	// Prefer the exact same zero-origin device surface as full-document
+	// rendering whenever it fits the caller's pixel budget. This guarantees
+	// byte-identical rasterization for ordinary documents. Only use an
+	// absolute-origin compact surface when the full page union would exceed
+	// MaxPixels; this preserves selected-page rendering for documents whose
+	// unselected pages are extremely far apart.
+	fullWidth, err := scaledRasterDimension(fullBounds.Width() * scaleX)
 	if err != nil {
 		return nil, metadata, err
 	}
-	// Use the complete document's world origin for the CTM while the raster
-	// surface stores only this page-selection's absolute device-pixel window.
+	fullHeight, err := scaledRasterDimension(fullBounds.Height() * scaleY)
+	if err != nil {
+		return nil, metadata, err
+	}
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 {
+		maxPixels = raster.DefaultMaxPixels
+	}
+	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
+	var deviceBounds image.Rectangle
+	if fullFitsBudget {
+		deviceBounds = image.Rect(0, 0, fullWidth, fullHeight)
+	} else {
+		deviceBounds, err = pageBoundsToDeviceRect(selectedBounds, fullBounds, scaleX, scaleY)
+		if err != nil {
+			return nil, metadata, err
+		}
+	}
+	// The interpreter always uses the complete document's world origin and
+	// CTM. The surface is zero-origin when affordable, and otherwise stores
+	// only the selected page window at its absolute device-pixel coordinates.
 	surfaceBounds := fullBounds
 	requestedScale := [2]float64{scaleX, scaleY}
 
