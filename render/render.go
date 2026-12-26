@@ -225,26 +225,6 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, document.Info{}, err
 	}
 
-	// Raster page selection must be a pure filtering operation. Even when
-	// bounds and CTM are identical, skipping a page snapshot can alter state
-	// interactions around showpage (notably image-mask and clipping cleanup).
-	// Render through the canonical all-pages path first, then retain pages in
-	// the caller's requested order. This guarantees byte-identical page output.
-	if !selection.all {
-		allPages, info, renderErr := renderPagesSelected(data, options, "")
-		if renderErr != nil {
-			return nil, info, renderErr
-		}
-		if err := selection.validate(len(allPages)); err != nil {
-			return nil, info, err
-		}
-		selected := make([]*raster.Surface, 0, len(selection.indices(len(allPages))))
-		for _, index := range selection.indices(len(allPages)) {
-			selected = append(selected, allPages[index])
-		}
-		info.Pages = len(selected)
-		return selected, info, nil
-	}
 	if err := validateRenderOptions(options); err != nil {
 		return nil, document.Info{}, err
 	}
@@ -258,14 +238,15 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, metadata, ErrMissingPageBounds
 	}
 
-	// Execute selected-page renders on the exact same document-wide canvas
-	// and CTM as full rendering. A smaller canvas with a translated CTM can
-	// change rasterizer edge coverage for clipped/sheared imagemasks even when
-	// its origin is aligned to the same pixel grid. Selection still avoids
-	// retaining and encoding unselected page snapshots below.
-	fullBounds := expandedPageBounds(metadata, documentBounds)
-	surfaceBounds := fullBounds
-	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	// Bound the execution canvas and raster scale to selected pages. Align
+	// the selected union to the document-wide pixel lattice so its integer
+	// device-space origin preserves sampling phase relative to a full render.
+	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
+	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+	if err != nil {
+		return nil, metadata, err
+	}
+	surfaceBounds, err = alignBoundsToRasterGrid(documentBounds, surfaceBounds, scaleX, scaleY)
 	if err != nil {
 		return nil, metadata, err
 	}
@@ -304,8 +285,9 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil
 	}
 
-	// Use the same full-document canvas and transform as RenderPages. Only
-	// page snapshot retention and output encoding are restricted by selection.
+	// The shared interpreter still executes pages in source order, but the
+	// surface is limited to the selected-page union and skipped snapshots are
+	// discarded immediately.
 	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
 		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY}, &matrix,
 	)
