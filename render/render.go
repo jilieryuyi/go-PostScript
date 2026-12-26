@@ -279,10 +279,12 @@ func expandedPageBounds(info document.Info, documentBounds document.Box) documen
 // document box and only the selected page boxes. Drawing on skipped pages is
 // still executed, but geometry outside this device region is clipped.
 func expandedPageBoundsForSelection(info document.Info, documentBounds document.Box, selection pageSelection) document.Box {
-	if selection.all { return expandedPageBounds(info, documentBounds) }
 	var bounds document.Box
 	hasBounds := false
-	includeDocumentBounds := false
+	// Full-document rendering must include the document box and every page
+	// box. Do not delegate back to expandedPageBounds here: that helper routes
+	// through this function for the shared implementation.
+	includeDocumentBounds := selection.all
 	pageCount := len(info.PageDetails)
 	if pageCount == 0 { pageCount = 1 }
 	for index := 0; index < pageCount; index++ {
