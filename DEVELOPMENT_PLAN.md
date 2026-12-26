@@ -1,3 +1,9 @@
+## Increment 4656 — affine miter-limit fallback regression (2026-12-27)
+
+- Added a regression proving that the 90-degree affine join uses a miter when the configured limit is 2 and falls back to bevel when the limit is 1.2 (the geometric miter ratio is sqrt(2)).
+- Runs the same pixel-footprint assertion under non-uniform shear and reflected shear; the sample is chosen outside both segment bodies and the bevel wedge.
+- User reports the full Go suite passed on the preceding revision; the new test has not yet been run and remains pending validation.
+
 ## Increment 4654 — affine square-cap geometry and endpoint stability (2026-12-27)
 
 - Corrected affine raster square-cap coverage: longitudinal projection is extended by the original user-space half-width, while stroke width is measured perpendicular to the segment. The prior implementation clamped to the endpoint and applied radial distance, producing rounded corners rather than a square cap.
@@ -75,7 +81,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 | Priority | Workstream | Status | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation, compose EPS CTMs with page Y reflection, and assert exact transformed dash endpoints alongside clips and combined fill/stroke. | IN_PROGRESS | Latest implementation checkpoint `cf35a787d581b66fcadef603b6959a6a681edf1e` adds an EPS gsave/grestore clip-restoration integration regression across raster, SVG and PDF, following the three-level nonzero/even-odd clipping coverage in Increment 4595. The user reports `go test ./... -json -timeout=300s` passed for the preceding three-level mixed-rule regression; Increment 4596 remains pending validation. `go vet ./...` and independent PDF/SVG visual/reference comparison remain outstanding. |
+| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation, compose EPS CTMs with page Y reflection, and assert exact transformed dash endpoints alongside clips and combined fill/stroke. | IN_PROGRESS | User reports `go test ./... -json -timeout=300s` passes after the affine square-cap fix and diagnostic assertion. Increment 4656 adds affine miter-limit bevel/miter coverage under non-uniform shear and reflected shear; that new test is pending validation. Remaining evidence: focused/full tests after each increment, `go vet ./...`, and independent PDF/SVG visual/reference comparison. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS, including page-local boxes outside the document box. | PARTIAL | Cross-backend integration fixtures, selected-page canvas bounds, fractional/negative origins, and decoded/rendered output assertions. |
 | P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | TODO | Provenance-tracked fixtures, expected dimensions and image/document fidelity checks. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
