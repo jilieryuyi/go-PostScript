@@ -1241,3 +1241,44 @@ func TestParseDSCRejectsUnbalancedEmbeddedDocumentSections(t *testing.T) {
 		})
 	}
 }
+
+func TestParseDSCPageTrailerAtEndBoundingBoxesAcrossLineEndings(t *testing.T) {
+	for _, ending := range []struct {
+		name  string
+		value string
+	}{
+		{name: "LF", value: "\n"},
+		{name: "CR", value: "\r"},
+		{name: "CRLF", value: "\r\n"},
+	} {
+		t.Run(ending.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0" + ending.value +
+				"%%Page: first 1" + ending.value +
+				"%%PageBoundingBox: (atend)" + ending.value +
+				"%%PageHiResBoundingBox: (atend)" + ending.value +
+				"showpage" + ending.value +
+				"%%PageTrailer" + ending.value +
+				"%%PageBoundingBox: -2 -3 40 50" + ending.value +
+				"%%PageHiResBoundingBox: -1.5 -2.25 39.75 49.5" + ending.value +
+				"%%Trailer" + ending.value)
+			info, err := Parse(source)
+			if err != nil {
+				t.Fatalf("Parse() error = %v", err)
+			}
+			if len(info.PageDetails) != 1 {
+				t.Fatalf("PageDetails count = %d, want 1", len(info.PageDetails))
+			}
+			page := info.PageDetails[0]
+			if page.BoundingBox == nil || *page.BoundingBox != (Box{LLX: -2, LLY: -3, URX: 40, URY: 50}) {
+				t.Errorf("page BoundingBox = %+v, want page-trailer integer bounds", page.BoundingBox)
+			}
+			wantHiRes := Box{LLX: -1.5, LLY: -2.25, URX: 39.75, URY: 49.5}
+			if page.HiResBoundingBox == nil || *page.HiResBoundingBox != wantHiRes {
+				t.Errorf("page HiResBoundingBox = %+v, want %+v", page.HiResBoundingBox, wantHiRes)
+			}
+			if got, ok := info.PageBoundsAt(0); !ok || got != wantHiRes {
+				t.Errorf("PageBoundsAt(0) = %+v, %v; want %+v, true", got, ok, wantHiRes)
+			}
+		})
+	}
+}
