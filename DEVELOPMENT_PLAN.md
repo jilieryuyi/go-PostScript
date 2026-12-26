@@ -1582,3 +1582,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Select each page independently and require exactly one font object and one ToUnicode CMap reference, the selected page's Differences entry and Unicode mapping, and no mapping from the unselected page.
 - This extends existing full-document page-local encoding coverage to the PDF page-selection path.
 - **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4542
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with the selected-page custom encoding/ToUnicode regression present.
+- This is the user's local result; this GitHub-only session did not independently execute Go tests. `go vet ./...` remains unverified.
+
+## Increment 4543 — selected PDF ligature ToUnicode isolation
+
+- Add selected-page coverage for two pages that map the same encoded byte to different multi-scalar ligature glyphs (`f_f_i` versus `f_f_l`).
+- Select each page independently and assert one font resource/ToUnicode reference, the correct glyph name and Unicode sequence, and absence of the other page's mapping.
+- This extends page-selection coverage from single-scalar custom encodings to multi-scalar ToUnicode mappings.
+- **Validation pending:** run focused test, full suite, and `go vet ./...` on this revision.
