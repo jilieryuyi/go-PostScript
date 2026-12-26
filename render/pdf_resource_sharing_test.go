@@ -213,6 +213,40 @@ func TestBuildVectorPagesPDFSharesOnlyIdenticalAlphaStates(t *testing.T) {
 }
 
 
+func TestValidatePDFObjectAllocationsChecksSharedSoftMaskIdentity(t *testing.T) {
+	page := func(pageObject, contentObject, imageObject int, width, height int, alpha []byte) pdfVectorPageResources {
+		return pdfVectorPageResources{
+			pageObject: pageObject,
+			contentObject: contentObject,
+			images: []pdfImageResource{{
+				Name: "Im1", Width: width, Height: height,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: make([]byte, width*height*3), Alpha: alpha,
+				ObjectNumber: imageObject, SoftMaskObjectNumber: 6,
+			}},
+		}
+	}
+	first := page(3, 4, 5, 2, 1, []byte{32, 96})
+	second := page(7, 8, 9, 2, 1, []byte{32, 96})
+
+	if err := validatePDFObjectAllocations([]pdfVectorPageResources{first, second}, 9); err != nil {
+		t.Fatalf("identical soft masks should be shareable: %v", err)
+	}
+
+	t.Run("different alpha samples", func(t *testing.T) {
+		mismatch := page(7, 8, 9, 2, 1, []byte{32, 128})
+		if err := validatePDFObjectAllocations([]pdfVectorPageResources{first, mismatch}, 9); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("different dimensions", func(t *testing.T) {
+		mismatch := page(7, 8, 9, 1, 2, []byte{32, 96})
+		if err := validatePDFObjectAllocations([]pdfVectorPageResources{first, mismatch}, 9); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+		}
+	})
+}
+
 func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossImages(t *testing.T) {
 	alphaA := []byte{32, 96}
 	alphaB := []byte{32, 96}
