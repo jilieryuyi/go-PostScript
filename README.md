@@ -491,3 +491,18 @@ All four output backends are **PARTIAL**, not production-complete. Raster output
 DSC parsing recognizes `%%BoundingBox` and `%%HiResBoundingBox`; the higher-resolution box takes precedence when available. Raster dimensions can be selected with DPI and/or explicit width and height. PNG preserves the raster surface alpha; JPEG composites onto the requested background (white when nil). PDF serializes multiple showpage-delimited pages into one document. RenderSVG writes one page; RenderSVGPages returns independent SVG documents per page.
 
 Do not interpret a successfully encoded file as proof of full visual fidelity. Consult the conversion support matrix near the beginning of this README and `DEVELOPMENT_PLAN.md` for verified feature boundaries and remaining compatibility work.
+
+
+## Command-line conversion
+
+Build the CLI with `go build -o gops ./cmd/gops`. Convert a PS/EPS file by selecting the output extension (or passing `-format`):
+
+```sh
+gops -o output.png -dpi 144 input.eps
+gops -o output.jpg -quality 92 -background '#ffffff' input.ps
+gops -o output.svg input.eps
+gops -o output.pdf input.ps
+cat input.eps | gops -o output.png -
+```
+
+The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. Multi-page PNG, JPEG, and SVG documents are written as numbered files (for example, `output-001.png`, `output-002.png`). PDF output remains a single multi-page document. The CLI currently writes to files and does not provide page selection.
