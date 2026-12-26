@@ -7300,6 +7300,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(trailingAlphaStream, trailingAlphaOffsets, resources, len(trailingAlphaStream)); err == nil {
 		t.Fatal("Flate soft-mask stream with trailing bytes after its zlib member was accepted")
 	}
+	crlfFlateStream, crlfFlateOffsets := mutateObject(7, "\nstream\n", "\r\nstream\r\n")
+	if err := validatePDFResourceObjectTypes(crlfFlateStream, crlfFlateOffsets, resources, len(crlfFlateStream)); err != nil {
+		t.Fatalf("Flate image stream using CRLF delimiters was rejected: %v", err)
+	}
+	crFlateStream, crFlateOffsets := mutateObject(7, "\nstream\n", "\rstream\r")
+	if err := validatePDFResourceObjectTypes(crFlateStream, crFlateOffsets, resources, len(crFlateStream)); err != nil {
+		t.Fatalf("Flate image stream using CR delimiters was rejected: %v", err)
+	}
 	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
 		t.Fatal("font object with duplicate /Type keys was accepted")
