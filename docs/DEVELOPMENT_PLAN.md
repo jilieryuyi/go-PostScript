@@ -11933,7 +11933,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ## Increment 4687 — assert expanded singular-CTM dash runs (2026-12-27)
 
 - [x] Update the singular-CTM PDF regression to assert the three serialized visible dash subpaths (2..3, 5..7, and 9..10 at Y=3), matching the `[2 2]` dash pattern with phase 1.
-- [x] Retain the independent scalar stroke-width assertion (`1.500000 w`) and the raw-byte device clip assertion.
+- [x] Retain the independent scalar stroke-width assertion (`1.500000 w`) and the device-space clip-path assertion (subsequently made token-based in Increment 4688).
 - [ ] Verify the focused test and full Go CI for commit `074c291`; do not mark passing before the hosted job completes.
 - Scope: regression expectation only; no production rendering changes.
 
@@ -11952,3 +11952,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a render regression proving an already-canceled context short-circuits before parsing.
 - [ ] Run focused VM/render cancellation tests and the full `go test ./... -json -timeout=300s` suite on the final commit.
 - **Implementation scope:** cooperative cancellation is checked at PostScript object boundaries; a currently executing native operator is not preempted mid-call.
+
+## Increment 4690 — cancellation preflight for vector entry points (2026-12-27)
+
+- [x] Check `Options.Context` in the shared render-option validator, before any PDF/SVG page metadata parsing.
+- [x] Add pre-canceled-context regressions for `RenderPDF`, `RenderPDFPageSelection`, `RenderSVG`, and `RenderSVGPages`; invalid PostScript input verifies cancellation takes precedence over parsing.
+- [ ] Verify focused vector cancellation tests and full Go CI for commit `4c92e85` before marking this increment complete.
+- Scope: cooperative cancellation preflight only; active parsing and native operators are not asynchronously interrupted.
