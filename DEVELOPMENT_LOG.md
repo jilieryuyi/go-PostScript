@@ -16772,3 +16772,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reworked both indexes as digest buckets with exact dimension/color-space/sample/alpha comparisons before reusing object numbers.
 - Added focused equality tests for image and soft-mask payload boundaries.
 - Commits: ab86f7d08a6512ba86a0ccfc20dd10fab0756cfd and cc0d82a1d3f44989fc56066b6bbd4e08aa122518. New tests await execution.
+
+
+## 2026-12-26 — Increment 4447: reuse PDF image alpha fingerprints
+
+- User confirmed full-suite success after Increment 4446's collision-safe image and soft-mask equality checks.
+- Reused each image's already-computed alpha digest when building the soft-mask fingerprint, eliminating a second SHA-256 pass over the same alpha bytes.
+- Added RGB/Gray and opaque/alpha digest parity tests to protect the existing fingerprint format.
+- Commits: 5e6282b9c60b41a0b712688b5ed4b3a12c92fa1c and 474efd925f358ca95c88591ea93dd14e478cb143. New tests await execution.
