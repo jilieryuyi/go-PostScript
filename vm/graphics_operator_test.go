@@ -99,6 +99,71 @@ func TestRectClipOperatorPreservesCurrentPathAndClipsPaint(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(8, 8).A; got != 0 { t.Fatalf("pixel outside rectclip = %d; want 0", got) }
 }
 
+
+func TestRectClipOperatorArrayUnionsRectangles(t *testing.T) {
+	surface, err := raster.NewSurface(16, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("newpath 0 0 moveto 15 0 lineto 15 11 lineto 0 11 lineto closepath [1 1 4 4 8 1 4 4] rectclip fill")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	for _, point := range []struct{x,y int; want uint8}{
+		{2,2,255}, {9,2,255}, {6,2,0}, {13,8,0},
+	} {
+		if got := surface.RGBA().RGBAAt(point.x, point.y).A; got != point.want {
+			t.Errorf("alpha at (%d,%d) = %d; want %d", point.x, point.y, got, point.want)
+		}
+	}
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+}
+
+func TestRectClipOperatorEmptyArrayAndInvalidArray(t *testing.T) {
+	for _, test := range []struct{
+		name string
+		source string
+		wantErr error
+	}{
+		{name:"empty array", source:"[] rectclip", wantErr:nil},
+		{name:"bad length", source:"[0 0 2] rectclip", wantErr:ErrRangeCheck},
+		{name:"bad element", source:"[0 0 (2) 2] rectclip", wantErr:ErrTypeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if test.wantErr != nil {
+				if !errors.Is(err, test.wantErr) { t.Fatalf("error = %v; want %v", err, test.wantErr) }
+				if context.OperandStack.Len() != 1 { t.Fatalf("failed rectclip consumed array: depth %d", context.OperandStack.Len()) }
+				return
+			}
+			if err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+			if err := state.RectFill(0, 0, 8, 8); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(4, 4).A; got != 0 { t.Fatalf("empty rectclip alpha = %d; want 0", got) }
+		})
+	}
+}
+
 func TestRectClipOperatorRejectsInvalidOperandsWithoutConsumingThem(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(8, 4, 100)
