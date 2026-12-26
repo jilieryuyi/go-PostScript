@@ -7013,6 +7013,13 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(rollingTokenWindow, []byte("2 0 obj")),
 		bytes.Index(rollingTokenWindow, []byte("3 0 obj")),
 	}
+	cyclicReferences := []byte("1 0 obj\n<< /First 2 0 R /Second 3 0 R >>\nendobj\n2 0 obj\n<< /Shared 3 0 R >>\nendobj\n3 0 obj\n<< /Back 2 0 R >>\nendobj\n")
+	cyclicReferenceOffsets := []int{
+		0,
+		bytes.Index(cyclicReferences, []byte("1 0 obj")),
+		bytes.Index(cyclicReferences, []byte("2 0 obj")),
+		bytes.Index(cyclicReferences, []byte("3 0 obj")),
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -7027,6 +7034,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
 		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
 		{name: "reference is recognized after more than three ordinary tokens", output: rollingTokenWindow, offsets: rollingTokenOffsets},
+		{name: "shared and cyclic references remain reachable", output: cyclicReferences, offsets: cyclicReferenceOffsets},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
