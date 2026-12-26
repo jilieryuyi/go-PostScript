@@ -329,3 +329,5 @@
 - Verify PDF full/selected page counts, selected-page image-resource count, trailing-page glyph isolation, and vector → image → text operator order in the selected page content stream.
 - This specifically exercises the final-page inclusion rule shared by raster and vector backends; production behavior changes only if a test exposes a mismatch.
 - Validation: the user's reported full-suite pass is the pre-change baseline. The new focused regression and full suite must be executed on this exact revision before it is marked verified.
+
+- Strengthened the fixture with distinct Helvetica, Courier, and Times-Roman page fonts so selected PDF font-object count detects neighboring-page font leakage. The content stream is tokenized directly from the selected page's object 4, without depending on an undefined helper.
