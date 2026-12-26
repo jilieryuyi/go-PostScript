@@ -17665,3 +17665,11 @@ The initial inventory note overstated the object package production-file count. 
 - Increment 4640 extends the same test to decode each page's embedded PNG resource and verify its actual pixel is red on page 1 and blue on page 2. This catches wrong/stale page image payloads that an XML element-order check alone would miss.
 - Commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02` (`test(render): verify multi-page SVG image payloads`).
 - **Increment 4640 validation: PENDING** a focused and full test run against this commit.
+
+
+## 2026-12-27 — Increment 4640 validation and Increment 4641
+
+- User reports `go test ./... -json -timeout=300s` passes with the per-page embedded PNG payload assertions in the multi-page SVG regression. Increment 4640 is marked validated by user report; no independent test run is claimed.
+- Extended the existing multi-page vector-backend mixed-content regression with strict PDF operator ordering checks: page one image → text → vector fill; page two vector fill → image → text. The test verifies adjacent image invocation and rectangle-fill operators as well as the relative order of paint categories.
+- Commit: `1fd8e506321821d646c93f10f093d654fc395f45` (`test(render): assert multi-page PDF mixed paint order`).
+- **Increment 4641 validation: PENDING** focused and full test runs against this commit.

@@ -4550,3 +4550,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02`.
 - **Status: COMMITTED; VALIDATION PENDING.**
 - Next: run the focused multi-page SVG test, then `go test ./... -json -timeout=300s` and `go vet ./...`.
+
+
+## Increment 4640 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with multi-page SVG embedded PNG payload checks included.
+- **Increment 4640: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent execution is claimed.
+
+## Increment 4641 — multi-page PDF mixed paint-order assertions
+
+- Extended the existing cross-page mixed-content regression to assert PDF content-stream operator order, not only presence of path, image, and text operators.
+- Page one must paint image → text → vector fill; page two must paint vector fill → image → text. Image invocation and rectangle-fill operator pairs are checked explicitly.
+- Commit: `1fd8e506321821d646c93f10f093d654fc395f45`.
+- **Status: COMMITTED; VALIDATION PENDING.**
+- Next: run the focused `TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal`, then the full Go test suite.

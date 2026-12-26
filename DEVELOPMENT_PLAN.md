@@ -2393,3 +2393,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Increment 4640 extends that same regression to decode each page's embedded SVG PNG image resource and assert page-local pixel content (red on page 1, blue on page 2), in addition to XML paint order and page-specific text.
 - Test commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02`.
 - **Increment 4640: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4640 validation and Increment 4641 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the multi-page SVG embedded-image payload assertions.
+- **Increment 4640: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent Go execution is claimed.
+- Increment 4641 strengthens `TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal`: PDF content streams must preserve the intended interleaved image/text/vector order on page one and vector/image/text order on page two, checking actual operator-token positions rather than mere operator presence.
+- Test commit: `1fd8e506321821d646c93f10f093d654fc395f45`.
+- **Increment 4641: COMMITTED; VALIDATION PENDING.**
