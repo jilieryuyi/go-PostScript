@@ -1,3 +1,13 @@
+## Increment 4512 — add affine inverse primitive for vector backend fidelity (2026-12-26)
+
+- **Status:** IMPLEMENTED WITH UNIT TESTS; LOCAL VALIDATION BLOCKED BY GO BUILD-CACHE DISK EXHAUSTION; CI NOT YET COMPLETE.
+- Added graphics.Matrix.Inverse, normalizing the linear coefficients before calculating the determinant to reduce avoidable intermediate overflow.
+- The inverse rejects singular matrices, non-finite inputs, and non-finite inverse results.
+- Added round-trip tests for an affine matrix with scale, shear, and translation, plus singular/zero/non-finite rejection cases.
+- **Validation:** not run locally because the user's Go compiler cache on E:\\go-build cannot allocate build artifacts; zero test cases ran. Do not treat this as a test pass.
+- **Next:** use the inverse to serialize SVG/PDF stroke paths and clip geometry in stroke-user coordinates, retaining the CTM as the backend transform; preserve the raster width approximation separately for raster output.
+- **Commits:** 6306f71818ec7c077e16ed9827cabab9f616eb02 (implementation), 010319d903c42e6ca6b734c95f1c2b057b7256f8 (tests), beeebe4b6622323504c0476bfafa784bc13ea19b (plan).
+
 ## Increment 4511 — combine extreme rectstroke factors without intermediate overflow (2026-12-26)
 
 - **Status:** IMPLEMENTED WITH REGRESSION TEST; LOCAL VALIDATION BLOCKED BY USER BUILD-CACHE DISK EXHAUSTION; GITHUB ACTIONS QUEUED.
