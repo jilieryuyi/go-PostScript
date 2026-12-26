@@ -18553,3 +18553,75 @@ func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
 	}
 }
 
+// TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends verifies that
+// the temporary rectstroke matrix transforms dashed geometry in every backend.
+func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.T) {
+	makeSource := func(dash string) []byte {
+		return []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 setlinewidth
+0 setlinecap
+` + dash + `
+1 1 4 2 [0 1 -1 0 12 0] rectstroke
+%%EOF
+`)
+	}
+	dashedSource := makeSource("[3 2] 0 setdash")
+	solidSource := makeSource("[] 0 setdash")
+
+	dashedRaster, _, err := Render(dashedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render matrix rectstroke with dash: %v", err)
+	}
+	solidRaster, _, err := Render(solidSource, Options{})
+	if err != nil {
+		t.Fatalf("Render matrix solid rectstroke: %v", err)
+	}
+	countPainted := func(img *image.RGBA) int {
+		count := 0
+		for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+			for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+				if img.RGBAAt(x, y).A != 0 {
+					count++
+				}
+			}
+		}
+		return count
+	}
+	dashedPixels := countPainted(dashedRaster.RGBA())
+	solidPixels := countPainted(solidRaster.RGBA())
+	if dashedPixels == 0 || dashedPixels >= solidPixels {
+		t.Fatalf("matrix dashed rectstroke painted %d pixels; want a nonempty subset of solid outline (%d)", dashedPixels, solidPixels)
+	}
+
+	var dashedSVG, solidSVG bytes.Buffer
+	if _, err := RenderSVG(dashedSource, &dashedSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG matrix dashed rectstroke: %v", err)
+	}
+	if _, err := RenderSVG(solidSource, &solidSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG matrix solid rectstroke: %v", err)
+	}
+	dashedSVGSource, solidSVGSource := dashedSVG.String(), solidSVG.String()
+	if strings.Contains(dashedSVGSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted native dash styling instead of transformed dash runs: %s", dashedSVGSource)
+	}
+	if strings.Count(dashedSVGSource, "M ") <= strings.Count(solidSVGSource, "M ") {
+		t.Fatalf("SVG matrix dash pattern did not expand into additional path runs: dashed=%s solid=%s", dashedSVGSource, solidSVGSource)
+	}
+
+	var dashedPDF, solidPDF bytes.Buffer
+	if _, err := RenderPDF(dashedSource, &dashedPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF matrix dashed rectstroke: %v", err)
+	}
+	if _, err := RenderPDF(solidSource, &solidPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF matrix solid rectstroke: %v", err)
+	}
+	dashedPDFSource, solidPDFSource := dashedPDF.String(), solidPDF.String()
+	if strings.Contains(dashedPDFSource, "] 0.000000 d") {
+		t.Fatalf("PDF emitted native dash styling instead of transformed dash runs: %s", dashedPDFSource)
+	}
+	if strings.Count(dashedPDFSource, " m\n") <= strings.Count(solidPDFSource, " m\n") {
+		t.Fatalf("PDF matrix dash pattern did not expand into additional path runs: dashed=%s solid=%s", dashedPDFSource, solidPDFSource)
+	}
+}
+
