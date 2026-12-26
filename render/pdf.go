@@ -997,7 +997,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if end < start || end > len(body) {
 			return nil, ErrInvalidOptions
 		}
-		reader, err := zlib.NewReader(bytes.NewReader(body[start:end]))
+		// bytes.Reader implements io.ByteReader. zlib therefore leaves any
+		// bytes after the first complete zlib member unread, allowing us to
+		// reject trailing garbage and concatenated members rather than silently
+		// accepting a valid prefix of the declared PDF stream payload.
+		compressed := bytes.NewReader(body[start:end])
+		reader, err := zlib.NewReader(compressed)
 		if err != nil {
 			return nil, err
 		}
@@ -1008,6 +1013,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		if closeErr != nil {
 			return nil, closeErr
+		}
+		if compressed.Len() != 0 {
+			return nil, ErrInvalidOptions
 		}
 		return decoded, nil
 	}
