@@ -1297,3 +1297,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Update VM and raster/vector backend regressions that previously encoded the incorrect matrix-transforms-rectangle behavior. Add successful-path current-path preservation and combined-CTM overflow atomicity assertions.
 - Acceptance: gofmt graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go render/render_test.go; focused rectstroke VM and render tests; full go test ./... -json -timeout=300s; go vet ./....
 - Validation is pending execution on the updated main revision.
+
+
+## Increment 4506 — isolate rectstroke path geometry from stroke transform
+
+- Add a graphics-layer regression for the public RectStrokeManyWithMatrix API.
+- Assert that the rectangle's recorded device-space points use the original CTM, the paint operation records the concatenated optional stroke CTM, and the caller's current path and CTM are unchanged after painting.
+- This verifies the semantic boundary independently of VM operand parsing and render-backend integration.
+- Acceptance: gofmt graphics/state_test.go; focused TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms; full go test ./... -json -timeout=300s; go vet ./....
+- The user's full-suite pass on Increment 4505 is recorded in the status file; this new regression remains pending execution.
