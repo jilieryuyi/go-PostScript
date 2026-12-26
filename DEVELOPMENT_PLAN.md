@@ -355,3 +355,10 @@
 - Add a separate trailing-state-only fixture after an explicit painted `showpage`; assert it does not create a phantom undelivered page in raster, SVG, or PDF, and that selecting page 2 is rejected.
 - These are regression-only additions based on current lifecycle contracts; production behavior is unchanged unless user test execution exposes a mismatch.
 - Validation is pending on this exact revision; the user-reported full-suite pass is the pre-change baseline.
+
+## Increment 4371 — newline-aware PDF operator matching
+
+- The user's latest run reports two failures in the selected vector paint-order tests. The emitted content stream is newline-delimited (`f\n`, `/Im1 Do\n`, `BT\n`), so the previous searches for space-delimited forms (` f ` and ` BT `) could not match.
+- Corrected both assertions to search for the actual newline-delimited operators: `\nf\n`, `\n/Im1 Do\n`, and `\nBT\n`, then compare byte offsets.
+- This is a test-format matching correction; the logged PDF stream still demonstrates the correct vector → image → text order.
+- The Increment 4370 blank-page lifecycle tests remain pending validation on the same revision.
