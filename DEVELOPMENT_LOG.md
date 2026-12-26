@@ -17374,3 +17374,14 @@ The initial inventory note overstated the object package production-file count. 
 
 - Fixed the malformed quoted SVG `clip-path` assertion in `TestRenderMultiPageVectorImagesOutsideDocumentBounds` by using a Go raw string literal. The previous test commit contained invalid escaping and prevented the render test package from compiling.
 - Validation: source-level correction committed; Go compilation and full tests still require execution against this revision.
+
+## 2026-12-26 — Increment 4614: reduce JPEG chroma bleeding on small PS graphics
+
+- The user reported one remaining failure in `TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends`: a yellow JPEG pixel decoded as `{R:233,G:234,B:170}` while the PNG reference was `{R:255,G:255,B:0}`.
+- Diagnosed the discrepancy in `raster.Surface.EncodeJPEG`: handing RGBA directly to Go's JPEG encoder uses 4:2:0 chroma subsampling, which blends chroma across adjacent high-contrast pixels. Quality 100 does not disable this subsampling.
+- Changed the encoder to composite alpha over the selected background as before, explicitly convert the opaque image to YCbCr 4:4:4, then encode. This keeps full-resolution chroma for small diagrams and colored image samples; JPEG remains lossy.
+- Added `TestEncodeJPEGPreservesSmallHighChromaGraphics`, a 4x4 saturated-color regression with decoded-pixel tolerance appropriate for lossy JPEG.
+- Updated README JPEG capability notes and the development plan.
+- Commits: `d3b15168b1eb6b2dbb4d4d9fdcc0487a5d4734b7` (encoder), `d5d0947345523a4bf2f408a200ea5de354900d97` (test), `c3a5686c04bdb9c03283fed865e041d460a4ce64` (plan), `7e0c3ba2cbee9e73ec260ed496cf1aec2b258374` (README).
+- **Validation: PENDING.** No Go runtime is available in this GitHub editing workflow; neither the focused raster test nor the full suite has been executed after these changes.
+- Next: run the focused raster chroma test, the sheared EPS cross-backend test, `go test ./... -json -timeout=300s`, and `go vet ./...`. If the test passes, continue with reflected/non-uniform RGB image transform coverage.
