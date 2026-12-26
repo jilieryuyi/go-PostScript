@@ -309,3 +309,11 @@
 - Validation: the user-reported full-suite pass is the pre-change baseline. Run the focused test and go test ./... -json -timeout=300s on this increment before treating the new regression as verified.
 
 - Additional PDF assertion: each page content stream must contain vector line and fill operators as well as its page-local image and text operations.
+
+## Increment 4366 — selected-page paint order and neighboring-page isolation
+
+- Record the user's report that the complete Go suite passed after Increment 4365.
+- Add a three-page PostScript integration fixture with unique glyphs and image payloads per page. The middle page deliberately paints vector → image → text, unlike its neighbors.
+- Compare selected SVG page 2 byte-for-byte with page 2 from the full SVG render; verify the selected document contains only glyph B and retains vector/image/text element order.
+- Verify selected PDF has exactly one page and one image XObject, contains page-two glyph B but neither neighboring page's glyph, and preserves vector fill → image draw → text paint order in its content stream.
+- Validation: the reported full-suite pass is the baseline before this increment. The new regression still requires focused and full-suite execution on this exact revision.
