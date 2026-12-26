@@ -1,3 +1,12 @@
+## Increment 4516 — affine dash and singular fallback regressions (2026-12-26)
+
+- **Status:** TESTS ADDED; EXECUTION PENDING.
+- Added `TestPDFAffineStrokeExpandsDashesBeforeInverseMapping` and `TestSVGAffineStrokeExpandsDashesBeforeInverseMapping`: dash runs are generated using the original CTM, then serialized as distinct local-space runs with the affine stroke transform.
+- Added `TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry`: singular CTM retains the device-space path and scalar `LineWidth` rather than attempting inverse mapping.
+- Increment 4515 now has content-stream coverage for anisotropic scale, shear, rotation, clips, and combined fill/stroke coordinate separation. Independent PDF renderer validation and non-identity page-transform coverage remain outstanding.
+- **Validation:** the latest user-reported full test command still exits during compilation because `E:\\go-build` has insufficient free space; zero tests execute. GitHub Actions runs have remained queued, so no test pass is claimed. `go vet ./...` is pending.
+- **Next:** add non-identity page matrix composition coverage, obtain an independent PDF renderer check, then run focused/full tests and vet.
+
 ## Increment 4515 — PDF affine stroke serialization (2026-12-26)
 
 - **Status:** IMPLEMENTED WITH CONTENT-STREAM REGRESSION; VALIDATION PENDING.
