@@ -4046,7 +4046,13 @@ func TestRasterAffineStrokeMatchesInverseMappedCoverage(t *testing.T) {
 						want := false
 						switch cap {
 						case 0:
-							if projection >= 0 && projection <= 1 {
+							// Inverting a device-space endpoint can place an exact
+							// endpoint sample a few ULPs outside the segment. Treat
+							// that round-trip noise as the mathematical boundary,
+							// then clamp before evaluating the butt-stroke distance.
+							const projectionTolerance = 1e-12
+							if projection >= -projectionTolerance && projection <= 1+projectionTolerance {
+								projection = math.Max(0, math.Min(1, projection))
 								nearest := Point{X: start.X + projection*dx, Y: start.Y + projection*dy}
 								offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
 								want = offsetX*offsetX+offsetY*offsetY <= radiusSquared
