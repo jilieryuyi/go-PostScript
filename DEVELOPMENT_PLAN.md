@@ -534,3 +534,10 @@
 - Directly exercise PDF indirect-object allocation validation with two distinct image XObjects that share one semantically identical soft mask.
 - Verify the validator rejects attempts to alias that same mask object across different alpha samples or different dimensions.
 - Keep the regression focused on the object-graph invariant independently of the PDF serializer.
+
+
+## Increment 4399 — raster PDF soft-mask deduplication
+
+- Deduplicate raster PDF soft-mask XObjects independently from full RGB image XObjects when dimensions and alpha samples match.
+- Keep distinct color images independent while reusing the same DeviceGray mask stream, and write each shared mask only once.
+- Extend raster object-graph validation to permit only semantically identical shared masks, and add direct validator plus serialized-PDF regressions.
