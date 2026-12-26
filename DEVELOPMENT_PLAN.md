@@ -567,3 +567,11 @@
 - Cover non-zero image bounds and the opaque-image no-alpha fast path.
 - No production behavior change; this is a contract test for the existing sample-normalization and deduplication path.
 - **Validation:** the user reports the complete Go suite passed on the preceding revision `3e430ebd0da0c528c8959d47e4d45c388b348782`. The Increment 4402 test changes are committed afterward and require validation on the new HEAD.
+
+
+## Increment 4403 — verify decoded PDF raster image and soft-mask streams
+
+- Add an end-to-end serializer regression that builds a raster PDF page, locates its referenced Image XObject and SoftMask, inflates both FlateDecode streams, and compares decoded bytes with expected straight-RGB and alpha samples.
+- Exercise a translucent pixel beside an opaque pixel to verify alpha preservation and row serialization, not merely the presence of PDF objects or dictionaries.
+- Keep the regression in the existing PDF resource-sharing test module. No production code change unless the decoded-stream assertion exposes a real defect.
+- **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision `1d4225ed6fb514f92323a7ead631ab2e7c279aed`. The new regression is committed afterward and needs a fresh focused/full-suite run.
