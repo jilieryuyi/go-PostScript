@@ -10638,6 +10638,47 @@ func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
 }
 
 
+func BenchmarkResizePageRegion(b *testing.B) {
+	source, err := raster.NewSurface(1024, 1024)
+	if err != nil {
+		b.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().Fill(color.RGBA{R: 80, G: 120, B: 200, A: 255})
+	region := image.Rect(128, 96, 896, 928)
+	target := image.Pt(512, 554)
+
+	b.Run("direct-region", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(target.X * target.Y * 4))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if _, err := resizePageRegion(source, region, target, 0); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+
+	b.Run("crop-then-resize", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(target.X * target.Y * 4))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			cropped, err := raster.NewSurface(region.Dx(), region.Dy())
+			if err != nil {
+				b.Fatal(err)
+			}
+			for y := region.Min.Y; y < region.Max.Y; y++ {
+				for x := region.Min.X; x < region.Max.X; x++ {
+					cropped.RGBA().SetRGBA(x-region.Min.X, y-region.Min.Y, source.RGBA().RGBAAt(x, y))
+				}
+			}
+			if _, err := resizePageSurface(cropped, target, 0); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+}
+
 func TestResizePageRegionMatchesCropThenResize(t *testing.T) {
 	source, err := raster.NewSurface(5, 4)
 	if err != nil {
