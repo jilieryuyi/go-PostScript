@@ -388,3 +388,8 @@
 - Add JPEG full-render versus page-selection parity to the existing descending DSC fixture. Selection index 1 must match the first page delivered by execution, regardless of DSC ordinal 3.
 - Validate JPEG page count, selected page count, encoded byte parity with the corresponding full-render page, successful decode, and a tolerant red-pixel assertion appropriate for lossy encoding.
 - Test-only compatibility coverage; no production behavior or support claims change. Runtime validation pending.
+
+
+## Validation update — Increment 4376
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `cca1650d5597cb3709aa7dae47256c7924d0b169`. The descending DSC JPEG regression is therefore covered by a passing full-suite run.
