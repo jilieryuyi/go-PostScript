@@ -4615,22 +4615,9 @@ func TestRasterAffineMiterLimitBevelsTransformedJoin(t *testing.T) {
 			a := inverse.Transform(tc.matrix.Transform(Point{X: 8, Y: 20}))
 			vertex := inverse.Transform(tc.matrix.Transform(Point{X: 20, Y: 20}))
 			b := inverse.Transform(tc.matrix.Transform(Point{X: 20, Y: 8}))
-			d1x, d1y := vertex.X-a.X, vertex.Y-a.Y
-			d2x, d2y := b.X-vertex.X, b.Y-vertex.Y
-			l1, l2 := math.Hypot(d1x, d1y), math.Hypot(d2x, d2y)
-			d1x, d1y, d2x, d2y = d1x/l1, d1y/l1, d2x/l2, d2y/l2
-			cross := d1x*d2y - d1y*d2x
-			sign := 1.0
-			if cross > 0 {
-				sign = -1
-			}
-			n1x, n1y := sign*-d1y, sign*d1x
-			n2x, n2y := sign*-d2y, sign*d2x
-			dot := n1x*n2x + n1y*n2y
-			denom := 1 + dot
-			actualRatio := math.Hypot((n1x+n2x)/denom, (n1y+n2y)/denom)
-			if !finite(actualRatio) || actualRatio <= 1 {
-				t.Fatalf("invalid transformed miter ratio: %.17g", actualRatio)
+			_, _, actualRatio, ratioOK := affineMiterVector(a, vertex, b)
+			if !ratioOK || actualRatio <= 1 {
+				t.Fatalf("invalid transformed miter ratio: %.17g (valid=%t)", actualRatio, ratioOK)
 			}
 
 			// The immediately smaller representable limit must bevel, while
