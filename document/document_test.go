@@ -804,3 +804,40 @@ func TestExtractPostScriptSupportsOutOfOrderDOSSections(t *testing.T) {
 		t.Fatalf("ExtractPostScript() = %q, want only embedded PostScript %q", got, ps)
 	}
 }
+
+func FuzzExtractPostScriptDOSBinaryEPS(f *testing.F) {
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\nshowpage\\n")
+	valid := makeDOSHeader(dosEPSHeaderSize, uint32(len(ps)), ps)
+	f.Add(valid)
+
+	ignoredChecksum := append([]byte(nil), valid...)
+	binary.BigEndian.PutUint16(ignoredChecksum[28:30], 0xFFFF)
+	f.Add(ignoredChecksum)
+
+	badChecksum := append([]byte(nil), valid...)
+	badChecksum[29] ^= 0x01
+	f.Add(badChecksum)
+
+	badPSOffset := append([]byte(nil), valid...)
+	binary.LittleEndian.PutUint32(badPSOffset[4:8], dosEPSHeaderSize-1)
+	setDOSChecksum(badPSOffset)
+	f.Add(badPSOffset)
+
+	overlappingPreview := append([]byte(nil), valid...)
+	binary.LittleEndian.PutUint32(overlappingPreview[12:16], dosEPSHeaderSize-1)
+	binary.LittleEndian.PutUint32(overlappingPreview[16:20], 1)
+	setDOSChecksum(overlappingPreview)
+	f.Add(overlappingPreview)
+
+	f.Add([]byte{0xC5, 0xD0, 0xD3, 0xC6})
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		extracted, err := ExtractPostScript(data)
+		if err != nil {
+			return
+		}
+		if len(extracted) < 4 || string(extracted[:4]) != "%!PS" {
+			t.Fatalf("successful extraction returned a non-PostScript section: %q", extracted)
+		}
+	})
+}
