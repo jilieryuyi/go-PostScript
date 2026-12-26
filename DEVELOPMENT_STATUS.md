@@ -3339,3 +3339,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - Result: all tests passed, including the CLI descending-DSC page-selection integration regression across PNG, JPEG, SVG, and PDF.
 - This closes Increment 4378 validation.
+
+
+## Increment 4379 — CLI selection follows execution-delivered page count (2026-12-26)
+
+- **Status:** production fix and regression test committed; runtime validation pending.
+- Fix a CLI/API inconsistency: the CLI previously parsed DSC metadata and used `max(%%Pages, %%Page sections)` as an upper bound before invoking the renderer. A valid PostScript stream can deliver additional implicit pages after the last DSC page section, so a page selectable through the render APIs (for example page 3 when `%%Pages: 1` and there are two `%%Page` sections) was rejected by the CLI.
+- Remove the metadata-derived upper bound from CLI selection. Let each renderer selection API validate explicit selectors against execution-derived pages; parse the validated selector afterward to construct numbered output paths. For an empty selector, derive the complete output index list from the returned pages.
+- Extend selector parsing to support deferred upper-bound validation and add `TestRunSelectsUndeclaredTrailingExecutionPageAcrossFormats`, covering page 3 through CLI PNG, JPEG, SVG, and PDF output, including page-local color/text isolation.
+- Commits: `e556a207a1ab03371faccf3286885ce57a3755a1` (fix), `8919b8ea0cbf182e97ee9dc88c2b4e5531348fe5` (regression), `70bfe483c6e6f8649f1cd827792e5ff91a4b9b32` (validate before expanding selector), `8e9e79019ff9f3cdb975ef613ef99d64453ea4f2` (cleanup).
+- **Validation:** pending focused CLI regression and full Go suite on this revision. No runtime test execution is available through the GitHub editing interface.
+- Increment 4378 full-suite validation was confirmed by the user on `c853fea191f42e7293feb0f11a3f8a566c33b829`.
