@@ -2654,3 +2654,76 @@ func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
 		}
 	}
 }
+
+
+// TestShowRasterizesAdditionalLatinDiacritics verifies that glyphs already
+// covered by the Core 14 Latin metric table do not silently fall back to the
+// question-mark bitmap when their accent mask is available.
+func TestShowRasterizesAdditionalLatinDiacritics(t *testing.T) {
+	tests := []struct {
+		glyph string
+		base  string
+	}{
+		{"Ccedilla", "C"},
+		{"ccedilla", "c"},
+		{"Ccaron", "C"},
+		{"ccaron", "c"},
+		{"Ecaron", "E"},
+		{"ecaron", "e"},
+		{"Emacron", "E"},
+		{"emacron", "e"},
+		{"Ncaron", "N"},
+		{"ncaron", "n"},
+	}
+
+	render := func(t *testing.T, glyphName string) []byte {
+		t.Helper()
+		surface, err := raster.NewSurface(32, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(2, 26); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.Show([]byte{'X'}); err != nil {
+			t.Fatalf("Show(%q): %v", glyphName, err)
+		}
+		return append([]byte(nil), surface.RGBA().Pix...)
+	}
+
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			if rasterAccentMask(test.glyph) == ([7]byte{}) {
+				t.Fatalf("rasterAccentMask(%q) is empty", test.glyph)
+			}
+			got := render(t, test.glyph)
+			wantBase := render(t, test.base)
+			if bytes.Equal(got, wantBase) {
+				t.Fatalf("rasterized %q is identical to its unaccented base glyph %q", test.glyph, test.base)
+			}
+			painted := false
+			for offset := 3; offset < len(got); offset += 4 {
+				if got[offset] != 0 {
+					painted = true
+					break
+				}
+			}
+			if !painted {
+				t.Fatalf("rasterized %q contains no painted pixels", test.glyph)
+			}
+		})
+	}
+}
