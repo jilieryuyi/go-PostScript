@@ -155,3 +155,59 @@ func TestPDFFontResourceSerializationKeyIncludesEncodingAndBaseFont(t *testing.T
 		t.Fatal("explicit Encoding unexpectedly shares a key with implicit StandardEncoding")
 	}
 }
+
+
+func TestBuildVectorPagesPDFSharesOnlyIdenticalAlphaStates(t *testing.T) {
+	page := func(alpha uint8) pdfVectorPage {
+		content := []byte(fmt.Sprintf("/GS%03d gs\n", alpha))
+		return pdfVectorPage{content: content, width: 10, height: 10}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{page(64), page(64), page(192)}, 10, 10)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+
+	alphaObjectForPage := func(pageObject int, alpha uint8) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF page object %d is missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page object %d is unterminated", pageObject)
+		}
+		body := string(pdf[start : start+end])
+		resource := fmt.Sprintf("/GS%03d ", alpha)
+		at := strings.Index(body, resource)
+		if at < 0 {
+			t.Fatalf("PDF page object %d has no %s resource: %s", pageObject, resource, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len(resource):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse %s reference on page object %d: %v", resource, pageObject, err)
+		}
+		return object
+	}
+
+	first := alphaObjectForPage(3, 64)
+	second := alphaObjectForPage(5, 64)
+	third := alphaObjectForPage(7, 192)
+	if first != second {
+		t.Fatalf("identical alpha states use objects %d and %d; want sharing", first, second)
+	}
+	if first == third {
+		t.Fatalf("different alpha states unexpectedly share object %d", first)
+	}
+	if got := bytes.Count(pdf, []byte("/Type /ExtGState")); got != 2 {
+		t.Fatalf("serialized ExtGState objects = %d; want 2", got)
+	}
+	if !bytes.Contains(pdf, []byte("/ca 0.250980 /CA 0.250980")) {
+		t.Fatal("PDF is missing the 64/255 alpha state")
+	}
+	if !bytes.Contains(pdf, []byte("/ca 0.752941 /CA 0.752941")) {
+		t.Fatal("PDF is missing the 192/255 alpha state")
+	}
+}

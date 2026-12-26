@@ -505,3 +505,10 @@
 - Extend PDF resource-key regression coverage beyond ToUnicode CMaps: identical font resources must have identical keys, while different BaseFont names, explicit glyph-name encodings, and implicit versus explicit StandardEncoding must remain distinct.
 - This guards the cross-page font-object deduplication key against merging resources whose serialized PDF font dictionaries have different semantics.
 - No production behavior is changed. Validate the focused font-resource tests and the complete Go suite on the exact resulting main revision.
+
+
+## Increment 4395 — multi-page PDF ExtGState sharing
+
+- Add a three-page vector-PDF regression for alpha ExtGState resource sharing: identical alpha states on separate pages must reuse the same indirect object, while a different alpha value must use a distinct object.
+- Inspect page-local ExtGState references and serialized ca and CA values to ensure the shared resource remains semantically correct and page dictionaries keep their own names.
+- The serializer currently keys ExtGState objects by the alpha byte; the test locks down that invariant. No production behavior is changed. Run the focused test and full Go suite on the resulting main revision.
