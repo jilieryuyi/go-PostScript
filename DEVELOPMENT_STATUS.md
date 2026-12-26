@@ -4777,3 +4777,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The regression renders the same device-space right-angle path once through scale(2,3) and once directly in device coordinates, then compares every output pixel.
 - This verifies hairline width and join geometry are independent of the user-space CTM, including all supported join styles.
 - User reports go test ./... -json -timeout=300s passed before this test addition. **Validation of this increment is pending.**
+
+## Increment 4651 — affine raster stroke coverage oracle
+
+- Added exact per-pixel coverage comparisons against inverse-mapped user-space butt-stroke geometry for three affine transforms: non-uniform scale, shear, and reflected shear.
+- The oracle verifies the entire raster mask, not selected sample points, and isolates geometric correctness from subpixel minimum-coverage compensation.
+- The previous full-suite pass is recorded as user-reported and does not validate this newly added test.
+- **Status: COMMITTED; VALIDATION PENDING.**
