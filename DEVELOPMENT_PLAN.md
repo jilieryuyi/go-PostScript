@@ -51,19 +51,21 @@ Increment 4520 updated SVG clip IDs and affine SVG assertions. Fill-only clips u
 
 Increment 4521 changed CI concurrency to one group per branch with `cancel-in-progress: false`, allowing an active run to finish while retaining only the newest pending revision. This addresses unbounded pending-run creation but does not itself guarantee hosted runner capacity.
 
-Increment 4522 updated PDF regression expectations to reflect the emitted nested CTM model: path operands remain in user coordinates, while page normalization and stroke transforms are expressed with PDF `cm` operators. The non-uniform stroke-width, non-uniform dash and non-zero-origin EPS tests now check path operands together with the corresponding matrices. Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
+Increment 4522 updated PDF regression expectations to reflect the emitted nested CTM model: path operands remain in user coordinates, while page normalization and stroke transforms are expressed with PDF `cm` operators. The non-uniform stroke-width, non-uniform dash and non-zero-origin EPS tests check path operands together with the corresponding matrices. Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
 
-The latest user run reports six failures, but only three are included in the supplied excerpt; the other three remain unclassified. The previous `object.test` linker error under `E:\\go-build` is a separate cache artifact issue. No local Go tests or vet have been run in this environment. Do not treat queued Actions runs as a pass.
+Increment 4523 diagnosed the latest supplied failure excerpt as stale relative to current `main`: it contains the old stroke test's `4 5` / `36 5` expected points, the old dash failure diagnostic, and old EPS `0 50` / `100 0` expected points. Current `main` has the updated source-coordinate + CTM assertions. Sync the test worktree to `origin/main` before treating these results as a regression. The report omits three of its six failures.
 
-Next action: execute the three focused PDF regressions and the full suite with a stable writable `GOCACHE`, then inspect the omitted failure logs and validate rendered PDF appearance in independent viewers.
+The previous `object.test` linker error under `E:\\go-build` is a separate cache artifact issue. No local Go tests or vet have been run in this environment. GitHub Actions run `51953441747` for `9383216b` remains pending; queued/pending runs are not test results.
 
-## Increment 4522 — reconcile PDF affine path assertions
+Next action: verify local `HEAD` and test source against `origin/main`, rerun the three focused PDF regressions and the full suite using a stable writable `GOCACHE`, then inspect the omitted failure logs.
 
-- Verify user-space path operands and nested page/stroke CTMs as one transform contract; do not expect device-space coordinates to be baked into PDF path commands.
-- Validate non-uniform page scaling, non-uniform CTM dash expansion and non-zero-origin EPS page normalization through path + matrix assertions.
-- Acceptance: focused `TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale`, `TestVectorDashRunsRespectNonUniformCTM`, `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`; full `go test ./... -json -timeout=300s`; `go vet ./...`.
-- Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
-- Validation pending. The user reports six failing tests; three logs are omitted and need separate diagnosis.
+## Increment 4523 — stale test-output diagnosis
+
+- Compare reported assertions and diagnostics with current `render/render_test.go`; they match the pre-Increment-4522 version.
+- Do not change implementation or revert the updated tests based on stale output.
+- Sync the test worktree to current `origin/main` after preserving local changes.
+- Acceptance remains focused PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- Validation pending; no pass is claimed.
 
 ## Historical implementation increments
 
