@@ -1,3 +1,10 @@
+## Increment 4196 — benchmark direct page-region resampling
+
+- Added `BenchmarkResizePageRegion` with matched output dimensions and source region for direct-region and crop-then-resize paths. Both sub-benchmarks report allocations and throughput, with source setup excluded from timed iterations.
+- The benchmark makes the memory/performance trade-off measurable instead of assuming that eliminating the intermediate surface guarantees a speedup. It complements the byte-for-byte equivalence regression added in Increment 4195.
+- The user reports `go test ./... -json -timeout=300s` passed on the previous `main` state. The GitHub editing environment cannot run Go benchmarks or tests; run `gofmt -w render/render_test.go`, `go test ./... -json -timeout=300s`, then `go test ./render -run '^$' -bench '^BenchmarkResizePageRegion$' -benchmem`.
+- Next: use benchmark allocation and timing results to decide whether further optimization is justified; separately inspect PDF/SVG page resource retention with focused multi-page image fixtures.
+
 ## Increment 4195 — resample page regions without intermediate crops
 
 - Updated explicitly sized multi-page raster snapshots to bilinearly sample the requested page rectangle directly from the shared interpreter surface. This removes the intermediate cropped RGBA allocation before the resized output allocation.
