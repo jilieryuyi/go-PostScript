@@ -2483,3 +2483,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Expand nested test-case composite literals into explicit multiline structures.
 - [x] Remove the t.Run callback from the affected regression test while preserving all four cases and assertions.
 - [ ] Verify gofmt, focused graphics tests, and full go test ./... in CI or a Go-capable checkout.
+
+
+## Increment 4645 — affine join regression sample correction (2026-12-27)
+
+- [x] Move the outer-join coverage sample from (20,21) to (20,22), based on the transformed bevel triangle and pixel-center sampling convention.
+- [ ] Verify all three join styles and the full Go test suite in CI or a Go-capable checkout.

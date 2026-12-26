@@ -4650,3 +4650,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Removed the per-case t.Run closure to make argument and block delimiters unambiguous.
 - Preserved all four cases (non-finite matrix, overflowing point, overflowing cubic control, unknown segment) and their rejection assertions.
 - **Validation: pending.** Run gofmt and the graphics/full test suites in a Go-capable checkout; no test pass is claimed here.
+
+
+## Increment 4645 — correct affine bevel-join pixel sample
+
+- Corrected TestRasterStrokeJoinsFollowNonUniformCTM to sample device pixel (20,22), whose center lies inside the expected transformed outer join wedge for CTM scale(2,3) and user-space line width 2.
+- The previous (20,21) pixel center lies outside the bevel triangle; the failure was an invalid sample expectation, not evidence of missing bevel coverage.
+- Kept the miter, round, and bevel style loop and common join-coverage assertion.
+- **Validation pending:** run the focused test and full go test ./... -json -timeout=300s; no execution/pass is claimed here.
