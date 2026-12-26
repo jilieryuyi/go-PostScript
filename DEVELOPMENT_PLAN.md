@@ -1,3 +1,11 @@
+## Increment 4288 — scan PDF references with a rolling token window
+
+- Removed the per-object token-slice allocation and the second pass over all collected tokens in `validatePDFObjectReferences`.
+- The scanner now keeps only the previous three token spans in a fixed-size window and evaluates an indirect-reference candidate as soon as its `R` marker is encountered. Token spans still refer directly to the serialized PDF buffer; numeric operands are converted only for candidate references.
+- Added a regression case where an indirect reference follows more than three ordinary tokens, exercising the window shift as well as existing cases for literals, streams, comments, out-of-order objects, generations, and reachability.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4287. This increment's tests and benchmarks have not yet been executed in this environment.
+- **Next:** run `TestValidatePDFObjectReferences`, `BenchmarkPDFRasterObjectValidation` with `-benchmem -count=3`, and the full suite; inspect allocation results before making quantitative performance claims.
+
 ## Increment 4287 — avoid per-token copies in PDF reference validation
 
 - Changed the PDF object-reference scanner to retain token spans as byte slices into the existing serialized PDF buffer instead of converting every token into a new string.
