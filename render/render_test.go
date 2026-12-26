@@ -19052,3 +19052,79 @@ showpage
 		t.Fatal("selected PDF page 2 content differs from full-render page 2")
 	}
 }
+
+func TestSelectedVectorPagesPreserveHiResGeometryWithExplicitOutputSizing(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%HiResBoundingBox: -100 -100 100 100
+%%BoundingBox: -100 -100 100 100
+%%EndComments
+%%Page: distant 1
+%%PageBoundingBox: -90 -90 90 90
+newpath -80 -80 moveto 80 -80 lineto 80 80 lineto -80 80 lineto closepath 1 0 0 setrgbcolor fill
+showpage
+%%Page: fractional 2
+%%PageBoundingBox: -3 -2 8 9
+%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5
+newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill
+showpage
+%%EOF
+`)
+
+	tests := []struct {
+		name    string
+		options Options
+	}{
+		{name: "explicit DPI", options: Options{DPI: 144}},
+		{name: "explicit width", options: Options{Width: 192}},
+		{name: "explicit height", options: Options{Height: 128}},
+		{name: "explicit width and height", options: Options{Width: 192, Height: 128}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fullSVG, fullSVGInfo, err := RenderSVGPages(source, test.options)
+			if err != nil {
+				t.Fatalf("RenderSVGPages: %v", err)
+			}
+			selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, test.options, "2")
+			if err != nil {
+				t.Fatalf("RenderSVGPageSelection(2): %v", err)
+			}
+			if len(fullSVG) != 2 || fullSVGInfo.Pages != 2 ||
+				len(selectedSVG) != 1 || selectedSVGInfo.Pages != 1 {
+				t.Fatalf("SVG full/selected pages = %d/%d and %d/%d; want 2 and 1",
+					len(fullSVG), fullSVGInfo.Pages, len(selectedSVG), selectedSVGInfo.Pages)
+			}
+			if !bytes.Equal(selectedSVG[0], fullSVG[1]) {
+				t.Fatalf("selected SVG differs from full-render page 2 with options %+v", test.options)
+			}
+
+			var fullPDF, selectedPDF bytes.Buffer
+			fullPDFInfo, err := RenderPDF(source, &fullPDF, test.options)
+			if err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, test.options, "2")
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(2): %v", err)
+			}
+			if fullPDFInfo.Pages != 2 || selectedPDFInfo.Pages != 1 ||
+				strings.Count(fullPDF.String(), "/Type /Page /Parent") != 2 ||
+				strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 {
+				t.Fatalf("PDF full/selected page counts = %d/%d and %d/%d; want 2 and 1",
+					strings.Count(fullPDF.String(), "/Type /Page /Parent"), fullPDFInfo.Pages,
+					strings.Count(selectedPDF.String(), "/Type /Page /Parent"), selectedPDFInfo.Pages)
+			}
+			if !strings.Contains(selectedPDF.String(), "/MediaBox [0 0 9.500000 10.000000]") {
+				t.Fatalf("selected PDF lost fractional page MediaBox with options %+v: %s",
+					test.options, selectedPDF.String())
+			}
+			if !bytes.Equal(
+				pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3),
+				pdfPageContentForSelectionTest(t, fullPDF.Bytes(), 5),
+			) {
+				t.Fatalf("selected PDF content differs from full-render page 2 with options %+v", test.options)
+			}
+		})
+	}
+}
