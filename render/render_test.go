@@ -1734,7 +1734,6 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	pdf := string(content)
 	for _, fragment := range []string{
 		"2.000000 0 0 1.000000 0 0 cm",
-		"0.000000 0.000000 m\n5.000000 0.000000 l\n5.000000 8.000000 l\nh",
 		"2.000000 3.000000 m\n10.000000 3.000000 l\n10.000000 8.000000 l\n2.000000 8.000000 l\nh",
 		"1.000000 3.000000 m\n5.000000 3.000000 l\n5.000000 8.000000 l\n1.000000 8.000000 l\nh",
 		"1.000000 w",
@@ -1743,6 +1742,37 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("PDF affine stroke output omitted %q: %s", fragment, pdf)
 		}
+	}
+	// Verify the inverse-mapped stroke path numerically: PDF number formatting
+	// intentionally omits redundant trailing zeroes for integral coordinates.
+	strokeCTM := strings.Index(pdf, "2.000000 0 0 1.000000 0 0 cm")
+	if strokeCTM < 0 {
+		t.Fatalf("PDF affine stroke CTM is missing: %s", pdf)
+	}
+	strokePath := strings.Index(pdf[strokeCTM:], "0 0 m")
+	if strokePath < 0 {
+		t.Fatalf("PDF affine stroke path is missing its move-to: %s", pdf)
+	}
+	pathLines := strings.Split(pdf[strokeCTM+strokePath:], "\\n")
+	wantPoints := [][2]float64{{0, 0}, {5, 0}, {5, 8}}
+	commands := []string{"m", "l", "l"}
+	for index, want := range wantPoints {
+		if index >= len(pathLines) {
+			t.Fatalf("PDF affine stroke path has too few commands: %s", pdf)
+		}
+		fields := strings.Fields(pathLines[index])
+		if len(fields) != 3 || fields[2] != commands[index] {
+			t.Fatalf("PDF affine stroke command %d = %q; want %s: %s", index, pathLines[index], commands[index], pdf)
+		}
+		for axis := 0; axis < 2; axis++ {
+			got, parseErr := strconv.ParseFloat(fields[axis], 64)
+			if parseErr != nil || math.Abs(got-want[axis]) > 1e-9 {
+				t.Fatalf("PDF affine stroke point %d = %q; want %v: %s", index, fields, want, pdf)
+			}
+		}
+	}
+	if len(pathLines) < 4 || strings.TrimSpace(pathLines[3]) != "h" {
+		t.Fatalf("PDF affine stroke path is not closed: %s", pdf)
 	}
 	if strings.Contains(pdf, "2.000000 w") {
 		t.Fatalf("PDF used scalar geometric-mean width instead of user-space width: %s", pdf)
@@ -7185,11 +7215,19 @@ func TestRenderPDFImageMatrixPreservesSubMicroTranslation(t *testing.T) {
 		}
 	}
 	var matrix [6]float64
-	count, scanErr := fmt.Sscanf(matrixLine, "%f %f %f %f %f %f",
-		&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
-	if scanErr != nil || count != len(matrix) ||
-		math.Abs(matrix[4]+0.0000004) > 1e-12 || math.Abs(matrix[5]-4) > 1e-12 {
-		t.Fatalf("PDF image matrix lost or mis-signed its inverse sub-micro translation: matrix=%v parse=(%d,%v) PDF=%s", matrix, count, scanErr, pdf)
+	fields := strings.Fields(matrixLine)
+	if len(fields) != len(matrix) {
+		t.Fatalf("PDF image placement matrix has %d components; want 6: %q (PDF %s)", len(fields), matrixLine, pdf)
+	}
+	for index, field := range fields {
+		value, parseErr := strconv.ParseFloat(field, 64)
+		if parseErr != nil {
+			t.Fatalf("parse PDF image matrix component %d (%q): %v", index, field, parseErr)
+		}
+		matrix[index] = value
+	}
+	if math.Abs(matrix[4]+0.0000004) > 1e-12 || math.Abs(matrix[5]-4) > 1e-12 {
+		t.Fatalf("PDF image matrix lost or mis-signed its inverse sub-micro translation: matrix=%v PDF=%s", matrix, pdf)
 	}
 }
 
@@ -16434,9 +16472,17 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 			if !strings.HasSuffix(line, " m") {
 				continue
 			}
+			fields := strings.Fields(strings.TrimSuffix(line, " m"))
+			if len(fields) != 2 {
+				continue
+			}
 			var point [2]float64
-			count, scanErr := fmt.Sscanf(strings.TrimSuffix(line, " m"), "%f %f", &point[0], &point[1])
-			if scanErr == nil && count == len(point) {
+			point[0], err = strconv.ParseFloat(fields[0], 64)
+			if err != nil {
+				continue
+			}
+			point[1], err = strconv.ParseFloat(fields[1], 64)
+			if err == nil {
 				return point, true
 			}
 		}
