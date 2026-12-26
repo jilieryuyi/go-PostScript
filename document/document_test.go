@@ -978,14 +978,14 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 }
 
 func TestParseDSCEmbeddedDocumentSkipsLineCountedDataAcrossMixedEndings(t *testing.T) {
-	payload := "%%EndDocument\\r%%Page: fake 1\\r\\n"
-	source := []byte("%!PS-Adobe-3.0\\r\\n" +
-		"%%BoundingBox: 0 0 100 100\\r" +
-		"%%BeginDocument: embedded.eps\\r\\n" +
-		"%%BeginData: 2 ASCII Lines\\r" +
+	payload := "%%EndDocument\r%%Page: fake 1\r\n"
+	source := []byte("%!PS-Adobe-3.0\r\n" +
+		"%%BoundingBox: 0 0 100 100\r" +
+		"%%BeginDocument: embedded.eps\r\n" +
+		"%%BeginData: 2 ASCII Lines\r" +
 		payload +
-		"%%EndDocument\\r\\n" +
-		"%%Title: outer document\\r")
+		"%%EndDocument\r\n" +
+		"%%Title: outer document\r")
 	info, err := Parse(source)
 	if err != nil {
 		t.Fatal(err)
