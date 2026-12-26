@@ -2931,3 +2931,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - `%%PageOrder` now accepts only `Ascend`, `Descend`, or `Special`; conflicting repeated declarations return `ErrInvalidDSC`, while matching duplicates remain valid.
 - Added tests for all valid values, matching/conflicting duplicates, empty/unknown/wrong-case values, and extra tokens.
 - The user reported a full-suite pass before this increment; this increment's tests have not been executed in this session.
+- Corrected the new test fixture's escaped line endings before final review; execution is still pending.
