@@ -17625,3 +17625,11 @@ The initial inventory note overstated the object package production-file count. 
 - User reports `go test ./... -json -timeout=300s` passes after the current-path-preservation unit and integration regressions were committed.
 - Marked Increment 4634 (unfinished path survives `ResetPaintOperations`) and Increment 4635 (unfinished path continues across `showpage` and is painted on the subsequent SVG/PDF page) completed on the basis of that user-reported full-suite result.
 - No independent Go test execution is claimed.
+
+
+## 2026-12-27 — Increment 4636: robust PDF page stream selection
+
+- After the user-reported full-suite pass validated Increments 4634 and 4635, hardened the new PDF page-delivery regression.
+- It now parses each page dictionary's `/Contents n 0 R` reference and inspects the referenced content stream rather than relying on fixed object numbers. This prevents unrelated resource-allocation changes from invalidating the test.
+- Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
+- **Increment 4636 validation: pending** a test run against this commit.
