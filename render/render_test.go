@@ -24150,6 +24150,52 @@ func BenchmarkSVGPathData(b *testing.B) {
 	}
 }
 
+func BenchmarkSVGPathDataCubicHeavy(b *testing.B) {
+	path := benchmarkSVGCurvePathFixture()
+	for _, benchmark := range []struct {
+		name string
+		encode func([]graphics.Subpath) (string, error)
+	}{
+		{name: "append", encode: svgPathData},
+		{name: "fmt_reference", encode: svgPathDataFmtReference},
+	} {
+		b.Run(benchmark.name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				value, err := benchmark.encode(path)
+				if err != nil {
+					b.Fatal(err)
+				}
+				svgPathDataBenchmarkSink = value
+			}
+		})
+	}
+}
+
+func benchmarkSVGCurvePathFixture() []graphics.Subpath {
+	path := make([]graphics.Subpath, 128)
+	for i := range path {
+		start := float64(i)
+		segments := make([]graphics.PathSegment, 8)
+		for j := range segments {
+			x := start + float64(j)*3
+			segments[j] = graphics.PathSegment{
+				Command: graphics.PathSegmentCubic,
+				Control1: graphics.Point{X: x + 0.5, Y: 1.25},
+				Control2: graphics.Point{X: x + 1.5, Y: 2.75},
+				End: graphics.Point{X: x + 2.5, Y: 3.5},
+			}
+		}
+		path[i] = graphics.Subpath{
+			Points: []graphics.Point{{X: start, Y: 0}},
+			Segments: segments,
+			Closed: i%2 == 0,
+		}
+	}
+	return path
+}
+
 func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	data := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 1 1 moveto 9 9 lineto stroke\nshowpage\n")
 	var got bytes.Buffer
