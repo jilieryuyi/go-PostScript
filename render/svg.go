@@ -560,28 +560,48 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 	// bounded estimate avoids repeated growth for ordinary paths without
 	// reserving unbounded memory for unusually large inputs.
 	const maxInitialPathCapacity = 64 << 10
-	commandCount := 0
+	initialCapacity := 0
+	addCapacity := func(estimate int) bool {
+		if estimate >= maxInitialPathCapacity-initialCapacity {
+			initialCapacity = maxInitialPathCapacity
+			return false
+		}
+		initialCapacity += estimate
+		return true
+	}
 	for _, subpath := range subpaths {
 		if len(subpath.Points) == 0 {
 			continue
 		}
-		commands := 1
-		if len(subpath.Segments) > 0 {
-			commands += len(subpath.Segments)
-		} else if len(subpath.Points) > 1 {
-			commands += len(subpath.Points) - 1
-		}
-		if subpath.Closed {
-			commands++
-		}
-		remaining := (maxInitialPathCapacity - commandCount*32) / 32
-		if commands >= remaining {
-			commandCount = maxInitialPathCapacity / 32
+		// A move command contains two coordinates; a line adds two more,
+		// while a cubic adds six. Account for cubic data separately so
+		// curve-heavy documents do not repeatedly grow the output buffer.
+		if !addCapacity(48) {
 			break
 		}
-		commandCount += commands
+		if len(subpath.Segments) > 0 {
+			for _, segment := range subpath.Segments {
+				estimate := 32
+				if segment.Command == graphics.PathSegmentCubic {
+					estimate = 112
+				}
+				if !addCapacity(estimate) {
+					break
+				}
+			}
+		} else if !addCapacity((len(subpath.Points)-1)*32) {
+			break
+		}
+		if initialCapacity < maxInitialPathCapacity && subpath.Closed {
+			if !addCapacity(2) {
+				break
+			}
+		}
+		if initialCapacity == maxInitialPathCapacity {
+			break
+		}
 	}
-	path := make([]byte, 0, commandCount*32)
+	path := make([]byte, 0, initialCapacity)
 	for _, subpath := range subpaths {
 		if len(subpath.Points) == 0 {
 			continue
