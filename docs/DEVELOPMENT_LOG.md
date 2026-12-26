@@ -10286,3 +10286,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The existing render-level regression test already exercises this exact behavior, so no duplicate test was added.
 - Commit: `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
 - Tests not run in this editing environment; the reported full-suite failure is not yet claimed resolved by execution.
+
+
+## 2026-12-26 — Increment 4324 sticky PNG short-write detection
+
+- The user confirmed the prior adapter-only change did not resolve `RenderPNG` short-write reporting.
+- Strengthened `shortWriteDetectingWriter` to remember any `n < len(p), err == nil` event. `EncodePNG` now checks that sticky state after `png.Encode` returns, rather than relying solely on the encoder to propagate the adapter's `io.ErrShortWrite`.
+- Explicit encoder/writer errors remain wrapped and take precedence; the sticky check catches silent truncation paths.
+- Commit: `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
+- Go tests were not run in this editing environment; focused and full-suite validation remain pending.
