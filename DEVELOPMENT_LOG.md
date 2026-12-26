@@ -16943,3 +16943,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added a fuzz property for exact-length `%%BeginBinary` payloads. Arbitrary bytes are treated as opaque data and must not override the enclosing EPS BoundingBox or hide the Title after the payload.
 - Cases are bounded to 4 KiB and exercise LF and CRLF declaration boundaries, with seeds for DSC-like text, binary bytes, and empty content.
 - Validation remains pending; the latest user-reported full-suite pass predates this fuzz target.
+
+## Increment 4469 — analyze PDF resource benchmarks and fix resize benchmark setup
+
+- Reviewed the user's Windows/amd64 benchmark output on an Intel Core i5-8500.
+- Raster repeated-page cases were consistently smaller than unique-page cases: ordinary multipage PDF output was 194,395 vs 773,446 bytes; large translucent output was 3,153,373 vs 12,610,384 bytes; large opaque output was 766,445 vs 3,061,641 bytes. Large translucent repeated pages averaged about 219 ms and 64.2 MB allocated, versus about 469 ms and 94.3 MB for unique pages.
+- Vector benchmarks likewise show resource reuse scaling well. At 256 pages, combined shared resources used about 23.9 MB and had a median of 17.0 ms, versus about 442.3 MB and 267.7 ms for unique resources. Image-index reuse used about 19.35 MB and a median of 22.9 ms, versus about 228.6 MB and 113.9 ms for unique images. Font/CMap reuse also reduced output size, allocations, and memory.
+- The vector benchmark used `-benchtime=1x`; its timings are directional rather than stable performance estimates and should be rerun with a longer benchtime before drawing fine-grained timing conclusions.
+- Diagnosed the `BenchmarkResizePageRegionDirectVsCrop` failure: both branches passed a zero pixel budget into `NewSurfaceWithLimit`, which rejects non-positive limits. Changed both benchmark calls to use `raster.DefaultMaxPixels`. This is benchmark setup, not evidence of a production resize defect.
+- Commit: `ecc85eb1a3e2a2097f0d878a582c6d386e640d39`. Post-fix benchmark execution remains pending.
