@@ -2932,6 +2932,11 @@ func TestShowRasterizesStandardEncodingLigatureSlots(t *testing.T) {
 
 
 func TestCore14StrokedGlyphRasterAliasesKeepAFMMetrics(t *testing.T) {
+	for _, glyphName := range []string{"Oslash", "oslash", "Lslash", "lslash"} {
+		if _, ok := latinAccentMetricCodes[glyphName]; ok {
+			t.Errorf("%s incorrectly classified as an accent metric alias", glyphName)
+		}
+	}
 	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
 		for _, glyphName := range []string{"Oslash", "oslash", "Lslash", "lslash"} {
 			want, ok := glyphs[glyphName]
