@@ -2863,3 +2863,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a combined workload covering page-local resource names with cross-page shared/unique font, ToUnicode, RGB image, soft-mask, and alpha resources at 4/64/256 pages.
 - User reports the parent revision passes `go test ./... -json -timeout=300s`; the new benchmark has not been compiled or executed in this environment.
 - Next: execute `go test ./render -run '^$' -bench '^BenchmarkBuildVectorPagesPDFCombinedResources$' -benchmem`, then the full suite. Use measured results to decide whether PDF allocation work has further value.
+
+
+## Increment 4452 — benchmark alpha-key uniqueness
+
+- **Status:** FIXTURE CORRECTED; VALIDATION PENDING.
+- Unique benchmark pages now cover alpha keys 0 through 255 without modulo collisions; shared pages still reuse alpha 128.
+- No Go execution available in this session; user-provided prior full-suite pass does not validate this change.
