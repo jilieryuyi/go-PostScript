@@ -15774,6 +15774,27 @@ showpage
 		t.Fatalf("selected page 1 center = %v; want first executed red page (ordinal 3)", got)
 	}
 
+	fullJPEG, fullJPEGInfo, err := RenderJPEGPages(source, 100, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 100, color.White, options, "1")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection(1): %v", err)
+	}
+	if len(fullJPEG) != 3 || fullJPEGInfo.Pages != 3 || len(selectedJPEG) != 1 ||
+		selectedJPEGInfo.Pages != 1 || !bytes.Equal(selectedJPEG[0], fullJPEG[0]) {
+		t.Fatalf("JPEG execution order/selection mismatch: full=%d/%d selected=%d/%d",
+			len(fullJPEG), fullJPEGInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages)
+	}
+	firstJPEG, err := jpeg.Decode(bytes.NewReader(selectedJPEG[0]))
+	if err != nil {
+		t.Fatalf("decode selected first JPEG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(firstJPEG.At(4, 4)).(color.RGBA); got.R < 200 || got.G > 80 || got.B > 80 {
+		t.Fatalf("selected JPEG page 1 center = %v; want first executed red page (ordinal 3)", got)
+	}
+
 	fullSVG, fullSVGInfo, err := RenderSVGPages(source, Options{})
 	if err != nil {
 		t.Fatalf("RenderSVGPages: %v", err)
