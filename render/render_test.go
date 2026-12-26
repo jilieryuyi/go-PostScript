@@ -14672,13 +14672,13 @@ func TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage(t *testin
 %%Page: image-one 1
 gsave
 newpath 0 0 moveto 8 0 lineto 8 8 lineto 0 8 lineto closepath clip
-2 2 8 [4 0 0 -4 0 8] <ff00008000ff00ff0000ffff> false 3 colorimage
+2 2 8 [0.25 0 0 -0.25 0 2] <ff00008000ff00ff0000ffff> false 3 colorimage
 grestore
 showpage
 %%Page: image-two 2
 gsave
 newpath 8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath clip
-2 2 8 [4 0 0 -4 8 16] <0000ffff00ff00ffff000080> false 3 colorimage
+2 2 8 [0.25 0 0 -0.25 -2 4] <0000ffff00ff00ffff000080> false 3 colorimage
 grestore
 showpage
 %%EOF
@@ -14690,6 +14690,18 @@ showpage
 	if len(allPNG) != 2 || len(selectedPNG) != 1 { t.Fatalf("PNG pages full=%d selected=%d",len(allPNG),len(selectedPNG)) }
 	if !bytes.Equal(selectedPNG[0], allPNG[1]) { t.Fatal("selected PNG differs from page 2 of full render") }
 	if bytes.Equal(allPNG[0], allPNG[1]) { t.Fatal("test pages unexpectedly produced identical PNG output") }
+	for index, encoded := range allPNG {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil { t.Fatalf("decode full PNG page %d: %v",index+1,decodeErr) }
+		visible := false
+		for y:=decoded.Bounds().Min.Y;y<decoded.Bounds().Max.Y && !visible;y++ {
+			for x:=decoded.Bounds().Min.X;x<decoded.Bounds().Max.X;x++ {
+				_,_,_,alpha:=decoded.At(x,y).RGBA()
+				if alpha != 0 { visible=true;break }
+			}
+		}
+		if !visible { t.Fatalf("full PNG page %d contains no visible image pixels; check the fixture image matrix",index+1) }
+	}
 
 	allSVG, _, err := RenderSVGPages(source, Options{})
 	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
