@@ -1,3 +1,12 @@
+## Increment 4593 — nested EPS clipping regression added (2026-12-27)
+
+- Extended `TestRenderEPSAffineDashedStrokeClipAcrossBackends` with a second sequential `rectclip`, so the test exercises the intersection of two clipping regions.
+- Raster assertions retain pixel-set containment and nonempty strict reduction.
+- SVG assertions require two clipPath elements and a chained clip reference.
+- PDF assertions require two successive nonzero clip operators (`W n`).
+- User reports the full suite passed for the preceding affine stroke/clip regression. The new nested-clip assertions are **PENDING VALIDATION**.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Validation update — user-reported full-suite pass (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` completed with all tests passing for the Increment 4591 combined affine stroke/clip regression.
