@@ -2257,7 +2257,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
-	serializedFonts := make([]map[string]pdfFontResource, len(pages))
+	fontObjects := make(map[int]pdfSerializedFont)
 	sharedImages := make(map[[32]byte]pdfImageResource)
 	imageCollisions := make(map[[32]byte][]pdfImageResource)
 	imageObjects := make(map[int]pdfImageResource)
@@ -2280,16 +2280,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
-		pageFonts := make(map[string]pdfFontResource, len(page.fonts))
 		fontNames := make([]string, 0, len(page.fonts))
 		for name := range page.fonts {
 			fontNames = append(fontNames, name)
-			pageFonts[name] = page.fonts[name]
 		}
-		serializedFonts[pageIndex] = pageFonts
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
-			font := pageFonts[name]
+			font := page.fonts[name]
 			// Object numbers belong to this serialization, never to caller resources.
 			font.ToUnicodeObjectNumber = 0
 			key := pdfFontResourceSerializationKey(font)
@@ -2308,7 +2305,6 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			if shared {
 				font.ToUnicodeObjectNumber = existing.toUnicodeObject
-				pageFonts[name] = font
 				resources[pageIndex].fonts = append(resources[pageIndex].fonts, existing)
 				resources[pageIndex].fonts[len(resources[pageIndex].fonts)-1].name = name
 				continue
@@ -2319,7 +2315,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				font.ToUnicodeObjectNumber = nextObject
 				nextObject++
 			}
-			pageFonts[name] = font
+			fontObjects[fontObject] = pdfSerializedFont{
+				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
+				ToUnicode: font.ToUnicode, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
+			}
 			fontRef := pdfFontReference{
 				name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
 				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
@@ -2483,13 +2482,16 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		writtenAlpha
 	)
 	writtenObjects := make([]uint8, objectCount+1)
-	for index, pageFonts := range serializedFonts {
+	for index := range resources {
 		for _, fontRef := range resources[index].fonts {
 			if writtenObjects[fontRef.object]&writtenFont != 0 {
 				continue
 			}
 			writtenObjects[fontRef.object] |= writtenFont
-			font := pageFonts[fontRef.name]
+			font, exists := fontObjects[fontRef.object]
+			if !exists {
+				return nil, fmt.Errorf("render: missing canonical PDF font object %d: %w", fontRef.object, ErrInvalidOptions)
+			}
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
 				encoding = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferences(font.Encoding))
@@ -2993,6 +2995,17 @@ type pdfImageResource struct {
 	Alpha []byte
 	ObjectNumber int
 	SoftMaskObjectNumber int
+}
+
+// pdfSerializedFont stores the data needed to write a canonical font object.
+// Page resource tables keep only pdfFontReference values, so shared fonts do
+// not retain a full encoding vector once per page.
+type pdfSerializedFont struct {
+	BaseFont string
+	Encoding [256]string
+	EncodingSet bool
+	ToUnicode []byte
+	ToUnicodeObjectNumber int
 }
 
 func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, error) {
