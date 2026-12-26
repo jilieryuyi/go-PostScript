@@ -3456,3 +3456,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `d9ba1fbc7a195319d6085077d8d91d731e87fe77`.
 - **Validation:** the user reports the full Go suite passed on the preceding revision `1d4225ed6fb514f92323a7ead631ab2e7c279aed`. The Increment 4403 test has not been run in this environment.
 - **Next:** validate the decoded-stream regression and full suite; then extend pixel-level checks to multi-row images and vector PDF image operations with transformed/clipped placement.
+
+- Test fixture follow-up: `d68e7ed69fbd5041e199e4b8fb47a75908e57e3e` adds the `compress/zlib` and `io` imports required by the decoded-stream regression. This is a source-level correction only; no Go test execution is available in this session.
