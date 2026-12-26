@@ -37,9 +37,10 @@ func sharePDFPageImageSamples(pages []pdfVectorPage) {
 				matched = true
 				break
 			}
-			// Keep only distinct payloads in a digest bucket. Appending every
-			// duplicate makes later pages scan an ever-growing list of identical
-			// resources, turning the common repeated-image case quadratic.
+			// Keep only distinct payloads in a digest bucket. The first
+			// canonical match already makes lookup constant-time for repeated
+			// images; retaining every duplicate only wastes slice capacity and
+			// causes avoidable bucket growth and backing-array copies.
 			if !matched {
 				shared[digest] = append(shared[digest], *image)
 			}
