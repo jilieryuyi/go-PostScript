@@ -15,6 +15,62 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestPDFVectorImagePreservesClipAffineTransformAndSoftMask(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(3, 4, 5, 5))
+	pixels.SetRGBA(3, 4, color.RGBA{R: 64, G: 32, B: 16, A: 128})
+	pixels.SetRGBA(4, 4, color.RGBA{R: 7, G: 11, B: 13, A: 255})
+
+	operation := graphics.ImageOperation{
+		Pixels: pixels,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		Matrix: graphics.Matrix{A: 2, B: 0.5, C: -0.25, D: 3, TX: 4, TY: 5},
+		ClipPaths: []graphics.ClipRegion{{
+			Rule: graphics.ClipEvenOdd,
+			Path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: 1, Y: 2}, {X: 5, Y: 2}, {X: 5, Y: 6}},
+				Closed: true,
+			}},
+		}},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{sequence: 1, image: &operation}},
+		10, 10, 100, 100,
+	)
+	if err != nil {
+		t.Fatalf("pdfContentOrderedWithImages: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("image resource count = %d, want 1", len(resources))
+	}
+	resource := resources[0]
+	if resource.Width != 2 || resource.Height != 1 {
+		t.Fatalf("image dimensions = %dx%d, want 2x1", resource.Width, resource.Height)
+	}
+	if !bytes.Equal(resource.Alpha, []byte{128, 255}) {
+		t.Fatalf("image soft-mask samples = %v, want [128 255]", resource.Alpha)
+	}
+
+	wantSequence := []string{
+		"q\n",
+		"10.000000 0 0 -10.000000 0 100.000000 cm\n",
+		"1.000000 2.000000 m\n",
+		"5.000000 2.000000 l\n",
+		"5.000000 6.000000 l\n",
+		"h\nW*\nn\n",
+		"4.000000 1.000000 -0.250000 3.000000 4.000000 5.000000 cm\n",
+		"/Im1 Do\n",
+		"Q\n",
+	}
+	position := 0
+	for _, fragment := range wantSequence {
+		relative := bytes.Index(content[position:], []byte(fragment))
+		if relative < 0 {
+			t.Fatalf("PDF image content is missing or misorders %q: %s", fragment, content)
+		}
+		position += relative + len(fragment)
+	}
+}
+
 func TestPDFImagePixelsDigestMatchesSerializedColorSamples(t *testing.T) {
 	first := image.NewRGBA(image.Rect(3, 5, 5, 6))
 	first.SetRGBA(3, 5, color.RGBA{R: 90, G: 20, B: 10, A: 128})
