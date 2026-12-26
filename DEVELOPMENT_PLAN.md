@@ -1060,3 +1060,10 @@
 - Limit nested `%%BeginDocument` sections to 256 levels and return `ErrInvalidDSC` when the next level would exceed the limit.
 - Preserve acceptance at the exact limit and reject only the first level beyond it.
 - Acceptance: boundary regression covers 256 nested sections and 257 nested sections; focused and full Go test suites pass.
+
+## Increment 4464 — verify line-counted data inside embedded DSC
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Extend embedded-document payload regression coverage to `%%BeginData` line-count mode, including payload lines containing DSC-looking `%%EndDocument` and `%%Page` records.
+- Exercise mixed CR, LF, and CRLF boundaries and verify the real matching `%%EndDocument` closes the embedded scope while outer metadata remains intact.
+- Acceptance: regression passes alongside the focused document tests and full Go suite.
