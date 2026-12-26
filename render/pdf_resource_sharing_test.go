@@ -126,3 +126,32 @@ func TestBuildVectorPagesPDFIsolatesDifferentToUnicodeMappings(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPDFFontResourceSerializationKeyIncludesEncodingAndBaseFont(t *testing.T) {
+	base := pdfFontResource{BaseFont: "Helvetica"}
+	baseKey := pdfFontResourceSerializationKey(base)
+
+	identical := pdfFontResource{BaseFont: "Helvetica"}
+	if got := pdfFontResourceSerializationKey(identical); got != baseKey {
+		t.Fatalf("identical font resources have different keys: %q != %q", got, baseKey)
+	}
+
+	differentBaseFont := pdfFontResource{BaseFont: "Times-Roman"}
+	if got := pdfFontResourceSerializationKey(differentBaseFont); got == baseKey {
+		t.Fatal("different BaseFont values unexpectedly share a serialization key")
+	}
+
+	differentEncoding := base
+	differentEncoding.EncodingSet = true
+	differentEncoding.Encoding[65] = "B"
+	if got := pdfFontResourceSerializationKey(differentEncoding); got == baseKey {
+		t.Fatal("different explicit Encoding unexpectedly shares a serialization key")
+	}
+
+	explicitStandardEncoding := base
+	explicitStandardEncoding.EncodingSet = true
+	if got := pdfFontResourceSerializationKey(explicitStandardEncoding); got == baseKey {
+		t.Fatal("explicit Encoding unexpectedly shares a key with implicit StandardEncoding")
+	}
+}
