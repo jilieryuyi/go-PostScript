@@ -11606,6 +11606,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Change the PNG destination adapter to retain a short-write flag independently of the encoder's returned error.
 - [x] After `png.Encode` returns, report `io.ErrShortWrite` if any destination write returned a short count with nil error, even if an encoder path swallowed that write error.
 - [x] Keep explicit encoder/writer errors as the primary returned error and preserve the existing render-level regression test.
-- [ ] Run `go test ./render -run TestRenderRasterBackendsReportShortWrites -count=1` and `go test ./... -json -timeout=300s` in a Go-enabled checkout.
-- **Validation:** source committed; execution of Go tests remains pending.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the sticky short-write change.
+- **Validation:** full-suite pass is user-reported; focused test was not separately reported. This editing environment did not execute Go tests independently.
 - **Commit:** `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
+
+
+### Increment 4325 — record PNG short-write full-suite validation and resume PDF memory work
+
+- [x] Record the user's successful `go test ./... -json -timeout=300s` result after Increment 4324.
+- [x] Reinspect PDF multi-page image/font resource sharing and the vector serializer before selecting another memory change.
+- [x] Confirm existing benchmarks already cover repeated versus unique multi-page image resources, large image payloads, shared/unique fonts and CMAPs, and combined resources; avoid duplicating benchmark coverage.
+- [ ] Obtain fresh benchmark output from a Go-enabled checkout before changing serializer buffering or validation strategy.
+- **Next:** run `go test ./render -run '^$' -bench 'Benchmark(RenderPDFMultipageImageResources|BuildVectorPagesPDFCombinedResources|BuildVectorPagesPDFFontResources|BuildVectorPagesPDFImageResourceIndex)$' -benchmem -count=3`; use allocs/op, B/op, and PDF bytes/op to select a measurable optimization.
