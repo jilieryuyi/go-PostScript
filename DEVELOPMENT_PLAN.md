@@ -1,8 +1,15 @@
+## Increment 4668 — enforce device-space clipping for affine stroke joins (2026-12-27)
+
+- Add a raster regression that establishes a clip in device coordinates, then applies a non-uniform shear CTM and strokes a connected two-segment path.
+- Exercise miter, round, and bevel joins independently; require visible stroke coverage inside the clip and reject every painted pixel outside its right edge.
+- This specifically guards the transformed join geometry and its raster coverage against escaping an already-established clipping region.
+- **Validation pending:** run `gofmt -w graphics/state_test.go`, the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...`. The user-reported full-suite pass applies to the preceding revision, not this newly added regression.
+
 ## Increment 4667 — decode SVG clips with or without a page transform group (2026-12-27)
 
 - Fix the structural SVG regression test to inspect clip definitions and paint paths both when the renderer emits a transformed page-level `<g>` and when an identity page mapping places those elements directly under `<svg>`.
 - Preserve the exact three-definition source-ordered clip-chain assertions and the final stroked-path reference check; this is a test-decoder correction, not a relaxation of renderer output expectations.
-- **Validation pending:** GitHub's repository editing API cannot execute Go tests or gofmt. Run the focused regression, then `go test ./... -json -timeout=300s` and `go vet ./...` in a Go-enabled checkout before treating the fix as verified.
+- **Validation: COMPLETED** — user reports `go test ./... -json -timeout=300s` passes on the revision containing this root-level and transformed-group SVG decoder correction.
 
 ## Increment 4666 — verify PDF clip scope is restored by grestore (2026-12-27)
 

@@ -4481,3 +4481,89 @@ func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 			}
 	}
 }
+
+
+func TestRasterAffineStrokeJoinsRespectDeviceSpaceClip(t *testing.T) {
+	matrix := Matrix{A: 2, B: 0.5, C: 0.75, D: 1.5, TX: 8, TY: 5}
+	for _, join := range []struct {
+		name  string
+		style int
+	}{
+		{name: "miter", style: 0},
+		{name: "round", style: 1},
+		{name: "bevel", style: 2},
+	} {
+		t.Run(join.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(96, 80)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			// Establish the clip in device coordinates before applying the
+			// affine user-space transform. The transformed miter extends past
+			// the clip's right edge, while both stroke segments remain visible.
+			if err := state.MoveTo(0, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(60, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(60, 80); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(0, 80); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.ClosePath(); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Clip(); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetCTM(matrix); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineWidth(4); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineCap(0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineJoin(join.style); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(8, 20); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(20, 20); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(20, 8); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
+
+			paintedInside := 0
+			for y := 0; y < surface.RGBA().Bounds().Dy(); y++ {
+				for x := 0; x < surface.RGBA().Bounds().Dx(); x++ {
+					if surface.RGBA().RGBAAt(x, y).A == 0 {
+						continue
+					}
+					if x >= 60 {
+						t.Fatalf("%s join escaped device-space clip at (%d,%d)", join.name, x, y)
+					}
+					paintedInside++
+				}
+			}
+			if paintedInside == 0 {
+				t.Fatalf("%s join produced no visible clipped stroke", join.name)
+			}
+		})
+	}
+}
