@@ -131,6 +131,7 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
         if event.image != nil {
             operation := *event.image
             if !validPDFRGBAPixelBuffer(operation.Pixels) ||
+                !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
                 return nil, ErrInvalidOptions
             }
             // Keep image samples in their original PostScript image-space row
