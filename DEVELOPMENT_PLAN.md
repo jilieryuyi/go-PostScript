@@ -843,3 +843,11 @@
 - Moved the helper into `render/pdf_selection_test_helpers_test.go` with only its required standard-library imports. This makes test-only scope and package inclusion explicit and avoids coupling a shared helper to the very large regression test file.
 - Removed the duplicate definition from `render/render_test.go`; all existing call sites retain the same helper name.
 - Validation: verified current main HEAD and source definition before moving; GitHub Actions for the preceding commit was queued at inspection time. The new commit will trigger CI; no local Go test result is claimed.
+
+
+## Increment 4438 — preserve SVG miter limits and bound selected-page raster allocations
+
+- SVG vector strokes now serialize the captured PostScript miter limit as `stroke-miterlimit` and reject non-finite or non-positive values. This restores default and custom miter-limit preservation under affine CTMs.
+- Selected PNG/JPEG rendering now derives its shared execution canvas from `expandedPageBoundsForSelection` and its raster scale from `pageRasterScaleForSelection`, passing both into the bounded-surface renderer. Unselected pages are still executed and cleared, but are not cloned into page snapshots.
+- This prevents distant unselected pages from forcing oversized raster allocations under `MaxPixels`, without weakening the pixel limit. Empty/all-pages selection continues to include the full document and every page.
+- Validation: source-level review against the reported SVG miter-limit and selected 10x10 page allocation failures. Go tests remain to be run by CI or in the user's checkout; no local test success is claimed.
