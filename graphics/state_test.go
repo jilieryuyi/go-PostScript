@@ -3240,3 +3240,36 @@ func TestRectStrokeManyWithMatrixHandlesLargeFiniteScale(t *testing.T) {
 		t.Fatalf("rectstroke changed caller line width to %g", state.lineWidth)
 	}
 }
+
+
+// TestRectStrokeManyWithMatrixCombinesExtremeScaleWithWidth verifies that
+// the final pen width is accepted when the intermediate matrix scale alone
+// exceeds float64 but the product with the configured line width is finite.
+func TestRectStrokeManyWithMatrixCombinesExtremeScaleWithWidth(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(1e-308); err != nil {
+		t.Fatal(err)
+	}
+	matrix := Matrix{A: 1.7e308, B: 1.7e308, C: -1.7e308, D: 1.7e308}
+	if err := state.RectStrokeManyWithMatrix([][4]float64{{2, 2, 8, 8}}, matrix); err != nil {
+		t.Fatalf("RectStrokeManyWithMatrix with representable final width: %v", err)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 {
+		t.Fatalf("paint operation count = %d; want 1", len(operations))
+	}
+	want := 1e-308 * 1.7e308 * math.Sqrt2
+	if math.Abs(operations[0].LineWidth-want) > want*1e-14 {
+		t.Fatalf("recorded stroke width = %.17g; want %.17g", operations[0].LineWidth, want)
+	}
+	if state.lineWidth != 1e-308 {
+		t.Fatalf("rectstroke changed caller line width to %g", state.lineWidth)
+	}
+}
