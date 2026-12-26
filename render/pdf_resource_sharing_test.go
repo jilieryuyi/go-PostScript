@@ -60,3 +60,69 @@ func TestSharePDFPageImageSamplesDoesNotShareDifferentAlpha(t *testing.T) {
 		t.Fatal("images with different alpha unexpectedly share storage")
 	}
 }
+
+
+func TestBuildVectorPagesPDFIsolatesDifferentToUnicodeMappings(t *testing.T) {
+	unicodeA := pdfToUnicodeCMap(map[byte]rune{0x41: 'A'})
+	unicodeB := pdfToUnicodeCMap(map[byte]rune{0x41: 'B'})
+	font := func(cmap []byte) map[string]pdfFontResource {
+		return map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)},
+		}
+	}
+	content := []byte("/F1 10 Tf\n<41> Tj\n")
+	pages := []pdfVectorPage{
+		{content: content, fonts: font(unicodeA), width: 10, height: 10},
+		{content: append([]byte(nil), content...), fonts: font(unicodeA), width: 10, height: 10},
+		{content: append([]byte(nil), content...), fonts: font(unicodeB), width: 10, height: 10},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+
+	fontObjectForPage := func(pageObject int) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF page object %d is missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page object %d is unterminated", pageObject)
+		}
+		body := string(pdf[start : start+end])
+		fontAt := strings.Index(body, "/F1 ")
+		if fontAt < 0 {
+			t.Fatalf("PDF page object %d has no F1 resource: %s", pageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[fontAt:], "/F1 %d 0 R", &object); err != nil {
+			t.Fatalf("parse F1 reference on page object %d: %v", pageObject, err)
+		}
+		return object
+	}
+
+	firstFont := fontObjectForPage(3)
+	secondFont := fontObjectForPage(5)
+	thirdFont := fontObjectForPage(7)
+	if firstFont != secondFont {
+		t.Fatalf("identical page font resources use objects %d and %d; want sharing", firstFont, secondFont)
+	}
+	if firstFont == thirdFont {
+		t.Fatalf("different ToUnicode mappings unexpectedly share font object %d", firstFont)
+	}
+	if got := bytes.Count(pdf, []byte("/Type /Font")); got != 2 {
+		t.Fatalf("serialized font objects = %d; want 2 distinct mappings", got)
+	}
+	if got := bytes.Count(pdf, []byte("/ToUnicode ")); got != 2 {
+		t.Fatalf("font ToUnicode references = %d; want 2", got)
+	}
+	for _, mapping := range [][]byte{[]byte("<41> <0041>"), []byte("<41> <0042>")} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF is missing ToUnicode mapping %q", mapping)
+		}
+	}
+}
