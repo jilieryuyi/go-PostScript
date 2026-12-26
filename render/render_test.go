@@ -12315,3 +12315,51 @@ func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t 
 		})
 	}
 }
+
+// The raster backend must paint each array-show glyph at its displaced
+// origin too; vector-only serialization checks do not cover this path.
+func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
+	tests := []struct {
+		name         string
+		operator     string
+		array        string
+		secondMinX   int
+		secondMaxX   int
+	}{
+		{name: "xshow", operator: "xshow", array: "[2 3]", secondMinX: 18, secondMaxX: 27},
+		{name: "yshow", operator: "yshow", array: "[2 3]", secondMinX: 16, secondMaxX: 25},
+		{name: "xyshow", operator: "xyshow", array: "[2 1 3 2]", secondMinX: 18, secondMaxX: 27},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"/Helvetica findfont 10 scalefont setfont 10 20 moveto (AB) " +
+				test.array + " " + test.operator + "\n%%EOF\n")
+			surface, _, err := Render(source, Options{})
+			if err != nil {
+				t.Fatalf("Render %s: %v", test.operator, err)
+			}
+
+			countInk := func(minX, maxX, minY, maxY int) int {
+				count := 0
+				for y := minY; y < maxY; y++ {
+					for x := minX; x < maxX; x++ {
+						if surface.RGBA().RGBAAt(x, y).A != 0 {
+							count++
+						}
+					}
+				}
+				return count
+			}
+			// The first glyph remains anchored at the original text position;
+			// the second must appear in the separately displaced raster region.
+			if got := countInk(9, 17, 8, 24); got == 0 {
+				t.Fatalf("first glyph produced no raster ink near its original origin")
+			}
+			if got := countInk(test.secondMinX, test.secondMaxX, 8, 24); got == 0 {
+				t.Fatalf("second glyph produced no raster ink in displaced region [%d,%d)", test.secondMinX, test.secondMaxX)
+			}
+		})
+	}
+}
