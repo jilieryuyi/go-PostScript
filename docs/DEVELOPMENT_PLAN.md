@@ -12310,3 +12310,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
 - [ ] Run gofmt on `render/svg.go` and `render/render_test.go`, focused SVG text tests, and `go vet ./...`.
 - **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
+
+
+## Increment 4717 — verify XML-safe glyph mapping through RenderSVG (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for Increment 4716 (SVG XML 1.0 text sanitization).
+- [x] Add an end-to-end PostScript fixture with custom glyph names mapping to XML-forbidden Unicode code points (U+0001, U+000B, and U+FFFE).
+- [x] Render the fixture through the public `RenderSVG` API and parse the complete SVG with Go's XML decoder.
+- [x] Assert every forbidden glyph is represented by U+FFFD and the document remains well-formed XML.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run focused `TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode` and related SVG text tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: END-TO-END REGRESSION ADDED / VALIDATION PENDING.** The reported passing suite predates Increment 4717; no test result is claimed for this new fixture.
