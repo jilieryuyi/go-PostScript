@@ -388,7 +388,14 @@ grestore
 		if firstPaintClips != 2 || restoredPaintClips != 1 {
 			t.Errorf("PDF clip scope leaked across grestore: first paint has %d clips and restored paint has %d; want 2 then 1: %v", firstPaintClips, restoredPaintClips, operators)
 		}
-		if !containsOperatorBetween(operators, fillIndices[0], fillIndices[1], "Q") {
+		restoredBetweenPaints := false
+		for _, restoreIndex := range restoreIndices {
+			if restoreIndex > fillIndices[0] && restoreIndex < fillIndices[1] {
+				restoredBetweenPaints = true
+				break
+			}
+		}
+		if !restoredBetweenPaints {
 			t.Errorf("PDF did not restore graphics state between clipped red paint and post-grestore blue paint: %v", operators)
 		}
 	}
