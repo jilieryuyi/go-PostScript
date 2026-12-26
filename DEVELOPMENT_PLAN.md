@@ -6585,3 +6585,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Uses distinct Decode intervals for R, G, and reversed B, asserting all four exact RGBA pixels.
 - Test commit: `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
 - Validation: pending. Run the focused graphics test and the full suite on latest main.
+
+
+## Increment 4268 — parse selected PDF page content streams structurally (2026-12-26)
+
+- Revisited the reported `TestRenderPDFPageSelectionKeepsPageLocalImageAndFontResources` failure against current `main`. The previous assertion searched the whole indirect object (dictionary plus stream marker and payload) using whitespace-sensitive substring checks.
+- Updated the regression to isolate bytes after the `stream` marker and before `endstream`, then tokenize the actual PDF content payload with the existing `pdfContentTokens` scanner.
+- Assert `/F1 <size> Tf` as a three-token font-selection operation and `/Im1 Do` as a two-token XObject paint operation. Failure diagnostics now report the parsed tokens and independent font/image flags.
+- Existing checks remain: exactly one selected-page image/font object, page-local resource dictionaries, selected glyph present, and unselected-page glyph absent.
+- Commit: `7d24386eb7e7a6ef633328e9041abf98bfabb70d`.
+- Validation: GitHub-only session; Go tests and gofmt have not been run. Do not treat the reported failure as resolved until the focused test and full suite pass on this exact commit. The displayed failure stream already contains both paint operations, so if the new token assertions still fail, inspect tokenization and confirm the test was run against this commit rather than an older checkout.
+- Status: regression-test diagnostics and parsing improved; no production PDF serialization behavior changed. JPEG/PNG/SVG/PDF remain PARTIAL per the support matrix.
+- Next: run `go test ./render -run '^TestRenderPDFPageSelectionKeepsPageLocalImageAndFontResources$' -count=1 -v`, then `go test ./... -json -timeout=300s`. If green, strengthen page-local resource-reference validation (font and image object references must resolve to the selected page's actual objects); if not, use the emitted token sequence to isolate the precise mismatch.
