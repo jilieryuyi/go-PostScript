@@ -4631,6 +4631,20 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 		if decoded.Bounds().Empty() {
 			t.Errorf("PNG page %d has empty bounds", index+1)
 		}
+		var opaquePixels, transparentPixels int
+		for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+			for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+				alpha := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA).A
+				if alpha == 255 {
+					opaquePixels++
+				} else if alpha == 0 {
+					transparentPixels++
+				}
+			}
+		}
+		if opaquePixels == 0 || transparentPixels == 0 {
+			t.Errorf("PNG page %d opaque/transparent pixels = %d/%d; want both", index+1, opaquePixels, transparentPixels)
+		}
 	}
 
 	jpegPages, jpegInfo, err := RenderJPEGPages(source, 100, color.White, Options{})
