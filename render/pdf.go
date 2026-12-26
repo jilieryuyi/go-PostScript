@@ -3378,16 +3378,15 @@ func pdfFormatPreciseNumber(value float64) string {
 			return formatted
 		}
 	}
-	// Use at least 15 significant digits to suppress ordinary arithmetic
-	// tails, increasing precision for large magnitudes so representable
-	// fractional coordinates are not discarded. Float64 carries at most 17
-	// significant decimal digits.
+	// Fifteen significant digits suppress ordinary arithmetic tails for
+	// document-scale coordinates. At large magnitudes, however, deriving a
+	// fixed precision from the exponent can expose the exact binary float
+	// expansion (for example, 1000000000000.000366). Use Go's shortest
+	// round-tripping decimal there so representable fractional coordinates
+	// retain their intended decimal spelling.
 	precision := 15
-	if exponent := int(math.Floor(math.Log10(math.Abs(value)))); exponent+5 > precision {
-		precision = exponent + 5
-		if precision > 17 {
-			precision = 17
-		}
+	if math.Abs(value) >= 1e10 {
+		precision = -1
 	}
 	// PDF numeric operands are emitted as plain decimal numbers.
 	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', precision, 64))
