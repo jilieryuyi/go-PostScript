@@ -1,3 +1,11 @@
+## Validation update — affine stroke checkpoint (2026-12-27)
+
+- Current `main` HEAD inspected: `89eb40835bdaf282e7d26527096f3d9dd3ef60ba` (`test: verify affine hairline join invariance`).
+- The user has reported successful full-suite runs during the current affine stroke regression sequence. Treat this as **USER-REPORTED PASS**, not an independently executed result in this GitHub-only editing session.
+- The latest commits cover affine subpixel stroke preservation, cap extents, join-style footprints, bevel/miter/round join sample placement, hairline join coverage, and an invariance assertion.
+- P0 remains **IN_PROGRESS**: full-suite success does not replace focused visual/reference checks or `go vet ./...`; SVG/PDF fidelity under transformed EPS stroke/clipping combinations still requires independent confirmation.
+- Next: prioritize the remaining affine EPS end-to-end cross-backend cases; do not repeat already-covered hairline join fixtures.
+
 ## Validation correction — Increment 4544 (2026-12-26)
 
 - User reported one failure in `TestRenderPDFPageSelectionWritesValidXrefOffsets/single_middle_page`: actual xref subsection count was 6, while the test incorrectly required at least 7.
