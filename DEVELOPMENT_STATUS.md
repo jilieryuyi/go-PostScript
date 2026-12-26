@@ -1,3 +1,13 @@
+## Increment 4491 — make the consolidated test script quiet by default
+
+- **Status:** OUTPUT REDUCTION COMMITTED; POST-CHANGE SCRIPT EXECUTION PENDING.
+- Updated the root `test.sh` to capture each check's output and print concise per-step PASS/FAIL status by default, followed by the total elapsed time.
+- On failure, the script prints the last 100 lines and preserves the complete command output as `test-failure.log` in the repository root. Set `TEST_VERBOSE=1` to display successful command output as well.
+- All six existing checks and benchmark groups remain enabled; no test or benchmark coverage was removed.
+- Commit: `a36ba62c10223800b4b610da7cdfa658f3cc2789`.
+- **Validation:** verified the committed script contents through GitHub. This editing environment cannot execute the Bash/Go script; runtime validation is pending.
+- **Next:** run `bash test.sh` from Git Bash or WSL on the latest main revision and share the resulting concise output (plus `test-failure.log` if a check fails).
+
 ## Increment 4490 — bound PDF object-validation benchmark to the xref boundary
 
 - **Status:** BENCHMARK FIX COMMITTED; USER'S FULL TEST SUITE AND EARLIER BENCHMARK GROUPS PASSED; PDF VALIDATION BENCHMARK RERUN PENDING.
