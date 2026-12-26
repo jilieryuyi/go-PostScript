@@ -62,3 +62,13 @@ The user reported the full test suite passed after Increment 4283. The new bench
     go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4285 — PDF object validation benchmark
+
+Added `BenchmarkPDFRasterObjectValidation` using a four-page 512×512 translucent PDF. It separately measures object extents, indirect references, xref verification, and the combined extent/reference checks. PDF generation and benchmark fixture parsing happen before the timer starts. No production code changed.
+
+The user reported the full suite passed after Increment 4284. The benchmark has not yet been run. Suggested commands:
+
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
