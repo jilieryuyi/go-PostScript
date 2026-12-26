@@ -11457,3 +11457,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused document tests, a bounded fuzz session, and go test ./... -json -timeout=300s.
 - **Validation:** the user reports the full Go suite passed before this increment. This session cannot execute Go tests locally; the new fuzz target is committed but not yet independently executed.
 - **Next:** continue PS/EPS conversion fidelity work after validating the DOS EPS fuzz seeds; prioritize output-semantic regressions over parser-only coverage increments.
+
+### Increment 4385 — combine affine CTM, nested clipping, and image transforms (2026-12-26)
+
+- [x] Add one EPS integration regression combining an outer affine `concat`, two asymmetric curved clipping paths, and a sheared/non-uniform image matrix.
+- [x] Validate SVG retains both image clip paths, applies a generated clip reference to the embedded image, and emits a finite non-singular six-component image transform.
+- [x] Validate PDF retains both clipping operations before image painting and emits a finite non-singular image transformation matrix and image XObject.
+- [ ] Run the focused render regression and `go test ./... -json -timeout=300s` on this revision; this environment has no local Go execution result.
+- **Validation:** source and regression committed; runtime validation pending. The previously user-reported full-suite pass predates this increment.
+- **Next:** strengthen cross-backend device-space matrix equivalence and compare decoded image samples under combined clipping/affine transforms; fix implementation defects exposed by those assertions.
