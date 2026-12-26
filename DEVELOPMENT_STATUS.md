@@ -1,3 +1,14 @@
+## Increment 4223 — Level 2 ImageType 1 procedure-backed DataSource (2026-12-26)
+
+- **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+- Extended Level 2 ImageType 1 `/DataSource` to accept executable procedures as well as strings for DeviceGray and DeviceRGB.
+- Procedure sources use the existing execution-stack image continuation, so procedure execution remains subject to the interpreter execution budget and execution-stack capacity checks. Returned chunks are accumulated only up to the computed packed image byte count.
+- Preserved optional `/Decode` pairs across the continuation and apply them through the same grayscale/RGB graphics APIs used by string-backed dictionaries.
+- Added regression coverage for grayscale Decode with a procedure source, nested RGB procedures, non-string procedure results, and an empty-chunk procedure that must stop at the interpreter execution budget without recording an incomplete image.
+- Added continuation validation for Decode component count and finite values. Existing pixel and byte limits remain enforced before scheduling.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/execution.go vm/graphics_operator.go vm/graphics_operator_test.go`, focused image tests, and `go test ./... -json -timeout=300s` locally. Do not treat this increment as test-passing until those commands complete.
+- **Next:** cover access-control and malformed dictionary edge cases for procedure sources, then add source-driven PS/EPS fixtures that exercise this dictionary form through PNG/JPEG/SVG/PDF backends.
+
 ## Increment 4222 — Level 2 image Decode clamping regression (2026-12-26)
 
 - **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
