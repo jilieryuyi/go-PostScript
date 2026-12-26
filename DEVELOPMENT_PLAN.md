@@ -6708,3 +6708,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: a2e590f52c990f3fc7555d27a73f168001616c7f.
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. This benchmark-only extension has not yet been gofmt'd or executed here. Run gofmt and the full test suite on this commit, then run `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3` to collect the four comparison points. No performance claim is made until measurements are available.
 - Next: compare opaque and transparent unique-page costs; if hashing dominates, investigate a one-pass digest-and-sample strategy that retains buffers only for unique resources and explicitly measure peak allocations.
+
+
+## Increment 4289 — assert opaque raster digest equivalence (2026-12-26)
+
+- Added `TestPDFImagePixelsDigestOpaqueMatchesSerializedSamples` to verify the lazy-alpha optimization's fully opaque branch against the exact serialized RGB sample digest.
+- The fixture uses negative, non-zero image bounds and padded row stride, so the regression also guards against hashing row padding or assuming a zero-origin tightly packed image. It asserts that no alpha plane is reported and that the digest matches `pdfImageResourceDigest(width, height, rgb, nil)`.
+- Commit: 06a43e3ed01d36dd3769bd0ec04be5cb2a99b1f7.
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. This new regression test has not been run in the GitHub editing environment; run gofmt and the focused digest tests plus the full suite on this commit.
+- Next: collect the four PDF multi-page benchmark variants before changing the digest/sample traversal strategy. Avoid a one-pass implementation until its duplicate-page allocation and peak-memory trade-offs are measured.
