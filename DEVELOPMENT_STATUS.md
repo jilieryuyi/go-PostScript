@@ -1,3 +1,12 @@
+## Increment 4591 — combined affine stroke/clip regression added (2026-12-27)
+
+- Added `TestRenderEPSAffineDashedStrokeClipAcrossBackends` to the existing render integration test file.
+- The fixture combines a sheared EPS CTM, transformed `rectclip`, a round-capped/joined dashed corner stroke, and an exact 15-unit dash endpoint.
+- Raster validation compares clipped and unclipped output and requires a nonempty strict pixel subset.
+- SVG/PDF validation checks clipping, page-normalized affine transform, exact source-space dash endpoint, and explicit dash-run serialization.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** No Go execution environment was available through the GitHub editing workflow; do not report this increment as test-passing.
+- Next: run the focused test, full `go test ./... -json -timeout=300s`, and `go vet ./...`; fix any mismatch before adding more cases.
+
 ## Validation update — affine stroke checkpoint (2026-12-27)
 
 - Current `main` HEAD inspected: `89eb40835bdaf282e7d26527096f3d9dd3ef60ba` (`test: verify affine hairline join invariance`).
