@@ -1774,3 +1774,7 @@ The affine dashed EPS test now expects the page-space transform produced after t
 ## Latest P0 increment — 2026-12-26
 
 Increment 4568 upgrades the affine dashed EPS integration regression from comparing SVG/PDF dash-run counts to checking every serialized dash endpoint in both formats. The expected geometry includes the shortened first and final runs caused by the fixture's non-zero phase. Validation is pending on this revision. If green, extend coverage to phase values that cross dash-pattern boundaries; fix production code only when a reproducible mismatch is established.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4569 adds direct dash-path geometry tests for phase normalization across pattern cycles. The `[3 2]` pattern is checked with positive multi-cycle and negative phases, plus exact on/off boundary equivalents. Validation is pending. Next, carry equivalent phases through PostScript execution and verify SVG/PDF output equivalence.
