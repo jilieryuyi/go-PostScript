@@ -13795,6 +13795,61 @@ func TestRenderPDFPageSelectionEmitsOnlyRequestedPage(t *testing.T) {
 	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("selected PDF unexpectedly contains page-one red content") }
 }
 
+func TestRenderPDFPageSelectionKeepsPageLocalImageAndFontResources(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%EndComments
+%%Page: first 1
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (A) show
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+showpage
+%%Page: second 2
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (B) show
+1 1 8 [1 0 0 1 1 1] { <00> } { <00> } { <ff> } true 3 colorimage
+showpage
+%%EOF
+`)
+	for _, test := range []struct {
+		page string
+		glyph string
+	}{
+		{page: "1", glyph: "A"},
+		{page: "2", glyph: "B"},
+	} {
+		t.Run(test.page, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, test.page)
+			if err != nil { t.Fatalf("RenderPDFPageSelection: %v", err) }
+			if info.Pages != 1 { t.Fatalf("selected pages = %d, want 1", info.Pages) }
+			pdf := output.Bytes()
+			pageHeader := []byte("3 0 obj\n")
+			pageStart := bytes.Index(pdf, pageHeader)
+			if pageStart < 0 { t.Fatal("selected page object 3 is missing") }
+			pageEnd := bytes.Index(pdf[pageStart+len(pageHeader):], []byte("\nendobj"))
+			if pageEnd < 0 { t.Fatal("selected page object is unterminated") }
+			pageObject := string(pdf[pageStart+len(pageHeader):pageStart+len(pageHeader)+pageEnd])
+			if !strings.Contains(pageObject, "/Font << /F1 ") { t.Fatalf("selected page has no local F1 font resource: %s", pageObject) }
+			if !strings.Contains(pageObject, "/XObject << /Im1 ") { t.Fatalf("selected page has no local Im1 image resource: %s", pageObject) }
+			contentMarker := []byte("/Contents 4 0 R")
+			if !bytes.Contains([]byte(pageObject), contentMarker) { t.Fatalf("selected page has no expected content stream: %s", pageObject) }
+			contentHeader := []byte("4 0 obj\n")
+			contentStart := bytes.Index(pdf, contentHeader)
+			if contentStart < 0 { t.Fatal("selected page content object 4 is missing") }
+			contentEnd := bytes.Index(pdf[contentStart+len(contentHeader):], []byte("\nendstream"))
+			if contentEnd < 0 { t.Fatal("selected page content stream is unterminated") }
+			content := string(pdf[contentStart+len(contentHeader):contentStart+len(contentHeader)+contentEnd])
+			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "/F1 Tf") { t.Fatalf("selected page content lost image/font paint operations: %s", content) }
+			if !strings.Contains(content, "("+test.glyph+") Tj") { t.Fatalf("selected page content does not contain glyph %q: %s", test.glyph, content) }
+			otherGlyph := "A"
+			if test.glyph == "A" { otherGlyph = "B" }
+			if strings.Contains(content, "("+otherGlyph+") Tj") { t.Fatalf("selected page content contains unselected glyph %q: %s", otherGlyph, content) }
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionPreservesSelectedPageBounds(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
