@@ -159,3 +159,12 @@
 - Cover optional-matrix `rectstroke` failure after temporary CTM concatenation and require restoration of the original CTM and preservation of all five operands.
 - Acceptance: focused VM rectangle overflow tests and `go test ./... -json -timeout=300s`.
 - Follow-up: exercise negative dimensions with translated/rotated/sheared CTMs and nested `gsave`/`grestore` failure paths.
+
+
+## Increment 4349 — negative rectangle geometry and nested restore
+
+- Verify `rectfill` and `rectstroke` retain signed negative width/height geometry under translated, rotated, and sheared CTMs.
+- Compare recorded device-space corners against affine-transform expectations and verify fill/stroke operation types.
+- Exercise nested graphics-state saves, a failed transformed-coordinate rectangle operation, and successive restores; assert path and stack-depth semantics.
+- Acceptance: focused graphics tests and `go test ./... -json -timeout=300s`.
+- Follow-up: add VM-level nested `gsave`/`grestore` failure coverage and cross-backend negative-dimension output comparisons for raster, SVG, and PDF.
