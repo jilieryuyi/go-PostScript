@@ -18030,3 +18030,5 @@ The initial inventory note overstated the object package production-file count. 
 - Updated `parsePageSelection` to append ranges in caller order, then validate overlaps against a sorted copy. This changes duplicate detection from a nested pairwise scan to O(n log n), retaining the order required by all page-selection backends.
 - Added tests for mixed/reversed range order and overlapping intervals that are adjacent or separated in the original input.
 - Validation pending: this GitHub editing session cannot execute Go commands; run selector, PDF/raster page-selection, full-suite, and vet checks on this commit.
+
+- Follow-up hardening during Increment 4732: corrected the sorted overlap scan to track the maximum end across all earlier ranges, not merely the immediately previous range. This catches nested overlap chains such as `1-10,2-3,4-5`.
