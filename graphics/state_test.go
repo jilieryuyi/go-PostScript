@@ -918,6 +918,69 @@ func TestDashPathExpandsOddLengthPatternAsRepeatedAlternation(t *testing.T) {
 	}
 }
 
+func TestDashPathZeroLengthEntriesPreserveAlternation(t *testing.T) {
+	tests := []struct {
+		name    string
+		pattern []float64
+		length  float64
+		want    []Subpath
+	}{
+		{
+			name: "zero on entries produce no visible runs",
+			pattern: []float64{0, 2},
+			length: 8,
+			want: nil,
+		},
+		{
+			name: "zero off entries merge adjacent on intervals",
+			pattern: []float64{2, 0},
+			length: 8,
+			want: []Subpath{{Points: []Point{{0, 2}, {8, 2}}}},
+		},
+		{
+			name: "zero initial on and ordinary gaps keep alternating",
+			pattern: []float64{0, 2, 3, 1},
+			length: 24,
+			want: []Subpath{
+				{Points: []Point{{2, 2}, {5, 2}}},
+				{Points: []Point{{8, 2}, {11, 2}}},
+				{Points: []Point{{14, 2}, {17, 2}}},
+				{Points: []Point{{20, 2}, {23, 2}}},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			for _, native := range []bool{false, true} {
+				kind := "flattened"
+				path := Subpath{Points: []Point{{0, 2}, {test.length, 2}}}
+				if native {
+					kind = "native line"
+					path.Segments = []PathSegment{{Command: PathSegmentLine, End: Point{test.length, 2}}}
+				}
+				t.Run(kind, func(t *testing.T) {
+					got := DashPath([]Subpath{path}, test.pattern, 0, Identity())
+					if len(got) != len(test.want) {
+						t.Fatalf("DashPath produced %d runs; want %d: %#v", len(got), len(test.want), got)
+					}
+					const tolerance = 1e-9
+					for run := range test.want {
+						if len(got[run].Points) != len(test.want[run].Points) || len(got[run].Segments) != len(test.want[run].Segments) {
+							t.Fatalf("run %d = %#v; want %#v", run, got[run], test.want[run])
+						}
+						for point := range test.want[run].Points {
+							actual, expected := got[run].Points[point], test.want[run].Points[point]
+							if math.Abs(actual.X-expected.X) > tolerance || math.Abs(actual.Y-expected.Y) > tolerance {
+								t.Fatalf("run %d point %d = %#v; want %#v", run, point, actual, expected)
+							}
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestDashPatternZeroLengthGapsRemainContinuous(t *testing.T) {
 	surface,err:=raster.NewSurface(16,8);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
