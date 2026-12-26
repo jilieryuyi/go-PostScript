@@ -31466,3 +31466,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Keep image-resource reuse checks scoped to the matrix immediately preceding each image `Do` operation.
 - [ ] Run all reported regressions (including the three omitted failures), adjacent PDF image and multi-page tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
 - **Status: ASSERTION FIXES IMPLEMENTED / VALIDATION PENDING.** The reported output demonstrates that the PDF contains the expected inverse translation (`-0.0000004`) alongside the page Y offset (`4`), but the old test searched for a matrix fragment that cannot occur as a standalone line. The multi-page failure similarly arose because the serializer emitted the valid numeric token `0` rather than the test's padded spelling `0.000000`. No Go test execution is available through the remote GitHub editing connection, so no pass is claimed.
+
+
+## Increment 4754 — remove remaining fixed-decimal PDF geometry assumptions (2026-12-27)
+
+- [x] Verify the inverse-mapped affine stroke path by parsing its move/line coordinates and close-path operator, while retaining CTM, clipping, fill-path, stroke-width, and paint assertions.
+- [x] Parse all six PDF image placement matrix components with `strconv.ParseFloat`; compare inverse sub-micro translation and page-origin translation independently.
+- [x] Parse multi-page PDF move-to coordinates with `strconv.ParseFloat`, retaining red/blue paint isolation checks.
+- [x] Correct the line splitting in the stroke-path assertion so it processes actual PDF content-stream lines.
+- [ ] Run the four reported failing tests (including the omitted fourth failure once its name/output is available), adjacent affine-stroke/image/multi-page regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
+- **Status: TEST ASSERTIONS UPDATED / VALIDATION PENDING.** The visible PDF streams show valid compact numeric output (`0`, `0.0000004`-precision values, etc.), while the affected tests relied on padded decimal strings. The sub-micro image matrix parser is now field-based rather than using `fmt.Sscanf`; no test pass is claimed because remote GitHub editing does not provide a Go execution environment.
