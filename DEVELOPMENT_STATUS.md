@@ -1,3 +1,13 @@
+## Increment 4471 — benchmark large multi-page PDF image selection
+
+- **Status:** MEMORY-LIFETIME CLEANUP AND PERFORMANCE BENCHMARKS COMMITTED; LOCAL VALIDATION PENDING.
+- Replaced the zero-value assignment for a converted page in `pagesByIndex` with `delete`. The already serialized page retains its PDF content and resource tables, while the map no longer retains an unnecessary entry for that page. The original event slice is still cleared before appending the converted page.
+- Expanded `BenchmarkRenderPDFMultipageImageResources` from a single 4-page, 64×64 workload to three document sizes: 4×64×64, 4×512×512, and 16×256×256. Each size compares repeated and page-unique RGB image resources, with both all-page output and first-page-only selection.
+- The benchmark reports allocations, throughput in source bytes, and PDF output size. It makes the selected-page resource-retention behavior measurable without adding timing assertions to correctness tests.
+- No output semantics, page selection behavior, or PDF resource-sharing rules were intentionally changed.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. This GitHub editing environment cannot execute Go tests, gofmt, or benchmarks; the new code and benchmark still require local validation.
+- **Next:** run the expanded benchmark with `-benchmem`, inspect allocation profiles for all-page versus single-page selection, then optimize only the confirmed dominant retention/allocation path. Run the full test suite after the change.
+
 ## Increment 4470 — release per-page PDF paint-event buffers
 
 - **Status:** MEMORY-LIFETIME IMPROVEMENT COMMITTED; LOCAL VALIDATION PENDING.
