@@ -1941,3 +1941,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Serialize SVG page viewports in PostScript point units and apply the inverse device scale after the page-local translation. Integer-scale pages retain their existing transform strings; fractional pages now receive an explicit scale compensation.
 - Corrected the affected regressions to assert document-level HiRes fallback translation, fractional SVG page dimensions/scale, and the PDF matrix that correctly maps device-grid geometry into the fractional MediaBox.
 - Validation pending: focused regressions, full Go test suite, and vet must be run against this commit. The two reported PDF/SVG expectation mismatches are addressed according to the actual device-coordinate contract rather than forcing distorted output.
+
+
+## Increment 4597 — strengthen page-local SVG coordinate regressions
+
+- Extend the document-level HiRes fallback test to assert its fractional 10.5-point viewport and the inverse horizontal device scale, in addition to the page-local translation.
+- Extend selected-page parity coverage to assert the inverse scale compensation explicitly, so future changes cannot restore integer-pixel stretching while keeping only the MediaBox/viewBox dimensions correct.
+- The SVG backend now expresses page geometry in PostScript point units and converts all shared-device paint events back into that coordinate space through one enclosing group transform. This applies consistently to paths, text, image matrices, and clipping resources.
+- Validation remains pending: this repository editing session cannot run Go commands locally. The reported user test failures are the basis for the changes, not a claim that the updated suite passes.
