@@ -12120,3 +12120,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Focused regression included in the user's reported passing full-suite run.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4559 — conflicting duplicate page-trailer bounds
+- [x] Add a page fixture with deferred integer and HiRes bounds supplied in its page trailer.
+- [x] Verify identical repeated trailer values are accepted.
+- [x] Verify conflicting repeated integer bounds are rejected with ErrInvalidDSC.
+- [x] Verify conflicting repeated HiRes bounds are rejected with ErrInvalidDSC.
+- [ ] Run gofmt -w document/document_test.go.
+- [ ] Run go test ./document -run '^TestParseDSCPageTrailerBoundsRejectConflictingDuplicates$' -count=1.
+- [ ] Run go test ./... -json -timeout=300s.
+- **Status: TEST ADDED / VALIDATION PENDING.**
