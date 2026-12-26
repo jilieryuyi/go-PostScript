@@ -6481,3 +6481,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
 - Validation: user reports `go test ./... -json -timeout=300s` passes after the 4264 test and fixture correction; this validates the packed DeviceGray and packed DeviceRGB regressions (Increments 4263–4264).
 - Next: use the focused and full-suite results to determine whether a production decoder fix is required before expanding packed image coverage.
+
+
+## Increment 4265 — 4-bit DeviceRGB odd-width row padding (2026-12-26)
+
+- Added a 3×2 Level 2 ImageType 1 DeviceRGB EPS regression with 4-bit interleaved samples. Each row contains nine nibbles and therefore one trailing pad nibble; the next row must begin on a fresh byte boundary.
+- Uses independent R/G/B Decode ranges, including a reversed blue range, to detect nibble alignment and channel mapping errors.
+- Asserts six exact pixels in PNG and SVG embedded PNG, JPEG with lossy tolerance, and exact PDF DeviceRGB image-stream samples.
+- Test commit: `8292e6aed32c6ffe611419e119bde877389638b7`.
+- Validation: pending. Run gofmt, the focused test, then the full Go suite.
+- Previous increments 4263–4264 are validated by the user's reported full-suite pass.
