@@ -15751,6 +15751,78 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderPDFPageSelectionStreamLengthsMatchPayload(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 4 4
+%%EndComments
+%%Page: first 1
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (A) show
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+showpage
+%%Page: second 2
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (B) show
+1 1 8 [1 0 0 1 1 1] { <00> } { <00> } { <ff> } true 3 colorimage
+showpage
+%%Page: third 3
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (C) show
+showpage
+%%EOF
+`)
+	for _, selection := range []struct {
+		name, pages string
+	}{
+		{name: "single_middle_page", pages: "2"},
+		{name: "noncontiguous_pages", pages: "1,3"},
+	} {
+		t.Run(selection.name, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, selection.pages)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%q): %v", selection.pages, err)
+			}
+			if info.Pages != strings.Count(selection.pages, ",")+1 {
+				t.Fatalf("selected pages = %d; want %d", info.Pages, strings.Count(selection.pages, ",")+1)
+			}
+			pdf := output.Bytes()
+			streamCount := 0
+			for searchFrom := 0; ; {
+				relativeStream := bytes.Index(pdf[searchFrom:], []byte("\nstream\n"))
+				if relativeStream < 0 {
+					break
+				}
+				streamMarker := searchFrom + relativeStream
+				streamStart := streamMarker + len("\nstream\n")
+				objectStart := bytes.LastIndex(pdf[:streamMarker], []byte(" obj\n"))
+				if objectStart < 0 {
+					t.Fatalf("stream %d is not contained in a PDF object", streamCount+1)
+				}
+				lengthKey := bytes.LastIndex(pdf[objectStart:streamMarker], []byte("/Length "))
+				if lengthKey < 0 {
+					t.Fatalf("stream %d has no direct /Length entry", streamCount+1)
+				}
+				lengthStart := objectStart + lengthKey + len("/Length ")
+				var streamLength int
+				if _, err := fmt.Sscanf(string(pdf[lengthStart:streamMarker]), "%d", &streamLength); err != nil || streamLength < 0 {
+					t.Fatalf("stream %d has invalid /Length: %v", streamCount+1, err)
+				}
+				streamEnd := streamStart + streamLength
+				if streamEnd > len(pdf) || !bytes.HasPrefix(pdf[streamEnd:], []byte("\nendstream\nendobj")) {
+					t.Fatalf("stream %d /Length=%d does not end at endstream", streamCount+1, streamLength)
+				}
+				streamCount++
+				searchFrom = streamEnd + len("\nendstream")
+			}
+			if streamCount < 3 {
+				t.Fatalf("selected PDF contains %d streams; want content plus font/image streams", streamCount)
+			}
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionWritesValidXrefOffsets(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 3
