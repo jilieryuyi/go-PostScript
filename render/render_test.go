@@ -24150,6 +24150,21 @@ func BenchmarkSVGPathData(b *testing.B) {
 	}
 }
 
+func TestSVGPathDataCubicHeavyMatchesReference(t *testing.T) {
+	path := benchmarkSVGCurvePathFixture()
+	got, err := svgPathData(path)
+	if err != nil {
+		t.Fatalf("svgPathData() error = %v", err)
+	}
+	want, err := svgPathDataFmtReference(path)
+	if err != nil {
+		t.Fatalf("svgPathDataFmtReference() error = %v", err)
+	}
+	if got != want {
+		t.Fatalf("cubic-heavy SVG path differs from reference serializer")
+	}
+}
+
 func BenchmarkSVGPathDataCubicHeavy(b *testing.B) {
 	path := benchmarkSVGCurvePathFixture()
 	for _, benchmark := range []struct {
