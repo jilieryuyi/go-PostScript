@@ -4916,7 +4916,6 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 		}
 	}
 }
-}
 
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
