@@ -2778,3 +2778,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Root cause: selected rendering derived its interpreter CTM scale from selected pages only, while full rendering derives one shared CTM from all document pages. Fractional page origins therefore used a different device-space sampling phase.
 - Restore the document-wide `pageRasterScale` for selected rendering, while retaining `expandedPageBoundsForSelection` and raster-grid alignment so the allocated interpreter canvas remains limited to selected page boxes.
 - Revalidate both fractional-origin byte parity and the distant-page `MaxPixels` regression. This change has not been run in a Go environment.
+
+
+## Increment 4315 — stabilize selected-page CTM and correct CLI fixture input (2026-12-26)
+
+- The CLI regression fixture passed a complete PostScript program as the positional input path. The CLI contract accepts a file path or `-` for stdin; update the test to use `-` and supply the source through stdin rather than treating the test fixture as a filename.
+- Selected-page rendering already aligns its bounded canvas to the full-document raster grid, but reconstructing floating-point bounds and multiplying them again can perturb CTM translation by a few ULPs. Compute the selected CTM translation from the original full-document origin plus the rounded integral pixel offset, preserving the full-render sampling transform exactly.
+- Keep selected canvas allocation bounded to selected page boxes and retain the document-wide scale. The existing fractional-origin byte-parity test and selected-page MaxPixels regression are the acceptance checks.
+- Local Go validation is unavailable in this execution environment (GitHub network clone failed); do not treat these changes as test-passed until `gofmt`, focused tests, and `go test ./... -json -timeout=300s` run in a Go environment.
