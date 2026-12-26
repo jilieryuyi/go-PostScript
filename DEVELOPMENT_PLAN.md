@@ -1,3 +1,11 @@
+## Increment 4205 — establish page-region resize performance baselines
+
+- Added `BenchmarkResizePageRegion` in the existing render test file, with full-surface downsampling, offset crop downsampling, and fractional-ratio upscaling cases.
+- Each benchmark creates and fills its source surface outside the timed loop, reports allocations, and reports output bytes processed. The offset case exercises non-zero source origins; the fractional case exercises non-integer sampling ratios.
+- No resampling algorithm change was made without measured evidence. The current direct-region implementation already avoids an intermediate cropped surface; benchmark data should guide any further optimization rather than speculative refactoring.
+- Validation: user reported `go test ./... -json -timeout=300s` passed on the preceding `main` revision. This benchmark addition has not yet been compiled or run in a Go runtime.
+- Next: run `gofmt`, the benchmark with `-benchmem`, and the full suite; use measured CPU/allocation profiles to decide whether precomputed sampling coordinates or another change is worthwhile.
+
 ## Increment 4204 — distinguish page-local PDF soft-mask samples
 
 - Strengthened the existing TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage instead of adding a duplicate test: page one keeps alpha samples [128,255], while page two now uses [64,255].
