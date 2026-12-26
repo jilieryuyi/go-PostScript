@@ -250,9 +250,8 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	}
 	var surface *raster.Surface
 	var info document.Info
-	// Selection controls which page snapshots are retained, not the shared
-	// interpreter canvas transform. Using the same full-document bounds for
-	// every selection preserves page-local pixel alignment with RenderPages.
+	// Selection is applied after all page snapshots have been produced;
+	// it controls only which snapshots are returned to the caller.
 	surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
