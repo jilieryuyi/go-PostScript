@@ -17641,3 +17641,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added PNG raster coverage to the current-path-across-`showpage` regression. It decodes both PNG pages and counts non-transparent pixels, asserting no premature paint on page one and visible path paint on page two.
 - Increment 4637 commit: `61b361e93768afd355fcbea38f957cda862ec709`.
 - **Increment 4637 validation: pending** a test run against this commit.
+
+
+## 2026-12-27 — Increment 4637 validation and Increment 4638
+
+- User reports `go test ./... -json -timeout=300s` passes with the PNG page-delivery assertions in Increment 4637. Marked Increment 4637 completed on this user-reported result; no independent execution is claimed.
+- Extended the cross-`showpage` current-path integration test to JPEG output: decode both encoded pages, require the first page to remain white, and require non-white stroke pixels on the second page.
+- Increment 4638 commit: `b8fe7b3e54d9d0a20bf42821047a196c2107704b`.
+- **Increment 4638 validation: pending** a test run against this commit.
