@@ -1,3 +1,10 @@
+## Increment 4528 — record full-suite verification (2026-12-26)
+
+- **Status: USER-REPORTED TEST PASS.** The user reports `go test ./... -json -timeout=300s` completed with all tests passing after Increments 4526–4527.
+- This result is attributed to the user's local execution; it was not independently run in this GitHub-only editing session.
+- `go vet ./...` and independent PDF/SVG visual rendering checks remain unverified.
+- **Next:** extend page-local/document-level `HiResBoundingBox` fallback coverage to SVG/PDF page geometry, including fractional origins and explicit page-local override precedence.
+
 
 
 ## Increment 4527 — cover HiRes document bounds in page fallback
