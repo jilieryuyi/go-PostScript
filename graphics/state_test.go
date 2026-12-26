@@ -5820,3 +5820,67 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 		}
 	}
 }
+
+func TestShowWithDisplacementsRejectsInvalidRunBeforePainting(t *testing.T) {
+	tests := []struct {
+		name          string
+		displacements []Point
+		wantErr       error
+	}{
+		{
+			name:          "non-finite later displacement",
+			displacements: []Point{{X: 1}, {X: math.NaN()}, {X: 1}},
+			wantErr:       ErrInvalidNumber,
+		},
+		{
+			name:          "accumulated position overflow",
+			displacements: []Point{{X: math.MaxFloat64}, {X: math.MaxFloat64}, {}},
+			wantErr:       ErrInvalidNumber,
+		},
+		{
+			name:          "displacement count mismatch",
+			displacements: []Point{{X: 1}, {X: 1}},
+			wantErr:       ErrInvalidNumber,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetFont(font); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(10, 20); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]byte(nil), surface.RGBA().Pix...)
+			if err := state.ShowWithDisplacements([]byte("ABC"), test.displacements); !errors.Is(err, test.wantErr) {
+				t.Fatalf("ShowWithDisplacements error = %v; want %v", err, test.wantErr)
+			}
+			if operations := state.TextOperations(); len(operations) != 0 {
+				t.Fatalf("failed xshow recorded %d glyph operations", len(operations))
+			}
+			position, err := state.TextPosition()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if position != (Point{X: 10, Y: 20}) {
+				t.Fatalf("failed xshow advanced text position to %+v", position)
+			}
+			if !bytes.Equal(surface.RGBA().Pix, before) {
+				t.Fatal("failed xshow painted pixels before rejecting the run")
+			}
+		})
+	}
+}
+
