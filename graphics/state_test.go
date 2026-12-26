@@ -3170,8 +3170,8 @@ func TestDashPathKeepsNativeCubicRunsSeparateAcrossOffSeamUnderShear(t *testing.
 	}
 
 	// Keep the seam inside an off interval on both sides: the perimeter is
-	// 12.25 dash periods and the initial phase is 0.75 periods.
-	const periods = 12.25
+	// exactly 12 dash periods and the initial phase is 0.75 periods.
+	const periods = 12.0
 	period := length / periods
 	subpath := Subpath{
 		Points: []Point{device0, device0},
