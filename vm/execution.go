@@ -1214,15 +1214,6 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			return
 		}
 		if currentObject.Kind == object.InvalidKind {
-			// An image-source procedure leaves its returned string on the
-			// operand stack until the continuation consumes it. If the budget
-			// expires while charging the continuation itself, discard that
-			// internal chunk so an aborted image does not leak it to the caller.
-			if marker, ok := currentObject.Value.(*executionMarker); ok &&
-				marker.kind == markerImageSource && errors.Is(executeErr, ErrExecutionLimit) &&
-				operandStack.Len() > marker.imageOperandDepth {
-				_, _ = operandStack.Pop()
-			}
 			return
 		}
 		executeErr = withRuntimeObject(currentObject, executeErr)
