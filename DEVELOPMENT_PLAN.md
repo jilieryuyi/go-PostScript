@@ -5628,3 +5628,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `773af1d` (SVG clip coordinate serialization), `ecf6a67` (slice-copy implementation), and `bc7c7f2` (regression assertion).
 - Validation: GitHub editing tools do not provide a Go execution environment. The change is committed to `main`, but neither gofmt nor focused/full Go tests have been run here. The user-reported failure is the pre-fix baseline; do not claim this regression is fixed until `go test ./render -run '^TestRenderVectorBackendsPreserveNestedImageClips$' -count=1` and `go test ./... -json -timeout=300s` pass on the latest main.
 - Next: run the focused regression first. If it passes, run the full suite and inspect a non-symmetric image clip fixture to verify that the compensating transform preserves geometry when the clip is not centered or rectangular. Then continue per-page SVG/raster geometry work; do not treat this single nested-clip case as full SVG clipping conformance.
+
+
+### Increment 4185 follow-up — retain document-space clip height for page-local SVG viewports
+
+- The clip-coordinate correction now receives the original device-surface height separately from the page-local SVG viewport height. This matters when an SVG page crops or translates a document whose DSC page bounds differ from the document BoundingBox: the inverse clip transform must be centered on the shared device surface, not the cropped page viewport.
+- Commit: `ef353ac47bf818c595e4c02dde16eb64d11860a6`.
+- Validation remains pending: no Go compiler or test runner is available in this GitHub editing session. Run gofmt, the nested-image clipping test, the page-local SVG BoundingBox tests, and the full suite before treating the change as verified.
