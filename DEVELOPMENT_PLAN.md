@@ -1933,3 +1933,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Normalize all four SVG attribute assertions inside `TestRenderMultiPageVectorImagesOutsideDocumentBounds` to escaped interpreted Go strings. The initial correction had matched earlier duplicate assertions elsewhere in the file; this follow-up scopes the change to the reported test itself.
 - The assertions still verify the embedded image clip reference, page-local SVG viewport, and both fractional-origin translations; behavior and expected values are unchanged.
 - Validation remains pending because this GitHub editing session has no attached local Go execution environment. Required next checks: `gofmt -w render/render_test.go`, focused render regression, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+
+
+## Increment 4596 — preserve fractional page geometry in SVG
+
+- SVG page events are recorded in the shared raster-device coordinate grid. The previous page serializer used ceil-rounded raster scale to enlarge the SVG viewport but left path coordinates in device units, stretching fractional HiRes pages and making SVG page dimensions disagree with PDF MediaBoxes.
+- Serialize SVG page viewports in PostScript point units and apply the inverse device scale after the page-local translation. Integer-scale pages retain their existing transform strings; fractional pages now receive an explicit scale compensation.
+- Corrected the affected regressions to assert document-level HiRes fallback translation, fractional SVG page dimensions/scale, and the PDF matrix that correctly maps device-grid geometry into the fractional MediaBox.
+- Validation pending: focused regressions, full Go test suite, and vet must be run against this commit. The two reported PDF/SVG expectation mismatches are addressed according to the actual device-coordinate contract rather than forcing distorted output.
