@@ -3636,6 +3636,11 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 		strokeClips := operation.ClipPaths
 		strokeMatrix := graphics.Identity()
 		strokeWidth := operation.LineWidth
+		if operation.Stroke && operation.StrokeCTM != (graphics.Matrix{}) &&
+			!finite(operation.StrokeCTM.A, operation.StrokeCTM.B, operation.StrokeCTM.C,
+				operation.StrokeCTM.D, operation.StrokeCTM.TX, operation.StrokeCTM.TY) {
+			return nil, nil, nil, ErrInvalidOptions
+		}
 		if operation.Stroke && len(operation.DashArray) > 0 {
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
 		}
