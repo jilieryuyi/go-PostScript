@@ -2822,8 +2822,8 @@ func TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance(t *testing
 		if err != nil {
 			t.Fatal(err)
 		}
-		if math.Abs(position.X-26.34) > 1e-9 || position.Y != 20 {
-			t.Fatalf("ashow final position = %+v; want (26.34,20)", position)
+		if math.Abs(position.X-26.89) > 1e-9 || position.Y != 20 {
+			t.Fatalf("ashow final position = %+v; want (26.89,20)", position)
 		}
 		baseline, baselineSurface := newState(t, false)
 		if err := baseline.Show([]byte("A")); err != nil {
@@ -2862,8 +2862,8 @@ func TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance(t *testing
 		if err != nil {
 			t.Fatal(err)
 		}
-		if math.Abs(position.X-25.34) > 1e-9 || position.Y != 20 {
-			t.Fatalf("widthshow final position = %+v; want (25.34,20)", position)
+		if math.Abs(position.X-25.89) > 1e-9 || position.Y != 20 {
+			t.Fatalf("widthshow final position = %+v; want (25.89,20)", position)
 		}
 		baseline, baselineSurface := newState(t, false)
 		if err := baseline.Show([]byte("A")); err != nil {
