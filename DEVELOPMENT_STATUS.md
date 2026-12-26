@@ -1,3 +1,11 @@
+## Increment 4519 — document and classify missing Go build-cache artifacts (2026-12-26)
+
+- User-provided `go test ./... -json -timeout=300s` output contains zero failed test cases. The render package fails during vet/import and test-binary linking because files under `E:\\go-build` are missing; the compiler cannot import the standard-library `bytes` package and the linker cannot open a cached intermediate.
+- Classified this as a local Go build-cache/environment failure, not evidence of a render source regression. No test body is reported as executed.
+- Added Windows PowerShell recovery steps to README.md: inspect `go env GOCACHE`, run `go clean -cache`, retry tests and vet, and if needed select a stable writable cache directory. Also documented checks for disk space, concurrent cleanup, antivirus and permissions.
+- Validation: inspected the published README and commit metadata through GitHub. No Go test or vet pass is claimed; this environment has no local Go workspace and cannot repair the user's `E:\\go-build` directory.
+- Next: after the user reruns with a rebuilt/stable cache, address any actual failing test cases. Continue affine SVG/PDF semantic verification, then expand real PS/EPS corpus fidelity. Do not alter source or weaken assertions to mask missing cache files.
+
 ## Increment 4518 — repair and reconcile the project development plan (2026-12-26)
 
 - Removed an unrelated GitHub Actions workflow-runs JSON payload that had been prepended to `DEVELOPMENT_PLAN.md`.
