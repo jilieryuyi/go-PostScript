@@ -835,3 +835,11 @@
 - Corrected the Go string literals in the new page-content test helper so they match actual newline-delimited PDF object and stream markers (rather than literal backslash-plus-n characters).
 - This is a source-level follow-up to Increment 4435; the previous helper version would have failed to locate valid generated streams.
 - Validation: inspected the committed source and corrected all three delimiters; Go tests remain to be run in the user's checkout.
+
+
+## Increment 4437 — move PDF selection test helper to a dedicated test file
+
+- The user still observes the same undefined test-helper symbol after the helper was committed in `render/render_test.go`. The current GitHub main blob does contain a valid top-level definition, so the reported build is not compiling that exact source snapshot.
+- Moved the helper into `render/pdf_selection_test_helpers_test.go` with only its required standard-library imports. This makes test-only scope and package inclusion explicit and avoids coupling a shared helper to the very large regression test file.
+- Removed the duplicate definition from `render/render_test.go`; all existing call sites retain the same helper name.
+- Validation: verified current main HEAD and source definition before moving; GitHub Actions for the preceding commit was queued at inspection time. The new commit will trigger CI; no local Go test result is claimed.
