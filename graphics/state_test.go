@@ -4605,20 +4605,42 @@ func TestRasterAffineMiterLimitBevelsTransformedJoin(t *testing.T) {
 				t.Fatalf("permitted miter omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
 			}
 
-			// The configured limit is inclusive and measured in half-widths.
-			// A 90-degree join has an exact sqrt(2) ratio: the immediately
-			// smaller float must bevel, while sqrt(2) and its successor permit it.
-			belowLimit := render(math.Nextafter(math.Sqrt2, 0))
+			// Compute the ratio from the same device-to-user round trip used
+			// by drawJoinAffine. A theoretical sqrt(2) is not necessarily the
+			// exact floating-point ratio after a sheared/reflected CTM.
+			inverse, ok := tc.matrix.Inverse()
+			if !ok {
+				t.Fatal("test matrix unexpectedly has no inverse")
+			}
+			a := inverse.Transform(tc.matrix.Transform(Point{X: 8, Y: 20}))
+			vertex := inverse.Transform(tc.matrix.Transform(Point{X: 20, Y: 20}))
+			b := inverse.Transform(tc.matrix.Transform(Point{X: 20, Y: 8}))
+			d1x, d1y := vertex.X-a.X, vertex.Y-a.Y
+			d2x, d2y := b.X-vertex.X, b.Y-vertex.Y
+			l1, l2 := math.Hypot(d1x, d1y), math.Hypot(d2x, d2y)
+			d1x, d1y, d2x, d2y = d1x/l1, d1y/l1, d2x/l2, d2y/l2
+			n1x, n1y := -d1y, d1x
+			n2x, n2y := d2y, -d2x
+			dot := n1x*n2x + n1y*n2y
+			denom := 1 + dot
+			actualRatio := math.Hypot((n1x+n2x)/denom, (n1y+n2y)/denom)
+			if !finite(actualRatio) || actualRatio <= 1 {
+				t.Fatalf("invalid transformed miter ratio: %.17g", actualRatio)
+			}
+
+			// The immediately smaller representable limit must bevel, while
+			// the exact computed ratio and its successor must permit the miter.
+			belowLimit := render(math.Nextafter(actualRatio, 0))
 			if got := belowLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got != 0 {
-				t.Fatalf("miter below exact limit painted outer miter pixel (%d,%d): alpha=%d", tc.sample.X, tc.sample.Y, got)
+				t.Fatalf("miter below exact transformed limit painted outer miter pixel (%d,%d): alpha=%d ratio=%.17g", tc.sample.X, tc.sample.Y, got, actualRatio)
 			}
-			exactLimit := render(math.Sqrt2)
+			exactLimit := render(actualRatio)
 			if got := exactLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
-				t.Fatalf("miter at exact limit omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+				t.Fatalf("miter at exact transformed limit omitted outer miter pixel (%d,%d): ratio=%.17g", tc.sample.X, tc.sample.Y, actualRatio)
 			}
-			aboveLimit := render(math.Nextafter(math.Sqrt2, math.Inf(1)))
+			aboveLimit := render(math.Nextafter(actualRatio, math.Inf(1)))
 			if got := aboveLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
-				t.Fatalf("miter above exact limit omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+				t.Fatalf("miter above exact transformed limit omitted outer miter pixel (%d,%d): ratio=%.17g", tc.sample.X, tc.sample.Y, actualRatio)
 			}
 		})
 	}
