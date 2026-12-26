@@ -1,3 +1,12 @@
+
+
+## Increment 4527 — cover HiRes document bounds in page fallback
+
+- **Status: TEST COMMITTED; VALIDATION PENDING.**
+- Added `TestPageBoundsAtFallsBackToDocumentHiResBounds` to cover a multi-page document where one page has no page-local DSC box and another has an integer `PageBoundingBox`, while document-level integer and high-resolution boxes are both present.
+- The regression asserts that the missing page falls back to document `HiResBoundingBox`, that `RasterDimensionsAt` derives dimensions from its fractional coordinates, and that another page's explicit page-local integer box is not overridden by document-level HiRes metadata.
+- Commit: `5fc0b57df023f4289c0c4c8762b18667dfcd8eb2`.
+- The user-reported full-suite pass predates Increments 4526 and 4527. Focused tests, full suite, and `go vet ./...` for these additions remain pending.
 ## Increment 4524 — correct page-transform regression expectations (2026-12-26)
 
 - **Status:** three reported regression assertions reconciled with the emitted affine transform model; execution pending.
