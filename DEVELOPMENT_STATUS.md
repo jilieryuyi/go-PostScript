@@ -4275,3 +4275,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a reflected 2x2 chunky RGB EPS fixture covering PNG, SVG embedded image resources, SVG/PDF affine orientation, and PDF DeviceRGB samples.
 - **Status: COMMITTED; NEW TEST VALIDATION PENDING.** The successful full-suite report predates this new regression.
 - Next: run the focused reflected RGB test and the full suite, then extend reflected/sheared/non-uniform transform coverage.
+
+## Increment 4616 — reflected + sheared/non-uniform RGB image transforms (2026-12-27)
+
+- Added a combined affine-transform regression for reflected, sheared, non-uniformly scaled chunky RGB EPS images.
+- Coverage checks PNG detail, SVG/PDF negative transform orientation, lossless SVG/PDF source sample ordering, and PDF DeviceRGB image emission.
+- **Status: COMMITTED; VALIDATION PENDING.** The last user-reported full-suite pass was on the parent of Increment 4615; neither newly added regression has a reported test run yet.
+- Next: execute both focused reflected-image tests, the complete suite, and `go vet ./...`; then add reflected image clipping coverage.
