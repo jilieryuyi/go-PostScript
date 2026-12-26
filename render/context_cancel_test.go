@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
@@ -134,5 +135,32 @@ func TestSVGContextWriterStopsAfterCancellation(t *testing.T) {
 	}
 	if output.writes != 1 {
 		t.Fatalf("underlying writer calls = %d; want 1 after cancellation", output.writes)
+	}
+}
+
+func TestPDFCompressedStreamStopsAfterCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var output bytes.Buffer
+	offsets := make([]int, 2)
+	writeCalls := 0
+	err := writeCompressedPDFStreamObjectFromWriterContext(ctx, &output, offsets, 1, "<< /Length ", " >>", func(writer io.Writer) error {
+		writeCalls++
+		if _, err := writer.Write([]byte("first")); err != nil {
+			return err
+		}
+		cancel()
+		writeCalls++
+		_, err := writer.Write([]byte("second"))
+		return err
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF stream error = %v; want context.Canceled", err)
+	}
+	if writeCalls != 2 {
+		t.Fatalf("sample write attempts = %d; want 2 (second rejected by context)", writeCalls)
+	}
+	if output.Len() == 0 {
+		t.Fatal("PDF stream should retain the partial object header for the canceled serialization")
 	}
 }
