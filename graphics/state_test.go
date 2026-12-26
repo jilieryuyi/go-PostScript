@@ -12,6 +12,60 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestOperationsReturnsDeepCopiesOfPaintAndClipGeometry(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.CurveTo(1, 8, 8, 8, 8, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.ClosePath(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Clip(); err != nil {
+		t.Fatal(err)
+	}
+	state.NewPath()
+	if err := state.RectFill(0, 0, 12, 12); err != nil {
+		t.Fatal(err)
+	}
+
+	first := state.Operations()
+	if len(first) != 1 || len(first[0].ClipPaths) != 1 || len(first[0].ClipPaths[0].Path) != 1 {
+		t.Fatalf("paint operation snapshot = %#v; want one paint and one clip subpath", first)
+	}
+	if len(first[0].ClipPaths[0].Path[0].Segments) == 0 {
+		t.Fatal("clip snapshot lost its native path segments")
+	}
+
+	first[0].Path[0].Points[0] = Point{X: 99, Y: 99}
+	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 88, Y: 88}
+	first[0].ClipPaths[0].Path[0].Segments[0].Control1 = Point{X: 77, Y: 77}
+
+	second := state.Operations()
+	if got := second[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
+		t.Fatalf("mutating returned paint path changed internal snapshot: %+v", got)
+	}
+	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 1, Y: 1}) {
+		t.Fatalf("mutating returned clip points changed internal snapshot: %+v", got)
+	}
+	if got := second[0].ClipPaths[0].Path[0].Segments[0].Control1; got != (Point{X: 1, Y: 8}) {
+		t.Fatalf("mutating returned clip segments changed internal snapshot: %+v", got)
+	}
+}
+
 func TestClipRectPreservesCurrentPathAndAppliesCurrentTransform(t *testing.T) {
 	surface, err := raster.NewSurface(20, 20)
 	if err != nil { t.Fatal(err) }
