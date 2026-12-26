@@ -4310,6 +4310,13 @@ func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 		if got := color.RGBAModel.Convert(embeddedPNG.At(x, 0)).(color.RGBA); got != want {
 			t.Fatalf("embedded SVG PNG pixel %d = %+v; want %+v", x, got, want)
 		}
+		// Compare the actual SVG resource with the raster backend, including
+		// alpha, rather than relying only on two copies of expected literals.
+		rasterPixel := color.NRGBAModel.Convert(decodedPNG.At(x, 0)).(color.NRGBA)
+		svgPixel := color.NRGBAModel.Convert(embeddedPNG.At(x, 0)).(color.NRGBA)
+		if svgPixel != rasterPixel {
+			t.Errorf("SVG embedded RGB pixel %d = %+v; PNG raster pixel = %+v", x, svgPixel, rasterPixel)
+		}
 	}
 
 	var pdfOutput bytes.Buffer
