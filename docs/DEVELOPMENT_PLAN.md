@@ -11641,3 +11641,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Measure `-benchmem` results for combined-resource and multi-page resource benchmarks.
 - **Validation:** implementation committed; post-change tests and benchmark measurements are pending.
 - **Commit:** `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
+
+
+### Increment 4328 — reuse parsed PDF content tokens during resource validation
+
+- [x] Add token-slice helper variants for image, font, and alpha reference validation while retaining byte-slice wrappers for existing callers and tests.
+- [x] Tokenize each vector page content stream once in `buildVectorPagesPDF`; reuse the same immutable tokens for all three validators and alpha resource-key discovery.
+- [x] Preserve existing parser/tokenizer semantics and error classification; alpha keys remain deterministic and bounded to 0–255.
+- [ ] Run focused PDF resource-validation, alpha-discovery, and multi-page serialization tests plus the full Go suite.
+- [ ] Capture `-benchmem` before/after or current baseline for combined and multi-page PDF resource benchmarks.
+- **Validation:** source change committed; post-change tests and measurements pending.
+- **Commit:** `efd08f7c97963e63aa293268b8263c28166ec8a8`.
