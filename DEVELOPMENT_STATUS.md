@@ -3215,3 +3215,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - PDF selected output checks one-page structure, one page-local image XObject, unique trailing-page glyph, and vector/image/text order in the referenced content stream.
 - **Validation:** the user reported the full suite passing before this increment; this is not a test result for the new code.
 - **Next:** run the focused test and full suite; then probe trailing state-only/blank content and final page resource cleanup.
+
+- Follow-up review gives each page a distinct font and asserts the selected PDF contains only the trailing page's font object; page content operators are tokenized directly from the selected content stream.
