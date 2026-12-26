@@ -3020,3 +3020,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestRenderEPSIntersectingRectClipsAcrossBackends`: two successive EPS `rectclip` operators are checked against PNG interior/exterior pixels, nested SVG clip-path serialization, and two PDF nonzero clipping operators.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipToPNG|TestRenderEPSIntersectingRectClipsAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** address any clipping conversion mismatch before extending to negative dimensions and rotated/sheared rectangles.
+
+
+## Increment 4340 — cover negative rectangle dimensions in EPS clipping (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Added `TestRenderEPSRectClipWithNegativeWidthAcrossBackends`, exercising `5 1 -4 4 rectclip` followed by a full-page fill. It checks interior/exterior PNG pixels and confirms SVG/PDF clipping serialization.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPS(RectClipToPNG|IntersectingRectClipsAcrossBackends|WithNegativeWidthAcrossBackends)' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** verify rotated/sheared rectangle clipping through the raster and vector backends.
