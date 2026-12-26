@@ -9887,6 +9887,7 @@ newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
 		`<clipPath id="image-clip-0-1"`,
 		`d="M 1.000000 1.000000 L 9.000000 1.000000 L 9.000000 9.000000 L 1.000000 9.000000 Z"`,
 		`d="M 2.000000 2.000000 L 8.000000 2.000000 L 8.000000 8.000000 L 2.000000 8.000000 Z"`,
+		`transform="matrix(1 0 0 -1 0 10.000000)"`,
 		`clip-path="url(#image-clip-0-0)"`,
 		`clip-path="url(#image-clip-0-1)"/>`,
 	} {
