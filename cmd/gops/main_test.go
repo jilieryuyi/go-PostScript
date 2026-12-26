@@ -1,7 +1,14 @@
 package main
 
 import (
+	"bytes"
+	"encoding/xml"
+	"image/jpeg"
+	"image/png"
 	"image/color"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -51,5 +58,93 @@ func TestPageOutputPath(t *testing.T) {
 	}
 	if got, want := pageOutputPath("dir.with.dot/artwork", 12), "dir.with.dot/artwork-012"; got != want {
 		t.Fatalf("pageOutputPath() = %q, want %q", got, want)
+	}
+}
+
+const cliEPSFixture = `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 0 0 setrgbcolor
+newpath 2 2 moveto 18 2 lineto 18 18 lineto 2 18 lineto closepath fill
+%%EOF
+`
+
+func TestRunWritesDecodableSinglePageOutputs(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "input.eps")
+	if err := os.WriteFile(input, []byte(cliEPSFixture), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			output := filepath.Join(dir, "output."+format)
+			var stdout, stderr bytes.Buffer
+			if err := run([]string{"-o", output, input}, strings.NewReader(""), &stdout, &stderr); err != nil {
+				t.Fatalf("run() error = %v; stderr = %q", err, stderr.String())
+			}
+			encoded, err := os.ReadFile(output)
+			if err != nil {
+				t.Fatalf("read output: %v", err)
+			}
+			switch format {
+			case "png":
+				if _, err := png.Decode(bytes.NewReader(encoded)); err != nil {
+					t.Fatalf("decode PNG output: %v", err)
+				}
+			case "jpg":
+				if _, err := jpeg.Decode(bytes.NewReader(encoded)); err != nil {
+					t.Fatalf("decode JPEG output: %v", err)
+				}
+			case "svg":
+				decoder := xml.NewDecoder(bytes.NewReader(encoded))
+				for {
+					tok, err := decoder.Token()
+					if err != nil {
+						t.Fatalf("parse SVG output: %v", err)
+					}
+					if start, ok := tok.(xml.StartElement); ok {
+						if start.Name.Local != "svg" {
+							t.Fatalf("SVG root = %q, want svg", start.Name.Local)
+						}
+						break
+					}
+				}
+			case "pdf":
+				if !bytes.HasPrefix(encoded, []byte("%PDF-")) || !bytes.Contains(encoded, []byte("%%EOF")) {
+					t.Fatalf("PDF output lacks header or EOF marker: %q", encoded[:min(len(encoded), 32)])
+				}
+			}
+		})
+	}
+}
+
+func TestRunReadsStdinAndWritesNumberedMultipageOutputs(t *testing.T) {
+	dir := t.TempDir()
+	output := filepath.Join(dir, "page.png")
+	input := `%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: one 1
+1 0 0 setrgbcolor
+newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath fill
+showpage
+%%Page: two 2
+0 0 1 setrgbcolor
+newpath 11 11 moveto 19 11 lineto 19 19 lineto 11 19 lineto closepath fill
+showpage
+%%EOF
+`
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"-o", output, "-format", "png", "-width", "20", "-height", "20", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil {
+		t.Fatalf("run(stdin) error = %v; stderr = %q", err, stderr.String())
+	}
+	for _, path := range []string{filepath.Join(dir, "page-001.png"), filepath.Join(dir, "page-002.png")} {
+		encoded, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read multipage output %q: %v", path, err)
+		}
+		if _, err := png.Decode(bytes.NewReader(encoded)); err != nil {
+			t.Fatalf("decode multipage PNG %q: %v", path, err)
+		}
 	}
 }
