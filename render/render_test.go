@@ -10027,3 +10027,77 @@ showpage
 		}
 	}
 }
+
+
+func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: -10 -5 40 35\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 7 16] <ff000080> image\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 -3 7] <0080ff40> image\n" +
+		"showpage\n%%EOF\n")
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local clipped images: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	wantGeometry := []struct {
+		viewport  string
+		translate string
+	}{
+		{viewport: "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"", translate: "<g transform=\"translate(-15.000000000 -8.000000000)\">"},
+		{viewport: "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"", translate: "<g transform=\"translate(-5.000000000 -17.000000000)\">"},
+	}
+	const prefix = "data:image/png;base64,"
+	var decoded [2]image.Image
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		output := string(page)
+		for _, fragment := range []string{
+			wantGeometry[index].viewport,
+			wantGeometry[index].translate,
+			"<clipPath id=\"image-clip-0-0\"",
+			"transform=\"matrix(1 0 0 -1 0 40.000000)\"",
+			"clip-path=\"url(#image-clip-0-0)\"",
+		} {
+			if !strings.Contains(output, fragment) {
+				t.Errorf("SVG page %d is missing page-local image clip fragment %q: %s", index, fragment, output)
+			}
+		}
+		start := strings.Index(output, prefix)
+		if start < 0 {
+			t.Fatalf("SVG page %d has no embedded image", index)
+		}
+		end := strings.Index(output[start:], "\"")
+		if end < 0 {
+			t.Fatalf("SVG page %d has unterminated image data URI", index)
+		}
+		payload, err := base64.StdEncoding.DecodeString(output[start+len(prefix) : start+end])
+		if err != nil {
+			t.Fatalf("decode SVG page %d image: %v", index, err)
+		}
+		decoded[index], err = png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d PNG: %v", index, err)
+		}
+	}
+	for index, want := range []color.RGBA{{R: 255, G: 255, B: 255, A: 255}, {R: 0, G: 128, B: 255, A: 255}} {
+		got := color.RGBAModel.Convert(decoded[index].At(0, 0)).(color.RGBA)
+		if got != want {
+			t.Errorf("SVG page %d image pixel (0,0) = %+v; want %+v", index, got, want)
+		}
+	}
+}
