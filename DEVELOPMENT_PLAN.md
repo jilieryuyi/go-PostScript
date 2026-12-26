@@ -6426,3 +6426,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: regression source added; no Go test execution available in this GitHub-only session. The preceding user-reported full-suite pass predates increments 4258 and 4259.
 - Status: test-only coverage; JPEG encoder implementation unchanged.
 - Next: validate both new JPEG regression tests together; if green, move to a separate format-conversion contract.
+
+
+## Increment 4260 — preserve array-show glyph paint order across pages (2026-12-26)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main `5ff211f84637ed0261114ce3ad2941bda79f286d`; this validates the preceding JPEG alpha-compositing regressions (increments 4258–4259).
+- [x] Reviewed the existing xshow/yshow/xyshow coverage: glyph origins are asserted in SVG/PDF and raster output, but those tests do not combine array-show's multiple glyph events with surrounding vector paint on multiple pages.
+- [x] Add a two-page EPS/PS integration regression: page 1 uses xshow and page 2 uses yshow, each bracketed by vector strokes; assert SVG and PDF preserve path → glyph 1 → glyph 2 → path ordering on each page.
+- [ ] Run gofmt, the focused regression, and the full suite.
+- Validation: the user-reported full-suite pass applies to the prior HEAD; this new paint-order test has not yet been executed.
+- Status: test-only coverage; no graphics or renderer implementation changed.
+- Next: use focused/full results to decide whether any paint-event sequencing fix is needed, then resume source-driven PS/EPS conversion fidelity work.

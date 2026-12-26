@@ -13113,3 +13113,76 @@ showpage
 		}
 	}
 }
+
+
+func TestRenderArrayShowGlyphsPreservePaintOrderAcrossPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 100
+%%Page: 1 1
+newpath 1 1 moveto 5 1 lineto stroke
+/Helvetica findfont 10 scalefont setfont
+10 20 moveto (AB) [2 3] xshow
+newpath 1 5 moveto 5 5 lineto stroke
+showpage
+%%Page: 2 2
+newpath 2 2 moveto 6 2 lineto stroke
+/Courier findfont 10 scalefont setfont
+10 30 moveto (CD) [2 3] yshow
+newpath 2 6 moveto 6 6 lineto stroke
+showpage
+%%EOF
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for pageIndex, page := range svgPages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", pageIndex+1, err)
+		}
+	}
+	for pageIndex, expected := range []struct {
+		firstGlyph  string
+		secondGlyph string
+	}{
+		{firstGlyph: ">A</text>", secondGlyph: ">B</text>"},
+		{firstGlyph: ">C</text>", secondGlyph: ">D</text>"},
+	} {
+		svg := string(svgPages[pageIndex])
+		firstPath := strings.Index(svg, "<path")
+		firstGlyph := strings.Index(svg, expected.firstGlyph)
+		secondGlyph := strings.Index(svg, expected.secondGlyph)
+		lastPath := strings.LastIndex(svg, "<path")
+		if firstPath < 0 || firstGlyph <= firstPath || secondGlyph <= firstGlyph || lastPath <= secondGlyph {
+			t.Errorf("SVG page %d array-show paint order is incorrect: path=%d glyph1=%d glyph2=%d finalPath=%d; %s",
+				pageIndex+1, firstPath, firstGlyph, secondGlyph, lastPath, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	ordered := []string{
+		" m\n", "<41> Tj", "<42> Tj", " m\n",
+		" m\n", "<43> Tj", "<44> Tj", " m\n",
+	}
+	offset := 0
+	for _, marker := range ordered {
+		index := strings.Index(pdf[offset:], marker)
+		if index < 0 {
+			t.Fatalf("PDF array-show paint-order marker %q missing after byte %d: %s", marker, offset, pdf)
+		}
+		offset += index + len(marker)
+	}
+}

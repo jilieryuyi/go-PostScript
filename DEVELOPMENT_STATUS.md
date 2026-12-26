@@ -2433,3 +2433,12 @@
 - **Purpose:** distinguish correct partial-alpha compositing from implementations that only handle fully transparent or fully opaque pixels.
 - **Validation:** not run in this GitHub-only session. Run gofmt -w raster/surface_test.go, go test ./raster -run '^TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground$' -count=1 -v, then the focused RenderJPEGPages test and full suite.
 - **Next:** if these tests pass, proceed to a different conversion-format gap.
+
+
+## Increment 4260 — array-show glyph paint order across pages
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Baseline:** user reports the full Go suite passes on main `5ff211f84637ed0261114ce3ad2941bda79f286d`, including the JPEG transparency tests from increments 4258–4259.
+- **Coverage:** a two-page source brackets xshow glyphs on page 1 and yshow glyphs on page 2 with vector strokes; SVG page documents and PDF content are checked for path → first glyph → second glyph → path ordering.
+- **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderArrayShowGlyphsPreservePaintOrderAcrossPages$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- **Next:** validate this cross-backend ordering regression and only change production sequencing if it exposes a real defect.
