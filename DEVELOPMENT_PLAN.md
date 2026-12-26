@@ -1270,3 +1270,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - The regression protects following drawing operations from a temporary rectstroke matrix leaking into the caller's graphics state.
 - Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeOperatorArraySupportsOptionalMatrix; full go test ./... -json -timeout=300s; go vet ./....
 - Validation is pending execution on the updated main revision.
+
+
+## Increment 4503 — rectstroke temporary matrix isolation across consecutive paints
+
+- Add a VM regression that executes a matrix-transformed array-form rectstroke followed by an ordinary rectstroke on the same graphics state.
+- Assert the first rectangle is translated, the second rectangle remains at its untransformed coordinates, the caller CTM is unchanged, and the operand stack is empty.
+- This complements the direct CTM restoration assertion by verifying the observable geometry of a subsequent paint operation.
+- Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke and TestRectStrokeOperatorArraySupportsOptionalMatrix; full go test ./... -json -timeout=300s; go vet ./....
+- Validation of this new regression is pending execution on the updated main revision.
