@@ -395,7 +395,7 @@ func parseDSC(source []byte, info *Info) error {
 		if lineEnd-lineStart > maxDSCLine {
 			return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine)
 		}
-		line := strings.TrimSpace(string(source[lineStart:lineEnd]))
+		line := string(source[lineStart:lineEnd])
 		offset = nextOffset
 		if line == "%%BeginDocument" || strings.HasPrefix(line, "%%BeginDocument:") {
 			documentDepth++
