@@ -19416,6 +19416,15 @@ func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testin
 			got, deviceBounds.Size())
 	}
 
+	decodedPNG, err := png.Decode(bytes.NewReader(pages[0]))
+	if err != nil {
+		t.Fatalf("decode selected PNG: %v", err)
+	}
+	pngCenter := color.RGBAModel.Convert(decodedPNG.At(decodedConfig.Width/2, decodedConfig.Height/2)).(color.RGBA)
+	if pngCenter != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("selected PNG center pixel = %+v; want opaque blue", pngCenter)
+	}
+
 	if _, _, err := RenderPNGPageSelection(source, Options{MaxPixels: exactPixelBudget - 1}, "2"); !errors.Is(err, raster.ErrImageTooLarge) {
 		t.Fatalf("selected page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
 	}
@@ -19433,6 +19442,11 @@ func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testin
 	}
 	if got := decodedJPEG.Bounds().Size(); got != deviceBounds.Size() {
 		t.Fatalf("selected JPEG size = %v, want compact canvas size %v", got, deviceBounds.Size())
+	}
+
+	jpegCenter := color.RGBAModel.Convert(decodedJPEG.At(deviceBounds.Dx()/2, deviceBounds.Dy()/2)).(color.RGBA)
+	if jpegCenter.R > 10 || jpegCenter.G > 10 || jpegCenter.B < 245 {
+		t.Fatalf("selected JPEG center pixel = %+v; want blue within JPEG tolerance", jpegCenter)
 	}
 	if _, _, err := RenderJPEGPageSelection(source, 100, color.White, Options{MaxPixels: exactPixelBudget - 1}, "2"); !errors.Is(err, raster.ErrImageTooLarge) {
 		t.Fatalf("selected JPEG page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
