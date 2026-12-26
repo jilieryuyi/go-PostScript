@@ -106,11 +106,11 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 	scaleY := float64(size.Height) / bounds.Height()
 	surfaceSize := size
 	if includePageBounds {
-		surfaceSize.Width, err = scaledDimension(surfaceBounds.Width() * scaleX)
+		surfaceSize.Width, err = scaledRasterDimension(surfaceBounds.Width() * scaleX)
 		if err != nil {
 			return nil, info, nil, err
 		}
-		surfaceSize.Height, err = scaledDimension(surfaceBounds.Height() * scaleY)
+		surfaceSize.Height, err = scaledRasterDimension(surfaceBounds.Height() * scaleY)
 		if err != nil {
 			return nil, info, nil, err
 		}
@@ -182,6 +182,9 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 // is included when it contains visible pixels; if the program never calls
 // showpage, its final surface is returned as the sole page.
 func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info, error) {
+	if err := validateRenderOptions(options); err != nil {
+		return nil, document.Info{}, err
+	}
 	metadata, err := document.Parse(data)
 	if err != nil {
 		return nil, metadata, err
@@ -293,6 +296,14 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pag
 	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
 		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
 	return snapshot, nil
+}
+
+func scaledRasterDimension(value float64) (int, error) {
+	maxIntValue := int(^uint(0) >> 1)
+	if !finite(value) || value <= 0 || value >= float64(maxIntValue) {
+		return 0, ErrInvalidOptions
+	}
+	return int(math.Ceil(value)), nil
 }
 
 func minInt(a, b int) int {
