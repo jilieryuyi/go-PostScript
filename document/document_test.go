@@ -981,6 +981,39 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 // DSC payload declarations never panic the metadata parser.
 // FuzzParseDSCBinaryPayloadIsolation checks that arbitrary bytes inside a
 // correctly sized DSC binary section cannot alter metadata after the payload.
+func TestParseDSCPageDeclarationLimit(t *testing.T) {
+	buildSource := func(pageCount int) []byte {
+		var source strings.Builder
+		source.Grow(len("%!PS-Adobe-3.0\n") + pageCount*24)
+		source.WriteString("%!PS-Adobe-3.0\n")
+		for page := 1; page <= pageCount; page++ {
+			source.WriteString("%%Page: page-")
+			source.WriteString(strconv.Itoa(page))
+			source.WriteByte(' ')
+			source.WriteString(strconv.Itoa(page))
+			source.WriteByte('\n')
+		}
+		return []byte(source.String())
+	}
+
+	t.Run("at limit", func(t *testing.T) {
+		info, err := Parse(buildSource(maxDSCPages))
+		if err != nil {
+			t.Fatalf("Parse() at %d pages: %v", maxDSCPages, err)
+		}
+		if len(info.PageDetails) != maxDSCPages || info.Pages != maxDSCPages {
+			t.Fatalf("page metadata = %d details, %d pages; want %d", len(info.PageDetails), info.Pages, maxDSCPages)
+		}
+	})
+
+	t.Run("over limit", func(t *testing.T) {
+		_, err := Parse(buildSource(maxDSCPages + 1))
+		if !errors.Is(err, ErrInvalidDSC) {
+			t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+		}
+	})
+}
+
 func FuzzParseDSCBinaryPayloadIsolation(f *testing.F) {
 	f.Add([]byte("%%EndDocument\n%%Page: fake 1\n%%BoundingBox: 900 900 999 999\n"), false)
 	f.Add([]byte{0x00, 0xff, '\r', '\n', '%', '%', 'T', 'i', 't', 'l', 'e', ':'}, true)
