@@ -666,6 +666,71 @@ func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	}
 }
 
+func TestPDFCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
+	tests := []struct {
+		name   string
+		matrix graphics.Matrix
+	}{
+		{name: "shear", matrix: graphics.Matrix{A: 1, B: 0.5, C: 0.25, D: 1, TX: 2, TY: 1}},
+		{name: "rotation with translation", matrix: graphics.Matrix{A: 0, B: 1, C: -1, D: 0, TX: 20, TY: 0}},
+	}
+	localPath := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 1, Y: 2}, {X: 5, Y: 2}, {X: 5, Y: 6},
+	}, Closed: true}}
+	localClip := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 0, Y: 0}, {X: 8, Y: 0}, {X: 8, Y: 7},
+	}, Closed: true}}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			devicePath, valid := graphics.TransformSubpaths(localPath, test.matrix)
+			if !valid { t.Fatal("transform path failed") }
+			deviceClip, valid := graphics.TransformSubpaths(localClip, test.matrix)
+			if !valid { t.Fatal("transform clip failed") }
+			operation := graphics.PaintOperation{
+				Path: devicePath,
+				ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+				Fill: true, Stroke: true,
+				FillColor: color.RGBA{R: 255, A: 255},
+				StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 3, VectorLineWidth: 2, StrokeCTM: test.matrix,
+			}
+			content, err := pdfContent([]graphics.PaintOperation{operation}, 40, 40, 40, 40)
+			if err != nil { t.Fatalf("pdfContent: %v", err) }
+			pdf := string(content)
+			pathText := func(path []graphics.Subpath) string {
+				var output bytes.Buffer
+				if err := pdfWritePath(&output, path); err != nil { t.Fatalf("pdfWritePath: %v", err) }
+				return output.String()
+			}
+			fillClipText := pathText(deviceClip)
+			fillPathText := pathText(devicePath)
+			strokeClipText := pathText(localClip)
+			strokePathText := pathText(localPath)
+			matrixCommand := fmt.Sprintf("%s %s %s %s %s %s cm",
+				pdfFormatMatrixNumber(test.matrix.A), pdfFormatMatrixNumber(test.matrix.B),
+				pdfFormatMatrixNumber(test.matrix.C), pdfFormatMatrixNumber(test.matrix.D),
+				pdfFormatMatrixNumber(test.matrix.TX), pdfFormatMatrixNumber(test.matrix.TY))
+			fillClipIndex := strings.Index(pdf, fillClipText)
+			fillPathIndex := strings.Index(pdf, fillPathText)
+			matrixIndex := strings.Index(pdf, matrixCommand)
+			strokeClipIndex := strings.Index(pdf, strokeClipText)
+			strokePathIndex := strings.Index(pdf, strokePathText)
+			if fillClipIndex < 0 || fillPathIndex <= fillClipIndex {
+				t.Fatalf("PDF did not apply device-space clip before device-space fill path: %s", pdf)
+			}
+			if matrixIndex <= fillPathIndex || strokeClipIndex <= matrixIndex || strokePathIndex <= strokeClipIndex {
+				t.Fatalf("PDF did not restore the affine stroke CTM before local clip/path: %s", pdf)
+			}
+			if !strings.Contains(pdf, "2.000000 w") || !strings.Contains(pdf, "f\n") || !strings.Contains(pdf, "S\n") {
+				t.Fatalf("PDF combined affine paint lost user-space width, fill, or stroke: %s", pdf)
+			}
+			if fillPathText == strokePathText || fillClipText == strokeClipText {
+				t.Fatalf("test setup did not distinguish device and user spaces")
+			}
+		})
+	}
+}
+
 func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},

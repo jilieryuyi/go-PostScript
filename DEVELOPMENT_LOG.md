@@ -17100,3 +17100,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Corrected Go string escaping in the newly added shear/rotation SVG regression expectations so they match the literal XML attribute quotes emitted by the SVG writer, rather than expecting backslash characters.
 - The previous user-reported full-suite pass applies to parent commit 47852bf; this regression and its correction still require execution.
+
+
+## Increment 4561 — PDF combined affine paint under shear and rotation
+
+- Added table-driven PDF regressions for combined Fill+Stroke with an active clip under translated shear and translated quarter-turn rotation.
+- The tests verify device-space clip/path are emitted for fill before the stroke CTM, then user-space clip/path are emitted after restoring the affine CTM for stroke. They also assert separate fill/stroke paint operators and preserved user-space width.
+- User reports the full suite passed on commit 47852bf; the new SVG/PDF affine tests have not yet been executed on the current revision. Run focused render tests, the full suite, and vet.

@@ -1738,3 +1738,6 @@ Increment 4559 extends SVG combined affine Fill+Stroke clip-space coverage to tr
 
 
 Increment 4560 corrects XML quote escaping in the new shear/rotation SVG regression assertions. Run focused and full tests on this revision before extending the same scenario to PDF.
+
+
+Increment 4561 mirrors the SVG combined affine shear/rotation coverage in PDF. Next compare equivalent SVG/PDF fixtures and fix any demonstrated mismatch. Run the focused tests, full suite, and vet on the current revision before claiming validation.

@@ -3998,3 +3998,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 ## 2026-12-26 — affine regression expectation correction
 
 - Corrected SVG regression expected-fragment string escaping to match emitted XML quotes. Full-suite validation for this new test remains pending.
+
+
+## 2026-12-26 — PDF affine shear/rotation combined paint coverage
+
+- Added combined Fill+Stroke PDF coverage under translated shear and rotation with active clips. Tests assert device-space fill clip/path precede the stroke CTM, while inverse-mapped clip/path follow it, with separate fill/stroke operators and preserved user-space width.
+- Validation remains pending for the new tests; the user's reported full-suite pass applies to ancestor commit 47852bf.
