@@ -280,10 +280,10 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
                 io.WriteString(output, "<defs>\n")
                 if clipIndex == 0 {
-                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, clipHeight, rule)
+                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.9f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, clipHeight, rule)
                 } else {
                     previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, clipHeight, rule, previous)
+                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.9f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, clipHeight, rule, previous)
                 }
                 io.WriteString(output, "</defs>\n")
                 clipID = id
