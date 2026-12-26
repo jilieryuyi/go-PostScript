@@ -12796,6 +12796,38 @@ func TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode(t *testing.T) {
 	}
 }
 
+
+func TestRenderSVGPagesProducesWellFormedXMLForForbiddenGlyphUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /uni0001 put pop
+12 scalefont setfont 5 20 moveto (A) show showpage
+/Helvetica findfont dup /Encoding get dup 65 /uniFFFE put pop
+12 scalefont setfont 5 20 moveto (A) show showpage
+%%EOF
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with XML-forbidden glyph mappings: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		var parsed struct {
+			Texts []string `xml:"text"`
+		}
+		if err := xml.Unmarshal(page, &parsed); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v\n%s", index+1, err, page)
+			continue
+		}
+		if len(parsed.Texts) != 1 || parsed.Texts[0] != "\uFFFD" {
+			t.Errorf("SVG page %d text = %#v; want one U+FFFD text node", index+1, parsed.Texts)
+		}
+	}
+}
+
 func TestSVGXMLTextReplacesInvalidUTF8AndXMLControls(t *testing.T) {
 	value := "Before" + string([]byte{0xff, 0xc3, 0x28, 0x80, 0x01, 0x0b, 0x1f}) + "\t\n\rAfter🙂&<"
 	got, err := svgXMLText(value)
