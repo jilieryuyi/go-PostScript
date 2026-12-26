@@ -2049,6 +2049,53 @@ func TestPDFAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	}
 }
 
+func TestPDFPageTransformRejectsOverflowingDerivedGeometry(t *testing.T) {
+	max := math.MaxFloat64
+	cases := []struct {
+		name         string
+		device, page document.Box
+	}{
+		{
+			name: "device width overflow",
+			device: document.Box{LLX: -max, LLY: 0, URX: max, URY: 10},
+			page: document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10},
+		},
+		{
+			name: "device height overflow",
+			device: document.Box{LLX: 0, LLY: -max, URX: 10, URY: max},
+			page: document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10},
+		},
+		{
+			name: "page width overflow",
+			device: document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10},
+			page: document.Box{LLX: -max, LLY: 0, URX: max, URY: 10},
+		},
+		{
+			name: "horizontal translation overflow",
+			device: document.Box{LLX: max / 2, LLY: 0, URX: max, URY: max / 2},
+			page: document.Box{LLX: -max, LLY: 0, URX: 0, URY: max / 2},
+		},
+		{
+			name: "vertical translation overflow",
+			device: document.Box{LLX: 0, LLY: 0, URX: max / 2, URY: max},
+			page: document.Box{LLX: 0, LLY: -max, URX: max / 2, URY: 0},
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			content, fonts, images, err := pdfContentOrderedWithImagesForPageAtScale(
+				nil, 1, 1, test.device, test.page,
+			)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("error = %v; want ErrInvalidOptions", err)
+			}
+			if len(content) != 0 || len(fonts) != 0 || len(images) != 0 {
+				t.Fatalf("invalid geometry returned content/resources: %d/%d/%d", len(content), len(fonts), len(images))
+			}
+		})
+	}
+}
+
 func TestPDFRejectsNonFiniteAffineStrokeMatrices(t *testing.T) {
 	invalid := []struct {
 		name   string
