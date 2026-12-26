@@ -11857,3 +11857,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Confirm current main checks the six operands directly before the second cm operator and emits the distinct diagnostic 'PDF emitted unexpected page-composed source affine matrix'.
 - [ ] Obtain a focused and full-suite test result against a checkout containing commit 57e0b3b5fbd99923b310745ea2d2c56e2678b7d5 or later. The reported old diagnostic cannot validate or falsify that newer assertion.
 - **Validation:** inspected the current branch source and the reported failure text; no Go test execution is claimed. GitHub Actions run 51991933734 for the code commit is still pending and currently exposes no jobs.
+
+
+## Increment 4558 — independently verify affine PDF dash gaps (2026-12-27)
+
+- [x] Extend the Poppler raster regression to render a clipped dashed stroke, its unclipped counterpart, and a clipped solid-stroke control with the same affine CTM and nested post-CTM clip.
+- [x] Retain the strict clipping subset check and additionally require the rasterized dashed stroke to cover fewer pixels than the otherwise identical solid stroke, verifying that dash gaps survive PDF serialization and independent rendering.
+- [ ] Run the focused Poppler regression and full Go suite against this commit. The user reported the preceding full suite passed; this newly added solid-control comparison has not yet been executed in this environment.
+- **Implementation commit:** `b1936fa10e9b9b26256c015a298f1b38b543733b`.
+- **Validation:** source-level review only; no new test execution is claimed.
