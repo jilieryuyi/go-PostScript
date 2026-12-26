@@ -1,3 +1,11 @@
+## Increment 4747 — keep PDF matrix decimals compact and precise (2026-12-27)
+
+- Correct the Increment 4746 formatter regression: fixed-point shortest formatting emitted binary floating-point artifacts such as `26.340000000000003`, breaking established PDF coordinate spellings and widthshow origin assertions.
+- Format non-six-decimal values with Go's shortest round-tripping decimal representation, then expand scientific notation to plain decimal syntax for PDF operands.
+- Extend matrix-number coverage for arithmetic artifacts and very small exponent-form values while retaining sub-micro precision.
+- **Validation: pending.** The user reported six full-suite failures on Increment 4746, including widthshow glyph origins and shared-font-size text matrices. The correction has not yet been executed in a local Go environment.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4746 — preserve precision in PDF transform matrices (2026-12-27)
 
 - Generalize the lossless fixed-point formatter introduced for text matrices and apply it to PDF transformation-matrix operands as well.
