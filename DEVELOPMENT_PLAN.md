@@ -6498,3 +6498,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The same run exposed that the 4-bit RGB SVG regression still used canvas coordinates. Updated it to assert the embedded PNG is 3×2 and sample source coordinates (0..2, 0..1).
 - Fix commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
 - Validation: pending. Run tests against latest `main`, not an earlier checkout.
+
+
+## Increment 4267 — one-bit interleaved DeviceRGB row alignment (2026-12-26)
+
+- Added a graphics-level regression for a 2×2, 1-bit-per-component interleaved RGB image.
+- Each row contains six meaningful bits and is independently padded to a byte. The second row must begin at the next byte, not continue at bit offset six.
+- Uses distinct Decode intervals for R, G, and reversed B, asserting all four exact RGBA pixels.
+- Test commit: `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
+- Validation: pending. Run the focused graphics test and the full suite on latest main.
