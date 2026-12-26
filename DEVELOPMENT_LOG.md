@@ -17552,3 +17552,13 @@ The initial inventory note overstated the object package production-file count. 
 - This validates the Increment 4630 change that preserves the complete RGBA backing buffer, non-zero bounds, and padded row stride in image-operation snapshots, together with the repository's full test suite.
 - Validation provenance is explicitly user-reported; no independent Go test execution is claimed in this session.
 - Increment 4630 is therefore recorded as completed. Next work is an evidence-driven audit of adjacent retained paint-operation snapshot/copy paths, with tests kept in their existing module test files.
+
+
+## 2026-12-27 — Increment 4631: detached clipping snapshots across paint backends
+
+- Added `TestPaintOperationAccessorsDetachNestedClipSnapshots` in the existing `graphics/state_test.go` file.
+- The test mutates nested clip data returned by each of `Operations`, `TextOperations`, and `ImageOperations`, including the clip rule, path point, cubic control point, and segment endpoint. It then confirms subsequent snapshots retain the original clip geometry.
+- This closes a focused ownership-contract gap identified while auditing retained paint snapshots for renderer consumers.
+- Commit: `2f3db44a30775461c0e5c658efe3b8ea585423fb`.
+- **Validation: PENDING**; no independent Go execution is claimed.
+- Next: run the focused graphics regression and full test suite, then inspect SVG/PDF image placement and alpha parity with cross-backend fixtures.
