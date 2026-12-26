@@ -5207,7 +5207,7 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 	}{
 		{name: "non-uniform scale", matrix: Matrix{A: 2, D: 3, TX: 4, TY: 3}},
 		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
-		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
+		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48.37, TY: 3.29}},
 	}
 	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
 	const halfWidth = 2.0

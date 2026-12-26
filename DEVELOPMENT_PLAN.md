@@ -30777,3 +30777,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - All three join styles fail identically, indicating a pixel-center edge-ownership convention mismatch between the geometric oracle and raster fill rule.
 - Changed only the reflected-shear fixture translation to fractional device offsets, avoiding exact pixel-center/stroke-edge coincidences while retaining full 80×80 mask comparisons and the same reflected/sheared linear transform.
 - No production rendering code changed. Validation pending on the updated main revision.
+
+
+## Increment 4660 — correct reflected-shear fixture in miter/bevel coverage test (2026-12-27)
+
+- Corrected the prior increment's targeting error: the fractional translation had been applied to a different reflected-shear test, while TestRasterAffineMiterAndBevelJoinCoverage still used the original integer translation.
+- Applied TX=48.37 and TY=3.29 specifically inside TestRasterAffineMiterAndBevelJoinCoverage, removing the exact pixel-center/stroke-edge coincidence reported at device pixel (25,43).
+- Kept the independent oracle and its existing tolerance unchanged. Production rendering code unchanged. Validation pending.

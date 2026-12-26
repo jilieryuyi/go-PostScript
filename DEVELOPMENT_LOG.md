@@ -17925,3 +17925,10 @@ The initial inventory note overstated the object package production-file count. 
 - Diagnosed the new reflected-shear sample (26,22) as lying exactly on the vertical segment half-width boundary; the identical failure across all join styles isolates segment edge ownership rather than join construction.
 - Applied fractional device translation to the reflected-shear test fixture so pixel centers avoid exact stroke-edge coincidences. The linear reflected-shear transform and full-mask assertions remain intact.
 - Production code unchanged; focused and full Go tests remain pending.
+
+
+## 2026-12-27 — Increment 4660: fix the intended miter/bevel fixture
+
+- Root cause of the repeated identical report: Increment 4659 changed a different reflected-shear fixture (the cap coverage test), not the fixture used by TestRasterAffineMiterAndBevelJoinCoverage.
+- Applied the fractional device translation to the actual miter/bevel test matrix. The unchanged inverse-mapped coordinate in the user's report is now explained by the wrong fixture being edited previously.
+- No production code or oracle tolerance changed. Focused and full Go tests pending.
