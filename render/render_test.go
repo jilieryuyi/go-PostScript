@@ -16124,12 +16124,16 @@ func TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage(t *testin
 %%BoundingBox: 0 0 16 16
 %%EndComments
 %%Page: image-one 1
+/Helvetica findfont 8 scalefont setfont
+1 1 moveto (A) show
 gsave
 newpath 0 0 moveto 8 0 lineto 8 8 lineto 0 8 lineto closepath clip
 2 2 8 [0.25 0 0 -0.25 0 2] <ff0000ff0000ff0000ff0000> false 3 colorimage
 grestore
 showpage
 %%Page: image-two 2
+/Helvetica findfont 8 scalefont setfont
+9 9 moveto (B) show
 gsave
 newpath 8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath clip
 2 2 8 [0.25 0 0 -0.25 -2 4] <0000ff0000ff0000ff0000ff> false 3 colorimage
@@ -16211,6 +16215,18 @@ showpage
 	}
 	if strings.Contains(selectedPDFText, "/Im2 Do") {
 		t.Fatalf("selected PDF page retained a stale image resource from the skipped first page: %s", selectedPDFText)
+	}
+	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Type /Font")); got != 1 {
+		t.Fatalf("selected PDF font objects = %d; want only page two's font", got)
+	}
+	if !strings.Contains(selectedPDFText, "/Font << /F1 ") {
+		t.Fatalf("selected PDF page is missing its remapped local font resource: %s", selectedPDFText)
+	}
+	if !strings.Contains(selectedPDFText, "(B) Tj") && !strings.Contains(selectedPDFText, "<42> Tj") {
+		t.Fatalf("selected PDF page is missing page two's glyph B: %s", selectedPDFText)
+	}
+	if strings.Contains(selectedPDFText, "(A) Tj") || strings.Contains(selectedPDFText, "<41> Tj") {
+		t.Fatalf("selected PDF page retained skipped page one's glyph A: %s", selectedPDFText)
 	}
 }
 
