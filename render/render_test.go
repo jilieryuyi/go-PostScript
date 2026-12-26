@@ -22581,3 +22581,100 @@ func BenchmarkSharePDFPageImageSamplesDistinctAlpha(b *testing.B) {
 	}
 }
 
+// TestRenderEPSAffineDashedStrokeClipAcrossBackends combines an EPS affine CTM,
+// a transformed rectangular clip, and a dashed corner stroke. It checks the
+// same document through the raster, SVG, and PDF backends so that clipping
+// cannot silently discard or rewrite the vector dash geometry.
+func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
+	makeSource := func(withClip bool) []byte {
+		clip := ""
+		if withClip {
+			clip = "2 2 6 14 rectclip\\n"
+		}
+		return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
+			"%%BoundingBox: 0 0 24 20\\n" +
+			"[1 0.25 0.5 1 1 0] concat\\n" +
+			clip +
+			"2 setlinewidth\\n" +
+			"1 setlinecap\\n" +
+			"1 setlinejoin\\n" +
+			"[15 4] 0 setdash\\n" +
+			"newpath 2 8 moveto 10 8 lineto 10 0 lineto stroke\\n" +
+			"%%EOF\\n")
+	}
+
+	clippedSource := makeSource(true)
+	unclippedSource := makeSource(false)
+	countPainted := func(pixels *image.RGBA) int {
+		count := 0
+		for y := pixels.Bounds().Min.Y; y < pixels.Bounds().Max.Y; y++ {
+			for x := pixels.Bounds().Min.X; x < pixels.Bounds().Max.X; x++ {
+				if pixels.RGBAAt(x, y).A != 0 {
+					count++
+				}
+			}
+		}
+		return count
+	}
+
+	clippedRaster, _, err := Render(clippedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render clipped affine dashed EPS stroke: %v", err)
+	}
+	unclippedRaster, _, err := Render(unclippedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render unclipped affine dashed EPS stroke: %v", err)
+	}
+	clippedPixels := countPainted(clippedRaster.RGBA())
+	unclippedPixels := countPainted(unclippedRaster.RGBA())
+	if clippedPixels == 0 || clippedPixels >= unclippedPixels {
+		t.Fatalf("affine clip painted %d pixels; want a nonempty strict subset of the unclipped stroke (%d)", clippedPixels, unclippedPixels)
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(clippedSource, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG clipped affine dashed EPS stroke: %v", err)
+	}
+	svgSource := svg.String()
+	for _, fragment := range []string{
+		"<clipPath",
+		"clip-path=\\"url(#",
+		"matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)",
+		`d="M 2.000000 8.000000 L 10.000000 8.000000 L 10.000000 1.000000"`,
+		`stroke-linecap="round"`,
+		`stroke-linejoin="round"`,
+	} {
+		if !strings.Contains(svgSource, fragment) {
+			t.Errorf("SVG omitted affine clip/stroke fragment %q: %s", fragment, svgSource)
+		}
+	}
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG delegated the clipped affine dash to native dash styling: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(clippedSource, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF clipped affine dashed EPS stroke: %v", err)
+	}
+	pdfSource := pdf.String()
+	operators, err := pdfContentOperators(pdfSource)
+	if err != nil {
+		t.Fatalf("read PDF clipped affine dashed EPS operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "W", "n") {
+		t.Errorf("PDF omitted the active transformed clip: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "1.000000", "-0.250000", "0.500000", "-1.000000", "1.000000", "20.000000", "cm") {
+		t.Errorf("PDF omitted the EPS affine transform: %v", operators)
+	}
+	if !containsOperatorSequence(operators,
+		"2.000000", "8.000000", "m",
+		"10.000000", "8.000000", "l",
+		"10.000000", "1.000000", "l",
+		"S") {
+		t.Errorf("PDF did not preserve the exact 15-unit dash endpoint under clipping: %v", operators)
+	}
+	if strings.Contains(pdfSource, "[15.000000 4.000000] 0.000000 d") {
+		t.Fatalf("PDF delegated the clipped affine dash to native dash styling: %s", pdfSource)
+	}
+}
