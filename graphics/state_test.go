@@ -2661,6 +2661,65 @@ func TestAShowAppliesCharacterDisplacementBetweenGlyphs(t *testing.T) {
 	}
 }
 
+func TestSpacingShowRejectsOverflowBeforePainting(t *testing.T) {
+	tests := []struct {
+		name string
+		show func(*State) error
+	}{
+		{
+			name: "ashow",
+			show: func(state *State) error {
+				return state.AShow([]byte("AA"), math.MaxFloat64, 0)
+			},
+		},
+		{
+			name: "widthshow",
+			show: func(state *State) error {
+				return state.WidthShow([]byte("AA"), math.MaxFloat64, 0, 'A')
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetFont(font); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(1, 1); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]byte(nil), surface.RGBA().Pix...)
+			if err := test.show(state); !errors.Is(err, ErrInvalidNumber) {
+				t.Fatalf("show overflow error = %v; want ErrInvalidNumber", err)
+			}
+			if operations := state.TextOperations(); len(operations) != 0 {
+				t.Fatalf("failed show recorded %d glyph operations", len(operations))
+			}
+			position, err := state.TextPosition()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if position != (Point{X: 1, Y: 1}) {
+				t.Fatalf("failed show advanced text position to %+v", position)
+			}
+			if !bytes.Equal(surface.RGBA().Pix, before) {
+				t.Fatal("failed show painted pixels before rejecting overflow")
+			}
+		})
+	}
+}
+
 func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	surface, err := raster.NewSurface(16, 16)
 	if err != nil { t.Fatal(err) }
