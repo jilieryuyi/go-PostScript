@@ -232,3 +232,39 @@ func TestSurfaceFillIgnoresNilColor(t *testing.T) {
 		t.Fatalf("Fill(nil) changed pixels: got %v, want %v", surface.RGBA().Pix, before)
 	}
 }
+
+
+func TestNewSurfaceWithBoundsPreservesDeviceOrigin(t *testing.T) {
+	bounds := image.Rect(17, 29, 21, 32)
+	surface, err := NewSurfaceWithBounds(bounds, 12)
+	if err != nil {
+		t.Fatalf("NewSurfaceWithBounds: %v", err)
+	}
+	if got := surface.Bounds(); got != bounds {
+		t.Fatalf("surface bounds = %v, want %v", got, bounds)
+	}
+	surface.RGBA().SetRGBA(17, 29, color.RGBA{R: 12, G: 34, B: 56, A: 255})
+	var encoded bytes.Buffer
+	if err := surface.EncodePNG(&encoded); err != nil {
+		t.Fatalf("EncodePNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(encoded.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decoded.Bounds(); got != image.Rect(0, 0, 4, 3) {
+		t.Fatalf("encoded PNG bounds = %v, want %v", got, image.Rect(0, 0, 4, 3))
+	}
+	if got := color.RGBAModel.Convert(decoded.At(0, 0)).(color.RGBA); got != (color.RGBA{R: 12, G: 34, B: 56, A: 255}) {
+		t.Fatalf("encoded first pixel = %+v", got)
+	}
+}
+
+func TestNewSurfaceWithBoundsEnforcesPixelLimitAndRejectsEmptyBounds(t *testing.T) {
+	if _, err := NewSurfaceWithBounds(image.Rect(10, 10, 14, 14), 15); !errors.Is(err, ErrImageTooLarge) {
+		t.Fatalf("over-budget bounds error = %v, want %v", err, ErrImageTooLarge)
+	}
+	if _, err := NewSurfaceWithBounds(image.Rect(4, 4, 4, 8), 10); !errors.Is(err, ErrInvalidDimensions) {
+		t.Fatalf("empty bounds error = %v, want %v", err, ErrInvalidDimensions)
+	}
+}
