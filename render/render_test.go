@@ -10226,6 +10226,46 @@ func BenchmarkBuildRasterPagesPDFLargeOpaquePages(b *testing.B) {
 // digest-based resource sharing; unique pages exercise independent resources.
 // BenchmarkBuildRasterPagesPDFLargeTranslucentPages measures large image and
 // soft-mask serialization with repeated and unique page resources.
+var pdfRasterConversionBenchmarkSink byte
+
+func BenchmarkPDFRasterRGBAUnpremultiplication(b *testing.B) {
+	const combinations = 256 * 256
+	type sample struct{ red, green, blue, alpha byte }
+	samples := make([]sample, combinations)
+	for alpha := 0; alpha < 256; alpha++ {
+		for value := 0; value < 256; value++ {
+			index := alpha*256 + value
+			samples[index] = sample{red: byte(value), green: byte(255-value), blue: byte((value*37)%256), alpha: byte(alpha)}
+		}
+	}
+	b.Run("direct-integer", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(combinations * 4)
+		var sink byte
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			for _, value := range samples {
+				red, green, blue := pdfUnpremultiplyRGBA(value.red, value.green, value.blue, value.alpha)
+				sink ^= red ^ green ^ blue
+			}
+		}
+		pdfRasterConversionBenchmarkSink = sink
+	})
+	b.Run("standard-color-model", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(combinations * 4)
+		var sink byte
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			for _, value := range samples {
+				converted := color.NRGBAModel.Convert(color.RGBA{R: value.red, G: value.green, B: value.blue, A: value.alpha}).(color.NRGBA)
+				sink ^= converted.R ^ converted.G ^ converted.B
+			}
+		}
+		pdfRasterConversionBenchmarkSink = sink
+	})
+}
+
 func BenchmarkBuildRasterPagesPDFLargeTranslucentPages(b *testing.B) {
 	const width, height, pageCount = 1024, 1024, 4
 	for _, uniquePages := range []bool{false, true} {
