@@ -665,7 +665,7 @@ func FuzzRasterDimensions(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, dpi float64, width, height int, pageWidth, pageHeight float64) {
 		bounds := Box{LLX: 0, LLY: 0, URX: pageWidth, URY: pageHeight}
-		info := Info{BoundingBox: &bounds, PageDetails: []PageDetail{{BoundingBox: &bounds}}}
+		info := Info{BoundingBox: &bounds, PageDetails: []Page{{BoundingBox: &bounds}}}
 		for _, calculate := range []struct {
 			name string
 			fn   func() (RasterSize, error)
