@@ -2884,3 +2884,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** TESTS COMMITTED; VALIDATION PENDING.
 - Added document-level regression cases proving invalid clipping rules fail for text and image events as well as vector paint.
 - The user's reported full-suite pass covers Increment 4453; this new coverage remains unexecuted here.
+
+
+## Increment 4455 — DSC Pages declaration validation
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- `%%Pages` now rejects empty, multi-token, fractional, negative, and non-numeric declarations while retaining `(atend)` support.
+- Added malformed-count regression cases. New tests have not been executed in this environment.
