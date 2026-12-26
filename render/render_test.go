@@ -4611,10 +4611,10 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
 		"%%Page: 1 1\n%%PageBoundingBox: 5 7 25 27\n" +
 		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
-		"1 0 0 setrgbcolor 2 2 true [2 0.5 1 -3 6 14] <8040> imagemask\nshowpage\n" +
+		"1 0 0 setrgbcolor 2 2 true [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 -5.846153846153846 3.6923076923076925] <8040> imagemask\nshowpage\n" +
 		"%%Page: 2 2\n%%PageBoundingBox: -5 -2 15 18\n" +
 		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
-		"0 0 1 setrgbcolor 2 2 false [2 0.5 1 -3 -4 5] <8040> imagemask\nshowpage\n%%EOF\n")
+		"0 0 1 setrgbcolor 2 2 false [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 0.15384615384615385 2.6923076923076925] <8040> imagemask\nshowpage\n%%EOF\n")
 
 	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
 	if err != nil {

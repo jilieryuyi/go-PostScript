@@ -2393,3 +2393,14 @@
 - No Go execution is available in this editing session. Run gofmt -w graphics/state_test.go, then go test ./graphics -run 'TestDashPath(PreservesSubPicometerNativeDashIntervals|CarriesTinyDashPhaseAcrossNativeCubicSegments)' -count=1 -v and go test ./... -json -timeout=300s.
 - The user-provided want-25 failure text is still from a checkout predating Increment 4046; the current main test has explicit 25_periods and 50_periods subtests and includes final-run diagnostics. Do not treat that stale output as validation of the current source.
 - Next: inspect any failure from the new adjacent-cubic test, then continue with tiny dash phase across mixed line/cubic segments and non-axis-aligned cubics.
+
+
+## Increment 4256 — correct clipped sheared imagemask coordinate fixtures (2026-12-26)
+
+- [x] Inspect the exact failing two-page fixture and the PostScript image-matrix convention used by graphics.State.
+- [x] Correct both fixture matrices. PostScript's image matrix maps user coordinates to image coordinates, so the previous values did not encode the intended image-to-user placements; the first image was outside its page clip. The replacements are the affine inverses of sheared image-to-user transforms whose corners lie inside each page's clip rectangle.
+- [x] Preserve negative image-Y direction, opposite polarity, distinct page translations/colors, and existing PNG/JPEG/SVG/PDF assertions.
+- [ ] Run gofmt -w render/render_test.go, focused go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1 -v, and go test ./... -json -timeout=300s.
+- Validation: affine inverse values were independently calculated and checked against the page-local clip rectangles. This GitHub-only session cannot execute Go tests; no pass is claimed.
+- Status: test-fixture correction only; production renderer code unchanged. All four conversion backends remain PARTIAL.
+- Next: use the focused test result to determine whether any remaining alpha issue is in raster mask painting or page snapshot delivery; only then change production rendering code.

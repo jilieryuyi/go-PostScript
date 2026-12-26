@@ -6383,3 +6383,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Corrected both fixtures to use a negative-Y sheared matrix: page 1 `[2 0.5 1 -3 6 14]`, page 2 `[2 0.5 1 -3 -4 5]`. Their transformed image corners now lie inside their respective page-local clipping rectangles, and their opposite imagemask polarity expectations remain unchanged.
 - Commit: `4a25e20cb4fcbda9ef008fda267cb70155c528ba`.
 - Validation: not run in this GitHub-only session. Re-run the focused test first, then `go test ./... -json -timeout=300s`. This is a test-fixture correction, not a production renderer change.
+
+
+## Increment 4256 — correct clipped sheared imagemask coordinate fixtures (2026-12-26)
+
+- [x] Inspect the exact failing two-page fixture and the PostScript image-matrix convention used by graphics.State.
+- [x] Correct both fixture matrices. PostScript's image matrix maps user coordinates to image coordinates, so the previous values did not encode the intended image-to-user placements; the first image was outside its page clip. The replacements are the affine inverses of sheared image-to-user transforms whose corners lie inside each page's clip rectangle.
+- [x] Preserve negative image-Y direction, opposite polarity, distinct page translations/colors, and existing PNG/JPEG/SVG/PDF assertions.
+- [ ] Run gofmt -w render/render_test.go, focused go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1 -v, and go test ./... -json -timeout=300s.
+- Validation: affine inverse values were independently calculated and checked against the page-local clip rectangles. This GitHub-only session cannot execute Go tests; no pass is claimed.
+- Status: test-fixture correction only; production renderer code unchanged. All four conversion backends remain PARTIAL.
+- Next: use the focused test result to determine whether any remaining alpha issue is in raster mask painting or page snapshot delivery; only then change production rendering code.
