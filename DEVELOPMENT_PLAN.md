@@ -1021,3 +1021,9 @@
 
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Require repeated numeric page-count declarations to agree while allowing `(atend)` placeholders.
+
+
+## Increment 4458 — conflicting DSC bounding boxes
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Enforce consistency across repeated numeric document/page BoundingBox declarations while retaining `(atend)` trailer support.
