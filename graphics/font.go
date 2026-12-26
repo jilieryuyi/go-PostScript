@@ -256,6 +256,14 @@ func rasterAccentMask(glyphName string) [7]byte {
 		return [7]byte{0b01010, 0b10100}
 	case "Aring", "aring":
 		return [7]byte{0b00100, 0b01010, 0b01110}
+	case "Ccedilla", "ccedilla":
+		// Reserve the last bitmap row for the cedilla and use the preceding
+		// row for its short descending tail.
+		return [7]byte{0, 0, 0, 0, 0, 0b00100, 0b01000}
+	case "Ccaron", "ccaron", "Ecaron", "ecaron", "Ncaron", "ncaron":
+		return [7]byte{0b01010, 0b00100}
+	case "Emacron", "emacron":
+		return [7]byte{0b01110}
 	default:
 		return [7]byte{}
 	}
