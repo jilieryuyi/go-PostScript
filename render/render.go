@@ -488,19 +488,15 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 // Bounds and scale both depend on every page, so keeping them together avoids
 // repeating the same metadata traversal for selected-page rendering.
 // rasterDimensionsForPage calculates dimensions from the already validated
-// effective bounds. It overlays those bounds on a shallow Info copy so an
-// invalid page-local DSC box cannot be re-read by RasterDimensionsAt.
+// effective bounds. Treat those bounds as the temporary document box so the
+// invalid page-local DSC metadata is not re-read and the page table is not
+// copied for every page in large documents.
 func rasterDimensionsForPage(info document.Info, pageIndex int, bounds document.Box, options Options) (document.RasterSize, error) {
 	pageInfo := info
-	if len(info.PageDetails) > 0 && pageIndex >= 0 && pageIndex < len(info.PageDetails) {
-		pageInfo.PageDetails = append([]document.Page(nil), info.PageDetails...)
-		pageInfo.PageDetails[pageIndex].BoundingBox = &bounds
-		pageInfo.PageDetails[pageIndex].HiResBoundingBox = nil
-	} else {
-		pageInfo.BoundingBox = &bounds
-		pageInfo.HiResBoundingBox = nil
-	}
-	return pageInfo.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+	pageInfo.PageDetails = nil
+	pageInfo.BoundingBox = &bounds
+	pageInfo.HiResBoundingBox = nil
+	return pageInfo.RasterDimensions(options.DPI, options.Width, options.Height)
 }
 
 func documentRasterGeometry(info document.Info, documentBounds document.Box, options Options) (document.Box, float64, float64, error) {
