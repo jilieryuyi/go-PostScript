@@ -102,3 +102,6 @@ Repository-authored integration fixtures are tracked separately in manifest.json
 
 
 The affine dashed-stroke fixture's render regression also samples interior pixels from two dash runs, the intervening dash gap, and the transformed clipping boundary. These checks validate raster geometry rather than only output encoding and nonempty paint.
+
+
+The affine dashed-stroke regression also inspects the emitted SVG red stroke path and PDF content stream. It requires independently serialized dash segments and matching SVG/PDF dash-run counts for the fixture's non-zero dash phase.
