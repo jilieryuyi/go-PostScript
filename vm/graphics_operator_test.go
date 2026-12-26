@@ -38,6 +38,35 @@ func TestGraphicsOperatorsRenderFilledRectangle(t *testing.T) {
 	}
 }
 
+func TestGraphicsOperatorRectClipPreservesPathAndRestrictsPaint(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("newpath 1 1 moveto 10 1 lineto 10 10 lineto 1 10 lineto closepath 3 3 3 3 rectclip 1 0 0 setrgbcolor fill")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack has %d values; want empty", context.OperandStack.Len())
+	}
+	if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("clipped interior pixel = %+v; want opaque red", got)
+	}
+	for _, point := range [][2]int{{2, 2}, {7, 7}, {4, 2}} {
+		if got := surface.RGBA().RGBAAt(point[0], point[1]); got.A != 0 {
+			t.Errorf("pixel %v = %+v; want transparent outside clip", point, got)
+		}
+	}
+}
+
 func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 	surface, err := raster.NewSurface(10, 10)
 	if err != nil { t.Fatal(err) }
