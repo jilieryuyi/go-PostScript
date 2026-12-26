@@ -719,20 +719,42 @@ func TestParseDSCIgnoresEmbeddedDocumentMetadata(t *testing.T) {
 
 func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 	payload := []byte("%%EndDocument\n%%BoundingBox: 800 800 900 900\n%%Page: fake 1\n")
-	source := append([]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n%%BeginDocument: embedded.eps\n%%BeginBinary: "+strconv.Itoa(len(payload))+"\n"), payload...)
-	source = append(source, []byte("\n%%EndDocument\n%%Title: outer trailer\n")...)
-	info, err := Parse(source)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Title != "outer trailer" {
-		t.Fatalf("Title = %q, want outer trailer", info.Title)
-	}
-	if info.Pages != 0 || len(info.PageDetails) != 0 {
-		t.Fatalf("embedded binary metadata leaked into outer document: %+v", info)
-	}
-	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 100}) {
-		t.Fatalf("document bounds = %+v, %v; want outer bounds", got, ok)
+	for _, tc := range []struct {
+		name      string
+		directive func(int) string
+	}{
+		{
+			name: "BeginBinary",
+			directive: func(size int) string {
+				return "%%BeginBinary: " + strconv.Itoa(size)
+			},
+		},
+		{
+			name: "BeginData bytes",
+			directive: func(size int) string {
+				return "%%BeginData: " + strconv.Itoa(size) + " Binary Bytes"
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			header := "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"%%BeginDocument: embedded.eps\n" + tc.directive(len(payload)) + "\n"
+			source := append([]byte(header), payload...)
+			source = append(source, []byte("\n%%EndDocument\n%%Title: outer trailer\n")...)
+			info, err := Parse(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.Title != "outer trailer" {
+				t.Fatalf("Title = %q, want outer trailer", info.Title)
+			}
+			if info.Pages != 0 || len(info.PageDetails) != 0 {
+				t.Fatalf("embedded binary metadata leaked into outer document: %+v", info)
+			}
+			if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 100}) {
+				t.Fatalf("document bounds = %+v, %v; want outer bounds", got, ok)
+			}
+		})
 	}
 }
 
