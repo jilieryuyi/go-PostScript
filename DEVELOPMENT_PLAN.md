@@ -1415,3 +1415,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This is a user-reported result; no independent Go execution is available in this GitHub editing session.
 - `go vet ./...` and independent PDF/SVG rendering checks remain unverified.
 - Next: extend HiResBoundingBox page-local fallback coverage to vector page geometry in SVG/PDF, including fractional origins and page-local override precedence.
+
+
+## Increment 4529 — verify vector page HiRes fallback and page-local precedence
+
+- Added `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride` in the existing render integration test file.
+- The regression exercises a two-page PS document with fractional document `HiResBoundingBox`, a missing page-local box on page 1, and an explicit integer `PageBoundingBox` on page 2.
+- SVG assertions validate well-formed page documents and distinct page-origin transforms; PDF assertions validate each page's independent `/MediaBox` dimensions.
+- **Validation pending:** the test was committed through GitHub; this editing session has no local Go execution workspace. Run the focused regression and full suite before treating the new assertions as verified.
+- Next: correct any mismatch revealed by the focused test, then run `go test ./... -json -timeout=300s` and `go vet ./...` in the local Go workspace.
