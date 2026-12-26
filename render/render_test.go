@@ -9854,6 +9854,50 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 }
 
 
+
+func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
+	points := []graphics.Point{{X: 1, Y: 2}, {X: 7, Y: 8}}
+	segments := []graphics.PathSegment{{
+		Command: graphics.PathSegmentCubic,
+		Control1: graphics.Point{X: 3, Y: 4},
+		Control2: graphics.Point{X: 5, Y: 6},
+		End: graphics.Point{X: 7, Y: 8},
+	}}
+	path := []graphics.Subpath{{Points: points, Segments: segments, Closed: true}}
+
+	got, err := svgImageClipPathData(path, 10)
+	if err != nil {
+		t.Fatalf("svgImageClipPathData: %v", err)
+	}
+	want := "M 1.000000 8.000000 C 3.000000 6.000000 5.000000 4.000000 7.000000 2.000000 Z"
+	if got != want {
+		t.Fatalf("svgImageClipPathData = %q, want %q", got, want)
+	}
+
+	if points[0] != (graphics.Point{X: 1, Y: 2}) ||
+		points[1] != (graphics.Point{X: 7, Y: 8}) {
+		t.Fatalf("image clip conversion mutated source points: %+v", points)
+	}
+	if segments[0].Control1 != (graphics.Point{X: 3, Y: 4}) ||
+		segments[0].Control2 != (graphics.Point{X: 5, Y: 6}) ||
+		segments[0].End != (graphics.Point{X: 7, Y: 8}) {
+		t.Fatalf("image clip conversion mutated source curve: %+v", segments[0])
+	}
+}
+
+func TestSVGImageClipPathDataRejectsInvalidGeometry(t *testing.T) {
+	for _, height := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if _, err := svgImageClipPathData(nil, height); err == nil {
+			t.Errorf("svgImageClipPathData(nil, %v) succeeded; want invalid-height error", height)
+		}
+	}
+
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: math.NaN()}}}}
+	if _, err := svgImageClipPathData(path, 10); err == nil {
+		t.Fatal("svgImageClipPathData accepted a non-finite path coordinate")
+	}
+}
+
 func TestRenderVectorBackendsPreserveNestedImageClips(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
