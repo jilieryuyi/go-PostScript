@@ -3699,3 +3699,25 @@ func TestRectStrokeManyWithMatrixCombinesExtremeScaleWithWidth(t *testing.T) {
 		t.Fatalf("rectstroke changed caller line width to %g", state.lineWidth)
 	}
 }
+
+func TestImageOperationsReturnDetachedPixelSnapshots(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	want := []color.RGBA{{R: 0x80, G: 0x40, B: 0x20, A: 0xff}, {R: 0x10, G: 0x90, B: 0xe0, A: 0xff}}
+	if err := state.DrawColorImage(2, 1, Identity(), []byte{0x80, 0x40, 0x20, 0x10, 0x90, 0xe0}); err != nil { t.Fatal(err) }
+	first := state.ImageOperations()
+	if len(first) != 1 || first[0].Pixels == nil { t.Fatalf("image snapshots = %#v; want one pixel-backed operation", first) }
+	for x, expected := range want {
+		if got := first[0].Pixels.RGBAAt(x, 0); got != expected { t.Errorf("snapshot pixel %d = %+v; want %+v", x, got, expected) }
+	}
+	first[0].Pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+	first[0].Matrix = Matrix{A: 99, D: 99}
+	second := state.ImageOperations()
+	if len(second) != 1 { t.Fatalf("second image snapshot count = %d; want 1", len(second)) }
+	for x, expected := range want {
+		if got := second[0].Pixels.RGBAAt(x, 0); got != expected { t.Errorf("stored pixel %d changed through returned snapshot: got %+v; want %+v", x, got, expected) }
+	}
+	if second[0].Matrix != Identity() { t.Fatalf("stored image matrix changed through returned snapshot: %+v", second[0].Matrix) }
+}
