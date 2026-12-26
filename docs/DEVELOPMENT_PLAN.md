@@ -11511,3 +11511,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commits:** initial experiment `0851e60b309f8a1da938c9fefc0014b08c9a602c`; parity-preserving revert `2acf82231f2b279013701244d57f5b9c11f0a628`.
 - **Next:** rerun the reported MaxPixels case and all selected/full parity tests. If the 10×10 case still fails, use the expanded allocation diagnostics to isolate the shared-surface dimensions; do not change execution scale to fix an allocation-bounds problem.
 
+
+## Increment 4316 — preserve absolute device origin for compact selected-page surfaces (2026-12-26)
+
+- **Status:** SOURCE AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+- Root cause of the selected-page sheared `imagemask` PNG/JPEG mismatches: using a compact surface with a translated local CTM changed the floating-point inverse transform used for per-pixel image sampling. Matching scale alone did not preserve the full-render device coordinate system.
+- Added `raster.NewSurfaceWithBounds`, which allocates only the rectangle's pixel area while retaining its absolute device-space `image.Rectangle` origin. Pixel-budget and backing-buffer overflow checks are applied to the rectangle dimensions.
+- Selected-page rendering now calculates the selected pixel rectangle relative to the complete document grid, retains the full-document world bounds and CTM, and stores pixels at their absolute device coordinates. Page snapshots crop using those absolute coordinates. This should preserve the exact CTM and image-mask sample positions of unrestricted rendering without allocating distant unselected page regions.
+- Added raster-surface tests for non-zero-origin PNG encoding and pixel-budget enforcement, plus a render test for conversion of fractional/page-local world bounds to the document device grid. Existing sheared-mask and fractional-origin parity tests remain the integration regression gates.
+- **Validation:** not run locally in this environment; no pass is claimed. Run gofmt, the focused sheared-mask/fractional-origin/selected-bounds tests, and the complete Go suite.
+- **Commits:** `056f0525` (offset-aware raster surface), `99c81095` (surface tests), `7d1c9054` (selected-page absolute device coordinates), `fc571e2e` (overflow hardening), `9b73900d` (comments), `0df1feae` (device-grid regression test).
+- **Next:** validate exact PNG/JPEG/SVG parity, selected-page `MaxPixels` behavior, and all render packages; inspect any failure involving non-zero image bounds or downstream consumers assuming zero-origin surfaces.
+
