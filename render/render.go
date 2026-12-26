@@ -219,14 +219,13 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	// Keep the shared device-space origin and pixel scale identical to a
-	// full-document render. Cropping the execution canvas to selected pages
-	// changes the raster sampling grid when page origins are fractional or
-	// distant from the document origin, making selected output differ from
-	// the corresponding page in a full render.
-	surfaceBounds := expandedPageBounds(metadata, documentBounds)
-	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+
+	// Bound the shared execution canvas to selected pages. Unselected pages
+	// are still executed, but cannot force large raster allocations.
+	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
+	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil { return nil, metadata, err }
+	requestedScale := [2]float64{scaleX, scaleY}
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
@@ -236,41 +235,38 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		pageBounds, found := metadata.PageBoundsAt(pageIndex)
-		if !found {
-			pageBounds = documentBounds
+		if selection.contains(pageIndex) {
+			pageBounds, found := metadata.PageBoundsAt(pageIndex)
+			if !found { pageBounds = documentBounds }
+			snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
+			if snapshotErr != nil { return snapshotErr }
+			selectedPages[pageIndex] = snapshot
 		}
-		snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
-		if snapshotErr != nil {
-			return snapshotErr
-		}
-		selectedPages[pageIndex] = snapshot
 		state.Surface().Fill(color.Transparent)
 		return nil
 	}
-	var surface *raster.Surface
-	var info document.Info
-	// Selection is applied after all page snapshots have been produced;
-	// it controls only which snapshots are returned to the caller.
-	surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
+
+	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
+		data, options, pageHandler, true, &surfaceBounds, &requestedScale,
+	)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
-		pageBounds, found := metadata.PageBoundsAt(finalPage)
-		if !found {
-			pageBounds = documentBounds
+		if selection.contains(finalPage) {
+			pageBounds, found := metadata.PageBoundsAt(finalPage)
+			if !found { pageBounds = documentBounds }
+			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
+			if snapshotErr != nil { return nil, info, snapshotErr }
+			selectedPages[finalPage] = snapshot
 		}
-		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
-		if snapshotErr != nil {
-			return nil, info, snapshotErr
-		}
-		selectedPages[finalPage] = snapshot
 	}
 	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
 	pages := make([]*raster.Surface, 0, len(selectedPages))
-	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
+	for _, index := range selection.indices(deliveredPages) {
+		if page := selectedPages[index]; page != nil { pages = append(pages, page) }
+	}
 	info.Pages = len(pages)
 	return pages, info, nil
 }
