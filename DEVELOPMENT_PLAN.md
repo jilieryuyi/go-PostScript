@@ -2193,3 +2193,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `274aa2b22de38617c4d02cdaee4eff69d533b4e2`, validating Increment 4624. Increment 4625 was added afterward.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
 - Next: validate this fixture, then exercise the same partial-alpha source through raster PNG output and inspect the serialized PDF Flate streams end-to-end.
+
+
+## Increment 4626 — serialized PDF partial-alpha sample verification
+
+- Extended `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` beyond in-memory PDF image resources: it now builds a PDF containing the reflected/sheared RGBA image, inflates the serialized DeviceRGB image stream and DeviceGray soft-mask stream, and compares every byte against both the resource planes and the original four source samples.
+- This closes the gap where correct in-memory resources could still be serialized incorrectly by PDF Flate stream generation. The fixture retains distinct unassociated RGB values and four partial-alpha values.
+- The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `23197b9a26b730aabd7e5557adb6d23603737dd7`, validating Increment 4625. Increment 4626 was added afterward.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
+- Next: validate the serialized-stream regression; then trace a public EPS/PS raster path for alpha-capable source content before adding a meaningful end-to-end PNG comparison (PostScript `colorimage` itself has no per-pixel alpha channel).
