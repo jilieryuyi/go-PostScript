@@ -1,3 +1,12 @@
+## Increment 4226 — packed chunky RGB scanline padding across backends (2026-12-26)
+
+- Added `TestRenderEPSChunkyColorImageRowPaddingAcrossBackends` using an EPS `false 3 colorimage` with 1-bit RGB components, width 3, and two rows. Each row contains nine sample bits and must be independently padded to two bytes; the fixture is `88 80 77 00`.
+- The six source pixels are distinct primary/secondary colors. The regression checks exact top-down PNG pixels, exact SVG embedded-PNG source-space pixels, and the decoded PDF DeviceRGB image stream. This covers the non-byte-aligned chunky RGB row boundary, not merely multi-row 8-bit input whose row length is already byte-aligned.
+- No production renderer code changed. Existing VM operator tests already exercise packed 1/2/4-bit colorimage row padding at the operator level; this increment extends the non-byte-aligned 1-bit case through all public output backends.
+- Test commit: `36cc970e0e599012edc1cbcd30d068a3eb848085`.
+- **Validation:** not run in the GitHub editing environment. The user's previous full-suite pass predates Increments 4225 and 4226. Run `gofmt -w render/render_test.go`, then both focused regressions `go test ./render -run '^TestRenderEPSChunkyColorImage(Rows|RowPadding)AcrossBackends$' -count=1` and the full `go test ./... -json -timeout=300s`.
+- Next: use the focused/full test result to decide whether any sample packing defect exists; then cover non-default image Decode only if the PostScript image operator implementation actually supports that operand (the current image operator path should be inspected before asserting support).
+
 ## Increment 4225 — chunky RGB colorimage row-order parity across backends (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the revision containing Increment 4224.
