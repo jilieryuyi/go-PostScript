@@ -1,3 +1,10 @@
+## Increment 4743 — selected-page raster parity and full-suite validation (2026-12-27)
+
+- The user reports that `go test ./... -json -timeout=300s` completed with all tests passing after the selected-page raster parity and pixel-budget corrections recorded in Increment 4743.
+- This is a user-reported local result for the current working revision; this GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+- The passing suite clears the reported five test failures for this revision. It does not establish independent visual fidelity or full real-world corpus compatibility.
+- Next priority: resume conversion-fidelity work with independently rendered PS/EPS corpus comparisons, prioritizing font/text fidelity and complex vector/image interactions over further page-selection refactoring.
+
 ## Increment 4700 — sanitize XML-forbidden SVG font attributes (2026-12-27)
 
 - Harden `svgXMLAttribute` to replace XML 1.0-forbidden code points (including C0 controls and U+FFFE/U+FFFF) with U+FFFD before XML escaping.
