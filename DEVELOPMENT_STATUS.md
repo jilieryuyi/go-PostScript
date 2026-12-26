@@ -1,3 +1,12 @@
+## Increment 4276 — fix page-selection test coordinate assumption
+
+- **Status:** TEST ASSERTION FIX COMMITTED; LOCAL VALIDATION PENDING.
+- User reported one full-suite failure in `TestRunSelectsRequestedPage`: sampled PNG pixel `(15,15)` was transparent.
+- The test sampled the wrong vertical region because PostScript Y coordinates map upward while raster image Y coordinates map downward.
+- Replaced single-pixel sampling with image-wide assertions requiring blue content and forbidding red content from the unselected page.
+- Validation not run here. Run gofmt, focused CLI test, and full suite.
+- Next: verify selected PDF pages with differing bounds and page-local resources.
+
 ## Increment 4275 — PDF page selection enabled
 
 - **Status:** RENDER API AND CLI INTEGRATION COMMITTED; LOCAL VALIDATION PENDING.

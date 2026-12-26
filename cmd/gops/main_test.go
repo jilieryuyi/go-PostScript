@@ -185,8 +185,17 @@ showpage
 	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", "-width", "20", "-height", "20", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil { t.Fatalf("run() error = %v; stderr = %q", err, stderr.String()) }
 	encoded, err := os.ReadFile(output); if err != nil { t.Fatal(err) }
 	img, err := png.Decode(bytes.NewReader(encoded)); if err != nil { t.Fatal(err) }
-	r, _, b, _ := img.At(15, 15).RGBA()
-	if b <= r { t.Fatalf("selected page pixel at (15,15) is not blue: R=%d B=%d", r, b) }
+	bluePixels, redPixels := 0, 0
+	for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+		for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+			r, g, b, a := img.At(x, y).RGBA()
+			if a == 0 { continue }
+			if b > r && b > g { bluePixels++ }
+			if r > g && r > b { redPixels++ }
+		}
+	}
+	if bluePixels == 0 { t.Fatal("selected page output contains no blue pixels") }
+	if redPixels != 0 { t.Fatalf("selected page output contains %d red pixels from unselected page one", redPixels) }
 	if _, err := os.Stat(filepath.Join(dir, "selected-002.png")); !os.IsNotExist(err) { t.Fatalf("unexpected numbered output: %v", err) }
 }
 

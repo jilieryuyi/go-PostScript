@@ -1,3 +1,11 @@
+## Increment 4276 — correct CLI page-selection pixel assertion (2026-12-26)
+
+- **User validation:** full suite failed only at `TestRunSelectsRequestedPage`: the assertion sampled `(15,15)` and found transparent pixels.
+- Root cause: the fixture draws the second page in the upper PostScript coordinate region (y=11..19); raster output maps PostScript Y upward to image Y downward, so the hard-coded bottom-right sample was outside the painted region. The failure did not establish a page-selection defect.
+- Replaced the coordinate-specific assertion with a full-image content assertion: the selected PNG must contain blue pixels and must contain no red pixels from the unselected first page. This verifies page identity without assuming a particular image-origin convention.
+- **Validation:** not run in this GitHub editing environment. Run gofmt and `go test ./cmd/gops -run TestRunSelectsRequestedPage -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** continue PDF page-subset validation for page-local bounds and resource isolation.
+
 ## Increment 4275 — PDF page-subset rendering and CLI integration (2026-12-26)
 
 - **User validation:** `go test ./... -json -timeout=300s` passed after Increment 4274.
