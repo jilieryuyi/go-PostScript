@@ -2946,3 +2946,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `maxDSCEmbeddedDepth = 256`; the parser rejects an additional `%%BeginDocument` before incrementing beyond the cap, using `ErrInvalidDSC`.
 - Added `TestParseDSCEmbeddedDocumentNestingLimit` for the exact limit and one level beyond it. Corrected its fixture to contain actual newline escapes.
 - User reports `go test ./... -json -timeout=300s` passed before this increment; the new regression test has not been executed in this session.
+
+## Increment 4464 — embedded line-counted BeginData regression
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Added `TestParseDSCEmbeddedDocumentSkipsLineCountedDataAcrossMixedEndings`: an embedded `%%BeginData: 2 ASCII Lines` payload contains fake `%%EndDocument` and `%%Page` comments, with mixed CR/LF/CRLF boundaries. It verifies the payload is skipped exactly and outer title/bounds remain intact.
+- Corrected the fixture to use actual Go CR/LF escapes. User reports the full suite passed before this increment; this new test has not been executed in this session.
