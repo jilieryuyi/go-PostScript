@@ -11876,3 +11876,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute the focused Poppler test and full Go suite on this commit. The user reported the preceding full suite passed; the expanded rotated fixture is not yet executed here.
 - **Implementation commits:** `d479e6e69c4288bd83a81b65f81ea4104dc19920`, `2d08636e0337476d868fb6e5df9523868ca09896`.
 - **Validation:** reviewed the transformed path bounds and fixture intersection at source level; no test execution is claimed.
+
+
+## Increment 4560 — preserve device-space clips in singular affine dash fallback (2026-12-27)
+
+- [x] Add a cross-backend regression for a singular stroke CTM with a nontrivial device-space clip and a dashed device-space path.
+- [x] Assert SVG keeps the original clip coordinates and scalar stroke width without emitting a singular transform.
+- [x] Assert PDF applies the device-space clip before the stroke, retains page-flipped clip coordinates, and preserves the device-space dash path and scalar width.
+- [ ] Run the focused regression and full Go suite on this commit. The user reported the preceding full suite passed; this new singular-CTM clip case is pending execution.
+- **Implementation commit:** `8b61a1cf71e5812b472ca6a6336ed82a07f60bce`.
+- **Validation:** source-level inspection only; no Go test execution is claimed.
