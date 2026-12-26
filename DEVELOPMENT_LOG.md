@@ -17507,3 +17507,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `2c7ee36b007afe6cd78c51f2455d8706f6250d86`.
 - **Validation: PENDING** on current HEAD.
 - Next: validate the focused regression and full suite; then determine a real alpha-capable raster input path for PNG end-to-end checks.
+
+
+## 2026-12-27 — Increment 4627: fix partial-alpha fixture pixel type
+
+- Fixed the build failure reported at `render/render_test.go:5289`: `ImageOperation.Pixels` requires `*image.RGBA`, not `*image.NRGBA`.
+- The fixture now allocates `image.NewRGBA` and calls `Set(x, y, sample)` for each NRGBA sample. Its expected values are read back from the stored RGBA image using `color.NRGBAModel.Convert`, accurately reflecting premultiplied storage and quantization.
+- Commit: `d0150d3e10f0ff66a8e6f440143bde99fbdec999`.
+- **Validation: PENDING**. The user-reported package compilation failure is fixed in source, but no local Go test execution was available in this development session.
+- Next: rerun the focused test and full suite; only then mark Increment 4626 validated.
