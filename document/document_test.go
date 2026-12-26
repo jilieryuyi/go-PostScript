@@ -1,7 +1,6 @@
 package document
 
 import (
-	"bytes"
 	"encoding/binary"
 	"errors"
 	"math"
@@ -696,7 +695,7 @@ func FuzzExtractPostScriptDOSHeader(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, data []byte) {
 		source, err := ExtractPostScript(data)
-		if err == nil && !bytes.HasPrefix(source, []byte("%!PS")) {
+		if err == nil && !strings.HasPrefix(string(source), "%!PS") {
 			t.Fatalf("successful extraction returned a non-PostScript prefix: %x", source[:min(len(source), 16)])
 		}
 		info, parseErr := Parse(data)
