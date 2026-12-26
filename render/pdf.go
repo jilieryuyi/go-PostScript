@@ -3390,7 +3390,13 @@ func pdfFormatPreciseNumber(value float64) string {
 		// the decimal place justified by the local ULP, preserving all
 		// meaningful precision the float64 can carry at this magnitude.
 		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
-		decimalPlaces := int(math.Ceil(-math.Log10(ulp)))
+		decimalPlaces := 0
+		// Nextafter(MaxFloat64, +Inf) is +Inf, so its ULP is infinite.
+		// Such values have no fractional precision to preserve; keep the
+		// zero-place default rather than converting -Inf to an integer.
+		if ulp > 0 && !math.IsInf(ulp, 0) && !math.IsNaN(ulp) {
+			decimalPlaces = int(math.Ceil(-math.Log10(ulp)))
+		}
 		if decimalPlaces < 0 {
 			decimalPlaces = 0
 		}
