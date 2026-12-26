@@ -1,3 +1,13 @@
+## Increment 4781 — verify unknown glyphs are nonpainting within mixed text runs (2026-12-27)
+
+- [x] Add a graphics regression with a custom Encoding that maps the middle byte of `ABC` to an unknown glyph name.
+- [x] Assert the unknown glyph is retained as its original text event, does not paint pixels, and contributes zero text advance; the following supported glyph begins at the same origin as it does when rendering `AC`.
+- [x] Compare the complete raster pixel buffers and final text positions against the known-glyph-only baseline, covering the observable rendering behavior rather than only internal event counts.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^TestShowUnknownGlyphBetweenKnownGlyphsDoesNotPaintOrAdvance$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** This GitHub editing session can update repository files but cannot execute Go commands; no test pass is claimed. The new test specifically guards the mixed-run case after the zero-advance unknown-glyph policy introduced in Increment 4780.
+
 ## Increment 4780 — preserve unknown glyph text events for backend-specific handling (2026-12-27)
 
 - The user reported that both `TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode` and `TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode` still failed in `show` with `ErrUnsupportedFontMetrics`.
