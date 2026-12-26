@@ -10363,3 +10363,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added table-driven coverage for `/GS000`, `/GS064`, `/GS255`, out-of-range and malformed names, and invalid prefixes/suffixes.
 - Commits: `2530d3917` (implementation), `9433d1391` (tests).
 - Focused/full tests and `-benchmem` measurements for this increment remain pending.
+
+
+## 2026-12-26 — Increment 4332 unify alpha-name validation
+
+- User reports `go test ./... -json -timeout=300s` passes for Increment 4331.
+- Continued reviewing the PDF content validation path and found `validatePDFAlphaReferenceTokens` still duplicated the old `strconv.Atoi` plus `fmt.Sprintf` canonical-name check even after resource discovery had moved to `parsePDFAlphaResourceName`.
+- Reused the fixed-width parser in validation, keeping malformed names rejected and aligning the validator with the resource discovery logic. Added tests for valid boundary names and invalid/out-of-range names.
+- Commits: `7b8dbbfc4` (implementation), `a8f2fab0e` (tests).
+- Focused/full tests and `-benchmem` measurements for this increment remain pending.
