@@ -4385,3 +4385,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Made the local variable's type explicit as `*image.RGBA` in the reflected/sheared partial-alpha regression.
 - Current main before this change already used `image.NewRGBA` at the reported line, inconsistent with the compiler's reported inferred type `*image.NRGBA`. The repeated diagnostic therefore appears to come from a stale/different working tree, not the current committed source.
 - **Status: COMMITTED; VALIDATION PENDING**. Re-run against the latest main commit and verify the checkout revision if the same diagnostic persists.
+
+
+## Increment 4629 — detached image-operation pixel snapshots (2026-12-27)
+
+- Added a graphics regression that verifies returned image-operation snapshots contain the original two RGB samples and are detached from internal state: mutating the returned RGBA backing image and affine matrix does not affect a subsequent snapshot.
+- User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `905cb74fc5571b57abe4cdfd8d809a70f828423d` (Increment 4628).
+- **Status: COMMITTED; VALIDATION PENDING** for Increment 4629.
+- Next: run the focused graphics test and full suite, then continue image ownership and backend consistency coverage.
