@@ -1,3 +1,10 @@
+## Increment 4190 — fix page raster size type mismatch
+
+- Fixed the compile error in `clonePageSurface`: `document.RasterSize` is converted explicitly to `image.Point` using its `Width` and `Height` fields before comparing the cropped surface size or calling `resizePageSurface`.
+- The reported stale `t.documentBounds`, `t.pageBounds`, and `t.path` references are already corrected on current `main` as `tt.*`; a token-aware scan of the current test file finds no remaining invalid references. The earlier test output therefore appears to have come from a checkout before commit `85e6083d` (or a different worktree/branch).
+- Code fix committed as `68f736c9`. This GitHub editing workflow does not execute the Go toolchain, so compilation and runtime tests remain unverified here. On the latest `main`, run `gofmt -w render/render.go render/render_test.go` and `go test ./... -json -timeout=300s`.
+- Next: once compilation is clean, add bilinear alpha-edge tests and verify `MaxPixels` behavior for page-local resampling allocations.
+
 ## Increment 4189 — repair page-origin regression test compilation
 
 - Fixed the table-driven test to read the current test case through `tt.documentBounds`, `tt.pageBounds`, and `tt.path`, rather than incorrectly treating those fields as members of `*testing.T`.
