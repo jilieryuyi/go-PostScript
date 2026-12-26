@@ -236,6 +236,9 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	if code, ok := latinAccentMetricCodes[glyphName]; ok && rasterAccentMask(glyphName) != ([7]byte{}) {
 		return code, true
 	}
+	if code, ok := latinStrokeRasterCodes[glyphName]; ok && rasterAccentMask(glyphName) != ([7]byte{}) {
+		return code, true
+	}
 	if code, ok := StandardEncodingCode(glyphName); ok && code >= 32 && code <= 126 {
 		return code, true
 	}
@@ -540,6 +543,12 @@ var latinAccentMetricCodes = map[string]byte{
 	"Scaron": 'S', "scaron": 's', "Tcaron": 'T', "tcaron": 't',
 	"Uhungarumlaut": 'U', "uhungarumlaut": 'u',
 	"Zacute": 'Z', "zacute": 'z', "Zcaron": 'Z', "zcaron": 'z',
+}
+
+// latinStrokeRasterCodes maps stroked Latin glyphs to their compact bitmap base.
+// Oslash/oslash and Lslash/lslash have their own face-specific AFM advances in
+// core14ExtendedRomanMetricAdvances, so they must not be treated as base metrics.
+var latinStrokeRasterCodes = map[string]byte{
 	"Eth": 'D', "eth": 'd', "Thorn": 'P', "thorn": 'p',
 	"Oslash": 'O', "oslash": 'o', "Lslash": 'L', "lslash": 'l',
 }
@@ -548,6 +557,9 @@ var latinAccentMetricCodes = map[string]byte{
 // known for the glyph. Unknown Unicode glyphs retain the visible '?' fallback.
 func glyphMetricCode(glyphName string) byte {
 	if code, ok := latinAccentMetricCodes[glyphName]; ok {
+		return code
+	}
+	if code, ok := latinStrokeRasterCodes[glyphName]; ok {
 		return code
 	}
 	code, ok := rasterGlyphCode(glyphName)
