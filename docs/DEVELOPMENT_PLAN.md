@@ -11929,3 +11929,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Commit `3095e8c` changes to `render/render_test.go`; the Go CI workflow was triggered by the Go source change.
 - [ ] Wait for and inspect the GitHub Actions result for commit `3095e8c`; do not mark the regression or full suite passing until the job completes successfully.
 - Scope: test assertion only; no production PDF/SVG rendering behavior changed.
+
+## Increment 4687 — assert expanded singular-CTM dash runs (2026-12-27)
+
+- [x] Update the singular-CTM PDF regression to assert the three serialized visible dash subpaths (2..3, 5..7, and 9..10 at Y=3), matching the `[2 2]` dash pattern with phase 1.
+- [x] Retain the independent scalar stroke-width assertion (`1.500000 w`) and the raw-byte device clip assertion.
+- [ ] Verify the focused test and full Go CI for commit `074c291`; do not mark passing before the hosted job completes.
+- Scope: regression expectation only; no production rendering changes.
