@@ -19608,6 +19608,49 @@ func TestSelectPageIndicesPreservesRequestedOrder(t *testing.T) {
 }
 
 
+
+func TestRasterPageSelectionPreservesRequestedOrderWhenEncodingIncrementally(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: red 1
+1 0 0 setrgbcolor 0 0 10 20 rectfill showpage
+%%Page: green 2
+0 1 0 setrgbcolor 0 0 10 20 rectfill showpage
+%%Page: blue 3
+0 0 1 setrgbcolor 0 0 10 20 rectfill showpage
+%%EOF
+`)
+	options := Options{Width: 20, Height: 20}
+	for _, format := range []string{"png", "jpeg"} {
+		t.Run(format, func(t *testing.T) {
+			var pages [][]byte
+			var info document.Info
+			var err error
+			if format == "png" {
+				pages, info, err = RenderPNGPageSelection(source, options, "3,1")
+			} else {
+				pages, info, err = RenderJPEGPageSelection(source, 100, color.White, options, "3,1")
+			}
+			if err != nil { t.Fatalf("render selection 3,1: %v", err) }
+			if len(pages) != 2 || info.Pages != 2 { t.Fatalf("pages=%d info.Pages=%d; want 2",len(pages),info.Pages) }
+			decode := func(data []byte) color.Color {
+				t.Helper()
+				var img image.Image
+				var decodeErr error
+				if format == "png" { img, decodeErr = png.Decode(bytes.NewReader(data)) } else { img, decodeErr = jpeg.Decode(bytes.NewReader(data)) }
+				if decodeErr != nil { t.Fatalf("decode page: %v",decodeErr) }
+				return img.At(5,10)
+			}
+			first := color.RGBAModel.Convert(decode(pages[0])).(color.RGBA)
+			second := color.RGBAModel.Convert(decode(pages[1])).(color.RGBA)
+			if first.B < 200 || first.R > 80 || first.G > 80 { t.Fatalf("first selected page pixel=%v; want blue page 3",first) }
+			if second.R < 200 || second.G > 80 || second.B > 80 { t.Fatalf("second selected page pixel=%v; want red page 1",second) }
+		})
+	}
+}
+
 func TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
