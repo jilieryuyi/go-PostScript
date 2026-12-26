@@ -6182,3 +6182,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This is a test-coordinate correction, not a production rendering change. The array-show execution and glyph painting implementations are unchanged.
 - Validation: not run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPNGPreservesArrayShowGlyphDisplacements$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: use the targeted result to confirm the raster coordinate model before adding further text-fidelity coverage.
+
+
+## Increment 4238 — restore render test package after truncated-file overwrite (2026-12-26)
+
+- User-reported full-suite run failed during package loading: render/pdf.go declares package render, while render/render_test.go incorrectly declared package graphics.
+- Root cause: an earlier GitHub file read returned a truncated/incorrect 2,679-line representation of the much larger render test file; that partial response was mistakenly written back as the complete file. This removed most render tests and introduced the package mismatch. This was an editing workflow error, not a Go source package design change.
+- Restored the complete 12,366-line render/render_test.go from the known-good historical revision 1dd7006e6a177f0139e9f455ff04f78bf76947fe, preserving the render package test suite.
+- Reapplied the array-show raster test coordinate correction: PostScript baseline y=20 on the 100-point EPS page is checked near image row 80 (window 68–84), not rows 8–24.
+- Reintroduced TestRenderEPSAccentedGlyphRasterizesDiacritic, which had been added after the restoration point, so Increment 4236's raster accent regression is retained.
+- Validation: source restoration and package declaration were verified from GitHub contents; no Go runtime is available here. Run gofmt -w render/render_test.go, go test ./render -run '^(TestRenderPNGPreservesArrayShowGlyphDisplacements|TestRenderEPSAccentedGlyphRasterizesDiacritic)$' -count=1, then go test ./... -json -timeout=300s.
+- Process correction: do not write back a fetch_file response as a full replacement unless the fetched byte/line count is verified against the known full file. Prefer patch-based updates for large files and verify the resulting package declaration and line count after each write.
