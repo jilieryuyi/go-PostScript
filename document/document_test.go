@@ -1536,3 +1536,66 @@ func TestExtractPostScriptRejectsEveryTruncatedDOSHeaderLength(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDOSEPSChecksumCorruptionRejectedByAllDocumentEntryPoints(t *testing.T) {
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 10 10\\n")
+	valid := makeDOSHeader(30, uint32(len(postScript)), postScript)
+
+	for index := 0; index < 30; index++ {
+		t.Run(strconv.Itoa(index), func(t *testing.T) {
+			corrupt := append([]byte(nil), valid...)
+			corrupt[index] ^= 0x01
+			if index >= 4 && index < 28 {
+				// Header-field corruption can be rejected by either checksum
+				// validation or the section-range validator; both are invalid.
+			}
+			if Detect(corrupt) != FormatEPS {
+				t.Fatalf("Detect() = %v, want DOS EPS classification", Detect(corrupt))
+			}
+			if _, err := ExtractPostScript(corrupt); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Errorf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
+			}
+			if _, err := Parse(corrupt); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Errorf("Parse() error = %v, want ErrInvalidEPSHeader", err)
+			}
+			if _, program, err := LoadProgram(corrupt); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Errorf("LoadProgram() error = %v, want ErrInvalidEPSHeader (program=%v)", err, program)
+			}
+		})
+	}
+}
+
+func TestDOSEPSIgnoreChecksumStillValidatesSectionDescriptors(t *testing.T) {
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\\nshowpage\\n")
+	valid := makeDOSHeader(30, uint32(len(postScript)), postScript)
+	binary.BigEndian.PutUint16(valid[28:30], 0xFFFF)
+
+	for _, tc := range []struct {
+		name string
+		field int
+		value uint32
+	}{
+		{"missing PostScript", 4, 0},
+		{"PostScript starts inside header", 4, 29},
+		{"PostScript exceeds file", 8, ^uint32(0)},
+		{"empty WMF preview with nonzero offset", 12, 30},
+		{"WMF preview outside file", 12, ^uint32(0)},
+		{"TIFF preview outside file", 20, ^uint32(0)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := append([]byte(nil), valid...)
+			binary.LittleEndian.PutUint32(bad[tc.field:tc.field+4], tc.value)
+			if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Fatalf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
+			}
+			if _, err := Parse(bad); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Fatalf("Parse() error = %v, want ErrInvalidEPSHeader", err)
+			}
+			if _, program, err := LoadProgram(bad); !errors.Is(err, ErrInvalidEPSHeader) || program != nil {
+				t.Fatalf("LoadProgram() = program %v, error %v; want nil program and ErrInvalidEPSHeader", program, err)
+			}
+		})
+	}
+}
+
