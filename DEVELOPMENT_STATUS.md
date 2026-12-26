@@ -4369,3 +4369,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported full-suite pass applies to parent HEAD `23197b9a26b730aabd7e5557adb6d23603737dd7` (Increment 4625).
 - **Status: COMMITTED; VALIDATION PENDING** for Increment 4626.
 - Next: validate the new serialized-stream checks, then identify a supported end-to-end raster input that carries alpha instead of assuming PostScript `colorimage` has alpha semantics.
+
+
+## Increment 4627 — partial-alpha fixture compile fix (2026-12-27)
+
+- Corrected the test fixture to match the public `graphics.ImageOperation.Pixels *image.RGBA` contract by allocating `image.RGBA` and using `Set` with NRGBA source samples.
+- The test's expected NRGBA samples are derived from the stored RGBA pixels, preserving correct expectations for premultiplication/rounding.
+- User-reported compile failure applies to parent HEAD `c4436a709876a0040845402007b7bb389d1b6948`.
+- **Status: COMMITTED; VALIDATION PENDING** on the corrected HEAD.
+- Next: rerun `go test ./... -json -timeout=300s`; if sample assertions fail, diagnose actual pixel conversion or PDF serialization rather than weakening them.
