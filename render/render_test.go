@@ -182,7 +182,7 @@ newpath 0 5 moveto 20 5 lineto stroke
 	if !strings.Contains(svg, "clip-rule=\"evenodd\"") {
 		t.Fatalf("SVG omitted even-odd rule for the inner EPS clip: %s", svg)
 	}
-	if got := strings.Count(svg, "clip-path=\\"url(#clip-"); got != 3 {
+	if got := strings.Count(svg, "clip-path=\\\"url(#clip-"); got != 3 {
 		t.Fatalf("SVG clip reference count = %d; want two nested clip links plus the paint path reference: %s", got, svg)
 	}
 	var clipDocument struct {
