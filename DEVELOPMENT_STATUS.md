@@ -1,3 +1,10 @@
+## Increment 4749 — tolerance-based PDF decimal normalization (2026-12-27)
+
+- Replaced the narrow ULP-count check with a conservative relative decimal tolerance for PDF numeric formatting.
+- This is intended to normalize arithmetic noise in widthshow origins and page scaling while retaining genuinely meaningful sub-micro values.
+- User-reported full-suite result for the preceding revision: 8 failures. This revision has not yet been tested locally.
+- **Validation: pending.**
+
 ## Increment 4748 — ULP-aware PDF matrix number formatting (2026-12-27)
 
 - Fixed the remaining precision-formatting issue: shortest-round-trip decimals exposed harmless binary arithmetic noise in coordinates and scale factors.
