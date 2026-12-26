@@ -963,3 +963,13 @@
 - Commit: `089640a8a0483683918689ddb54efd32edc1f90c`.
 - Validation: the user's full-suite pass covers the parent revision before this bitmap change. The relevant existing tests and full suite await execution. No benchmark improvement is claimed without measured results.
 - Next: run focused vector PDF shared-resource/object-reference tests, then the full suite; compare `BenchmarkBuildVectorPagesPDFImageResourceIndex -benchmem` results if available.
+
+
+## Increment 4450 — compact PDF object serialization state
+
+- User confirmed `go test ./... -json -timeout=300s` passes after Increment 4449's dense boolean-slice tracking.
+- Consolidated the four per-object boolean slices for image, soft-mask, font, and alpha write-once tracking into one `[]uint8` with independent bit flags. This retains separate resource-kind state while reducing the tracking table from four bytes per possible object to one byte per possible object.
+- Reused existing multi-page resource-sharing, object-reference, and PDF serialization tests; no test behavior or PDF output format was intentionally changed.
+- Commits: `5788ec97953371837f510cfa403a28126a688ee1` (compact state), `95b05fb5ff074723394c8bd0410ef3b456bdff8b` (condition formatting).
+- Validation: the user's full-suite pass applies to the parent revision before this change. Focused PDF sharing tests and full suite await execution. No runtime performance claim is made; the deterministic reduction is limited to auxiliary state-table size.
+- Next: run multi-page image/font/soft-mask sharing and PDF object validation tests, then `go test ./... -json -timeout=300s`.
