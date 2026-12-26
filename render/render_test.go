@@ -1817,6 +1817,70 @@ func TestVectorBackendsSingularAffineDashFallbackAgree(t *testing.T) {
 	}
 }
 
+func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.T) {
+	ctm := graphics.Matrix{A: 1, B: 0, C: 2, D: 0}
+	deviceClip := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 3, Y: 2}, {X: 8, Y: 2}, {X: 8, Y: 4}, {X: 3, Y: 4},
+	}, Closed: true}}
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1.5, VectorLineWidth: 1, StrokeCTM: ctm,
+		DashArray: []float64{2, 2}, DashPhase: 1,
+		ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+	}
+
+	var svgOutput strings.Builder
+	if err := writeSVGPaintOperation(&svgOutput, operation, 19); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		"<clipPath", "clip-path=\"url(#clip-19-stroke-0)\"",
+		"d=\"M 3.000000 2.000000 L 8.000000 2.000000 L 8.000000 4.000000 L 3.000000 4.000000 Z\"",
+		"stroke-width=\"1.500000\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG singular-CTM fallback omitted device-space clip fragment %q: %s", fragment, svg)
+		}
+	}
+	if strings.Contains(svg, "transform=\"matrix(") {
+		t.Fatalf("SVG singular-CTM fallback transformed device-space clip or stroke: %s", svg)
+	}
+
+	pdfBytes, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+	if err != nil {
+		t.Fatalf("pdfContent: %v", err)
+	}
+	operators, err := pdfContentOperators(string(pdfBytes))
+	if err != nil {
+		t.Fatalf("pdfContentOperators: %v", err)
+	}
+	clipIndex, strokeIndex := -1, -1
+	for index, operator := range operators {
+		if index+1 < len(operators) && operator == "W" && operators[index+1] == "n" && clipIndex < 0 {
+			clipIndex = index
+		}
+		if operator == "S" && strokeIndex < 0 {
+			strokeIndex = index
+		}
+	}
+	if clipIndex < 0 || strokeIndex <= clipIndex {
+		t.Fatalf("PDF singular-CTM fallback did not apply its device-space clip before stroke: %v", operators)
+	}
+	if !containsOperatorSequence(operators,
+		"3.000000", "18.000000", "m",
+		"8.000000", "18.000000", "l",
+		"8.000000", "16.000000", "l",
+		"3.000000", "16.000000", "l") {
+		t.Fatalf("PDF singular-CTM fallback changed device-space clip coordinates: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "2.000000", "3.000000", "m", "10.000000", "3.000000", "l") ||
+		!strings.Contains(string(pdfBytes), "1.500000 w") {
+		t.Fatalf("PDF singular-CTM fallback changed device-space dash path or scalar width: %s", pdfBytes)
+	}
+}
+
 func TestVectorBackendsPreserveClosedDashSeamAndStrokeStyle(t *testing.T) {
 	joins := []struct {
 		name, svg string
