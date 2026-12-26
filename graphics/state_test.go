@@ -4359,6 +4359,84 @@ func TestRasterAffineClosedPathMiterJoinsAtSubpathSeam(t *testing.T) {
 	}
 }
 
+func TestRasterAffineDashedClosedSeamPreservesJoinGeometry(t *testing.T) {
+	path := Subpath{
+		Points: []Point{{X: 10, Y: 10}, {X: 21, Y: 10}, {X: 21, Y: 20}, {X: 10, Y: 20}},
+		Closed: true,
+	}
+	dash := []float64{2, 2}
+	runs := DashPath([]Subpath{path}, dash, 0, Matrix{A: 1.5, B: 0.4, C: 0.3, D: 1.2, TX: 20, TY: 10})
+	if len(runs) != 10 {
+		t.Fatalf("affine closed contour produced %d dash runs after seam merge; want 10: %+v", len(runs), runs)
+	}
+	seam := runs[0]
+	if len(seam.Points) < 3 || seam.Points[0] != (Point{X: 10, Y: 12}) ||
+		seam.Points[1] != (Point{X: 10, Y: 10}) ||
+		seam.Points[2] != (Point{X: 12, Y: 10}) {
+		t.Fatalf("affine closed dash run does not cross the starting seam continuously: %+v", seam.Points)
+	}
+
+	transforms := []struct {
+		name string
+		ctm  Matrix
+	}{
+		{name: "non_uniform_shear", ctm: Matrix{A: 1.5, B: 0.4, C: 0.3, D: 1.2, TX: 20, TY: 10}},
+		{name: "reflected_shear", ctm: Matrix{A: -1.5, B: 0.4, C: 0.3, D: 1.2, TX: 70, TY: 10}},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			images := make([][]byte, 3)
+			for join := 0; join < 3; join++ {
+				surface, err := raster.NewSurface(96, 80)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetCTM(transform.ctm); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineWidth(4); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineCap(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineJoin(join); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetDash(dash, 0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.MoveTo(path.Points[0].X, path.Points[0].Y); err != nil {
+					t.Fatal(err)
+				}
+				for _, point := range path.Points[1:] {
+					if err := state.LineTo(point.X, point.Y); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := state.ClosePath(); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Stroke(); err != nil {
+					t.Fatal(err)
+				}
+				images[join] = append([]byte(nil), surface.RGBA().Pix...)
+			}
+			for first := 0; first < len(images); first++ {
+				for second := first + 1; second < len(images); second++ {
+					if bytes.Equal(images[first], images[second]) {
+						t.Fatalf("affine closed dash seam raster is identical for join styles %d and %d", first, second)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
 			surface, err := raster.NewSurface(32, 40)
