@@ -10462,3 +10462,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated the regression to call `drawJoinAffine` directly on a blank surface. This isolates the join triangle and makes `(9, 9)` a discriminating sample: it lies inside the miter triangle and outside the bevel triangle.
 - Axis-aligned segments are retained to ensure the computed ratio is exactly `sqrt(2)`. Production code remains unchanged.
 - Formatting and test execution remain pending.
+
+- User subsequently reported `go test ./... -json -timeout=300s` passing after the isolated-join correction; Increment 4555 is now recorded as complete.
