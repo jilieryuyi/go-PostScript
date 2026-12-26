@@ -11340,7 +11340,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt on render/render_test.go.
 - [ ] Run `go test ./render -run '^TestRenderEPSAtEndHiResBoundingBoxAcrossBackends$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this regression.
+- **Status: COMPLETED (user-reported full-suite validation after subsequent increments).**
 
 ## Increment 4555 — miter threshold fixture correction
 - [x] Replaced the diagonal 90-degree path with an axis-aligned 90-degree path to avoid a one-ULP-low computed ratio.
@@ -11353,3 +11353,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Isolated join rendering from the stroke legs; the earlier pixel assertion was contaminated by segment coverage.
 - [x] User reports `go test ./... -json -timeout=300s` passed after the isolated-join correction.
 - **Status: FIX IMPLEMENTED / VALIDATION PENDING.**
+
+## Increment 4556 — page-trailer deferred bounds
+- [x] Added cross-backend regression for two pages whose integer and HiRes bounds are deferred to their own `%%PageTrailer` sections.
+- [ ] Run gofmt, focused render regression, and full Go suite.
+- **Status: TEST ADDED / VALIDATION PENDING.**
