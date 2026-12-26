@@ -135,14 +135,24 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	width := pageBounds.Width() * scaleX
-	height := pageBounds.Height() * scaleY
-	translateX := (deviceBounds.LLX - pageBounds.LLX) * scaleX
-	translateY := (pageBounds.URY - deviceBounds.URY) * scaleY
-	if !finite(width, height, translateX, translateY) || width <= 0 || height <= 0 {
+	// Paint events are recorded in the shared raster device coordinate
+	// system. Convert them back to PostScript point units before placing them
+	// in the page-local SVG viewport; otherwise ceil-rounded raster dimensions
+	// subtly stretch fractional HiResBoundingBox pages.
+	width := pageBounds.Width()
+	height := pageBounds.Height()
+	translateX := deviceBounds.LLX - pageBounds.LLX
+	translateY := pageBounds.URY - deviceBounds.URY
+	inverseScaleX := 1 / scaleX
+	inverseScaleY := 1 / scaleY
+	if !finite(width, height, translateX, translateY, inverseScaleX, inverseScaleY) ||
+		width <= 0 || height <= 0 || inverseScaleX <= 0 || inverseScaleY <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
+	if inverseScaleX != 1 || inverseScaleY != 1 {
+		transform += fmt.Sprintf(" scale(%.9f %.9f)", inverseScaleX, inverseScaleY)
+	}
 	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
 
