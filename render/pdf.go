@@ -3373,7 +3373,7 @@ func pdfFormatPreciseNumber(value float64) string {
 		// absolute ceiling. The ceiling keeps large coordinates from gaining
 		// an unbounded tolerance, while the relative term preserves tiny
 		// nonzero operands instead of rounding them to zero.
-		tolerance := math.Min(math.Abs(value)*1e-12, 1e-8)
+		tolerance := math.Min(math.Abs(value)*1e-9, 1e-8)
 		if math.Abs(rounded-value) <= tolerance {
 			return formatted
 		}
