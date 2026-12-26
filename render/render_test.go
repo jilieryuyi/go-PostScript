@@ -1869,14 +1869,11 @@ func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.
 	if clipIndex < 0 || strokeIndex <= clipIndex {
 		t.Fatalf("PDF singular-CTM fallback did not apply its device-space clip before stroke: %v", operators)
 	}
-	// The PDF page CTM flips Y around pageHeight=20, so these content-stream
-	// coordinates (Y=2..4) map to the expected device-space Y=18..16.
-	if !containsOperatorSequence(operators,
-		"3.000000", "2.000000", "m",
-		"8.000000", "2.000000", "l",
-		"8.000000", "4.000000", "l",
-		"3.000000", "4.000000", "l") {
-		t.Fatalf("PDF singular-CTM fallback changed device-space clip coordinates: %v", operators)
+	// The page CTM flips Y around pageHeight=20; these raw content-stream
+	// coordinates are intentionally serialized before that page transform.
+	constClip := []byte("3.000000 2.000000 m\n8.000000 2.000000 l\n8.000000 4.000000 l\n3.000000 4.000000 l\nh W\nn\n")
+	if !bytes.Contains(pdfBytes, constClip) {
+		t.Fatalf("PDF singular-CTM fallback changed serialized clip path: %s", pdfBytes)
 	}
 	if !containsOperatorSequence(operators, "2.000000", "3.000000", "m", "10.000000", "3.000000", "l") ||
 		!strings.Contains(string(pdfBytes), "1.500000 w") {
