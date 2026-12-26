@@ -873,16 +873,16 @@ func TestLoadProgramRejectsMalformedPostScript(t *testing.T) {
 
 
 func TestParseDSCIgnoresEmbeddedTrailerForOuterPageScope(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n" +
-		"%%Pages: 1\\n" +
-		"%%Page: outer 1\\n" +
-		"%%PageBoundingBox: 0 0 100 100\\n" +
-		"%%BeginDocument: embedded.eps\\n" +
-		"%%Page: embedded 1\\n" +
-		"%%Trailer\\n" +
-		"%%PageBoundingBox: 800 800 900 900\\n" +
-		"%%EndDocument\\n" +
-		"%%PageBoundingBox: 10 20 110 120\\n")
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 1\n" +
+		"%%Page: outer 1\n" +
+		"%%PageBoundingBox: 0 0 100 100\n" +
+		"%%BeginDocument: embedded.eps\n" +
+		"%%Page: embedded 1\n" +
+		"%%Trailer\n" +
+		"%%PageBoundingBox: 800 800 900 900\n" +
+		"%%EndDocument\n" +
+		"%%PageBoundingBox: 10 20 110 120\n")
 	info, err := Parse(source)
 	if err != nil {
 		t.Fatal(err)
