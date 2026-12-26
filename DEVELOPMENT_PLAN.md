@@ -42,3 +42,10 @@
 - Extend final-page-without-`showpage` selection coverage from PNG/JPEG to SVG and PDF.
 - Compare selections `1`, `2`, and `2,1` against full-render page outputs, including final-page content, page counts, and requested order.
 - Acceptance: focused SVG/PDF final-page selection tests and the complete Go test suite.
+
+
+## Increment 4324 — explicit blank-page selection parity
+
+- Cover consecutive blank pages delivered by explicit `showpage`, including a state-only page with no visible paint operations.
+- Verify PNG/JPEG/SVG/PDF full-render page counts and selected-page parity for individual, range, and reversed selections; ensure blank pages are retained rather than collapsed or dropped.
+- Acceptance: focused cross-backend blank-page regression test and the complete Go test suite.
