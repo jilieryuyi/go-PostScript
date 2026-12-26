@@ -1,3 +1,11 @@
+## Increment 4203 — verify PDF page-local image XObject isolation
+
+- Added `TestRenderPDFPagesKeepImageXObjectsPageLocalAcrossShowPage` using two `showpage`-delivered pages with different 2×2 DeviceGray image payloads.
+- The integration test resolves each page's own `/Im1` XObject reference, validates the image dictionary and declared stream length, decompresses the Flate stream, and checks the exact grayscale samples (white on page one, black on page two). This verifies actual serialized image data, not only the presence of resource names or `Do` operators.
+- No production serializer change was made: current PDF page resource dictionaries already appear page-local; this test closes the output-level verification gap.
+- Validation: GitHub editing API cannot execute Go tools. The new test has not been run; sync `main`, run `gofmt -w render/render_test.go`, then `go test ./render -run '^TestRenderPDFPagesKeepImageXObjectsPageLocalAcrossShowPage$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- Next: if the regression passes, add equivalent decoded PDF soft-mask coverage for page-local transparent image resources, then measure the direct page-region resize benchmark.
+
 ## Increment 4202 — construct a genuinely reversed image rectangle
 
 - Fixed `TestResizePageRegionRejectsInvalidRegionsAndLimits`: `image.Rect(2, 1, 1, 2)` normalizes its endpoints, producing the valid rectangle `(1,1)-(2,2)` rather than an invalid/reversed rectangle. This overlaps the separate single-pixel acceptance regression and correctly returns nil from `resizePageRegion`.
