@@ -11408,3 +11408,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed before these changes. This session did not execute Go tests; the new cross-backend assertions still require a fresh run.
 - **Commits:** `320e079548253c71890d84ae7617c19d421dd173` (initial SVG assertions), `bb7e8a46faf5b1d8cb1d0d7cf12b2c60ef2984b0` (avoid assuming a backend-specific coordinate convention), `6b988b06bde33936c7be0f60d0c4aac60b84e815` (correct clip-path assertion escaping).
 - **Next:** run focused image/clip tests and the full suite; then strengthen SVG/PDF geometry comparison by composing each backend's viewport and image transforms into a shared device-space matrix, and cover nested image clipping and rotated image samples.
+
+### Increment 4129 — repair SoftMask color-space regression fixture offsets (2026-12-26)
+- [x] Investigate the reported failure in `TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics`: replacing `/DeviceGray` with shorter `/DeviceRGB` changed the serialized PDF byte length while the fixture continued using offsets computed for the original bytes.
+- [x] Replace the invalid color-space token with equal-length `/DeviceCMYK`, so the SoftMask object remains addressable and validation reaches the intended `DeviceGray=false` diagnostic.
+- [x] Add an explicit fixture guard requiring the mutation to change the PDF while preserving its byte length and therefore its precomputed object offsets.
+- **Validation:** the user-reported failure is explained by the stale fixture offsets. The corrected regression has not been executed in this session; rerun the focused test and `go test ./... -json -timeout=300s`.
+- **Commits:** `ced3edb258b1d2128a326a488577353e975c43a2` (equal-length color-space mutation), `451ae20b8840ea342cd7c03cb3e0f14fba37fc24` (offset-preservation guard).
+- **Next:** run the SoftMask diagnostic regression and full suite; then continue PDF/SVG image-transform geometry validation without weakening strict PDF resource checks.
