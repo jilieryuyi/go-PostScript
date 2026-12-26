@@ -17801,3 +17801,13 @@ The initial inventory note overstated the object package production-file count. 
 - Butt caps are clipped to the segment projection interval; round caps use endpoint disks; square caps extend the projection interval by the user-space half-width.
 - Coverage cases: non-uniform scale, shear, and reflected shear. This checks cap endpoints and the full stroke mask, not just central width samples.
 - Validation remains pending. The user-reported full-suite pass occurred before Increments 4651 and 4652; this session cannot execute Go tests or gofmt.
+
+
+## 2026-12-27 — Increment 4653: affine butt-cap oracle endpoint precision
+
+- The reported shear and reflected-shear mismatches occur at pixel centers that map mathematically to the authored first segment endpoint.
+- Due to floating-point round-trip error in the independent inverse-mapped oracle, the projection can be a tiny negative value even though the point is exactly on the endpoint; the rasterizer inverse-maps the stored device endpoint and sees zero projection.
+- Updated the butt-cap oracle to accept a 1e-12 projection tolerance at segment endpoints, clamp the accepted projection to the closed segment interval, and retain the unchanged exact perpendicular-distance check.
+- No production renderer behavior or stroke width threshold was changed. The full per-pixel coverage comparison remains intact.
+- Commit: `81bbfc9d8bcec01dc72fce32730e205f34b2c5f3`.
+- Validation is pending. A local clone attempt was blocked because this execution environment cannot resolve github.com; no Go tests or gofmt are claimed. Re-run the focused graphics regression, full Go suite, and `go vet ./...` in the project checkout.
