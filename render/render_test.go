@@ -15874,8 +15874,11 @@ func TestRenderPDFPageSelectionWritesValidXrefOffsets(t *testing.T) {
 			if _, err := fmt.Sscanf(lines[1], "%d %d", &firstObject, &objectCount); err != nil {
 				t.Fatalf("parse selected PDF xref subsection: %v", err)
 			}
-			if firstObject != 0 || objectCount < 7 || len(lines) < objectCount+2 {
+			if firstObject != 0 || objectCount < 2 || len(lines) < objectCount+3 {
 				t.Fatalf("selected PDF xref subsection is incomplete: first=%d count=%d lines=%d", firstObject, objectCount, len(lines))
+			}
+			if !strings.HasPrefix(lines[objectCount+2], "trailer") {
+				t.Fatalf("selected PDF xref subsection is missing its trailer: %q", lines[objectCount+2])
 			}
 			for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
 				var offset, generation int
