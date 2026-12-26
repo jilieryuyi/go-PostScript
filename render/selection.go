@@ -74,13 +74,24 @@ func (s pageSelection) validate(total int) error {
 }
 
 func (s pageSelection) indices(total int) []int {
-	indices:=make([]int,0,total)
+	capacity := total
+	if !s.all {
+		capacity = 0
+		for _, r := range s.ranges {
+			capacity += r.last - r.first + 1
+		}
+	}
+	indices := make([]int, 0, capacity)
 	if s.all {
-		for i:=0;i<total;i++ { indices=append(indices,i) }
+		for i := 0; i < total; i++ {
+			indices = append(indices, i)
+		}
 		return indices
 	}
-	for _,r:=range s.ranges {
-		for page:=r.first;page<=r.last;page++ { indices=append(indices,page-1) }
+	for _, r := range s.ranges {
+		for page := r.first; page <= r.last; page++ {
+			indices = append(indices, page-1)
+		}
 	}
 	return indices
 }

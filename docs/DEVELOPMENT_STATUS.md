@@ -11476,3 +11476,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Implementation: orderedPDFPagesForSelection now allocates result capacity from len(captured), matching the selected page records retained by the streaming PDF delivery callback.
 - Regression: million-page document metadata with two selected/captured pages verifies output order and that the result slice capacity is two, not one million.
 - Status: IMPLEMENTED / VALIDATION PENDING. No test or formatting result is claimed for this GitHub-only session.
+
+
+## Increment 4735 — sparse page-selection index allocation
+
+- Implementation: explicit page selections now preallocate index slices from selected range lengths; the all-pages case still uses the full document page count.
+- Regression: a million-page synthetic selection verifies caller order and an exact three-entry capacity.
+- Status: IMPLEMENTED / VALIDATION PENDING. No Go test or formatting result is claimed.

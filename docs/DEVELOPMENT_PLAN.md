@@ -12355,3 +12355,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - PDF page-selection assembly now preallocates its result slice from the number of captured pages rather than the total source-document page count. Selected-page capture intentionally retains only requested pages, so sparse high-page selections no longer reserve a full-document pdfVectorPage backing array.
 - Preserve selector order and existing missing-page validation; add a million-page synthetic regression selecting two distant pages and assert output order plus exact slice capacity.
 - Validation pending: this GitHub-only editing session cannot run gofmt, focused tests, go test ./... -json -timeout=300s, or go vet ./.... The latest user-reported full-suite pass predates this change.
+
+
+## Increment 4735 — sparse SVG page-selection index allocation (2026-12-27)
+
+- Updated pageSelection.indices to size explicit selections from the sum of selected range lengths rather than the total source document page count. All-pages selections still reserve the full page count as expected.
+- This particularly reduces SVG multi-page selection's temporary index allocation for sparse selections from very large PS documents; PNG/JPEG callers retain their existing order semantics.
+- Added a million-page synthetic regression for an out-of-order sparse selection, asserting both exact zero-based order and capacity equal to the three requested pages.
+- Validation pending: this GitHub-only editing session cannot run gofmt, focused tests, go test ./... -json -timeout=300s, or go vet ./....

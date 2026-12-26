@@ -19799,6 +19799,21 @@ func TestRasterAndSVGPageSelectionSharePDFSelectionSemantics(t *testing.T) {
 }
 
 
+func TestPageSelectionIndicesAvoidsFullDocumentCapacityForSparseRanges(t *testing.T) {
+	selection, err := parsePageSelection("900001,3-4")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	indices := selection.indices(1_000_000)
+	want := []int{900000, 2, 3}
+	if !reflect.DeepEqual(indices, want) {
+		t.Fatalf("selection indices = %v, want %v", indices, want)
+	}
+	if cap(indices) != len(want) {
+		t.Fatalf("selection index capacity = %d, want %d", cap(indices), len(want))
+	}
+}
+
 func TestSelectPageIndicesPreservesRequestedOrder(t *testing.T) {
 	got, err := selectPageIndices("3,1-2", 3)
 	if err != nil { t.Fatal(err) }
