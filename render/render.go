@@ -253,8 +253,8 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	matrix := graphics.Matrix{
 		A:  scaleX,
 		D:  -scaleY,
-		TX: -fullBounds.LLX * scaleX,
-		TY: fullBounds.URY * scaleY,
+		TX: -surfaceBounds.LLX * scaleX,
+		TY: surfaceBounds.URY * scaleY,
 	}
 	if !finite(matrix.TX, matrix.TY) {
 		return nil, metadata, ErrInvalidOptions
