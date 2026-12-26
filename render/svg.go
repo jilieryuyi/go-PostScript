@@ -256,14 +256,14 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             }
             clipAttribute := ""
             if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
-            matrix := operation.Matrix
-            fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" ",
-                operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
-                matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY)
-            if err := writeSVGPNGDataURI(&output, operation.Pixels); err != nil {
-                return nil, err
-            }
-            fmt.Fprintf(&output, "%s/>\\n", clipAttribute)
+			matrix := operation.Matrix
+			fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" ",
+				operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
+				matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY)
+			if err := writeSVGPNGDataURI(&output, operation.Pixels); err != nil {
+				return nil, err
+			}
+			fmt.Fprintf(&output, "%s/>\n", clipAttribute)
             continue
         }
 		if event.text != nil {
