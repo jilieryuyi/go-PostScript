@@ -328,12 +328,16 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 			if clipErr != nil { return "", clipErr }
 			rule, ruleErr := svgClipRule(clip.Rule)
 			if ruleErr != nil { return "", ruleErr }
-			id := fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex)
+			id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
+			previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
+			if suffix != "" {
+				id = fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex)
+				previous = fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex-1)
+			}
 			output.WriteString("<defs>\n")
 			if clipIndex == 0 {
 				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
 			} else {
-				previous := fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex-1)
 				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
 			}
 			output.WriteString("</defs>\n")
@@ -342,13 +346,19 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		return clipID, nil
 	}
 	fillClipID := ""
+	strokeClipID := ""
+	fillClipSuffix, strokeClipSuffix := "", ""
+	if operation.Fill && operation.Stroke {
+		// Combined paints need distinct IDs because inverse-mapped stroke clips
+		// can differ from the device-space fill clips.
+		fillClipSuffix, strokeClipSuffix = "fill", "stroke"
+	}
 	if operation.Fill {
-		fillClipID, err = emitClips(operation.ClipPaths, "fill")
+		fillClipID, err = emitClips(operation.ClipPaths, fillClipSuffix)
 		if err != nil { return err }
 	}
-	strokeClipID := ""
 	if operation.Stroke {
-		strokeClipID, err = emitClips(strokeClips, "stroke")
+		strokeClipID, err = emitClips(strokeClips, strokeClipSuffix)
 		if err != nil { return err }
 	}
 	clipAttribute := func(id string) string {
