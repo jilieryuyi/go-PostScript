@@ -352,12 +352,20 @@ grestore
 		t.Fatalf("read gsave/grestore clipping PDF operators: %v", err)
 	}
 	clipOperators, restoreOperators := 0, 0
-	for _, operator := range operators {
+	clipIndices := make([]int, 0, 3)
+	fillIndices := make([]int, 0, 2)
+	restoreIndices := make([]int, 0, 4)
+	for index, operator := range operators {
 		if operator == "W" || operator == "W*" {
 			clipOperators++
+			clipIndices = append(clipIndices, index)
+		}
+		if operator == "f" || operator == "f*" {
+			fillIndices = append(fillIndices, index)
 		}
 		if operator == "Q" {
 			restoreOperators++
+			restoreIndices = append(restoreIndices, index)
 		}
 	}
 	if clipOperators != 3 {
@@ -366,6 +374,25 @@ grestore
 	if restoreOperators < 2 {
 		t.Errorf("PDF emitted %d graphics-state restores; want paint-level restores for both operations: %v", restoreOperators, operators)
 	}
+	if len(fillIndices) != 2 || len(clipIndices) != 3 {
+		t.Errorf("PDF fill/clip operator counts = %d/%d; want two fills and three clips: %v", len(fillIndices), len(clipIndices), operators)
+	} else {
+		firstPaintClips, restoredPaintClips := 0, 0
+		for _, clipIndex := range clipIndices {
+			if clipIndex < fillIndices[0] {
+				firstPaintClips++
+			} else if clipIndex > fillIndices[0] && clipIndex < fillIndices[1] {
+				restoredPaintClips++
+			}
+		}
+		if firstPaintClips != 2 || restoredPaintClips != 1 {
+			t.Errorf("PDF clip scope leaked across grestore: first paint has %d clips and restored paint has %d; want 2 then 1: %v", firstPaintClips, restoredPaintClips, operators)
+		}
+		if !containsOperatorBetween(operators, fillIndices[0], fillIndices[1], "Q") {
+			t.Errorf("PDF did not restore graphics state between clipped red paint and post-grestore blue paint: %v", operators)
+		}
+	}
+
 }
 
 func TestRenderEPSRectClipToPNG(t *testing.T) {
