@@ -14758,7 +14758,7 @@ func TestExpandedPageBoundsForSelectionExcludesUnselectedPageBoxes(t *testing.T)
 		},
 	}
 	documentBounds := document.Box{LLX:0,LLY:0,URX:10,URY:10}
-	selection, err := parsePageSelection("1")
+	selection, err := parsePageSelection("2")
 	if err != nil { t.Fatal(err) }
 	got := expandedPageBoundsForSelection(info,documentBounds,selection)
 	want := document.Box{LLX:10000,LLY:10000,URX:11000,URY:11000}
