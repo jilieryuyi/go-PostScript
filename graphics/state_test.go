@@ -2694,6 +2694,36 @@ func TestImageDecodeMapsGrayAndRGBSamples(t *testing.T) {
 	}
 }
 
+func TestImageDecodeReadsOneBitInterleavedRGBRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Each 2-pixel RGB row contains six meaningful bits and is padded
+	// independently to a byte. The second row starts at byte 1, not bit 6.
+	data := []byte{0x1c, 0xa8}
+	decode := []float64{0.1, 0.9, 0.2, 0.8, 1, 0}
+	if err := state.DrawColorImageBitsWithDecode(2, 2, 1, Identity(), data, decode); err != nil {
+		t.Fatal(err)
+	}
+	want := []color.RGBA{
+		{R: 26, G: 51, B: 255, A: 255},
+		{R: 230, G: 204, B: 0, A: 255},
+		{R: 230, G: 51, B: 0, A: 255},
+		{R: 26, G: 204, B: 255, A: 255},
+	}
+	for index, expected := range want {
+		x, y := index%2, index/2
+		if got := surface.RGBA().RGBAAt(x, y); got != expected {
+			t.Errorf("1-bit RGB pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+		}
+	}
+}
+
 func TestImageDecodeRoundsFractionalHalfStepsConsistently(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
