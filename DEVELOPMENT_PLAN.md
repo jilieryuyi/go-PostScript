@@ -31446,3 +31446,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt on render/pdf.go and render/render_test.go, the focused PDF path regression and related PDF vector tests, go test ./... -json -timeout=300s, and go vet ./... on this exact HEAD.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass predates this increment and is not claimed as validation of these changes.
 - **Rationale:** PDF text and image matrices already preserve meaningful sub-micro precision, but vector path coordinates still used unconditional six-decimal formatting. Tiny translations, narrow geometry, and small control-point offsets could therefore collapse or visibly shift in PDF output despite the interpreter retaining the original values.
+
+
+## Increment 4752 — make PDF image-transform regressions precision-format agnostic (2026-12-27)
+
+- [x] Replace fixed-width PDF matrix string assertions in page-local image clipping and image-resource deduplication tests with parsed six-component numeric matrix comparisons.
+- [x] Scope resource-reuse matrix assertions to the placement transform immediately preceding each image `Do`, excluding the repeated page coordinate-system CTM.
+- [x] Correct the sub-micro image translation expectation to the inverse translation required by the PostScript image matrix mapping; retain an assertion that the magnitude survives serialization.
+- [ ] Run the three reported regressions, adjacent PDF image/clip tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
+- **Status: TEST FIXES IMPLEMENTED / VALIDATION PENDING.** No local Go execution environment was available through the connected GitHub operations, so the user's three failures are not yet claimed as passing.
+- **Failure analysis:** The page clipping and resource-sharing tests compared exact six-decimal spellings and signed-zero tokens, which are no longer stable after PDF numbers began using shortest round-trip formatting. The resource-sharing assertion also needs to distinguish per-image placement matrices from page CTMs. For the sub-micro test, `State.drawImageChannels` stores the inverse of the supplied PostScript image mapping; a positive input translation therefore correctly appears as a negative placement translation in the emitted PDF.
