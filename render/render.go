@@ -278,10 +278,10 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pag
 	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
 	bottom := int(math.Ceil((surfaceBounds.URY - pageBounds.LLY) * scaleY))
 	sourceBounds := source.RGBA().Bounds()
-	left = maxInt(left, 0)
-	top = maxInt(top, 0)
-	right = minInt(right, sourceBounds.Dx())
-	bottom = minInt(bottom, sourceBounds.Dy())
+	left = maxRenderInt(left, 0)
+	top = maxRenderInt(top, 0)
+	right = minRenderInt(right, sourceBounds.Dx())
+	bottom = minRenderInt(bottom, sourceBounds.Dy())
 	if right <= left || bottom <= top {
 		return nil, ErrMissingPageBounds
 	}
@@ -306,14 +306,14 @@ func scaledRasterDimension(value float64) (int, error) {
 	return int(math.Ceil(value)), nil
 }
 
-func minInt(a, b int) int {
+func minRenderInt(a, b int) int {
 	if a < b {
 		return a
 	}
 	return b
 }
 
-func maxInt(a, b int) int {
+func maxRenderInt(a, b int) int {
 	if a > b {
 		return a
 	}
