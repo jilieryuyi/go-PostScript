@@ -32,7 +32,7 @@ var (
 // independently to preserve the effective page aspect ratio. Multi-page raster
 // APIs apply these dimensions independently to each page's DSC bounds.
 type Options struct {
-	// Context optionally cancels parsing and PostScript execution. Nil disables cancellation.
+	// Context skips work when already canceled and cancels PostScript execution between objects. Nil disables cancellation.
 	Context context.Context
 	DPI                  float64
 	Width                int
