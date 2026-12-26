@@ -3126,3 +3126,50 @@ func TestClipRectRejectsOverflowWithoutMutatingState(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRectFillAndStrokeRejectTransformedOverflowWithoutMutatingPath(t *testing.T) {
+	tests := []struct {
+		name string
+		draw func(*State) error
+	}{
+		{name: "rectfill", draw: func(state *State) error { return state.RectFill(0, 0, 2, 2) }},
+		{name: "rectstroke", draw: func(state *State) error { return state.RectStroke(0, 0, 2, 2) }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(1, 1); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(6, 1); err != nil {
+				t.Fatal(err)
+			}
+			beforePath := state.Path()
+			beforeOperations := len(state.operations)
+			if err := state.SetCTM(Matrix{A: math.MaxFloat64, D: 1}); err != nil {
+				t.Fatalf("SetCTM: %v", err)
+			}
+
+			if err := test.draw(state); !errors.Is(err, ErrInvalidNumber) {
+				t.Fatalf("rectangle operation error = %v, want ErrInvalidNumber", err)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("failed rectangle operation changed current path: got %#v, want %#v", got, beforePath)
+			}
+			if got := len(state.operations); got != beforeOperations {
+				t.Fatalf("failed rectangle operation appended %d paint operations", got-beforeOperations)
+			}
+			if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{}) {
+				t.Fatalf("failed rectangle operation painted pixels: center = %+v", got)
+			}
+		})
+	}
+}
