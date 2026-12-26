@@ -999,7 +999,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if lengthIndex < 0 || !streamFound || lengthIndex > streamStart {
 			return nil, ErrInvalidOptions
 		}
-		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamIndex]))
+		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamStart]))
 		if len(fields) == 0 {
 			return nil, ErrInvalidOptions
 		}
