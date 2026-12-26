@@ -11466,3 +11466,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused render regression and `go test ./... -json -timeout=300s` on this revision; this environment has no local Go execution result.
 - **Validation:** source and regression committed; runtime validation pending. The previously user-reported full-suite pass predates this increment.
 - **Next:** strengthen cross-backend device-space matrix equivalence and compare decoded image samples under combined clipping/affine transforms; fix implementation defects exposed by those assertions.
+
+### Increment 4386 — assert PDF/SVG device-space image-transform equivalence (2026-12-26)
+
+- [x] Extend the combined affine-CTM, curved nested-clipping, and sheared-image EPS regression with a direct PDF/SVG transform comparison.
+- [x] Compare all six affine components after accounting for PDF's 2x2 sample-pixel basis scaling; translations must remain identical.
+- [x] Preserve existing checks for both nested clips, finite/non-singular matrices, and embedded SVG/PDF image resources.
+- [ ] Run the focused combined regression and `go test ./... -json -timeout=300s` after this assertion change.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed after Increment 4385 and before this additional cross-backend assertion. This assertion has not been independently executed in this environment.
+- **Commits:** `6bd49ea3fe3fce8db36c1644642830f45f495331` (cross-backend matrix equivalence).
+- **Next:** use decoded image samples and transformed corner coordinates to verify actual visible placement, not only serialized matrix consistency, then address any renderer discrepancy found.
