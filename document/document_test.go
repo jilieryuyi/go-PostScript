@@ -1334,3 +1334,49 @@ func TestParseDSCPageTrailerBoundsFollowDeclarationOrderNotOrdinal(t *testing.T)
 		}
 	}
 }
+
+
+func TestParseDSCPageTrailerBoundsRejectConflictingDuplicates(t *testing.T) {
+	tests := []struct {
+		name    string
+		trailer string
+		wantErr bool
+	}{
+		{
+			name:    "identical repeated values are accepted",
+			trailer: "%%PageBoundingBox: 1 2 30 40\n%%PageBoundingBox: 1 2 30 40\n%%PageHiResBoundingBox: 1.5 2.5 30.5 40.5\n%%PageHiResBoundingBox: 1.5 2.5 30.5 40.5\n",
+		},
+		{
+			name:    "conflicting integer bounds are rejected",
+			trailer: "%%PageBoundingBox: 1 2 30 40\n%%PageBoundingBox: 2 2 30 40\n",
+			wantErr: true,
+		},
+		{
+			name:    "conflicting HiRes bounds are rejected",
+			trailer: "%%PageHiResBoundingBox: 1.5 2.5 30.5 40.5\n%%PageHiResBoundingBox: 1.5 2.5 31.5 40.5\n",
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+				"%%Page: only 1\n" +
+				"%%PageBoundingBox: (atend)\n" +
+				"%%PageHiResBoundingBox: (atend)\n" +
+				"showpage\n" +
+				"%%PageTrailer\n" +
+				tc.trailer +
+				"%%Trailer\n")
+			_, err := Parse(source)
+			if tc.wantErr {
+				if !errors.Is(err, ErrInvalidDSC) {
+					t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Parse() error = %v, want nil", err)
+			}
+		})
+	}
+}
