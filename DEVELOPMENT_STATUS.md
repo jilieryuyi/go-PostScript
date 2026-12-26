@@ -1,3 +1,10 @@
+## Increment 4661 — affine closed-dash seam clipping across backends (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4660.
+- Added `TestRenderEPSAffineClosedDashSeamClipAcrossBackends`: a closed EPS contour with a dash pattern active on both sides of its starting seam, under a sheared affine CTM and a clipping rectangle.
+- Raster output must be a nonempty strict subset of the unclipped stroke, with no pixels introduced by clipping. SVG/PDF checks cover clip serialization, affine transform preservation, cap/join styles, and explicit dash expansion rather than native dash operators.
+- New regression pending validation; this GitHub-only session did not execute Go tests, gofmt, race, fuzz, or vet.
+
 ## Increment 4660 — affine dashed closed-seam raster join geometry (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4659.
