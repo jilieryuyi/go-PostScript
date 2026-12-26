@@ -78,12 +78,12 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // include every DSC page box. Page snapshots can then crop their own geometry
 // without losing content whose page-local bounds extend beyond the document box.
 func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
-	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil)
+	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil, nil)
 }
 
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
-func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64) (*raster.Surface, document.Info, *graphics.State, error) {
+func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64, requestedDeviceBounds *image.Rectangle) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -117,13 +117,20 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
 			return nil, info, nil, ErrInvalidOptions
 		}
-		surfaceSize.Width, err = scaledRasterDimension(surfaceBounds.Width() * scaleX)
-		if err != nil {
-			return nil, info, nil, err
-		}
-		surfaceSize.Height, err = scaledRasterDimension(surfaceBounds.Height() * scaleY)
-		if err != nil {
-			return nil, info, nil, err
+		if requestedDeviceBounds != nil {
+			surfaceSize.Width, surfaceSize.Height = requestedDeviceBounds.Dx(), requestedDeviceBounds.Dy()
+			if requestedDeviceBounds.Empty() || surfaceSize.Width <= 0 || surfaceSize.Height <= 0 {
+				return nil, info, nil, ErrInvalidOptions
+			}
+		} else {
+			surfaceSize.Width, err = scaledRasterDimension(surfaceBounds.Width() * scaleX)
+			if err != nil {
+				return nil, info, nil, err
+			}
+			surfaceSize.Height, err = scaledRasterDimension(surfaceBounds.Height() * scaleY)
+			if err != nil {
+				return nil, info, nil, err
+			}
 		}
 	} else {
 		surfaceSize, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
@@ -135,7 +142,13 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 	}
 
 	var surface *raster.Surface
-	if options.MaxPixels > 0 {
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 {
+		maxPixels = raster.DefaultMaxPixels
+	}
+	if requestedDeviceBounds != nil {
+		surface, err = raster.NewSurfaceWithBounds(*requestedDeviceBounds, maxPixels)
+	} else if options.MaxPixels > 0 {
 		surface, err = raster.NewSurfaceWithLimit(surfaceSize.Width, surfaceSize.Height, options.MaxPixels)
 	} else {
 		surface, err = raster.NewSurface(surfaceSize.Width, surfaceSize.Height)
@@ -237,7 +250,13 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	surfaceBounds := alignPageBoundsToRasterGrid(selectedBounds, fullBounds, scaleX, scaleY)
+	deviceBounds, err := pageBoundsToDeviceRect(selectedBounds, fullBounds, scaleX, scaleY)
+	if err != nil {
+		return nil, metadata, err
+	}
+	// Use the complete document's world origin for the CTM while the raster
+	// surface stores only this page-selection's absolute device-pixel window.
+	surfaceBounds := fullBounds
 	requestedScale := [2]float64{scaleX, scaleY}
 
 	selectedPages := make(map[int]*raster.Surface)
@@ -251,7 +270,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = documentBounds }
-			snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
+			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
 			selectedPages[pageIndex] = snapshot
 		}
@@ -260,7 +279,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	}
 
 	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
-		data, options, pageHandler, true, &surfaceBounds, &requestedScale,
+		data, options, pageHandler, true, &surfaceBounds, &requestedScale, &deviceBounds,
 	)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
@@ -270,7 +289,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		if selection.contains(finalPage) {
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
 			if !found { pageBounds = documentBounds }
-			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
+			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
 			if snapshotErr != nil { return nil, info, snapshotErr }
 			selectedPages[finalPage] = snapshot
 		}
@@ -334,7 +353,33 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 }
 
 
- // alignPageBoundsToRasterGrid expands selected bounds to pixel edges on the
+ // pageBoundsToDeviceRect converts world-space bounds into an absolute
+// device-pixel rectangle relative to the same document grid as full rendering.
+func pageBoundsToDeviceRect(bounds, grid document.Box, scaleX, scaleY float64) (image.Rectangle, error) {
+	if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY,
+		grid.LLX, grid.LLY, grid.URX, grid.URY, scaleX, scaleY) ||
+		bounds.Width() <= 0 || bounds.Height() <= 0 ||
+		grid.Width() <= 0 || grid.Height() <= 0 || scaleX <= 0 || scaleY <= 0 {
+		return image.Rectangle{}, ErrInvalidOptions
+	}
+	left := math.Floor((bounds.LLX - grid.LLX) * scaleX)
+	top := math.Floor((grid.URY - bounds.URY) * scaleY)
+	right := math.Ceil((bounds.URX - grid.LLX) * scaleX)
+	bottom := math.Ceil((grid.URY - bounds.LLY) * scaleY)
+	maxInt := float64(int(^uint(0) >> 1))
+	minInt := -maxInt
+	if !finite(left, top, right, bottom) ||
+		left < minInt || top < minInt || right >= maxInt || bottom >= maxInt {
+		return image.Rectangle{}, ErrInvalidOptions
+	}
+	deviceBounds := image.Rect(int(left), int(top), int(right), int(bottom))
+	if deviceBounds.Empty() {
+		return image.Rectangle{}, ErrInvalidOptions
+	}
+	return deviceBounds, nil
+}
+
+// alignPageBoundsToRasterGrid expands selected bounds to pixel edges on the
  // same device-space grid used by full-document rendering.
 func alignPageBoundsToRasterGrid(bounds, grid document.Box, scaleX, scaleY float64) document.Box {
 	if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY,
@@ -427,10 +472,10 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
 	bottom := int(math.Ceil((surfaceBounds.URY - pageBounds.LLY) * scaleY))
 	sourceBounds := source.RGBA().Bounds()
-	left = maxRenderInt(left, 0)
-	top = maxRenderInt(top, 0)
-	right = minRenderInt(right, sourceBounds.Dx())
-	bottom = minRenderInt(bottom, sourceBounds.Dy())
+	left = maxRenderInt(left, sourceBounds.Min.X)
+	top = maxRenderInt(top, sourceBounds.Min.Y)
+	right = minRenderInt(right, sourceBounds.Max.X)
+	bottom = minRenderInt(bottom, sourceBounds.Max.Y)
 	if right <= left || bottom <= top {
 		return nil, ErrMissingPageBounds
 	}
@@ -438,10 +483,7 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	if maxPixels <= 0 {
 		maxPixels = raster.DefaultMaxPixels
 	}
-	crop := image.Rect(
-		sourceBounds.Min.X+left, sourceBounds.Min.Y+top,
-		sourceBounds.Min.X+right, sourceBounds.Min.Y+bottom,
-	)
+	crop := image.Rect(left, top, right, bottom)
 	// At the natural DPI, preserve the outward-rounded crop dimensions.
 	// A fractional page origin can legitimately add an edge pixel beyond
 	// ceil(page width/height * scale); resampling back to RasterDimensionsAt
