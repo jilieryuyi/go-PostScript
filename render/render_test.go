@@ -16868,3 +16868,89 @@ showpage
 			vectorIndex, imageIndex, textIndex, contentStream)
 	}
 }
+
+
+func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
+		"1 0.25 0.4 1 3 2 concat\n" +
+		"newpath 1 2 moveto 3 1 8 12 11 13 curveto 2 16 lineto closepath clip\n" +
+		"newpath 2 3 moveto 4 2 9 11 12 12 curveto 3 15 lineto closepath eoclip\n" +
+		"2 2 8 [2 0.5 1 3 1 2] <0a50a0f0> image\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with affine nested image clips: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<clipPath id=\"image-clip-"); got < 2 {
+		t.Fatalf("SVG contains %d image clip paths; want both nested clips: %s", got, svg)
+	}
+	imageStart := strings.Index(svg, "<image ")
+	if imageStart < 0 {
+		t.Fatalf("SVG image element is missing: %s", svg)
+	}
+	imageEnd := strings.Index(svg[imageStart:], ">")
+	if imageEnd < 0 {
+		t.Fatalf("SVG image element is unterminated: %s", svg)
+	}
+	imageTag := svg[imageStart : imageStart+imageEnd+1]
+	if !strings.Contains(imageTag, "clip-path=\"url(#image-clip-") ||
+		!strings.Contains(imageTag, "href=\"data:image/png;base64,") {
+		t.Fatalf("SVG image is missing its nested clip reference or embedded pixels: %s", imageTag)
+	}
+	transformStart := strings.Index(imageTag, "transform=\"matrix(")
+	if transformStart < 0 {
+		t.Fatalf("SVG image transform is missing: %s", imageTag)
+	}
+	var svgMatrix [6]float64
+	matrixText := imageTag[transformStart+len("transform=\"matrix("):]
+	if n, err := fmt.Sscanf(matrixText, "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse SVG affine image matrix (%d values, %v): %q", n, err, matrixText)
+	}
+	for i, value := range svgMatrix {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			t.Fatalf("SVG affine image matrix component %d is not finite: %v", i, value)
+		}
+	}
+	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; math.Abs(determinant) < 1e-9 {
+		t.Fatalf("SVG affine image matrix is singular: %v", svgMatrix)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with affine nested image clips: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("PDF image paint operation is missing: %s", pdf)
+	}
+	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
+		t.Errorf("PDF has %d clipping operations before image paint; want both nested clips", got)
+	}
+	var pdfMatrices [][6]float64
+	for _, line := range strings.Split(pdf[:paint], "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
+			pdfMatrices = append(pdfMatrices, matrix)
+		}
+	}
+	if len(pdfMatrices) == 0 {
+		t.Fatalf("PDF has no affine image matrix before paint: %s", pdf)
+	}
+	pdfMatrix := pdfMatrices[len(pdfMatrices)-1]
+	for i, value := range pdfMatrix {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			t.Fatalf("PDF affine image matrix component %d is not finite: %v", i, value)
+		}
+	}
+	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; math.Abs(determinant) < 1e-9 {
+		t.Fatalf("PDF affine image matrix is singular: %v", pdfMatrix)
+	}
+	if !strings.Contains(pdf, "/Subtype /Image") {
+		t.Errorf("PDF has no image XObject for affine clipped image")
+	}
+}
