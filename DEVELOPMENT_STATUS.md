@@ -1,3 +1,12 @@
+## Increment 4480 — fix compact PDF image reference field access
+
+- **Status:** COMPILER ERROR REPORTED BY USER FIXED IN MAIN; LOCAL VALIDATION PENDING.
+- Fixed `pdfPageImageSampleSet.sharePage` to read the unexported sample-slice fields `rgb`, `gray`, and `alpha` from `pdfImageSampleReference`. The compact-reference refactor had changed the struct fields to lowercase but left three canonical-buffer assignments using the old `pdfImageResource` field names.
+- No hashing, collision-check, or buffer-sharing behavior changed; this is a compile-only field-name correction.
+- Verified the current source no longer contains `existing.RGB`, `existing.Gray`, or `existing.Alpha` accesses in this file.
+- The user's latest `go test ./... -json -timeout=300s` failed during package compilation with zero tests run. This GitHub editing environment cannot execute Go tests or gofmt; the correction is not yet locally validated.
+- **Next:** rerun `go test ./... -json -timeout=300s` against latest `main`. If it passes, continue validating the canonical-font-object optimization; if it fails, address the next concrete compiler/test diagnostic first.
+
 ## Increment 4479 — verify shared PDF font encoding regression placement
 
 - **Status:** REGRESSION ASSERTION PLACEMENT CORRECTED; FULL LOCAL TEST VALIDATION STILL PENDING.
