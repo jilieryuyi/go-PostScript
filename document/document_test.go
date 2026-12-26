@@ -977,6 +977,30 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 	}
 }
 
+func TestParseDSCEmbeddedDocumentSkipsLineCountedDataAcrossMixedEndings(t *testing.T) {
+	payload := "%%EndDocument\\r%%Page: fake 1\\r\\n"
+	source := []byte("%!PS-Adobe-3.0\\r\\n" +
+		"%%BoundingBox: 0 0 100 100\\r" +
+		"%%BeginDocument: embedded.eps\\r\\n" +
+		"%%BeginData: 2 ASCII Lines\\r" +
+		payload +
+		"%%EndDocument\\r\\n" +
+		"%%Title: outer document\\r")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Title != "outer document" {
+		t.Fatalf("Title = %q, want outer document", info.Title)
+	}
+	if len(info.PageDetails) != 0 || info.Pages != 0 {
+		t.Fatalf("embedded line-counted payload leaked page metadata: %+v", info.PageDetails)
+	}
+	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 100}) {
+		t.Fatalf("document bounds = %+v, %v; want outer bounds", got, ok)
+	}
+}
+
 func TestParseDSCEmbeddedDocumentNestingLimit(t *testing.T) {
 	for _, tc := range []struct {
 		name string
