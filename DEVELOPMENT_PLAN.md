@@ -1,3 +1,11 @@
+## Increment 4684 — compare singular-CTM PDF strokes with Poppler (2026-12-27)
+
+- Add an optional independent-renderer regression using `pdftoppm`; skip clearly when Poppler is unavailable.
+- Rasterize PDFs generated from a rank-one-CTM EPS path and its explicit device-space equivalent for butt, round, and square caps.
+- Require matching page bounds and pixel-identical Poppler output, and require nonempty painted coverage so two blank pages cannot pass.
+- Run the full Go test suite after adding the test; separately report whether the optional Poppler branch actually ran.
+- **Status: IN_PROGRESS. Validation pending.**
+
 ## Increment 4683 — verify singular-CTM collapsed strokes across output backends (2026-12-27)
 
 - Add one EPS integration fixture containing a nonzero user-space segment collapsed by a rank-one CTM, followed by a visible segment. **Implemented** in `render/render_test.go` as `TestRenderEPSSingularCTMCollapsedSegmentPreservesFollowingStrokeAcrossBackends`.
