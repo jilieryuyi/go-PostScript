@@ -141,6 +141,13 @@ func validPDFImageResourceName(name string) bool {
 	}
 	return true
 }
+// isPDFTokenDelimiter reports the PDF delimiter characters and whitespace.
+func isPDFTokenDelimiter(value byte) bool {
+	return value == 0 || value == ' ' || value == '\t' || value == '\n' || value == '\f' || value == '\r' ||
+		value == '(' || value == ')' || value == '<' || value == '>' || value == '[' || value == ']' ||
+		value == '{' || value == '}' || value == '/' || value == '%'
+}
+
 // skipPDFTrivia advances over PDF whitespace and comments, stopping at limit.
 func skipPDFTrivia(data []byte, index, limit int) int {
 	if limit > len(data) { limit = len(data) }
@@ -158,7 +165,7 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 	if start >= limit { return 0, start, ErrInvalidOptions }
 	end := start
 	for end < limit && data[end] >= '0' && data[end] <= '9' { end++ }
-	if end == start || (end < limit && !isPDFDelimiter(data[end])) { return 0, end, ErrInvalidOptions }
+	if end == start || (end < limit && !isPDFTokenDelimiter(data[end])) { return 0, end, ErrInvalidOptions }
 	value, err := strconv.Atoi(string(data[start:end]))
 	if err != nil || value < 0 { return 0, end, ErrInvalidOptions }
 	return value, end, nil
