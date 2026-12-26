@@ -13504,9 +13504,13 @@ func TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode SVG embedded PNG: %v", err)
 	}
-	for index, point := range samplePoints {
+	if got := svgImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("SVG embedded PNG size = %v; want 2×2 source image", got)
+	}
+	svgSamplePoints := []image.Point{{X: 0, Y: 0}, {X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}}
+	for index, point := range svgSamplePoints {
 		if got := color.RGBAModel.Convert(svgImage.At(point.X, point.Y)).(color.RGBA); got != want[index] {
-			t.Errorf("SVG pixel (%d,%d) = %+v; want %+v", point.X, point.Y, got, want[index])
+			t.Errorf("SVG source pixel (%d,%d) = %+v; want %+v", point.X, point.Y, got, want[index])
 		}
 	}
 
