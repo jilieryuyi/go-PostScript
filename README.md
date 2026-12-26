@@ -29,6 +29,8 @@ Raster APIs now expose both single-page and page-snapshot entry points; `RenderP
 
 Build a practical, reusable PS/EPS document rendering and conversion engine in Go. Its primary job is to accept real-world PostScript and Encapsulated PostScript documents, interpret the language features needed by those documents, render their graphics faithfully, and export the result to common raster and vector/document formats.
 
+The CLI `-pages` option is applied during PNG, JPEG, SVG, and PDF rendering; unselected raster/vector pages are not encoded and retained before filtering. Multi-file outputs retain their original one-based page numbers, even when selectors are supplied out of order.
+
 The engine should be usable as both a CLI and an embeddable Go library. Prefer a Go-first implementation and keep rendering semantics independent of output encoders. External interpreters such as Ghostscript may be used as optional development/test oracles, but are not required at runtime unless a deliberate, documented backend decision is made.
 
 ### Product goals
