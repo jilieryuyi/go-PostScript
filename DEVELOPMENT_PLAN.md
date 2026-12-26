@@ -6873,3 +6873,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commits: `c540e2f76a414e2a53d17d06e5f96dd8998c2944`, `2430eee73f4873c1de6558099f703df8a578a254`.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The Increment 4297 changes have not been executed in this GitHub editing environment; run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: return to end-to-end conversion compatibility, with DSC-driven page selection and page metadata behavior as a candidate after validating this parser fix.
+
+## Increment 4298 — unify page selection across output backends (2026-12-26)
+
+- Extracted the existing PDF one-based page/range parser into shared selectPageIndices, preserving the established syntax and validation: empty means all pages; supported selectors include 2, 1-3, and 1,3-4; empty tokens, descending ranges, duplicates, non-positive values, and out-of-range pages are rejected.
+- Updated vector PDF generation to use the shared selector.
+- Added RenderPNGPageSelection, RenderJPEGPageSelection, and RenderSVGPageSelection, returning only the selected encoded page byte slices and setting Info.Pages to the selected count. JPEG retains the existing quality and background semantics.
+- Added a multi-page regression using three DSC-labelled pages. It exercises single-page PNG selection, disjoint JPEG selection, SVG range selection, decoded raster dimensions, and invalid selector cases. Existing PDF page-selection tests continue to cover the vector backend.
+- Implementation commits: f7634c1194be50e5e2a5a337e25c3a3af5d3f5f8, d3b502cc99ab1c42de7bd766b1ab30eb89653079.
+- Test commit: b5693ebe384b3054694e92936ec50a64014b1b35.
+- Validation: user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 4298 has not been executed in this GitHub editing environment; run gofmt -w render/selection.go render/pdf.go render/render_test.go, go test ./render -run 'PageSelection' -count=1, and the full suite.
+- Next: consider pushing page selection into page-delivery callbacks so unselected pages need not be cloned or encoded, then add end-to-end CLI page selection if the command interface supports it.
