@@ -425,3 +425,8 @@
 - Let renderer APIs validate explicit selections, then derive output numbering from the validated selector; derive all-page indices from the renderer result when no selector is supplied.
 - Add CLI integration coverage for selecting an undeclared trailing page across PNG, JPEG, SVG, and PDF.
 - Run focused CLI tests and the complete Go suite before closing this production fix.
+
+
+## Validation update — Increment 4379
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `f74651b63fa9d0b0e2f50cd38a824feb8192a151`, including the CLI execution-page-count regression across all four output formats.
