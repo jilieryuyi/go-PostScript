@@ -1090,3 +1090,11 @@
 - Commits: 41b646d7 (graphics implementation), 6405b5ff (VM operator), d1929b06 (integration test), d684cc84 (documentation).
 - Validation: the user reported go test ./... -json -timeout=300s passed on the preceding revision. This increment has not been executed in a Go runtime in this editing session; run gofmt -w graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go, focused go test ./vm -run 'TestRectFillOperatorArrayFillsAllRectangles|TestRectClipOperator' -count=1, then go test ./... -json -timeout=300s. Do not mark the increment verified until those commands pass.
 - Next: implement the matching rectangle-array form for rectstroke, including the optional matrix operand and all-or-nothing validation, then validate scalar and array paint parity across raster, SVG, and PDF backends.
+
+
+## Increment 4468 — reject oversized PDF alpha resource names
+
+- Fixed `parsePDFAlphaResourceName` to reject parsed values above 255 before converting to `uint8`; this prevents values such as 256 from wrapping to 0 and being accepted as canonical ExtGState names.
+- Extended canonical-name validation, parser boundary, and resource-discovery regression coverage with `/GS999` in addition to `/GS256`.
+- Commits: `c292adf8a63a1836bc59fb98d7fac0fbd3455863` (range check), `031ae5e3d7c83d07e16f10a791ba477760e5dafe` (regressions).
+- Validation: not run in this editing environment. Run `go test ./render -run 'TestValidatePDFAlphaReferencesRejectsNonCanonicalNames|TestParsePDFAlphaResourceName|TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts|TestBuildVectorPagesPDFRejectsInvalidPageLocalAlphaReferences' -count=1`, then `go test ./...`. The reported failure is not considered resolved until these commands pass.
