@@ -30910,3 +30910,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt on `document/document_test.go`.
 - [ ] Run the focused preview-isolation regression, document package tests, full Go suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision, before this regression was added.
+
+
+## Increment 4713 — DOS EPS section ordering and integer boundaries (2026-12-27)
+
+- [x] Added a valid DOS EPS fixture where the WMF preview precedes the PostScript section; assert exact extraction and DSC metadata.
+- [x] Added `uint32` maximum offset/length cases for PostScript, WMF, and TIFF sections; require deterministic `ErrInvalidEPSHeader` rather than overflow or panic.
+- [x] Added truncation coverage for every DOS EPS header length from 4 through 29 bytes.
+- [ ] Run gofmt on `document/document_test.go`.
+- [ ] Run focused DOS EPS tests, document package tests, full Go suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision (`c3ca7c1`), before these cases were added.
