@@ -1039,3 +1039,10 @@
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Reset the active page metadata scope at `%%Trailer` so trailing page-level bounding-box comments cannot overwrite the final page's bounds.
 - Acceptance: regression test preserves page-section `%%PageBoundingBox` and `%%PageHiResBoundingBox` when similarly named comments occur in the trailer; focused and full Go test suites pass.
+
+## Increment 4461 — validate DSC PageOrder metadata
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Accept only the DSC values `Ascend`, `Descend`, and `Special`; reject empty, unknown, malformed, or conflicting repeated declarations while allowing identical repeats.
+- Do not infer or enforce physical page order from the declaration; `Special` explicitly permits non-sequential ordering.
+- Acceptance: valid-value, malformed-value, duplicate-consistency regressions and full Go test suite pass.
