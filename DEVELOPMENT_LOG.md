@@ -16665,3 +16665,11 @@ The initial inventory note overstated the object package production-file count. 
 - Applied fractional Decode mapping `[0.25 0.75]` and asserted all six expected decoded gray samples in PNG, SVG's embedded PNG, and PDF. JPEG uses a lossy-encoding tolerance.
 - Test commit: `27f83bf754cbbc73cb33cf60602101b409e9235c`.
 - The new test has not been executed in a Go runtime; the user's pass predates this test commit.
+
+
+## 2026-12-26 — Increment 4264: packed DeviceRGB Decode across backends
+
+- Added a 2×2, 2-bit packed DeviceRGB ImageType 1 EPS fixture with independently byte-aligned rows (`1b 90 c6 c0`) and per-channel fractional Decode ranges.
+- Added PNG/SVG embedded PNG pixel assertions, JPEG tolerance checks, and exact PDF DeviceRGB stream validation.
+- Test commit: `a8abd1645a399ec8090896dcf9646f7d97276377`.
+- Increment 4263 packed DeviceGray and Increment 4264 packed DeviceRGB tests are both pending execution; no Go test result is claimed for either new test.
