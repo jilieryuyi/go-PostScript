@@ -3974,3 +3974,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Corrected `sharePage` to pass RGB/Gray/alpha map values to `sharePDFImageSamplePlane`; its signature accepts a map value, not a pointer to a map. This resolves the three reported compile-time type mismatches without changing sample identity semantics.
 - Full-suite validation remains pending on this revision; the user-reported run failed during package compilation with zero test cases executed.
+
+
+## 2026-12-26 — sample-plane test representation correction
+
+- Updated tests to match the current digest-to-reference-slice map representation; removed stale references to `pdfImageSamplePlaneIndex`, `canonical`, and `collisions`.
+- Reworked collision-bucket regression to assert mismatching payloads are not reused and identical payloads in the same bucket are canonicalized.
+- Test execution remains pending; the user-reported failure occurred during test compilation with zero cases run.

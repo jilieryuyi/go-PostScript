@@ -17067,3 +17067,12 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the helper signature and dimension-aware digest/equality behavior unchanged; this is a narrow compile correction.
 - **Validation pending:** no Go execution runtime is available in this GitHub editing session. The reported full-suite run failed at compilation; run the focused render regression and `go test ./... -json -timeout=300s` against this commit.
 - Next: continue P0 affine-stroke reconciliation across Graphics, SVG, and PDF after the build is green.
+
+
+## Increment 4557 — align sample-plane tests with slice-bucket index
+
+- Reconciled render tests with the production representation: sample-plane indexes are `map[digest][]pdfImageSamplePlaneReference`, not the removed `pdfImageSamplePlaneIndex` wrapper.
+- Updated the reference-count helper to sum bucket lengths and rewrote the deterministic digest-bucket regression to pre-seed a mismatching payload, then verify that matching samples are appended and subsequently canonicalized by byte equality.
+- This fixes the reported package compile errors without changing production behavior or weakening collision handling.
+- **Validation pending:** GitHub-only editing did not execute Go tests. Run `go test ./render -run 'TestPDFImageSamplePlaneIndexHandlesDigestCollisions|TestPDFPageImageSampleSet|TestPDFImageSampleSharing' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`.
+- Next: once the build is green, resume P0 affine-stroke consistency across Graphics, SVG, and PDF.

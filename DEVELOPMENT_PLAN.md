@@ -1720,3 +1720,8 @@ Increment 4555 adds a regression for dimension-aware PDF sample-plane sharing: i
 ## Build-fix note — 2026-12-26
 
 The PDF image sample-sharing implementation now passes each initialized plane index as a map value to the canonicalization helper. This corrects the compile-time pointer/map mismatch reported for RGB, Gray, and alpha planes. Re-run the full Go suite after this change; the earlier failed build did not execute tests.
+
+
+## Build-fix note — 2026-12-26 (sample-plane test index)
+
+The sample-plane production index is a map from digest to reference slices. Tests now use that exact representation and validate collision-bucket byte equality; the obsolete wrapper type is no longer referenced. Re-run focused render tests and the full suite before proceeding with affine-stroke implementation.
