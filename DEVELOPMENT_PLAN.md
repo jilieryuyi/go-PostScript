@@ -1,3 +1,10 @@
+## Increment 4754 — preserve sub-micro precision in PDF stroke state (2026-12-27)
+
+- Replace fixed six-decimal serialization of PDF stroke width (`w`) and miter limit (`M`) with `pdfFormatPreciseNumber` in both combined fill/stroke and independent stroke paths.
+- Add a direct PDF content-stream regression with a 0.0000004 stroke width and 2.0000004 miter limit, ensuring values smaller than one micro-unit are not rounded away.
+- **Validation: pending.** The user-reported full-suite pass applies to the parent revision before Increments 4753 and 4754. Run both focused regressions and the full suite on the current main revision; also run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Serializer commit: `7cf2233`; regression commit: `df63b27`.
+
 ## Increment 4753 — preserve sub-micro precision in PDF page geometry (2026-12-27)
 
 - Reuse `pdfFormatPreciseNumber` for vector PDF page MediaBox dimensions, raster PDF MediaBox dimensions, and raster-page placement matrices instead of hard-coded six-decimal formatting.
