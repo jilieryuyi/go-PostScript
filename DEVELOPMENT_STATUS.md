@@ -4360,3 +4360,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported full-suite pass applies to parent HEAD `274aa2b22de38617c4d02cdaee4eff69d533b4e2` (Increment 4624).
 - **Status: COMMITTED; VALIDATION PENDING** for the new test.
 - Next: run the focused test and full suite; then verify raster PNG output and decoded PDF image/soft-mask streams for the same fixture.
+
+
+## Increment 4626 — serialized PDF partial-alpha sample verification (2026-12-27)
+
+- Extended the reflected/sheared partial-alpha image test to build a PDF and inflate its actual FlateDecode DeviceRGB and DeviceGray soft-mask streams.
+- The serialized PDF RGB and alpha bytes are checked against the in-memory resource planes and each original unassociated RGBA source sample.
+- User-reported full-suite pass applies to parent HEAD `23197b9a26b730aabd7e5557adb6d23603737dd7` (Increment 4625).
+- **Status: COMMITTED; VALIDATION PENDING** for Increment 4626.
+- Next: validate the new serialized-stream checks, then identify a supported end-to-end raster input that carries alpha instead of assuming PostScript `colorimage` has alpha semantics.
