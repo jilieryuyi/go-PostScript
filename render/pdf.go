@@ -2196,8 +2196,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	nextObject := 3 + 2*len(pages)
 	serializedPages := make([]pdfVectorPage, len(pages))
 	copy(serializedPages, pages)
-	sharedImages := make(map[[32]byte][]pdfImageResource)
-	sharedSoftMasks := make(map[[32]byte][]pdfSoftMaskReference)
+	sharedImages := make(map[[32]byte]pdfImageResource)
+	imageCollisions := make(map[[32]byte][]pdfImageResource)
+	sharedSoftMasks := make(map[[32]byte]pdfSoftMaskReference)
+	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
 	for pageIndex, page := range pages {
@@ -2285,11 +2287,16 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			)
 			var existingImage pdfImageResource
 			imageShared := false
-			for _, candidate := range sharedImages[digest] {
+			if candidate, ok := sharedImages[digest]; ok {
 				if pdfImageResourcesEqual(candidate, *image) {
-					existingImage = candidate
-					imageShared = true
-					break
+					existingImage, imageShared = candidate, true
+				} else {
+					for _, collision := range imageCollisions[digest] {
+						if pdfImageResourcesEqual(collision, *image) {
+							existingImage, imageShared = collision, true
+							break
+						}
+					}
 				}
 			}
 			if imageShared {
@@ -2303,23 +2310,38 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				maskDigest := pdfImageResourceDigestParts(
 					image.Width, image.Height, true, sha256.Sum256(nil), alphaDigest,
 				)
+				maskReference := pdfSoftMaskReference{width: image.Width, height: image.Height, alpha: image.Alpha}
 				maskShared := false
-				for _, candidate := range sharedSoftMasks[maskDigest] {
+				if candidate, ok := sharedSoftMasks[maskDigest]; ok {
 					if pdfSoftMaskResourcesEqual(candidate, image.Width, image.Height, image.Alpha) {
 						image.SoftMaskObjectNumber = candidate.object
 						maskShared = true
-						break
+					} else {
+						for _, collision := range softMaskCollisions[maskDigest] {
+							if pdfSoftMaskResourcesEqual(collision, image.Width, image.Height, image.Alpha) {
+								image.SoftMaskObjectNumber = collision.object
+								maskShared = true
+								break
+							}
+						}
 					}
 				}
 				if !maskShared {
 					image.SoftMaskObjectNumber = nextObject
 					nextObject++
-					sharedSoftMasks[maskDigest] = append(sharedSoftMasks[maskDigest], pdfSoftMaskReference{
-						width: image.Width, height: image.Height, alpha: image.Alpha, object: image.SoftMaskObjectNumber,
-					})
+					maskReference.object = image.SoftMaskObjectNumber
+					if _, exists := sharedSoftMasks[maskDigest]; exists {
+						softMaskCollisions[maskDigest] = append(softMaskCollisions[maskDigest], maskReference)
+					} else {
+						sharedSoftMasks[maskDigest] = maskReference
+					}
 				}
 			}
-			sharedImages[digest] = append(sharedImages[digest], *image)
+			if _, exists := sharedImages[digest]; exists {
+				imageCollisions[digest] = append(imageCollisions[digest], *image)
+			} else {
+				sharedImages[digest] = *image
+			}
 		}
 	}
 	objectCount := nextObject - 1
