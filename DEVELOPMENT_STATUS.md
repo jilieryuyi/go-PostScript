@@ -4117,3 +4117,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Checks SVG/PDF subpath counts and the serialized square cap, bevel join, and miter limit values, guarding against backend drift in stroke-style state while dash geometry is expanded.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed in this environment; validation of this commit remains pending.
 - Next: add an explicit zero-length dash-entry matrix (especially zero-length off intervals) and exercise native and flattened paths through both vector serializers; then compare EPS fixtures across raster/SVG/PDF output.
+
+
+## Increment 4580 — tiny positive dash intervals and zero-entry consistency
+
+- Added `TestDashPathPreservesTinyPositiveIntervalsForFlattenedAndNativeLines`: a 25-period line with 5e-13 on/off intervals must produce 25 equal visible runs in both flattened and native-line representations.
+- Fixed flattened dash phase advancement to skip only genuinely zero-length entries, not all entries below an absolute 1e-12 threshold. Replaced the same absolute cutoff in segment traversal with a scale-relative endpoint ULP tolerance and compensated position accumulation, matching the native path's protection against endpoint-rounding tails.
+- Existing zero-on and zero-off alternation coverage remains in place for both flattened and native line paths; native cubic zero-gap continuity remains separately covered.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression and implementation change have not been independently executed in this environment; run the full suite before treating this increment as verified.
+- Next: extend the zero-entry matrix to phase offsets at exact boundaries, then verify EPS fixtures across raster/SVG/PDF outputs with pixel and vector-structure comparisons.
