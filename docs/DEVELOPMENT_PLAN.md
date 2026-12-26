@@ -11485,3 +11485,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user-reported failure is explained by invalid test PostScript. The correction is committed, but no Go tests have been executed in this environment.
 - **Commit:** `82bd10b9df3a9629adf5e851aa4ed19b1d8bc9f3`.
 - **Next:** verify the corrected fixture through the focused and full test suites, then continue device-space corner and decoded-sample comparisons.
+
+### Increment 4388 — construct affine concat matrix through VM array operators (2026-12-26)
+
+- [x] Revisit the repeated `concat` type failure after the literal-array fixture correction; the user confirms the same regression still fails.
+- [x] Avoid relying on literal-array evaluation in this integration fixture: push six numeric components, allocate a six-element array, and populate it with `6 array astore` before `concat`.
+- [x] Keep the intended affine CTM and all nested clipping/sheared-image assertions unchanged.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` on this revision.
+- **Validation:** the repeated failure demonstrates that the prior literal-array-only correction did not resolve the user's runtime result. The dynamic-array fixture is committed but not executed in this environment; confirm it before treating the regression as fixed.
+- **Commits:** `82bd10b9df3a9629adf5e851aa4ed19b1d8bc9f3` (initial literal-array correction), `49d1d4f2794e7d6ad76c82fccbeba790e320c19d` (dynamic array construction).
+- **Next:** if the dynamic `astore` form still fails, isolate parser-to-VM array materialization with a minimal render test and fix that underlying path rather than changing the affine test further.
