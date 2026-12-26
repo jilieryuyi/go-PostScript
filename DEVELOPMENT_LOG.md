@@ -17570,3 +17570,13 @@ The initial inventory note overstated the object package production-file count. 
 - Recorded Increment 4631 as completed: nested clipping snapshots from vector, text, and image paint accessors remain detached when callers mutate nested clip rules, path points, cubic controls, and endpoints.
 - Validation provenance is user-reported; this session did not independently execute Go tests.
 - Next work: audit vector paint snapshot ownership for nested path geometry and dash arrays, and add focused coverage only where needed.
+
+
+## 2026-12-27 — Increment 4632: vector dash snapshot ownership
+
+- Extended `TestPaintOperationsPreserveVectorPathSnapshots` in the existing `graphics/state_test.go` file.
+- The test now records dash pattern `[3 2 1]` and phase `0.5`, mutates the returned `DashArray`, and checks a fresh `Operations()` call still returns the original pattern.
+- This covers detached ownership of the vector paint snapshot's additional mutable slice without introducing a new test file.
+- Commit: `8bbd76153d27c277fa128905467b0902fb1743fa`.
+- **Validation: PENDING**; the previously reported full-suite pass predates this commit and is not claimed as validation of this new test.
+- Next: run the focused graphics test and full suite.
