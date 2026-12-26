@@ -4919,3 +4919,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added byte-by-byte mutations across DOS EPS header fields and checksum bytes, asserting consistent `ErrInvalidEPSHeader` from `ExtractPostScript`, `Parse`, and `LoadProgram`.
 - Added `0xFFFF` ignored-checksum cases to ensure malformed section descriptors are still rejected even when checksum verification is disabled.
 - No production code changed. Validation pending: gofmt, focused/document tests, full Go suite, and go vet.
+
+
+## Increment 4715 — malformed DOS EPS backend failure atomicity
+
+- Added a malformed DOS EPS fixture and verified rejection through Render plus PNG, JPEG, SVG, PDF, PDF page-selection, and multi-page PNG/JPEG/SVG entrypoints.
+- Writer-based entrypoints must return `document.ErrInvalidEPSHeader` without writing partial output; `Render` must not return a surface.
+- No production code changed. Validation pending: gofmt, focused/render/document tests, full suite, and go vet.
