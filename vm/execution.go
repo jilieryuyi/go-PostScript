@@ -1181,13 +1181,13 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		}
 	}
 	defer func() {
-		if executeErr != nil && errors.Is(executeErr, ErrExecutionLimit) {
+		if executeErr != nil {
 			if marker, ok := currentObject.Value.(*executionMarker); hasCurrentObject && currentObject.Kind == object.InvalidKind && ok {
 				cleanupImageSourceOperands(marker)
 			} else {
-				// If budget exhaustion occurs inside the procedure body (for
-				// example while charging an operator or literal), its image
-				// continuation is still pending below the current work item.
+				// Any failure inside a data-source procedure aborts its pending
+				// image continuation. Discard procedure temporaries back to the
+				// caller boundary, not just when the execution budget is spent.
 				for index := executionStack.Len() - 1; index >= 0; index-- {
 					pending := executionStack.values[index]
 					if pending.Kind != object.InvalidKind {
