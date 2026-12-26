@@ -3655,10 +3655,10 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 			if !finite(strokeWidth) || strokeWidth < 0 {
 				return nil, nil, nil, ErrInvalidOptions
 			}
-			fmt.Fprintf(&content, "%.6f w\n", strokeWidth)
+			fmt.Fprintf(&content, "%s w\n", pdfFormatPreciseNumber(strokeWidth))
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
-			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
+			fmt.Fprintf(&content, "%s M\n", pdfFormatPreciseNumber(miterLimit))
 			content.WriteString("[] 0 d\n")
 			for _, clipPath := range operation.ClipPaths {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil {
@@ -3720,10 +3720,10 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 			if !finite(strokeWidth) || strokeWidth < 0 {
 				return nil, nil, nil, ErrInvalidOptions
 			}
-			fmt.Fprintf(&content, "%.6f w\n", strokeWidth)
+			fmt.Fprintf(&content, "%s w\n", pdfFormatPreciseNumber(strokeWidth))
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
-			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
+			fmt.Fprintf(&content, "%s M\n", pdfFormatPreciseNumber(miterLimit))
 			content.WriteString("[] 0 d\n")
 			for _, clipPath := range strokeClips {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil {
