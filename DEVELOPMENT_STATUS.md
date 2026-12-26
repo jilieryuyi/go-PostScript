@@ -1,3 +1,17 @@
+## Validation update — Increment 4496
+
+- **Status:** USER-REPORTED FULL-SUITE PASS.
+- User reports `go test ./... -json -timeout=300s` passed after the Increment 4496 rectfill rotation and negative-dimension regression work.
+- This report applies to the tested revision before Increment 4497.
+
+## Increment 4497 — rectstroke line-style fidelity
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Added `TestRenderRectStrokePreservesLineStyleAcrossBackends`.
+- Exercises a styled rectangle outline with non-default line width, square caps, bevel joins, miter limit, and blue stroke color.
+- Checks raster edge/interior pixels, SVG stroke attributes, and PDF stroke operators.
+- Run gofmt, the focused test, full suite, and go vet before marking verified.
+
 ## Increment 4495 — cross-backend rectangle-array fill fidelity
 
 - **Status:** USER-REPORTED FULL-SUITE PASS.
