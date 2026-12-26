@@ -15594,6 +15594,121 @@ newpath 1 1 moveto 10 10 lineto
 }
 
 
+// A DSC page-count declaration and its %%Page metadata are advisory: the
+// interpreter's delivered pages determine actual output counts and selection.
+func TestDeclaredDSCPageCountDoesNotLimitDeliveredPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 1
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: declared-one 1
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 10 scalefont setfont
+2 10 moveto (A) show
+showpage
+%%Page: declared-two 2
+0 0 1 setrgbcolor 10 1 8 8 rectfill
+/Courier findfont 10 scalefont setfont
+11 10 moveto (B) show
+showpage
+0 1 0 setrgbcolor 5 10 8 8 rectfill
+/Times-Roman findfont 10 scalefont setfont
+6 19 moveto (C) show
+%%EOF
+`)
+	options := Options{Width: 40, Height: 40}
+
+	metadata, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("document.Parse: %v", err)
+	}
+	if metadata.Pages != 1 || len(metadata.PageDetails) != 2 {
+		t.Fatalf("DSC metadata pages=%d page sections=%d; want declared 1 and two %%Page sections",
+			metadata.Pages, len(metadata.PageDetails))
+	}
+
+	fullRaster, rasterInfo, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages: %v", err)
+	}
+	if len(fullRaster) != 3 || rasterInfo.Pages != 3 || rasterInfo.Pages == metadata.Pages {
+		t.Fatalf("raster actual pages=%d info.Pages=%d, DSC declared=%d; want 3 actual pages",
+			len(fullRaster), rasterInfo.Pages, metadata.Pages)
+	}
+
+	fullPNG, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, options, "3")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection(3): %v", err)
+	}
+	if len(fullPNG) != 3 || pngInfo.Pages != 3 || len(selectedPNG) != 1 ||
+		selectedPNGInfo.Pages != 1 || !bytes.Equal(selectedPNG[0], fullPNG[2]) {
+		t.Fatalf("PNG declared/actual page mismatch: full=%d/%d selected=%d/%d; want 3/3 and selected page 3 parity",
+			len(fullPNG), pngInfo.Pages, len(selectedPNG), selectedPNGInfo.Pages)
+	}
+
+	fullJPEG, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 95, color.White, options, "3")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection(3): %v", err)
+	}
+	if len(fullJPEG) != 3 || jpegInfo.Pages != 3 || len(selectedJPEG) != 1 ||
+		selectedJPEGInfo.Pages != 1 || !bytes.Equal(selectedJPEG[0], fullJPEG[2]) {
+		t.Fatalf("JPEG declared/actual page mismatch: full=%d/%d selected=%d/%d; want 3/3 and selected page 3 parity",
+			len(fullJPEG), jpegInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages)
+	}
+
+	fullSVG, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, "3")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection(3): %v", err)
+	}
+	if len(fullSVG) != 3 || svgInfo.Pages != 3 || len(selectedSVG) != 1 ||
+		selectedSVGInfo.Pages != 1 || !bytes.Equal(selectedSVG[0], fullSVG[2]) {
+		t.Fatalf("SVG declared/actual page mismatch: full=%d/%d selected=%d/%d; want 3/3 and selected page 3 parity",
+			len(fullSVG), svgInfo.Pages, len(selectedSVG), selectedSVGInfo.Pages)
+	}
+	if !strings.Contains(string(selectedSVG[0]), ">C</text>") ||
+		strings.Contains(string(selectedSVG[0]), ">A</text>") ||
+		strings.Contains(string(selectedSVG[0]), ">B</text>") {
+		t.Fatalf("selected SVG page 3 does not isolate trailing glyph C: %s", selectedSVG[0])
+	}
+
+	var fullPDF, selectedPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "3")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(3): %v", err)
+	}
+	if fullPDFInfo.Pages != 3 || strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 ||
+		selectedPDFInfo.Pages != 1 || strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 {
+		t.Fatalf("PDF declared/actual page mismatch: full=%d selected=%d; want 3 and 1",
+			fullPDFInfo.Pages, selectedPDFInfo.Pages)
+	}
+	if !strings.Contains(selectedPDF.String(), "(C) Tj") &&
+		!strings.Contains(selectedPDF.String(), "<43> Tj") {
+		t.Fatalf("selected PDF page 3 is missing glyph C: %s", selectedPDF.String())
+	}
+	if strings.Contains(selectedPDF.String(), "(A) Tj") ||
+		strings.Contains(selectedPDF.String(), "<41> Tj") ||
+		strings.Contains(selectedPDF.String(), "(B) Tj") ||
+		strings.Contains(selectedPDF.String(), "<42> Tj") {
+		t.Fatalf("selected PDF page 3 leaked earlier-page text: %s", selectedPDF.String())
+	}
+}
+
 // Explicit showpage calls must deliver blank pages even when they contain no
 // visible pixels. State-only operators on a blank page must not cause it to be
 // merged with its neighbors or omitted by any selected-page backend.
