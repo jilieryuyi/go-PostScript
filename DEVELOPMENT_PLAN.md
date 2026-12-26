@@ -6663,3 +6663,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Fix commits: a87b520ae04be6c6c44a1ccadd140e80b1329e71 and 0f1b3610a5691efa5a5b7181c38b32651e70e7ee.
 - Validation: this GitHub-only session did not execute gofmt or Go tests. Run gofmt on `render/pdf.go` and `render/render_test.go`, then run the three reported tests and `go test ./... -json -timeout=300s`.
 - Next: after the suite passes, run the repeated/unique raster PDF benchmark and review whether digest computation is justified for unique pages.
+
+
+### Increment 4285 follow-up — correct page-local object expectations
+
+- Re-inspection confirmed the supplied failure output still reflects the pre-fix assertions (the old parser error text and page-object-7 lookup), whereas current main already contains the dynamic `Im1`/`Im2` parser and the bounded object-count guard.
+- Audited the current serializer's two-phase allocation: page/content objects are allocated first (3/4 and 5/6), then unique image resources (7/8 for the first page's RGB/soft mask and 9 for the second opaque image). Corrected the page-local test's expected second content object from 8 to 6, expected image objects to 7 and 9, and resolve the first mask reference from the image dictionary rather than assuming an object number.
+- Follow-up test commit: fd4e5f0a2ce289c1773deb9f7b152ffe6baf9be7.
+- Validation remains pending in a Go-capable checkout: run gofmt and the targeted tests plus the full suite. The reported logs should be checked against the latest main revision; they do not include the prior test-source fixes.
