@@ -1,3 +1,11 @@
+## Increment 4659 — closed dash-seam join-style coverage (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4658.
+- Extended `TestVectorBackendsPreserveClosedDashSeamAndStrokeStyle` to run the same closed-contour dash-seam fixture for miter, round, and bevel joins.
+- Each subtest retains assertions for seam-merged dash geometry, ten emitted dash runs, square caps, and miter limit; SVG join attributes and PDF `j` operators must now match all three configured join styles.
+- This is a serialization regression for the join-style dimension at the closed dash seam; it does not claim pixel-level SVG/PDF renderer equivalence.
+- New test pending validation. This GitHub editing session has not run Go tests, gofmt, race, fuzz, or vet.
+
 ## Increment 4658 — affine closed-subpath seam join regression (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` passes on the revision containing Increments 4656/4657.
