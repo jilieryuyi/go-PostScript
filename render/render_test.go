@@ -13729,16 +13729,24 @@ func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
 		t.Fatalf("Im2 paint count = %d; want 1 placement for distinct alpha samples", got)
 	}
 	var matrices [][6]float64
-	for _, line := range strings.Split(string(content), "\n") {
-		if !strings.HasSuffix(strings.TrimSpace(line), " cm") {
+	lines := strings.Split(string(content), "\n")
+	for index, line := range lines {
+		if !strings.HasPrefix(strings.TrimSpace(line), "/Im") || !strings.HasSuffix(strings.TrimSpace(line), " Do") {
 			continue
 		}
-		var matrix [6]float64
-		count, scanErr := fmt.Sscanf(strings.TrimSuffix(strings.TrimSpace(line), " cm"),
-			"%f %f %f %f %f %f",
-			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
-		if scanErr == nil && count == len(matrix) {
-			matrices = append(matrices, matrix)
+		for previous := index - 1; previous >= 0; previous-- {
+			transform := strings.TrimSpace(lines[previous])
+			if !strings.HasSuffix(transform, " cm") {
+				continue
+			}
+			var matrix [6]float64
+			count, scanErr := fmt.Sscanf(strings.TrimSuffix(transform, " cm"),
+				"%f %f %f %f %f %f",
+				&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5])
+			if scanErr == nil && count == len(matrix) {
+				matrices = append(matrices, matrix)
+			}
+			break
 		}
 	}
 	wantMatrices := [][6]float64{{1, 0, 0, 1, 1, 0}, {2, 0, 0, 2, 3, 0}, {1, 0, 0, 1, 5, 0}}
