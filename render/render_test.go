@@ -12688,6 +12688,31 @@ func TestSVGClipRuleRejectsUnknownValues(t *testing.T) {
 			}
 		})
 	}
+
+	invalidClip := []graphics.ClipRegion{{Path: path, Rule: graphics.ClipRule(255)}}
+	validImage := &graphics.ImageOperation{
+		Pixels: image.NewRGBA(image.Rect(0, 0, 1, 1)),
+		Matrix: graphics.Identity(),
+		ClipPaths: invalidClip,
+	}
+	validText := &graphics.TextOperation{
+		Text: "A", FontName: "Helvetica",
+		Matrix: graphics.Identity(),
+		ClipPaths: invalidClip,
+	}
+	for _, tt := range []struct {
+		name  string
+		event paintEvent
+	}{
+		{name: "image clip rule", event: paintEvent{image: validImage}},
+		{name: "text clip rule", event: paintEvent{text: validText}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := renderSVGDocumentWithViewport([]paintEvent{tt.event}, 2, 2, "", 2); err != ErrInvalidOptions {
+				t.Fatalf("renderSVGDocumentWithViewport error = %v, want %v", err, ErrInvalidOptions)
+			}
+		})
+	}
 }
 
 func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
