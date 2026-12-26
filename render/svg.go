@@ -353,7 +353,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				if err := xml.EscapeText(escapedText, []byte(run.text)); err != nil {
 					return err
 				}
-				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
+				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
 					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
 					run.origin.X, run.origin.Y, clipAttribute, escapedText.String())
