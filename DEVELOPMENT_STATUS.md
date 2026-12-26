@@ -3136,3 +3136,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production code change: this increment adds parity regression coverage for the signed rectangle geometry already preserved by the graphics state implementation.
 - **Validation:** the user-reported full-suite pass is a pre-change baseline. The six new backend parity subtests have not been executed in this session; no local Go runtime is available here.
 - **Next:** add source-interpreter coverage that drives negative-dimension rectangles through VM operators under translated/rotated/sheared CTMs, then compare page-local vector output and inspect any real discrepancy before changing production code.
+
+
+- **Fixture follow-up:** commit `c7c8e99c8937085321204e19b39c81cf550182fd` corrected the generated Go string literals in the new parity test (SVG attribute quotes and PostScript source newlines); the corrected test source was re-fetched and inspected on `main`.
