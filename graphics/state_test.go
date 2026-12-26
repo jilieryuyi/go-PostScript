@@ -33,6 +33,54 @@ func TestFillClosedRectangle(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(0,0);got.R!=0||got.G!=0||got.B!=0{t.Fatalf("exterior pixel = %+v",got)}
 }
 
+func TestTransformSubpathsTransformsPointsAndNativeSegments(t *testing.T) {
+	path := []Subpath{{
+		Points: []Point{{X: 1, Y: 2}, {X: 7, Y: 8}},
+		Segments: []PathSegment{
+			{Command: PathSegmentCubic, Control1: Point{X: 2, Y: 3}, Control2: Point{X: 4, Y: 5}, End: Point{X: 7, Y: 8}},
+		},
+		Closed: true,
+	}}
+	matrix := Matrix{A: 2, B: 1, C: -1, D: 3, TX: 5, TY: -4}
+	got, ok := TransformSubpaths(path, matrix)
+	if !ok {
+		t.Fatal("TransformSubpaths rejected finite path geometry")
+	}
+	if want := (Point{X: 5, Y: 3}); got[0].Points[0] != want {
+		t.Fatalf("first point = %+v; want %+v", got[0].Points[0], want)
+	}
+	segment := got[0].Segments[0]
+	if want := (Point{X: 6, Y: 7}); segment.Control1 != want {
+		t.Fatalf("first cubic control = %+v; want %+v", segment.Control1, want)
+	}
+	if want := (Point{X: 5, Y: 27}); segment.Control2 != want {
+		t.Fatalf("second cubic control = %+v; want %+v", segment.Control2, want)
+	}
+	if !got[0].Closed || path[0].Points[0] != (Point{X: 1, Y: 2}) || path[0].Segments[0].Control1 != (Point{X: 2, Y: 3}) {
+		t.Fatal("TransformSubpaths changed source geometry or lost contour closure")
+	}
+}
+
+func TestTransformSubpathsRejectsInvalidOrOverflowingGeometry(t *testing.T) {
+	tests := []struct {
+		name string
+		path []Subpath
+		matrix Matrix
+	}{
+		{name: "non-finite matrix", path: []Subpath{{Points: []Point{{X: 1, Y: 2}}}}, matrix: Matrix{A: math.NaN(), D: 1}},
+		{name: "overflowing point", path: []Subpath{{Points: []Point{{X: math.MaxFloat64, Y: 1}}}}, matrix: Matrix{A: 2, D: 1}},
+		{name: "overflowing cubic control", path: []Subpath{{Segments: []PathSegment{{Command: PathSegmentCubic, Control1: Point{X: math.MaxFloat64}, End: Point{X: 1}}}}}, matrix: Matrix{A: 2, D: 1}},
+		{name: "unknown segment", path: []Subpath{{Segments: []PathSegment{{Command: 'Q', End: Point{X: 1, Y: 1}}}}}, matrix: Identity()},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got, ok := TransformSubpaths(test.path, test.matrix); ok || got != nil {
+				t.Fatalf("TransformSubpaths = (%v, %t); want (nil, false)", got, ok)
+			}
+		})
+	}
+}
+
 func TestMatrixInverseRoundTripsAffinePoints(t *testing.T) {
 	matrix := Matrix{A: 2, B: 1, C: 0.5, D: 3, TX: 7, TY: -4}
 	inverse, ok := matrix.Inverse()
