@@ -14703,6 +14703,27 @@ showpage
 		if !visible { t.Fatalf("full PNG page %d contains no visible image pixels; check the fixture image matrix",index+1) }
 	}
 
+	allJPEG, _, err := RenderJPEGPages(source, 95, color.White, Options{})
+	if err != nil { t.Fatalf("RenderJPEGPages: %v", err) }
+	selectedJPEG, _, err := RenderJPEGPageSelection(source, 95, color.White, Options{}, "2")
+	if err != nil { t.Fatalf("RenderJPEGPageSelection: %v", err) }
+	if len(allJPEG) != 2 || len(selectedJPEG) != 1 {
+		t.Fatalf("JPEG pages full=%d selected=%d", len(allJPEG), len(selectedJPEG))
+	}
+	if !bytes.Equal(selectedJPEG[0], allJPEG[1]) {
+		t.Fatal("selected JPEG differs from page 2 of full render")
+	}
+	if bytes.Equal(allJPEG[0], allJPEG[1]) {
+		t.Fatal("test pages unexpectedly produced identical JPEG output")
+	}
+	for index, encoded := range allJPEG {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil { t.Fatalf("decode full JPEG page %d: %v", index+1, decodeErr) }
+		if got := decoded.Bounds().Size(); got != (image.Point{X:16,Y:16}) {
+			t.Fatalf("full JPEG page %d dimensions=%v; want 16x16", index+1, got)
+		}
+	}
+
 	allSVG, _, err := RenderSVGPages(source, Options{})
 	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
 	selectedSVG, _, err := RenderSVGPageSelection(source, Options{}, "2")

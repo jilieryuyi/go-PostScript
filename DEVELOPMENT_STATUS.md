@@ -2702,3 +2702,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: 71464b8fcbae56318efb777d49d838f4fabd52f9.
 - Validation: not run locally; no passing claim. User should run the targeted test and then the full suite.
 - Next: verify selected PNG/SVG parity with the corrected fixture; if any failure remains, diagnose decoded image geometry and serialized SVG transforms.
+
+
+## Increment 4306 — verify selected JPEG parity after skipped image pages (2026-12-26)
+
+- Extended `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` to exercise both `RenderJPEGPages` and `RenderJPEGPageSelection` using the same valid two-page RGB-image PostScript fixture.
+- The regression now checks that JPEG returns two full-render pages and one selected page, that selected page 2 is byte-identical to full-render page 2 at the same quality/background, that the two pages remain visually distinguishable at the encoded-output level, and that both decoded JPEGs retain the expected 16×16 dimensions.
+- This adds output-format parity coverage without changing renderer execution, page selection, or image handling.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the current base revision. This new test has not yet been executed in a Go environment; no pass is claimed for Increment 4306. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- **Next:** use the test result to decide whether to extend selected-page parity to negative/fractional page origins and inherited CTM/clipping; do not change stable renderer semantics without a reproduced mismatch.
