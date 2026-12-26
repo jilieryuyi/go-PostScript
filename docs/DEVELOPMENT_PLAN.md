@@ -11849,3 +11849,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Preserve the expected page-composed matrix `2 -0.5 0.25 -1 4 57` and report the exact observed operands on failure.
 - [ ] Re-run `TestRenderPDFEPSAffineDashedStrokePreservesNestedClipChain` and the full test suite. This environment cannot execute Go; the change is committed but not yet validated by a completed CI run.
 - **Fix commit:** `57e0b3b5fbd99923b310745ea2d2c56e2678b7d5`.
+
+
+## Increment 4557 — distinguish stale affine-matrix failure output (2026-12-27)
+
+- [x] Compare the newly reported failure text with the current main source. The report's fatal message 'PDF omitted the source affine stroke matrix' belongs to the older assertion, which was replaced in commit 57e0b3b5fbd99923b310745ea2d2c56e2678b7d5.
+- [x] Confirm current main checks the six operands directly before the second cm operator and emits the distinct diagnostic 'PDF emitted unexpected page-composed source affine matrix'.
+- [ ] Obtain a focused and full-suite test result against a checkout containing commit 57e0b3b5fbd99923b310745ea2d2c56e2678b7d5 or later. The reported old diagnostic cannot validate or falsify that newer assertion.
+- **Validation:** inspected the current branch source and the reported failure text; no Go test execution is claimed. GitHub Actions run 51991933734 for the code commit is still pending and currently exposes no jobs.
