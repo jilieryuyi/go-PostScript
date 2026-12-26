@@ -908,3 +908,14 @@
 - Test commit: `631d9fb620eb8cdb6673903b5bc265868741002b`.
 - Validation: the user's full-suite pass applies to the parent revision `77000d05`; the newly added stress test and benchmark have not yet been executed. Run `go test ./render -run '^TestBuildVectorPagesPDFFontResourcesScaleAcrossManyPages$' -count=1`, then `go test ./render -run '^$' -bench '^BenchmarkBuildVectorPagesPDFFontResources$' -benchmem`, followed by `go test ./... -json -timeout=300s`.
 - Next: use repeated/unique benchmark allocation and output-size results to choose whether any further serializer resource-index or buffer-lifetime optimization is justified.
+
+
+## Increment 4445 — reduce PDF font-key payload copying
+
+- User confirmed `go test ./... -json -timeout=300s` passed after Increment 4444, including the 128-page repeated/unique font resource regression and benchmark compilation.
+- Optimized cross-page font indexing: the stable dictionary key now contains only BaseFont and encoding fields. ToUnicode payloads are fingerprinted separately with SHA-256 and stored in digest buckets; candidates are compared with `bytes.Equal` before reuse, so digest collisions cannot merge distinct CMaps.
+- Font references retain the original immutable ToUnicode byte slice for collision-safe comparisons during the synchronous serialization call, avoiding the prior `string(font.ToUnicode)` conversion and embedding the full CMap in every temporary key string.
+- Added a focused key test proving ToUnicode payload changes do not alter the font-dictionary key while encoding changes do.
+- Commits: `ded35a2ea1ca4947b23a51e752fb51475670e507` (serializer optimization), `e6df2ff33da9a30f1884476ccaa992cd96c4e03a` (key test).
+- Validation: the user's full-suite pass covers the parent revision before this optimization. This optimization and its new test have not yet been run; focused and full test results are pending.
+- Next: run focused font sharing/key tests, then the repeated/unique benchmark with `-benchmem`; compare allocations and bytes/op before pursuing any further optimization.
