@@ -17729,3 +17729,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reconciled the P0 acceptance record with the latest affine stroke work and the user's recent full-suite pass reports.
 - Kept P0 **IN_PROGRESS**: the pass reports are user-reported, not locally reproduced here; `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
 - No production code or tests were changed in this documentation-only checkpoint. The next implementation increment must continue the remaining EPS affine stroke/clipping cross-backend cases rather than repeat hairline join coverage.
+
+## 2026-12-27 — Increment 4591: combine EPS affine clipping and dashed stroke validation
+
+- Added `TestRenderEPSAffineDashedStrokeClipAcrossBackends` in the existing `render/render_test.go` file (no new test file).
+- Combines sheared CTM, transformed rectangular clipping, round cap/join, and explicit 15-unit dash geometry.
+- Raster output is compared with an otherwise identical unclipped EPS input; SVG and PDF are checked for clip serialization, affine page normalization, and exact dash endpoint preservation.
+- Updated the P0 plan checkpoint to point to the new combined regression and accurately record pending validation.
+- **Validation pending:** GitHub source editing does not execute Go tests. Run focused test, full suite, and `go vet ./...` before treating this increment as verified.
