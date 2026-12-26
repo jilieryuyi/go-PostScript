@@ -1,3 +1,12 @@
+## Increment 4476 — verify repeated PDF test compile report against main
+
+- **Status:** REMOTE MAIN RECHECKED; REPORTED COMPILE ERROR IS NOT PRESENT IN CURRENT FILE; LOCAL CHECKOUT SYNCHRONIZATION REQUIRED.
+- Re-fetched `render/render_test.go` from `main` after the repeated compiler report. The current file blob is `d3947aa20b3a568e9587f5e096d72f06af99eb0a`.
+- The current `main` file contains exactly one declaration of `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` (currently around line 8393), and contains no `Encoding: map[byte]string` initializer. The retained test uses the actual `[256]string` field's zero value and verifies repeat/concurrent builds without mutating caller resources.
+- The cleanup commit is `35c09a48200c36c07a0aa85ad6c3ad25183e53e4`; current `main` HEAD includes it and the follow-up status commit. The newly reported line positions (8087 and 8419) therefore correspond to a checkout/file revision older or different from the currently published `main`, not the file now served by GitHub.
+- No production code changed in this verification step. This environment cannot inspect the user's local working tree or run their Go command. Do not claim the user's local build is fixed until the test is run against the latest `main`.
+- **Required next action:** synchronize the local checkout to the latest `main` (or confirm the tested branch/commit), then rerun `go test ./... -json -timeout=300s`. If the same diagnostics remain, capture `git rev-parse HEAD` and `git status --short` from that exact working tree; the current remote file does not contain either reported source error.
+
 ## Increment 4475 — repair PDF font ownership test compilation
 
 - **Status:** COMPILATION-ERROR FIX COMMITTED; FULL LOCAL TEST RUN PENDING.
