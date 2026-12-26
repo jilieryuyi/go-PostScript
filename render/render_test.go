@@ -12380,8 +12380,9 @@ func TestRenderEPSAccentedGlyphRasterizesDiacritic(t *testing.T) {
 	}
 	countInk := func(surface *raster.Surface) int {
 		count := 0
-		for _, alpha := range surface.RGBA().Pix[3::4] {
-			if alpha != 0 {
+		pix := surface.RGBA().Pix
+		for i := 3; i < len(pix); i += 4 {
+			if pix[i] != 0 {
 				count++
 			}
 		}
