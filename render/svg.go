@@ -163,6 +163,27 @@ func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, 
 		float64(pixelHeight), float64(pixelWidth), float64(pixelHeight), deviceBounds, pageBounds)
 }
 
+// writeSVGString writes a complete string, treating a zero-progress or
+// otherwise invalid short write as io.ErrShortWrite. io.WriteString itself
+// forwards the Writer's result and does not guarantee that the whole string
+// was accepted.
+func writeSVGString(output io.Writer, value string) error {
+	for len(value) > 0 {
+		n, err := io.WriteString(output, value)
+		if n < 0 || n > len(value) {
+			return io.ErrShortWrite
+		}
+		value = value[n:]
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return io.ErrShortWrite
+		}
+	}
+	return nil
+}
+
 // writeSVGPNGDataURI streams a PNG image into an SVG data URI. Writing
 // through the base64 encoder avoids retaining both a complete PNG byte slice
 // and a second, base64-expanded copy while constructing large SVG documents.
@@ -170,15 +191,18 @@ func writeSVGPNGDataURI(output io.Writer, pixels image.Image) error {
 	if output == nil || pixels == nil {
 		return ErrInvalidOptions
 	}
-	if _, err := io.WriteString(output, `href="data:image/png;base64,`); err != nil { return err }
+	if err := writeSVGString(output, `href="data:image/png;base64,`); err != nil {
+		return err
+	}
 	encoder := base64.NewEncoder(base64.StdEncoding, output)
 	if err := png.Encode(encoder, pixels); err != nil {
 		_ = encoder.Close()
 		return fmt.Errorf("render: encode SVG image resource: %w", err)
 	}
-	if err := encoder.Close(); err != nil { return fmt.Errorf("render: finish SVG image resource: %w", err) }
-	_, err := io.WriteString(output, `"`)
-	return err
+	if err := encoder.Close(); err != nil {
+		return fmt.Errorf("render: finish SVG image resource: %w", err)
+	}
+	return writeSVGString(output, `"`)
 }
 
 func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
