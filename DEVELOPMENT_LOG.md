@@ -17332,3 +17332,12 @@ The initial inventory note overstated the object package production-file count. 
 - The regression also requires both PDF clip chains to retain the even-odd clipping operator. This guards against clip namespace crossover, dropped clip intersections, and fill/stroke coordinate-space leakage when dash geometry is expanded.
 - Validation: pending. The user-reported full-suite pass predates Increments 4587 and 4588; this environment cannot clone GitHub to execute Go tests. Run the focused render regression and the full suite on current main before treating these tests as verified.
 - Next: validate the nested clip regression, then continue with raster/vector clipping agreement for combined affine dashed EPS paints.
+
+
+## Increment 4589 — end-to-end affine dashed EPS with nested clipping
+
+- Added `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends`, using a real in-memory EPS program rather than constructing PaintOperation values directly.
+- The fixture composes a sheared EPS CTM with the page reflection, intersects a non-zero outer clip with an even-odd inner clip, and paints a round-capped dashed stroke.
+- PNG validation checks that raster output is nonempty, remains clipped, and contains only the requested red paint. SVG validation checks two chained clip paths, the even-odd rule, composed affine transform, round cap, and expanded dash geometry. PDF validation checks both clipping operators, the affine transform and stroke operation, and rejects native dash-array output.
+- Validation: pending on the latest main commit. The user's reported full-suite pass applies to the previous revision; this new integration test has not been run in this environment.
+- Next: run the focused test and complete test suite on the current main SHA. If the test exposes a discrepancy, compare decoded raster bounds/pixels and SVG/PDF clip operators before modifying production rendering.
