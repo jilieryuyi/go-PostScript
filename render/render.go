@@ -268,7 +268,7 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 		return metadata, ErrMissingPageBounds
 	}
 	fullBounds := expandedPageBounds(metadata, documentBounds)
-	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil { return metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
 	fullWidth, err := scaledRasterDimension(fullBounds.Width() * scaleX)
@@ -465,10 +465,11 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 
 func pageRasterScaleForSelection(info document.Info, documentBounds document.Box, options Options, selection pageSelection) (float64, float64, error) {
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 { pageCount = 1 }
+	if pageCount == 0 {
+		pageCount = 1
+	}
 	var scaleX, scaleY float64
-	for index := 0; index < pageCount; index++ {
-		if !selection.contains(index) { continue }
+	includePage := func(index int) error {
 		bounds, ok := info.PageBoundsAt(index)
 		if !ok {
 			bounds = documentBounds
@@ -479,20 +480,49 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 			// the defined fallback for raster delivery in that case.
 			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
 			if err != nil {
-				return 0, 0, err
+				return err
 			}
 		}
 		if bounds.Width() <= 0 || bounds.Height() <= 0 {
-			return 0, 0, ErrMissingPageBounds
+			return ErrMissingPageBounds
 		}
 		scaleX = math.Max(scaleX, float64(size.Width)/bounds.Width())
 		scaleY = math.Max(scaleY, float64(size.Height)/bounds.Height())
+		return nil
+	}
+	if selection.all {
+		for index := 0; index < pageCount; index++ {
+			if err := includePage(index); err != nil {
+				return 0, 0, err
+			}
+		}
+	} else {
+		// As with selected bounds, avoid scanning unselected page metadata.
+		for _, selectedRange := range selection.ranges {
+			if selectedRange.first > pageCount {
+				continue
+			}
+			last := selectedRange.last
+			if last > pageCount {
+				last = pageCount
+			}
+			for index := selectedRange.first - 1; ; index++ {
+				if err := includePage(index); err != nil {
+					return 0, 0, err
+				}
+				if index == last-1 {
+					break
+				}
+			}
+		}
 	}
 	if scaleX == 0 || scaleY == 0 {
 		// Keep invalid/out-of-range selections on the normal delivery path so
 		// the final page-count validation returns the page-selection error.
 		size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
-		if err != nil { return 0, 0, err }
+		if err != nil {
+			return 0, 0, err
+		}
 		scaleX = float64(size.Width) / documentBounds.Width()
 		scaleY = float64(size.Height) / documentBounds.Height()
 	}
@@ -501,7 +531,6 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 	}
 	return scaleX, scaleY, nil
 }
-
 // clonePageSurface crops one page's effective DSC box from the shared device
 // surface and returns the page-local requested raster dimensions. Pixel edges
 // are rounded outward before resampling so fractional bounds are not clipped.
