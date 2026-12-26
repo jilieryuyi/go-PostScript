@@ -10948,3 +10948,56 @@ showpage
 	}
 }
 
+func BenchmarkResizePageRegion(b *testing.B) {
+	benchmarks := []struct {
+		name   string
+		source image.Point
+		region image.Rectangle
+		target image.Point
+	}{
+		{
+			name:   "full_downsample",
+			source: image.Pt(2048, 2048),
+			region: image.Rect(0, 0, 2048, 2048),
+			target: image.Pt(1024, 1024),
+		},
+		{
+			name:   "offset_crop_downsample",
+			source: image.Pt(2048, 2048),
+			region: image.Rect(256, 192, 1792, 1728),
+			target: image.Pt(768, 768),
+		},
+		{
+			name:   "fractional_ratio_upscale",
+			source: image.Pt(640, 480),
+			region: image.Rect(37, 29, 603, 451),
+			target: image.Pt(1131, 843),
+		},
+	}
+
+	for _, benchmark := range benchmarks {
+		b.Run(benchmark.name, func(b *testing.B) {
+			source, err := raster.NewSurface(benchmark.source.X, benchmark.source.Y)
+			if err != nil {
+				b.Fatal(err)
+			}
+			pixels := source.RGBA().Pix
+			for i := 0; i < len(pixels); i += 4 {
+				pixels[i] = uint8(i)
+				pixels[i+1] = uint8(i >> 3)
+				pixels[i+2] = uint8(i >> 5)
+				pixels[i+3] = 255
+			}
+
+			b.SetBytes(int64(benchmark.target.X) * int64(benchmark.target.Y) * 4)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := resizePageRegion(source, benchmark.region, benchmark.target, raster.DefaultMaxPixels); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
