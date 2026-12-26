@@ -10266,6 +10266,101 @@ func BenchmarkPDFRasterRGBAUnpremultiplication(b *testing.B) {
 	})
 }
 
+func BenchmarkPDFRasterObjectValidation(b *testing.B) {
+	const width, height, pageCount = 512, 512, 4
+	surfaces := make([]*raster.Surface, pageCount)
+	for pageIndex := range surfaces {
+		surface, err := raster.NewSurface(width, height)
+		if err != nil {
+			b.Fatal(err)
+		}
+		pixels := surface.RGBA().Pix
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				offset := y*surface.RGBA().Stride + x*4
+				alpha := byte(96 + (x*13+y*7+pageIndex*19)%160)
+				pixels[offset] = byte((x*17 + pageIndex*13) % (int(alpha) + 1))
+				pixels[offset+1] = byte((y*29 + pageIndex*7) % (int(alpha) + 1))
+				pixels[offset+2] = byte((x+y*3 + pageIndex*19) % (int(alpha) + 1))
+				pixels[offset+3] = alpha
+			}
+		}
+		surfaces[pageIndex] = surface
+	}
+	pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+	if err != nil {
+		b.Fatal(err)
+	}
+	startXRef := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if startXRef < 0 {
+		b.Fatal("PDF startxref marker is missing")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[startXRef+len("startxref\n"):]), "%d", &xrefOffset); err != nil {
+		b.Fatalf("parse xref offset: %v", err)
+	}
+	xrefHeader := bytes.Index(pdf[xrefOffset:], []byte("xref\n0 "))
+	if xrefHeader != 0 {
+		b.Fatal("PDF xref table is missing at startxref offset")
+	}
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdf[xrefOffset+len("xref\n0 "):]), "%d", &objectCount); err != nil || objectCount < 4 {
+		b.Fatalf("parse PDF object count %d: %v", objectCount, err)
+	}
+	offsets := make([]int, objectCount)
+	for number := 1; number < objectCount; number++ {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		offset := bytes.Index(pdf, header)
+		if offset < 0 {
+			b.Fatalf("PDF object %d is missing", number)
+		}
+		offsets[number] = offset
+	}
+	b.Run("written-objects", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(len(pdf)))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if err := validatePDFWrittenObjects(pdf, offsets); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("object-references", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(len(pdf)))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if err := validatePDFObjectReferences(pdf, offsets, xrefOffset); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("cross-reference", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(len(pdf)))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if err := validatePDFCrossReference(pdf, offsets, xrefOffset); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("written-and-reference", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(len(pdf)))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if err := validatePDFWrittenObjects(pdf, offsets); err != nil {
+				b.Fatal(err)
+			}
+			if err := validatePDFObjectReferences(pdf, offsets, xrefOffset); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+}
+
 func BenchmarkBuildRasterPagesPDFLargeTranslucentPages(b *testing.B) {
 	const width, height, pageCount = 1024, 1024, 4
 	for _, uniquePages := range []bool{false, true} {
