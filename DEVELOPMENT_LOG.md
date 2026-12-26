@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4208: disambiguate both resize benchmark names
+
+- Rechecked remote `main` after the repeated user compile failure. It contained exactly one `BenchmarkResizePageRegion` declaration and one `BenchmarkResizePageRegionScenarios` declaration, despite the reported test output still naming both declarations `BenchmarkResizePageRegion`.
+- Renamed the remaining legacy benchmark to `BenchmarkResizePageRegionDirectVsCrop`, leaving no declaration named exactly `BenchmarkResizePageRegion`.
+- Commit: `7f7344dab4ccfedf610ba94fce024f8ea5e3b027`.
+- No Go test or gofmt execution is claimed; post-change validation is pending.
+
 ## 2026-12-26 — Increment 4207: resolve duplicate benchmark declaration
 
 - User supplied compiler output showing `BenchmarkResizePageRegion redeclared` at `render/render_test.go:10951`, conflicting with the existing declaration at line 10645.
