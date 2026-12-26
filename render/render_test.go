@@ -19128,3 +19128,65 @@ showpage
 		})
 	}
 }
+
+func TestSelectedRasterPagesMatchFullRenderWithExplicitOutputSizing(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%HiResBoundingBox: 0 0 10 10
+%%EndComments
+%%Page: negative-fractional 1
+%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5
+1 0 0 setrgbcolor newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath fill showpage
+%%Page: positive-fractional 2
+%%PageHiResBoundingBox: 20.5 30.25 30.75 40.5
+0 0 1 setrgbcolor newpath 20.5 30.25 moveto 30.75 30.25 lineto 30.75 40.5 lineto 20.5 40.5 lineto closepath fill showpage
+%%EOF
+`)
+
+	tests := []struct {
+		name    string
+		options Options
+	}{
+		{name: "explicit DPI", options: Options{DPI: 144}},
+		{name: "explicit width", options: Options{Width: 20}},
+		{name: "explicit height", options: Options{Height: 11}},
+		{name: "explicit width and height", options: Options{Width: 20, Height: 11}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			fullPNG, fullPNGInfo, err := RenderPNGPages(source, test.options)
+			if err != nil {
+				t.Fatalf("RenderPNGPages: %v", err)
+			}
+			selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, test.options, "2")
+			if err != nil {
+				t.Fatalf("RenderPNGPageSelection(2): %v", err)
+			}
+			if fullPNGInfo.Pages != 2 || len(fullPNG) != 2 ||
+				selectedPNGInfo.Pages != 1 || len(selectedPNG) != 1 {
+				t.Fatalf("PNG full/selected pages = %d/%d and %d/%d; want 2 and 1",
+					len(fullPNG), fullPNGInfo.Pages, len(selectedPNG), selectedPNGInfo.Pages)
+			}
+			if !bytes.Equal(selectedPNG[0], fullPNG[1]) {
+				t.Fatalf("selected PNG page 2 differs from full-render page with options %+v", test.options)
+			}
+
+			fullJPEG, fullJPEGInfo, err := RenderJPEGPages(source, 95, color.White, test.options)
+			if err != nil {
+				t.Fatalf("RenderJPEGPages: %v", err)
+			}
+			selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 95, color.White, test.options, "2")
+			if err != nil {
+				t.Fatalf("RenderJPEGPageSelection(2): %v", err)
+			}
+			if fullJPEGInfo.Pages != 2 || len(fullJPEG) != 2 ||
+				selectedJPEGInfo.Pages != 1 || len(selectedJPEG) != 1 {
+				t.Fatalf("JPEG full/selected pages = %d/%d and %d/%d; want 2 and 1",
+					len(fullJPEG), fullJPEGInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages)
+			}
+			if !bytes.Equal(selectedJPEG[0], fullJPEG[1]) {
+				t.Fatalf("selected JPEG page 2 differs from full-render page with options %+v", test.options)
+			}
+		})
+	}
+}
