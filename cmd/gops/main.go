@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"io"
 	"os"
+	"strconv"
 	"path/filepath"
 	"strings"
 
@@ -31,6 +32,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	height := flags.Int("height", 0, "raster output height in pixels")
 	quality := flags.Int("quality", 90, "JPEG quality (1-100)")
 	background := flags.String("background", "#ffffff", "JPEG background color (#RRGGBB)")
+	pageSelection := flags.String("pages", "", "pages to render (for example 1,3-5; default: all)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -70,6 +72,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	options := render.Options{DPI: *dpi, Width: *width, Height: *height}
 
 	if format == "pdf" {
+		if strings.TrimSpace(*pageSelection) != "" {
+			return fmt.Errorf("-pages is not supported for PDF output; PDF always contains all pages")
+		}
 		var encoded bytes.Buffer
 		if _, err := render.RenderPDF(input, &encoded, options); err != nil {
 			return err
@@ -94,19 +99,18 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if len(pages) == 0 {
-		return fmt.Errorf("renderer produced no pages")
-	}
-	for i, page := range pages {
+	if len(pages) == 0 { return fmt.Errorf("renderer produced no pages") }
+	selected, err := selectPageIndices(*pageSelection, len(pages))
+	if err != nil { return err }
+	outputs := make([][]byte, 0, len(selected))
+	paths := make([]string, 0, len(selected))
+	for _, index := range selected {
+		outputs = append(outputs, pages[index])
 		path := *output
-		if len(pages) > 1 {
-			path = pageOutputPath(*output, i+1)
-		}
-		if err := os.WriteFile(path, page, 0644); err != nil {
-			return fmt.Errorf("write page %d to %q: %w", i+1, path, err)
-		}
+		if len(selected) > 1 { path = pageOutputPath(*output, index+1) }
+		paths = append(paths, path)
 	}
-	return nil
+	return writeOutputs(paths, outputs)
 }
 
 func normalizeFormat(explicit, output string) (string, error) {
@@ -145,4 +149,52 @@ func pageOutputPath(path string, page int) string {
 	ext := filepath.Ext(path)
 	base := strings.TrimSuffix(path, ext)
 	return fmt.Sprintf("%s-%03d%s", base, page, ext)
+}
+
+// selectPageIndices parses one-based selectors such as "1,3-5".
+func selectPageIndices(spec string, total int) ([]int, error) {
+	if total < 1 { return nil, fmt.Errorf("document has no pages") }
+	spec = strings.TrimSpace(spec)
+	if spec == "" { out := make([]int, total); for i := range out { out[i] = i }; return out, nil }
+	seen := make(map[int]bool)
+	var out []int
+	for _, item := range strings.Split(spec, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" { return nil, fmt.Errorf("invalid empty page selector in %q", spec) }
+		parts := strings.Split(item, "-")
+		if len(parts) > 2 { return nil, fmt.Errorf("invalid page range %q", item) }
+		start, err := strconv.Atoi(strings.TrimSpace(parts[0]))
+		if err != nil || start < 1 { return nil, fmt.Errorf("invalid page number %q", parts[0]) }
+		end := start
+		if len(parts) == 2 { end, err = strconv.Atoi(strings.TrimSpace(parts[1])); if err != nil || end < start { return nil, fmt.Errorf("invalid page range %q", item) } }
+		if end > total { return nil, fmt.Errorf("page selection %q exceeds document page count %d", item, total) }
+		for page := start; page <= end; page++ { if seen[page] { return nil, fmt.Errorf("page %d is selected more than once", page) }; seen[page] = true; out = append(out, page-1) }
+	}
+	return out, nil
+}
+
+// writeOutputs stages all payloads before replacing destinations and restores
+// pre-existing files if any installation rename fails.
+func writeOutputs(paths []string, contents [][]byte) error {
+	if len(paths) == 0 || len(paths) != len(contents) { return fmt.Errorf("output path/content count mismatch") }
+	type staged struct { path, temp, backup string; hadOriginal, installed bool }
+	files := make([]staged, len(paths))
+	defer func() { for _, f := range files { if f.temp != "" { _ = os.Remove(f.temp) }; if f.backup != "" { _ = os.Remove(f.backup) } } }()
+	seen := make(map[string]bool, len(paths))
+	for i, path := range paths {
+		clean := filepath.Clean(path); if path == "" || seen[clean] { return fmt.Errorf("empty or duplicate output path %q", path) }; seen[clean] = true
+		f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".stage-*"); if err != nil { return fmt.Errorf("stage output %q: %w", path, err) }
+		files[i].path, files[i].temp = path, f.Name()
+		if _, err := f.Write(contents[i]); err != nil { _ = f.Close(); return fmt.Errorf("stage output %q: %w", path, err) }
+		if err := f.Sync(); err != nil { _ = f.Close(); return fmt.Errorf("sync staged output %q: %w", path, err) }
+		if err := f.Close(); err != nil { return fmt.Errorf("close staged output %q: %w", path, err) }
+	}
+	for i := range files {
+		placeholder, err := os.CreateTemp(filepath.Dir(files[i].path), "."+filepath.Base(files[i].path)+".backup-*"); if err != nil { return fmt.Errorf("prepare backup for %q: %w", files[i].path, err) }
+		files[i].backup = placeholder.Name(); if err := placeholder.Close(); err != nil { return err }; if err := os.Remove(files[i].backup); err != nil { return err }
+		if err := os.Rename(files[i].path, files[i].backup); err == nil { files[i].hadOriginal = true } else if os.IsNotExist(err) { files[i].backup = "" } else { return fmt.Errorf("preserve existing output %q: %w", files[i].path, err) }
+	}
+	rollback := func() { for i := len(files)-1; i >= 0; i-- { if files[i].installed { _ = os.Remove(files[i].path) }; if files[i].hadOriginal { _ = os.Rename(files[i].backup, files[i].path); files[i].backup = "" } } }
+	for i := range files { if err := os.Rename(files[i].temp, files[i].path); err != nil { rollback(); return fmt.Errorf("install output %q: %w", files[i].path, err) }; files[i].temp = ""; files[i].installed = true }
+	return nil
 }

@@ -1,3 +1,14 @@
+## Increment 4273 — page selection and safer output installation
+
+- **Status:** FEATURE AND TESTS COMMITTED; LOCAL VALIDATION PENDING.
+- User reports full-suite pass on Increment 4272.
+- Added `-pages` selection for PNG/JPEG/SVG using one-based page numbers, comma lists, and inclusive ranges. Rejects invalid, duplicate, descending, and out-of-range selectors.
+- PDF remains all-pages-only and returns an explicit error if `-pages` is supplied.
+- Output files are staged and synced before destination replacement; prior files are backed up and restored if installation fails.
+- Added parser, output replacement, and two-page stdin selection tests.
+- Validation not run here; run gofmt, focused CLI tests, and the full suite.
+- Next: implement PDF page-subset support in render package.
+
 ## Increment 4272 — CLI end-to-end artifact verification (2026-12-26)
 
 - **Status:** E2E TESTS COMMITTED; LOCAL VALIDATION PENDING.

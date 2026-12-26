@@ -1,3 +1,13 @@
+## Increment 4273 — CLI page selection and staged multi-output replacement (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4272.
+- Added `-pages` one-based selectors with comma lists and inclusive ranges for PNG/JPEG/SVG. Empty means all pages; invalid, duplicate, descending, and out-of-range selectors fail before writing.
+- PDF rejects `-pages` explicitly because the current PDF renderer only exposes complete-document output.
+- Multi-file output now stages and syncs all payloads before replacing destinations; pre-existing files are backed up and restored if installation fails.
+- Added page-selector, staged replacement, and multipage page-selection tests.
+- Validation not run in this GitHub editing environment. Run gofmt, `go test ./cmd/gops -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: expose page-subset PDF rendering at the renderer API layer.
+
 ## Increment 4272 — exercise CLI conversion end to end (2026-12-26)
 
 - **User validation:** `go test ./... -json -timeout=300s` passed after Increment 4271.
