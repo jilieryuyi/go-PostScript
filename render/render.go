@@ -314,6 +314,14 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 		scaleX = math.Max(scaleX, float64(size.Width)/bounds.Width())
 		scaleY = math.Max(scaleY, float64(size.Height)/bounds.Height())
 	}
+	if scaleX == 0 || scaleY == 0 {
+		// Keep invalid/out-of-range selections on the normal delivery path so
+		// the final page-count validation returns the page-selection error.
+		size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
+		if err != nil { return 0, 0, err }
+		scaleX = float64(size.Width) / documentBounds.Width()
+		scaleY = float64(size.Height) / documentBounds.Height()
+	}
 	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
 		return 0, 0, ErrInvalidOptions
 	}
