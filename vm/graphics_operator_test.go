@@ -2813,3 +2813,101 @@ func TestGraphicsOperatorRectClipOverflowIsRangeCheckAndAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestGraphicsRectFillAndStrokeOverflowPreserveOperandsAndState(t *testing.T) {
+	tests := []struct {
+		name string
+		operator string
+		values []float64
+	}{
+		{name: "rectfill endpoint overflow", operator: "rectfill", values: []float64{math.MaxFloat64, 0, math.MaxFloat64, 1}},
+		{name: "rectfill transformed overflow", operator: "rectfill", values: []float64{2, 0, 1, 1}},
+		{name: "rectstroke endpoint overflow", operator: "rectstroke", values: []float64{math.MaxFloat64, 0, math.MaxFloat64, 1}},
+		{name: "rectstroke transformed overflow", operator: "rectstroke", values: []float64{2, 0, 1, 1}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+			if err := state.LineTo(6, 1); err != nil { t.Fatal(err) }
+			beforePath := state.Path()
+			beforeCTM := state.CTM()
+			beforeOperations := len(state.PaintOperations())
+			if test.name == "rectfill transformed overflow" || test.name == "rectstroke transformed overflow" {
+				if err := state.SetCTM(graphics.Matrix{A: math.MaxFloat64, D: 1}); err != nil { t.Fatal(err) }
+				beforeCTM = state.CTM()
+			}
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			for _, value := range test.values {
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: value}); err != nil { t.Fatal(err) }
+			}
+
+			err = NewStandardOperatorRegistry().Execute(test.operator, context)
+			if !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("%s error = %v, want ErrRangeCheck", test.operator, err)
+			}
+			if got := context.OperandStack.Len(); got != 4 {
+				t.Fatalf("%s consumed operands on rangecheck: depth = %d, want 4", test.operator, got)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("%s changed current path: got %#v, want %#v", test.operator, got, beforePath)
+			}
+			if got := state.CTM(); got != beforeCTM {
+				t.Fatalf("%s changed CTM: got %+v, want %+v", test.operator, got, beforeCTM)
+			}
+			if got := len(state.PaintOperations()); got != beforeOperations {
+				t.Fatalf("%s recorded paint operations on failure: got %d, want %d", test.operator, got, beforeOperations)
+			}
+			if got := surface.RGBA().RGBAAt(4, 4); got.A != 0 {
+				t.Fatalf("%s painted pixels on failure: center = %+v", test.operator, got)
+			}
+		})
+	}
+}
+
+func TestGraphicsRectStrokeOverflowWithOptionalMatrixRestoresCTMAndOperands(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(6, 1); err != nil { t.Fatal(err) }
+	beforePath := state.Path()
+	beforeCTM := state.CTM()
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	for _, value := range []float64{2, 0, 1, 1} {
+		if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: value}); err != nil { t.Fatal(err) }
+	}
+	matrix, err := object.NewArray([]object.Object{
+		{Kind: object.RealKind, Value: math.MaxFloat64},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(0)},
+	})
+	if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: matrix}); err != nil { t.Fatal(err) }
+
+	err = NewStandardOperatorRegistry().Execute("rectstroke", context)
+	if !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("rectstroke optional-matrix overflow error = %v, want ErrRangeCheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 5 {
+		t.Fatalf("rectstroke consumed optional-matrix operands: depth = %d, want 5", got)
+	}
+	if got := state.CTM(); got != beforeCTM {
+		t.Fatalf("failed rectstroke optional matrix left CTM changed: got %+v, want %+v", got, beforeCTM)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("failed rectstroke optional matrix changed path: got %#v, want %#v", got, beforePath)
+	}
+}
