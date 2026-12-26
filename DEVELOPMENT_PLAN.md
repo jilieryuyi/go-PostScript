@@ -382,3 +382,9 @@
 - The user reported the full Go suite passing after Increment 4373.
 - Add `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder`: a three-page fixture declares `%%PageOrder: Descend` and page ordinals 3, 2, 1 in source order. The test verifies the parser preserves labels/ordinals as written, while PNG/SVG/PDF page selection index 1 still returns the first page delivered by execution (red page with glyph A), not the page whose DSC ordinal is 1.
 - This protects the distinction between DSC metadata ordinals and runtime page-selection indices. Test-only change; awaiting validation.
+
+## Increment 4376 — descending DSC order coverage across JPEG
+
+- Add JPEG full-render versus page-selection parity to the existing descending DSC fixture. Selection index 1 must match the first page delivered by execution, regardless of DSC ordinal 3.
+- Validate JPEG page count, selected page count, encoded byte parity with the corresponding full-render page, successful decode, and a tolerant red-pixel assertion appropriate for lossy encoding.
+- Test-only compatibility coverage; no production behavior or support claims change. Runtime validation pending.
