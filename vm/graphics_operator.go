@@ -1352,6 +1352,10 @@ func operatorColorImage(context *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	matrix, err = invertPostScriptImageMatrix(matrix)
+	if err != nil {
+		return err
+	}
 	if multi {
 		return operatorColorImageMulti(context, stack, width, height, bits, matrix, [3]psobject.Object{
 			stackValueAt(stack, 4), stackValueAt(stack, 3), stackValueAt(stack, 2),
@@ -1855,8 +1859,6 @@ func matrixPointOperator(context *ExecutionContext, name string, delta, inverse 
 	y, yOK := numeric(yObject)
 	if !xOK || !yOK { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric coordinates", name)) }
 	matrix, _, err := matrixFromArray(matrixObject)
-	if err != nil { return err }
-	matrix, err = invertPostScriptImageMatrix(matrix)
 	if err != nil { return err }
 	if inverse {
 		matrix, err = inverseGraphicsMatrix(matrix)
