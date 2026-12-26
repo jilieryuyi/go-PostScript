@@ -94,3 +94,10 @@
 - Add an EPS conversion regression for `rectclip` with a negative width, ensuring the rectangle remains geometrically valid rather than becoming an empty or inverted clip.
 - Verify raster pixels inside/outside the normalized rectangle and ensure SVG/PDF preserve clipping.
 - Acceptance: focused rectclip conversion tests and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4341 — verify rectclip under a sheared CTM
+
+- Add an EPS conversion regression that applies a non-orthogonal CTM before `rectclip`, proving the clip is formed from all four transformed rectangle corners rather than an axis-aligned device-space bounding box.
+- Check interior/exterior raster pixels and clipping serialization in SVG and PDF.
+- Acceptance: focused transformed-rectclip regression and `go test ./... -json -timeout=300s`.
