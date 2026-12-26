@@ -267,6 +267,51 @@ func TestRenderEPSRectClipWithRotatedCTMAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSRectClipWithZeroWidthAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+4 2 0 6 rectclip
+1 0 0 setrgbcolor
+0 0 12 12 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for _, point := range []image.Point{{X: 4, Y: 5}, {X: 8, Y: 5}} {
+		got := color.RGBAModel.Convert(decoded.At(point.X, point.Y)).(color.RGBA)
+		if got.A != 0 {
+			t.Fatalf("pixel at %v after zero-width rectclip = %+v; want transparent", point, got)
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if !strings.Contains(svg.String(), "<clipPath id=") {
+		t.Fatalf("SVG omitted zero-width rectangle clip: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsString(operators, "W") {
+		t.Fatalf("PDF omitted nonzero rectangle clipping operator for zero-width path: %v", operators)
+	}
+}
+
 func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
