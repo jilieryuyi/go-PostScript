@@ -614,7 +614,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 | --- | --- | --- | --- |
 | P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF, including dash topology, singular CTMs, cap/join geometry, nested clipping and page transforms. | PARTIAL | Main contains focused regressions through Increments 4663–4694 for affine dash endpoints/seams, clipping, cap/join masks, miter limits and singular-CTM fallback. User-reported full-suite passes exist for successive revisions; this GitHub-only session has not independently run Go tests or vet. Optional Poppler raster comparison skips when Poppler is unavailable, and broad independent PDF/SVG visual-corpus comparison remains outstanding. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS, including page-local boxes outside the document box. | PARTIAL | Cross-backend integration fixtures, selected-page canvas bounds, fractional/negative origins, and decoded/rendered output assertions. |
-| P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | TODO | Provenance-tracked fixtures, expected dimensions and image/document fidelity checks. |
+| P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | PARTIAL | The pinned public-domain TeX Live test-simple.eps now has cross-backend paint checks: decoded PNG/JPEG pixels, SVG black vector stroke and page size, and PDF MediaBox/stroke operator. The public-domain doretree.ps also exercises substantial vector content across all backends. Broader real-world font/image/gradient samples and independent visual goldens remain TODO. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
 | P1 | Expand image and color-space compatibility, including Level 2 image dictionaries and procedure-backed sources. | PARTIAL | Pixel-level tests for supported formats and explicit errors for unsupported cases. |
 | P2 | Harden resource limits, malformed-input handling, cancellation and memory use. | PARTIAL | Boundary, failure-atomicity, fuzz and resource-limit tests. |
@@ -30959,3 +30959,17 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `go test ./render -run '^TestRenderDOSBinaryEPSAcrossAllBackends$' -count=1`, render package tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: TEST STRENGTHENED / VALIDATION PENDING.** This GitHub editing session cannot execute Go commands; no test pass is claimed for this increment.
 - **Acceptance scope:** Confirms that the embedded PostScript section produces visible expected paint in all four backends, not merely a decodable output container. It does not establish broad DOS EPS corpus compatibility or complete visual fidelity.
+
+
+## Increment 4718 — render the pinned public-domain EPS corpus across all backends (2026-12-27)
+
+- [x] Reuse the existing test-simple.eps render integration test instead of adding a duplicate test function.
+- [x] Assert the input is classified as EPS by all four public conversion entry points.
+- [x] Decode PNG and JPEG, verify the 100×100 BoundingBox-derived raster dimensions, and require actual painted pixels for the diagonal stroke.
+- [x] Verify SVG retains 100×100 page geometry and a black native vector stroke.
+- [x] Verify PDF retains the 100×100 MediaBox and a stroke painting operator.
+- [x] Update the corpus README and machine-readable manifest with the render test and observable assertions; preserve the pinned source bytes and provenance.
+- [ ] Run gofmt -w render/render_test.go.
+- [ ] Run the focused EPS corpus render test, render package tests, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass was reported before this increment; the new assertions require a fresh full-suite run.
+- **Scope:** One compact external EPS fixture is now validated through all four backends. This is not broad EPS corpus compatibility or an independent visual-golden comparison.
