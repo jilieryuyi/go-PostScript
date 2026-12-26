@@ -31259,3 +31259,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused selection tests, the full suite, the benchmark, gofmt, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Expected behavior:** Unselected page dimensions no longer increase the raster resolution or pixel budget required by a selected-page render.
+
+
+## Increment 4744 — selected raster intermediate pixel budget
+
+- [x] Reconcile the sparse-selection regression fixture with the outward-rounded intermediate sampling rectangle: a 100x100 final page may require a 101x101 source region.
+- [x] Keep the test budget narrowly bounded at 10,201 pixels, still far below the unselected page's shared-resolution requirement.
+- [ ] Reproduce and fix the explicit-height and explicit-width/height selected-vs-full PNG byte mismatches; the reported failures remain open.
+- [ ] Run focused selected-raster tests, the full Go suite, gofmt, and go vet on this exact revision.
+- **Status: FIXTURE ADJUSTED / RASTER PARITY REGRESSION OPEN.**
+- **Validation:** GitHub source edits only; no local Go toolchain execution was available for this revision.
