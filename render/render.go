@@ -772,12 +772,10 @@ func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, e
 	if err != nil {
 		return info, err
 	}
-	var encoded bytes.Buffer
-	if err := surface.EncodePNG(&encoded); err != nil {
+	// Encode directly to the caller's writer. Buffering the complete PNG
+	// duplicates the encoded image in memory for no functional benefit.
+	if err := surface.EncodePNG(writer); err != nil {
 		return info, fmt.Errorf("render: encode PNG: %w", err)
-	}
-	if _, err := io.Copy(writer, bytes.NewReader(encoded.Bytes())); err != nil {
-		return info, fmt.Errorf("render: write PNG: %w", err)
 	}
 	return info, nil
 }
