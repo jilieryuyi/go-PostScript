@@ -1,12 +1,22 @@
+## Increment 4789 — assert unmapped spacing-show rejection leaves raster untouched (2026-12-27)
+
+- [x] Extend the `AShow` and `WidthShow` unmapped-byte rejection regressions to snapshot the raster before execution.
+- [x] Assert rejected runs leave every raster pixel unchanged, in addition to preserving the existing error, text-operation, and cursor assertions.
+- [x] Keep the fixture explicit: clear StandardEncoding slot `0x80` so the test exercises a genuinely unmapped byte rather than an unknown mapped glyph name.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run the focused AShow/WidthShow invalid-run tests and `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: REGRESSION STRENGTHENED / VALIDATION PENDING.** The preceding full-suite pass is user-reported for the prior revision; the new raster-atomicity assertions have not yet been executed.
+- **Rationale:** The existing tests proved that invalid spacing-show operands do not append text events or advance the cursor. This adds the third observable side effect—raster output—to the atomic rejection contract.
+
 ## Increment 4788 — correct ashow/widthshow final-cursor expectations (2026-12-27)
 
 - [x] Reconcile the three reported spacing-text failures against the current `main` source. The xshow assertion in `TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance` is already corrected to `(29.89,20)` on `main`; the reported `(29.34,20)` expectation came from a stale test checkout or pre-correction run.
 - [x] Correct the remaining mapped-unknown-glyph spacing expectations: `AShow("ABC", 1, 0)` ends at `(26.89,20)`, and `WidthShow("ABC", 2, 0, 'B')` ends at `(25.89,20)`. Both include Helvetica C's actual 722-unit (7.22 device-unit) advance; B remains a zero-advance unknown glyph.
 - [x] Preserve the existing glyph-origin, source-event, and raster-baseline assertions; only the incorrect final-cursor expectations change.
-- [ ] Run `gofmt -w graphics/state_test.go`.
-- [ ] Run `go test ./graphics -run '^(TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance|TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance)$' -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: TEST EXPECTATIONS CORRECTED / VALIDATION PENDING.** The user-provided failures were reconciled with the current source and the two remaining incorrect expectations were committed. Go commands have not been run in this GitHub editing session.
+- [x] User reports that `go test ./... -json -timeout=300s` passes after synchronizing to the corrected main revision.
+- [ ] Run `gofmt -w graphics/state_test.go` and `go vet ./...` on the current exact HEAD.
+- **Status: TEST-VALIDATED (USER-REPORTED) FOR THE CORRECTED EXPECTATIONS.** The full-suite pass is recorded as user-reported validation; it does not validate subsequent commits.
 
 ## Increment 4787 — verify xshow rejects invalid displacement runs atomically (2026-12-27)
 
