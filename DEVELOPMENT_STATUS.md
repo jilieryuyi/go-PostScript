@@ -4038,3 +4038,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - It also inspects PDF content operators after clipping and before stroke paint, requiring paired move/line dash runs and matching the SVG segment count.
 - This checks serialized vector segmentation for a source fixture that supplies a non-zero dash phase, not just presence of clip, transform, or stroke operators. Exact phase placement still needs rendered-reference comparison.
 - No production rendering code changed in this increment. Go test and vet execution remain pending in the GitHub editing environment.
+
+## 2026-12-26 — regression expectation correction (Increment 4567)
+
+- Updated SVG/PDF affine transform expectations to account for page-space Y-axis inversion: emitted inner CTM is `[1 -0.5 0.25 -1 4 27]`.
+- Updated parser corpus inventory's hard-coded repository-authored fixture count from one to two, matching the existing manifest entries.
+- No production code changed. The user's failures on the parent revision identified stale test expectations; this revision still requires focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` execution.
