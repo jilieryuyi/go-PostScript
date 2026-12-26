@@ -11643,3 +11643,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Record the preceding user-reported full-suite pass on Increment 4431.
 - [ ] Run focused PDF resource validation and `go test ./... -json -timeout=300s` on this increment.
 - **Validation:** pending; the Increment 4431 full-suite pass predates these changes.
+
+### Increment 4433 — scope PDF Flate lengths to the stream dictionary
+
+- [x] Identify that syntax-aware `/Length` matching still admits nested Metadata dictionary keys.
+- [x] Reuse the top-level dictionary-key parser to select the exact stream `/Length` key.
+- [x] Require exactly one top-level `/Length` key for stream validation.
+- [x] Add positive coverage for a valid top-level length plus a nested decoy.
+- [x] Add negative coverage proving a nested-only length cannot satisfy the stream dictionary.
+- [x] Record the user-reported full-suite pass on Increment 4432 HEAD `01ec463fd6532cdb2eb7dd5e33c08f40abc385b5`.
+- [ ] Run the focused PDF resource test and `go test ./... -json -timeout=300s` on this increment.
+- **Validation:** pending; the Increment 4432 pass predates these changes and local Go execution is unavailable in this environment.
