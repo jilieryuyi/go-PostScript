@@ -3474,3 +3474,20 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commits: `a817ac0207e325ec3b186fca8516e838686eedb4` (multi-row/non-zero-origin fixture), `a35a075a24880514bb4b1aeaa5e05e48b911937e` (rounding expectation correction).
 - No production code changed.
 - **Validation:** pending focused and full Go test runs on the updated HEAD.
+
+
+## Test failure triage — Increment 4404 (2026-12-26)
+
+- User reported `TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples` expected the earlier one-row RGB bytes `[128, 64, 32, 7, 11, 13]`, while the serializer returned `[127, 63, 31, 7, 11, 13]`.
+- This was an outdated assertion from before the integer unpremultiplication expectation correction. Commit `a35a075a24880514bb4b1aeaa5e05e48b911937e` already updates the expected samples to the serializer's exact result, and the subsequent current-main test uses a 2×2 fixture.
+- The reported failure therefore came from a checkout predating `a35a075a`; no production rendering change was warranted.
+- User's failed run is recorded as a failure on that older test state, not as a failure of the corrected latest main revision.
+
+## Increment 4405 — PDF image and soft-mask dimension dictionary integrity (2026-12-26)
+
+- **Status:** regression extended; validation pending.
+- Extend `TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples` to assert the DeviceRGB image and DeviceGray SoftMask both declare `/Width 2 /Height 2 /BitsPerComponent 8`, consistent with their decoded two-row payloads.
+- This also checks that the PDF image extent is the compact 2×2 surface even though the source surface has device-space origin (7, 11).
+- **Commit:** `c0eadd191e889f7006860520d1edc5539f15c899`.
+- No production code changed.
+- **Validation:** pending focused and full Go tests on this HEAD.
