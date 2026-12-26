@@ -812,3 +812,11 @@
 - Implemented cross-page sample-buffer reuse for identical image dimensions, color spaces, and RGB/Gray/Alpha bytes. Digest matches are confirmed with full metadata and byte comparisons to avoid treating a hash collision as resource equality.
 - Added focused tests for shared RGB/alpha buffers and for preserving distinct image bytes and color spaces.
 - Validation: the user reported the current main revision fails at compile time with the undefined helper. The helper and tests are committed as a repair; this GitHub editing environment cannot execute Go tests, so the focused test and full `go test ./... -json -timeout=300s` must be rerun on this commit.
+
+
+## Increment 4434 — isolate PDF sample-sharing helper in its own source file
+
+- Follow-up to the repeated report of `undefined: sharePDFPageImageSamples` after Increment 4433.
+- Moved the helper into the dedicated, package-level source file `render/pdf_image_sharing.go`, rather than leaving it embedded among PDF serialization helpers. This makes the definition independently visible to the Go package compiler and easy to verify in the repository tree.
+- Kept the full byte-for-byte equality check and added no build constraints.
+- Validation: latest GitHub main already contains the helper in `pdf.go`, while the user still reports the same compiler error. This indicates their test checkout is not compiling the exact latest main tree or is using a stale workspace. The dedicated-file move is committed for an unambiguous source-tree check. Go tests cannot be executed in this GitHub editing environment; rerun after confirming checkout commit.
