@@ -18890,3 +18890,54 @@ func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.
 	}
 }
 
+
+
+func TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%HiResBoundingBox: 0.25 0.5 10.75 10.5
+%%BoundingBox: 0 0 11 11
+%%EndComments
+%%Page: fallback 1
+newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath 1 0 0 setrgbcolor fill
+showpage
+%%Page: explicit 2
+%%PageBoundingBox: 20 30 30 40
+newpath 21 31 moveto 29 31 lineto 29 39 lineto 21 39 lineto closepath 0 0 1 setrgbcolor fill
+showpage
+%%EOF
+`)
+
+	svgPages, _, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 {
+		t.Fatalf("SVG page count = %d; want 2", len(svgPages))
+	}
+	for index, page := range svgPages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+	}
+	if !strings.Contains(string(svgPages[0]), "translate(0.000000000 0.000000000)") {
+		t.Fatalf("page without local DSC bounds did not retain document HiRes origin: %s", svgPages[0])
+	}
+	if !strings.Contains(string(svgPages[1]), "<g transform=") || !strings.Contains(string(svgPages[1]), "translate(-") {
+		t.Fatalf("page-local integer BoundingBox did not override document HiRes bounds: %s", svgPages[1])
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdfText := pdf.String()
+	for _, mediaBox := range []string{
+		"/MediaBox [0 0 10.500000 10.000000]",
+		"/MediaBox [0 0 10.000000 10.000000]",
+	} {
+		if !strings.Contains(pdfText, mediaBox) {
+			t.Errorf("PDF is missing page-specific MediaBox %q", mediaBox)
+		}
+	}
+}
