@@ -2355,3 +2355,58 @@ func TestGraphicsRectStrokeOperandErrorsPreserveStack(t *testing.T) {
 		t.Fatal("rectstroke succeeded without execution context")
 	}
 }
+
+
+func TestImageOperatorSupportsLevelTwoDecodeDictionaries(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+		wantErr error
+	}{
+		{
+			name: "inverted DeviceGray",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <00> put dup /Decode [1 0] put image",
+			want: color.RGBA{R:255,G:255,B:255,A:255},
+		},
+		{
+			name: "component-specific DeviceRGB",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <00ff80> put dup /Decode [1 0 0 1 0.25 0.75] put image",
+			want: color.RGBA{R:255,G:255,B:128,A:255},
+		},
+		{
+			name: "reject Decode array with wrong component count",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <000000> put dup /Decode [0 1] put image",
+			wantErr: ErrRangeCheck,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 256)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if test.wantErr != nil {
+				if !errors.Is(err, test.wantErr) { t.Fatalf("error = %v; want %v", err, test.wantErr) }
+				if context.OperandStack.Len() != 1 { t.Fatalf("failed image consumed dictionary operand; stack depth = %d", context.OperandStack.Len()) }
+				if len(state.ImageOperations()) != 0 { t.Fatal("failed image recorded an image operation") }
+				return
+			}
+			if err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("stack depth = %d; want 0", context.OperandStack.Len()) }
+			if got := color.RGBAModel.Convert(surface.RGBA().RGBAAt(0, 0)).(color.RGBA); got != test.want {
+				t.Fatalf("decoded pixel = %+v; want %+v", got, test.want)
+			}
+		})
+	}
+}
