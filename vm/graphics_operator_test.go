@@ -2385,6 +2385,11 @@ func TestImageOperatorSupportsLevelTwoDecodeDictionaries(t *testing.T) {
 			want: color.RGBA{R: 128, G: 64, B: 32, A: 255},
 		},
 		{
+			name: "procedure DataSource execution budget",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <> } put image",
+			wantErr: ErrExecutionLimit,
+		},
+		{
 			name: "reject non-string procedure result",
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { 42 } put image",
 			wantErr: ErrTypeCheck,
