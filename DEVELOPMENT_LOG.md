@@ -17360,3 +17360,11 @@ The initial inventory note overstated the object package production-file count. 
 - SVG assertions validate independent page viewports, exact translations relative to the expanded shared execution surface, valid XML, page-local image payloads, and retained image clip paths. PDF assertions validate one image paint and clipping operation per page, image XObjects, and page-local MediaBoxes.
 - Validation: pending on the new main revision. The user's full-suite pass was reported for the preceding HEAD and does not include this new regression.
 - Next: run the focused out-of-document path and image tests, the existing offset-page image/clip tests, PDF page-selection tests, and the full suite. Inspect decoded embedded image samples if a backend differs.
+
+
+## Increment 4592 — selected vector pages retain the full-document device grid
+
+- Fixed selected SVG and PDF page rendering to execute with the same expanded full-document bounds, absolute device origin, and document-wide scale as full multi-page rendering. Selection now narrows only the allocated device window when the full union exceeds MaxPixels; it no longer changes the interpreter CTM or vector-event coordinate origin.
+- SVG clip-path Y conversion now uses the full document device height, matching full-render page serialization even when selection uses a compact absolute-origin surface. PDF page content serialization likewise uses the full-document bounds for its world-to-page transform.
+- This addresses the reported explicit-width/height SVG parity failures in `TestSelectedVectorPagesPreserveHiResGeometryWithExplicitOutputSizing` and applies the same correction to PDF selection. Existing compact-window behavior remains available for distant unselected pages.
+- Validation: pending. The reported 11 failures came from the previous HEAD; these fixes have not been executed in this environment. Re-run the focused selected-vector and compact-origin raster/vector tests, then the full suite.
