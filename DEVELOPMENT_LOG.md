@@ -17149,3 +17149,11 @@ The initial inventory note overstated the object package production-file count. 
 - This verifies that both vector serializers preserve multiple expanded dash subpaths for the EPS source, which supplies a non-zero dash phase, rather than merely emitting a generic stroke operation. The run-count comparison does not by itself prove exact phase placement.
 - **Validation pending:** this GitHub-only session cannot execute Go tests. Run the focused affine EPS integration test, the full test suite, and vet on this revision.
 - Next: compare rendered vector output visually/reference-wise and fix production behavior only if a concrete mismatch is reproduced.
+
+## Increment 4567 — correct affine output-space and corpus inventory expectations
+
+- Corrected the real affine EPS SVG/PDF assertions to expect the page-space CTM after the renderer's vertical page-axis flip. The emitted matrix is `[1 -0.5 0.25 -1 4 27]`, not the source PostScript CTM `[1 0.5 0.25 1 4 3]`; the PDF additionally wraps page output in its outer page-flip transform.
+- Corrected the parser corpus inventory expectation to count both repository-authored integration fixtures. The manifest already declares two; the test's hard-coded expected count had become stale when the affine EPS fixture was added.
+- No production rendering or parser behavior changed. The reported failures were incorrect regression expectations, not evidence of a conversion defect.
+- **Validation:** fixes committed through GitHub; this session cannot execute Go. Run `gofmt -w render/render_test.go parser/parser_test.go`, the focused parser/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...`. The earlier failure report is from the parent revision; this correction remains unverified until those commands run.
+- Next: validate the corrected integration test. Then add independent rendered SVG/PDF comparisons for dash phase and clipping; avoid asserting source-space matrices directly against page-space serialized output.
