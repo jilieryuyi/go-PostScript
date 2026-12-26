@@ -1,3 +1,11 @@
+## Increment 4193 — preserve outward-rounded natural page crops
+
+- Fixed the reported `TestRenderPagesCropNegativeAndFractionalPageOriginsOutward/fractional_negative_origin` regression in `clonePageSurface`. The crop already rounds page edges outward, but the natural-DPI path then resampled that 10×11 crop back to the width/height-only 10×10 estimate, discarding the extra row required by the fractional negative origin.
+- When neither explicit output dimension is supplied, page snapshots now retain the outward-rounded crop size. This applies to default and explicit-DPI rendering, where the shared scale is still derived from each page's requested DPI. When Width or Height is explicitly supplied, the existing exact-size behavior remains and the crop is resampled to the requested page-local dimensions.
+- Production fix committed as `41e01339`. The reported existing regression test directly covers the corrected behavior; no test expectation was weakened.
+- Go formatting and tests have not been executed in this GitHub editing environment. Run `gofmt -w render/render.go` and `go test ./... -json -timeout=300s` on the latest `main`.
+- Next: add coverage for fractional page origins with explicit DPI and explicit single-axis sizing, ensuring natural-DPI outward preservation does not change exact explicit-dimension output contracts.
+
 ## Increment 4192 — public multi-page shared-canvas pixel budget
 
 - Added `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas` through the public `RenderPages` API. The fixture has two small, differently oriented page boxes inside a 100×100 document box; explicit 20×20 page outputs still require a 100×100 shared interpreter surface because both page-local scale axes must be preserved.
