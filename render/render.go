@@ -222,9 +222,13 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 
 	// Bound the shared execution canvas to selected pages. Unselected pages
 	// are still executed, but cannot force large raster allocations.
+	fullBounds := expandedPageBounds(metadata, documentBounds)
 	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+	// Preserve the exact full-render device-pixel grid. A fractional page
+	// origin must not shift the raster origin when a subset is rendered.
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
+	surfaceBounds = alignPageBoundsToRasterGrid(surfaceBounds, fullBounds, scaleX, scaleY)
 	requestedScale := [2]float64{scaleX, scaleY}
 
 	selectedPages := make(map[int]*raster.Surface)
@@ -318,6 +322,28 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 		bounds.URY = math.Max(bounds.URY, documentBounds.URY)
 	}
 	return bounds
+}
+
+
+ // alignPageBoundsToRasterGrid expands selected bounds to pixel edges on the
+ // same device-space grid used by full-document rendering.
+func alignPageBoundsToRasterGrid(bounds, grid document.Box, scaleX, scaleY float64) document.Box {
+	if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY,
+		grid.LLX, grid.LLY, grid.URX, grid.URY, scaleX, scaleY) ||
+		bounds.Width() <= 0 || bounds.Height() <= 0 ||
+		grid.Width() <= 0 || grid.Height() <= 0 || scaleX <= 0 || scaleY <= 0 {
+		return bounds
+	}
+	left := math.Floor((bounds.LLX - grid.LLX) * scaleX)
+	top := math.Floor((grid.URY - bounds.URY) * scaleY)
+	right := math.Ceil((bounds.URX - grid.LLX) * scaleX)
+	bottom := math.Ceil((grid.URY - bounds.LLY) * scaleY)
+	return document.Box{
+		LLX: grid.LLX + left/scaleX,
+		LLY: grid.URY - bottom/scaleY,
+		URX: grid.LLX + right/scaleX,
+		URY: grid.URY - top/scaleY,
+	}
 }
 
 // pageRasterScale selects a shared interpreter resolution high enough to
