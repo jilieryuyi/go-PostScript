@@ -9793,9 +9793,37 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		pageObject: 3, contentObject: 4,
 		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
+	validateFixture := func(pdf []byte) error {
+		// Mutations may change serialized object lengths. Rebuild the xref-like
+		// offset table from each fixture instead of reusing offsets from the
+		// original PDF, so diagnostics reach the intended object validation.
+		fixtureOffsets := make([]int, len(objects)+1)
+		for number := 1; number < len(fixtureOffsets); number++ {
+			header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+			search := append([]byte{'\\n'}, header...)
+			position := bytes.Index(pdf, search)
+			if position < 0 {
+				if bytes.HasPrefix(pdf, header) {
+					position = -1
+				} else {
+					return fmt.Errorf("fixture object %d header not found", number)
+				}
+			} else {
+				position++
+			}
+			if number == 1 && bytes.HasPrefix(pdf, header) {
+				position = 0
+			}
+			if position < 0 {
+				return fmt.Errorf("fixture object %d header not found", number)
+			}
+			fixtureOffsets[number] = position
+		}
+		return validatePDFResourceObjectTypes(pdf, fixtureOffsets, resources, len(pdf))
+	}
 	assertDiagnostic := func(name string, pdf []byte, want string) {
 		t.Helper()
-		err := validatePDFResourceObjectTypes(pdf, offsets, resources, len(pdf))
+		err := validateFixture(pdf)
 		if !errors.Is(err, ErrInvalidOptions) {
 			t.Fatalf("%s: error = %v; want ErrInvalidOptions", name, err)
 		}
@@ -9805,7 +9833,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	wrongReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 9 0 R"), 1)
 	assertDiagnostic("wrong soft-mask reference", wrongReference, "image object 7 has 1 top-level /SMask keys")
-	if err := validatePDFResourceObjectTypes(wrongReference, offsets, resources, len(wrongReference)); err == nil || !strings.Contains(err.Error(), "expected reference to object 8 present=false") {
+	if err := validateFixture(wrongReference); err == nil || !strings.Contains(err.Error(), "expected reference to object 8 present=false") {
 		t.Fatalf("wrong soft-mask reference diagnostic = %v; want expected object and missing-reference context", err)
 	}
 	wrongColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray"), []byte("/ColorSpace /DeviceCMYK"), 1)
@@ -9813,7 +9841,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatal("soft-mask color-space mutation must change the fixture without shifting object offsets")
 	}
 	assertDiagnostic("wrong soft-mask color space", wrongColorSpace, "image object 7 soft-mask object 8 is invalid")
-	if err := validatePDFResourceObjectTypes(wrongColorSpace, offsets, resources, len(wrongColorSpace)); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
+	if err := validateFixture(wrongColorSpace); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
 		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
 	}
 	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
@@ -9821,12 +9849,12 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatal("soft-mask stream-length mutation did not apply")
 	}
 	assertDiagnostic("wrong soft-mask stream length", wrongStreamLength, "image object 7 soft-mask object 8 is invalid")
-	if err := validatePDFResourceObjectTypes(wrongStreamLength, offsets, resources, len(wrongStreamLength)); err == nil || !strings.Contains(err.Error(), "stream error=") {
+	if err := validateFixture(wrongStreamLength); err == nil || !strings.Contains(err.Error(), "stream error=") {
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
 	}
 
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
-	if err := validatePDFResourceObjectTypes(wrongXObjectReference, offsets, resources, len(wrongXObjectReference)); err == nil ||
+	if err := validateFixture(wrongXObjectReference); err == nil ||
 		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
 		t.Fatalf("wrong page XObject diagnostic = %v; want exact page, resource, actual, and expected object context", err)
 	}
