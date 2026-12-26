@@ -4315,3 +4315,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - A deterministic enumeration of the 64 pixel centers confirms that all four source texels are sampled. Reflection (negative PostScript image-matrix determinant), shear, and non-uniform scaling remain covered. No production renderer change.
 - Commit: `d2f5bdce4d5d5aa34f3612864201185c3426ff9c`.
 - **Validation pending:** focused test and full Go suite have not been run here.
+
+
+## Increment 4621 — clipped reflected/sheared chunky RGB image parity (2026-12-27)
+
+- Added a cross-backend EPS regression combining the already sample-aligned reflected/sheared RGB transform with an active rectangular clip.
+- PNG must retain visible color detail; SVG must retain its image clip reference and exact embedded source samples; PDF must emit clipping before the image paint and preserve exact DeviceRGB bytes.
+- The user-reported full-suite pass on parent revision `ddf59636d070cef49febe8b7048ee19079fc4a06` validates Increment 4620. This new test commit is newer than that run.
+- **Status: COMMITTED; VALIDATION PENDING.** No claim is made that the new test or current HEAD passes until the focused and full test commands are run.
+- Next: validate the new test; then add reflected affine image-mask/alpha clipping coverage.
