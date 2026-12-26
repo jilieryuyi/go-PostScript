@@ -177,3 +177,12 @@
 - Assert `rangecheck`, unconsumed operands, unchanged current path and save depth, and correct CTM/path restoration after both restores.
 - Acceptance: focused VM tests and `go test ./... -json -timeout=300s`.
 - Follow-up: exercise negative-dimension rectangle paths through source interpretation and compare raster, SVG, and PDF backend geometry.
+
+
+## Increment 4351 — negative-dimension rectangle backend parity
+
+- Add render-level regressions for `rectfill` and `rectstroke` with negative width, negative height, and both dimensions negative.
+- Compare raster pixels with equivalent positive-dimension rectangles sharing the same geometric bounds.
+- Verify SVG preserves vector path and the expected fill/stroke paint, and PDF preserves a closed path and the correct fill/stroke operator.
+- Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
+- Follow-up: exercise the same signed rectangles through VM source interpretation under translated, rotated, and sheared CTMs; only change production code if cross-backend geometry actually diverges.
