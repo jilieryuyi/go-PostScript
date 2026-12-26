@@ -589,8 +589,12 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 					break
 				}
 			}
-		} else if !addCapacity((len(subpath.Points)-1)*32) {
-			break
+		} else {
+			lineCount := len(subpath.Points) - 1
+			if lineCount > maxInitialPathCapacity/32 || !addCapacity(lineCount*32) {
+				initialCapacity = maxInitialPathCapacity
+				break
+			}
 		}
 		if initialCapacity < maxInitialPathCapacity && subpath.Closed {
 			if !addCapacity(2) {
