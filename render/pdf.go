@@ -3117,14 +3117,14 @@ type pdfFontResource struct {
 }
 
 type pdfImageResource struct {
-	Name string
-	Width int
-	Height int
-	RGB []byte
-	Gray []byte
-	ColorSpace graphics.ImageColorSpace
-	Alpha []byte
-	ObjectNumber int
+	Name                 string
+	Width                int
+	Height               int
+	RGB                  []byte
+	Gray                 []byte
+	ColorSpace           graphics.ImageColorSpace
+	Alpha                []byte
+	ObjectNumber         int
 	SoftMaskObjectNumber int
 	sampleDigest         [32]byte
 	alphaDigest          [32]byte

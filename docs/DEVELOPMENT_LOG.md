@@ -10566,3 +10566,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Vector PDF resource deduplication consumes the cached digests, including alpha soft-mask lookup, while preserving exact byte comparisons for digest collisions and a fallback for uncached callers.
 - Added assertions that RGB and alpha digests match their canonical sample buffers.
 - Validation pending; no local Go commands were run in this GitHub-only session.
+
+
+## 2026-12-27 — Increment 4743 formatting follow-up
+
+- Aligned the expanded PDF image resource fields and wrapped long sample-sharing calls for standard Go formatting. No behavior changed.
+- Increment 4743 remains validation pending.

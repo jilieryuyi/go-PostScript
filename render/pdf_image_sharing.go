@@ -49,11 +49,17 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 	for imageIndex := range page.images {
 		image := &page.images[imageIndex]
 		if image.ColorSpace == graphics.ImageColorSpaceGray {
-			image.Gray, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(set.grayPlanes, image.Width, image.Height, image.Gray)
+			image.Gray, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(
+				set.grayPlanes, image.Width, image.Height, image.Gray,
+			)
 		} else {
-			image.RGB, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(set.rgbPlanes, image.Width, image.Height, image.RGB)
+			image.RGB, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(
+				set.rgbPlanes, image.Width, image.Height, image.RGB,
+			)
 		}
-		image.Alpha, image.alphaDigest = sharePDFImageSamplePlaneWithDigest(set.alphaPlanes, image.Width, image.Height, image.Alpha)
+		image.Alpha, image.alphaDigest = sharePDFImageSamplePlaneWithDigest(
+			set.alphaPlanes, image.Width, image.Height, image.Alpha,
+		)
 		image.sampleDigestsValid = true
 	}
 }
