@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/xml"
 	"image"
 	"image/color"
@@ -429,6 +430,72 @@ showpage
 					strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") ||
 					strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") {
 					t.Fatalf("selected trailing PDF does not isolate green page C: %s", pdf)
+				}
+			}
+		})
+	}
+}
+
+
+func TestRunConvertsDOSSizedEPSContainerAcrossFormats(t *testing.T) {
+	postScript := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+%%Pages: 1
+%%EndComments
+1 0 0 setrgbcolor 0 0 10 10 rectfill
+showpage
+`)
+	container := make([]byte, 30+len(postScript))
+	binary.LittleEndian.PutUint32(container[0:4], 0xC6D3D0C5)
+	binary.LittleEndian.PutUint32(container[4:8], 30)
+	binary.LittleEndian.PutUint32(container[8:12], uint32(len(postScript)))
+	binary.BigEndian.PutUint16(container[28:30], 0xFFFF)
+	copy(container[30:], postScript)
+
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			dir := t.TempDir()
+			input := filepath.Join(dir, "source.eps")
+			output := filepath.Join(dir, "converted."+format)
+			if err := os.WriteFile(input, container, 0o600); err != nil {
+				t.Fatalf("write DOS EPS fixture: %v", err)
+			}
+			var stdout, stderr bytes.Buffer
+			if err := run([]string{"-o", output, "-width", "10", "-height", "10", input}, strings.NewReader(""), &stdout, &stderr); err != nil {
+				t.Fatalf("run() error = %v; stderr = %q", err, stderr.String())
+			}
+			encoded, err := os.ReadFile(output)
+			if err != nil {
+				t.Fatalf("read converted output: %v", err)
+			}
+			switch format {
+			case "png":
+				img, err := png.Decode(bytes.NewReader(encoded))
+				if err != nil {
+					t.Fatalf("decode PNG: %v", err)
+				}
+				got := color.RGBAModel.Convert(img.At(5, 5)).(color.RGBA)
+				if got.R < 240 || got.G > 10 || got.B > 10 {
+					t.Fatalf("PNG center = %+v; want red", got)
+				}
+			case "jpg":
+				img, err := jpeg.Decode(bytes.NewReader(encoded))
+				if err != nil {
+					t.Fatalf("decode JPEG: %v", err)
+				}
+				got := color.RGBAModel.Convert(img.At(5, 5)).(color.RGBA)
+				if got.R < 180 || got.G > 80 || got.B > 80 {
+					t.Fatalf("JPEG center = %+v; want red", got)
+				}
+			case "svg":
+				if !strings.Contains(string(encoded), "<svg") || !strings.Contains(string(encoded), "fill=\"#ff0000\"") {
+					t.Fatalf("SVG output does not contain the red EPS artwork: %s", encoded)
+				}
+			case "pdf":
+				pdf := string(encoded)
+				if !strings.Contains(pdf, "%PDF-") || strings.Count(pdf, "/Type /Page /Parent") != 1 ||
+					!strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") {
+					t.Fatalf("PDF output does not contain the red EPS artwork: %s", pdf)
 				}
 			}
 		})
