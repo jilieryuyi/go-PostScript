@@ -6607,3 +6607,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: benchmark source committed, but neither benchmark nor tests were executable in this GitHub-only editing session. Run `gofmt -w render/render_test.go`, `go test ./... -json -timeout=300s`, and `go test ./render -run '^$' -bench '^BenchmarkRenderPDFMultipageImageResources$' -benchmem -count=3` on the new commit. User-reported passing tests apply to the preceding head only.
 - Status: benchmark coverage added; no production PDF backend behavior changed. Conversion support remains PARTIAL for PNG/JPEG/SVG/PDF as documented in README.
 - Next: use benchmark numbers to identify whether image sample retention, hashing, zlib compression, or output buffering dominates before making targeted memory/performance changes.
+
+
+## Increment 4281 — align DeviceGray image fingerprints with serialized samples (2026-12-26)
+
+- User reports the full go test ./... -json -timeout=300s suite passes on the preceding benchmark commit.
+- Found a mismatch in pdfImagePixelsDigestWithColorSpace: DeviceGray resources serialize only the normalized red/gray sample, but the pre-serialization fingerprint hashed all three NRGBA color channels. This could prevent identical serialized grayscale resources from deduplicating when unused green/blue values differ.
+- Updated the fingerprint path to hash exactly one sample per DeviceGray pixel, while retaining three samples per DeviceRGB pixel. Alpha remains independently fingerprinted only when transparency is present. The grayscale scratch row is also reduced from three bytes per pixel to one.
+- Added TestPDFGrayImagePixelsDigestMatchesSerializedSamples covering partially transparent grayscale sample equivalence and proving unused RGB channels do not affect opaque DeviceGray identity.
+- Implementation commit: 54d06631efce3b38f19fe140334f91671c50e61e.
+- Regression-test commit: 43292f2f5bf729257e5352f79fbd24a56ec19b22.
+- Validation: GitHub-only editing session; no Go tests, gofmt, or benchmarks were executed here. Run gofmt -w render/pdf.go render/render_test.go, go test ./... -json -timeout=300s, then the multipage image benchmark with -benchmem.
+- Next: if green, compare benchmark results and inspect PDF stream compression/output buffering before further optimizations. No conversion output semantics are intentionally changed.
