@@ -583,3 +583,9 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 
 - The Dore tree PNG/JPEG sample comparison now complements its global mean RGB channel error limit (20) with a localized guard: no more than 5% of sampled coordinates may have mean channel error above 64.
 - This prevents a small but substantial region of raster divergence from being masked by a low page-wide average. The check remains an internal cross-encoder consistency test, not an independent reference golden; validation is pending a fresh Go test run.
+
+## Increment 4726 — record PDF page-delivery validation (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing on the current working revision after the PDF page paint-event delivery-boundary change.
+- This is explicitly user-reported validation; this GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`.
+- The PDF page-delivery optimization remains subject to continued real-document and memory-profile validation; a passing unit/integration suite is not a claim of complete PDF fidelity.
