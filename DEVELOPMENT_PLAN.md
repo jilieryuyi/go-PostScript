@@ -750,3 +750,10 @@
 - Extend the existing decodePDFFlateSamples regression suite with valid empty streams, invalid zlib headers, corrupted Adler-32 checksums, truncated zlib trailers, negative expected lengths, and maximum-int expected lengths.
 - Preserve the existing checks for exact output size, decompression expansion limits, short output, and trailing compressed bytes.
 - Test-only hardening: no production decoding behavior changes. The user reports the full Go suite passed before this increment; the new cases still require focused and full-suite execution on the resulting main revision.
+
+
+## Increment 4426 — cover PDF image sample validation boundaries
+
+- Add focused validator-level cases for valid RGB/Gray samples and optional alpha data, invalid or duplicate resource names, zero/negative dimensions, mismatched RGB/Gray/alpha sample lengths, conflicting color-space buffers, unsupported color spaces, and dimension/sample-count overflow.
+- Exercise validatePDFImageResources directly so invalid image metadata is rejected before PDF object serialization or allocation.
+- Test-only coverage; no production validation behavior is weakened or changed. The user reports the full Go suite passed before this increment; run the focused test and full suite on the updated main revision before treating this increment as verified.
