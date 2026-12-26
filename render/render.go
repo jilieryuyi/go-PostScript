@@ -341,6 +341,14 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	}
 	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
 		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
+	// At the natural DPI, preserve the outward-rounded crop dimensions.
+	// A fractional page origin can legitimately add an edge pixel beyond
+	// ceil(page width/height * scale); resampling back to RasterDimensionsAt
+	// would silently discard that pixel. Explicit output dimensions retain
+	// their exact-size contract and are therefore resampled below.
+	if options.Width == 0 && options.Height == 0 {
+		return snapshot, nil
+	}
 	target := image.Pt(targetSize.Width, targetSize.Height)
 	if snapshot.Bounds().Size() == target {
 		return snapshot, nil
