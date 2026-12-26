@@ -614,7 +614,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 | --- | --- | --- | --- |
 | P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF, including dash topology, singular CTMs, cap/join geometry, nested clipping and page transforms. | PARTIAL | Main contains focused regressions through Increments 4663–4694 for affine dash endpoints/seams, clipping, cap/join masks, miter limits and singular-CTM fallback. User-reported full-suite passes exist for successive revisions; this GitHub-only session has not independently run Go tests or vet. Optional Poppler raster comparison skips when Poppler is unavailable, and broad independent PDF/SVG visual-corpus comparison remains outstanding. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS, including page-local boxes outside the document box. | PARTIAL | Cross-backend integration fixtures, selected-page canvas bounds, fractional/negative origins, and decoded/rendered output assertions. |
-| P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | PARTIAL | The pinned public-domain TeX Live test-simple.eps has cross-backend paint checks. The public-domain doretree.ps checks sampled paint diversity in both PNG and JPEG, at least 100 SVG vector paths, and PDF path/fill operators. Broader real-world font/image/gradient samples and independent visual goldens remain TODO. |
+| P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | PARTIAL | The pinned public-domain TeX Live test-simple.eps has cross-backend paint checks. The public-domain doretree.ps checks sampled PNG/JPEG paint diversity and cross-raster sample agreement, at least 100 SVG vector paths, and PDF path/fill operators. Broader real-world font/image/gradient samples and independent visual goldens remain TODO. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
 | P1 | Expand image and color-space compatibility, including Level 2 image dictionaries and procedure-backed sources. | PARTIAL | Pixel-level tests for supported formats and explicit errors for unsupported cases. |
 | P2 | Harden resource limits, malformed-input handling, cancellation and memory use. | PARTIAL | Boundary, failure-atomicity, fuzz and resource-limit tests. |
@@ -30984,3 +30984,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused Dore tree render test, render package tests, full Go suite, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass was reported before this increment; the JPEG pixel assertions are new and require a fresh run.
 - **Scope:** Strengthens one substantial public-domain Level 1 vector sample. It does not establish general JPEG visual equivalence or broad font/image/gradient corpus coverage.
+
+
+## Increment 4720 — compare decoded raster output across PNG and JPEG (2026-12-27)
+
+- [x] Extend the existing public-domain Dore tree cross-backend integration test; retain the independent PNG/JPEG paint-diversity checks.
+- [x] Compare decoded PNG and quality-85 JPEG at identical 4-pixel sample intervals over the 612×612 page.
+- [x] Require mean absolute RGB channel error <= 20, allowing JPEG quantization while detecting major divergence in rasterized page content.
+- [x] Register the cross-raster comparison threshold in the external fixture manifest and corpus documentation.
+- [ ] Run gofmt, the focused Dore tree test, render package tests, full Go suite, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision; this new cross-raster assertion requires a fresh run.
+- **Scope:** This is an internal PNG-vs-JPEG consistency check on one real vector sample, not an independent reference rendering or proof of absolute visual correctness.
