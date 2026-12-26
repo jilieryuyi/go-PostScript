@@ -1,3 +1,10 @@
+## Increment 4197 — distinguish valid single-pixel regions from invalid crops
+
+- Investigated the reported `resizePageRegion((1,1)-(2,2))` expectation against a 3×2 source. Go image rectangles are half-open, so this is a valid 1×1 in-bounds region; rejecting it in production would incorrectly forbid legitimate one-pixel page crops.
+- Added a focused regression proving a one-pixel region resamples successfully and preserves its exact pixel. Keep genuinely out-of-bounds, empty, reversed, and over-budget regions rejected by the existing validation tests.
+- The reported failure appears to come from a local test variant that classifies this valid rectangle as invalid; this commit corrects the coverage semantics without weakening production validation. User reports the full suite currently fails on that expectation; rerun gofmt and `go test ./... -json -timeout=300s` after syncing this test change.
+- Next: verify the corrected test on the user's checkout, then collect `BenchmarkResizePageRegion` measurements before deciding on further allocation changes.
+
 ## Increment 4196 — benchmark direct page-region resampling
 
 - Added `BenchmarkResizePageRegion` with matched output dimensions and source region for direct-region and crop-then-resize paths. Both sub-benchmarks report allocations and throughput, with source setup excluded from timed iterations.
