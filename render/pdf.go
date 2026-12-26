@@ -981,7 +981,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if err != nil || declared < 0 {
 			return nil, ErrInvalidOptions
 		}
-		start := streamIndex + len("\\nstream\\n")
+		start := streamIndex + len("\nstream\n")
 		end := start + declared
 		if end < start || end > len(body) {
 			return nil, ErrInvalidOptions
