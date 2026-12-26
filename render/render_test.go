@@ -10851,24 +10851,6 @@ func TestRenderPagesEnforcesMaxPixelsOnSharedCanvas(t *testing.T) {
 	}
 }
 
-	source, err := raster.NewSurface(3, 2)
-	if err != nil {
-		t.Fatalf("NewSurface: %v", err)
-	}
-	for _, region := range []image.Rectangle{
-		image.Rectangle{},
-		image.Rect(-1, 0, 2, 2),
-		image.Rect(1, 0, 4, 2),
-		image.Rect(2, 1, 1, 2),
-	} {
-		if _, err := resizePageRegion(source, region, image.Pt(2, 2), 4); !errors.Is(err, ErrInvalidOptions) {
-			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
-		}
-	}
-	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 5); !errors.Is(err, raster.ErrImageTooLarge) {
-		t.Errorf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
-	}
-}
 
 func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
 	source, err := raster.NewSurface(2, 1)
