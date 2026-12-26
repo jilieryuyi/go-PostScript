@@ -2932,3 +2932,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added tests for all valid values, matching/conflicting duplicates, empty/unknown/wrong-case values, and extra tokens.
 - The user reported a full-suite pass before this increment; this increment's tests have not been executed in this session.
 - Corrected the new test fixture's escaped line endings before final review; execution is still pending.
+
+## Increment 4462 — preserve outer page scope across embedded trailers
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- `%%Trailer` now resets `currentPage` only at embedded-document depth zero. A nested EPS trailer can no longer detach subsequent outer-page metadata.
+- Added `TestParseDSCIgnoresEmbeddedTrailerForOuterPageScope`, covering an embedded `%%Trailer` followed by an outer `%%PageBoundingBox` after `%%EndDocument`.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; the new regression test has not been executed in this session.
