@@ -12,6 +12,25 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestClipRectPreservesCurrentPathAndAppliesCurrentTransform(t *testing.T) {
+	surface, err := raster.NewSurface(20, 20)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(8, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	before := state.Path()
+	if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 2, TY: 3}); err != nil { t.Fatal(err) }
+	if err := state.ClipRect(1, 1, 3, 3); err != nil { t.Fatal(err) }
+	if got := state.Path(); !reflect.DeepEqual(got, before) {
+		t.Fatalf("ClipRect changed current path: got %#v, want %#v", got, before)
+	}
+	if !state.clipContains(4, 5) { t.Fatal("transformed rectangle should contain device point (4,5)") }
+	if state.clipContains(6, 5) { t.Fatal("transformed rectangle should exclude device point (6,5)") }
+}
+
 func TestPathStrokeAndPathConsumption(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
