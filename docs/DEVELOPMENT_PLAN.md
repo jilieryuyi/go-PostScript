@@ -11927,7 +11927,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Replace the token-sequence assertion for the singular-CTM PDF clip with a direct byte-substring check against the raw `pdfContent` stream. This removes ambiguity between parsed operands and serialized coordinates.
 - [x] Preserve the emitted page-flip CTM explanation: content-stream Y=2..4 is transformed to device Y=18..16 by the page matrix.
 - [x] Commit `3095e8c` changes to `render/render_test.go`; the Go CI workflow was triggered by the Go source change.
-- [ ] Wait for and inspect the GitHub Actions result for commit `3095e8c`; do not mark the regression or full suite passing until the job completes successfully.
+- [x] The user subsequently reported `go test ./... -json -timeout=300s` passing on the updated main source, including the token-based clip assertion.
 - Scope: test assertion only; no production PDF/SVG rendering behavior changed.
 
 ## Increment 4687 — assert expanded singular-CTM dash runs (2026-12-27)
@@ -11941,5 +11941,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Replace the byte-for-byte PDF clip substring check with a token-sequence assertion for the device-space rectangle and `h W n` operators.
 - [x] Keep clip-before-stroke ordering, expanded dash-run geometry, and scalar-width checks independent.
-- [ ] Verify focused and full Go CI for commit `4c81fc4`; pending until the hosted workflow completes.
+- [x] The user reported the full `go test ./... -json -timeout=300s` suite passing with the token-based clip assertion in place.
 - Scope: regression-test robustness only; production PDF serialization is unchanged.
+
+## Increment 4689 — context cancellation for VM and render execution (2026-12-27)
+
+- [x] Add optional `context.Context` to `vm.ExecuteOptions`; check cancellation before execution and between PostScript objects.
+- [x] Expose optional `context.Context` through `render.Options`; reject already-canceled work before document parsing and propagate the context into VM execution for raster and vector render paths.
+- [x] Add VM regressions for pre-canceled execution and cancellation triggered by an operator between objects; verify later objects are not executed.
+- [x] Add a render regression proving an already-canceled context short-circuits before parsing.
+- [ ] Run focused VM/render cancellation tests and the full `go test ./... -json -timeout=300s` suite on the final commit.
+- **Implementation scope:** cooperative cancellation is checked at PostScript object boundaries; a currently executing native operator is not preempted mid-call.
