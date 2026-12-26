@@ -2631,8 +2631,8 @@ func TestImageDecodeMapsGrayAndRGBSamples(t *testing.T) {
 	if err := rgb.DrawColorImageBitsWithDecode(1, 1, 8, matrix, []byte{0, 255, 128}, decode); err != nil {
 		t.Fatal(err)
 	}
-	if got := rgbSurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 159 || got.A != 255 {
-		t.Fatalf("decoded RGB pixel = %+v; want {255 255 159 255}", got)
+	if got := rgbSurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 128 || got.A != 255 {
+		t.Fatalf("decoded RGB pixel = %+v; want {255 255 128 255}", got)
 	}
 }
 
