@@ -141,7 +141,12 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		surface, err = raster.NewSurface(surfaceSize.Width, surfaceSize.Height)
 	}
 	if err != nil {
-		return nil, info, nil, fmt.Errorf("render: allocate raster surface: %w", err)
+		return nil, info, nil, fmt.Errorf(
+			"render: allocate raster surface %dx%d for bounds [%g %g %g %g] at scale (%g,%g), max pixels %d: %w",
+			surfaceSize.Width, surfaceSize.Height,
+			surfaceBounds.LLX, surfaceBounds.LLY, surfaceBounds.URX, surfaceBounds.URY,
+			scaleX, scaleY, options.MaxPixels, err,
+		)
 	}
 
 	state, err := graphics.NewState(surface)
