@@ -1,9 +1,15 @@
+## Increment 4694 — cover degenerate and near-reversal affine miter calculations (2026-12-27)
+
+- Add direct regression coverage for right-angle miter ratio, straight continuation, exact reversal, zero-length segments, and non-finite endpoints.
+- Exercise both sides of the near-reversal denominator threshold so unstable/undefined miter vectors fall back safely while finite large ratios remain available for the configured miter-limit comparison.
+- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this test-only increment.
+
 ## Increment 4693 — share the exact affine miter calculation with its boundary test (2026-12-27)
 
 - Extract the affine miter offset and ratio into `affineMiterVector`; the rasterizer and exact-limit regression now use the same calculation and evaluation order.
 - Keep the miter-limit comparison inclusive (`ratio <= MiterLimit()`) and preserve the prior denominator evaluation order to avoid introducing unrelated floating-point changes.
 - Build test inputs from the exact device-space points produced by the test CTM, then inverse-transform them as the renderer does.
-- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this production/test refactor.
+- **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27 after this shared-calculation refactor.
 
 ## Increment 4692 — make affine miter-boundary tests round-trip aware (2026-12-27)
 
@@ -17,7 +23,7 @@
 - Extend the complete pixel-mask comparison against the independent segment-and-wedge oracle from a single right-angle path to acute, obtuse, and near-reversal turns.
 - Exercise miter, bevel, and miter-limit bevel fallback across non-uniform scale, shear, and reflected shear transforms.
 - The near-reversal fixture deliberately exceeds the default miter ratio and exercises fallback behavior; the smaller-turn fixtures cover both sides of the 90-degree case.
-- **Validation: pending.** Await a full go test ./... -json -timeout=300s run after this expanded geometry matrix.
+- **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27; the expanded affine turn-angle matrix was included in that run.
 
 ## Increment 4690 — test the inclusive miter-limit boundary (2026-12-27)
 
