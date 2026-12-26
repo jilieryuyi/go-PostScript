@@ -13536,12 +13536,12 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 		"dup /ColorSpace /DeviceRGB put dup /DataSource <0123456780fedcba9870> put " +
 		"dup /Decode [0 1 0.1 0.9 1 0] put image\n%%EOF\n")
 	want := []color.RGBA{
-		{R: 0, G: 38, B: 221, A: 255},
-		{R: 51, G: 73, B: 170, A: 255},
-		{R: 102, G: 109, B: 119, A: 255},
-		{R: 255, G: 192, B: 34, A: 255},
-		{R: 204, G: 157, B: 85, A: 255},
-		{R: 153, G: 121, B: 136, A: 255},
+		{R: 0, G: 39, B: 221, A: 255},
+		{R: 51, G: 80, B: 170, A: 255},
+		{R: 102, G: 121, B: 119, A: 255},
+		{R: 255, G: 216, B: 34, A: 255},
+		{R: 204, G: 175, B: 85, A: 255},
+		{R: 153, G: 134, B: 136, A: 255},
 	}
 	samplePoints := []image.Point{
 		{X: 16, Y: 16}, {X: 48, Y: 16}, {X: 80, Y: 16},
@@ -13638,8 +13638,8 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
 	}
 	wantPDF := []byte{
-		0, 38, 221, 51, 73, 170, 102, 109, 119,
-		255, 192, 34, 204, 157, 85, 153, 121, 136,
+		0, 39, 221, 51, 80, 170, 102, 121, 119,
+		255, 216, 34, 204, 175, 85, 153, 134, 136,
 	}
 	if !bytes.Equal(pdfSamples[0], wantPDF) {
 		t.Fatalf("PDF decoded DeviceRGB samples = %v; want %v", pdfSamples[0], wantPDF)
