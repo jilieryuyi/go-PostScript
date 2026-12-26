@@ -6360,3 +6360,6 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: test `4e427a820d017f00d55d8f1eb981c0eb0afab9f1`; raster alpha assertion `c1a7bfcd35db77e6793d531876463ec591bc2bc4`.
 - Status: regression-test coverage only; production code unchanged. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
 - Next: use the focused/full test result to resolve any alpha orientation or clipping mismatch; then examine compositing of multiple overlapping translucent images on separate pages.
+
+- Fixture correction: the inverse image-matrix translations are now positioned inside each page's clipping rectangle (`[2 0.5 1 3 -30 -51]` maps the first image origin to `(7,16)`; `[2 0.5 1 3 -1 -19.5]` maps the second to `(-3,7)`). This ensures the raster transparency assertions exercise visible image pixels rather than an entirely clipped image.
+- Additional fixture commit: `be6300f86f9efd51d2f93657f582f6aac2f1053f`.
