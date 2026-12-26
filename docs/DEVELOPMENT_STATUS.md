@@ -11175,3 +11175,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Reused existing render/render_test.go; no new test file and no production change.
 - [ ] Focused cross-page PDF tests, gofmt, and full Go suite require user local execution.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
+
+
+## Increment 4322 — IMPLEMENTED / VALIDATION PENDING
+- `RenderJPEG` streams encoded output directly to the caller's writer, eliminating the intermediate complete JPEG buffer.
+- Existing tests cover writer-error propagation, short writes, and JPEG decoding; no new test file.
+- Commit: `befb9f252072196681d85e60b4d759a69e46d755`.
+- Focused tests and full `go test ./... -json -timeout=300s` have not been executed in this editing environment.
