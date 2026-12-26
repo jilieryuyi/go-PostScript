@@ -85,7 +85,12 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
+			pageSize, sizeErr := metadata.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+			if sizeErr != nil {
+				pageSize, sizeErr = metadata.RasterDimensions(options.DPI, options.Width, options.Height)
+				if sizeErr != nil { return sizeErr }
+			}
+			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), float64(pageSize.Width), float64(pageSize.Height), surfaceBounds, pageBounds)
 			if err != nil { return err }
 			selectedPages[pageIndex] = svg
 		}
@@ -102,7 +107,12 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		if selection.contains(finalIndex) {
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
+			pageSize, sizeErr := metadata.RasterDimensionsAt(finalIndex, options.DPI, options.Width, options.Height)
+			if sizeErr != nil {
+				pageSize, sizeErr = metadata.RasterDimensions(options.DPI, options.Width, options.Height)
+				if sizeErr != nil { return nil, info, sizeErr }
+			}
+			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), float64(pageSize.Width), float64(pageSize.Height), surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
 			selectedPages[finalIndex] = svg
 		}
@@ -124,34 +134,36 @@ func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, 
 	}
 	return renderSVGDocumentForPageAtScale(events,
 		float64(pixelWidth)/deviceBounds.Width(), float64(pixelHeight)/deviceBounds.Height(),
-		float64(pixelHeight), deviceBounds, pageBounds)
+		float64(pixelHeight), float64(pixelWidth), float64(pixelHeight), deviceBounds, pageBounds)
 }
 
-func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
-	if !finite(scaleX, scaleY, clipHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
+func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
+	if !finite(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 ||
+		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0 ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	// Paint events are recorded in the shared raster device coordinate
-	// system. Convert them back to PostScript point units before placing them
-	// in the page-local SVG viewport; otherwise ceil-rounded raster dimensions
-	// subtly stretch fractional HiResBoundingBox pages.
-	width := pageBounds.Width()
-	height := pageBounds.Height()
-	translateX := deviceBounds.LLX - pageBounds.LLX
-	translateY := pageBounds.URY - deviceBounds.URY
-	inverseScaleX := 1 / scaleX
-	inverseScaleY := 1 / scaleY
-	if !finite(width, height, translateX, translateY, inverseScaleX, inverseScaleY) ||
-		width <= 0 || height <= 0 || inverseScaleX <= 0 || inverseScaleY <= 0 {
+	// Paint events use the shared device grid, while SVG's viewport follows
+	// the same page-local output dimensions as raster/PNG/JPEG rendering.
+	// Scale device coordinates directly into that viewport so explicit
+	// non-uniform sizing (for example 16x8 from an 8x8 page) is preserved.
+	width, height := viewportWidth, viewportHeight
+	outputScaleX := width / pageBounds.Width()
+	outputScaleY := height / pageBounds.Height()
+	transformScaleX := outputScaleX / scaleX
+	transformScaleY := outputScaleY / scaleY
+	translateX := (deviceBounds.LLX - pageBounds.LLX) * outputScaleX
+	translateY := (deviceBounds.URY - pageBounds.URY) * outputScaleY
+	if !finite(width, height, outputScaleX, outputScaleY, transformScaleX, transformScaleY, translateX, translateY) ||
+		width <= 0 || height <= 0 || outputScaleX <= 0 || outputScaleY <= 0 ||
+		transformScaleX <= 0 || transformScaleY <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
-	if inverseScaleX != 1 || inverseScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%.9f %.9f)", inverseScaleX, inverseScaleY)
+	if transformScaleX != 1 || transformScaleY != 1 {
+		transform += fmt.Sprintf(" scale(%.9f %.9f)", transformScaleX, transformScaleY)
 	}
 	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
