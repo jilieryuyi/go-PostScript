@@ -16268,21 +16268,12 @@ showpage
 	if streamEnd < 0 {
 		t.Fatal("selected PDF content stream is unterminated")
 	}
-	operators := pdfContentTokens(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
-	vectorIndex, imageIndex, textIndex := -1, -1, -1
-	for i, token := range operators {
-		if token == "f" && vectorIndex < 0 {
-			vectorIndex = i
-		}
-		if token == "/Im1" && i+1 < len(operators) && operators[i+1] == "Do" && imageIndex < 0 {
-			imageIndex = i
-		}
-		if token == "BT" && textIndex < 0 {
-			textIndex = i
-		}
-	}
+	contentStream := string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
+	vectorIndex := strings.Index(contentStream, " f ")
+	imageIndex := strings.Index(contentStream, "/Im1 Do")
+	textIndex := strings.Index(contentStream, " BT ")
 	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 || !(vectorIndex < imageIndex && imageIndex < textIndex) {
-		t.Fatalf("selected PDF paint order indices vector=%d image=%d text=%d; want vector → image → text; operators=%v", vectorIndex, imageIndex, textIndex, operators)
+		t.Fatalf("selected PDF paint order byte offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q", vectorIndex, imageIndex, textIndex, contentStream)
 	}
 }
 
@@ -16424,22 +16415,13 @@ showpage
 	if streamEnd < 0 {
 		t.Fatal("selected trailing-page PDF content stream is unterminated")
 	}
-	operators := strings.Fields(string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd]))
-	vectorIndex, imageIndex, textIndex := -1, -1, -1
-	for i, token := range operators {
-		if token == "f" && vectorIndex < 0 {
-			vectorIndex = i
-		}
-		if token == "/Im1" && i+1 < len(operators) && operators[i+1] == "Do" && imageIndex < 0 {
-			imageIndex = i
-		}
-		if token == "BT" && textIndex < 0 {
-			textIndex = i
-		}
-	}
+	contentStream := string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
+	vectorIndex := strings.Index(contentStream, " f ")
+	imageIndex := strings.Index(contentStream, "/Im1 Do")
+	textIndex := strings.Index(contentStream, " BT ")
 	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 ||
 		!(vectorIndex < imageIndex && imageIndex < textIndex) {
-		t.Fatalf("trailing-page PDF order indices vector=%d image=%d text=%d; want vector → image → text; operators=%v",
-			vectorIndex, imageIndex, textIndex, operators)
+		t.Fatalf("trailing-page PDF order byte offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q",
+			vectorIndex, imageIndex, textIndex, contentStream)
 	}
 }
