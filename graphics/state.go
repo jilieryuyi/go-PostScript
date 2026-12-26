@@ -1078,6 +1078,71 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 	return nil
 }
 
+// ShowWithDisplacements paints one glyph at a time, applying a user-space
+// displacement after each glyph. The displacement slice must contain exactly
+// one entry per input byte; this implements the Level 2 xshow, yshow and xyshow
+// operators without delegating character placement to an output backend.
+func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !s.hasTextPosition {
+		return ErrNoCurrentPoint
+	}
+	if s.font.Name == "" {
+		return ErrUnsupportedFontMetrics
+	}
+	if len(displacements) != len(data) {
+		return ErrInvalidNumber
+	}
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
+	spacing := make([]Point, len(displacements))
+	position := s.textPosition
+	for i, displacement := range displacements {
+		if !finite(displacement.X, displacement.Y) {
+			return ErrInvalidNumber
+		}
+		spacing[i] = Point{
+			X: s.ctm.A*displacement.X + s.ctm.C*displacement.Y,
+			Y: s.ctm.B*displacement.X + s.ctm.D*displacement.Y,
+		}
+		if !finite(spacing[i].X, spacing[i].Y) {
+			return ErrInvalidNumber
+		}
+		advance, err := s.font.StringWidth([]byte{data[i]})
+		if err != nil {
+			return err
+		}
+		deviceAdvance := Point{
+			X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
+			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
+		}
+		glyphName, ok := s.font.GlyphName(data[i])
+		if !ok {
+			return ErrUnsupportedFontMetrics
+		}
+		if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
+			return ErrUnsupportedFontMetrics
+		}
+		position.X += deviceAdvance.X + spacing[i].X
+		position.Y += deviceAdvance.Y + spacing[i].Y
+		if !finite(deviceAdvance.X, deviceAdvance.Y, position.X, position.Y) {
+			return ErrInvalidNumber
+		}
+	}
+	for i, code := range data {
+		if err := s.Show([]byte{code}); err != nil {
+			return err
+		}
+		s.textPosition.X += spacing[i].X
+		s.textPosition.Y += spacing[i].Y
+	}
+	return nil
+}
+
 // TextPosition returns the current text position in device coordinates.
 func (s *State) TextPosition() (Point, error) {
     if s == nil || !s.hasTextPosition { return Point{}, ErrNoCurrentPoint }
