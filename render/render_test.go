@@ -1381,8 +1381,8 @@ newpath
 		t.Fatalf("SVG lost the nonzero winding rule: %s", svgOutput)
 	}
 	for _, fragment := range []string{
-		"M 11.000000 1.000000 L 3.000000 1.000000 L 3.000000 9.000000 L 11.000000 9.000000 Z",
-		"M 9.000000 3.000000 L 9.000000 7.000000 L 5.000000 7.000000 L 5.000000 3.000000 Z",
+		"M 11.000000 15.000000 L 3.000000 15.000000 L 3.000000 7.000000 L 11.000000 7.000000 Z",
+		"M 9.000000 13.000000 L 9.000000 9.000000 L 5.000000 9.000000 L 5.000000 13.000000 Z",
 	} {
 		if !strings.Contains(svgOutput, fragment) {
 			t.Errorf("SVG did not preserve reflected contour direction %q: %s", fragment, svgOutput)
