@@ -2582,7 +2582,13 @@ func TestImageDictionaryProcedureDataSourceRejectsNonStringChunks(t *testing.T) 
 	if err := context.AttachGraphicsState(state); err != nil {
 		t.Fatal(err)
 	}
-	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { 42 } put image"
+	callerValue := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := context.OperandStack.Push(callerValue); err != nil {
+		t.Fatal(err)
+	}
+	// Leave a temporary value below the invalid chunk. The continuation must
+	// discard it while preserving the caller's pre-existing operand.
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { 99 42 } put image"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
 		t.Fatal(err)
@@ -2598,8 +2604,15 @@ func TestImageDictionaryProcedureDataSourceRejectsNonStringChunks(t *testing.T) 
 	if err := interpreter.Execute(program); !errors.Is(err, ErrTypeCheck) {
 		t.Fatalf("Execute() error = %v; want %v", err, ErrTypeCheck)
 	}
-	if got := context.OperandStack.Len(); got != 0 {
-		t.Fatalf("operand stack depth = %d; want 0 after consuming dictionary", got)
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand stack depth = %d; want only caller operand", got)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, callerValue) {
+		t.Fatalf("caller operand = %#v; want %#v", got, callerValue)
 	}
 	if got := len(state.ImageOperations()); got != 0 {
 		t.Fatalf("image operations = %d; want 0 for invalid data source chunk", got)
