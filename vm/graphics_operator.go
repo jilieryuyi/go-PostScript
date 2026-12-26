@@ -943,7 +943,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			return 0, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("image dictionary /%s: %v", name, err))
 		}
 		if !found {
-			return 0, postScriptLanguageError(ErrUndefined, fmt.Sprintf("image dictionary is missing /%s", name))
+			return 0, postScriptLanguageError(ErrUndefinedName, fmt.Sprintf("image dictionary is missing /%s", name))
 		}
 		if value.Kind != psobject.IntegerKind {
 			return 0, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image dictionary /%s must be an integer", name))
@@ -972,12 +972,12 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	matrixObject, found, err := get("ImageMatrix")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
-	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /ImageMatrix") }
+	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /ImageMatrix") }
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil { return err }
 	colorSpaceObject, found, err := get("ColorSpace")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
-	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /ColorSpace") }
+	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /ColorSpace") }
 	if colorSpaceObject.Kind != psobject.NameKind && colorSpaceObject.Kind != psobject.LiteralNameKind {
 		return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name")
 	}
@@ -991,7 +991,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	sourceObject, found, err := get("DataSource")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
-	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /DataSource") }
+	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /DataSource") }
 	if sourceObject.Kind != psobject.StringKind {
 		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string")
 	}
