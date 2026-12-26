@@ -1,3 +1,11 @@
+## Increment 4475 — repair PDF font ownership test compilation
+
+- **Status:** COMPILATION-ERROR FIX COMMITTED; FULL LOCAL TEST RUN PENDING.
+- Removed the accidentally duplicated `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` declaration. The removed copy also initialized `pdfFontResource.Encoding` with `map[byte]string`, although the field is `[256]string`; the retained existing test exercises repeat builds, caller ownership, and concurrent builds.
+- No production code changed in this repair. The user reported the preceding full test run stopped at package compilation with zero test failures, so it did not exercise the new compact PDF image-reference implementation.
+- This GitHub editing environment cannot run `go test`, `gofmt`, or benchmarks. Re-run `go test ./... -json -timeout=300s` locally to confirm compilation and behavior before treating Increment 4474 as validated.
+- **Next:** after the full suite passes, inspect the compact PDF image reference changes with the benchmark and then continue the next high-value conversion task.
+
 ## Increment 4474 — store compact PDF page image references
 
 - **Status:** COMPACT PER-PAGE IMAGE REFERENCES AND CALLER-OWNERSHIP REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
