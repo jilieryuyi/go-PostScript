@@ -3511,21 +3511,34 @@ func pdfAlphaKeys(content []byte) []uint8 {
 	return pdfAlphaKeysFromTokens(pdfContentTokens(content))
 }
 
+// parsePDFAlphaResourceName accepts only the canonical /GS000–/GS255 form.
+// Parsing the three decimal digits directly avoids temporary formatting and
+// strconv work in the hot per-page content-token scan.
+func parsePDFAlphaResourceName(token string) (uint8, bool) {
+	if len(token) != 6 || token[0] != '/' || token[1] != 'G' || token[2] != 'S' {
+		return 0, false
+	}
+	value := 0
+	for index := 3; index < 6; index++ {
+		digit := token[index]
+		if digit < '0' || digit > '9' {
+			return 0, false
+		}
+		value = value*10 + int(digit-'0')
+	}
+	return uint8(value), true
+}
+
 func pdfAlphaKeysFromTokens(tokens []string) []uint8 {
 	// Alpha resource names encode a byte-sized value. A fixed bitmap avoids
 	// allocating a hash map and sorting its keys for every page.
 	var seen [256]bool
 	for index := 0; index+1 < len(tokens); index++ {
-		token := tokens[index]
-		if tokens[index+1] != "gs" || !strings.HasPrefix(token, "/GS") {
+		if tokens[index+1] != "gs" {
 			continue
 		}
-		name := strings.TrimPrefix(token, "/")
-		if len(name) != 5 {
-			continue
-		}
-		value, err := strconv.Atoi(name[2:])
-		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+		value, ok := parsePDFAlphaResourceName(tokens[index])
+		if !ok {
 			continue
 		}
 		seen[value] = true
@@ -3545,16 +3558,11 @@ func pdfAlphaKeysFromTokens(tokens []string) []uint8 {
 func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, shared map[uint8]int, nextObject *int) []pdfAlphaReference {
 	var seen [256]bool
 	for index := 0; index+1 < len(tokens); index++ {
-		token := tokens[index]
-		if tokens[index+1] != "gs" || !strings.HasPrefix(token, "/GS") {
+		if tokens[index+1] != "gs" {
 			continue
 		}
-		name := strings.TrimPrefix(token, "/")
-		if len(name) != 5 {
-			continue
-		}
-		value, err := strconv.Atoi(name[2:])
-		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+		value, ok := parsePDFAlphaResourceName(tokens[index])
+		if !ok {
 			continue
 		}
 		seen[value] = true
