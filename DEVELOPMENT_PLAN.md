@@ -1,3 +1,9 @@
+## Increment 4198 — fix benchmark fixture initialization
+
+- Fixed `BenchmarkResizePageRegion` compilation: `*image.RGBA` has no `Fill` method. Initialize the 1024×1024 fixture with `SetRGBA` loops using the existing `image/color` import, without adding dependencies or changing benchmarked code paths.
+- The reported failure is a compile-time error in benchmark setup, not a resampling production regression. The previous user-reported full-suite status predates this benchmark edit; rerun `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` on this commit.
+- Next: once the suite compiles and passes, run `go test ./render -run '^$' -bench '^BenchmarkResizePageRegion$' -benchmem` and use the measured allocations/timing to guide optimization.
+
 ## Increment 4197 — distinguish valid single-pixel regions from invalid crops
 
 - Investigated the reported `resizePageRegion((1,1)-(2,2))` expectation against a 3×2 source. Go image rectangles are half-open, so this is a valid 1×1 in-bounds region; rejecting it in production would incorrectly forbid legitimate one-pixel page crops.
