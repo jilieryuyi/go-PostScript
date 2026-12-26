@@ -1,3 +1,13 @@
+## Increment 4788 — correct ashow/widthshow final-cursor expectations (2026-12-27)
+
+- [x] Reconcile the three reported spacing-text failures against the current `main` source. The xshow assertion in `TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance` is already corrected to `(29.89,20)` on `main`; the reported `(29.34,20)` expectation came from a stale test checkout or pre-correction run.
+- [x] Correct the remaining mapped-unknown-glyph spacing expectations: `AShow("ABC", 1, 0)` ends at `(26.89,20)`, and `WidthShow("ABC", 2, 0, 'B')` ends at `(25.89,20)`. Both include Helvetica C's actual 722-unit (7.22 device-unit) advance; B remains a zero-advance unknown glyph.
+- [x] Preserve the existing glyph-origin, source-event, and raster-baseline assertions; only the incorrect final-cursor expectations change.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^(TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance|TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST EXPECTATIONS CORRECTED / VALIDATION PENDING.** The user-provided failures were reconciled with the current source and the two remaining incorrect expectations were committed. Go commands have not been run in this GitHub editing session.
+
 ## Increment 4787 — verify xshow rejects invalid displacement runs atomically (2026-12-27)
 
 - [x] Add a table-driven regression for `ShowWithDisplacements` covering a non-finite later displacement, finite displacements whose accumulated text position overflows, and a displacement-count mismatch.
