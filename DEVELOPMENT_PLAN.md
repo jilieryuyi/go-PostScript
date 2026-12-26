@@ -1491,3 +1491,17 @@ Keep integration assertions tied to documented output contracts rather than inci
 - These tests pin the compact selected-page canvas contract: floor minimum edges, ceil maximum edges, retain negative absolute device coordinates, and reject unsafe rectangles before allocation.
 - **Validation pending:** the user's full-suite pass applies to Increment 4534, not these new tests. This session cannot execute Go tests or `go vet` locally.
 - Next: run the two focused tests, the full suite, and `go vet ./...`; investigate any mismatch in floating-point edge conversion without relaxing outward-rounding guarantees.
+
+## Validation update — Increment 4535
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after Increment 4535's device-bound rounding and invalid-geometry regressions were committed.
+- This result is attributed to the user's local execution; it was not independently run in this GitHub-only session.
+
+## Increment 4536 — compact selected raster canvas pixel-budget boundary
+
+- Added `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` in `render/render_test.go`.
+- Derives the selected page's actual absolute device rectangle from parsed DSC metadata and the shared document scale. The fixture places two small pages far apart so the complete document canvas exceeds the selected page's budget.
+- Verifies the selected PNG render succeeds when `MaxPixels` is exactly the compact canvas area, returns the expected compact dimensions, and fails with `raster.ErrImageTooLarge` one pixel below that threshold.
+- This exercises the end-to-end budget branch rather than only testing the raster allocator in isolation.
+- **Validation pending:** the user's full-suite pass applies to Increment 4535, not this new test. This GitHub-only session cannot execute Go tests or `go vet` locally.
+- Next: run the focused budget-boundary test, the full suite, and `go vet ./...`; if it fails, inspect the derived selected device rectangle and the MaxPixels division guard.
