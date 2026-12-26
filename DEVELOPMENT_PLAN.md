@@ -1558,3 +1558,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Verify the full PDF contains both page image XObjects, while selecting page 2 emits exactly one page and one image XObject, with its paint operation remapped to the selected page-local resource (`/Im1 Do`) and no stale `/Im2 Do` operation.
 - This adds PDF coverage to the existing PNG/JPEG/SVG selected-versus-full parity fixture and specifically checks resource isolation after omitting a prior image page.
 - **Validation pending:** the user's reported full-suite pass applies to Increment 4539, not this new PDF assertion. Run the focused test, full suite, and `go vet ./...` on this exact revision.
+
+## Validation update — Increment 4540
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the selected PDF image-resource assertions were committed.
+- This records the user's local result; this GitHub-only session did not independently run Go tests. `go vet ./...` remains unverified.
+
+## Increment 4541 — selected PDF font resources after a skipped page
+
+- Extend the existing two-page skipped-image-page fixture with distinct Helvetica glyphs on each page.
+- Verify selecting page 2 retains exactly one PDF font object and a page-local `/F1` resource, includes page two's glyph B, and excludes page one's glyph A.
+- The same fixture continues to compare selected PNG/JPEG/SVG output with full-render page 2 and checks PDF image XObject isolation.
+- **Validation pending:** run the focused regression, full suite, and `go vet ./...` on this revision.
