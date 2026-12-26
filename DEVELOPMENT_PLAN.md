@@ -2012,3 +2012,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The shared image record retains href, transform, clip-path, width, and height attributes, so existing resource, affine matrix, clipping, and geometry assertions remain active.
 - This is confined to test XML traversal; production SVG serialization is unchanged because the reported SVG strings already contain embedded image elements.
 - Validation: pending user/local execution. GitHub editing tools cannot run Go tests; no pass is claimed.
+
+
+## Increment 4606 — regression-test nested SVG image decoder
+
+- Add a focused test proving the shared SVG image decoder discovers multiple `<image>` nodes nested beneath page transforms, definitions, clipping groups, and additional nested groups, independent of XML namespace prefixes.
+- Assert that embedded href, dimensions, and affine transform attributes survive decoding.
+- Add malformed/truncated XML coverage to ensure the decoder does not silently accept an incomplete SVG document.
+- User validation: `go test ./... -json -timeout=300s` passed on main at `d91eade` before these two tests were added. The new focused tests and complete suite still require execution on this increment.
+- Next: continue EPS image fidelity work by adding sample-level cross-backend assertions for mask alpha and transformed RGB images, then address any demonstrated production mismatch.
