@@ -2626,3 +2626,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Remaining optimization:** current wrappers render/encode all pages before filtering returned byte slices. This is functionally consistent but does not yet avoid work for unselected pages.
 - **Conversion status:** PNG, JPEG, SVG, and PDF remain PARTIAL; this increment adds consistent page-selection entry points, not a claim of complete format compatibility.
 - **Next:** optimize page selection at page-delivery time, preserving page-local bounds/resources and ensuring unselected pages do not incur clone/encode cost.
+
+
+## Increment 4299 — selected-page snapshot and serialization filtering (2026-12-26)
+
+- **Implemented on main:** PNG/JPEG page selection now filters in the showpage delivery callback before cloning page-local raster surfaces. Only selected pages are encoded.
+- **SVG:** selected-page rendering now skips paint-event serialization and image embedding for unselected pages; operation snapshots are reset at every showpage so execution state remains page-local.
+- **Semantics:** shared parsed ranges validate against the actual delivered page count, reject duplicate/overlapping and invalid ranges, and preserve explicit caller order (including disjoint/reordered selections).
+- **Regression:** added an assertion for requested selection order; existing PNG/JPEG/SVG selection integration test continues to check single, disjoint, ranged, and invalid selection cases.
+- **Commits:** implementation 639cf51b557f73e1ca441790eed2b9f29df31fe3, 8e9b491f5961d79c43856b63acf22c120cf84d73, 7abe09629e7c3bed76c00e181e519af62a5d8ee0, 50c3f67fa97713e3c39d941e1f3c817471f4311f, f6e30d2e7572eb8c8aef638eb46582260c558b07, 08e3efd5791e6b54aa268c491a7c162c1a9eb327, 58c717002e4958d8171948622c569518141371ea, b0ccd926d61f7d13c49e3ca0ae777f704d465dff, 81a9e28314f1f148387a21744afc75b858cbb529, 67a51a43cebe19c2824dc5ee2c8259eb9bee0149; tests 4a4e92680e47277346e44d6cf48447e8fd5ac6cd and 4d79cf34727504e060e22f0e7f75c6ca078859d9.
+- **Validation:** the user reports the complete suite passed on the preceding revision. This increment is not yet tested; no new test pass is claimed.
+- **Performance boundary:** every PS operator still executes and the shared raster canvas remains allocated. The improvement avoids snapshots and PNG/JPEG encoding or SVG serialization for unselected pages.
+- **Next:** benchmark memory and time on large multipage documents, then verify that skipped-page delivery preserves page-local state, image references, clipping, and graphics reset behavior.
