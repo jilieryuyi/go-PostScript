@@ -1,3 +1,12 @@
+## Increment 4213 — multi-page transparency parity review (2026-12-26)
+
+- **Status:** REVIEW COMPLETED; USER-REPORTED FULL-SUITE PASS.
+- User reports `go test ./... -json -timeout=300s` passed on the current `main` checkout before this documentation-only increment.
+- Existing `TestRenderTransparencyPixelsAgreeAcrossPageBackends` validates decoded PNG pixels, SVG embedded PNG pixels, and PDF RGB plus DeviceGray soft-mask samples for two pages. The PostScript `imagemask` input covers binary transparency and per-page resource isolation.
+- Existing PDF resource tests cover intermediate alpha (including unassociated RGB preservation), but this does not establish arbitrary-alpha support in PS source programs.
+- No implementation change was justified by this review; avoid inventing a PS-level partial-alpha fixture unsupported by the language path. Next: add a direct graphics ImageOperation → SVG embedded-PNG test with intermediate alpha and page-local resource isolation, then investigate a supported end-to-end source route.
+- Go tests were not run by the GitHub editing connector.
+
 ## Increment 4212 — validation reported passed (2026-12-26)
 
 - **Status:** USER-REPORTED FULL TEST PASS.
