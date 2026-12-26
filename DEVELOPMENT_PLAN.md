@@ -1746,3 +1746,8 @@ Increment 4561 mirrors the SVG combined affine shear/rotation coverage in PDF. N
 ## Latest P0 increment — 2026-12-26
 
 Increment 4562 adds combined affine dashed Fill+Stroke coverage shared by SVG and PDF. It validates dash expansion before inverse mapping, device-space fill, local stroke clipping/path, and restored CTM. Next move from synthetic operation tests to representative real PS/EPS fixture comparisons; validate this revision first.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4563 introduces a real EPS integration fixture for translated shear, transformed clip, and dashed stroke. The exact same source is exercised through parser, PNG, JPEG, SVG, and PDF. Next validate this fixture, then add pixel-level geometry checks and pursue any demonstrated cross-backend mismatch.

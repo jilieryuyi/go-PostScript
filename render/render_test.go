@@ -221,6 +221,63 @@ func TestRenderEPSRectClipWithShearedCTMAcrossBackends(t *testing.T) {
 	}
 }
 
+// TestRenderAffineDashedEPSFixtureAcrossBackends exercises an actual checked-in
+// EPS file through PNG, JPEG, SVG, and PDF rather than constructing paint
+// operations directly in the test.
+func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/affine-dashed-stroke.eps")
+	if err != nil { t.Fatalf("read affine dashed EPS fixture: %v", err) }
+
+	var pngOutput bytes.Buffer
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{})
+	if err != nil { t.Fatalf("RenderPNG: %v", err) }
+	if pngInfo.Format.String() != "EPS" { t.Fatalf("PNG source format = %v; want EPS", pngInfo.Format) }
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
+		t.Fatalf("PNG fixture dimensions = %v; want 40x30", got)
+	}
+	var painted int
+	for y := 0; y < decoded.Bounds().Dy(); y++ {
+		for x := 0; x < decoded.Bounds().Dx(); x++ {
+			if color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA).A != 0 { painted++ }
+		}
+	}
+	if painted == 0 || painted >= 40*30 {
+		t.Fatalf("PNG fixture painted pixel count = %d; want a nonempty clipped stroke", painted)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	if data := jpegOutput.Bytes(); len(data) < 4 || data[0] != 0xff || data[1] != 0xd8 || data[len(data)-2] != 0xff || data[len(data)-1] != 0xd9 {
+		t.Fatalf("JPEG fixture output has invalid SOI/EOI markers")
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG: %v", err) }
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		"<clipPath id=",
+		`transform="matrix(1.000000000 0.500000000 0.250000000 1.000000000 4.000000000 3.000000000)"`,
+		`stroke-width="2.000000"`,
+	} {
+		if !strings.Contains(svg, fragment) { t.Errorf("SVG fixture output omitted %q: %s", fragment, svg) }
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
+	pdf := pdfOutput.String()
+	for _, fragment := range []string{
+		"1.000000 0.500000 0.250000 1.000000 4.000000 3.000000 cm",
+		"W\nn",
+		"S\n",
+	} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF fixture output omitted %q: %s", fragment, pdf) }
+	}
+}
+
 func TestRenderEPSRectClipWithRotatedCTMAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 16 16

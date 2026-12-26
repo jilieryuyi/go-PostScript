@@ -91,3 +91,11 @@ This follow-up did not identify a qualifying fixture. It does not prove that no 
 
 
 Repository-authored integration fixtures are tracked separately in manifest.json; they declare parser and render regression references and are not counted as external documents.
+
+
+## affine-dashed-stroke.eps
+
+- Origin: original project-authored EPSF-3.0 integration fixture created for Increment 4563; no external source is copied.
+- Content: translated shear CTM, a transformed clipping path, non-zero dash phase, explicit stroke width, and colored stroke.
+- Purpose: parse the same file and render it through PNG, JPEG, SVG, and PDF to validate affine stroke, dash expansion, and clipping in real interpreter execution.
+- Rights: original project test fixture.

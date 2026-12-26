@@ -120,6 +120,31 @@
         "raster and SVG page isolation",
         "PDF page tree and page object count equal two"
       ]
+    },
+    {
+      "path": "testdata/postscript/affine-dashed-stroke.eps",
+      "kind": "repository-authored-integration-fixture",
+      "format": "EPSF-3.0 affine clipped dashed stroke",
+      "bytes": 348,
+      "git_blob_sha1": "ab1767b70f6fd57ee9476e0bdc538896423cc2a2",
+      "source": "Original project-authored fixture introduced in Increment 4563.",
+      "rights": "Original project test fixture; no external source copied.",
+      "parse_tests": [
+        "parser.TestParseRepositoryAuthoredAffineDashedEPSFixture"
+      ],
+      "render_tests": [
+        "render.TestRenderAffineDashedEPSFixtureAcrossBackends"
+      ],
+      "assertions": [
+        "EPS parses with expected graphics operator sequence",
+        "affine shear CTM is applied",
+        "clip is preserved",
+        "dash pattern and phase are expanded for stroke",
+        "PNG contains nonempty clipped raster output",
+        "JPEG has valid SOI and EOI markers",
+        "SVG retains clip and affine stroke transform",
+        "PDF retains clip and affine stroke CTM"
+      ]
     }
   ],
   "counts": {
@@ -127,7 +152,7 @@
     "reconstructed_external_samples": 1,
     "independent_reference_vectors": 2,
     "native_external_bos_documents": 0,
-    "repository_authored_integration_fixtures": 1
+    "repository_authored_integration_fixtures": 2
   },
   "notes": [
     "Git blob SHA-1 identifies the exact bytes stored in this repository; it is not a SHA-256 checksum.",

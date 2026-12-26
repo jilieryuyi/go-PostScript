@@ -50495,6 +50495,28 @@ func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
 }
 
 
+// TestParseRepositoryAuthoredAffineDashedEPSFixture parses the checked-in
+// integration fixture used by the raster and vector backend regression.
+func TestParseRepositoryAuthoredAffineDashedEPSFixture(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/affine-dashed-stroke.eps")
+	if err != nil { t.Fatalf("read affine dashed EPS fixture: %v", err) }
+	program, err := ParseSource(source)
+	if err != nil { t.Fatalf("ParseSource(affine-dashed-stroke.eps): %v", err) }
+	if program == nil || len(program.Nodes) < 20 {
+		count := 0
+		if program != nil { count = len(program.Nodes) }
+		t.Fatalf("affine dashed EPS root count = %d; want at least 20", count)
+	}
+	want := []string{"gsave", "concat", "newpath", "moveto", "lineto", "lineto", "lineto", "closepath", "clip", "newpath", "moveto", "lineto", "setdash", "setlinewidth", "setrgbcolor", "stroke", "grestore"}
+	var got []string
+	for _, node := range program.Nodes {
+		if node.Kind == AtomNode && node.Token.Kind == lexer.Name {
+			got = append(got, node.Token.Value.(string))
+		}
+	}
+	if !reflect.DeepEqual(got, want) { t.Fatalf("affine dashed EPS operators = %v; want %v", got, want) }
+}
+
 // TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs keeps the
 // checked-in corpus manifest synchronized with the exact fixture bytes. Inline
 // reference vectors are validated separately and never counted as documents.

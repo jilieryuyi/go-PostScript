@@ -4010,3 +4010,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added a shared SVG/PDF test for a combined fill and dashed stroke under a translated shear and active clip. It checks device-space fill and inverse-mapped user-space dashed stroke/clip with restored CTM and user-space width.
 - User reports full-suite tests passed on parent commit 67b43c0; this test remains unexecuted pending the next validation run.
+
+
+## 2026-12-26 — real EPS affine dashed-stroke fixture
+
+- Added a project-authored EPS fixture and parser/render integration coverage across PNG, JPEG, SVG, and PDF for transformed clipping and dashed affine stroke.
+- User reports full-suite tests passed on parent commit 83628c0; the newly added integration tests remain pending execution.

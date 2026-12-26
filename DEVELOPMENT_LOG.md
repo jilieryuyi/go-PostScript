@@ -17115,3 +17115,12 @@ The initial inventory note overstated the object package production-file count. 
 - The expected stroke geometry is independently computed by expanding the dash pattern in device space and inverse-mapping the resulting segments. Assertions require fill geometry/clip to remain in device space while the dashed stroke and clip are emitted in user space under the restored CTM.
 - User reports `go test ./... -json -timeout=300s` passed on parent commit 67b43c0. This new regression has not yet been executed; run the focused test, full suite, and vet on the resulting commit.
 - Next: use real PS/EPS fixtures to compare rendered SVG/PDF geometry and continue production changes only where output differences are demonstrated.
+
+
+## Increment 4563 — real EPS affine dashed-stroke integration fixture
+
+- Added repository-authored `testdata/postscript/affine-dashed-stroke.eps` with translated shear, transformed clipping path, dash array and phase, explicit width, and colored stroke.
+- Added a parser regression for the exact executable operator sequence and a render integration test that sends the same file through PNG, JPEG, SVG, and PDF. Assertions cover nonempty clipped raster output, JPEG framing, SVG clip/CTM/width, and PDF clip/CTM/stroke operators.
+- Updated the corpus README and manifest with byte length, Git blob SHA-1, provenance, rights, parser/render test references, and repository-authored fixture count.
+- User reports `go test ./... -json -timeout=300s` passed on parent commit 83628c0. The new parser/render integration tests have not been executed on this commit; validate focused tests and the full suite.
+- Next: add visual/raster golden checks for the affine clipped dashed fixture and broaden to combined fill/stroke once an interpreter-level source sequence exercises that path.
