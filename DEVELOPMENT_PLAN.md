@@ -1,3 +1,13 @@
+## Increment 4219 — identical EPS image resources across pages (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on Increment 4218.
+- Added `TestRenderEPSIdenticalImageResourcesAcrossShowPage` with the same grayscale image sample painted on two distinct PostScript pages.
+- SVG assertions verify each delivered page is an independent document with exactly one valid embedded PNG carrying the expected sample.
+- PDF assertions verify both page content streams paint `/Im1`, each page dictionary references the same image object, and only one image XObject is serialized for the identical pixel payload.
+- This exercises the existing global PDF image-resource deduplication through the real PostScript interpreter and checks that page delivery does not leak SVG image elements between documents.
+- **Validation:** the user-reported full-suite pass applies to Increment 4218; the new Increment 4219 test has not been run here. Run `go test ./... -json -timeout=300s` on current `main`.
+- Next: test same-dimension images with differing sample data across pages, plus image/vector ordering and per-page clipping/resource independence.
+
 ## Increment 4218 — interleaved EPS vector/image paint order (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on Increment 4217.
