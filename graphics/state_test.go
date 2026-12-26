@@ -5293,7 +5293,7 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 		for _, path := range paths {
 			for _, join := range joins {
 				t.Run(transform.name+"/"+path.name+"/"+join.name, func(t *testing.T) {
-					surface, err := raster.NewSurface(80, 80)
+					surface, err := raster.NewSurface(100, 100)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -5333,8 +5333,8 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 					if !ok {
 						t.Fatal("test matrix unexpectedly has no inverse")
 					}
-					for y := 0; y < 80; y++ {
-						for x := 0; x < 80; x++ {
+					for y := 0; y < 100; y++ {
+						for x := 0; x < 100; x++ {
 							user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
 							want := affineJoinOracleContains(user, path.points, halfWidth, join.style, join.miterLimit)
 							got := surface.RGBA().RGBAAt(x, y).A != 0
