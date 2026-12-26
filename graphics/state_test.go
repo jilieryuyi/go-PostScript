@@ -3239,21 +3239,14 @@ func TestDashPathNativeCubicClosedContourZeroOffEntriesRemainClosed(t *testing.T
 	if run.Segments[0].Command != PathSegmentCubic {
 		t.Fatalf("first native segment command = %v; want cubic", run.Segments[0].Command)
 	}
-	foundClosingLine := false
 	for i, segment := range run.Segments {
-		switch segment.Command {
-		case PathSegmentCubic:
-		case PathSegmentLine:
-			if segment.End != start {
-				t.Fatalf("closing line %d ends at %+v; want seam %+v", i, segment.End, start)
-			}
-			foundClosingLine = true
-		default:
+		if segment.Command != PathSegmentCubic && segment.Command != PathSegmentLine {
 			t.Fatalf("unexpected native segment command at %d: %+v", i, segment)
 		}
 	}
-	if !foundClosingLine {
-		t.Fatal("closed cubic lost its explicit closing edge under zero-length off entries")
+	lastSegment := run.Segments[len(run.Segments)-1]
+	if lastSegment.Command != PathSegmentLine || lastSegment.End != start {
+		t.Fatalf("final native segment = %+v; want closing line ending at seam %+v", lastSegment, start)
 	}
 	if run.Points[0] != start || run.Points[len(run.Points)-1] == start {
 		t.Fatalf("closed run point topology = %+v..%+v; want unique seam vertex in points", run.Points[0], run.Points[len(run.Points)-1])
