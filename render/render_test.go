@@ -1497,12 +1497,14 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		clip := ""
 		if withClip {
 			clipLeft, clipRight, clipTop := "0", "70", "50"
+			postClipRight := "32"
 			if strings.Contains(matrix, "[0 1 -1 0") {
 				// The post-CTM clip maps to device X=12..40, Y=5..33.
 				// The rotated stroke runs vertically at X=30, Y=6..43.
 				// Restrict the pre-CTM device clip to Y=0..20 so the
 				// intersection retains a visible segment but excludes its tail.
 				clipLeft, clipTop = "25", "20"
+				postClipRight = "20"
 			}
 			clip = "newpath " + clipLeft + " 0 moveto " + clipRight + " 0 lineto " + clipRight + " " + clipTop + " lineto " + clipLeft + " " + clipTop + " lineto closepath clip\n"
 		}
@@ -1513,7 +1515,7 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		return []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 			"%%BoundingBox: 0 0 80 60\n" + clip +
 			matrix + " concat\n" +
-			"newpath 0 0 moveto 32 0 lineto 32 28 lineto 0 28 lineto closepath clip\n" +
+			"newpath 0 0 moveto " + postClipRight + " 0 lineto " + postClipRight + " 28 lineto 0 28 lineto closepath clip\n" +
 			"2 setlinewidth\n0 setlinecap\n0 setlinejoin\n" + dash +
 			"0 0 1 setrgbcolor\nnewpath 1 10 moveto 38 10 lineto 38 27 lineto stroke\n%%EOF\n")
 	}
@@ -1867,11 +1869,13 @@ func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.
 	if clipIndex < 0 || strokeIndex <= clipIndex {
 		t.Fatalf("PDF singular-CTM fallback did not apply its device-space clip before stroke: %v", operators)
 	}
+	// The PDF page CTM flips Y around pageHeight=20, so these content-stream
+	// coordinates (Y=2..4) map to the expected device-space Y=18..16.
 	if !containsOperatorSequence(operators,
-		"3.000000", "18.000000", "m",
-		"8.000000", "18.000000", "l",
-		"8.000000", "16.000000", "l",
-		"3.000000", "16.000000", "l") {
+		"3.000000", "2.000000", "m",
+		"8.000000", "2.000000", "l",
+		"8.000000", "4.000000", "l",
+		"3.000000", "4.000000", "l") {
 		t.Fatalf("PDF singular-CTM fallback changed device-space clip coordinates: %v", operators)
 	}
 	if !containsOperatorSequence(operators, "2.000000", "3.000000", "m", "10.000000", "3.000000", "l") ||
