@@ -15593,10 +15593,10 @@ func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 		name   string
 		matrix string
 	}{
-		{name: "translated", matrix: "1 0 0 1 3 2 concat"},
-		{name: "rotated", matrix: "0 1 -1 0 12 0 concat"},
-		{name: "sheared", matrix: "1 0.5 0.25 1 2 1 concat"},
-		{name: "reflected", matrix: "-1 0 0 1 14 0 concat"},
+		{name: "translated", matrix: "[1 0 0 1 3 2] concat"},
+		{name: "rotated", matrix: "[0 1 -1 0 12 0] concat"},
+		{name: "sheared", matrix: "[1 0.5 0.25 1 2 1] concat"},
+		{name: "reflected", matrix: "[-1 0 0 1 14 0] concat"},
 	}
 	rectangles := []struct {
 		name       string
