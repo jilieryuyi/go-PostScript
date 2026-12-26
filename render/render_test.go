@@ -1658,6 +1658,30 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
 }
 
+func TestRenderSVGPreservesFractionalHiResBoundingBox(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%HiResBoundingBox: 0.25 0.5 10.75 10.5
+%%BoundingBox: 0 0 11 11
+newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath 1 0 0 setrgbcolor fill
+`)
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	for _, fragment := range []string{
+		`width="10.5" height="10" viewBox="0 0 10.5 10"`,
+		`scale(0.954545455 1.000000000)`,
+			`fill="#ff0000"`,
+	} {
+		if !strings.Contains(output.String(), fragment) {
+			t.Errorf("SVG is missing fractional HiRes geometry %q: %s", fragment, output.String())
+		}
+	}
+	if err := xml.Unmarshal(output.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("SVG is not well-formed XML: %v", err)
+	}
+}
+
 func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
