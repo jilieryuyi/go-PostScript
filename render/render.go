@@ -526,7 +526,8 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 	var scaleX, scaleY float64
 	includePage := func(index int) error {
 		bounds, ok := info.PageBoundsAt(index)
-		if !ok {
+		if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
+			bounds.Width() <= 0 || bounds.Height() <= 0 {
 			bounds = documentBounds
 		}
 		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
