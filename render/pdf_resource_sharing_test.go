@@ -295,6 +295,90 @@ func TestValidatePDFRasterPageStructureAllowsIdenticalSharedSoftMasks(t *testing
 	})
 }
 
+func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pixels := surface.RGBA()
+	pixels.SetRGBA(0, 0, color.RGBA{R: 64, G: 32, B: 16, A: 128})
+	pixels.SetRGBA(1, 0, color.RGBA{R: 7, G: 11, B: 13, A: 255})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 1)
+	if err != nil {
+		t.Fatalf("buildRasterPagesPDF: %v", err)
+	}
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("endobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	reference := func(body []byte, key string) int {
+		t.Helper()
+		at := bytes.Index(body, []byte(key))
+		if at < 0 {
+			t.Fatalf("PDF object has no %q entry: %s", key, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(string(body[at+len(key):]), "%d 0 R", &number); err != nil {
+			t.Fatalf("parse %s reference: %v", key, err)
+		}
+		return number
+	}
+	decodedStream := func(number int) []byte {
+		t.Helper()
+		body := objectBody(number)
+		start := bytes.Index(body, []byte("stream\n"))
+		if start < 0 {
+			t.Fatalf("PDF object %d has no stream", number)
+		}
+		start += len("stream\n")
+		end := bytes.Index(body[start:], []byte("\nendstream"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endstream", number)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(body[start : start+end]))
+		if err != nil {
+			t.Fatalf("open compressed stream for object %d: %v", number, err)
+		}
+		defer reader.Close()
+		decoded, err := io.ReadAll(reader)
+		if err != nil {
+			t.Fatalf("decode stream for object %d: %v", number, err)
+		}
+		return decoded
+	}
+
+	page := objectBody(3)
+	imageObject := reference(page, "/Im1 ")
+	imageBody := objectBody(imageObject)
+	if !bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")) {
+		t.Fatalf("image object %d is not DeviceRGB: %s", imageObject, imageBody)
+	}
+	wantRGB := []byte{128, 64, 32, 7, 11, 13}
+	if got := decodedStream(imageObject); !bytes.Equal(got, wantRGB) {
+		t.Fatalf("decoded PDF RGB samples = %v, want %v", got, wantRGB)
+	}
+	maskObject := reference(imageBody, "/SMask ")
+	maskBody := objectBody(maskObject)
+	if !bytes.Contains(maskBody, []byte("/ColorSpace /DeviceGray")) {
+		t.Fatalf("soft-mask object %d is not DeviceGray: %s", maskObject, maskBody)
+	}
+	wantAlpha := []byte{128, 255}
+	if got := decodedStream(maskObject); !bytes.Equal(got, wantAlpha) {
+		t.Fatalf("decoded PDF alpha samples = %v, want %v", got, wantAlpha)
+	}
+}
+
 func TestBuildRasterPagesPDFSharesIdenticalImageObjectsAcrossPages(t *testing.T) {
 	newSurface := func(first, second color.NRGBA) *raster.Surface {
 		t.Helper()
