@@ -10692,6 +10692,60 @@ func TestResizePageRegionPrecomputedSamplingMatchesReference(t *testing.T) {
 	}
 }
 
+func BenchmarkResizePageSurfaceScenarios(b *testing.B) {
+	source, err := raster.NewSurface(2048, 2048)
+	if err != nil {
+		b.Fatalf("NewSurface: %v", err)
+	}
+	pixels := source.RGBA().Pix
+	for i := 0; i < len(pixels); i += 4 {
+		pixels[i] = uint8(i)
+		pixels[i+1] = uint8(i >> 3)
+		pixels[i+2] = uint8(i >> 5)
+		pixels[i+3] = 255
+	}
+
+	for _, benchmark := range []struct {
+		name   string
+		target image.Point
+	}{
+		{name: "same_size_copy", target: image.Pt(2048, 2048)},
+		{name: "half_size_downsample", target: image.Pt(1024, 1024)},
+		{name: "fractional_upscale", target: image.Pt(3072, 3072)},
+	} {
+		b.Run(benchmark.name, func(b *testing.B) {
+			b.SetBytes(int64(benchmark.target.X) * int64(benchmark.target.Y) * 4)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := resizePageSurface(source, benchmark.target, raster.DefaultMaxPixels); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkResizePageRegionSameSizeCopy(b *testing.B) {
+	source, err := raster.NewSurface(2048, 2048)
+	if err != nil {
+		b.Fatalf("NewSurface: %v", err)
+	}
+	region := image.Rect(256, 192, 1792, 1728)
+	for i := 0; i < len(source.RGBA().Pix); i += 4 {
+		source.RGBA().Pix[i+3] = 255
+	}
+
+	b.SetBytes(int64(region.Dx()) * int64(region.Dy()) * 4)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := resizePageRegion(source, region, region.Size(), raster.DefaultMaxPixels); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
 func BenchmarkResizePageRegionDirectVsCrop(b *testing.B) {
 	source, err := raster.NewSurface(1024, 1024)
 	if err != nil {
