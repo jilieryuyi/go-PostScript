@@ -16727,3 +16727,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added nil-state coverage and corrected the event-stream comment to describe all three paint categories.
 - No backend production behavior changed; this increment protects the existing ordering contract.
 - Validation is pending on the exact committed revision. The prior user-reported full-suite pass predates these additions; do not treat it as validation of Increment 4364.
+
+
+## 2026-12-26 — Increment 4364 validation environment follow-up
+
+- Attempted to obtain an executable main checkout with a shallow Git clone so the focused regression and full Go suite could run locally.
+- The clone failed before checkout because github.com could not be resolved by DNS. No Go tests ran on the Increment 4364 revision; the earlier user-reported passing result predates this increment.
+- No CI status was consulted. Retry local validation when a Go-capable checkout is available.
