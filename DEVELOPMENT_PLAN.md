@@ -3,19 +3,21 @@
 - Remove the test oracle's fixed absolute squared-distance epsilon and replace it with an independent 32-ULP boundary comparison.
 - Stop clamping slightly out-of-range segment projections onto endpoints in the round-join oracle. The tested segments are butt-capped; endpoint clamping incorrectly introduces round-cap coverage at path endpoints.
 - Keep the explicit round-join disk at the shared vertex, so the oracle models the intended union of butt-capped segment bodies and the round join itself.
-- **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27, covering the focused graphics regressions and repository-wide test suite.
+- **Validation: pending.** The user-reported full suite passed before this additional oracle refinement; rerun `go test ./... -json -timeout=300s` after this commit.
 ## Increment 4687 — bound affine stroke tolerance to floating-point ULPs (2026-12-27)
 
 - Replace the fixed `1e-12 * max(1, radius²)` expansion in affine segment and round-join coverage with a shared 32-ULP inclusive squared-radius predicate.
 - Avoid disproportionately enlarging tiny user-space strokes while retaining coverage for exact boundaries perturbed by inverse affine mapping.
 - Add focused unit coverage for 16-ULP inclusion, 64-ULP exclusion, and zero-radius behavior.
 - **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27, covering the focused graphics regressions and repository-wide test suite.
+
 ## Increment 4686 — stabilize affine round-join boundary coverage (2026-12-27)
 
 - Fix inverse-mapped affine stroke coverage at exact radius boundaries by applying a scale-aware floating-point tolerance to the squared-distance inclusion test. Apply the same inclusive boundary policy to affine round-join disks.
 - Correct the independent round-join oracle to account for the renderer's existing 32-ULP butt-endpoint tolerance; this prevents a transformed endpoint that is mathematically on the boundary from being misclassified as outside solely due to inverse-transform round-off.
 - Preserve strict geometric checks away from floating-point boundary noise; do not widen stroke geometry by a device-pixel-scale amount.
 - **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27, covering the focused graphics regressions and repository-wide test suite.
+
 ## Increment 4685 — preserve dashed strokes after singular-CTM path collapse (2026-12-27)
 
 - Add an EPS integration fixture with a rank-one CTM, a collapsed device-space segment, and a following visible segment. **Implemented** as `TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends`.
