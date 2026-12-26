@@ -1,3 +1,11 @@
+## Increment 4762 — bypass misleading six-decimal round-trip at large magnitudes (2026-12-27)
+
+- Follow-up analysis of the repeated `TestPDFPreciseNumberNormalizesFloatNoise` failure found the earlier shortest-round-trip change was unreachable: the six-decimal fast path parsed `1000000000000.000366` back to the same float64 and returned before reaching the new large-number branch.
+- Guard the six-decimal noise-normalization fast path with `abs(value) < 1e10`. Large values now reach `FormatFloat(..., -1, 64)`, which emits the shortest decimal that round-trips rather than exposing a misleading fixed-six-decimal binary artifact.
+- The soft-mask fixture is already corrected on current `main` with 12 RGB bytes per 2×2 DeviceRGB image. The reported `rgb=6` failure therefore came from a checkout/test run that did not include the fixture correction (or was run against a stale working tree); verify the local checkout is updated to current `main` before rerunning.
+- **Validation:** code and fixture confirmed on GitHub `main`; this environment cannot execute Go tests or gofmt. Focused and full-suite tests remain pending.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4761 — preserve large PDF coordinates and repair RGB soft-mask fixture (2026-12-27)
 
 - Fix `pdfFormatPreciseNumber` for large magnitudes: the exponent-derived 17-digit fixed precision exposed the exact binary float expansion for values such as `1000000000000.0004`. Use shortest-round-trip formatting for magnitudes at or above `1e10`, while retaining the existing 15-significant-digit arithmetic-noise normalization for ordinary document-scale values and the six-decimal bounded-noise fast path.
