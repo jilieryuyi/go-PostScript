@@ -10747,7 +10747,7 @@ func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
 		image.Rectangle{},
 		image.Rect(-1, 0, 2, 2),
 		image.Rect(1, 0, 4, 2),
-		image.Rect(2, 1, 1, 2),
+		{Min: image.Pt(2, 1), Max: image.Pt(1, 2)},
 	} {
 		if _, err := resizePageRegion(source, region, image.Pt(2, 2), 4); !errors.Is(err, ErrInvalidOptions) {
 			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
