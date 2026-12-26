@@ -3280,3 +3280,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `e65c24f48ecb890f2707ef80599e5e93ba0b0811`.
 - **Validation:** not executed in the GitHub editing environment. The user's reported failure predates this correction; run the focused regression and then `go test ./... -json -timeout=300s`.
 - **Next:** continue expanding execution-order coverage to JPEG and multi-page DSC selections after this regression passes.
+
+
+## Increment 4376 — descending DSC JPEG execution and selection parity (2026-12-26)
+
+- **Status:** regression test committed; runtime validation pending.
+- Extend `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder` to exercise `RenderJPEGPages` and `RenderJPEGPageSelection` for the existing three-page `%%PageOrder: Descend` fixture.
+- Assert the selected first JPEG is byte-identical to the first full-render JPEG, reports one selected page versus three full pages, decodes successfully, and its center pixel remains recognizably red despite lossy encoding.
+- This complements the existing PNG/SVG/PDF assertions and directly guards JPEG selection against incorrectly sorting by DSC ordinals.
+- No production code changed. Commit: `6986de71bb4ee24494e92e92baaa8d69276a4225`.
+- **Validation:** not executed in the GitHub editing environment; focused regression and full suite remain required.
+- **Next:** validate the descending-order regression, then add a non-leading selection (page 2 and/or page 3) across all four backends to verify index-to-execution-order mapping in both directions.
