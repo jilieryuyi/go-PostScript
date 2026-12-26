@@ -3399,7 +3399,7 @@ func TestMiterLimitComparisonIsInclusiveAtExactRatio(t *testing.T) {
 			if err := state.Stroke(); err != nil { t.Fatal(err) }
 
 			// This pixel lies inside the miter tip but outside the bevel wedge.
-			gotMiterTip := surface.RGBA().RGBAAt(7, 0).A != 0
+			gotMiterTip := surface.RGBA().RGBAAt(7, 1).A != 0
 			if gotMiterTip != tc.wantMiter {
 				t.Fatalf("miter-tip pixel coverage = %t with limit %.17g; want %t", gotMiterTip, tc.value, tc.wantMiter)
 			}
