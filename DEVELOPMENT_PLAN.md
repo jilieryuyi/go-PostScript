@@ -851,3 +851,10 @@
 - Selected PNG/JPEG rendering now derives its shared execution canvas from `expandedPageBoundsForSelection` and its raster scale from `pageRasterScaleForSelection`, passing both into the bounded-surface renderer. Unselected pages are still executed and cleared, but are not cloned into page snapshots.
 - This prevents distant unselected pages from forcing oversized raster allocations under `MaxPixels`, without weakening the pixel limit. Empty/all-pages selection continues to include the full document and every page.
 - Validation: source-level review against the reported SVG miter-limit and selected 10x10 page allocation failures. Go tests remain to be run by CI or in the user's checkout; no local test success is claimed.
+
+
+## Increment 4439 — retain SVG defaults and the canonical raster pixel grid
+
+- Treat a zero miter limit in a manually constructed or legacy `PaintOperation` as the PostScript default of 10. Validate negative and non-finite values, and serialize the normalized value. This keeps SVG's direct paint-operation API backward-compatible while preserving explicit miter limits.
+- Selected raster rendering now uses the same full-document raster scale as full rendering, but still bounds the execution surface to selected pages. Its selected bounds are rounded outward onto the full-document device-pixel grid, anchored at the full expanded page bounds. This avoids fractional-origin shifts and restores byte-identical selected PNG/JPEG output without allocating the distant unselected page areas.
+- Validation: source-level review of the reported zero-valued miter fixture and fractional page-origin comparison. Full Go test and CI results remain pending.
