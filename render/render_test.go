@@ -7265,8 +7265,8 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	trailingAlpha := append(append([]byte(nil), alphaSamples...), 0x00)
 	trailingAlphaStream, trailingAlphaOffsets := mutateObject(
 		8,
-		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(alphaSamples), string(alphaSamples)),
-		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(trailingAlpha), string(trailingAlpha)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(trailingAlpha), string(trailingAlpha)),
 	)
 	if err := validatePDFResourceObjectTypes(trailingAlphaStream, trailingAlphaOffsets, resources, len(trailingAlphaStream)); err == nil {
 		t.Fatal("Flate soft-mask stream with trailing bytes after its zlib member was accepted")
