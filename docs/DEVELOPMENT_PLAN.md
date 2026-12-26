@@ -11841,3 +11841,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run the focused failing test and the full `go test ./... -json -timeout=300s` after this fix. No execution result is available from the GitHub file-editing environment.
 - **Fix commit:** `606e0f8fda22e23e68c9bb2573ab6ad197895e60`.
 - **Validation:** derived the expected matrix from the exact PDF operator sequence supplied in the failing test output; repository test execution remains pending.
+
+
+## Increment 4556 — bind affine matrix assertion to its PDF operator (2026-12-27)
+
+- [x] Replace the whole-token-stream sequence search with a direct check of the six operands immediately preceding the second `cm` operator (the source affine transform).
+- [x] Preserve the expected page-composed matrix `2 -0.5 0.25 -1 4 57` and report the exact observed operands on failure.
+- [ ] Re-run `TestRenderPDFEPSAffineDashedStrokePreservesNestedClipChain` and the full test suite. This environment cannot execute Go; the change is committed but not yet validated by a completed CI run.
+- **Fix commit:** `57e0b3b5fbd99923b310745ea2d2c56e2678b7d5`.
