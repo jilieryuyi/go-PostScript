@@ -602,7 +602,7 @@ func TestRenderPagesUsesDeliveredCountInsteadOfDSCPageHint(t *testing.T) {
 %%BoundingBox: 0 0 8 8
 %%Pages: 100000
 0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
-`) 
+`)
 	pages, info, err := RenderPages(source, Options{})
 	if err != nil {
 		t.Fatal(err)
