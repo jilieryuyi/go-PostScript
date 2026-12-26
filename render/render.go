@@ -283,8 +283,8 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil
 	}
 
-	// Keep the execution canvas bounded to selected pages, but derive its
-	// origin and scale from the same global raster grid as RenderPages.
+	// Use the same full-document canvas and transform as RenderPages. Only
+	// page snapshot retention and output encoding are restricted by selection.
 	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
 		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY}, &matrix,
 	)
