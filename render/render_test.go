@@ -19679,6 +19679,64 @@ func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
 
 // TestRenderRectStrokePreservesDashPatternAcrossBackends verifies that rectstroke
 // expands the active dash pattern consistently instead of emitting a solid outline.
+func TestRenderEPSZeroDashEntriesAtExactPhaseBoundaryAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+1 setlinewidth
+0 setlinecap
+[0 2 3 1] 2 setdash
+newpath 0 8 moveto 12 8 lineto stroke
+%%EOF
+`)
+
+	rasterSurface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render EPS zero-entry dashed stroke: %v", err)
+	}
+	// With phase 2, the initial zero-length on entry and first off interval
+	// have been consumed: visible intervals are [0,3), [4,7), and [8,11).
+	for x := 0; x < 12; x++ {
+		wantOn := x < 3 || (x >= 4 && x < 7) || (x >= 8 && x < 11)
+		painted := false
+		for _, y := range []int{3, 4} {
+			if rasterSurface.RGBA().RGBAAt(x, y).A != 0 {
+				painted = true
+			}
+		}
+		if painted != wantOn {
+			t.Errorf("raster column %d painted=%t; want %t for exact phase boundary", x, painted, wantOn)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG EPS zero-entry dashed stroke: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Contains(svg, "stroke-dasharray=") || strings.Count(svg, "M ") != 3 {
+		t.Fatalf("SVG should serialize exactly three explicit dash runs: %s", svg)
+	}
+	for _, coordinate := range []string{"0.000000", "3.000000", "4.000000", "7.000000", "8.000000", "11.000000"} {
+		if !strings.Contains(svg, coordinate) {
+			t.Errorf("SVG dash geometry is missing boundary coordinate %s: %s", coordinate, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF EPS zero-entry dashed stroke: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Contains(pdf, "] 0.000000 d") || strings.Count(pdf, " m\n") != 3 {
+		t.Fatalf("PDF should serialize exactly three explicit dash runs: %s", pdf)
+	}
+	for _, coordinate := range []string{"0.000000", "3.000000", "4.000000", "7.000000", "8.000000", "11.000000"} {
+		if !strings.Contains(pdf, coordinate) {
+			t.Errorf("PDF dash geometry is missing boundary coordinate %s: %s", coordinate, pdf)
+		}
+	}
+}
+
 func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 16
