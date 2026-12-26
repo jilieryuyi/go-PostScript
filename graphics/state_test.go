@@ -1685,6 +1685,58 @@ func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	}
 }
 
+func TestShowRejectsNotdefWithoutPartialPaintOrAdvance(t *testing.T) {
+	surface, err := raster.NewSurface(64, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: -0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var encoding [256]string
+	encoding['A'] = "A"
+	// B is deliberately left empty: an empty Encoding entry is .notdef.
+	font = font.WithEncoding(encoding)
+	if _, err := font.StringWidth([]byte("B")); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("StringWidth(.notdef) error = %v; want ErrUnsupportedFontMetrics", err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(3, 12); err != nil {
+		t.Fatal(err)
+	}
+	before, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("AB")); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("Show with trailing .notdef error = %v; want ErrUnsupportedFontMetrics", err)
+	}
+	if got := len(state.TextOperations()); got != 0 {
+		t.Fatalf("failed Show recorded %d operations; want none", got)
+	}
+	after, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after != before {
+		t.Fatalf("failed Show advanced text position from %+v to %+v", before, after)
+	}
+	for y := surface.RGBA().Bounds().Min.Y; y < surface.RGBA().Bounds().Max.Y; y++ {
+		for x := surface.RGBA().Bounds().Min.X; x < surface.RGBA().Bounds().Max.X; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Fatalf("failed Show partially painted pixel (%d,%d): %+v", x, y, got)
+			}
+		}
+	}
+}
+
 func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
     surface, err := raster.NewSurface(8, 8)
     if err != nil { t.Fatal(err) }
