@@ -1,3 +1,14 @@
+## Increment 4474 — store compact PDF page image references
+
+- **Status:** COMPACT PER-PAGE IMAGE REFERENCES AND CALLER-OWNERSHIP REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Replaced the vector PDF serializer's per-page copies of full `pdfImageResource` structs with `pdfImageReference` entries containing only the resource name and indirect object number. This is a real element-size reduction (rather than merely leaving large sample slices nil in the original wide struct).
+- Canonical image payloads are retained once per unique image object in an object-number lookup table. Shared image references resolve to the same canonical RGB/Gray/Alpha sample planes during compression and validation.
+- Updated PDF allocation and resource-object validators to resolve compact page references against canonical payloads, while preserving the legacy full-resource path used by single-page/raster serializers and direct validator tests.
+- Kept page-local resource names and object numbers independent, so two pages can refer to one shared image object under different resource names. Hash collisions remain checked against dimensions, color space, and sample bytes.
+- Added `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources`; the existing cross-page image reuse tests and `BenchmarkBuildVectorPagesPDFCombinedResources` continue to exercise shared and unique payload cases.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. This GitHub editing environment cannot run Go tests, gofmt, or benchmarks; current changes require local validation. No benchmark result is claimed.
+- **Next:** run the full suite and `BenchmarkBuildVectorPagesPDFCombinedResources -benchmem` at 4/64/256 pages; compare shared versus unique image cases and inspect allocation profiles. If validation passes, examine whether per-page font reference and alpha reference slices can also be compacted without weakening object-ownership checks.
+
 ## Increment 4473 — reduce PDF serializer page metadata copies
 
 - **Status:** SERIALIZER METADATA COPY REDUCTION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
