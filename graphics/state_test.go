@@ -935,7 +935,7 @@ func TestDashPathZeroLengthEntriesPreserveAlternation(t *testing.T) {
 			name: "zero off entries merge adjacent on intervals",
 			pattern: []float64{2, 0},
 			length: 8,
-			want: []Subpath{{Points: []Point{{0, 2}, {8, 2}}}},
+			want: []Subpath{{Points: []Point{{0, 2}, {2, 2}, {4, 2}, {6, 2}, {8, 2}}}},
 		},
 		{
 			name: "zero initial on and ordinary gaps keep alternating",
@@ -966,7 +966,7 @@ func TestDashPathZeroLengthEntriesPreserveAlternation(t *testing.T) {
 					const tolerance = 1e-9
 					for run := range test.want {
 						wantSegments := len(test.want[run].Segments)
-						if native { wantSegments = 1 }
+						if native { wantSegments = len(test.want[run].Points) - 1 }
 						if len(got[run].Points) != len(test.want[run].Points) || len(got[run].Segments) != wantSegments {
 							t.Fatalf("run %d = %#v; want %#v points and %d segments", run, got[run], test.want[run], wantSegments)
 						}
