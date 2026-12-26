@@ -4253,3 +4253,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Readback after the initial correction found two trailing hex digits still present in the rotated fixture. Removed the trailing byte pair so both rotated and sheared/non-uniform fixtures now encode exactly 12 bytes: `ff000000ff000000ffffff00`.
 - Follow-up code commit: `75a7923b0c31bac7d977ab95394554efe0cdfdef`. The corrected tests have not yet been executed; full-suite validation is pending.
+
+## Increment 4614 — JPEG chroma fidelity (2026-12-26)
+
+- Fixed the shared raster JPEG encoder to use YCbCr 4:4:4 after alpha compositing, avoiding 4:2:0 chroma averaging across adjacent saturated PS/EPS pixels.
+- Added a small high-chroma raster regression and updated README/development plan.
+- **Status: COMMITTED; VALIDATION PENDING.** The user-reported sheared EPS failure has not yet been rerun against this revision. No local Go runtime is available in this editing workflow.
+- **Next:** run the focused raster chroma test, the sheared EPS integration test, the complete Go suite, and `go vet ./...`.
