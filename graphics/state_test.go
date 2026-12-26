@@ -5293,57 +5293,57 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 		for _, path := range paths {
 			for _, join := range joins {
 				t.Run(transform.name+"/"+path.name+"/"+join.name, func(t *testing.T) {
-				surface, err := raster.NewSurface(80, 80)
-				if err != nil {
-					t.Fatal(err)
-				}
-				state, err := NewState(surface)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := state.SetCTM(transform.matrix); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.SetLineWidth(2 * halfWidth); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.SetLineCap(0); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.SetLineJoin(join.style); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.SetMiterLimit(join.miterLimit); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.MoveTo(path.points[0].X, path.points[0].Y); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.LineTo(path.points[1].X, path.points[1].Y); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.LineTo(path.points[2].X, path.points[2].Y); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.Stroke(); err != nil {
-					t.Fatal(err)
-				}
-
-				inverse, ok := transform.matrix.Inverse()
-				if !ok {
-					t.Fatal("test matrix unexpectedly has no inverse")
-				}
-				for y := 0; y < 80; y++ {
-					for x := 0; x < 80; x++ {
-						user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
-						want := affineJoinOracleContains(user, path.points, halfWidth, join.style, join.miterLimit)
-						got := surface.RGBA().RGBAAt(x, y).A != 0
-						if got != want {
-							t.Fatalf("join pixel (%d,%d) coverage = %t; %s oracle wants %t (user=(%.17g,%.17g))",
-								x, y, got, join.name, want, user.X, user.Y)
+					surface, err := raster.NewSurface(80, 80)
+					if err != nil {
+						t.Fatal(err)
+					}
+					state, err := NewState(surface)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := state.SetCTM(transform.matrix); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.SetLineWidth(2 * halfWidth); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.SetLineCap(0); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.SetLineJoin(join.style); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.SetMiterLimit(join.miterLimit); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.MoveTo(path.points[0].X, path.points[0].Y); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.LineTo(path.points[1].X, path.points[1].Y); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.LineTo(path.points[2].X, path.points[2].Y); err != nil {
+						t.Fatal(err)
+					}
+					if err := state.Stroke(); err != nil {
+						t.Fatal(err)
+					}
+	
+					inverse, ok := transform.matrix.Inverse()
+					if !ok {
+						t.Fatal("test matrix unexpectedly has no inverse")
+					}
+					for y := 0; y < 80; y++ {
+						for x := 0; x < 80; x++ {
+							user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
+							want := affineJoinOracleContains(user, path.points, halfWidth, join.style, join.miterLimit)
+							got := surface.RGBA().RGBAAt(x, y).A != 0
+							if got != want {
+								t.Fatalf("join pixel (%d,%d) coverage = %t; %s oracle wants %t (user=(%.17g,%.17g))",
+									x, y, got, join.name, want, user.X, user.Y)
+							}
 						}
 					}
-				}
 				})
 			}
 		}
