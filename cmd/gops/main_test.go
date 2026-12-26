@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -147,4 +148,41 @@ showpage
 			t.Fatalf("decode multipage PNG %q: %v", path, err)
 		}
 	}
+}
+
+func TestSelectPageIndices(t *testing.T) {
+	cases := []struct { name, spec string; total int; want []int; wantErr bool }{
+		{"all", "", 3, []int{0,1,2}, false}, {"single", "2", 3, []int{1}, false}, {"list-range", "1,3-4", 4, []int{0,2,3}, false},
+		{"out-of-range", "4", 3, nil, true}, {"descending", "3-1", 3, nil, true}, {"duplicate", "1,1", 3, nil, true}, {"empty", "1,,2", 3, nil, true}, {"invalid", "x", 3, nil, true},
+	}
+	for _, tt := range cases { t.Run(tt.name, func(t *testing.T) { got, err := selectPageIndices(tt.spec, tt.total); if (err != nil) != tt.wantErr { t.Fatalf("error = %v, wantErr %t", err, tt.wantErr) }; if !tt.wantErr && !reflect.DeepEqual(got, tt.want) { t.Fatalf("got %v, want %v", got, tt.want) } }) }
+}
+
+func TestWriteOutputsReplacesStagedSet(t *testing.T) {
+	dir := t.TempDir(); first := filepath.Join(dir, "first.bin"); second := filepath.Join(dir, "second.bin")
+	if err := os.WriteFile(first, []byte("old"), 0600); err != nil { t.Fatal(err) }
+	if err := writeOutputs([]string{first, second}, [][]byte{[]byte("new"), []byte("second")}); err != nil { t.Fatal(err) }
+	for path, want := range map[string]string{first:"new", second:"second"} { got, err := os.ReadFile(path); if err != nil { t.Fatal(err) }; if string(got) != want { t.Fatalf("%s = %q, want %q", path, got, want) } }
+}
+
+func TestRunSelectsRequestedPage(t *testing.T) {
+	dir := t.TempDir(); output := filepath.Join(dir, "selected.png")
+	input := `%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: one 1
+1 0 0 setrgbcolor
+newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath fill
+showpage
+%%Page: two 2
+0 0 1 setrgbcolor
+newpath 11 11 moveto 19 11 lineto 19 19 lineto 11 19 lineto closepath fill
+showpage
+%%EOF
+`
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", "-width", "20", "-height", "20", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil { t.Fatalf("run() error = %v; stderr = %q", err, stderr.String()) }
+	encoded, err := os.ReadFile(output); if err != nil { t.Fatal(err) }; if _, err := png.Decode(bytes.NewReader(encoded)); err != nil { t.Fatal(err) }
+	if _, err := os.Stat(filepath.Join(dir, "selected-002.png")); !os.IsNotExist(err) { t.Fatalf("unexpected numbered output: %v", err) }
 }
