@@ -18012,3 +18012,13 @@ The initial inventory note overstated the object package production-file count. 
 - Restored a source-page-indexed page map and reconstructs the output slice in the exact requested selection order. Per-page content, image streams, soft masks, and page-local resources travel together as one `pdfVectorPage`.
 - Retained the Increment 4728 image-index release after reordered page assembly; canonical sample buffers remain page-owned.
 - Validation pending: both reported regressions and the full suite must be rerun on this revision.
+
+
+## 2026-12-27 — Increment 4730: make PDF page ordering explicit and fail closed
+
+- The user reran the two ordering regressions after Increment 4729 and both still failed. The previous index-map reconstruction was therefore insufficient in the user's tested revision.
+- Added `orderedPDFPagesForSelection`, which iterates `pageSelection.ranges` directly (one-based page numbers), maps each requested page to its captured zero-based key, and appends in the exact range order. Empty selection iterates all pages in document order.
+- Missing captured pages now return `ErrInvalidOptions` with the requested page number rather than silently shortening the output.
+- Added unit tests for `2,1`, `3,2,1`, mixed ranges, all pages, and missing capture.
+- Retained cross-page image sample sharing and its release before PDF object construction.
+- Validation pending: focused tests and full suite must run on this revision.
