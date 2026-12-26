@@ -1,3 +1,12 @@
+## Increment 4228 — clean image chunks at the continuation budget boundary (2026-12-26)
+
+- **Status:** TARGETED RUNTIME HARDENING COMMITTED; LOCAL EXECUTION PENDING.
+- The reported `TestImageDictionaryProcedureDataSourceHonorsExecutionBudget` failure shows the procedure-returned chunk can remain on the operand stack when execution stops at the continuation boundary.
+- Hardened the exact marker-dispatch boundary in `Interpreter.ExecuteWithOptions`: after the image-source marker has been popped, if charging that marker fails with `ErrExecutionLimit`, remove one operand only when the stack is deeper than the marker's recorded caller-operand baseline. This performs cleanup at the point where the continuation failure is observed rather than relying solely on deferred error attribution.
+- Kept the deferred cleanup as a defensive fallback for errors surfaced while the marker remains the current execution object. Caller operands remain protected by `imageOperandDepth`.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/execution.go`, `go test ./vm -run 'TestImageDictionaryProcedureDataSource(HonorsExecutionBudget|BudgetPreservesCallerOperands)' -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** once this focused regression passes, add procedure-backed budget-exhaustion coverage for `imagemask`, interleaved `colorimage`, and the second/third planar `colorimage` component continuations.
+
 ## Increment 4227 — preserve caller operands on image-source budget failure (2026-12-26)
 
 - **Status:** CALLER-STACK REGRESSION TEST COMMITTED; LOCAL EXECUTION PENDING.
