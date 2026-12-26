@@ -11425,3 +11425,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] This addresses the exact mismatch in nested image clipping and page-local clipped-image tests: emitted clip matrix translation now matches `10.000000000` / `40.000000000` expectations.
 - [ ] gofmt and targeted/full Go tests plus `go vet ./...` remain pending.
 - **Validation: pending.** The latest user-reported run had 12 failures before this source correction. No post-fix test pass is claimed.
+
+
+## Increment 4706 — fractional image-clip precision regression (2026-12-27)
+
+- [x] Added `TestSVGImageClipTransformPreservesSubMicroUnitHeight` with a non-integral clip height (`10.123456789`) and exact SVG matrix assertion.
+- [x] This test specifically distinguishes nine-decimal serialization from the previous six-decimal implementation.
+- [ ] gofmt, focused tests, full test suite, and `go vet ./...` pending.
+- **Validation: pending; no post-change test result claimed.**
