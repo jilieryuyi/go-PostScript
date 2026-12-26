@@ -1,3 +1,11 @@
+## Increment 4213 — multi-page transparency parity review (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the current `main` checkout before this documentation update.
+- Reviewed the existing multi-page backend regression `TestRenderTransparencyPixelsAgreeAcrossPageBackends`: it decodes PNG pixels, SVG embedded PNG resources, and PDF RGB/DeviceGray soft-mask streams and compares all page pixels. Its PostScript `imagemask` fixture correctly exercises binary transparency and page-local resource separation.
+- Reviewed existing PDF partial-alpha coverage (`TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB`, raster/vector soft-mask serialization tests). Do not misrepresent these internal image-resource tests as proof that PostScript input supports arbitrary partial alpha: standard PS `imagemask` supplies a binary mask, and the current public PS fixture cannot express arbitrary alpha by itself.
+- No speculative production change made. Next code task is an internal graphics-to-SVG regression that injects an RGBA image operation with intermediate alpha, verifies the embedded PNG preserves exact unassociated color/alpha samples, and checks independent resources across page deliveries. Then add an end-to-end cross-backend fixture only if a supported PS/graphics input path can produce those samples.
+- The GitHub editing connector cannot run Go; the test result above is user-reported and no independent execution is claimed.
+
 ## Increment 4212 validation and next priority — 2026-12-26
 
 - User reports `go test ./... -json -timeout=300s` passed on the Increment 4212 revision, including the same-size region-copy `MaxPixels` boundary regression.
