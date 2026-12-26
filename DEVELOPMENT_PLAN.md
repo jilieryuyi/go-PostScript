@@ -140,3 +140,13 @@
 - Verify the VM maps graphics validation failures to PostScript `rangecheck`, retains operands on failure, and does not partially mutate clipping state.
 - Acceptance: focused graphics and VM rectclip overflow tests, followed by `go test ./... -json -timeout=300s`.
 - Follow-up: verify graphics-state stack/current-path preservation across failed clipping within `gsave` scopes.
+
+
+## Increment 4347 — make rectangle painting validation atomic
+
+- Centralize rectangle operand, endpoint, and CTM-transformed-corner validation.
+- Apply the shared validation to `ClipRect`, `RectFill`, and `RectStroke`.
+- Ensure overflow rejection occurs before `RectFill`/`RectStroke` clear or replace the current path.
+- Add a grouped graphics regression for both painting operators, asserting the path and paint-operation list remain unchanged and no pixels are painted after failure.
+- Acceptance: focused graphics regression and `go test ./... -json -timeout=300s`.
+- Follow-up: verify VM operand preservation for `rectfill`/`rectstroke` range errors and exercise negative dimensions with transformed CTMs.
