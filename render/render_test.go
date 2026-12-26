@@ -16412,9 +16412,9 @@ showpage
 		t.Fatal("selected PDF content stream is unterminated")
 	}
 	contentStream := string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
-	vectorIndex := strings.Index(contentStream, " f ")
-	imageIndex := strings.Index(contentStream, "/Im1 Do")
-	textIndex := strings.Index(contentStream, " BT ")
+	vectorIndex := strings.Index(contentStream, "\nf\n")
+	imageIndex := strings.Index(contentStream, "\n/Im1 Do\n")
+	textIndex := strings.Index(contentStream, "\nBT\n")
 	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 || !(vectorIndex < imageIndex && imageIndex < textIndex) {
 		t.Fatalf("selected PDF paint order byte offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q", vectorIndex, imageIndex, textIndex, contentStream)
 	}
@@ -16559,9 +16559,9 @@ showpage
 		t.Fatal("selected trailing-page PDF content stream is unterminated")
 	}
 	contentStream := string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
-	vectorIndex := strings.Index(contentStream, " f ")
-	imageIndex := strings.Index(contentStream, "/Im1 Do")
-	textIndex := strings.Index(contentStream, " BT ")
+	vectorIndex := strings.Index(contentStream, "\nf\n")
+	imageIndex := strings.Index(contentStream, "\n/Im1 Do\n")
+	textIndex := strings.Index(contentStream, "\nBT\n")
 	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 ||
 		!(vectorIndex < imageIndex && imageIndex < textIndex) {
 		t.Fatalf("trailing-page PDF order byte offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q",
