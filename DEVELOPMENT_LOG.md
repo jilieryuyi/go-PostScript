@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4209: precompute full-surface resize sampling
+
+- Inspected `resizePageSurface` and found it still recalculated floating-point source coordinates, clamped them, called `math.Floor`, and converted indices for every destination pixel, unlike the optimized page-region path.
+- Precomputed independent X/Y sample tables and reused their indices/fractions in the pixel loop. Kept the bilinear channel math and output behavior unchanged.
+- Added an independent reference test based on the prior per-pixel coordinate algorithm. It checks exact RGBA byte equality at 1x1, fractional downsample/upscale, single-row, and single-column target sizes.
+- Production commit: `10d3cb6def66739afb637ddc10599f9456a47f10`.
+- Test commit: `f887d9105d3b70834bcde33f41a305286fb40462`.
+- User reported the full suite passed before these changes; no post-change Go test, formatting, or benchmark execution is claimed.
+
 ## 2026-12-26 — Increment 4208: disambiguate both resize benchmark names
 
 - Rechecked remote `main` after the repeated user compile failure. It contained exactly one `BenchmarkResizePageRegion` declaration and one `BenchmarkResizePageRegionScenarios` declaration, despite the reported test output still naming both declarations `BenchmarkResizePageRegion`.
