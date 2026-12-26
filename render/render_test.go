@@ -13638,6 +13638,14 @@ func TestRenderEncodedPagesPreservePageLocalDimensions(t *testing.T) {
 		if got := decoded.Bounds().Size(); got != wantSizes[index] {
 			t.Errorf("PNG page %d size = %v; want %v", index+1, got, wantSizes[index])
 		}
+		wantColor := color.RGBA{R: 255, A: 255}
+		if index == 1 {
+			wantColor = color.RGBA{B: 255, A: 255}
+		}
+		gotColor := color.RGBAModel.Convert(decoded.At(wantSizes[index].X/2, wantSizes[index].Y/2)).(color.RGBA)
+		if gotColor != wantColor {
+			t.Errorf("PNG page %d center pixel = %+v; want page-local paint %+v", index+1, gotColor, wantColor)
+		}
 	}
 
 	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, Options{})
@@ -13654,6 +13662,13 @@ func TestRenderEncodedPagesPreservePageLocalDimensions(t *testing.T) {
 		}
 		if got := decoded.Bounds().Size(); got != wantSizes[index] {
 			t.Errorf("JPEG page %d size = %v; want %v", index+1, got, wantSizes[index])
+		}
+		gotColor := color.RGBAModel.Convert(decoded.At(wantSizes[index].X/2, wantSizes[index].Y/2)).(color.RGBA)
+		if index == 0 && (gotColor.R <= gotColor.G || gotColor.R <= gotColor.B) {
+			t.Errorf("JPEG page 1 center pixel = %+v; want red-dominant page-local paint", gotColor)
+		}
+		if index == 1 && (gotColor.B <= gotColor.R || gotColor.B <= gotColor.G) {
+			t.Errorf("JPEG page 2 center pixel = %+v; want blue-dominant page-local paint", gotColor)
 		}
 	}
 }
