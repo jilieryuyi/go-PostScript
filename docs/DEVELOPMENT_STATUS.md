@@ -11469,3 +11469,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added a fuzz target for arbitrary float bit patterns and path command bytes.
 - Added deterministic signed-zero output coverage.
 - Validation remains pending: gofmt, focused tests, full test suite, and go vet.
+
+
+## Increment 4734 — PDF sparse page-selection allocation
+
+- Implementation: orderedPDFPagesForSelection now allocates result capacity from len(captured), matching the selected page records retained by the streaming PDF delivery callback.
+- Regression: million-page document metadata with two selected/captured pages verifies output order and that the result slice capacity is two, not one million.
+- Status: IMPLEMENTED / VALIDATION PENDING. No test or formatting result is claimed for this GitHub-only session.

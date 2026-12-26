@@ -12348,3 +12348,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run focused glyph-name and SVG XML regression tests.
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: CODE AND REGRESSION EXPECTATIONS UPDATED / VALIDATION PENDING.** No test result is claimed for this increment.
+
+
+## Increment 4734 — size PDF page-selection output to captured pages (2026-12-27)
+
+- PDF page-selection assembly now preallocates its result slice from the number of captured pages rather than the total source-document page count. Selected-page capture intentionally retains only requested pages, so sparse high-page selections no longer reserve a full-document pdfVectorPage backing array.
+- Preserve selector order and existing missing-page validation; add a million-page synthetic regression selecting two distant pages and assert output order plus exact slice capacity.
+- Validation pending: this GitHub-only editing session cannot run gofmt, focused tests, go test ./... -json -timeout=300s, or go vet ./.... The latest user-reported full-suite pass predates this change.

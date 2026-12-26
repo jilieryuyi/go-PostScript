@@ -25150,3 +25150,33 @@ func (shortRenderWriter) Write(data []byte) (int, error) {
 	if len(data) == 0 { return 0, nil }
 	return len(data) - 1, nil
 }
+
+
+// TestOrderedPDFPagesForSelectionSizesSparseResultsToCapturedPages guards
+// against allocating a full-document page slice for a sparse selection.
+func TestOrderedPDFPagesForSelectionSizesSparseResultsToCapturedPages(t *testing.T) {
+	selection, err := parsePageSelection("900001,3")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	captured := map[int]pdfVectorPage{
+		900000: {content: []byte("page-900001")},
+		2:      {content: []byte("page-3")},
+	}
+	pages, err := orderedPDFPagesForSelection(captured, selection, 1_000_000)
+	if err != nil {
+		t.Fatalf("orderedPDFPagesForSelection: %v", err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("selected page count = %d; want 2", len(pages))
+	}
+	if cap(pages) != len(captured) {
+		t.Fatalf("selected page slice capacity = %d; want %d captured pages", cap(pages), len(captured))
+	}
+	if got := string(pages[0].content); got != "page-900001" {
+		t.Errorf("first selected page = %q; want page-900001", got)
+	}
+	if got := string(pages[1].content); got != "page-3" {
+		t.Errorf("second selected page = %q; want page-3", got)
+	}
+}

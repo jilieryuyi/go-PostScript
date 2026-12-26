@@ -29,7 +29,9 @@ func orderedPDFPagesForSelection(captured map[int]pdfVectorPage, selection pageS
 	if total < 0 {
 		return nil, ErrInvalidOptions
 	}
-	pages := make([]pdfVectorPage, 0, total)
+	// Only captured pages can be emitted: selected-page rendering deliberately
+	// avoids retaining unselected page records, so size the result to that sparse set.
+	pages := make([]pdfVectorPage, 0, len(captured))
 	appendPage := func(pageNumber int) error {
 		if pageNumber < 1 || pageNumber > total {
 			return ErrInvalidOptions
