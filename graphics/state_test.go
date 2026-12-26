@@ -77,6 +77,7 @@ func TestTransformSubpathsRejectsInvalidOrOverflowingGeometry(t *testing.T) {
 			if got, ok := TransformSubpaths(test.path, test.matrix); ok || got != nil {
 				t.Fatalf("TransformSubpaths = (%v, %t); want (nil, false)", got, ok)
 			}
+		})
 	}
 }
 

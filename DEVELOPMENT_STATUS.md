@@ -4626,3 +4626,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Increased the reflected/nonuniform EPS round-cap/join fixture to a 4-unit stroke so round-vs-butt differences can be sampled at the current integer pixel grid.
 - **Status: COMMITTED; VALIDATION PENDING.** This GitHub editing session cannot execute the repository's Go test suite. No test-pass claim is made.
 - **Next:** run the two focused graphics regressions and the focused reflected EPS backend regression, then `go test ./... -json -timeout=300s` and `go vet ./...`. If the EPS raster comparison still fails, inspect decoded pixel coordinates before changing stroke semantics.
+
+
+## Increment 4552 — repair graphics test compilation (2026-12-27)
+
+- Fixed the missing closing parenthesis on t.Run in TestTransformSubpathsRejectsInvalidOrOverflowingGeometry.
+- Kept all four invalid-geometry cases and assertions unchanged; this is a test syntax repair, not a behavior change.
+- **Validation: pending.** Run gofmt -w graphics/state_test.go, focused graphics tests, and go test ./... -json -timeout=300s.
