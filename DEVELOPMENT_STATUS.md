@@ -2939,3 +2939,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - `%%Trailer` now resets `currentPage` only at embedded-document depth zero. A nested EPS trailer can no longer detach subsequent outer-page metadata.
 - Added `TestParseDSCIgnoresEmbeddedTrailerForOuterPageScope`, covering an embedded `%%Trailer` followed by an outer `%%PageBoundingBox` after `%%EndDocument`.
 - User reports `go test ./... -json -timeout=300s` passed before this increment; the new regression test has not been executed in this session.
+
+## Increment 4463 — cap embedded DSC nesting depth
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Added `maxDSCEmbeddedDepth = 256`; the parser rejects an additional `%%BeginDocument` before incrementing beyond the cap, using `ErrInvalidDSC`.
+- Added `TestParseDSCEmbeddedDocumentNestingLimit` for the exact limit and one level beyond it. Corrected its fixture to contain actual newline escapes.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; the new regression test has not been executed in this session.
