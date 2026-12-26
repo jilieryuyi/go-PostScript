@@ -2790,10 +2790,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 ## Increment 4314 — bound selected-page raster allocation to selected page boxes (2026-12-26)
 
 - **Status:** SOURCE AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
-- Fixed `TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes`: selected-page rendering no longer allocates a raster spanning every DSC page box. It computes the selected page-box union, aligns that compact box outward to the document-wide device-pixel grid, while retaining the full-document raster scale so selected output remains byte-identical to the corresponding page of an unrestricted render.
+- Fixed `TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes`: selected-page rendering no longer allocates a raster spanning every DSC page box. It computes the selected page-box union and aligns that compact box outward to the document-wide device-pixel grid. It retains the full-document raster scale so selected output remains byte-identical to the corresponding page of an unrestricted render.
 - The interpreter still executes the complete PostScript program and delivers every page; only the shared raster canvas is spatially bounded. Unselected page geometry outside the selected canvas is clipped during execution, while the selected page snapshot retains its page-local bounds.
 - The regression test continues to require a distant 10×10 second page to render under `MaxPixels: 1024`, checks byte parity against the corresponding page of an unrestricted full render when scales match, and verifies selecting both distant pages still correctly exceeds the pixel budget.
 - **Validation:** not run locally in this environment. No test pass is claimed. Run gofmt on render/render.go and render/render_test.go, then the focused selection-bound and selected-page mask tests, followed by `go test ./... -json -timeout=300s`.
-- **Commits:** 7b6c780f7d3d11432b27aa1548ea5015157d9951 (bound selected canvas), 6dd465fb04689cbb3e1cf7dce2006b480e03d009 (use selected-page raster scale), a550bdb640c1155e7df97358ee114fa24424d28c (pixel-budget regression assertion).
+- **Commits:** 7b6c780f7d3d11432b27aa1548ea5015157d9951 (initial selected-canvas bound), 339e0f78079507a21f6fe6a233d7d168c08dc49d (retain full-render scale for byte parity), a550bdb640c1155e7df97358ee114fa24424d28c (pixel-budget regression assertion).
 - **Next:** verify exact pixel parity for fractional page origins and sheared image masks, then handle any remaining full-suite failures.
 
