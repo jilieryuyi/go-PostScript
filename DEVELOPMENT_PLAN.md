@@ -1159,3 +1159,9 @@
 - Commit the staged path only after all rectangles are valid, then issue one stroke operation. Empty input still replaces the current path with an empty path and produces no paint.
 - Extended the existing `TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically` regression to verify transformed-coordinate overflow preserves the original path and does not append a paint operation.
 - User reports the full Go test suite passes at the preceding HEAD; this new change still requires a fresh local run.
+
+## Increment 4478 — cross-backend rectstroke array matrix geometry regression
+
+- Extended the affine-geometry acceptance matrix to the array form of `rectstroke` combined with its optional six-element matrix. The regression compares negative-width/height rectangles with equivalent normalized positive rectangles under both shear and rotation CTMs.
+- Assert equivalent raster pixels, SVG path coordinates, and PDF path coordinates, covering the interaction between rectangle-array parsing, temporary rectstroke matrix application, and vector serialization.
+- The user-reported full suite passed at the preceding HEAD; this regression still requires a fresh local run.

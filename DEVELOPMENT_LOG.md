@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4478: cross-backend rectstroke array/matrix geometry
+
+- Added regression coverage for array-form rectstroke with negative dimensions, optional matrix, and an outer affine CTM (shear and rotation).
+- Compares raster pixels and vector path coordinates in SVG/PDF against normalized positive-rectangle equivalents.
+- User-reported full Go suite passed before this test-only increment; no local execution in this editing environment.
+- Commit: pending.
+
 ## 2026-12-26 — Increment 4477: stage RectStrokeMany path atomically
 
 - Replaced incremental path mutation with prevalidated device-space contour staging, including finite checks after CTM transformation.

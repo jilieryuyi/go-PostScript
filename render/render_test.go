@@ -573,6 +573,81 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 	}
 }
 
+func TestRenderRectStrokeArrayNegativeDimensionsWithCTMAndMatrixAcrossBackends(t *testing.T) {
+	transforms := []struct {
+		name   string
+		matrix string
+	}{
+		{name: "sheared", matrix: "[1 0.5 0.25 1 2 1] concat"},
+		{name: "rotated", matrix: "[0 1 -1 0 24 0] concat"},
+	}
+	negative := "[6 2 -4 4 14 8 -4 -4] [0 1 -1 0 20 0] rectstroke"
+	normalized := "[2 2 4 4 10 4 4 4] [0 1 -1 0 20 0] rectstroke"
+
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			makeSource := func(rectangles string) []byte {
+				return []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 48 48\n" +
+					transform.matrix + "\n" + rectangles + "\n%%EOF\n")
+			}
+			negativeSource := makeSource(negative)
+			normalizedSource := makeSource(normalized)
+
+			negativeRaster, _, err := Render(negativeSource, Options{})
+			if err != nil {
+				t.Fatalf("Render(negative dimensions): %v", err)
+			}
+			normalizedRaster, _, err := Render(normalizedSource, Options{})
+			if err != nil {
+				t.Fatalf("Render(normalized dimensions): %v", err)
+			}
+			if !bytes.Equal(negativeRaster.RGBA().Pix, normalizedRaster.RGBA().Pix) {
+				t.Fatal("negative-dimension rectangle array differs from normalized geometry in raster output")
+			}
+
+			var negativeSVG, normalizedSVG bytes.Buffer
+			if _, err := RenderSVG(negativeSource, &negativeSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG(negative dimensions): %v", err)
+			}
+			if _, err := RenderSVG(normalizedSource, &normalizedSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG(normalized dimensions): %v", err)
+			}
+			negativeSVGCoordinates, err := svgFirstPathCoordinates(negativeSVG.String())
+			if err != nil {
+				t.Fatalf("negative SVG path coordinates: %v", err)
+			}
+			normalizedSVGCoordinates, err := svgFirstPathCoordinates(normalizedSVG.String())
+			if err != nil {
+				t.Fatalf("normalized SVG path coordinates: %v", err)
+			}
+			if !reflect.DeepEqual(negativeSVGCoordinates, normalizedSVGCoordinates) {
+				t.Fatalf("SVG rectangle-array geometry differs: negative=%v normalized=%v",
+					negativeSVGCoordinates, normalizedSVGCoordinates)
+			}
+
+			var negativePDF, normalizedPDF bytes.Buffer
+			if _, err := RenderPDF(negativeSource, &negativePDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF(negative dimensions): %v", err)
+			}
+			if _, err := RenderPDF(normalizedSource, &normalizedPDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF(normalized dimensions): %v", err)
+			}
+			negativePDFCoordinates, err := pdfPathCoordinates(negativePDF.String())
+			if err != nil {
+				t.Fatalf("negative PDF path coordinates: %v", err)
+			}
+			normalizedPDFCoordinates, err := pdfPathCoordinates(normalizedPDF.String())
+			if err != nil {
+				t.Fatalf("normalized PDF path coordinates: %v", err)
+			}
+			if !reflect.DeepEqual(negativePDFCoordinates, normalizedPDFCoordinates) {
+				t.Fatalf("PDF rectangle-array geometry differs: negative=%v normalized=%v",
+					negativePDFCoordinates, normalizedPDFCoordinates)
+			}
+		})
+	}
+}
+
 func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8

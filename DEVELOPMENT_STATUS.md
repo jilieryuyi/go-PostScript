@@ -1,3 +1,9 @@
+## Increment 4478 — rectstroke array/matrix affine regression
+
+- **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
+- Added Raster/SVG/PDF equivalence checks for negative-dimension rectangle arrays with an optional rectstroke matrix under sheared and rotated CTMs.
+- Re-run focused render regression and full Go suite.
+
 ## Increment 4477 — atomic RectStrokeMany path staging
 
 - **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
