@@ -1,3 +1,9 @@
+## Increment 4661 — affine closed-dash seam clipping (2026-12-27)
+
+- Exercise a closed dashed contour whose first and last on-runs meet across the starting seam, while an affine shear and clipping path are active.
+- Verify raster clipping is a nonempty subset of unclipped coverage and that SVG/PDF preserve the clip, CTM, stroke style, and explicit dash geometry.
+- Validation pending.
+
 ## Increment 4660 — affine dashed closed-seam raster geometry (2026-12-27)
 
 - Add raster-level coverage that a dashed closed contour's seam-crossing run preserves miter, round, and bevel join geometry.
