@@ -11557,3 +11557,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commit:** `99564904`.
 - **Next:** run `go test ./render -run '^TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin$' -count=1 -v`, then the full suite. If parity fails, capture first differing raw pixel and surface bounds before changing compact-surface raster behavior.
 
+
+## Increment 4320 — record compact-surface parity validation and resume conversion work (2026-12-26)
+
+- **Status:** USER-REPORTED FULL-SUITE PASS; NEXT IMPLEMENTATION TASK SELECTED.
+- The user reports `go test ./... -json -timeout=300s` passes after the compact-surface sheared image-mask parity regression (Increment 4319).
+- This confirms the regression is accepted by the user's current local checkout; this editing environment does not expose a Go runtime or writable repository checkout, so no independent execution is claimed here.
+- The parity investigation is no longer the immediate blocker. Return focus to the conversion pipeline's PDF backend: add reproducible allocation/throughput benchmarks for multi-page PDF serialization with repeated and page-unique image/font resources, then use measurements to target avoidable copies and retained buffers.
+- **Next:** inspect PDF page/resource serialization allocations, add benchmarks in the existing render test organization, and validate with the focused benchmark plus `go test ./... -json -timeout=300s` in a Go-enabled checkout.
