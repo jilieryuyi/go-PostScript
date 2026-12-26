@@ -17516,3 +17516,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `d0150d3e10f0ff66a8e6f440143bde99fbdec999`.
 - **Validation: PENDING**. The user-reported package compilation failure is fixed in source, but no local Go test execution was available in this development session.
 - Next: rerun the focused test and full suite; only then mark Increment 4626 validated.
+
+
+## 2026-12-27 — Increment 4628: explicit RGBA fixture declaration
+
+- Made the fixture declaration unambiguous: `var pixels *image.RGBA = image.NewRGBA(image.Rect(0, 0, 2, 2))`.
+- Investigated the repeated compiler error. GitHub main HEAD `ea5f8a6d6c50530ae5367708fc5e1f08d5a480db` already contained `pixels := image.NewRGBA(...)` at line 5280 and passed that variable at line 5289. A compiler claiming the variable is `*image.NRGBA` is not compiling that exact source revision. Likely causes are a stale checkout or local uncommitted edit; verify `git rev-parse HEAD` and the file contents before another diagnosis.
+- Commit: `cfbb1c198a20559fdef0c850cbf8bea4884de68e`.
+- **Validation: PENDING**; no local Go execution is claimed.
