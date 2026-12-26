@@ -506,3 +506,28 @@ cat input.eps | gops -o output.png -
 ```
 
 The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. Use `-pages` to select one-based pages with comma-separated numbers and inclusive ranges (for example, `-pages 1,3-5`). With no selection, all pages are rendered. Multi-page PNG, JPEG, and SVG selections are written as numbered files (for example, `output-001.png`, `output-003.png`); selecting one page writes exactly the requested page to the given path. PDF output remains one document containing the selected pages.
+
+
+## Go build-cache troubleshooting
+
+A failure such as `vet.exe: ... could not import bytes` or `link.exe: cannot open file ...\\go-build\\...-d` where the reported cache artifact does not exist is a Go build-cache/environment failure, not a failed package test. In particular, a missing `*.a` or `*-d` file under the configured `GOCACHE` means the compiler or linker cannot read an intermediate artifact; the test suite may not have reached test execution.
+
+On Windows PowerShell, inspect the configured cache and rebuild it once:
+
+```powershell
+go env GOCACHE
+go clean -cache
+go test ./... -json -timeout=300s
+go vet ./...
+```
+
+If the cache is on a drive that is intermittently unavailable or cleaned by another process, point Go at a stable writable local directory for the current session, then retry:
+
+```powershell
+New-Item -ItemType Directory -Force C:\\go-cache | Out-Null
+$env:GOCACHE = 'C:\\go-cache'
+go test ./... -json -timeout=300s
+go vet ./...
+```
+
+Do not interpret this specific missing-cache-artifact failure as a source regression or change test expectations to work around it. If the same failure persists after rebuilding the cache, check free disk space, antivirus/cleanup tools, concurrent Go processes, and permissions on the cache directory. Report the actual package test failures separately once compilation and vet can complete.
