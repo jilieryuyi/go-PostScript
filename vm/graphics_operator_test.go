@@ -78,7 +78,7 @@ func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 }
 
 
-func TestRectClipOperatorPreservesCurrentPathAndClipsPaint(t *testing.T) {
+func TestRectClipOperatorClearsCurrentPathAndClipsPaint(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }
 	state, err := graphics.NewState(surface)
@@ -88,13 +88,15 @@ func TestRectClipOperatorPreservesCurrentPathAndClipsPaint(t *testing.T) {
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 	if err != nil { t.Fatal(err) }
-	source := []byte("newpath 0 0 moveto 10 0 lineto 10 10 lineto 0 10 lineto closepath 2 2 4 4 rectclip fill")
+	source := []byte("newpath 0 0 moveto 10 0 lineto 10 10 lineto 0 10 lineto closepath 2 2 4 4 rectclip")
 	parsed, err := parser.ParseSource(source)
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
 	if err != nil { t.Fatal(err) }
 	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
 	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+	if got := len(state.Path()); got != 0 { t.Fatalf("rectclip left %d current subpaths; want 0", got) }
+	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Fatalf("pixel inside rectclip = %d; want 255", got) }
 	if got := surface.RGBA().RGBAAt(8, 8).A; got != 0 { t.Fatalf("pixel outside rectclip = %d; want 0", got) }
 }
@@ -110,12 +112,14 @@ func TestRectClipOperatorArrayUnionsRectangles(t *testing.T) {
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 	if err != nil { t.Fatal(err) }
-	source := []byte("newpath 0 0 moveto 15 0 lineto 15 11 lineto 0 11 lineto closepath [1 1 4 4 8 1 4 4] rectclip fill")
+	source := []byte("newpath 0 0 moveto 15 0 lineto 15 11 lineto 0 11 lineto closepath [1 1 4 4 8 1 4 4] rectclip")
 	parsed, err := parser.ParseSource(source)
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
 	if err != nil { t.Fatal(err) }
 	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if got := len(state.Path()); got != 0 { t.Fatalf("array rectclip left %d current subpaths; want 0", got) }
+	if err := state.RectFill(0, 0, 15, 11); err != nil { t.Fatal(err) }
 	for _, point := range []struct{x,y int; want uint8}{
 		{2,2,255}, {9,2,255}, {6,2,0}, {13,8,0},
 	} {
