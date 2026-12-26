@@ -238,10 +238,10 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, metadata, ErrMissingPageBounds
 	}
 
-	// Keep selected-page rendering bounded to the selected page boxes. Align
-	// that compact canvas to the document-wide device grid so translating the
-	// raster origin by an integer number of pixels does not change mask or
-	// vector edge sampling on the selected page.
+	// Keep selected-page rendering bounded to the selected page boxes while
+	// retaining the document's absolute device-pixel origin. This keeps the
+	// interpreter CTM identical to full rendering, including inverse-matrix
+	// sampling used by sheared image masks.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
 	// Keep the same document-wide execution scale as full rendering. Page
 	// selection limits the canvas bounds, not the device grid: changing the
