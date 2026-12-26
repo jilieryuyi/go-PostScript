@@ -6942,3 +6942,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: implementation 746392051f95217a47b3878f41c4b4352d409d4a; regression test 23810f10bf3ef3c17fd50eb85ef20e068d559c6e.
 - Validation: the user's latest full-suite run failed without captured test details. This fix has not yet been executed by Go locally; no passing result is claimed. Run `gofmt -w render/render.go render/render_test.go`, `go test ./render -run 'ExpandedPageBounds|PageSelection|SelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: inspect the next concrete failure if any; then add selected-page parity tests for negative/fractional origins and inherited CTM/clipping across skipped pages.
+
+
+## Increment 4304 — public full-render regression coverage (2026-12-26)
+
+- The user reports another `go test ./... -json -timeout=300s` exit 1 with zero captured test cases after Increment 4303. The recursive call cycle found in Increment 4303 is removed in current main, so the new report does not yet establish whether the same failure persists or a different process/package failure is occurring.
+- Added `TestRenderPagesFullSelectionUsesNonRecursivePageBounds` at the public `RenderPages` entry point. It renders two pages through the empty/all-pages selection path and asserts both independent page surfaces are returned.
+- Commit: adc4a921ca31eed95c6a2697421dc7801bcd36c6.
+- CI observation: GitHub Actions currently reports a backlog of queued Go CI runs (the latest sampled 100 runs were all queued; none in progress or completed). This is runner scheduling state, not a test result. No local Go execution is available in this session.
+- Required next diagnostic if the user still sees an exit with no captured cases: run `go test ./... -timeout=300s` without `-json`, capture stdout/stderr and the final exit code; if output remains empty, run `go test ./render -run 'TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage|TestRenderPagesFullSelectionUsesNonRecursivePageBounds' -count=1 -v` and provide whether the process terminates with a runtime fatal error or external kill.
+- Next: do not alter page-surface semantics further until the process-level failure is classified; use plain test output or CI artifact logs to identify the failing package/process.
