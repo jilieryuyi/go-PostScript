@@ -3580,3 +3580,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** `e8c3ab49324c932e63da5947085ba6f3baebb3c7` (test), `b6ee30c977c82e330879c9a121dc9bd0da683805` (Increment 4408 validation).
 - No production code changed.
 - **Validation:** pending focused and full Go tests on the resulting HEAD.
+
+
+## Validation update — Increment 4409 (2026-12-26)
+
+- **Status:** full-suite validation passed, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- **Validated HEAD:** `a7a82b44453dedb536dec8698c27a976c2d01068`.
+- This confirms repeated image paints reuse one image resource while retaining both independent placement matrices and paint invocations.
