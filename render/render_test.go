@@ -4231,6 +4231,131 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 	}
 }
 
+// TestRenderEPSShearedNonUniformImageMatrixAcrossBackends verifies that a
+// non-orthogonal image matrix survives SVG and PDF serialization without
+// changing the original grayscale sample order.
+func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 4 4\\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\\n%%EOF\\n")
+	wantSamples := []byte{10, 80, 160, 240}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG with sheared image matrix: %v", err)
+	}
+	if _, err := png.Decode(bytes.NewReader(pngOutput.Bytes())); err != nil {
+		t.Fatalf("decode raster PNG with sheared image matrix: %v", err)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sheared image matrix: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Transform string `xml:"transform,attr"`
+			Href      string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode sheared-image SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgDocument.Images[0].Transform,
+		"matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+		&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse SVG image matrix (%d values, %v): %q", n, err, svgDocument.Images[0].Transform)
+	}
+	// The inverse of [2 .5 1 3 0 0] is [6/11 -1/11 -2/11 4/11 0 0].
+	// SVG then converts device Y-up coordinates to its Y-down viewport.
+	wantSVG := [6]float64{6.0 / 11, 1.0 / 11, -2.0 / 11, -4.0 / 11, 0, 4}
+	for index, want := range wantSVG {
+		if math.Abs(svgMatrix[index]-want) > 1e-8 {
+			t.Errorf("SVG sheared image matrix = %v; want %v (component %d)", svgMatrix, wantSVG, index)
+		}
+	}
+
+	const dataPrefix = "data:image/png;base64,"
+	href := svgDocument.Images[0].Href
+	if !strings.HasPrefix(href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode embedded sheared-image PNG data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded sheared-image PNG: %v", err)
+	}
+	var embeddedSamples []byte
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+			if pixel.R != pixel.G || pixel.G != pixel.B || pixel.A != 255 {
+				t.Errorf("embedded SVG pixel (%d,%d) = %+v; want opaque grayscale", x, y, pixel)
+			}
+			embeddedSamples = append(embeddedSamples, pixel.R)
+		}
+	}
+	if !bytes.Equal(embeddedSamples, wantSamples) {
+		t.Errorf("embedded SVG grayscale samples = %v; want original order %v", embeddedSamples, wantSamples)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sheared image matrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray") ||
+		!strings.Contains(pdf, "/Im1 Do") {
+		t.Fatalf("PDF sheared image is missing its DeviceGray XObject or paint operation: %s", pdf)
+	}
+	pdfMatrices := make([][6]float64, 0, 2)
+	for _, line := range strings.Split(pdf, "\\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
+			pdfMatrices = append(pdfMatrices, matrix)
+		}
+	}
+	if len(pdfMatrices) < 2 {
+		t.Fatalf("PDF has %d transformation matrices; want page and image matrices: %s", len(pdfMatrices), pdf)
+	}
+	wantPDFImage := [6]float64{12.0 / 11, 2.0 / 11, -4.0 / 11, -8.0 / 11, 0, 4}
+	for index, want := range wantPDFImage {
+		if math.Abs(pdfMatrices[len(pdfMatrices)-1][index]-want) > 1e-6 {
+			t.Errorf("PDF sheared image matrix = %v; want %v (component %d)", pdfMatrices[len(pdfMatrices)-1], wantPDFImage, index)
+		}
+	}
+	// PDF's image-space matrix scales the SVG matrix's X and Y basis vectors
+	// by the corresponding source image dimensions; translation is unchanged.
+	for index, svgValue := range svgMatrix {
+		want := svgValue
+		if index < 2 {
+			want *= 2
+		} else if index < 4 {
+			want *= 2
+		}
+		if math.Abs(pdfMatrices[len(pdfMatrices)-1][index]-want) > 1e-6 {
+			t.Errorf("PDF/SVG composed image transform differs at component %d: PDF=%v SVG-derived=%v",
+				index, pdfMatrices[len(pdfMatrices)-1], want)
+			break
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], wantSamples) {
+		t.Errorf("PDF grayscale samples = %v; want original order %v", grayStreams, wantSamples)
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
