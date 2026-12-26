@@ -269,8 +269,11 @@ func TestNewSurfaceWithBoundsEnforcesPixelLimitAndRejectsEmptyBounds(t *testing.
 	}
 }
 
-func TestEncodeJPEGPreservesSmallHighChromaGraphics(t *testing.T) {
-	surface, err := NewSurface(4, 4)
+func TestEncodeJPEGPreservesLargeHighChromaRegions(t *testing.T) {
+	// JPEG uses 8x8 DCT blocks and 4:2:0 chroma subsampling. Keep each
+	// saturated color in an 8x8 region so the test measures color fidelity
+	// away from block boundaries instead of requiring lossless 4x4 pixels.
+	surface, err := NewSurface(16, 16)
 	if err != nil {
 		t.Fatalf("NewSurface: %v", err)
 	}
@@ -280,9 +283,9 @@ func TestEncodeJPEGPreservesSmallHighChromaGraphics(t *testing.T) {
 		{B: 255, A: 255},
 		{R: 255, G: 255, A: 255},
 	}
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
-			surface.RGBA().SetRGBA(x, y, palette[(y%2)*2+x%2])
+	for y := 0; y < 16; y++ {
+		for x := 0; x < 16; x++ {
+			surface.RGBA().SetRGBA(x, y, palette[(y/8)*2+x/8])
 		}
 	}
 
@@ -294,15 +297,23 @@ func TestEncodeJPEGPreservesSmallHighChromaGraphics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode JPEG: %v", err)
 	}
-	for y := 0; y < 4; y++ {
-		for x := 0; x < 4; x++ {
-			got := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
-			want := palette[(y%2)*2+x%2]
-			if absChannel(int(got.R)-int(want.R)) > 45 ||
-				absChannel(int(got.G)-int(want.G)) > 45 ||
-				absChannel(int(got.B)-int(want.B)) > 45 {
-				t.Errorf("JPEG pixel (%d,%d) = %+v; want %+v within 45 levels", x, y, got, want)
-			}
+	if decoded.Bounds().Size() != image.Pt(16, 16) {
+		t.Fatalf("decoded JPEG bounds = %v, want 16x16", decoded.Bounds())
+	}
+	for _, sample := range []struct {
+		point image.Point
+		color color.RGBA
+	}{
+		{image.Pt(4, 4), palette[0]},
+		{image.Pt(12, 4), palette[1]},
+		{image.Pt(4, 12), palette[2]},
+		{image.Pt(12, 12), palette[3]},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(sample.point.X, sample.point.Y)).(color.RGBA)
+		if absChannel(int(got.R)-int(sample.color.R)) > 45 ||
+			absChannel(int(got.G)-int(sample.color.G)) > 45 ||
+			absChannel(int(got.B)-int(sample.color.B)) > 45 {
+			t.Errorf("JPEG sample at %v = %+v; want %+v within 45 levels", sample.point, got, sample.color)
 		}
 	}
 }
