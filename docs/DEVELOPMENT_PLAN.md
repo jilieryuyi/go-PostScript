@@ -12323,3 +12323,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
 - [ ] Run gofmt on `render/render_test.go`, focused SVG XML regression tests, and `go vet ./...`.
 - **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
+
+
+## Increment 4718 — cover XML-safe glyphs in multi-page SVG output (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for Increment 4717 (public RenderSVG XML well-formedness regression).
+- [x] Add a two-page PostScript fixture that changes the selected font encoding between showpage boundaries.
+- [x] Exercise the public `RenderSVGPages` API with U+0001 on the first page and U+FFFE on the second.
+- [x] Parse each independently emitted SVG page and verify its text node contains U+FFFD.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run focused `TestRenderSVGPagesProducesWellFormedXMLForForbiddenGlyphUnicode` and related SVG page/text tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: MULTI-PAGE REGRESSION ADDED / VALIDATION PENDING.** The reported passing suite predates Increment 4718; no test result is claimed for this new test.
