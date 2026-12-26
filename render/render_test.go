@@ -14752,7 +14752,7 @@ func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.
 
 func TestExpandedPageBoundsForSelectionExcludesUnselectedPageBoxes(t *testing.T) {
 	info := document.Info{
-		PageDetails: []document.PageInfo{
+		PageDetails: []document.Page{
 			{BoundingBox: &document.Box{LLX:0,LLY:0,URX:10,URY:10}},
 			{BoundingBox: &document.Box{LLX:10000,LLY:10000,URX:11000,URY:11000}},
 		},
