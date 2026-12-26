@@ -17544,3 +17544,11 @@ The initial inventory note overstated the object package production-file count. 
 - Code commit: `2dba68de2b7e5c4a4ea725e513efdbb32c534678`.
 - **Validation: PENDING** on current HEAD; no local Go test execution is claimed.
 - Next: run focused graphics tests and the full suite, then audit related snapshot-copy paths.
+
+
+## 2026-12-27 — Validation checkpoint for Increment 4630
+
+- The user reports `go test ./... -json -timeout=300s` passes on current `main` HEAD `97e89a2ec181f152a100407f3f02e222a9ad6bc2`.
+- This validates the Increment 4630 change that preserves the complete RGBA backing buffer, non-zero bounds, and padded row stride in image-operation snapshots, together with the repository's full test suite.
+- Validation provenance is explicitly user-reported; no independent Go test execution is claimed in this session.
+- Increment 4630 is therefore recorded as completed. Next work is an evidence-driven audit of adjacent retained paint-operation snapshot/copy paths, with tests kept in their existing module test files.
