@@ -801,6 +801,36 @@ func TestBuildRasterPagesPDFSharesSoftMasksAcrossDifferentImages(t *testing.T) {
 	}
 }
 
+func TestValidatePDFObjectAllocationsRequiresAlphaSoftMaskPair(t *testing.T) {
+	page := func(alpha []byte, maskObject int, objectCount int) error {
+		resources := pdfVectorPageResources{
+			pageObject: 3, contentObject: 4,
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: []byte{10, 20, 30}, Alpha: alpha,
+				ObjectNumber: 5, SoftMaskObjectNumber: maskObject,
+			}},
+		}
+		return validatePDFObjectAllocations([]pdfVectorPageResources{resources}, objectCount)
+	}
+	t.Run("alpha without soft mask", func(t *testing.T) {
+		if err := page([]byte{128}, 0, 5); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("soft mask without alpha", func(t *testing.T) {
+		if err := page(nil, 6, 6); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("paired alpha and soft mask", func(t *testing.T) {
+		if err := page([]byte{128}, 6, 6); err != nil {
+			t.Fatalf("validatePDFObjectAllocations error = %v; want nil", err)
+		}
+	})
+}
+
 func TestValidatePDFObjectAllocationsChecksSharedSoftMaskIdentity(t *testing.T) {
 	page := func(pageObject, contentObject, imageObject int, width, height int, alpha []byte) pdfVectorPageResources {
 		return pdfVectorPageResources{
