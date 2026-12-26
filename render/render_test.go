@@ -6478,6 +6478,97 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 	}
 }
 
+func TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends(t *testing.T) {
+	// A quarter-turn makes the raster's device-space pixel order differ
+	// from the source-order image resource embedded by SVG and PDF.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+		"2 2 8 [0 -1 1 0 0 2] <ff000000ff00000000ffffff> false 3 colorimage\n%%EOF\n")
+	sourceRows := [][]color.NRGBA{
+		{{R: 255, A: 255}, {G: 255, A: 255}},
+		{{B: 255, A: 255}, {R: 255, G: 255, A: 255}},
+	}
+	// For this 90-degree image matrix, source (x,y) maps to raster
+	// (1-y, 1-x) after the renderer's page-coordinate normalization.
+	rasterPositions := [][2]int{{1, 1}, {1, 0}, {0, 1}, {0, 0}}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(rotated chunky colorimage): %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rotated PNG: %v", err)
+	}
+	if got := raster.Bounds().Size(); got != image.Pt(2, 2) {
+		t.Fatalf("rotated PNG bounds = %v; want 2x2", got)
+	}
+	index := 0
+	for y, row := range sourceRows {
+		for x, want := range row {
+			position := rasterPositions[index]
+			got := color.NRGBAModel.Convert(raster.At(position[0], position[1])).(color.NRGBA)
+			if got != want {
+				t.Errorf("PNG rotated source pixel (%d,%d) at device (%d,%d) = %+v; want %+v",
+					x, y, position[0], position[1], got, want)
+			}
+			index++
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(rotated chunky colorimage): %v", err)
+	}
+	var document svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &document); err != nil {
+		t.Fatalf("decode rotated SVG: %v", err)
+	}
+	if len(document.Images) != 1 {
+		t.Fatalf("rotated SVG image count = %d; want 1: %s", len(document.Images), svgOutput.String())
+	}
+	const prefix = "data:image/png;base64,"
+	if !strings.HasPrefix(document.Images[0].Href, prefix) {
+		t.Fatalf("rotated SVG image href = %q; want embedded PNG", document.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode rotated SVG image data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode rotated SVG image: %v", err)
+	}
+	if got := embedded.Bounds().Size(); got != image.Pt(2, 2) {
+		t.Fatalf("SVG embedded bounds = %v; want 2x2", got)
+	}
+	for y, row := range sourceRows {
+		for x, want := range row {
+			got := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+			if got != want {
+				t.Errorf("SVG source-order pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(rotated chunky colorimage): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB stream count = %d; want 1", len(pdfSamples))
+	}
+	var wantSamples []byte
+	for _, row := range sourceRows {
+		for _, pixel := range row {
+			wantSamples = append(wantSamples, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Errorf("PDF rotated RGB samples = %v; want source order %v", pdfSamples[0], wantSamples)
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
