@@ -1411,7 +1411,7 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 	svg := output.String()
 	for _, fragment := range []string{
-		"d=\"M 1.000000000 3.000000000 L 5.000000000 3.000000\"",
+		"d=\"M 1.000000000 3.000000000 L 5.000000000 3.000000000\"",
 		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
 		"stroke-width=\"1.000000\"",
 		"clip-7-stroke-0",
@@ -1535,7 +1535,7 @@ func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	}
 	svg := output.String()
 	for _, fragment := range []string{
-		"d=\"M 1.000000000 3.000000000 L 3.000000000 3.000000000 M 5.000000000 3.000000000 L 7.000000000 3.000000\"",
+		"d=\"M 1.000000000 3.000000000 L 3.000000000 3.000000000 M 5.000000000 3.000000000 L 7.000000000 3.000000000\"",
 		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
 		"stroke-width=\"1.000000\"",
 	} {
@@ -2041,7 +2041,7 @@ func TestVectorBackendsSingularAffineStrokeFallbackAgree(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"d=\"M 2.000000000 3.000000000 L 10.000000000 3.000000\"",
+		"d=\"M 2.000000000 3.000000000 L 10.000000000 3.000000000\"",
 		"stroke-width=\"1.500000\"",
 	} {
 		if !strings.Contains(svg, fragment) {
@@ -9904,7 +9904,7 @@ func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
 	var output strings.Builder
 	if err := writeSVGPaintOperation(&output, operation, 4); err != nil { t.Fatal(err) }
 	got := output.String()
-	fillPath := "<path d=\"M 1.000000000 1.000000000 L 9.000000000 1.000000\""
+	fillPath := "<path d=\"M 1.000000000 1.000000000 L 9.000000000 1.000000000\""
 	if !strings.Contains(got, fillPath) {
 		t.Fatalf("dashed stroke changed the original fill geometry: %s", got)
 	}
@@ -15336,7 +15336,7 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	if !strings.Contains(svg, "viewBox=\"0 0 100 50\"") ||
-		!strings.Contains(svg, "d=\"M 10.000000000 20.000000000 L 110.000000000 70.000000\"") ||
+		!strings.Contains(svg, "d=\"M 10.000000000 20.000000000 L 110.000000000 70.000000000\"") ||
 		!strings.Contains(svg, "transform=\"matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -10.000000000 70.000000000)\"") ||
 		!strings.Contains(svg, "stroke=\"#000000\"") {
 		t.Fatalf("SVG does not preserve normalized non-square EPS geometry: %s", svg)
@@ -16172,10 +16172,10 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 		if !strings.Contains(output, `<g transform="`+want[index].transform+`">`) {
 			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
 		}
-		if !strings.Contains(output, "d=\"M 10.000000000 20.000000000 L 40.000000000 20.000000\"") && index == 0 {
+		if !strings.Contains(output, "d=\"M 10.000000000 20.000000000 L 40.000000000 20.000000000\"") && index == 0 {
 			t.Errorf("first page is missing the user-space stroke path under its affine transform: %s", output)
 		}
-		if !strings.Contains(output, "d=\"M 50.000000000 10.000000000 L 130.000000000 10.000000\"") && index == 1 {
+		if !strings.Contains(output, "d=\"M 50.000000000 10.000000000 L 130.000000000 10.000000000\"") && index == 1 {
 			t.Errorf("second page is missing the user-space stroke path under its affine transform: %s", output)
 		}
 		if !strings.Contains(output, `transform="matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -0.000000000 100.000000000)"`) {
