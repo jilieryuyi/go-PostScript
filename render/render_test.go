@@ -13840,10 +13840,28 @@ showpage
 			contentHeader := []byte("4 0 obj\n")
 			contentStart := bytes.Index(pdf, contentHeader)
 			if contentStart < 0 { t.Fatal("selected page content object 4 is missing") }
-			contentEnd := bytes.Index(pdf[contentStart+len(contentHeader):], []byte("\nendstream"))
+			objectStart := contentStart + len(contentHeader)
+			streamMarker := []byte("\nstream\n")
+			streamOffset := bytes.Index(pdf[objectStart:], streamMarker)
+			if streamOffset < 0 { t.Fatal("selected page content stream has no stream marker") }
+			streamStart := objectStart + streamOffset + len(streamMarker)
+			contentEnd := bytes.Index(pdf[streamStart:], []byte("\nendstream"))
 			if contentEnd < 0 { t.Fatal("selected page content stream is unterminated") }
-			content := string(pdf[contentStart+len(contentHeader):contentStart+len(contentHeader)+contentEnd])
-			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "/F1 ") || !strings.Contains(content, " Tf") { t.Fatalf("selected page content lost image/font paint operations: %s", content) }
+			contentBytes := pdf[streamStart:streamStart+contentEnd]
+			content := string(contentBytes)
+			tokens := pdfContentTokens(contentBytes)
+			hasFontPaint, hasImagePaint := false, false
+			for index := 0; index+2 < len(tokens); index++ {
+				if tokens[index] == "/F1" && tokens[index+2] == "Tf" {
+					hasFontPaint = true
+				}
+				if tokens[index] == "/Im1" && tokens[index+1] == "Do" {
+					hasImagePaint = true
+				}
+			}
+			if !hasImagePaint || !hasFontPaint {
+				t.Fatalf("selected page content lost image/font paint operations (font=%t image=%t tokens=%q): %s", hasFontPaint, hasImagePaint, tokens, content)
+			}
 			glyphText := "(" + test.glyph + ") Tj"
 			glyphHex := "<41> Tj"
 			if test.glyph == "B" { glyphHex = "<42> Tj" }
