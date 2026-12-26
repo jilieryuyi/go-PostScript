@@ -4966,3 +4966,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `FuzzParsePageSelectionMaintainsRangeIndexInvariants` with seeds covering empty/all selection, ordinary and reordered ranges, sparse high pages, malformed selectors, overlap, whitespace, and MaxInt.
 - The fuzz target checks parser invariants, sorted non-overlapping range indexes, binary-search membership against a reference scan, and invalid-index rejection.
 - The fuzz target is a new change after the reported test run. It has **not** been executed in this GitHub-only session; focused fuzzing, full tests, gofmt, and vet remain pending on the exact revision.
+
+
+## 2026-12-27 — page-selection fuzz seed corpus validated
+
+- The user reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4736's parser fuzz target. This exercises the target's seed corpus as ordinary tests; it does not establish that a time-bounded fuzz campaign has been run.
+- Extended the fuzz target after that report to verify bounded caller-order index expansion and page-count validation boundaries (maximum valid total versus one-less-than-required total).
+- The added properties are new since the reported run and remain pending fresh test execution. The full fuzz campaign, gofmt, and vet are also pending.
