@@ -15770,7 +15770,7 @@ showpage
 	if err != nil {
 		t.Fatalf("decode selected first PNG: %v", err)
 	}
-	if got := firstPNG.At(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+	if got := color.RGBAModel.Convert(firstPNG.At(4, 4)).(color.RGBA); got != (color.RGBA{R: 255, A: 255}) {
 		t.Fatalf("selected page 1 center = %v; want first executed red page (ordinal 3)", got)
 	}
 
