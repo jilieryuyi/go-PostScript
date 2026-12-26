@@ -1,3 +1,11 @@
+## Increment 4206 — precompute page-region resize sampling coordinates
+
+- Updated `resizePageRegion` to precompute clamped source indices and interpolation fractions independently for destination X and Y axes. The inner pixel loop now reuses these samples rather than repeating floating-point coordinate mapping, clamping, `Floor`, and index conversion for every output pixel.
+- The change retains the existing bilinear interpolation order, premultiplied RGBA channel math, rounding, crop-local coordinate mapping, and MaxPixels-checked output allocation.
+- Added `TestResizePageRegionPrecomputedSamplingMatchesReference` for offset fractional downsampling, offset fractional upscaling, single-row, and single-column regions; each compares every output byte with the existing crop-then-resize reference.
+- User reported the full suite passed on the preceding revision before this production optimization. Post-change formatting, focused tests, benchmarks, and full-suite validation remain pending.
+- Next: run gofmt, focused region-resize tests, `BenchmarkResizePageRegion -benchmem`, and the full suite; compare benchmark results against the prior baseline before claiming a performance gain.
+
 ## Increment 4205 — establish page-region resize performance baselines
 
 - Added `BenchmarkResizePageRegion` in the existing render test file, with full-surface downsampling, offset crop downsampling, and fractional-ratio upscaling cases.
