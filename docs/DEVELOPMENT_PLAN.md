@@ -11674,3 +11674,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Measure PDF resource benchmarks with `-benchmem` to confirm the allocation trade-off.
 - **Validation:** implementation committed; post-change tests and benchmark measurements pending.
 - **Commit:** `2e309dc51699e81f426d187abd053feacede746c`.
+
+
+### Increment 4331 — parse canonical PDF alpha names without formatting
+
+- [x] Replace `strconv.Atoi` plus `fmt.Sprintf` canonical-name checks in both alpha-token scans with a bounded six-byte parser for `/GS000` through `/GS255`.
+- [x] Preserve rejection of malformed names and preserve the existing tokenizer's executable-token semantics.
+- [x] Add table-driven tests for lower/upper bounds, representative values, malformed digits, prefixes, and suffixes.
+- [ ] Run focused alpha discovery/parser and multi-page PDF tests plus the full Go suite after this change.
+- [ ] Measure existing PDF resource benchmarks with `-benchmem`; no performance claim is made before measurements.
+- **Validation:** implementation and regression tests committed; post-change test results pending.
+- **Commits:** `2530d3917`, `9433d1391`.
