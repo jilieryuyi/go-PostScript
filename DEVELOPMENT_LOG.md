@@ -17267,3 +17267,12 @@ The initial inventory note overstated the object package production-file count. 
 - This increment is test-focused: existing phase normalization and zero-entry traversal are now pinned against exact-boundary regressions without changing the dash algorithm speculatively.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed in this environment; rerun the full suite to validate the added cases.
 - Next: test equivalent exact boundaries in vector backend output and move into EPS fixture comparisons across raster, SVG, and PDF.
+
+
+## Increment 4582 — EPS zero-dash phase parity across backends
+
+- Added `TestRenderEPSZeroDashEntriesAtExactPhaseBoundaryAcrossBackends` using a real EPS input with dash pattern `[0 2 3 1]`, phase 2, and a horizontal stroked path.
+- The test checks the raster's three expected painted intervals, requires SVG to emit three explicit move-delimited dash runs rather than a native dash array, and requires PDF to emit the same three explicit runs rather than a native dash operator. Both vector outputs are also checked for all six interval boundary coordinates.
+- This adds an end-to-end EPS-level cross-backend regression on top of the graphics-level flattened/native phase tests.
+- Validation: the user-reported full Go test pass preceded this increment. The new renderer test has not been independently executed here; raster scanline placement and serialized run-count assertions must be confirmed by rerunning `go test ./... -json -timeout=300s`.
+- Next: broaden EPS fixture parity from zero-entry phase boundaries to mixed joins/caps and transformed paths, then add pixel/vector golden comparisons where stable.
