@@ -1278,6 +1278,45 @@ func TestDashRasterizationHandlesSmallUniformCTMScale(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("second scaled user-space dash did not resume")}
 }
 
+func TestAffineSubpixelStrokePreservesSquareCapLength(t *testing.T) {
+	surface, err := raster.NewSurface(6, 9)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 1e-8, D: 1e-8}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineCap(2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1e8, 4e8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(3e8, 4e8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	for _, x := range []int{1, 2} {
+		if got := surface.RGBA().RGBAAt(x, 4).A; got == 0 {
+			t.Fatalf("subpixel square-capped stroke missed interior pixel x=%d", x)
+		}
+	}
+	for _, x := range []int{0, 3} {
+		if got := surface.RGBA().RGBAAt(x, 4).A; got != 0 {
+			t.Fatalf("sampling-width compensation extended square cap into x=%d (alpha=%d)", x, got)
+		}
+	}
+}
+
 func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
 	path:=[]Subpath{{Points:[]Point{{X:0,Y:0},{X:10,Y:0}}}}
 	for _,tc:=range []struct{name string; pattern []float64; phase float64}{

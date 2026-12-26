@@ -1862,74 +1862,122 @@ func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 // direction-dependent width produced by non-uniform scales and shears.
 func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point, matrix, inverse Matrix) {
 	a, b := inverse.Transform(deviceA), inverse.Transform(deviceB)
-	if !finite(a.X, a.Y, b.X, b.Y) { return }
+	if !finite(a.X, a.Y, b.X, b.Y) {
+		return
+	}
 	dx, dy := b.X-a.X, b.Y-a.Y
 	lengthSquared := dx*dx + dy*dy
-	radius := s.lineWidth / 2
+	capRadius := s.lineWidth / 2
+	coverageRadius := capRadius
+
 	// This backend samples one point per device pixel and has no coverage
 	// antialiasing. Preserve very thin affine strokes with a half-pixel
-	// minimum radius in the segment's device-space normal direction.
-	if lengthSquared > 0 && radius > 0 {
+	// minimum radius in the segment's device-space normal direction. Keep
+	// this sampling adjustment separate from the geometric cap extension.
+	if lengthSquared > 0 && coverageRadius > 0 {
 		length := math.Sqrt(lengthSquared)
 		normalX, normalY := -dy/length, dx/length
 		normalScale := math.Hypot(matrix.A*normalX+matrix.C*normalY, matrix.B*normalX+matrix.D*normalY)
-		if normalScale > 0 && finite(normalScale) && radius*normalScale < 0.5 {
+		if normalScale > 0 && finite(normalScale) && coverageRadius*normalScale < 0.5 {
 			minimumRadius := 0.5000001 / normalScale
 			if finite(minimumRadius) {
-				radius = minimumRadius
+				coverageRadius = minimumRadius
 			}
 		}
 	}
 	extension := 0.0
-	if s.lineCap != 0 { extension = radius }
-	margin := radius + extension
-	corners := [4]Point{
-		matrix.Transform(Point{X: math.Min(a.X,b.X)-margin, Y: math.Min(a.Y,b.Y)-margin}),
-		matrix.Transform(Point{X: math.Max(a.X,b.X)+margin, Y: math.Min(a.Y,b.Y)-margin}),
-		matrix.Transform(Point{X: math.Max(a.X,b.X)+margin, Y: math.Max(a.Y,b.Y)+margin}),
-		matrix.Transform(Point{X: math.Min(a.X,b.X)-margin, Y: math.Max(a.Y,b.Y)+margin}),
+	if s.lineCap != 0 {
+		extension = capRadius
 	}
-	minX,maxX,minY,maxY := math.Inf(1),math.Inf(-1),math.Inf(1),math.Inf(-1)
+	margin := coverageRadius + extension
+	corners := [4]Point{
+		matrix.Transform(Point{X: math.Min(a.X, b.X) - margin, Y: math.Min(a.Y, b.Y) - margin}),
+		matrix.Transform(Point{X: math.Max(a.X, b.X) + margin, Y: math.Min(a.Y, b.Y) - margin}),
+		matrix.Transform(Point{X: math.Max(a.X, b.X) + margin, Y: math.Max(a.Y, b.Y) + margin}),
+		matrix.Transform(Point{X: math.Min(a.X, b.X) - margin, Y: math.Max(a.Y, b.Y) + margin}),
+	}
+	minX, maxX, minY, maxY := math.Inf(1), math.Inf(-1), math.Inf(1), math.Inf(-1)
 	for _, p := range corners {
-		if !finite(p.X,p.Y) { return }
-		minX,maxX = math.Min(minX,p.X),math.Max(maxX,p.X)
-		minY,maxY = math.Min(minY,p.Y),math.Max(maxY,p.Y)
+		if !finite(p.X, p.Y) {
+			return
+		}
+		minX, maxX = math.Min(minX, p.X), math.Max(maxX, p.X)
+		minY, maxY = math.Min(minY, p.Y), math.Max(maxY, p.Y)
 	}
 	if maxX < float64(bounds.Min.X) || minX > float64(bounds.Max.X-1) ||
-		maxY < float64(bounds.Min.Y) || minY > float64(bounds.Max.Y-1) { return }
-	left := int(math.Max(float64(bounds.Min.X),math.Floor(minX)))
-	right := int(math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)))
-	top := int(math.Max(float64(bounds.Min.Y),math.Floor(minY)))
-	bottom := int(math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)))
-	for y:=top; y<=bottom; y++ {
-		for x:=left; x<=right; x++ {
-			device := Point{X:float64(x)+0.5,Y:float64(y)+0.5}
-			if !s.clipContains(device.X,device.Y) { continue }
-			p := inverse.Transform(device)
-			if !finite(p.X,p.Y) { continue }
-			var distanceSquared float64
-			if lengthSquared == 0 {
-				if s.lineCap == 0 { continue }
-				ox,oy:=p.X-a.X,p.Y-a.Y
-				if s.lineCap == 2 {
-					if math.Abs(ox)>radius || math.Abs(oy)>radius { continue }
-					distanceSquared=0
-				} else { distanceSquared=ox*ox+oy*oy }
-			} else {
-				projection:=((p.X-a.X)*dx+(p.Y-a.Y)*dy)/lengthSquared
-				switch s.lineCap {
-				case 0: if projection<0 || projection>1 { continue }
-				case 2:
-					extensionRatio:=radius/math.Sqrt(lengthSquared)
-					if projection < -extensionRatio || projection > 1+extensionRatio { continue }
-				case 1:
-					if projection<0 { projection=0 }; if projection>1 { projection=1 }
-				}
-				nx,ny:=a.X+projection*dx,a.Y+projection*dy
-				ox,oy:=p.X-nx,p.Y-ny
-				distanceSquared=ox*ox+oy*oy
+		maxY < float64(bounds.Min.Y) || minY > float64(bounds.Max.Y-1) {
+		return
+	}
+	left := int(math.Max(float64(bounds.Min.X), math.Floor(minX)))
+	right := int(math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)))
+	top := int(math.Max(float64(bounds.Min.Y), math.Floor(minY)))
+	bottom := int(math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)))
+	for y := top; y <= bottom; y++ {
+		for x := left; x <= right; x++ {
+			device := Point{X: float64(x) + 0.5, Y: float64(y) + 0.5}
+			if !s.clipContains(device.X, device.Y) {
+				continue
 			}
-			if distanceSquared<=radius*radius { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
+			p := inverse.Transform(device)
+			if !finite(p.X, p.Y) {
+				continue
+			}
+			if lengthSquared == 0 {
+				if s.lineCap == 0 {
+					continue
+				}
+				ox, oy := p.X-a.X, p.Y-a.Y
+				if s.lineCap == 2 {
+					if math.Abs(ox) > capRadius || math.Abs(oy) > capRadius {
+						continue
+					}
+					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+				} else if ox*ox+oy*oy <= capRadius*capRadius {
+					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+				}
+				continue
+			}
+
+			projection := ((p.X-a.X)*dx + (p.Y-a.Y)*dy) / lengthSquared
+			switch s.lineCap {
+			case 0: // Butt: no extension beyond either endpoint.
+				if projection < 0 || projection > 1 {
+					continue
+				}
+			case 2: // Square: extend by the original user-space half-width.
+				extensionRatio := capRadius / math.Sqrt(lengthSquared)
+				if projection < -extensionRatio || projection > 1+extensionRatio {
+					continue
+				}
+			case 1: // Round: preserve the true longitudinal cap radius while
+				// allowing only the normal sampling radius to grow.
+				if projection < 0 || projection > 1 {
+					endpoint := a
+					if projection > 1 {
+						endpoint = b
+					}
+					ox, oy := p.X-endpoint.X, p.Y-endpoint.Y
+					length := math.Sqrt(lengthSquared)
+					tangent := (ox*dx + oy*dy) / length
+					normal := (ox*dy - oy*dx) / length
+					if capRadius <= 0 || coverageRadius <= 0 ||
+						(tangent/capRadius)*(tangent/capRadius)+(normal/coverageRadius)*(normal/coverageRadius) > 1 {
+						continue
+					}
+					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					continue
+				}
+			}
+			if projection < 0 {
+				projection = 0
+			} else if projection > 1 {
+				projection = 1
+			}
+			nx, ny := a.X+projection*dx, a.Y+projection*dy
+			ox, oy := p.X-nx, p.Y-ny
+			if ox*ox+oy*oy <= coverageRadius*coverageRadius {
+				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+			}
 		}
 	}
 }

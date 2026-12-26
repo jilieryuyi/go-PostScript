@@ -4633,3 +4633,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed the missing closing parenthesis on t.Run in TestTransformSubpathsRejectsInvalidOrOverflowingGeometry.
 - Kept all four invalid-geometry cases and assertions unchanged; this is a test syntax repair, not a behavior change.
 - **Validation: pending.** Run gofmt -w graphics/state_test.go, focused graphics tests, and go test ./... -json -timeout=300s.
+
+
+## Increment 4553 — separate affine stroke coverage from cap geometry (2026-12-27)
+
+- Split affine segment rasterization's effective pixel-sampling radius from the original user-space half line width.
+- Square-cap longitudinal extension now uses the original half-width; subpixel coverage compensation applies only across the stroke.
+- Round end caps use an ellipse when the normal sampling radius is enlarged, preserving the original longitudinal cap extent.
+- Added a tiny-uniform-CTM regression asserting square caps do not leak into pixels beyond their geometric endpoints.
+- **Validation: pending.** Run gofmt, focused graphics tests, full go test suite, and go vet. No test execution is claimed in this GitHub editing session.

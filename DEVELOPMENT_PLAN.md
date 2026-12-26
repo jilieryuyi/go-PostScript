@@ -2467,3 +2467,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add a regression covering all three join styles under non-uniform scaling.
 - [ ] Continue validating affine clipping, dashed endpoints, singular transforms, and zero-width hairline behavior.
 - **Validation pending:** user reported the full suite passing before this increment; this GitHub-only session did not execute Go tests or gofmt.
+
+
+## Increment 4553 — affine cap extent under subpixel sampling (2026-12-27)
+
+- [x] Separate the effective normal coverage radius from the original user-space cap radius in affine segment rasterization.
+- [x] Keep square-cap extension tied to the actual half line width instead of the enlarged sampling radius.
+- [x] Preserve round-cap longitudinal extent with an elliptical endpoint test when only normal coverage is enlarged.
+- [x] Add a tiny uniform CTM regression for square-cap endpoint leakage.
+- [ ] Validate formatting, focused graphics/render tests, full test suite, and vet in a Go-capable checkout.
