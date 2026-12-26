@@ -31110,3 +31110,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `go vet ./...` and confirm gofmt in a Go-capable checkout.
 - [ ] Continue with measured allocation/benchmark coverage for sparse page selection and external visual-reference validation.
 - **Status: TEST-VALIDATED (USER-REPORTED); static and visual validation remain open.**
+
+
+## Increment 4734 — prevent integer wrap in maximum-page index expansion
+
+- [x] Change explicit page-range expansion to stop immediately after appending the final page, before incrementing the loop counter.
+- [x] Avoid signed-integer wrap and a non-terminating loop when a valid selector ends at the platform's maximum `int`.
+- [x] Add a regression using the maximum representable page number and verify the generated zero-based index and sparse capacity.
+- [ ] Run the focused maximum-page regression and `go test ./... -json -timeout=300s` on this exact revision; the user's reported pass predates this change.
+- [ ] Run `gofmt` and `go vet ./...` in a Go-capable checkout.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Scope:** Hardens the page-selection helper's integer boundary. The test uses a synthetic total page count at MaxInt; it does not imply that rendering a document with that many pages is practical.
