@@ -10861,8 +10861,11 @@ func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
 			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
 		}
 	}
+	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 6); err != nil {
+		t.Errorf("same-size region resize at exact pixel limit: %v", err)
+	}
 	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 5); !errors.Is(err, raster.ErrImageTooLarge) {
-		t.Errorf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+		t.Errorf("same-size region resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
 	}
 }
 
