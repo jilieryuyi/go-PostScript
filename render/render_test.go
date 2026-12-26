@@ -19206,7 +19206,7 @@ func TestParsePageSelectionPreservesOrderAndRejectsOverlaps(t *testing.T) {
 	if !reflect.DeepEqual(selection.ranges, want) {
 		t.Fatalf("parsed ranges = %#v; want caller order %#v", selection.ranges, want)
 	}
-	for _, spec := range []string{"1,1", "3-5,4", "5-7,1-5", "8-9,1,7-8"} {
+	for _, spec := range []string{"1,1", "3-5,4", "5-7,1-5", "8-9,1,7-8", "1-10,2-3,4-5"} {
 		if _, err := parsePageSelection(spec); err == nil {
 			t.Errorf("parsePageSelection(%q) succeeded; want overlap error", spec)
 		}
