@@ -110,3 +110,46 @@ func TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground(t *testing.T) {
 		})
 	}
 }
+
+func TestSurfaceEncodingRejectsInvalidPixelStorage(t *testing.T) {
+	tests := []struct {
+		name   string
+		pixels *image.RGBA
+	}{
+		{
+			name: "stride shorter than row",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 8),
+				Stride: 4,
+				Rect:   image.Rect(0, 0, 2, 1),
+			},
+		},
+		{
+			name: "truncated pixel storage",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 12),
+				Stride: 8,
+				Rect:   image.Rect(0, 0, 2, 2),
+			},
+		},
+		{
+			name: "negative stride",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 8),
+				Stride: -8,
+				Rect:   image.Rect(0, 0, 2, 1),
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			surface := &Surface{image: tt.pixels}
+			if err := surface.EncodePNG(&bytes.Buffer{}); err == nil {
+				t.Fatal("EncodePNG accepted invalid pixel storage")
+			}
+			if err := surface.EncodeJPEG(&bytes.Buffer{}, 80, nil); err == nil {
+				t.Fatal("EncodeJPEG accepted invalid pixel storage")
+			}
+		})
+	}
+}
