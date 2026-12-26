@@ -23599,6 +23599,10 @@ func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 	}
 }
 
+// svgPNGDataURIBenchmarkSink keeps the complete serialized output observable
+// so the compiler cannot discard the final document construction.
+var svgPNGDataURIBenchmarkSink string
+
 // BenchmarkWriteSVGPNGDataURI compares the streaming implementation with the
 // former PNG-buffer-plus-base64-string approach. Both paths include the final
 // SVG attribute value so allocation counts reflect the full serialization step.
@@ -23614,6 +23618,7 @@ func BenchmarkWriteSVGPNGDataURI(b *testing.B) {
 			})
 		}
 	}
+	b.ResetTimer()
 
 	b.Run("streamed", func(b *testing.B) {
 		b.ReportAllocs()
@@ -23623,6 +23628,7 @@ func BenchmarkWriteSVGPNGDataURI(b *testing.B) {
 			if err := writeSVGPNGDataURI(&output, pixels); err != nil {
 				b.Fatal(err)
 			}
+			svgPNGDataURIBenchmarkSink = output.String()
 		}
 	})
 	b.Run("buffered_reference", func(b *testing.B) {
@@ -23638,6 +23644,7 @@ func BenchmarkWriteSVGPNGDataURI(b *testing.B) {
 			output.WriteString(`href="data:image/png;base64,`)
 			output.WriteString(payload)
 			output.WriteByte('"')
+			svgPNGDataURIBenchmarkSink = output.String()
 		}
 	})
 }

@@ -10395,3 +10395,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a focused benchmark comparing streamed PNG-to-base64 writing against the previous buffered PNG plus Base64 string approach.
 - Both paths serialize the same deterministic semi-transparent image and include the final SVG attribute value.
 - Benchmark reports allocations and throughput; numeric results are pending local execution.
+
+## 2026-12-27 — Increment 4693/4694 benchmark harness review
+
+- Full-suite tests are reported passing; benchmark execution remains distinct from ordinary `go test` and is still pending.
+- Hardened the benchmark to retain the final serialized attribute in a package-level sink and reset timing after image setup.
+- Both benchmark variants now have matching measurement boundaries; no performance numbers are claimed until `-benchmem` is run.

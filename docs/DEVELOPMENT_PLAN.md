@@ -11982,3 +11982,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Report allocations and throughput for both paths on the same deterministic semi-transparent image.
 - [ ] Run `go test ./render -run '^$' -bench '^BenchmarkWriteSVGPNGDataURI$' -benchmem` and compare results.
 - **Purpose:** quantify the memory/allocation benefit before making further SVG serialization changes.
+
+## Increment 4694 — harden SVG serialization benchmark validity (2026-12-27)
+
+- [x] Keep each complete serialized SVG image attribute observable through a package-level benchmark sink.
+- [x] Reset the benchmark timer after constructing the deterministic source image so setup work is excluded.
+- [x] Apply identical output-observation and timing boundaries to streamed and buffered-reference variants.
+- [ ] Run the focused benchmark with `-benchmem`; record actual allocation and throughput results.
+- **Purpose:** ensure the comparison measures serialization rather than setup or compiler-elidable output work.

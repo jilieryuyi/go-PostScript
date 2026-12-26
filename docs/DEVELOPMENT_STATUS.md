@@ -11277,3 +11277,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Both benchmark variants report allocations and throughput against the same deterministic semi-transparent source image.
 - [ ] Run focused benchmark with `-benchmem`; record measured results before claiming a quantified improvement.
 - **Status: IMPLEMENTED / BENCHMARK PENDING.**
+
+## Increment 4693 — IMPLEMENTED / BENCHMARK PENDING
+
+- [x] Added streamed and buffered-reference SVG image serialization benchmarks.
+- [x] Both variants use the same deterministic semi-transparent image.
+- [ ] Run focused benchmark with `-benchmem`; record measured results before claiming a quantified improvement.
+- **Status: IMPLEMENTED / BENCHMARK PENDING.**
+
+## Increment 4694 — IMPLEMENTED / BENCHMARK PENDING
+
+- [x] Benchmark output is retained in a package-level sink to make complete serialization observable.
+- [x] Source image setup is excluded from timed benchmark iterations.
+- [ ] Execute and review the focused benchmark results.
+- **Status: IMPLEMENTED / BENCHMARK PENDING.**
