@@ -3,7 +3,15 @@
 - Add a raster regression that places the affine corner inside a device-space clip but lets the transformed join footprint cross the clip edge, then applies a non-uniform shear CTM and strokes a connected two-segment path.
 - Exercise miter, round, and bevel joins independently; require visible stroke coverage inside the clip and reject every painted pixel outside its right edge. Keep the join vertex inside the clip so the assertion exercises join geometry rather than merely clipping both adjacent segments.
 - This specifically guards the transformed join geometry and its raster coverage against escaping an already-established clipping region.
-- **Validation pending:** run `gofmt -w graphics/state_test.go`, the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...`. The user-reported full-suite pass applies to the preceding revision, not this newly added regression. The fixture keeps the corner at x=63 inside a clip ending at x=64, so the transformed join footprint—not the whole corner—is what must be clipped.
+- **Validation: COMPLETED** — user reports `go test ./... -json -timeout=300s` passes on commit `880c156522b41b59e9efc0fad2dcae5be907a7eb`, including this regression. The fixture keeps the corner at x=63 inside a clip ending at x=64, so the transformed join footprint—not the whole corner—is what must be clipped.
+
+## Increment 4669 — affine dashed-stroke clipping and join integration (2026-12-27)
+
+- Extend the current device-space clip boundary coverage from solid affine joins to dashed runs, including a dash that remains continuous through a corner and a dash boundary adjacent to a corner.
+- Verify the rasterized output never escapes the established clip, while preserving the expected cap-versus-join topology at dash boundaries.
+- Cross-check the same EPS cases in SVG and PDF: expanded dash geometry, clip scope, and affine stroke geometry must agree with the raster reference rather than merely matching operator or attribute counts.
+- Keep production conversion compatibility as the primary objective; add any renderer fix only when the regression demonstrates a real output mismatch.
+- **Validation pending:** focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing the new cases.
 
 ## Increment 4667 — decode SVG clips with or without a page transform group (2026-12-27)
 
