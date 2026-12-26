@@ -93,8 +93,8 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 			return info, ErrMissingPageBounds
 		}
-		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPage(
-			page.events, float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), surfaceBounds, pageBounds,
+		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+			page.events, 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
 		)
 		if contentErr != nil { return info, contentErr }
 		page.content, page.fonts, page.images = content, fonts, images
@@ -3199,13 +3199,21 @@ func pdfFormatMatrixNumber(value float64) string {
 }
 
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
-	if !finite(pixelWidth, pixelHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
+	if !finite(pixelWidth, pixelHeight) || pixelWidth <= 0 || pixelHeight <= 0 ||
+		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
+		return nil, nil, nil, ErrInvalidOptions
+	}
+	return pdfContentOrderedWithImagesForPageAtScale(events,
+		deviceBounds.Width()/pixelWidth, deviceBounds.Height()/pixelHeight, deviceBounds, pageBounds)
+}
+
+func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scaleY float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
+	if !finite(scaleX, scaleY, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-		pixelWidth <= 0 || pixelHeight <= 0 || deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
+		scaleX <= 0 || scaleY <= 0 || deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, nil, nil, ErrInvalidOptions
 	}
-	scaleX, scaleY := deviceBounds.Width()/pixelWidth, deviceBounds.Height()/pixelHeight
 	translateX := deviceBounds.LLX - pageBounds.LLX
 	translateY := deviceBounds.URY - pageBounds.LLY
 	var content bytes.Buffer
