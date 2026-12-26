@@ -7082,6 +7082,20 @@ func TestValidatePDFCrossReference(t *testing.T) {
 }
 
 func TestValidatePDFResourceObjectTypes(t *testing.T) {
+	compressSamples := func(samples []byte) []byte {
+		t.Helper()
+		var compressed bytes.Buffer
+		writer := zlib.NewWriter(&compressed)
+		if _, err := writer.Write(samples); err != nil {
+			t.Fatalf("compress fixture samples: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("finish compressed fixture samples: %v", err)
+		}
+		return compressed.Bytes()
+	}
+	rgbSamples := compressSamples(nil)
+	alphaSamples := compressSamples([]byte{128})
 	var output bytes.Buffer
 	objects := []string{
 		"<< /Type /Catalog /Pages 2 0 R >>",
@@ -7090,9 +7104,9 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Length 7 >>\nstream\ncontent\nendstream",
 
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
-		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
+		"<< /Type /ExtGState /ca 0.501961 /CA 0.501961 >>",
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\\nstream\\n%s\\nendstream", len(rgbSamples), string(rgbSamples)),
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(alphaSamples), string(alphaSamples)),
 		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
 	objectOffsets := make([]int, len(objects)+1)
