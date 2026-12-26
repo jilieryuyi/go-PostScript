@@ -19419,4 +19419,22 @@ func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testin
 	if _, _, err := RenderPNGPageSelection(source, Options{MaxPixels: exactPixelBudget - 1}, "2"); !errors.Is(err, raster.ErrImageTooLarge) {
 		t.Fatalf("selected page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
 	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPageSelection(source, 100, color.White, Options{MaxPixels: exactPixelBudget}, "2")
+	if err != nil {
+		t.Fatalf("selected JPEG page at exact compact pixel budget %d: %v", exactPixelBudget, err)
+	}
+	if len(jpegPages) != 1 || jpegInfo.Pages != 1 {
+		t.Fatalf("selected JPEG page count = %d, info.Pages = %d; want 1", len(jpegPages), jpegInfo.Pages)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegPages[0]))
+	if err != nil {
+		t.Fatalf("decode selected JPEG: %v", err)
+	}
+	if got := decodedJPEG.Bounds().Size(); got != deviceBounds.Size() {
+		t.Fatalf("selected JPEG size = %v, want compact canvas size %v", got, deviceBounds.Size())
+	}
+	if _, _, err := RenderJPEGPageSelection(source, 100, color.White, Options{MaxPixels: exactPixelBudget - 1}, "2"); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("selected JPEG page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
+	}
 }
