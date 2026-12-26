@@ -11545,3 +11545,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commit:** `d1a3a4ae`.
 - **Next:** run the sheared-mask test first. If it still fails, add a byte-level diagnostic comparing the selected and unrestricted raw `*raster.Surface` snapshots before PNG/JPEG encoding, then trace the first differing pixel and the exact source bounds/CTM used at the second `showpage`.
 
+
+## Increment 4319 — compact-surface sheared image-mask parity regression (2026-12-26)
+
+- **Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+- The user confirmed the complete `go test ./... -json -timeout=300s` suite passes after Increment 4318.
+- Added an integration regression that deliberately exceeds a 1,024-pixel selected-render budget with two distant pages, forcing the compact absolute-device-origin surface path.
+- The selected second page contains a clipped, sheared, opposite-polarity `imagemask`; its PNG and JPEG encodings are compared byte-for-byte with page 2 from an unrestricted full-document render. Fractional document/page origins are included to exercise outward-rounded device-grid crops.
+- This extends the existing compact fallback test, which covered only simple filled geometry, to the previously troublesome image-mask sampling path.
+- **Validation:** the user's full-suite pass predates this newly added test. No local Go runtime/repository checkout is available here; the new focused test and full suite still need execution. No pass is claimed for Increment 4319 yet.
+- **Commit:** `99564904`.
+- **Next:** run `go test ./render -run '^TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin$' -count=1 -v`, then the full suite. If parity fails, capture first differing raw pixel and surface bounds before changing compact-surface raster behavior.
+
