@@ -17948,3 +17948,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added one integration regression that feeds the same binary EPS container into RenderPNG, RenderJPEG, RenderSVG, and RenderPDF.
 - Verified statically that the test asserts EPS source metadata for every backend, 8×8 decoded raster dimensions, an SVG root element, and the PDF signature.
 - This GitHub editing session cannot execute gofmt, Go tests, or go vet. The new test is committed but remains unvalidated; the user-reported pass predates it.
+
+
+## 2026-12-27 — Increment 4712: DOS EPS preview payload isolation
+
+- The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`d06bd7d`), before this increment.
+- Added `TestDOSBinaryEPSPreviewPayloadsAreIsolatedFromPostScript` in `document/document_test.go`.
+- The fixture has valid, non-overlapping WMF and TIFF preview ranges containing misleading `%!PS` headers and conflicting DSC title/bounds. The regression asserts exact PostScript extraction and verifies Parse uses only the embedded PostScript metadata.
+- No production parser behavior changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new regression is pending.
