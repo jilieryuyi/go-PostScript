@@ -10182,7 +10182,12 @@ func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T
 		if !strings.Contains(content, "/Im1 Do") {
 			t.Errorf("page %d content does not paint its image resource: %s", index+1, content)
 		}
-		if !strings.Contains(content, "W\nn") && !strings.Contains(content, "W*\nn") {
+		clipAt := strings.Index(content, "W\nn\n")
+		if clipAt < 0 {
+			clipAt = strings.Index(content, "W*\nn\n")
+		}
+		paintAt := strings.Index(content, "/Im1 Do")
+		if clipAt < 0 || paintAt <= clipAt {
 			t.Errorf("page %d content does not apply its clipping path before painting: %s", index+1, content)
 		}
 	}
@@ -10192,5 +10197,12 @@ func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T
 	if !strings.Contains(objectBody(firstImage), "/Subtype /Image") ||
 		!strings.Contains(objectBody(secondImage), "/Subtype /Image") {
 		t.Errorf("page image references do not resolve to image XObjects: first=%s second=%s", objectBody(firstImage), objectBody(secondImage))
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 2 {
+		t.Fatalf("PDF grayscale image streams = %d; want 2", len(grayStreams))
+	}
+	if bytes.Equal(grayStreams[0], grayStreams[1]) {
+		t.Errorf("page-local grayscale image streams are identical (%v); want distinct page image samples", grayStreams[0])
 	}
 }
