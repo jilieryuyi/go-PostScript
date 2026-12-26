@@ -16876,3 +16876,9 @@ The initial inventory note overstated the object package production-file count. 
 - Distinct non-sequential ordinals remain accepted, avoiding an unsupported assumption about physical page order.
 - Added regression tests for duplicate ordinals and valid distinct non-sequential ordinals.
 - Validation pending; the user's reported full-suite pass applies to the parent revision.
+
+## Increment 4460 — close DSC page metadata scope at trailer
+
+- `%%Trailer` now resets the active page index while parsing DSC metadata. This prevents page-level BoundingBox and HiResBoundingBox comments in the trailer from being attributed to the last body page.
+- Added a regression test proving trailer page-bound comments do not overwrite the page-section bounds.
+- The user reported `go test ./... -json -timeout=300s` passed before this increment. No local Go runtime is available in this session, so focused and full-suite validation of this new change remains pending.
