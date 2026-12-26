@@ -329,11 +329,10 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				return ErrInvalidOptions
 			}
 			fontFamily, fontWeight, fontStyle := svgFontStyle(operation.FontName)
-			escapedFont := new(strings.Builder)
-			if err := xml.EscapeText(escapedFont, []byte(fontFamily)); err != nil {
+			escapedFontValue, err := svgXMLAttribute(fontFamily)
+			if err != nil {
 				return err
 			}
-			escapedFontValue := strings.ReplaceAll(escapedFont.String(), "\"", "&quot;")
 			fontAttributes := ""
 			if fontWeight != "" {
 				fontAttributes += fmt.Sprintf(" font-weight=\"%s\"", fontWeight)
