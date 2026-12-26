@@ -383,6 +383,17 @@ func resizePageRegion(source *raster.Surface, region image.Rectangle, target ima
 	sw, sh := region.Dx(), region.Dy()
 	dw, dh := dst.Bounds().Dx(), dst.Bounds().Dy()
 
+	// A same-size crop is a row copy, not a resampling operation. This avoids
+	// allocating axis tables and preserves every source channel exactly.
+	if sw == dw && sh == dh {
+		for y := 0; y < sh; y++ {
+			srcOffset := src.PixOffset(region.Min.X, region.Min.Y+y)
+			dstOffset := dst.PixOffset(0, y)
+			copy(dst.Pix[dstOffset:dstOffset+dw*4], src.Pix[srcOffset:srcOffset+sw*4])
+		}
+		return resized, nil
+	}
+
 	// Source coordinates depend only on the destination axis. Precompute them
 	// once so the inner pixel loop avoids repeated floating-point division,
 	// clamping, floor, and coordinate conversion.
@@ -454,6 +465,17 @@ func resizePageSurface(source *raster.Surface, target image.Point, maxPixels int
 	dst := resized.RGBA()
 	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
 	dw, dh := dst.Bounds().Dx(), dst.Bounds().Dy()
+
+	// An unchanged size needs no interpolation or sampling tables. Copy rows
+	// directly while keeping the destination independently owned.
+	if sw == dw && sh == dh {
+		for y := 0; y < sh; y++ {
+			srcOffset := src.PixOffset(0, y)
+			dstOffset := dst.PixOffset(0, y)
+			copy(dst.Pix[dstOffset:dstOffset+dw*4], src.Pix[srcOffset:srcOffset+sw*4])
+		}
+		return resized, nil
+	}
 
 	// Precompute axis coordinates once per output row/column rather than
 	// repeating floating-point mapping and clamping for every output pixel.
