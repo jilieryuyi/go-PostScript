@@ -1,3 +1,11 @@
+## Increment 4657 — end-to-end affine miter threshold coverage (2026-12-27)
+
+- Extended `TestVectorBackendsPreserveMiterLimitUnderAffineCTMs` to exercise both sides of the fixture's miter threshold: limit 1.2 (bevel fallback) and limit 2 (permitted miter), alongside the default limit 10.
+- Retains identity, reflected, and sheared EPS CTM cases and verifies that SVG `stroke-miterlimit` and PDF `M` operators preserve each configured value.
+- Increment 4656's direct raster pixel-footprint test covers the actual bevel-vs-miter geometry under non-uniform and reflected shear.
+- The user-reported full-suite pass applies to the revision before Increments 4656/4657. Current changes are pending CI; the previously observed Actions run for 4656 remained pending with zero allocated jobs.
+- Go tests, gofmt, race, fuzz, and vet have not been run by this GitHub editing session.
+
 ## Increment 4656 — affine miter-limit fallback regression (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` passes on the preceding main revision, including the affine square-cap geometry fix and its diagnostic assertion.
