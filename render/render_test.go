@@ -15364,6 +15364,96 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 	}
 }
 
+func TestRenderPublicDomainSimpleEPSAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read public-domain simple EPS fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNG simple EPS fixture: %v", err)
+	}
+	if pngInfo.Format != document.FormatEPS {
+		t.Fatalf("PNG source format = %v, want EPS", pngInfo.Format)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode simple EPS PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("simple EPS PNG dimensions = %v, want 100x100", got)
+	}
+	paintedPNG := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			_, _, _, alpha := pngImage.At(x, y).RGBA()
+			if alpha != 0 {
+				paintedPNG++
+			}
+		}
+	}
+	if paintedPNG == 0 {
+		t.Fatal("simple EPS PNG contains no painted pixels for its diagonal stroke")
+	}
+
+	var jpegOutput bytes.Buffer
+	jpegInfo, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEG simple EPS fixture: %v", err)
+	}
+	if jpegInfo.Format != document.FormatEPS {
+		t.Fatalf("JPEG source format = %v, want EPS", jpegInfo.Format)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode simple EPS JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("simple EPS JPEG dimensions = %v, want 100x100", got)
+	}
+	darkJPEG := 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			r, g, b, _ := jpegImage.At(x, y).RGBA()
+			if r < 0x8000 && g < 0x8000 && b < 0x8000 {
+				darkJPEG++
+			}
+		}
+	}
+	if darkJPEG == 0 {
+		t.Fatal("simple EPS JPEG contains no dark pixels for its diagonal stroke")
+	}
+
+	var svgOutput bytes.Buffer
+	svgInfo, err := RenderSVG(source, &svgOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVG simple EPS fixture: %v", err)
+	}
+	svg := svgOutput.String()
+	if svgInfo.Format != document.FormatEPS ||
+		!strings.Contains(svg, `width="100" height="100"`) ||
+		!strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, `stroke="#000000"`) {
+		t.Fatalf("simple EPS SVG lost its page geometry or black vector stroke: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF simple EPS fixture: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Format != document.FormatEPS ||
+		!strings.HasPrefix(pdf, "%PDF-") ||
+		!strings.Contains(pdf, "/MediaBox [0 0 100.000000 100.000000]") ||
+		!strings.Contains(pdf, "0.000000 100.000000 l") ||
+		!strings.Contains(pdf, "\nS\n") {
+		t.Fatalf("simple EPS PDF lost its 100x100 page geometry or diagonal vector stroke: %s", pdf)
+	}
+}
+
 func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
 	if err != nil {
