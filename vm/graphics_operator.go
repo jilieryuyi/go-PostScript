@@ -65,6 +65,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setcmykcolor", operatorSetCMYKColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
+		{"rectclip", operatorRectClip},
 		{"rectstroke", operatorRectStroke},
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
@@ -1529,6 +1530,38 @@ func operatorRectFill(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.RectFill(x, y, width, height); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectfill: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-4]
+	return nil
+}
+
+// operatorRectClip intersects the active clipping region with a rectangle
+// without replacing the current path.
+func operatorRectClip(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rectclip requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 4 {
+		return ErrStackUnderflow
+	}
+	xObject, _ := stack.Peek(3)
+	yObject, _ := stack.Peek(2)
+	widthObject, _ := stack.Peek(1)
+	heightObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	width, widthOK := numeric(widthObject)
+	height, heightOK := numeric(heightObject)
+	if !xOK || !yOK || !widthOK || !heightOK {
+		return postScriptLanguageError(ErrTypeCheck, "vm: rectclip requires four finite numeric operands")
+	}
+	state, err := graphicsState(context, "rectclip")
+	if err != nil {
+		return err
+	}
+	if err := state.RectClip(x, y, width, height); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectclip: %v", err))
 	}
 	stack.values = stack.values[:stack.Len()-4]
 	return nil
