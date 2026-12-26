@@ -3721,3 +3721,27 @@ func TestImageOperationsReturnDetachedPixelSnapshots(t *testing.T) {
 	}
 	if second[0].Matrix != Identity() { t.Fatalf("stored image matrix changed through returned snapshot: %+v", second[0].Matrix) }
 }
+
+func TestImageOperationsPreserveNonZeroBoundsAndPaddedStride(t *testing.T) {
+	pixels := &image.RGBA{
+		Pix: []byte{
+			0x10, 0x20, 0x30, 0xff, 0x40, 0x50, 0x60, 0xff, 0xaa, 0xbb, 0xcc, 0xdd,
+			0x70, 0x80, 0x90, 0xff, 0xa0, 0xb0, 0xc0, 0xff, 0xee, 0xff, 0x11, 0x22,
+		},
+		Stride: 12,
+		Rect: image.Rect(3, 5, 5, 7),
+	}
+	state := &State{imageOperations: []ImageOperation{{Pixels: pixels, Matrix: Identity()}}}
+	snapshots := state.ImageOperations()
+	if len(snapshots) != 1 || snapshots[0].Pixels == nil { t.Fatalf("snapshots = %#v; want one pixel-backed operation", snapshots) }
+	got := snapshots[0].Pixels
+	if got.Bounds() != pixels.Bounds() { t.Fatalf("snapshot bounds = %v; want %v", got.Bounds(), pixels.Bounds()) }
+	if got.Stride != pixels.Stride { t.Fatalf("snapshot stride = %d; want %d", got.Stride, pixels.Stride) }
+	if !bytes.Equal(got.Pix, pixels.Pix) { t.Fatalf("snapshot backing bytes = %v; want %v", got.Pix, pixels.Pix) }
+	for _, point := range []image.Point{{X: 3, Y: 5}, {X: 4, Y: 5}, {X: 3, Y: 6}, {X: 4, Y: 6}} {
+		if gotPixel, wantPixel := got.RGBAAt(point.X, point.Y), pixels.RGBAAt(point.X, point.Y); gotPixel != wantPixel { t.Errorf("snapshot pixel at %v = %+v; want %+v", point, gotPixel, wantPixel) }
+	}
+	got.Pix[0] ^= 0xff
+	if pixels.Pix[0] != 0x10 { t.Fatalf("mutating snapshot changed source backing buffer: %v", pixels.Pix) }
+	if !bytes.Equal(state.ImageOperations()[0].Pixels.Pix, pixels.Pix) { t.Fatal("mutating snapshot changed the next snapshot's padded pixel buffer") }
+}
