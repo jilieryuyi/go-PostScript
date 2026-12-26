@@ -2330,3 +2330,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Increment 4634: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - **Increment 4635: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - This is a user-reported result; no independent test execution is claimed.
+
+
+## Increment 4636 — resolve PDF page streams structurally (2026-12-27)
+
+- Reworked the PDF assertions in `TestVectorBackendsPreserveCurrentPathAcrossShowPage` to discover each page's `/Contents` object from its page dictionary instead of assuming object numbers 4 and 6.
+- The regression now follows the actual page-to-content references, verifies there are exactly two page streams, then checks the stroke operator in the correct stream.
+- This keeps the integration test valid if PDF resource allocation changes (fonts, alpha states, images, or other objects may shift object numbers).
+- Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
+- **Status: COMMITTED; VALIDATION PENDING.**
