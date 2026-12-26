@@ -2090,3 +2090,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - A post-commit readback caught that the rotated fixture retained two trailing hex digits because the replacement matched only a prefix of its original payload. Removed that trailing byte pair; the rotated and sheared fixtures now both use exactly `ff000000ff000000ffffff00` (12 bytes).
 - Follow-up code commit: `75a7923b0c31bac7d977ab95394554efe0cdfdef`. Full-suite validation remains pending.
+
+
+## Increment 4614 — JPEG chroma fidelity for small transformed graphics
+
+- User-reported full-suite result on the prior main revision: only `TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends` failed. The JPEG pixel at device coordinate (0,3) differed substantially from the PNG reference ({R:233,G:234,B:170} versus yellow {R:255,G:255,B:0}).
+- Root cause identified in the shared raster encoder: passing RGBA directly to Go's JPEG encoder selects its 4:2:0 YCbCr conversion, averaging chroma over 2x2 blocks. This smears saturated neighboring PostScript graphic pixels even at quality 100; it is a codec sampling artifact, not a mismatch in the PS image matrix.
+- Changed JPEG encoding to composite transparency as before, then explicitly convert to full-resolution YCbCr 4:4:4 before encoding. Lossy DCT remains, but chroma is no longer spatially averaged across adjacent pixels.
+- Added a raster-level 4x4 high-chroma checker regression that checks decoded pixel colors within a lossy-JPEG tolerance.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** This GitHub-only workflow cannot execute Go tests; do not treat the code or test commit as passing until the focused regression and full suite run locally.
+- **Next:** run `go test ./raster -run 'TestEncodeJPEGPreservesSmallHighChromaGraphics|TestEncodeJPEGComposites' -count=1`, the sheared EPS integration test, `go test ./... -json -timeout=300s`, and `go vet ./...`. If the color tolerance still fails, inspect decoded 4:4:4 pixels before changing the test.
