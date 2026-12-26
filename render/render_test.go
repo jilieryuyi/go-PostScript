@@ -9301,6 +9301,42 @@ func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 }
 
 
+func TestPDFGrayImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(2, 3, 4, 4))
+	pixels.SetRGBA(2, 3, color.RGBA{R: 80, G: 20, B: 240, A: 255})
+	pixels.SetRGBA(3, 3, color.RGBA{R: 160, G: 240, B: 10, A: 128})
+
+	gray := make([]byte, 0, 2)
+	alpha := make([]byte, 0, 2)
+	for x := 2; x < 4; x++ {
+		pixel := color.NRGBAModel.Convert(pixels.At(x, 3)).(color.NRGBA)
+		gray = append(gray, pixel.R)
+		alpha = append(alpha, pixel.A)
+	}
+
+	got, hasAlpha := pdfImagePixelsDigestWithColorSpace(pixels, graphics.ImageColorSpaceGray)
+	if !hasAlpha {
+		t.Fatal("partially transparent grayscale pixels were not detected")
+	}
+	if want := pdfImageResourceDigestWithColorSpace(2, 1, graphics.ImageColorSpaceGray, gray, alpha); got != want {
+		t.Fatalf("DeviceGray pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+
+	opaque := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	opaque.SetRGBA(0, 0, color.RGBA{R: 80, G: 20, B: 240, A: 255})
+	opaque.SetRGBA(1, 0, color.RGBA{R: 80, G: 200, B: 30, A: 255})
+	first, firstHasAlpha := pdfImagePixelsDigestWithColorSpace(opaque, graphics.ImageColorSpaceGray)
+	if firstHasAlpha {
+		t.Fatal("opaque grayscale pixels reported transparency")
+	}
+	opaque.SetRGBA(1, 0, color.RGBA{R: 80, G: 1, B: 1, A: 255})
+	second, secondHasAlpha := pdfImagePixelsDigestWithColorSpace(opaque, graphics.ImageColorSpaceGray)
+	if secondHasAlpha || first != second {
+		t.Fatal("DeviceGray digest depends on RGB channels that are not serialized")
+	}
+}
+
+
 func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(3, 5, 6, 7))
 	pixels.Stride += 5
