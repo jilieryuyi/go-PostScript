@@ -1,3 +1,10 @@
+## Increment 4207 — fix duplicate resize benchmark declaration
+
+- Fixed the compile-time redeclaration reported by the user: `render/render_test.go` already contained a `BenchmarkResizePageRegion` comparing direct-region resizing with crop-then-resize, while Increment 4205 had added a second function with the same name.
+- Preserved both benchmark workloads. Renamed the newer three-scenario benchmark to `BenchmarkResizePageRegionScenarios`; the original direct-vs-reference benchmark keeps its established name.
+- User-reported validation before the fix: `go test ./... -json -timeout=300s` failed during compilation with `BenchmarkResizePageRegion redeclared` at lines 10645 and 10951. Post-fix test execution is pending.
+- Next: run gofmt, `go test ./render -run 'TestResizePageRegion' -count=1`, both resize benchmarks with `-benchmem`, and the full test suite.
+
 ## Increment 4206 — precompute page-region resize sampling coordinates
 
 - Updated `resizePageRegion` to precompute clamped source indices and interpolation fractions independently for destination X and Y axes. The inner pixel loop now reuses these samples rather than repeating floating-point coordinate mapping, clamping, `Floor`, and index conversion for every output pixel.
