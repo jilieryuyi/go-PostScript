@@ -18941,3 +18941,49 @@ showpage
 		}
 	}
 }
+
+
+func TestRenderVectorPagesUseFractionalNegativeHiResBounds(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 1
+%%HiResBoundingBox: 0 0 10 10
+%%EndComments
+%%Page: fractional 1
+%%PageBoundingBox: -3 -2 8 9
+%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5
+newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill
+showpage
+%%EOF
+`)
+
+	svgPages, _, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 1 {
+		t.Fatalf("SVG page count = %d; want 1", len(svgPages))
+	}
+	svg := string(svgPages[0])
+	for _, fragment := range []string{
+		`width="9.5" height="10" viewBox="0 0 9.5 10"`,
+		`<g transform="translate(2.250000000 -1.500000000)">`,
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG is missing page-local HiRes geometry %q: %s", fragment, svg)
+		}
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdfText := pdf.String()
+	for _, fragment := range []string{
+		"/MediaBox [0 0 9.500000 10.000000]",
+		"1.000000 0 0 -1.000000 2.250000 11.500000 cm",
+	} {
+		if !strings.Contains(pdfText, fragment) {
+			t.Errorf("PDF is missing page-local HiRes geometry %q: %s", fragment, pdfText)
+		}
+	}
+}
