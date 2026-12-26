@@ -1231,6 +1231,14 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					return err
 				}
 				if err := context.Tick(); err != nil {
+					// The marker is already popped from the execution stack at
+					// this point. If charging it exhausts the budget, the source
+					// procedure's returned string is still on the operand stack;
+					// remove only that continuation-owned value before returning.
+					if marker.kind == markerImageSource && errors.Is(err, ErrExecutionLimit) &&
+						operandStack.Len() > marker.imageOperandDepth {
+						_, _ = operandStack.Pop()
+					}
 					return err
 				}
 				switch marker.kind {
