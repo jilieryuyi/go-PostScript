@@ -4458,3 +4458,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Split the dash regression into `TestPaintOperationsPreserveVectorDashSnapshots`, exercising an actual dashed `Stroke`.
 - The previous reported full-suite pass is superseded by the later failure. **Increment 4632: VALIDATION PENDING** until the corrected test and full suite pass.
 - Corrective commit: `cf6873a864f1827f76803681a75f36f79291030c`.
+
+
+## Increment 4632 and 4633 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the corrected dash-snapshot test and reset-lifecycle test were committed.
+- **Increment 4632: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- **Increment 4633: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4634 — active path survives paint snapshot reset
+
+- Extended the reset lifecycle regression to ensure an unfinished current path survives `ResetPaintOperations` and can be continued and stroked afterward.
+- Commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
+- **Status: COMMITTED; VALIDATION PENDING.**
