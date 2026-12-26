@@ -1252,6 +1252,31 @@ func (s *State) Clip() error { return s.clip(ClipNonZero) }
 // ClipEvenOdd intersects the current clipping region using the even-odd rule.
 func (s *State) ClipEvenOdd() error { return s.clip(ClipEvenOdd) }
 
+// RectClip intersects the clipping region with an axis-aligned rectangle in
+// user space. It preserves the current path, as required by PostScript rectclip.
+func (s *State) RectClip(x, y, width, height float64) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
+		return ErrInvalidNumber
+	}
+	points := []Point{
+		s.ctm.Transform(Point{X: x, Y: y}),
+		s.ctm.Transform(Point{X: x + width, Y: y}),
+		s.ctm.Transform(Point{X: x + width, Y: y + height}),
+		s.ctm.Transform(Point{X: x, Y: y + height}),
+	}
+	for _, point := range points {
+		if !finite(point.X, point.Y) {
+			return ErrInvalidNumber
+		}
+	}
+	path := []Subpath{{Points: points, Closed: true}}
+	s.clipPaths = append(s.clipPaths, ClipRegion{Path: path, Rule: ClipNonZero})
+	return nil
+}
+
 func (s *State) clip(rule ClipRule) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	s.clipPaths = append(s.clipPaths, ClipRegion{Path: cloneSubpaths(s.path), Rule: rule})
