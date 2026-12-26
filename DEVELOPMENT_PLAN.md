@@ -482,3 +482,11 @@
 - The current main already contains the corrective test comparison from the Increment 4390 follow-up commit 7fb7811: convert the SVG matrix into PDF page coordinates before asserting reflection and comparing image-local matrices. The SVG page coordinate system is downward-positive, so its linear determinant has the opposite sign from the corresponding PDF-coordinate matrix.
 - Add a focused table-driven regression for svgImageMatrixInPDFCoordinates, covering a sheared matrix and a reflected matrix, all six affine coefficients, page-height translation, and determinant sign inversion.
 - This is test hardening only; no rendering backend behavior is changed. Run the focused test and go test ./... -json -timeout=300s on the exact resulting main revision before recording validation as passed.
+
+
+## Increment 4392 — compare complete PDF image device transforms
+
+- The user's two regressions exposed a test-space mismatch, not a demonstrated PDF backend defect. The PDF content stream deliberately emits two concatenated transforms: a page pixel-to-PDF transform (including the Y-axis inversion) followed by an image-unit-square-to-pixel transform.
+- The prior helper returned only the final image-local cm. Its determinant is not the device-space determinant: the omitted page transform reverses the Y axis. The same omission caused the reported PDF/SVG Y-coordinate and image-corner mismatches.
+- Replace the image-local extraction helper with a PDF affine composition helper that multiplies the page transform by the image transform. Apply reflection assertions and SVG/PDF device-space comparisons to the composed matrix, retaining strict numerical and corner checks.
+- No production rendering behavior is changed: the existing PDF stream already contains the required page transform. Run the two reported focused regressions and the complete Go suite on the exact new commit before marking validation passed.

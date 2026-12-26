@@ -16930,9 +16930,9 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Fatalf("PDF clip operations before image paint = %d; want 2", got)
 	}
-	pdfMatrix := lastPDFImageMatrixBeforePaint(t, pdf[:paint])
+	pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
 	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; determinant >= -1e-9 {
-		t.Fatalf("PDF image matrix determinant = %v; want reflected (negative)", determinant)
+		t.Fatalf("PDF device-space image matrix determinant = %v; want reflected (negative)", determinant)
 	}
 	for i := 0; i < 6; i++ {
 		want := svgPDFMatrix[i]
@@ -16951,14 +16951,13 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 		if got != want { t.Errorf("SVG reflected image sample %d = %d; want %d", i, got, want) }
 	}
 }
-// lastPDFImageMatrixBeforePaint returns the image-local cm operand. PDF
-// paints an image XObject in a normalized unit square; the renderer scales
-// this matrix's basis by the source pixel dimensions. The preceding page cm
-// is deliberately excluded because SVG image coordinates are pixel-based.
-func lastPDFImageMatrixBeforePaint(t *testing.T, content string) [6]float64 {
+// pdfImageDeviceMatrixBeforePaint composes the page pixel-to-PDF transform
+// with the image-unit-square-to-pixel transform. Inspecting only the final cm
+// loses the page's Y-axis inversion and can falsely report a reflected image
+// as non-reflected (or compare coordinates from different spaces).
+func pdfImageDeviceMatrixBeforePaint(t *testing.T, content string) [6]float64 {
 	t.Helper()
-	var result [6]float64
-	count := 0
+	matrices := make([][6]float64, 0, 2)
 	for _, line := range strings.Split(content, "\n") {
 		if !strings.HasSuffix(line, " cm") {
 			continue
@@ -16967,13 +16966,20 @@ func lastPDFImageMatrixBeforePaint(t *testing.T, content string) [6]float64 {
 		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != 6 {
 			continue
 		}
-		result = matrix
-		count++
+		matrices = append(matrices, matrix)
 	}
-	if count < 2 {
-		t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", count)
+	if len(matrices) < 2 {
+		t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", len(matrices))
 	}
-	return result
+	page, image := matrices[0], matrices[len(matrices)-1]
+	return [6]float64{
+		page[0]*image[0] + page[2]*image[1],
+		page[1]*image[0] + page[3]*image[1],
+		page[0]*image[2] + page[2]*image[3],
+		page[1]*image[2] + page[3]*image[3],
+		page[0]*image[4] + page[2]*image[5] + page[4],
+		page[1]*image[4] + page[3]*image[5] + page[5],
+	}
 }
 
 // svgImageMatrixInPDFCoordinates converts SVG's downward-positive page
@@ -17094,7 +17100,7 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Errorf("PDF has %d clipping operations before image paint; want both nested clips", got)
 	}
-	pdfMatrix := lastPDFImageMatrixBeforePaint(t, pdf[:paint])
+	pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
 	// Convert SVG's downward-positive page coordinates to PDF's upward-
 	// positive coordinates before comparing the image-space transforms.
 	// PDF stores image-space basis vectors in sample-pixel units, whereas SVG
