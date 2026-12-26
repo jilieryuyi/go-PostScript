@@ -896,3 +896,15 @@
 - Together with the integer document box and fractional page-local HiRes boxes, this distinguishes a metadata-only parse success from a complete program-load success and gives a precise earlier failure location if the two paths diverge.
 - Commit: `e87a6e9ab47648de6315bb4ab5aec8189739a281`.
 - Validation remains pending; no Go runtime is available in this editing environment.
+
+
+## Increment 4444 — stress cross-page PDF font and ToUnicode reuse
+
+- The user confirmed the complete Go suite passes on the prior compact-page fix revision. Resumed the planned PDF resource work.
+- Added a 128-page serializer regression covering identical font dictionaries and ToUnicode payloads: every page keeps its local resource name while resolving to one shared font object and one shared CMap stream.
+- Added the complementary 128-page page-unique ToUnicode case to ensure semantically distinct font/CMap resources remain separate.
+- Added `BenchmarkBuildVectorPagesPDFFontResources` for 4, 64, and 256 pages with repeated versus page-unique font/CMap payloads. This isolates serializer allocation and output-size behavior from PS execution and image encoding.
+- Production serialization already has semantic-keyed cross-page font reuse; this increment strengthens scale/correctness coverage and establishes a benchmark before changing buffer ownership.
+- Test commit: `631d9fb620eb8cdb6673903b5bc265868741002b`.
+- Validation: the user's full-suite pass applies to the parent revision `77000d05`; the newly added stress test and benchmark have not yet been executed. Run `go test ./render -run '^TestBuildVectorPagesPDFFontResourcesScaleAcrossManyPages$' -count=1`, then `go test ./render -run '^$' -bench '^BenchmarkBuildVectorPagesPDFFontResources$' -benchmem`, followed by `go test ./... -json -timeout=300s`.
+- Next: use repeated/unique benchmark allocation and output-size results to choose whether any further serializer resource-index or buffer-lifetime optimization is justified.
