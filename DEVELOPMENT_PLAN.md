@@ -1,3 +1,11 @@
+## Increment 4221 — fix PDF page-reference test compilation (2026-12-26)
+
+- User reported a compile failure at `render/render_test.go:2314`: `body` is a string slice from the PDF text, but the test passed it to `bytes.Index`, which requires a byte slice.
+- Replaced the two PDF page-dictionary resource-name lookups in the identical- and different-image cross-page tests with `strings.Index`, matching the actual string type and leaving the PDF parsing assertions unchanged.
+- The reported failure occurred before any tests ran. The fix is committed, but the complete suite has not been rerun here.
+- **Validation:** run `go test ./... -json -timeout=300s` on current `main`.
+- Next: once compilation is green, resume source-driven validation of cross-page image alpha/soft-mask pairing.
+
 ## Increment 4220 — distinct EPS image payload isolation across pages (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on Increment 4219.
