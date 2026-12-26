@@ -1,10 +1,18 @@
+## Increment 4665 — verify SVG nested clip references structurally (2026-12-27)
+
+- Extend `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends` to parse the SVG XML and inspect actual clip definitions.
+- Require the first clip definition to be unchained, the second to reference the first, and the third to reference the second, preserving the PostScript source order.
+- Require the stroked paint path to reference the final clip definition, rather than relying only on aggregate reference counts.
+- Retain raster, PDF operator ordering, affine transform, and explicit-dash checks.
+- **Validation pending:** run the focused nested-clip regression and full Go suite after this increment.
+
 ## Increment 4664 — preserve nested clip operator order before affine dashed stroke (2026-12-27)
 
 - Strengthen `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends` to verify PDF clipping semantics, not only operator counts.
 - Require the PDF clip operators to remain in PostScript source order: nonzero `W`, even-odd `W*`, then nonzero `W`.
 - Require the dashed stroke operator to occur after all three clip operations.
 - Keep the existing raster output, SVG nested-clip, affine transform, and explicit-dash assertions unchanged.
-- **Validation pending:** run the focused nested-clip regression and full Go suite after this increment.
+- **Validation: COMPLETED** — user reports `go test ./... -json -timeout=300s` passes on the latest `main` revision containing this regression.
 
 ## Increment 4663 — verify clipped affine dash geometry in vector outputs (2026-12-27)
 
