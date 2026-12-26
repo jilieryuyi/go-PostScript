@@ -1973,3 +1973,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Convert shared-device paint coordinates directly into the page-local output viewport. This preserves non-uniform explicit dimensions (such as 16×8 for an 8×8 PostScript page) without distorting the underlying page geometry.
 - Update the fractional-origin raster regression to assert the exact page-local output dimensions rather than the outward-rounded intermediate crop dimensions.
 - Validation pending: run the two reported focused regressions, SVG/vector integration tests, the full test suite, and go vet locally.
+
+
+## Increment 4601 — preserve fractional HiRes geometry in vector page viewports
+
+- Keep SVG's default page viewport in exact PostScript page-space units instead of inheriting integer-ceiled raster dimensions. This preserves fractional document-level HiResBoundingBox fallback and page-local PageHiResBoundingBox geometry.
+- Continue using RasterDimensionsAt when callers explicitly request DPI or pixel dimensions, preserving the exact-size raster/vector sizing contract for those requests.
+- Correct the SVG page-local Y translation sign when mapping the shared device surface into a page viewport; page geometry is expressed in PostScript's upward-positive coordinates while the SVG viewport is downward-positive.
+- Validation pending: run the three reported SVG regressions, explicit multi-page SVG sizing, selected-page equivalence, full go test ./..., and go vet locally.
