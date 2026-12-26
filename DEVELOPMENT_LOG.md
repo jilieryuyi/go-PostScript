@@ -17175,3 +17175,11 @@ The initial inventory note overstated the object package production-file count. 
 - No production code changed; these tests isolate phase normalization below the SVG/PDF serializers.
 - **Validation:** not executed in this GitHub-only session. Run `go test ./graphics -run '^TestDashPathNormalizesPhaseAcrossPatternCycles$' -count=1`, the affine EPS render regression, the full suite, and `go vet ./...`.
 - Next: if these direct geometry cases pass, exercise the same equivalent phase classes through PS interpreter input and compare the vector backend output; change implementation only if an inconsistency is reproduced.
+
+## Increment 4570 — PostScript setdash phase equivalence across vector backends
+
+- Added an interpreter-level EPS regression that feeds six `setdash` phase values through the public SVG and PDF render paths.
+- Equivalent phase groups `0.5/10.5/-4.5` and `3/-2/8` must each produce identical path coordinates within SVG and PDF.
+- Each phase case also compares SVG and PDF path-coordinate sequences, checking the actual serialized geometry rather than relying on direct `DashPath` calls or run counts.
+- No production code changed. **Validation:** the user's full-suite pass applies to Increment 4569; this new render test has not yet been executed. Run the focused render test, full suite, and vet.
+- Next: once validated, extend the integration matrix to odd-length dash arrays and zero-length entries, where PostScript pattern duplication and boundary advancement require separate compatibility checks.
