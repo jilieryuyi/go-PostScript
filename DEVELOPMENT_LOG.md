@@ -17146,6 +17146,6 @@ The initial inventory note overstated the object package production-file count. 
 
 - Extended the affine dashed EPS integration test to parse emitted SVG XML, locate the red stroke path, and require at least three independent dash subpaths with paired move/line commands.
 - The PDF content stream is inspected after its clipping operator and before stroke paint; the test requires the same minimum number of independent dash segments and compares its count with SVG.
-- This verifies that both vector serializers preserve expanded dash geometry from the EPS source, including its non-zero dash phase, rather than merely emitting a generic stroke operation.
+- This verifies that both vector serializers preserve multiple expanded dash subpaths for the EPS source, which supplies a non-zero dash phase, rather than merely emitting a generic stroke operation. The run-count comparison does not by itself prove exact phase placement.
 - **Validation pending:** this GitHub-only session cannot execute Go tests. Run the focused affine EPS integration test, the full test suite, and vet on this revision.
 - Next: compare rendered vector output visually/reference-wise and fix production behavior only if a concrete mismatch is reproduced.
