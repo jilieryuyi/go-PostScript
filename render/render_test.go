@@ -1362,6 +1362,55 @@ fill
 	}
 }
 
+func TestVectorBackendsPreserveNonZeroWindingUnderReflection(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+[-1 0 0 1 12 0] concat
+newpath
+1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath
+3 3 moveto 3 7 lineto 7 7 lineto 7 3 lineto closepath
+1 0 0 setrgbcolor fill
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG(reflected compound fill): %v", err)
+	}
+	svgOutput := svg.String()
+	if !strings.Contains(svgOutput, `fill-rule="nonzero"`) {
+		t.Fatalf("SVG lost the nonzero winding rule: %s", svgOutput)
+	}
+	for _, fragment := range []string{
+		"M 11.000000 1.000000 L 3.000000 1.000000 L 3.000000 9.000000 L 11.000000 9.000000 Z",
+		"M 9.000000 3.000000 L 9.000000 7.000000 L 5.000000 7.000000 L 5.000000 3.000000 Z",
+	} {
+		if !strings.Contains(svgOutput, fragment) {
+			t.Errorf("SVG did not preserve reflected contour direction %q: %s", fragment, svgOutput)
+		}
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF(reflected compound fill): %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read reflected PDF operators: %v", err)
+	}
+	if !containsString(operators, "f") || containsString(operators, "f*") {
+		t.Fatalf("PDF did not retain nonzero fill semantics: %v", operators)
+	}
+	moveCount := 0
+	for _, operator := range operators {
+		if operator == "m" {
+			moveCount++
+		}
+	}
+	if moveCount != 2 {
+		t.Fatalf("PDF compound path move operators = %d; want 2: %v", moveCount, operators)
+	}
+}
+
 func TestVectorBackendsSerializeEvenOddClipping(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
