@@ -3067,9 +3067,9 @@ showpage
 		}
 		// The path remains in PostScript user space; the SVG matrix
 		// performs the page-local Y inversion (12 - y).
-		y := "8.000000"
+		y := "8.000000000"
 		if index == 1 {
-			y = "4.000000"
+			y = "4.000000000"
 		}
 		expected := fmt.Sprintf("M 2.000000000 %s L 4.000000000 %s", y, y)
 		if !bytes.Contains(page, []byte(expected)) {
