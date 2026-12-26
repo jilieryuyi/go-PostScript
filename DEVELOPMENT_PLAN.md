@@ -6223,3 +6223,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reported `go test ./... -json -timeout=300s` passed before this increment. The new increment has not yet been run in a Go runtime; run `gofmt -w graphics/font.go graphics/state_test.go`, `go test ./graphics -run '^TestShowRasterizesCentralEuropeanDiacritics$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Status: code, regression source, and support documentation committed; runtime validation for this increment is pending. Overall font rendering and all four conversion backends remain PARTIAL.
 - Next: validate the new cases, then use real EPS/PS samples to prioritize glyphs and encoding behavior actually exercised by documents rather than expanding glyph tables speculatively.
+
+## Increment 4242 — rasterize common stroked Latin glyph variants (2026-12-26)
+
+- Extended the Core 14 raster fallback for glyphs already present in the Adobe glyph-name Unicode map but previously painted as the generic question-mark bitmap: `Eth`, `eth`, `Thorn`, `thorn`, `Oslash`, `oslash`, `Lslash`, and `lslash`.
+- Added base-letter metric aliases (D/d, P/p, O/o, L/l) so text advances remain consistent with the compact raster approximation. Added per-row stroke masks for Eth/Thorn and diagonal slash overlays for Oslash/Lslash; the original glyph names and Unicode mappings remain intact for vector/text output.
+- Added `TestShowRasterizesLatinStrokeVariants` to the existing graphics state test file. It checks Unicode recognition, the selected base bitmap, non-empty stroke masks, and rendered output distinct from the unmodified base glyph.
+- Commits: `ff3d30e9c8521054f92267525f55de3680826ec5` (glyph metrics and raster masks), `65ef0faf8cc743f867db93793cd57b91fabdcdd9` (regression test), `b0d08b957e908dc15a72cf9f40f9028e485580b7` (README support description).
+- Validation: user reported the full `go test ./... -json -timeout=300s` suite passed before this increment. This increment has not been run in a Go runtime; run `gofmt -w graphics/font.go graphics/state_test.go`, `go test ./graphics -run '^TestShowRasterizesLatinStrokeVariants$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Status: implementation, regression source, and support documentation are committed; runtime validation remains pending. The compact bitmap renderer remains an approximation, not full font outline rendering. Overall font rendering and all four conversion backends remain PARTIAL.
+- Next: validate this increment, then prioritize font/encoding gaps observed in actual PS/EPS samples and check that PDF/SVG preserve the original glyph names and Unicode mappings independently of raster fallback.
