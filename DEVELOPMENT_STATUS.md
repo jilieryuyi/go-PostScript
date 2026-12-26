@@ -4081,3 +4081,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestDashPathZeroLengthEntriesPreserveAlternation` for zero on, zero off, and mixed zero/positive entries.
 - Runs each case through flattened and native line path representations; checks output geometry and native segment structure.
 - No production code changed. Focused graphics/render tests, full suite, and vet remain pending on this revision.
+
+
+## Increment 4575 — stable dash metric for flattened paths
+
+- Replaced the flattened-path dash implementation's separate inverse-CTM calculation and absolute determinant cutoff with the shared compensated `dashMetric` used by native vector paths.
+- This prevents a nearly singular but invertible CTM from silently switching flattened paths to device-space dash lengths while native paths continue to use user-space lengths.
+- Added a regression using the smallest representable determinant above 1.0 and verifies exact expected dash endpoints for both flattened and native line paths.
+- Production and regression changes are committed to `main`. **Validation pending:** the execution environment cannot resolve `github.com`, so a local checkout could not be synchronized and `go test ./... -json -timeout=300s` / `go vet ./...` were not run on this revision. Do not treat earlier user-reported test passes as validation of this new commit.
+- Next: run the focused graphics dash test and full suite on the current HEAD; then continue P0 affine stroke reconciliation only where backend output comparisons show a concrete mismatch.
