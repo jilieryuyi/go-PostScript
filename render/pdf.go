@@ -157,12 +157,27 @@ type pdfAlphaReference struct {
 	object int
 }
 
+type pdfImageReference struct {
+	Name         string
+	ObjectNumber int
+}
+
 type pdfVectorPageResources struct {
-	fonts         []pdfFontReference
-	alphas        []pdfAlphaReference
-	images        []pdfImageResource
-	contentObject int
-	pageObject    int
+	fonts           []pdfFontReference
+	alphas          []pdfAlphaReference
+	images          []pdfImageResource
+	imageReferences []pdfImageReference
+	contentObject   int
+	pageObject      int
+}
+
+func pdfPageImageReferences(page pdfVectorPageResources) []pdfImageReference {
+	if len(page.imageReferences) > 0 { return page.imageReferences }
+	references := make([]pdfImageReference, len(page.images))
+	for index, image := range page.images {
+		references[index] = pdfImageReference{Name: image.Name, ObjectNumber: image.ObjectNumber}
+	}
+	return references
 }
 
 func validPDFImageResourceName(name string) bool {
@@ -545,10 +560,15 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	// trigger an allocation disproportionate to the supplied resource graph.
 	var imagePayloads map[int]pdfImageResource
 	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
-	resolveImage := func(reference pdfImageResource) (pdfImageResource, bool) {
-		if imagePayloads == nil { return reference, true }
-		image, ok := imagePayloads[reference.ObjectNumber]
-		if !ok { return pdfImageResource{}, false }
+	resolveImageForPage := func(page pdfVectorPageResources, reference pdfImageReference, index int) (pdfImageResource, bool) {
+		if imagePayloads != nil {
+			image, ok := imagePayloads[reference.ObjectNumber]
+			if !ok { return pdfImageResource{}, false }
+			image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
+			return image, true
+		}
+		if index >= len(page.images) { return pdfImageResource{}, false }
+		image := page.images[index]
 		image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
 		return image, true
 	}
@@ -564,10 +584,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	for _, page := range resources {
 		// Add each independently sized collection separately. Summing their
 		// lengths first could overflow before addReferences sees the value.
+		imageReferences := pdfPageImageReferences(page)
 		if !addReferences(2) ||
 			!addReferences(len(page.fonts)) ||
 			!addReferences(len(page.alphas)) ||
-			!addReferences(len(page.images)) {
+			!addReferences(len(imageReferences)) {
 			return ErrInvalidOptions
 		}
 		for _, font := range page.fonts {
@@ -575,8 +596,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				return ErrInvalidOptions
 			}
 		}
-		for _, imageReference := range page.images {
-			image, ok := resolveImage(imageReference)
+		for imageIndex, imageReference := range imageReferences {
+			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return ErrInvalidOptions }
 			if image.SoftMaskObjectNumber != 0 && !addReferences(1) {
 				return ErrInvalidOptions
@@ -676,8 +697,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				alphaValues[alpha.object] = alpha.value
 			}
 		}
-		for _, imageReference := range page.images {
-			image, ok := resolveImage(imageReference)
+		for imageIndex, imageReference := range imageReferences {
+			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return ErrInvalidOptions }
 			// A soft-mask object is the serialized representation of the
 			// image's alpha plane. Neither side may exist independently.
@@ -816,10 +837,15 @@ func boolPDFTokenCount(present bool) int {
 func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) (validationErr error) {
 	var imagePayloads map[int]pdfImageResource
 	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
-	resolveImage := func(reference pdfImageResource) (pdfImageResource, bool) {
-		if imagePayloads == nil { return reference, true }
-		image, ok := imagePayloads[reference.ObjectNumber]
-		if !ok { return pdfImageResource{}, false }
+	resolveImageForPage := func(page pdfVectorPageResources, reference pdfImageReference, index int) (pdfImageResource, bool) {
+		if imagePayloads != nil {
+			image, ok := imagePayloads[reference.ObjectNumber]
+			if !ok { return pdfImageResource{}, false }
+			image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
+			return image, true
+		}
+		if index >= len(page.images) { return pdfImageResource{}, false }
+		image := page.images[index]
 		image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
 		return image, true
 	}
@@ -1593,8 +1619,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			alphaValues[alpha.value] = struct{}{}
 		}
-		imageNames := make(map[string]struct{}, len(page.images))
-		for _, image := range page.images {
+		imageReferences := pdfPageImageReferences(page)
+		imageNames := make(map[string]struct{}, len(imageReferences))
+		for _, image := range imageReferences {
 			if err := claimObjectRole(image.ObjectNumber, "image"); err != nil {
 				return err
 			}
@@ -1663,10 +1690,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if err != nil {
 			return fmt.Errorf("parse page %d /XObject resources: %w", page.pageObject, err)
 		}
-		if len(imageEntries) != len(page.images) {
-			return fmt.Errorf("page %d /XObject resource count %d does not match expected %d: %w", page.pageObject, len(imageEntries), len(page.images), ErrInvalidOptions)
+		if len(imageEntries) != len(imageReferences) {
+			return fmt.Errorf("page %d /XObject resource count %d does not match expected %d: %w", page.pageObject, len(imageEntries), len(imageReferences), ErrInvalidOptions)
 		}
-		for _, image := range page.images {
+		for _, image := range imageReferences {
 			actualObject, exists := imageEntries[image.Name]
 			if !exists || actualObject != image.ObjectNumber {
 				return fmt.Errorf("page %d /XObject entry /%s resolves to object %d (present=%t), expected object %d: %w",
@@ -1732,8 +1759,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 		}
 		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
-		for _, imageReference := range page.images {
-			image, ok := resolveImage(imageReference)
+		for imageIndex, imageReference := range imageReferences {
+			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return fmt.Errorf("page %d image object %d has no canonical payload: %w", page.pageObject, imageReference.ObjectNumber, ErrInvalidOptions) }
 			sourceSamples := image.RGB
 			colorSpace := "/DeviceRGB"
@@ -2376,9 +2403,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				}
 				imageObjects[image.ObjectNumber] = image
 			}
-			resources[pageIndex].images = append(resources[pageIndex].images, pdfImageResource{
-				Name: image.Name, ObjectNumber: image.ObjectNumber,
-			})
+			resources[pageIndex].imageReferences = append(resources[pageIndex].imageReferences, pdfImageReference{
+			Name: image.Name, ObjectNumber: image.ObjectNumber,
+		})
 		}
 	}
 	objectCount := nextObject - 1
@@ -2417,9 +2444,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			pageResources.WriteString(" >>")
 		}
-		if len(resources[index].images) > 0 {
+		if len(resources[index].imageReferences) > 0 {
 			pageResources.WriteString(" /XObject <<")
-			for _, image := range resources[index].images {
+			for _, image := range resources[index].imageReferences {
 				fmt.Fprintf(&pageResources, " /%s %d 0 R", image.Name, image.ObjectNumber)
 			}
 			pageResources.WriteString(" >>")
@@ -2487,7 +2514,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			body := []byte(fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value))
 			writeObject(alpha.object, body)
 		}
-		for _, imageReference := range resources[index].images {
+		for _, imageReference := range resources[index].imageReferences {
 			image := imageObjects[imageReference.ObjectNumber]
 			if writtenObjects[image.ObjectNumber]&writtenImage != 0 {
 				continue
