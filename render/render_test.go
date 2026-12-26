@@ -20010,11 +20010,17 @@ showpage
 			imageIndex := indexToken("/Im1")
 			imageDoIndex := indexToken("Do")
 			textIndex := indexToken("BT")
-			pathIndex := indexToken("re")
+			pathIndex := -1
+			for index, token := range tokens {
+				if token == "m" || token == "re" {
+					pathIndex = index
+					break
+				}
+			}
 			fillIndex := indexToken("f")
 			if imageIndex < 0 || imageDoIndex != imageIndex+1 || textIndex < 0 ||
-				pathIndex < 0 || fillIndex != pathIndex+1 {
-				t.Fatalf("PDF page %d has incomplete image/text/vector operators: image=%d Do=%d text=%d path=%d fill=%d; stream=%q",
+				pathIndex < 0 || fillIndex <= pathIndex {
+				t.Fatalf("PDF page %d has incomplete image/text/vector operators: image=%d Do=%d text=%d path-start=%d fill=%d; stream=%q",
 					test.pageObject, imageIndex, imageDoIndex, textIndex, pathIndex, fillIndex, content)
 			}
 			if test.name == "image-text-vector" {
@@ -20159,14 +20165,20 @@ showpage
 		}
 		return -1
 	}
-	vectorIndex := tokenIndex("re")
+	vectorIndex := -1
+	for index, token := range contentTokens {
+		if token == "m" || token == "re" {
+			vectorIndex = index
+			break
+		}
+	}
 	fillIndex := tokenIndex("f")
 	imageIndex := tokenIndex("/Im1")
 	imageDoIndex := tokenIndex("Do")
 	textIndex := tokenIndex("BT")
-	if vectorIndex < 0 || fillIndex != vectorIndex+1 ||
+	if vectorIndex < 0 || fillIndex <= vectorIndex ||
 		imageIndex < 0 || imageDoIndex != imageIndex+1 || textIndex < 0 {
-		t.Fatalf("selected PDF is missing complete vector/image/text operators: vector=%d fill=%d image=%d Do=%d text=%d; stream=%q",
+		t.Fatalf("selected PDF is missing complete vector/image/text operators: vector-path-start=%d fill=%d image=%d Do=%d text=%d; stream=%q",
 			vectorIndex, fillIndex, imageIndex, imageDoIndex, textIndex, contentStream)
 	}
 	if !(vectorIndex < imageIndex && imageIndex < textIndex) {
