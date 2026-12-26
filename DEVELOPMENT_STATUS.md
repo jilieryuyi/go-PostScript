@@ -3790,3 +3790,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No renderer code was changed: both reported failures conflict with the checked-in current test source, so changing implementation would risk breaking correct geometry or the MaxPixels contract.
 - Request the local HEAD SHA and relevant test source if failures remain after syncing to latest main.
 - No Go tests or `go vet` were executed in this GitHub-only session.
+
+
+## 2026-12-26 — selected PNG compact-canvas budget test API correction
+
+- Fixed `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary`: `RenderPNGPageSelection` returns encoded PNG byte slices (`[][]byte`), not `image.Image` values. The regression now uses `png.DecodeConfig` on the returned bytes and checks the encoded dimensions against the selected compact device bounds.
+- This preserves the exact pixel-budget boundary assertion and validates the externally observable PNG output dimensions without changing production rendering code.
+- GitHub `main` commit: f2353edb80cb02c911e8d10ccbb80310a4ef13a8. The GitHub editing environment does not provide a Go execution runtime; focused and full-suite validation must be recorded only after an actual Go test run.
