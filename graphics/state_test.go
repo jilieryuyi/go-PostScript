@@ -4073,9 +4073,8 @@ func TestRasterAffineStrokeMatchesInverseMappedCoverage(t *testing.T) {
 						case 2:
 							extension := radius / math.Sqrt(lengthSquared)
 							if projection >= -extension && projection <= 1+extension {
-								nearest := Point{X: start.X + projection*dx, Y: start.Y + projection*dy}
-								offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
-								want = offsetX*offsetX+offsetY*offsetY <= radiusSquared
+								normalDistance := ((user.X-start.X)*dy - (user.Y-start.Y)*dx) / math.Sqrt(lengthSquared)
+								want = normalDistance*normalDistance <= radiusSquared
 							}
 						}
 						got := surface.RGBA().RGBAAt(x, y).A != 0
