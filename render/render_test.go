@@ -6688,7 +6688,7 @@ func TestRenderEPSReflectedShearedNonUniformChunkyRGBImageSamplesAcrossBackends(
 	// Combine reflection, shear, and non-uniform scale in one affine matrix.
 	// Its negative determinant distinguishes the reflected orientation.
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n" +
-		"2 2 8 [-2 0.5 1 3 4 -3] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
+		"2 2 8 [-0.5 0.125 0.25 0.75 2 -2.5] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
 	wantSamples := []byte{
 		255, 0, 0, 0, 255, 0,
 		0, 0, 255, 255, 255, 0,
