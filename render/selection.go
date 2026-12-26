@@ -97,8 +97,13 @@ func (s pageSelection) indices(total int) []int {
 		return indices
 	}
 	for _, r := range s.ranges {
-		for page := r.first; page <= r.last; page++ {
+		// Break before incrementing the final page: when last is MaxInt,
+			// page++ would wrap to a negative value and keep the loop running.
+		for page := r.first; ; page++ {
 			indices = append(indices, page-1)
+			if page == r.last {
+				break
+			}
 		}
 	}
 	return indices
