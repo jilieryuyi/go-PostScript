@@ -11527,3 +11527,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - PDF page assembly now exits explicitly after the final selected page, avoiding overflow when a selector ends at MaxInt. The all-pages loop also exits before incrementing its terminal page.
 - Added a MaxInt selected-page regression while preserving caller order and missing-page validation.
 - Validation pending; no Go commands were executed in this GitHub-only session.
+
+
+## Increment 4742 — reduce vector PDF dictionary serialization copies
+
+- Added `writePDFObjectString` to serialize string-backed object dictionaries directly into the final PDF buffer without an intermediate byte-slice conversion.
+- Applied it to catalog, page tree, page, font, and alpha dictionary objects.
+- Added focused writer tests for byte-exact output, object offsets, and invalid arguments.
+- Increment 4741: user-reported full-suite pass on parent HEAD 201c2211e4ca00cb7505bc316ecfb31c6fa92d93. Increment 4742 validation pending.

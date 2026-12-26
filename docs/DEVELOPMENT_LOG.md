@@ -10543,3 +10543,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated `orderedPDFPagesForSelection` to use endpoint-checked loops for both explicit ranges and all-pages traversal. A final page at MaxInt is processed exactly once without a wrapping increment.
 - Added a focused regression using a sparse captured-page map at the maximum representable page index; existing ordering and missing-page tests remain unchanged.
 - Validation pending; no local Go test or formatting command was run.
+
+
+## 2026-12-27 — Increment 4742: write PDF dictionary strings directly
+
+- Recorded the user-reported `go test ./... -json -timeout=300s` pass for Increment 4741 on HEAD 201c2211e4ca00cb7505bc316ecfb31c6fa92d93.
+- Added `writePDFObjectString` and replaced the vector-page serializer's local byte-slice object writer for catalog, page-tree, page, font, and alpha dictionaries. String bodies now go directly through `bytes.Buffer.WriteString`, avoiding the intermediate `[]byte(body)` allocation and copy.
+- Added exact serialization and xref-offset tests plus invalid-argument checks.
+- Validation pending; no local Go commands were run in this GitHub-only session.

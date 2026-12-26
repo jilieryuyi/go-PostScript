@@ -19279,6 +19279,29 @@ func TestOrderedPDFPagesForSelectionRejectsMissingCapturedPage(t *testing.T) {
 }
 
 
+func TestWritePDFObjectStringWritesBodyAndTracksOffset(t *testing.T) {
+	var output bytes.Buffer
+	output.WriteString("%PDF-1.4\n")
+	offsets := make([]int, 3)
+	if err := writePDFObjectString(&output, offsets, 2, "<< /Type /Example >>"); err != nil {
+		t.Fatalf("writePDFObjectString: %v", err)
+	}
+	wantOffset := len("%PDF-1.4\n")
+	if offsets[2] != wantOffset {
+		t.Fatalf("object offset = %d; want %d", offsets[2], wantOffset)
+	}
+	want := "%PDF-1.4\n2 0 obj\n<< /Type /Example >>\nendobj\n"
+	if got := output.String(); got != want {
+		t.Fatalf("serialized object = %q; want %q", got, want)
+	}
+	if err := writePDFObjectString(nil, offsets, 1, "body"); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("nil output error = %v; want ErrInvalidOptions", err)
+	}
+	if err := writePDFObjectString(&output, offsets, 3, "body"); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("out-of-range object error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestRenderPDFPageSelectionStreamLengthsMatchPayload(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 3

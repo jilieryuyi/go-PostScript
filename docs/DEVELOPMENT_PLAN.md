@@ -12415,3 +12415,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a regression for selecting exactly the largest representable page number and retrieving its captured PDF page.
 - [ ] Run gofmt, focused PDF page-selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4742 — write vector PDF object strings without byte-slice copies (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for Increment 4741 on parent HEAD `201c2211e4ca00cb7505bc316ecfb31c6fa92d93`.
+- [x] Add a validated string-body PDF object writer that writes directly into the final buffer.
+- [x] Route vector PDF catalog, page-tree, page, font, and alpha dictionaries through direct string writes, avoiding temporary `[]byte(string)` conversions.
+- [x] Add focused coverage for exact object bytes, xref offset tracking, nil output, and invalid object numbers.
+- [ ] Run gofmt, focused PDF serialization tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported test pass applies to the parent revision only.
