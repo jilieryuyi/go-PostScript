@@ -2,9 +2,9 @@ package render
 
 import (
 	"bytes"
-	"image"
 	"crypto/sha256"
 	"fmt"
+	"image"
 	"image/color"
 	"strings"
 	"testing"
