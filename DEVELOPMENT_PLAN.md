@@ -1681,3 +1681,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Updated the distinct-alpha regression to require RGB-plane sharing while retaining distinct alpha backing arrays. Existing end-to-end PDF assertions continue to require two image objects and two independent soft masks with exact decoded samples.
 - **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 3f3a23f. No Go tests or vet were executed in this GitHub-only session.
 - Next: add coverage for equal Gray planes and equal Alpha planes shared across otherwise different image resources; measure retained-memory reduction on representative multi-page inputs.
+
+
+
+## Increment 4552 — distinct-alpha sharing benchmark
+
+- Added `BenchmarkSharePDFPageImageSamplesDistinctAlpha` for 4, 64, and 256 pages, with identical 256×128 RGB planes and page-varying Alpha planes. It reports allocations and throughput over the full RGB+Alpha payload, complementing the existing repeated/unique complete-image benchmark.
+- This benchmark exercises the exact case optimized by independent sample-plane indexes and allows comparing allocation behavior across page counts without conflating distinct alpha masks.
+- **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 955f802c. Benchmark and test execution are not available in this GitHub-only session.
+- Next: run the benchmark with `-benchmem`, compare against the prior revision, and investigate whether per-plane index metadata should be bounded or compacted for very large documents.

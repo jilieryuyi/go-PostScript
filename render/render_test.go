@@ -20030,3 +20030,41 @@ func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *te
 		t.Fatalf("distinct Gray image resources = %d; want 2", len(set.shared))
 	}
 }
+
+func BenchmarkSharePDFPageImageSamplesDistinctAlpha(b *testing.B) {
+	for _, pageCount := range []int{4, 64, 256} {
+		b.Run(fmt.Sprintf("pages-%d/shared-rgb-distinct-alpha", pageCount), func(b *testing.B) {
+			const width, height = 256, 128
+			rgb := make([]byte, width*height*3)
+			for i := range rgb {
+				rgb[i] = byte((i*31 + 7) % 256)
+			}
+			pages := make([]pdfVectorPage, pageCount)
+			originalRGB := make([][]byte, pageCount)
+			originalAlpha := make([][]byte, pageCount)
+			for pageIndex := range pages {
+				originalRGB[pageIndex] = append([]byte(nil), rgb...)
+				alpha := make([]byte, width*height)
+				for i := range alpha {
+					alpha[i] = byte((i*13 + pageIndex*29) % 256)
+				}
+				originalAlpha[pageIndex] = alpha
+				pages[pageIndex].images = []pdfImageResource{{
+					Name: fmt.Sprintf("Im%d", pageIndex+1), Width: width, Height: height,
+					RGB: originalRGB[pageIndex], Alpha: alpha, ColorSpace: graphics.ImageColorSpaceRGB,
+				}}
+			}
+			b.ReportAllocs()
+			b.SetBytes(int64(pageCount * (len(rgb) + width*height)))
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				for pageIndex := range pages {
+					pages[pageIndex].images[0].RGB = originalRGB[pageIndex]
+					pages[pageIndex].images[0].Alpha = originalAlpha[pageIndex]
+				}
+				sharePDFPageImageSamples(pages)
+			}
+		})
+	}
+}
+

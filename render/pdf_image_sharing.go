@@ -30,9 +30,9 @@ type pdfImageSamplePlaneReference struct {
 }
 
 type pdfPageImageSampleSet struct {
-	shared     map[[32]byte][]pdfImageSampleReference
-	rgbPlanes  map[[32]byte][]pdfImageSamplePlaneReference
-	grayPlanes map[[32]byte][]pdfImageSamplePlaneReference
+	shared      map[[32]byte][]pdfImageSampleReference
+	rgbPlanes   map[[32]byte][]pdfImageSamplePlaneReference
+	grayPlanes  map[[32]byte][]pdfImageSamplePlaneReference
 	alphaPlanes map[[32]byte][]pdfImageSamplePlaneReference
 }
 

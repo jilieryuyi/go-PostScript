@@ -3939,3 +3939,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Implemented independent canonical backing-buffer indexes for RGB, Gray, and Alpha sample planes while preserving complete-image resource identity and separate soft-mask objects.
 - The same-RGB/different-Alpha regression now asserts shared RGB memory and distinct Alpha memory; the PDF serialization test still asserts independent object streams.
 - **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 3f3a23f; focused tests, full suite, and `go vet ./...` remain pending for this revision.
+
+
+
+## Increment 4552 — distinct-alpha performance coverage
+
+- Added a multi-page benchmark for identical RGB planes with distinct Alpha planes at 4/64/256 pages; records allocation counts and throughput.
+- **Validation:** benchmark and Go tests not executed in this session. The user's reported full-suite pass applies to parent commit 955f802c; latest changes remain unverified by Go execution.
