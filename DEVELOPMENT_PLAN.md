@@ -2157,3 +2157,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user's reported `go test ./... -json -timeout=300s` pass validates the preceding `main` revision `ddf59636d070cef49febe8b7048ee19079fc4a06` and therefore confirms Increment 4620. The new Increment 4621 test was added afterward and remains unvalidated.
 - **Status: IMPLEMENTED; VALIDATION PENDING.** Run the focused test and full suite on the new `main` HEAD.
 - Next: if the clipped RGB regression passes, extend equivalent clip/sample parity to reflected image masks and transparent samples; investigate any backend disagreement before expanding fixtures.
+
+
+## Increment 4622 — reflected/sheared imagemask clipping parity
+
+- Added `TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends` for an EPS image mask under a negative-determinant affine transform and active user-space clip.
+- The regression checks PNG opaque/transparent pixels and painted red color, SVG image clip attachment plus embedded PNG alpha, and PDF clip operators before painting plus the grayscale soft-mask resource.
+- The user reports `go test ./... -json -timeout=300s` passes on the prior HEAD `f366baf7c140d0ca43122ac14e1810c8ca488ead`, validating Increment 4621.
+- **Status: IMPLEMENTED; VALIDATION PENDING** for the newly added Increment 4622 test.
+- Next: validate this regression, then deepen cross-backend image-mask sample/polarity parity and add explicit reflected transparent RGB-image coverage.
