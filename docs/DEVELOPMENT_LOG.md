@@ -10472,3 +10472,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The test is committed; gofmt and Go test execution remain pending.
 
 - User reports `go test ./... -json -timeout=300s` passing with Increment 4556's two-page page-trailer regression included; Increment 4556 is recorded as complete.
+
+## 2026-12-27 — Increment 4557: page-trailer DSC line endings
+- Added a parser regression covering `%%PageBoundingBox: (atend)` and `%%PageHiResBoundingBox: (atend)` with trailer values under LF, CR-only, and CRLF line endings.
+- The test checks page-local integer bounds, fractional HiRes bounds, and the effective `PageBoundsAt` result.
+- Formatting and test execution remain pending.
