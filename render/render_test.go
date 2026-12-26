@@ -13301,3 +13301,111 @@ func TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends(t *testing.T) 
 	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples)) }
 	if !bytes.Equal(pdfSamples[0], []byte(want)) { t.Fatalf("PDF decoded gray samples = %v; want %v", pdfSamples[0], want) }
 }
+
+
+// Packed sub-byte DeviceGray samples use a fresh byte-aligned scanline for
+// each row, and Decode maps the normalized sample range into a fractional
+// gray interval consistently across raster and vector/document backends.
+func TestRenderEPSLevelTwoPackedGrayDecodeAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 3 2\n" +
+		"8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put " +
+		"dup /BitsPerComponent 2 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
+		"dup /ColorSpace /DeviceGray put dup /DataSource <18e4> put " +
+		"dup /Decode [0.25 0.75] put image\n%%EOF\n")
+	want := []uint8{64, 106, 149, 191, 149, 106}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{Width: 3, Height: 2}); err != nil {
+		t.Fatalf("RenderPNG(packed DeviceGray Decode): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for i, gray := range want {
+		got := color.RGBAModel.Convert(decodedPNG.At(i%3, i/3)).(color.RGBA)
+		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) {
+			t.Errorf("PNG pixel (%d,%d) = %+v; want gray %d", i%3, i/3, got, gray)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{Width: 3, Height: 2}); err != nil {
+		t.Fatalf("RenderJPEG(packed DeviceGray Decode): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	for i, gray := range want {
+		got := color.RGBAModel.Convert(decodedJPEG.At(i%3, i/3)).(color.RGBA)
+		for channel, value := range []uint8{got.R, got.G, got.B} {
+			if delta := absInt(int(value) - int(gray)); delta > 12 {
+				t.Errorf("JPEG pixel (%d,%d) channel %d = %d; want gray %d ±12", i%3, i/3, channel, value, gray)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{Width: 3, Height: 2}); err != nil {
+		t.Fatalf("RenderSVG(packed DeviceGray Decode): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	for i, gray := range want {
+		got := color.RGBAModel.Convert(svgImage.At(i%3, i/3)).(color.RGBA)
+		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) {
+			t.Errorf("SVG pixel (%d,%d) = %+v; want gray %d", i%3, i/3, got, gray)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{Width: 3, Height: 2}); err != nil {
+		t.Fatalf("RenderPDF(packed DeviceGray Decode): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples))
+	}
+	if !bytes.Equal(pdfSamples[0], want) {
+		t.Fatalf("PDF decoded DeviceGray samples = %v; want %v", pdfSamples[0], want)
+	}
+}
