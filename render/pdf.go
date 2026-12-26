@@ -36,6 +36,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	}
 	parsedSelection, err := parsePageSelection(selection)
 	if err != nil { return document.Info{}, err }
+	if err := validateRenderOptions(options); err != nil { return document.Info{}, err }
 	// Keep the shared interpreter canvas large enough for the selected
 	// page boxes. A page-local DSC box may extend beyond the document box;
 	// clipping it here would silently discard vector paint before PDF encoding.
