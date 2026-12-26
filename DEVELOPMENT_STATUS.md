@@ -4324,3 +4324,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user-reported full-suite pass on parent revision `ddf59636d070cef49febe8b7048ee19079fc4a06` validates Increment 4620. This new test commit is newer than that run.
 - **Status: COMMITTED; VALIDATION PENDING.** No claim is made that the new test or current HEAD passes until the focused and full test commands are run.
 - Next: validate the new test; then add reflected affine image-mask/alpha clipping coverage.
+
+
+## Increment 4622 — reflected/sheared imagemask clipping parity (2026-12-27)
+
+- Added a single-page EPS regression for a 2×2 imagemask with a reflected/sheared affine matrix and a rectangular clip.
+- PNG checks visible red opaque samples and transparent samples; SVG checks the image clip reference and alpha-bearing embedded PNG; PDF checks clipping before image paint and the DeviceGray soft-mask resource.
+- User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `f366baf7c140d0ca43122ac14e1810c8ca488ead`, confirming Increment 4621.
+- **Status: COMMITTED; VALIDATION PENDING** for the new regression on current HEAD.
+- Next: run focused and full tests, then extend reflected image-mask polarity/sample parity.
