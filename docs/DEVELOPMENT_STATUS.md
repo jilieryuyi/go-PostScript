@@ -11358,3 +11358,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added cross-backend regression for two pages whose integer and HiRes bounds are deferred to their own `%%PageTrailer` sections.
 - [x] User reports `go test ./... -json -timeout=300s` passed with the new page-trailer regression.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4557 — page-trailer DSC line endings
+- [x] Added LF, CR, and CRLF variants for deferred page BoundingBox and HiResBoundingBox trailer values.
+- [ ] Run gofmt, focused parser regression, and full Go suite.
+- **Status: TEST ADDED / VALIDATION PENDING.**
