@@ -274,6 +274,12 @@ func rasterAccentMask(glyphName string) [7]byte {
 		return [7]byte{0b00100, 0b00010}
 	case "Uhungarumlaut", "uhungarumlaut":
 		return [7]byte{0b01010, 0b01010}
+	case "Eth", "eth", "Thorn", "thorn":
+		return [7]byte{0, 0, 0, 0b11111, 0, 0, 0}
+	case "Oslash", "oslash":
+		return [7]byte{0b00010, 0b00100, 0b00100, 0b01000, 0b01000, 0b10000, 0b10000}
+	case "Lslash", "lslash":
+		return [7]byte{0, 0, 0, 0b00010, 0b00100, 0b01000, 0b10000}
 	default:
 		return [7]byte{}
 	}
@@ -521,6 +527,8 @@ var latinAccentMetricCodes = map[string]byte{
 	"Scaron": 'S', "scaron": 's', "Tcaron": 'T', "tcaron": 't',
 	"Uhungarumlaut": 'U', "uhungarumlaut": 'u',
 	"Zacute": 'Z', "zacute": 'z', "Zcaron": 'Z', "zcaron": 'z',
+	"Eth": 'D', "eth": 'd', "Thorn": 'P', "thorn": 'p',
+	"Oslash": 'O', "oslash": 'o', "Lslash": 'L', "lslash": 'l',
 }
 
 // glyphMetricCode returns an ASCII AFM lookup code when a Core 14 metric is
