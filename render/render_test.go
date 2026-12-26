@@ -18498,3 +18498,58 @@ func TestRenderRectStrokePreservesLineStyleAcrossBackends(t *testing.T) {
 		}
 	}
 }
+
+// TestRenderRectStrokePreservesDashPatternAcrossBackends verifies that rectstroke
+// expands the active dash pattern consistently instead of emitting a solid outline.
+func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 16
+1 setlinewidth
+0 setlinecap
+[3 2] 0 setdash
+2 4 12 6 rectstroke
+%%EOF
+`)
+
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render dashed rectstroke: %v", err)
+	}
+	pixels := surface.RGBA()
+	// The lower edge starts with a 3-unit on run, then a 2-unit gap.
+	for _, x := range []int{3, 8, 13} {
+		if got := pixels.RGBAAt(x, 12); got.A == 0 {
+			t.Errorf("expected dash-on pixel at (%d,12), got transparent", x)
+		}
+	}
+	for _, x := range []int{6, 11} {
+		if got := pixels.RGBAAt(x, 12); got.A != 0 {
+			t.Errorf("expected dash-off pixel at (%d,12), got %+v", x, got)
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG dashed rectstroke: %v", err)
+	}
+	svgSource := svg.String()
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted a native dash array instead of explicit dash runs: %s", svgSource)
+	}
+	if strings.Count(svgSource, "M ") < 4 {
+		t.Fatalf("SVG did not preserve multiple dashed rectangle edge runs: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF dashed rectstroke: %v", err)
+	}
+	pdfSource := pdf.String()
+	if strings.Contains(pdfSource, "] 0.000000 d") {
+		t.Fatalf("PDF emitted a native dash operator instead of explicit dash runs: %s", pdfSource)
+	}
+	if strings.Count(pdfSource, " m\\n") < 4 {
+		t.Fatalf("PDF did not preserve multiple dashed rectangle edge runs: %s", pdfSource)
+	}
+}
+
