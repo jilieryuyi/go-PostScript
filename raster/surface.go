@@ -55,7 +55,33 @@ func NewSurfaceWithLimit(width, height int, maxPixels int64) (*Surface, error) {
 	if int64(height) > maxInt/rowBytes {
 		return nil, ErrImageTooLarge
 	}
-	return &Surface{image: image.NewRGBA(image.Rect(0, 0, width, height))}, nil
+	return NewSurfaceWithBounds(image.Rect(0, 0, width, height), maxPixels)
+}
+
+// NewSurfaceWithBounds allocates a surface whose image bounds retain an absolute
+// device-space origin. The backing allocation is still limited by width*height.
+func NewSurfaceWithBounds(bounds image.Rectangle, maxPixels int64) (*Surface, error) {
+	if bounds.Empty() || maxPixels <= 0 {
+		return nil, ErrInvalidDimensions
+	}
+	maxInt := int64(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	width64 := int64(bounds.Max.X) - int64(bounds.Min.X)
+	height64 := int64(bounds.Max.Y) - int64(bounds.Min.Y)
+	if width64 <= 0 || height64 <= 0 || width64 > maxInt || height64 > maxInt {
+		return nil, ErrImageTooLarge
+	}
+	width, height := int(width64), int(height64)
+	if width64 > maxInt/height64 || width64*height64 > maxPixels ||
+		width64 > maxInt/4 || height64 > maxInt/(width64*4) {
+		return nil, ErrImageTooLarge
+	}
+	// Ensure image.Rectangle's coordinate arithmetic remains representable.
+	if int64(bounds.Min.X) < minInt || int64(bounds.Min.Y) < minInt ||
+		int64(bounds.Max.X) > maxInt || int64(bounds.Max.Y) > maxInt {
+		return nil, ErrImageTooLarge
+	}
+	return &Surface{image: image.NewRGBA(bounds)}, nil
 }
 
 // Bounds returns the surface bounds. A nil receiver returns an empty rectangle.
