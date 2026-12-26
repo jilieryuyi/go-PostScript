@@ -1236,3 +1236,11 @@ When a reported compiler line does not match the same line in the current main s
 ### Regression-fixture reliability
 
 Keep integration assertions tied to documented output contracts rather than incidental fixture colors. PostScript `concat` tests must supply the six-element transformation matrix as an array operand (`[a b c d tx ty] concat`); bare numeric operands are invalid for this operator.
+
+
+## Increment 4499 — rectstroke dash fidelity
+
+- Add cross-backend coverage for dashed rectangle outlines, including raster dash-on/dash-off samples and explicit SVG/PDF dash-run geometry.
+- Preserve the existing explicit-run vector backend strategy; do not emit native SVG `stroke-dasharray` or PDF dash operators for transformed paths.
+- Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokePreservesDashPatternAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
+- The user-reported full-suite pass predates this test-only increment; validation is pending.
