@@ -276,23 +276,26 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 	}
 	rasterOrigin := surfaceBounds
+	var pixelOffsetX, pixelOffsetY float64
 	if !selection.all {
-		// Keep the exact same world-to-device translation as a full render.
-		// The selected surface is shifted by an integral device-pixel offset,
-		// but reconstructing its document-space origin and multiplying it back
-		// by scale can introduce a subpixel CTM difference. That difference is
-		// visible on antialiased paths and transformed imagemasks.
+		// Keep the full-render sampling phase while translating it into the
+		// compact selected canvas. Reconstructing selected document bounds and
+		// multiplying them by scale can introduce subpixel CTM noise. The
+		// selected origin is an integral pixel offset from rasterOrigin, so
+		// subtract that integer from the full-render translation instead.
 		rasterOrigin = expandedPageBounds(metadata, documentBounds)
 		surfaceBounds, err = alignBoundsToRasterGrid(rasterOrigin, surfaceBounds, scaleX, scaleY)
 		if err != nil {
 			return nil, metadata, err
 		}
+		pixelOffsetX = math.Round((surfaceBounds.LLX - rasterOrigin.LLX) * scaleX)
+		pixelOffsetY = math.Round((rasterOrigin.URY - surfaceBounds.URY) * scaleY)
 	}
 	matrix := graphics.Matrix{
 		A:  scaleX,
 		D:  -scaleY,
-		TX: -rasterOrigin.LLX * scaleX,
-		TY: rasterOrigin.URY * scaleY,
+		TX: -rasterOrigin.LLX*scaleX - pixelOffsetX,
+		TY: rasterOrigin.URY*scaleY - pixelOffsetY,
 	}
 	if !finite(matrix.TX, matrix.TY) {
 		return nil, metadata, ErrInvalidOptions
