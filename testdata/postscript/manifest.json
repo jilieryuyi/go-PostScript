@@ -54,10 +54,16 @@
       "parse_tests": [
         "parser.TestParseSourcePublicDomainSimpleEPSCorpus"
       ],
+      "render_tests": [
+        "render.TestRenderPublicDomainSimpleEPSAcrossBackends"
+      ],
       "assertions": [
         "exactly nine top-level nodes",
         "five executable graphics operators in expected order",
-        "all root token spans reproduce original source bytes"
+        "all root token spans reproduce original source bytes",
+        "PNG and JPEG decode to 100x100 and contain painted diagonal-stroke pixels",
+        "SVG retains 100x100 page geometry and a black vector stroke",
+        "PDF retains a 100x100 MediaBox and diagonal stroke operator"
       ]
     },
     {
