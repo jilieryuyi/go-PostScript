@@ -379,6 +379,7 @@ func dscLineBounds(source []byte, start int) (lineEnd, next int) {
 
 func parseDSC(source []byte, info *Info) error {
 	currentPage := -1
+	pageOrdinals := make(map[int]struct{})
 	pagesDeclared := false
 	documentDepth := 0
 	// DSC comments may be followed by arbitrary binary payloads. A normal
@@ -430,6 +431,10 @@ func parseDSC(source []byte, info *Info) error {
 			if err != nil || ordinal < 1 {
 				return fmt.Errorf("%w: Page: invalid ordinal in %q", ErrInvalidDSC, value)
 			}
+			if _, exists := pageOrdinals[ordinal]; exists {
+				return fmt.Errorf("%w: Page: duplicate ordinal %d", ErrInvalidDSC, ordinal)
+			}
+			pageOrdinals[ordinal] = struct{}{}
 			label := strings.Join(fields[:len(fields)-1], " ")
 			info.PageDetails = append(info.PageDetails, Page{Label: label, Ordinal: ordinal})
 			currentPage = len(info.PageDetails) - 1
