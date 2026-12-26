@@ -4933,3 +4933,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added injected writer-error and short-write checks for PNG, JPEG, and PDF; existing SVG tests already cover both failure modes.
 - All writer-based backends now have regression coverage for propagating destination errors, including `io.ErrShortWrite`.
 - No production code changed. Validation pending: gofmt, focused/render tests, full suite, and go vet.
+
+
+## 2026-12-27 — page-selection and conversion regression validation update
+
+- The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout.
+- This report follows the recent page-selection work recorded in the development plan, including ordered PDF page selection, scalable overlap validation, and sparse PNG/JPEG selection-index allocation (Increments 4729–4733).
+- The report is recorded as **user-reported full-suite validation**; this GitHub-only session did not independently execute Go tests.
+- The reported result does not establish `go vet ./...`, gofmt cleanliness, or external visual-reference fidelity; those remain separate validation items.
+- Increment 4733 is therefore **COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE** for its test acceptance, with visual/corpus validation tracked separately.
