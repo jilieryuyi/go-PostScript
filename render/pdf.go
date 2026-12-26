@@ -1866,8 +1866,8 @@ func writeCompressedPDFRasterImageObject(output *bytes.Buffer, offsets []int, nu
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
 			for x := 0; x < bounds.Dx(); x++ {
 				offset := rowOffset + x*4
-				pixel := color.NRGBAModel.Convert(color.RGBA{R: pixels.Pix[offset], G: pixels.Pix[offset+1], B: pixels.Pix[offset+2], A: pixels.Pix[offset+3]}).(color.NRGBA)
-				row[x*3], row[x*3+1], row[x*3+2] = pixel.R, pixel.G, pixel.B
+				red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
+				row[x*3], row[x*3+1], row[x*3+2] = red, green, blue
 			}
 			if _, err := writer.Write(row); err != nil {
 				return err
@@ -2305,6 +2305,21 @@ func validPDFRGBAPixelBuffer(pixels *image.RGBA) bool {
 	return required <= int64(len(pixels.Pix))
 }
 
+
+// pdfUnpremultiplyRGBA converts premultiplied 8-bit RGBA samples to straight
+// RGB using the same integer rounding as color.NRGBAModel.Convert.
+func pdfUnpremultiplyRGBA(red, green, blue, alpha byte) (byte, byte, byte) {
+	if alpha == 0 {
+		return 0, 0, 0
+	}
+	if alpha == 255 {
+		return red, green, blue
+	}
+	return byte((uint32(red) * 0xffff / uint32(alpha)) >> 8),
+		byte((uint32(green) * 0xffff / uint32(alpha)) >> 8),
+		byte((uint32(blue) * 0xffff / uint32(alpha)) >> 8)
+}
+
 func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 	if !validPDFRGBAPixelBuffer(pixels) {
 		return nil, nil, ErrInvalidOptions
@@ -2323,19 +2338,16 @@ func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			offset := rowOffset + column*4
-			pixel := color.NRGBAModel.Convert(color.RGBA{
-				R: pixels.Pix[offset], G: pixels.Pix[offset+1],
-				B: pixels.Pix[offset+2], A: pixels.Pix[offset+3],
-			}).(color.NRGBA)
-			rgb[rgbOffset], rgb[rgbOffset+1], rgb[rgbOffset+2] = pixel.R, pixel.G, pixel.B
-			if pixel.A != 255 && alpha == nil {
+			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
+			rgb[rgbOffset], rgb[rgbOffset+1], rgb[rgbOffset+2] = red, green, blue
+			if pixels.Pix[offset+3] != 255 && alpha == nil {
 				alpha = make([]byte, pixelCount)
 				for index := 0; index < alphaOffset; index++ {
 					alpha[index] = 255
 				}
 			}
 			if alpha != nil {
-				alpha[alphaOffset] = pixel.A
+				alpha[alphaOffset] = pixels.Pix[offset+3]
 			}
 			rgbOffset += 3
 			alphaOffset++
@@ -2608,17 +2620,14 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			offset := rowOffset + column*4
-			pixel := color.NRGBAModel.Convert(color.RGBA{
-				R: pixels.Pix[offset], G: pixels.Pix[offset+1],
-				B: pixels.Pix[offset+2], A: pixels.Pix[offset+3],
-			}).(color.NRGBA)
+			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
 			if colorSpace == graphics.ImageColorSpaceGray {
-				sampleRow[column] = pixel.R
+				sampleRow[column] = red
 			} else {
-				offset := column * 3
-				sampleRow[offset], sampleRow[offset+1], sampleRow[offset+2] = pixel.R, pixel.G, pixel.B
+				sampleOffset := column * 3
+				sampleRow[sampleOffset], sampleRow[sampleOffset+1], sampleRow[sampleOffset+2] = red, green, blue
 			}
-			if pixel.A != 255 && !hasAlpha {
+			if pixels.Pix[offset+3] != 255 && !hasAlpha {
 				// Opaque images do not serialize an alpha plane. Avoid allocating
 				// or hashing one unless transparency is actually present.
 				hasAlpha = true
@@ -2632,7 +2641,7 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 				}
 			}
 			if hasAlpha {
-				alphaRow[column] = pixel.A
+				alphaRow[column] = pixels.Pix[offset+3]
 			}
 		}
 		_, _ = rgbHash.Write(sampleRow)
