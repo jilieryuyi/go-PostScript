@@ -87,3 +87,10 @@
 - Add a conversion regression that applies two successive `rectclip` operators and paints a full-page rectangle.
 - Verify PNG pixels are constrained to the intersection, SVG emits and chains both clip paths, and PDF emits both nonzero clipping operators.
 - Acceptance: focused EPS conversion test and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4340 — cover negative rectangle dimensions in EPS clipping
+
+- Add an EPS conversion regression for `rectclip` with a negative width, ensuring the rectangle remains geometrically valid rather than becoming an empty or inverted clip.
+- Verify raster pixels inside/outside the normalized rectangle and ensure SVG/PDF preserve clipping.
+- Acceptance: focused rectclip conversion tests and `go test ./... -json -timeout=300s`.
