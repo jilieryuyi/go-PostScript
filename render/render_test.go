@@ -18556,18 +18556,20 @@ func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
 // TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends verifies that
 // the temporary rectstroke matrix transforms dashed geometry in every backend.
 func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.T) {
-	makeSource := func(dash string) []byte {
+	makeSource := func(dash, matrix string) []byte {
 		return []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
 1 setlinewidth
 0 setlinecap
 ` + dash + `
-1 1 4 2 [0 1 -1 0 12 0] rectstroke
+1 1 4 2 ` + matrix + ` rectstroke
 %%EOF
 `)
 	}
-	dashedSource := makeSource("[3 2] 0 setdash")
-	solidSource := makeSource("[] 0 setdash")
+	rotation := "[0 1 -1 0 12 0]"
+	dashedSource := makeSource("[3 2] 0 setdash", rotation)
+	solidSource := makeSource("[] 0 setdash", rotation)
+	untransformedDashedSource := makeSource("[3 2] 0 setdash", "")
 
 	dashedRaster, _, err := Render(dashedSource, Options{})
 	if err != nil {
@@ -18593,6 +18595,13 @@ func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.
 	if dashedPixels == 0 || dashedPixels >= solidPixels {
 		t.Fatalf("matrix dashed rectstroke painted %d pixels; want a nonempty subset of solid outline (%d)", dashedPixels, solidPixels)
 	}
+	untransformedDashedRaster, _, err := Render(untransformedDashedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render untransformed dashed rectstroke: %v", err)
+	}
+	if bytes.Equal(dashedRaster.RGBA().Pix, untransformedDashedRaster.RGBA().Pix) {
+		t.Fatal("rectstroke optional matrix did not change dashed raster geometry")
+	}
 
 	var dashedSVG, solidSVG bytes.Buffer
 	if _, err := RenderSVG(dashedSource, &dashedSVG, Options{}); err != nil {
@@ -18601,7 +18610,14 @@ func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.
 	if _, err := RenderSVG(solidSource, &solidSVG, Options{}); err != nil {
 		t.Fatalf("RenderSVG matrix solid rectstroke: %v", err)
 	}
+	var untransformedDashedSVG bytes.Buffer
+	if _, err := RenderSVG(untransformedDashedSource, &untransformedDashedSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG untransformed dashed rectstroke: %v", err)
+	}
 	dashedSVGSource, solidSVGSource := dashedSVG.String(), solidSVG.String()
+	if dashedSVGSource == untransformedDashedSVG.String() {
+		t.Fatal("SVG backend ignored the rectstroke optional matrix")
+	}
 	if strings.Contains(dashedSVGSource, "stroke-dasharray=") {
 		t.Fatalf("SVG emitted native dash styling instead of transformed dash runs: %s", dashedSVGSource)
 	}
@@ -18616,7 +18632,14 @@ func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.
 	if _, err := RenderPDF(solidSource, &solidPDF, Options{}); err != nil {
 		t.Fatalf("RenderPDF matrix solid rectstroke: %v", err)
 	}
+	var untransformedDashedPDF bytes.Buffer
+	if _, err := RenderPDF(untransformedDashedSource, &untransformedDashedPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF untransformed dashed rectstroke: %v", err)
+	}
 	dashedPDFSource, solidPDFSource := dashedPDF.String(), solidPDF.String()
+	if dashedPDFSource == untransformedDashedPDF.String() {
+		t.Fatal("PDF backend ignored the rectstroke optional matrix")
+	}
 	if strings.Contains(dashedPDFSource, "] 0.000000 d") {
 		t.Fatalf("PDF emitted native dash styling instead of transformed dash runs: %s", dashedPDFSource)
 	}
