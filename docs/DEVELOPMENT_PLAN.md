@@ -11557,3 +11557,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Archive increment details in `docs/DEVELOPMENT_INCREMENT_4421.md`.
 - [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`; not run in this environment because the local container cannot resolve github.com.
 - [ ] Repair the underlying sample mismatch after inspecting the detailed failure output; do not mark the regression complete until tests pass.
+
+### Increment 4422 — PDF compressed-stream test fixtures
+
+- [x] Derive image and soft-mask fixture `/Length` values from the actual compressed sample buffers.
+- [x] Mutate the real compressed soft-mask stream for the invalid-length diagnostic case.
+- [x] Keep production PDF validation strict and unchanged.
+- [x] Record the correction in `docs/DEVELOPMENT_INCREMENT_4422.md`.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes` tests and `go test ./... -json -timeout=300s`; not run in this environment because the local container cannot resolve github.com.
