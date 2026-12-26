@@ -2818,3 +2818,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `render/svg_page_selection_test.go` to compare each selected SVG page byte-for-byte with its counterpart from `RenderSVGPages` using the same two-page fixture as the PDF regression: offset page bounds, independent clipping paths, sheared image-mask matrices, and opposite mask polarities.
 - The test also checks one-page selection metadata, well-formed XML, and the presence of an embedded PNG image resource. It exercises both page indices, covering the selected-page serialization path and page-local image snapshot reset.
 - The new test is committed but not executed in this environment. Run `go test ./render -run '^TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks$' -count=1`, followed by `go test ./... -json -timeout=300s`, before marking this increment validated.
+
+
+## Increment 4320 — verify public SVG selection API and requested order (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the prior main revision containing the clipped/sheared image-mask SVG parity test.
+- Strengthened `render/svg_page_selection_test.go` to exercise the exported `RenderSVGPageSelection` API rather than its internal helper. The regression still checks both single-page selections against the corresponding full-render SVG bytes and now also checks a multi-page `2,1` selection returns the documents in the exact requested order with matching page-count metadata.
+- This covers the public API used by the CLI, including selected-page event isolation and output ordering. No renderer implementation change was needed.
+- The new assertions have not been run in this environment. Validate with `go test ./render -run '^TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks$' -count=1`, then `go test ./... -json -timeout=300s`.
