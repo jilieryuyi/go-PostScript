@@ -1,3 +1,12 @@
+## Increment 4683 — verify singular-CTM collapsed strokes across output backends (2026-12-27)
+
+- Add one EPS integration fixture containing a nonzero user-space segment collapsed by a rank-one CTM, followed by a visible segment.
+- Validate raster output against the equivalent explicitly degenerate device-space reference for butt, round, and square caps.
+- Validate SVG and PDF output preserve the surviving geometry, active paint order, and finite serialized coordinates; reject NaN/Inf and unintended native dash delegation where the stroke is expanded by the renderer.
+- Where Poppler is available, rasterize the generated PDF and compare its visible geometry with the PNG reference using bounded edge tolerance rather than requiring byte identity across different rasterizers.
+- Keep unsupported singular vector transforms explicit; do not claim cross-backend visual parity from structural checks alone.
+- **Status: IN_PROGRESS. Validation pending.**
+
 ## Increment 4682 — verify collapsed stroke segments under singular CTMs (2026-12-27)
 
 - Add a rank-one affine transform that collapses a nonzero user-space segment to one device-space point while preserving the following segment.
