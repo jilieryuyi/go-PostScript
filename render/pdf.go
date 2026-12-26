@@ -3386,8 +3386,8 @@ func pdfFormatPreciseNumber(value float64) string {
 	// fractional coordinates are not discarded. Float64 carries at most 17
 	// significant decimal digits.
 	precision := 15
-	if exponent := int(math.Floor(math.Log10(math.Abs(value)))); exponent+4 > precision {
-		precision = exponent + 4
+	if exponent := int(math.Floor(math.Log10(math.Abs(value)))); exponent+5 > precision {
+		precision = exponent + 5
 		if precision > 17 {
 			precision = 17
 		}
