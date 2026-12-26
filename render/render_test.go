@@ -12517,6 +12517,97 @@ func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) 
 }
 
 
+func TestVectorBackendsPreserveOverlappingPartialAlphaImagePaintOrderPerPage(t *testing.T) {
+	pageSamples := [2][2]color.NRGBA{
+		{{R: 230, G: 40, B: 20, A: 128}, {R: 20, G: 80, B: 240, A: 96}},
+		{{R: 30, G: 210, B: 70, A: 160}, {R: 230, G: 190, B: 15, A: 64}},
+	}
+	for pageIndex, samples := range pageSamples {
+		operations := make([]graphics.ImageOperation, len(samples))
+		events := make([]paintEvent, len(samples))
+		want := make([]color.NRGBA, len(samples))
+		for index, sample := range samples {
+			pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			pixels.Set(0, 0, sample)
+			want[index] = color.NRGBAModel.Convert(pixels.At(0, 0)).(color.NRGBA)
+			operations[index] = graphics.ImageOperation{
+				Pixels: pixels,
+				Matrix: graphics.Matrix{A: 1, D: 1, TX: 0.25, TY: 0.25},
+			}
+			events[index] = paintEvent{sequence: uint64(index + 1), image: &operations[index]}
+		}
+
+		svg, err := renderSVGDocumentWithViewport(events, 1, 1, "", 1)
+		if err != nil {
+			t.Fatalf("page %d render SVG: %v", pageIndex+1, err)
+		}
+		decoder := xml.NewDecoder(bytes.NewReader(svg))
+		var svgSamples []color.NRGBA
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("page %d decode SVG: %v", pageIndex+1, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			var href string
+			for _, attribute := range element.Attr {
+				if attribute.Name.Local == "href" {
+					href = attribute.Value
+					break
+				}
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(href, prefix) {
+				t.Fatalf("page %d SVG image href = %q; want embedded PNG", pageIndex+1, href)
+			}
+			payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+			if decodeErr != nil {
+				t.Fatalf("page %d decode SVG image: %v", pageIndex+1, decodeErr)
+			}
+			embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+			if decodeErr != nil {
+				t.Fatalf("page %d decode embedded PNG: %v", pageIndex+1, decodeErr)
+			}
+			svgSamples = append(svgSamples, color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA))
+		}
+		if len(svgSamples) != len(want) {
+			t.Fatalf("page %d SVG image count = %d; want %d", pageIndex+1, len(svgSamples), len(want))
+		}
+		for index := range want {
+			if svgSamples[index] != want[index] {
+				t.Errorf("page %d SVG image %d = %+v; want %+v in paint order", pageIndex+1, index, svgSamples[index], want[index])
+			}
+		}
+
+		content, _, _, resources, err := pdfContentOrderedWithImages(events, 1, 1, 1, 1)
+		if err != nil {
+			t.Fatalf("page %d build PDF image resources: %v", pageIndex+1, err)
+		}
+		if len(resources) != len(want) {
+			t.Fatalf("page %d PDF image resources = %d; want %d", pageIndex+1, len(resources), len(want))
+		}
+		paintOne := bytes.Index(content, []byte("/Im1 Do"))
+		paintTwo := bytes.Index(content, []byte("/Im2 Do"))
+		if paintOne < 0 || paintTwo <= paintOne {
+			t.Fatalf("page %d PDF image paint order = %q; want Im1 then Im2", pageIndex+1, content)
+		}
+		for index, expected := range want {
+			if !bytes.Equal(resources[index].RGB, []byte{expected.R, expected.G, expected.B}) {
+				t.Errorf("page %d PDF image %d RGB = %v; want [%d %d %d]", pageIndex+1, index, resources[index].RGB, expected.R, expected.G, expected.B)
+			}
+			if !bytes.Equal(resources[index].Alpha, []byte{expected.A}) {
+				t.Errorf("page %d PDF image %d alpha = %v; want [%d]", pageIndex+1, index, resources[index].Alpha, expected.A)
+			}
+		}
+	}
+}
+
 func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T) {
 	samples := []color.NRGBA{
 		{R: 230, G: 70, B: 15, A: 128},
