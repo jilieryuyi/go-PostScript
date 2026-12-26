@@ -1672,3 +1672,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - The inspected digest already includes dimensions, color space, RGB/Gray sample digest, alpha digest, and alpha presence; this increment protects that correctness boundary without changing production logic.
 - **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 2fd13924. Run both new focused tests and the full suite plus `go vet ./...` on this revision. GitHub-only editing did not execute Go tests.
 - Next: evaluate safe independent RGB-plane sharing across distinct alpha masks, and validate PDF output with external readers where available.
+
+
+## Increment 4551 — independent PDF image sample-plane sharing
+
+- Extended the incremental page sample set with independent canonical indexes for RGB, Gray, and Alpha planes. Equal RGB planes now share backing memory even when their alpha masks differ; alpha planes remain separate unless their dimensions and bytes also match.
+- Complete image-resource matching remains keyed by dimensions, color space, and all sample planes, so independent plane sharing does not merge PDF image/soft-mask objects or alter page-local references.
+- Updated the distinct-alpha regression to require RGB-plane sharing while retaining distinct alpha backing arrays. Existing end-to-end PDF assertions continue to require two image objects and two independent soft masks with exact decoded samples.
+- **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 3f3a23f. No Go tests or vet were executed in this GitHub-only session.
+- Next: add coverage for equal Gray planes and equal Alpha planes shared across otherwise different image resources; measure retained-memory reduction on representative multi-page inputs.

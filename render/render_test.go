@@ -19944,8 +19944,8 @@ func TestPDFImageSampleSharingKeepsDistinctAlphaPlanesSeparate(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	set.sharePage(&first)
 	set.sharePage(&second)
-	if &first.images[0].RGB[0] == &second.images[0].RGB[0] {
-		t.Fatal("images with different alpha planes unexpectedly shared the complete RGB image resource")
+	if &first.images[0].RGB[0] != &second.images[0].RGB[0] {
+		t.Fatal("identical RGB planes were not shared independently of their alpha masks")
 	}
 	if &first.images[0].Alpha[0] == &second.images[0].Alpha[0] {
 		t.Fatal("images with different alpha planes unexpectedly shared alpha samples")
