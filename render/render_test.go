@@ -1958,6 +1958,38 @@ showpage
 		t.Fatal("second PNG page contains no painted pixels after continuing the current path across showpage")
 	}
 
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 100, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages preserving current path: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	countNonWhitePixels := func(data []byte) int {
+		t.Helper()
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page: %v", decodeErr)
+		}
+		nonWhite := 0
+		bounds := decoded.Bounds()
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, _ := decoded.At(x, y).RGBA()
+				if red < 0xf000 || green < 0xf000 || blue < 0xf000 {
+					nonWhite++
+				}
+			}
+		}
+		return nonWhite
+	}
+	if got := countNonWhitePixels(jpegPages[0]); got != 0 {
+		t.Fatalf("first JPEG page contains %d non-white pixels from an unfinished path; want 0", got)
+	}
+	if got := countNonWhitePixels(jpegPages[1]); got == 0 {
+		t.Fatal("second JPEG page contains no non-white pixels after continuing the current path across showpage")
+	}
+
 	var pdfOutput bytes.Buffer
 	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
 	if err != nil {
