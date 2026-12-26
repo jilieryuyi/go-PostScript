@@ -420,34 +420,54 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 
 func pageRasterScaleForSelection(info document.Info, documentBounds document.Box, options Options, selection pageSelection) (float64, float64, error) {
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 { pageCount = 1 }
+	if pageCount == 0 {
+		pageCount = 1
+	}
 	var scaleX, scaleY float64
+	dpi := options.DPI
+	if dpi == 0 {
+		dpi = 72
+	}
 	for index := 0; index < pageCount; index++ {
-		if !selection.contains(index) { continue }
+		if !selection.contains(index) {
+			continue
+		}
 		bounds, ok := info.PageBoundsAt(index)
 		if !ok {
 			bounds = documentBounds
 		}
-		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
-		if err != nil {
-			// Metadata may omit individual page boxes. The document box remains
-			// the defined fallback for raster delivery in that case.
-			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
-			if err != nil {
-				return 0, 0, err
-			}
-		}
-		if bounds.Width() <= 0 || bounds.Height() <= 0 {
+		if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
+			bounds.Width() <= 0 || bounds.Height() <= 0 {
 			return 0, 0, ErrMissingPageBounds
 		}
-		scaleX = math.Max(scaleX, float64(size.Width)/bounds.Width())
-		scaleY = math.Max(scaleY, float64(size.Height)/bounds.Height())
+
+		// Keep the interpreter's device scale tied to the requested geometry,
+		// not to RasterDimensionsAt's already-ceiled integer result. Deriving
+		// scale from ceil(width*dpi/72)/width can produce a value whose product
+		// is infinitesimally above an integer; clonePageSurface then applies
+		// ceil again and invents an extra edge pixel (notably for 9.5pt pages).
+		pageScaleX, pageScaleY := dpi/72, dpi/72
+		switch {
+		case options.Width > 0 && options.Height > 0:
+			pageScaleX = float64(options.Width) / bounds.Width()
+			pageScaleY = float64(options.Height) / bounds.Height()
+		case options.Width > 0:
+			pageScaleX = float64(options.Width) / bounds.Width()
+			pageScaleY = pageScaleX
+		case options.Height > 0:
+			pageScaleY = float64(options.Height) / bounds.Height()
+			pageScaleX = pageScaleY
+		}
+		scaleX = math.Max(scaleX, pageScaleX)
+		scaleY = math.Max(scaleY, pageScaleY)
 	}
 	if scaleX == 0 || scaleY == 0 {
 		// Keep invalid/out-of-range selections on the normal delivery path so
 		// the final page-count validation returns the page-selection error.
 		size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
-		if err != nil { return 0, 0, err }
+		if err != nil {
+			return 0, 0, err
+		}
 		scaleX = float64(size.Width) / documentBounds.Width()
 		scaleY = float64(size.Height) / documentBounds.Height()
 	}
