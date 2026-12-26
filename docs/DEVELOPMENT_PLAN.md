@@ -11663,3 +11663,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Measure existing combined-resource and multi-page PDF benchmarks with `-benchmem`.
 - **Validation:** implementation committed; post-change tests and benchmark measurements pending.
 - **Commits:** `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
+
+
+### Increment 4330 — preallocate directly discovered PDF alpha references
+
+- [x] Count discovered alpha keys from the fixed bitmap and ensure the page-local reference slice has sufficient capacity before appending.
+- [x] Keep direct token scanning, ascending key order, and shared ExtGState object allocation; do not reintroduce an intermediate key slice.
+- [x] Avoid repeated append growth when a page contains multiple distinct alpha values.
+- [ ] Run focused alpha-reference and multi-page PDF tests plus the full Go suite after this change.
+- [ ] Measure PDF resource benchmarks with `-benchmem` to confirm the allocation trade-off.
+- **Validation:** implementation committed; post-change tests and benchmark measurements pending.
+- **Commit:** `2e309dc51699e81f426d187abd053feacede746c`.
