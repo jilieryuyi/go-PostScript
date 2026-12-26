@@ -3981,3 +3981,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated tests to match the current digest-to-reference-slice map representation; removed stale references to `pdfImageSamplePlaneIndex`, `canonical`, and `collisions`.
 - Reworked collision-bucket regression to assert mismatching payloads are not reused and identical payloads in the same bucket are canonicalized.
 - Test execution remains pending; the user-reported failure occurred during test compilation with zero cases run.
+
+
+## 2026-12-26 — SVG combined affine paint regression
+
+- Added coverage for combined fill/stroke under a non-uniform stroke CTM with an active clip. Fill retains device-space geometry/clip; stroke path and clip are inverse-mapped and the stroke CTM is restored on the stroke element.
+- Asserted separate fill and stroke clip identifiers. Tests have not yet been executed on this revision.

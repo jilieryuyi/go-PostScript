@@ -17076,3 +17076,12 @@ The initial inventory note overstated the object package production-file count. 
 - This fixes the reported package compile errors without changing production behavior or weakening collision handling.
 - **Validation pending:** GitHub-only editing did not execute Go tests. Run `go test ./render -run 'TestPDFImageSamplePlaneIndexHandlesDigestCollisions|TestPDFPageImageSampleSet|TestPDFImageSampleSharing' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`.
 - Next: once the build is green, resume P0 affine-stroke consistency across Graphics, SVG, and PDF.
+
+
+## Increment 4558 — SVG combined affine fill/stroke clip-space regression
+
+- Added a focused SVG regression for a combined Fill+Stroke operation under a non-uniform affine stroke CTM with an active clip.
+- The test locks down the coordinate-space split: fill geometry and fill clip remain in device space; stroke geometry and its clip are inverse-mapped into stroke user space; the stroke CTM and original user-space width are then applied to the stroke element.
+- It also asserts distinct fill/stroke clip IDs so the inverse-mapped stroke clip cannot accidentally replace the fill clip.
+- **Validation pending:** this GitHub-only session cannot run Go tests. Run `go test ./render -run 'TestSVGCombinedAffineFillStrokeUsesSeparateClipSpaces|TestSVGStrokeUsesInverseMappedGeometryAndClip|TestSVGAffineStrokeExpandsDashesBeforeInverseMapping' -count=1`, then the full suite and `go vet ./...`.
+- Next: extend the same cross-backend matrix/clip assertions to rotated and sheared combined paints, then resume production fixes where a behavioral mismatch is demonstrated.

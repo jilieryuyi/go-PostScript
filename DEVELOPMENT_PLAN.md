@@ -1725,3 +1725,8 @@ The PDF image sample-sharing implementation now passes each initialized plane in
 ## Build-fix note — 2026-12-26 (sample-plane test index)
 
 The sample-plane production index is a map from digest to reference slices. Tests now use that exact representation and validate collision-bucket byte equality; the obsolete wrapper type is no longer referenced. Re-run focused render tests and the full suite before proceeding with affine-stroke implementation.
+
+
+## Latest P0 verification increment — 2026-12-26
+
+Increment 4558 adds SVG combined Fill+Stroke affine clip-space coverage. The regression verifies device-space fill, inverse-mapped stroke geometry and clip, restored stroke CTM, user-space width, and independent clip IDs. Validation is pending; after it passes, extend rotated/sheared combined paints and investigate only evidenced cross-backend mismatches.

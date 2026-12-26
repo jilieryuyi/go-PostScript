@@ -544,6 +544,46 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestSVGCombinedAffineFillStrokeUsesSeparateClipSpaces(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{
+			{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8},
+		}, Closed: true}},
+		ClipPaths: []graphics.ClipRegion{{
+			Path: []graphics.Subpath{{Points: []graphics.Point{
+				{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8},
+			}, Closed: true}},
+			Rule: graphics.ClipNonZero,
+		}},
+		Fill: true, Stroke: true,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: math.Sqrt2, VectorLineWidth: 1,
+		StrokeCTM: graphics.Matrix{A: 2, D: 1},
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 9); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := output.String()
+	for _, fragment := range []string{
+		"d=\"M 2.000000 3.000000 L 10.000000 3.000000 L 10.000000 8.000000 Z\" clip-path=\"url(#clip-9-fill-0)\"",
+		"d=\"M 1.000000 3.000000 L 5.000000 3.000000 L 5.000000 8.000000 Z\" clip-path=\"url(#clip-9-stroke-0)\"",
+		"d=\"M 0.000000 0.000000 L 10.000000 0.000000 L 10.000000 8.000000 Z\"",
+		"d=\"M 0.000000 0.000000 L 5.000000 0.000000 L 5.000000 8.000000 Z\"",
+		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
+		"stroke-width=\"1.000000\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG combined affine paint omitted %q: %s", fragment, svg)
+		}
+	}
+	if strings.Contains(svg, "clip-9-fill-0") && strings.Contains(svg, "clip-9-stroke-0") {
+		return
+	}
+	t.Fatalf("SVG combined affine paint did not keep independent fill/stroke clip identities: %s", svg)
+}
+
 func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
