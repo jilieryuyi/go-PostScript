@@ -17047,7 +17047,7 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Errorf("PDF has %d clipping operations before image paint; want both nested clips", got)
 	}
-	pdfMatrix := accumulatedPDFMatrixBeforePaint(t, pdf[:paint])
+	pdfMatrix := lastPDFImageMatrixBeforePaint(t, pdf[:paint])
 	// PDF stores image-space basis vectors in sample-pixel units, whereas SVG
 	// keeps the normalized image-space basis. Their device-space transforms
 	// must therefore agree after scaling each basis vector by image size.
