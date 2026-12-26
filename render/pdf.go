@@ -3298,27 +3298,26 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	return pdfContentOrderedWithImagesForPage(events, pixelWidth, pixelHeight, bounds, bounds)
 }
 
-func pdfFormatMatrixNumber(value float64) string {
+// pdfFormatPreciseNumber preserves finite float64 values in PDF matrices.
+// Keep the established six-decimal spelling when it round-trips exactly;
+// otherwise emit fixed-point digits so small scales and shears are not lost.
+func pdfFormatPreciseNumber(value float64) string {
 	if value == 0 {
 		return "0"
 	}
-	return fmt.Sprintf("%.6f", value)
-}
-
-// pdfFormatTextNumber preserves the full finite precision of PDF text matrices.
-// Glyph origins and advances accumulate across a run, so rounding each text
-// matrix component to six decimal places can visibly drift small or scaled text.
-func pdfFormatTextNumber(value float64) string {
-	if value == 0 {
-		return "0"
-	}
-	// Retain the established six-decimal spelling whenever it round-trips
-	// exactly; emit additional digits only when rounding would change a value.
 	formatted := fmt.Sprintf("%.6f", value)
 	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil && rounded == value {
 		return formatted
 	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
+func pdfFormatMatrixNumber(value float64) string {
+	return pdfFormatPreciseNumber(value)
+}
+
+func pdfFormatTextNumber(value float64) string {
+	return pdfFormatPreciseNumber(value)
 }
 
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
