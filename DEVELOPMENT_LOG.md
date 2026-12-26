@@ -17044,3 +17044,10 @@ The initial inventory note overstated the object package production-file count. 
 - The vector benchmark used `-benchtime=1x`; its timings are directional rather than stable performance estimates and should be rerun with a longer benchtime before drawing fine-grained timing conclusions.
 - Diagnosed the `BenchmarkResizePageRegionDirectVsCrop` failure: both branches passed a zero pixel budget into `NewSurfaceWithLimit`, which rejects non-positive limits. Changed both benchmark calls to use `raster.DefaultMaxPixels`. This is benchmark setup, not evidence of a production resize defect.
 - Commit: `ecc85eb1a3e2a2097f0d878a582c6d386e640d39`. Post-fix benchmark execution remains pending.
+
+
+## 2026-12-26 — selected PNG compact-canvas budget test API correction
+
+- Fixed `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary`: `RenderPNGPageSelection` returns encoded PNG byte slices (`[][]byte`), not `image.Image` values. The regression now uses `png.DecodeConfig` on the returned bytes and checks the encoded dimensions against the selected compact device bounds.
+- This preserves the exact pixel-budget boundary assertion and validates the externally observable PNG output dimensions without changing production rendering code.
+- GitHub `main` commit: f2353edb80cb02c911e8d10ccbb80310a4ef13a8. The GitHub editing environment does not provide a Go execution runtime; focused and full-suite validation must be recorded only after an actual Go test run.
