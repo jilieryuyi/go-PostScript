@@ -454,31 +454,55 @@ func resizePageSurface(source *raster.Surface, target image.Point, maxPixels int
 	dst := resized.RGBA()
 	sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
 	dw, dh := dst.Bounds().Dx(), dst.Bounds().Dy()
-	for y := 0; y < dh; y++ {
-		sy := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
-		if sy < 0 { sy = 0 }
-		if sy > float64(sh-1) { sy = float64(sh-1) }
-		y0 := int(math.Floor(sy))
-		y1 := minRenderInt(y0+1, sh-1)
-		fy := sy-float64(y0)
-		for x := 0; x < dw; x++ {
-			sx := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
-			if sx < 0 { sx = 0 }
-			if sx > float64(sw-1) { sx = float64(sw-1) }
-			x0 := int(math.Floor(sx))
-			x1 := minRenderInt(x0+1, sw-1)
-			fx := sx-float64(x0)
-			p00 := src.PixOffset(x0, y0)
-			p10 := src.PixOffset(x1, y0)
-			p01 := src.PixOffset(x0, y1)
-			p11 := src.PixOffset(x1, y1)
+
+	// Precompute axis coordinates once per output row/column rather than
+	// repeating floating-point mapping and clamping for every output pixel.
+	type axisSample struct {
+		first, second int
+		fraction      float64
+	}
+	xSamples := make([]axisSample, dw)
+	for x := range xSamples {
+		sourceX := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
+		if sourceX < 0 {
+			sourceX = 0
+		}
+		if sourceX > float64(sw-1) {
+			sourceX = float64(sw - 1)
+		}
+		first := int(math.Floor(sourceX))
+		xSamples[x] = axisSample{first: first, second: minRenderInt(first+1, sw-1), fraction: sourceX - float64(first)}
+	}
+	ySamples := make([]axisSample, dh)
+	for y := range ySamples {
+		sourceY := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
+		if sourceY < 0 {
+			sourceY = 0
+		}
+		if sourceY > float64(sh-1) {
+			sourceY = float64(sh - 1)
+		}
+		first := int(math.Floor(sourceY))
+		ySamples[y] = axisSample{first: first, second: minRenderInt(first+1, sh-1), fraction: sourceY - float64(first)}
+	}
+
+	for y, sampleY := range ySamples {
+		for x, sampleX := range xSamples {
+			p00 := src.PixOffset(sampleX.first, sampleY.first)
+			p10 := src.PixOffset(sampleX.second, sampleY.first)
+			p01 := src.PixOffset(sampleX.first, sampleY.second)
+			p11 := src.PixOffset(sampleX.second, sampleY.second)
 			out := dst.PixOffset(x, y)
 			for channel := 0; channel < 4; channel++ {
-				top := float64(src.Pix[p00+channel])*(1-fx) + float64(src.Pix[p10+channel])*fx
-				bottom := float64(src.Pix[p01+channel])*(1-fx) + float64(src.Pix[p11+channel])*fx
-				value := top*(1-fy) + bottom*fy
-				if value < 0 { value = 0 }
-				if value > 255 { value = 255 }
+				top := float64(src.Pix[p00+channel])*(1-sampleX.fraction) + float64(src.Pix[p10+channel])*sampleX.fraction
+				bottom := float64(src.Pix[p01+channel])*(1-sampleX.fraction) + float64(src.Pix[p11+channel])*sampleX.fraction
+				value := top*(1-sampleY.fraction) + bottom*sampleY.fraction
+				if value < 0 {
+					value = 0
+				}
+				if value > 255 {
+					value = 255
+				}
 				dst.Pix[out+channel] = uint8(math.Round(value))
 			}
 		}
