@@ -10470,3 +10470,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a two-page EPS/DSC end-to-end regression where both page-level bounding-box comments use `(atend)` and their actual values appear in the corresponding `%%PageTrailer` sections.
 - Asserted per-page HiRes geometry through `document.PageBoundsAt`, raster dimensions and paint colors, SVG viewBoxes, and PDF MediaBoxes.
 - The test is committed; gofmt and Go test execution remain pending.
+
+- User reports `go test ./... -json -timeout=300s` passing with Increment 4556's two-page page-trailer regression included; Increment 4556 is recorded as complete.
