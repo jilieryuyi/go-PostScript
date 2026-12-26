@@ -3329,6 +3329,51 @@ func TestAffineMiterVectorDegenerateAndNearReversal(t *testing.T) {
 	}
 }
 
+func TestAffineMiterVectorIsInvariantToSegmentScale(t *testing.T) {
+	tests := []struct {
+		name string
+		a, vertex, b Point
+	}{
+		{
+			name: "unit segments",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1, Y: 0}, b: Point{X: 1, Y: 1},
+		},
+		{
+			name: "unequal segment lengths",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 7, Y: 0}, b: Point{X: 7, Y: 11},
+		},
+		{
+			name: "very small coordinates",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1e-150, Y: 0}, b: Point{X: 1e-150, Y: 1e-150},
+		},
+		{
+			name: "very large coordinates",
+			a: Point{X: 0, Y: 0}, vertex: Point{X: 1e150, Y: 0}, b: Point{X: 1e150, Y: 1e150},
+		},
+	}
+
+	var wantX, wantY, wantRatio float64
+	for i, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			mx, my, ratio, ok := affineMiterVector(tc.a, tc.vertex, tc.b)
+			if !ok {
+				t.Fatal("affineMiterVector rejected a finite right-angle join")
+			}
+			if i == 0 {
+				wantX, wantY, wantRatio = mx, my, ratio
+				return
+			}
+			const tolerance = 1e-12
+			if math.Abs(mx-wantX) > tolerance ||
+				math.Abs(my-wantY) > tolerance ||
+				math.Abs(ratio-wantRatio) > tolerance {
+				t.Fatalf("miter vector = (%g, %g), ratio %g; want (%g, %g), ratio %g",
+					mx, my, ratio, wantX, wantY, wantRatio)
+			}
+		})
+	}
+}
+
 func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
 	surface, err := raster.NewSurface(17, 12)
 	if err != nil {
