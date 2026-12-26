@@ -5041,6 +5041,31 @@ func TestRasterAffineStrokeJoinsRespectDeviceSpaceClip(t *testing.T) {
 // TestRasterAffineRoundJoinMatchesInverseMappedCoverage checks the complete
 // pixel footprint of affine round joins against an independent user-space
 // geometry oracle, including both butt-capped segments meeting at the join.
+func TestWithinSquaredRadiusUsesULPBoundaryTolerance(t *testing.T) {
+	const radius = 2.0
+	radiusSquared := radius * radius
+
+	within := radiusSquared
+	for i := 0; i < 16; i++ {
+		within = math.Nextafter(within, math.Inf(1))
+	}
+	if distance := math.Sqrt(within); !withinSquaredRadius(distance, 0, radius) {
+		t.Fatalf("expected a boundary perturbation of 16 ULPs to remain covered")
+	}
+
+	outside := radiusSquared
+	for i := 0; i < 64; i++ {
+		outside = math.Nextafter(outside, math.Inf(1))
+	}
+	if distance := math.Sqrt(outside); withinSquaredRadius(distance, 0, radius) {
+		t.Fatalf("expected a boundary perturbation of 64 ULPs to remain outside")
+	}
+
+	if withinSquaredRadius(1, 0, 0) {
+		t.Fatal("zero-radius geometry must not acquire visible area")
+	}
+}
+
 func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 	transforms := []struct {
 		name   string
