@@ -18548,7 +18548,7 @@ func TestRenderRectStrokePreservesDashPatternAcrossBackends(t *testing.T) {
 	if strings.Contains(pdfSource, "] 0.000000 d") {
 		t.Fatalf("PDF emitted a native dash operator instead of explicit dash runs: %s", pdfSource)
 	}
-	if strings.Count(pdfSource, " m\\n") < 4 {
+	if strings.Count(pdfSource, " m\n") < 4 {
 		t.Fatalf("PDF did not preserve multiple dashed rectangle edge runs: %s", pdfSource)
 	}
 }
