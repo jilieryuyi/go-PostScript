@@ -11727,3 +11727,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Environment:** latest user test report remains blocked by insufficient space on `E:\\go-build`, with zero tests executed/failed.
 - **Commits:** `9046f2e`, `f037308`.
 - **Next feature area:** exact or better affine stroke handling in SVG/PDF under anisotropic scale and shear; scalar geometric-mean width is still an approximation.
+
+
+### Increment 4512 — add stable affine inverse primitive for vector backends
+
+- [x] Add graphics.Matrix.Inverse with normalized determinant calculation and explicit rejection of singular or non-finite transforms/results.
+- [x] Add round-trip coverage for translated, sheared affine coordinates and rejection cases for zero, singular, and non-finite matrices.
+- [ ] Integrate inverse-mapped device paths and clip geometry into SVG/PDF stroke serialization so the backend applies the original CTM to the pen rather than approximating it with a scalar geometric-mean width.
+- [ ] Add cross-backend regression cases for anisotropic scale, shear, rotation, dashed strokes, and clipping; run focused tests, full Go tests, and go vet ./....
+- **Validation:** source and regression test committed; local Go validation remains blocked by the user's full E:\\go-build cache volume (zero test cases executed/failed). GitHub Actions for Increment 4511 remains queued.
+- **Scope:** this is a reusable mathematical foundation only; it does not yet claim exact affine stroke output.
