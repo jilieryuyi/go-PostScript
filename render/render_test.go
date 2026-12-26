@@ -23553,3 +23553,48 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF delegated the clipped affine dash to native dash styling: %s", pdfSource)
 	}
 }
+
+func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 2, 1))
+	pixels.SetNRGBA(0, 0, color.NRGBA{R: 240, G: 30, B: 60, A: 255})
+	pixels.SetNRGBA(1, 0, color.NRGBA{R: 20, G: 180, B: 90, A: 96})
+
+	var output strings.Builder
+	if err := writeSVGPNGDataURI(&output, pixels); err != nil {
+		t.Fatalf("writeSVGPNGDataURI() error = %v", err)
+	}
+	const prefix = `href="data:image/png;base64,`
+	value := output.String()
+	if !strings.HasPrefix(value, prefix) || !strings.HasSuffix(value, `"`) {
+		t.Fatalf("invalid SVG PNG data URI framing: %q", value)
+	}
+	payload := strings.TrimSuffix(strings.TrimPrefix(value, prefix), `"`)
+	encoded, err := base64.StdEncoding.DecodeString(payload)
+	if err != nil {
+		t.Fatalf("decode base64 PNG payload: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	if decoded.Bounds().Dx() != 2 || decoded.Bounds().Dy() != 1 {
+		t.Fatalf("decoded PNG bounds = %v; want 2x1", decoded.Bounds())
+	}
+	for x := 0; x < 2; x++ {
+		got := color.NRGBAModel.Convert(decoded.At(x, 0)).(color.NRGBA)
+		want := pixels.NRGBAAt(x, 0)
+		if got != want {
+			t.Errorf("decoded pixel %d = %#v; want %#v", x, got, want)
+		}
+	}
+}
+
+func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
+	var output strings.Builder
+	if err := writeSVGPNGDataURI(&output, nil); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("nil image error = %v; want ErrInvalidOptions", err)
+	}
+	if err := writeSVGPNGDataURI(nil, image.NewRGBA(image.Rect(0, 0, 1, 1))); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("nil writer error = %v; want ErrInvalidOptions", err)
+	}
+}
