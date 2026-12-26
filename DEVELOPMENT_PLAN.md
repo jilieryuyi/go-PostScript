@@ -467,3 +467,10 @@
 ## Validation update — Increment 4382
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `1a4a053db8e2084e90e222aede6578665342f0c6`.
+
+
+## Increment 4383 — DOS EPS section-offset ordering
+
+- Add a valid DOS EPS fixture where WMF and TIFF previews precede the PostScript payload in physical file order.
+- Verify extraction honors all header offsets and returns only the embedded PostScript section, with a valid header checksum.
+- Run the focused document regression and complete Go suite before closing.
