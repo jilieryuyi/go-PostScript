@@ -890,6 +890,7 @@ func operatorImage(context *ExecutionContext) error {
 			imageWidth: int(w), imageHeight: int(h), imageBits: int(bits), imageChannels: 1,
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY}, imageBytes: int(required),
 			imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageOperandDepth: stack.Len() - 5,
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
 			return err
@@ -1039,6 +1040,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			imageWidth: int(width), imageHeight: int(height), imageBits: int(bits), imageChannels: channels,
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageOperandDepth: context.OperandStack.Len() - 1,
 			imageDecode: append([]float64(nil), decode...),
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
@@ -1224,6 +1226,7 @@ func operatorImageMask(context *ExecutionContext) error {
 			imageWidth: int(width), imageHeight: int(height), imageBits: 1, imageChannels: 1,
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageOperandDepth: stack.Len() - 5,
 			imageMask: true, imageMaskPolarity: polarity,
 			imageMaskColor: [4]uint8{paint.R, paint.G, paint.B, paint.A},
 		}
@@ -1331,6 +1334,7 @@ func operatorColorImage(context *ExecutionContext) error {
 			imageWidth: int(width), imageHeight: int(height), imageBits: int(bits), imageChannels: 3,
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageOperandDepth: stack.Len() - 7,
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
 			return err
@@ -1378,6 +1382,7 @@ func operatorColorImageMulti(context *ExecutionContext, stack *OperandStack, wid
 	marker := &executionMarker{
 		kind: markerImageSource, imageWidth: int(width), imageHeight: int(height),
 		imageBits: int(bits), imageChannels: 3, imageMulti: true,
+		imageOperandDepth: stack.Len() - 9,
 		imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 		imageBytes: int(planeBytes), imagePlaneBytes: int(planeBytes),
 	}
