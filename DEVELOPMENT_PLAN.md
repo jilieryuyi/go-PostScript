@@ -2184,3 +2184,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `351915f74a736678c10474dcb0dcbd25d0aa82e6`, validating Increment 4623. Increment 4624 was added afterward.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
 - Next: verify the focused polarity pair and full suite; if sample ordering differs, trace image orientation and soft-mask serialization rather than weakening the byte-level comparison.
+
+
+## Increment 4625 — reflected/sheared partial-alpha RGB sample parity
+
+- Added `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` with a 2×2 RGBA image containing four distinct RGB colors and non-binary alpha values (32, 64, 128, and 192).
+- The image uses a negative-determinant reflected/sheared affine matrix. The test decodes SVG's embedded PNG and compares every unassociated RGB and alpha sample against the original source, then checks the PDF image resource's RGB bytes and DeviceGray soft-mask bytes sample by sample.
+- The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `274aa2b22de38617c4d02cdaee4eff69d533b4e2`, validating Increment 4624. Increment 4625 was added afterward.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
+- Next: validate this fixture, then exercise the same partial-alpha source through raster PNG output and inspect the serialized PDF Flate streams end-to-end.
