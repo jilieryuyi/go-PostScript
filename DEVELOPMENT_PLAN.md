@@ -101,3 +101,10 @@
 - Add an EPS conversion regression that applies a non-orthogonal CTM before `rectclip`, proving the clip is formed from all four transformed rectangle corners rather than an axis-aligned device-space bounding box.
 - Check interior/exterior raster pixels and clipping serialization in SVG and PDF.
 - Acceptance: focused transformed-rectclip regression and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4342 — verify rectclip under a rotated CTM
+
+- Add an EPS conversion regression applying a quarter-turn rotation and translation before `rectclip`.
+- Verify a pixel within the transformed rectangle and a pixel outside it in PNG, and ensure SVG/PDF retain the rotated clipping geometry.
+- Acceptance: focused rotated-rectclip regression and `go test ./... -json -timeout=300s`.
