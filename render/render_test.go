@@ -22747,8 +22747,32 @@ newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath stroke
 			t.Errorf("SVG omitted closed-seam affine clip fragment %q: %s", fragment, svgSource)
 		}
 	}
-	if got := strings.Count(svgSource, "M "); got < 3 {
-		t.Errorf("SVG preserved only %d move subpaths including the clip; want the clip and multiple explicit dash runs: %s", got, svgSource)
+	decoder := xml.NewDecoder(strings.NewReader(svgSource))
+	strokeSubpaths, strokePathClipped := 0, false
+	for {
+		token, decodeErr := decoder.Token()
+		if decodeErr == io.EOF {
+			break
+		}
+		if decodeErr != nil {
+			t.Fatalf("decode clipped affine closed-seam SVG: %v", decodeErr)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok || start.Name.Local != "path" {
+			continue
+		}
+		attributes := make(map[string]string, len(start.Attr))
+		for _, attribute := range start.Attr {
+			attributes[attribute.Name.Local] = attribute.Value
+		}
+		if attributes["fill"] != "none" || attributes["stroke"] == "" {
+			continue
+		}
+		strokeSubpaths = strings.Count(attributes["d"], "M ")
+		strokePathClipped = attributes["clip-path"] != ""
+	}
+	if strokeSubpaths < 2 || !strokePathClipped {
+		t.Errorf("SVG stroke path has %d explicit dash subpaths and clipped=%t; want multiple explicit dash runs attached to the clip: %s", strokeSubpaths, strokePathClipped, svgSource)
 	}
 	if strings.Contains(svgSource, "stroke-dasharray=") {
 		t.Errorf("SVG delegated clipped affine closed dash to native dash styling: %s", svgSource)
@@ -22763,16 +22787,20 @@ newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath stroke
 		t.Fatalf("read PDF clipped affine closed-seam operators: %v", err)
 	}
 	clipIndex, strokeIndex := -1, -1
-	moveCount := 0
 	for index, operator := range operators {
-		if operator == "m" {
-			moveCount++
-		}
 		if index+1 < len(operators) && operator == "W" && operators[index+1] == "n" && clipIndex < 0 {
 			clipIndex = index
 		}
 		if operator == "S" && strokeIndex < 0 {
 			strokeIndex = index
+		}
+	}
+	strokeMoveCount := 0
+	if clipIndex >= 0 && strokeIndex > clipIndex {
+		for _, operator := range operators[clipIndex+2 : strokeIndex] {
+			if operator == "m" {
+				strokeMoveCount++
+			}
 		}
 	}
 	if !containsOperatorSequence(operators, "W", "n") ||
@@ -22782,8 +22810,8 @@ newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath stroke
 	if clipIndex < 0 || strokeIndex <= clipIndex {
 		t.Errorf("PDF did not apply its clip before stroking the dashed contour: clip operator index %d, stroke index %d; operators: %v", clipIndex, strokeIndex, operators)
 	}
-	if moveCount < 3 {
-		t.Errorf("PDF preserved only %d move subpaths including the clip; want the clip and multiple explicit dash runs: %v", moveCount, operators)
+	if strokeMoveCount < 2 {
+		t.Errorf("PDF stroke path contains only %d explicit dash subpaths after clipping; want multiple dash runs: %v", strokeMoveCount, operators)
 	}
 	if strings.Contains(pdf.String(), "[3.000000 2.000000] 0.000000 d") {
 		t.Errorf("PDF delegated clipped affine closed dash to native dash styling: %s", pdf.String())
