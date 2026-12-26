@@ -11203,3 +11203,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - This is user-reported validation; no independent Go test execution is claimed. The focused test was not separately reported.
 - Current PDF backend already has incremental cross-page sample sharing, shared PDF image/soft-mask/font/ToUnicode/alpha objects, and early release of page paint-event graphs.
 - Existing benchmarks cover multi-page repeated/unique image resources, large images, font/CMAP sharing, and combined resource sharing. Next change is gated on fresh `-benchmem` results rather than speculative buffering edits.
+
+
+## Increment 4326 — PDF page resource slice preallocation implemented; validation pending
+- `buildVectorPagesPDF` now preallocates page-local font, alpha, and image reference slices based on known counts, avoiding append-growth reallocations.
+- Alpha keys are computed once per page.
+- Canonical shared payloads and object serialization are unchanged.
+- Commit: `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
+- Post-change focused tests, full suite, and `-benchmem` measurements remain pending.
