@@ -7256,8 +7256,8 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	trailingRGB := append(append([]byte(nil), rgbSamples...), 0x00)
 	trailingRGBStream, trailingRGBOffsets := mutateObject(
 		7,
-		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(rgbSamples), string(rgbSamples)),
-		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(trailingRGB), string(trailingRGB)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(trailingRGB), string(trailingRGB)),
 	)
 	if err := validatePDFResourceObjectTypes(trailingRGBStream, trailingRGBOffsets, resources, len(trailingRGBStream)); err == nil {
 		t.Fatal("Flate image stream with trailing bytes after its zlib member was accepted")
