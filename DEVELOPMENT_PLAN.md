@@ -592,3 +592,11 @@
 - Use a non-zero source raster origin to ensure PDF XObject dimensions describe the compact image extent, not its device-space origin.
 - Record and guard the integer unpremultiplication behavior in the decoded RGB samples.
 - No production change unless these serializer contract assertions expose a mismatch.
+
+
+## Increment 4406 — raster PDF page image placement matrix fidelity
+
+- Extend the decoded raster-PDF integration regression to use a non-square 200×100 PDF page containing a 2×2 image.
+- Resolve the page's actual `/Contents` indirect object and assert the serialized content stream applies the exact expected scale matrix, invokes the page-local image XObject, and restores graphics state.
+- Assert the page `/MediaBox` matches the requested page dimensions while the image XObject retains its independent 2×2 pixel dimensions.
+- This separates page-space placement from image sample dimensions and catches regressions where valid image bytes are drawn at the wrong scale or omitted from the page.
