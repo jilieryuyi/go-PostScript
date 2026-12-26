@@ -10344,3 +10344,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Kept the existing key-discovery helpers intact for their direct behavior and tests. The follow-up commit makes the pointed-to object-number increment explicit for readability.
 - Commits: `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
 - Post-change focused/full tests and benchmark measurements remain pending.
+
+
+## 2026-12-26 — Increment 4330 preallocate direct PDF alpha references
+
+- User reports `go test ./... -json -timeout=300s` passes for Increment 4329 (`7b3e186d`, `f568e936`, and its documentation commits).
+- Review of the direct-append implementation found that it had removed the temporary alpha-key slice but had also left the page-local alpha-reference slice without the earlier exact-capacity allocation.
+- Updated `appendPDFAlphaReferences` to count set bits in its fixed 256-entry bitmap and grow the destination once to the required capacity before appending. This retains the no-intermediate-slice design and ascending resource order while avoiding repeated slice growth for pages with multiple alpha values.
+- Commit: `2e309dc51699e81f426d187abd053feacede746c`.
+- Focused/full tests and `-benchmem` measurements after this follow-up remain pending.
