@@ -16785,3 +16785,11 @@ The initial inventory note overstated the object package production-file count. 
 - Hardened both assertions to compare direct byte offsets in the extracted content stream (` f `, `/Im1 Do`, ` BT `) rather than token indices.
 - No renderer production code changed; the observed PDF stream already shows the expected drawing sequence.
 - Awaiting focused and full-suite verification on the new commit.
+
+## 2026-12-26 — Increment 4370: blank pages plus final implicit page
+
+- Added TestSelectedBackendsCombineExplicitBlankPagesAndFinalUndeliveredPaintedPage: two explicit blank pages (one containing only graphics-state changes) precede a visibly painted final page without `showpage`.
+- Compared selected page outputs against full renders for PNG, JPEG, SVG, and PDF across individual page selections and a full range; PDF comparisons use each page's content stream.
+- Added TestStateOnlyTrailingContentDoesNotCreateUndeliveredPage: state changes and an unpainted path after the final explicit `showpage` must not create a phantom page. Verified page counts for raster/SVG/PDF and rejection of selected page 2.
+- No production renderer code changed; these tests codify the current distinction between delivered blank pages, paint-bearing implicit final pages, and state-only trailing execution.
+- Validation is pending on this exact commit; the preceding user-reported full-suite pass is a pre-change baseline.
