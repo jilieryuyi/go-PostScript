@@ -17633,3 +17633,11 @@ The initial inventory note overstated the object package production-file count. 
 - It now parses each page dictionary's `/Contents n 0 R` reference and inspects the referenced content stream rather than relying on fixed object numbers. This prevents unrelated resource-allocation changes from invalidating the test.
 - Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
 - **Increment 4636 validation: pending** a test run against this commit.
+
+
+## 2026-12-27 — Increment 4636 validation and Increment 4637
+
+- User reports `go test ./... -json -timeout=300s` passes with Increment 4636's PDF page-dictionary-based content stream lookup present. Marked Increment 4636 completed based on this user-reported result; no independent test execution is claimed.
+- Added PNG raster coverage to the current-path-across-`showpage` regression. It decodes both PNG pages and counts non-transparent pixels, asserting no premature paint on page one and visible path paint on page two.
+- Increment 4637 commit: `61b361e93768afd355fcbea38f957cda862ec709`.
+- **Increment 4637 validation: pending** a test run against this commit.
