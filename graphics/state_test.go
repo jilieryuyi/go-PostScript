@@ -991,6 +991,58 @@ func TestDashPathExpandsOddLengthPatternAsRepeatedAlternation(t *testing.T) {
 	}
 }
 
+func TestDashPathZeroLengthEntriesAtExactPhaseBoundaries(t *testing.T) {
+	path := Subpath{Points: []Point{{0, 2}, {12, 2}}}
+	tests := []struct {
+		name string
+		phase float64
+		want []Subpath
+	}{
+		{name: "after initial zero on and first off", phase: 2, want: []Subpath{
+			{Points: []Point{{0, 2}, {3, 2}}},
+			{Points: []Point{{4, 2}, {7, 2}}},
+			{Points: []Point{{8, 2}, {11, 2}}},
+		}},
+		{name: "after positive on before trailing off", phase: 5, want: []Subpath{
+			{Points: []Point{{3, 2}, {6, 2}}},
+			{Points: []Point{{9, 2}, {12, 2}}},
+		}},
+		{name: "exactly one complete cycle", phase: 6, want: []Subpath{
+			{Points: []Point{{2, 2}, {5, 2}}},
+			{Points: []Point{{8, 2}, {11, 2}}},
+		}},
+		{name: "negative phase at zero-entry boundary", phase: -4, want: []Subpath{
+			{Points: []Point{{0, 2}, {3, 2}}},
+			{Points: []Point{{4, 2}, {7, 2}}},
+			{Points: []Point{{8, 2}, {11, 2}}},
+		}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, native := range []bool{false, true} {
+				variant := "flattened"
+				candidate := path
+				if native {
+					variant = "native line"
+					candidate.Segments = []PathSegment{{Command: PathSegmentLine, End: Point{12, 2}}}
+				}
+				t.Run(variant, func(t *testing.T) {
+					got := DashPath([]Subpath{candidate}, []float64{0, 2, 3, 1}, tc.phase, Identity())
+					if len(got) != len(tc.want) {
+						t.Fatalf("phase %g produced %d runs; want %d: %+v", tc.phase, len(got), len(tc.want), got)
+					}
+					for i := range tc.want {
+						if len(got[i].Points) != 2 || math.Abs(got[i].Points[0].X-tc.want[i].Points[0].X)>1e-9 ||
+							math.Abs(got[i].Points[1].X-tc.want[i].Points[1].X)>1e-9 {
+							t.Fatalf("phase %g run %d = %+v; want %+v", tc.phase, i, got[i], tc.want[i])
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestDashPathZeroLengthEntriesPreserveAlternation(t *testing.T) {
 	tests := []struct {
 		name    string
