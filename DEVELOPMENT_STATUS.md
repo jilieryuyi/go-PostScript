@@ -3772,3 +3772,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Tests exact compact-canvas pixel budget success, expected selected dimensions, and `raster.ErrImageTooLarge` one pixel below the limit while the full document canvas exceeds the budget.
 - Commit: `f24cb5d0ca214c4a2ac70ab8e07525ad37095399`.
 - The user's full-suite pass applies to the parent revision (Increment 4535), not this new test. Focused/full tests and `go vet ./...` remain pending.
+
+## Validation update — Increment 4536
+
+- **Status: USER-REPORTED FAILURE; TEST FIX COMMITTED, VALIDATION PENDING.**
+- User reported `TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin` failed because the test set `MaxPixels: 1024`, while the correctly outward-rounded compact device rectangle is 45×45 = 2,025 pixels.
+- The error is consistent with the renderer's MaxPixels contract: intermediate shared canvas allocation is based on outward-rounded device bounds, before page-local 44×44 resampling.
+- Corrected the test budget to 2,025 and added an explanatory comment. This still forces compact rendering because the full document surface is much larger.
+- Fix commit: `bc0ab127b8c260d85312f2b466dede5a6142af01`.
+- The user-reported failure applies to the earlier test configuration. The corrected test and the new Increment 4536 budget test remain unverified until the focused and full suites are rerun.
