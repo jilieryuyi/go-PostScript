@@ -11219,3 +11219,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing tests cover alpha token filtering, invalid names, duplicates, and deterministic order.
 - Commit: `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
 - Post-change focused tests, full suite, and `-benchmem` measurements are pending.
+
+
+## Increment 4328 — PDF content-token reuse implemented; validation pending
+- Vector PDF serialization now tokenizes each page content stream once and shares the tokens across image/font/alpha validation and alpha resource-key discovery.
+- Existing byte-slice helper functions remain as wrappers, preserving their API and direct test coverage.
+- Commit: `efd08f7c97963e63aa293268b8263c28166ec8a8`.
+- Focused tests, full suite, and `-benchmem` measurements after this commit are pending.
