@@ -4994,3 +4994,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reports `go test ./... -json -timeout=300s` passes on main at `66070bed6100c33203d73b1d4b4b2f912eb51641`, which includes the sparse-vs-all index allocation benchmark but predates this descending-order benchmark.
 - Added `BenchmarkParsePageSelectionDescendingRanges` at 16, 256, and 4096 ranges. Unlike the existing ascending inputs, these force the parser's sorted lookup index to reorder the caller's reverse-ordered ranges.
 - The new benchmark and full suite on its commit remain pending execution; no timing or allocation measurements are claimed.
+
+
+## 2026-12-27 — selected page-bounds traversal optimization
+
+- User reports `go test ./... -json -timeout=300s` passes on main at `ba6a35d620eb8c779323d5a5512ea87f078e4aa1`. This predates the current production change.
+- Updated `expandedPageBoundsForSelection` to iterate explicit selected ranges directly instead of scanning every page and testing membership. Full-document selections still visit every page.
+- Retained document-bounds fallback for missing/invalid page bounds and selections extending beyond available page metadata.
+- Added a regression test for unordered sparse selection and out-of-range fallback, plus a benchmark comparing 3 selected pages with all 100,000 pages.
+- The production change, new test, benchmark, and full suite remain pending execution on this revision; no speedup figures are claimed.
