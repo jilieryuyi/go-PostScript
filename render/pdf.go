@@ -964,6 +964,42 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return ErrInvalidOptions
 	}
+	// decodeFlateStream returns the exact decoded sample bytes from a
+	// validated direct-length Flate stream. Stream boundaries are derived
+	// from /Length, never by searching binary payloads for endstream.
+	decodeFlateStream := func(body []byte) ([]byte, error) {
+		lengthIndex := bytes.Index(body, []byte("/Length "))
+		streamIndex := bytes.Index(body, []byte("\\nstream\\n"))
+		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
+			return nil, ErrInvalidOptions
+		}
+		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamIndex]))
+		if len(fields) == 0 {
+			return nil, ErrInvalidOptions
+		}
+		declared, err := strconv.Atoi(fields[0])
+		if err != nil || declared < 0 {
+			return nil, ErrInvalidOptions
+		}
+		start := streamIndex + len("\\nstream\\n")
+		end := start + declared
+		if end < start || end > len(body) {
+			return nil, ErrInvalidOptions
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(body[start:end]))
+		if err != nil {
+			return nil, err
+		}
+		decoded, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			return nil, readErr
+		}
+		if closeErr != nil {
+			return nil, closeErr
+		}
+		return decoded, nil
+	}
 	type pdfObjectExtent struct {
 		number int
 		start  int
@@ -1529,6 +1565,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
+			decodedSamples, decodeErr := decodeFlateStream(body)
+			expectedSamples := image.RGB
+			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				expectedSamples = image.Gray
+			}
+			if decodeErr != nil || !bytes.Equal(decodedSamples, expectedSamples) {
+				return fmt.Errorf("image object %d decoded samples do not match source samples: %w", image.ObjectNumber, ErrInvalidOptions)
+			}
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
 				softMaskReference := []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))
@@ -1557,6 +1601,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
 						maskSubtypeKeys, maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
 						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
+				}
+				decodedMask, maskDecodeErr := decodeFlateStream(mask)
+				if maskDecodeErr != nil || !bytes.Equal(decodedMask, image.Alpha) {
+					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
 			} else if len(image.Alpha) != 0 {
 				return fmt.Errorf("image object %d has %d alpha samples but no soft-mask object: %w",
