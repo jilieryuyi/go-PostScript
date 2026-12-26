@@ -1,3 +1,10 @@
+## Increment 4656 — affine miter-limit fallback regression (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passes on the preceding main revision, including the affine square-cap geometry fix and its diagnostic assertion.
+- Added `TestRasterAffineMiterLimitBevelsTransformedJoin` for both non-uniform shear and reflected shear. It samples a device pixel inside the permitted 90-degree miter wedge but outside the bevel fallback, and checks both sides of the PostScript miter-limit threshold.
+- The new test change is **PENDING VALIDATION**. The user-reported pass predates this test addition. Do not claim the new test or current HEAD passes until rerun.
+- `go vet ./...` and independent SVG/PDF visual/reference comparisons remain outstanding.
+
 ## Increment 4655 — affine square-cap mismatch diagnostics (2026-12-27)
 
 - The latest user-reported regression still fails only in square-cap subtests for non-uniform scale, shear, and reflected shear.
