@@ -372,6 +372,30 @@ func TestPageBoundsAtAndRasterDimensionsAt(t *testing.T) {
 	}
 }
 
+func TestPageBoundsAtFallsBackToDocumentHiResBounds(t *testing.T) {
+	documentBounds := Box{LLX: 0, LLY: 0, URX: 100, URY: 100}
+	documentHiRes := Box{LLX: 0.25, LLY: 1.5, URX: 100.75, URY: 80.5}
+	pageBounds := Box{LLX: 10, LLY: 20, URX: 40, URY: 60}
+	info := Info{
+		BoundingBox:     &documentBounds,
+		HiResBoundingBox: &documentHiRes,
+		PageDetails: []Page{
+			{Ordinal: 1},
+			{Ordinal: 2, BoundingBox: &pageBounds},
+		},
+	}
+
+	if got, ok := info.PageBoundsAt(0); !ok || got != documentHiRes {
+		t.Fatalf("PageBoundsAt(0) = %+v, %v; want document HiResBoundingBox %+v", got, ok, documentHiRes)
+	}
+	if got, err := info.RasterDimensionsAt(0, 72, 0, 0); err != nil || got != (RasterSize{Width: 101, Height: 79}) {
+		t.Errorf("RasterDimensionsAt(0) = %+v, %v; want 101x79 from document HiResBoundingBox", got, err)
+	}
+	if got, ok := info.PageBoundsAt(1); !ok || got != pageBounds {
+		t.Fatalf("PageBoundsAt(1) = %+v, %v; want page-local integer bounds %+v", got, ok, pageBounds)
+	}
+}
+
 func TestPageBoundsAtFallsBackToDocumentBoundsWithoutPageDSC(t *testing.T) {
 	bounds := Box{LLX: 2, LLY: 3, URX: 42, URY: 33}
 	info := Info{BoundingBox: &bounds}
