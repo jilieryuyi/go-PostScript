@@ -1,3 +1,15 @@
+## Increment 4543 — selected PDF ligature ToUnicode isolation (2026-12-26)
+
+- Added `TestRenderPDFPageSelectionPreservesLigatureToUnicode`.
+- The two-page fixture maps byte 0x41 to `f_f_i` on page 1 and `f_f_l` on page 2. Selecting either page must emit exactly one font and ToUnicode reference, preserve its own multi-scalar Unicode mapping, and exclude the other page's glyph/mapping.
+- **Status: COMMITTED; VALIDATION PENDING.** Increment 4542's full-suite pass is user-reported and predates this new test.
+- **Next:** run the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4542
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with the selected-page custom encoding/ToUnicode regression present.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4542 — selected PDF custom font encoding and ToUnicode (2026-12-26)
 
 - Added `TestRenderPDFPageSelectionPreservesCustomEncodingAndToUnicode`.
