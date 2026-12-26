@@ -2560,3 +2560,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This checks the complete footprint, including both stroke boundaries and butt-cap endpoints, instead of sampling only one inside and one outside pixel.
 - The test uses transforms whose normal-direction scale keeps the half-width above the raster backend's subpixel coverage floor, so the oracle checks the geometric stroke rather than its minimum-coverage policy.
 - **Validation pending:** the user-reported full-suite pass preceded this test addition; rerun the focused test and full Go suite. No independent Go execution or gofmt is claimed in this GitHub editing session.
+
+## Increment 4652 — affine raster cap-footprint oracle (2026-12-27)
+
+- Extended TestRasterAffineStrokeMatchesInverseMappedCoverage from butt caps to all PostScript cap styles: butt, round, and square.
+- The independent oracle now checks endpoint geometry as well as stroke width under non-uniform scale, shear, and reflected shear.
+- Round caps are checked against endpoint disks; square caps extend by the original user-space half-width; butt caps remain bounded at the endpoints.
+- **Validation pending:** the user's previous full-suite pass predates Increments 4651 and 4652. Rerun the focused regression and full suite in a Go-capable checkout.
