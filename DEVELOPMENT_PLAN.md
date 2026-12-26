@@ -888,3 +888,11 @@
 - Commit: `81586d36d203acf1ad94c44ff54f1ceadf309157` (`test(render): keep document box integer in compact selection fixture`).
 - Validation: source reviewed; focused and full Go tests not run in this environment. This is a fixture isolation attempt, not a claim that the underlying document-level HiRes discrepancy is resolved.
 - Next: run the focused test. If it advances, diagnose any subsequent failure. Separately add a document-level HiRes load-program regression to locate the metadata/program-loading discrepancy instead of hiding it.
+
+
+## Increment 4443 — exercise compact-page fixture through LoadProgram
+
+- Extended the compact selected-page regression's preflight to call `document.LoadProgram(source)` after checking the parsed document and page bounds. This explicitly exercises the same parse-plus-PostScript-program loading API used by the renderer before invoking PNG/JPEG selection.
+- Together with the integer document box and fractional page-local HiRes boxes, this distinguishes a metadata-only parse success from a complete program-load success and gives a precise earlier failure location if the two paths diverge.
+- Commit: `e87a6e9ab47648de6315bb4ab5aec8189739a281`.
+- Validation remains pending; no Go runtime is available in this editing environment.
