@@ -1,3 +1,12 @@
+## Increment 4225 — procedure-backed Level 2 EPS image across output backends (2026-12-26)
+
+- **Status:** CROSS-BACKEND REGRESSION TEST COMMITTED; NEW TEST AWAITS LOCAL EXECUTION.
+- User reported `go test ./... -json -timeout=300s` passed on Increment 4224's base commit `e35fbf42f8eb25cef017199abe323ed56f3bebf8`; that result predates the current test addition.
+- Added a source-driven EPS fixture whose Level 2 `ImageType 1` DeviceRGB dictionary uses an executable procedure for `/DataSource` and component-specific `/Decode` pairs.
+- The new integration test renders the same EPS through PNG, JPEG, SVG, and PDF. It decodes the raster outputs and SVG's embedded PNG, and inflates the PDF DeviceRGB image stream to assert the decoded component samples.
+- This complements the existing string-backed Level 2 cross-backend regression and verifies the procedure continuation path reaches all four public output APIs.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderEPSLevelTwoRGBProcedureImageAcrossBackends -count=1`, and `go test ./... -json -timeout=300s` against the new head.
+- **Next:** add multi-row/multi-chunk procedure-backed EPS fixtures, including byte-aligned packed samples and page-local image resources; then compare multi-page outputs across raster and vector backends.
 ## Increment 4224 — exact-length collection for procedure-backed Level 2 images (2026-12-26)
 
 - **Status:** REGRESSION TESTS AND SUPPORT DOCUMENTATION COMMITTED; NEW TESTS AWAIT LOCAL EXECUTION.
