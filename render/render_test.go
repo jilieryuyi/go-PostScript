@@ -2476,6 +2476,57 @@ func TestVectorBackendsPreserveStrokeLineJoin(t *testing.T) {
 	if !containsOperatorSequence(operators,"2","j"){t.Fatalf("PDF omitted bevel line join operator: %v",operators)}
 }
 
+func TestVectorBackendsPreserveMiterLimitUnderAffineCTMs(t *testing.T) {
+	transforms := []struct {
+		name   string
+		matrix string
+	}{
+		{name: "identity", matrix: ""},
+		{name: "reflected", matrix: "[-1 0 0 1 20 0] concat"},
+		{name: "sheared", matrix: "[1 0.5 0.25 1 1 0] concat"},
+	}
+	limits := []struct {
+		name    string
+		command string
+		want    string
+	}{
+		{name: "default", want: "10.000000"},
+		{name: "custom", command: "12 setmiterlimit", want: "12.000000"},
+	}
+
+	for _, transform := range transforms {
+		for _, limit := range limits {
+			t.Run(transform.name+"/"+limit.name, func(t *testing.T) {
+				source := []byte(fmt.Sprintf(
+					"%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 20 20\n%s\n4 setlinewidth 0 setlinejoin %s\nnewpath 3 3 moveto 8 11 lineto 13 3 lineto stroke\n",
+					transform.matrix, limit.command,
+				))
+
+				var svg bytes.Buffer
+				if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+					t.Fatalf("RenderSVG: %v", err)
+				}
+				expectedSVG := fmt.Sprintf("stroke-miterlimit=\"%s\"", limit.want)
+				if !strings.Contains(svg.String(), expectedSVG) {
+					t.Fatalf("SVG omitted miter limit %s under %s CTM: %s", limit.want, transform.name, svg.String())
+				}
+
+				var pdf bytes.Buffer
+				if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+					t.Fatalf("RenderPDF: %v", err)
+				}
+				operators, err := pdfContentOperators(pdf.String())
+				if err != nil {
+					t.Fatalf("PDF content operators: %v", err)
+				}
+				if !containsOperatorSequence(operators, limit.want, "M") {
+					t.Fatalf("PDF omitted miter limit %s under %s CTM: %v", limit.want, transform.name, operators)
+				}
+			})
+		}
+	}
+}
+
 func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
 	var svg bytes.Buffer
