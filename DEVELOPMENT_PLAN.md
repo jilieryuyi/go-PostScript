@@ -31289,3 +31289,23 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Expected impact:** Retains full-document sampling semantics while reducing selected-render metadata traversal from two full-document passes to one, in addition to the selected-range pass.
+
+
+## 2026-12-27 — Increment 4745 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing the combined raster geometry traversal and its parity test.
+- [x] Record this as user-reported validation for the pre-follow-up revision; it does not validate the subsequent fallback hardening or benchmark additions.
+- [ ] Re-run focused geometry/selection tests and the full suite on the latest revision.
+- **Status: TEST-VALIDATED (USER-REPORTED); latest follow-up changes pending validation.**
+
+
+## Increment 4746 — harden invalid page geometry fallback and benchmark combined traversal
+
+- [x] Make combined document geometry use the document bounds when a page-local box is missing, non-finite, or degenerate.
+- [x] Apply the same page-box validation in selection-local raster scale calculation to avoid NaN/infinite scales.
+- [x] Add a regression asserting invalid page-local bounds fall back to the document box and retain a finite unit scale.
+- [x] Add a 100,000-page benchmark comparing the combined one-pass geometry calculation with separate bounds and scale traversals.
+- [ ] Run focused geometry and selected-raster tests, the 100,000-page benchmark with `-benchmem`, and the full Go suite on this exact revision.
+- [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Expected impact:** Invalid optional DSC page boxes no longer contaminate selection scale calculations; the benchmark quantifies the traversal reduction without asserting unmeasured speedups.
