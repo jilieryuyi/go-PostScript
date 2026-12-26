@@ -4926,3 +4926,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a malformed DOS EPS fixture and verified rejection through Render plus PNG, JPEG, SVG, PDF, PDF page-selection, and multi-page PNG/JPEG/SVG entrypoints.
 - Writer-based entrypoints must return `document.ErrInvalidEPSHeader` without writing partial output; `Render` must not return a surface.
 - No production code changed. Validation pending: gofmt, focused/render/document tests, full suite, and go vet.
+
+
+## Increment 4716 — destination writer failure propagation
+
+- Added injected writer-error and short-write checks for PNG, JPEG, and PDF; existing SVG tests already cover both failure modes.
+- All writer-based backends now have regression coverage for propagating destination errors, including `io.ErrShortWrite`.
+- No production code changed. Validation pending: gofmt, focused/render tests, full suite, and go vet.
