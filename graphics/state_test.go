@@ -3154,6 +3154,63 @@ func TestDashPathMergesClosedSingleCubicSeamWithinOneCurve(t *testing.T) {
 }
 
 
+func TestDashPathKeepsNativeCubicRunsSeparateAcrossOffSeamUnderShear(t *testing.T) {
+	ctm := Matrix{A: 1.25, B: 0.2, C: -0.15, D: 0.85}
+	metric := newDashMetric(ctm)
+	transform := func(p Point) Point {
+		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
+	}
+	p0 := Point{X: 2e-11, Y: 1e-11}
+	p1 := Point{X: 9e-12, Y: 2.4e-11}
+	p2 := Point{X: -8e-12, Y: 2.1e-11}
+	device0, device1, device2 := transform(p0), transform(p1), transform(p2)
+	length := metric.cubicLength(device0, device1, device2, device0, 1)
+	if !finite(length) || length <= 0 {
+		t.Fatalf("invalid closed cubic length: %g", length)
+	}
+
+	// Keep the seam inside an off interval on both sides: the perimeter is
+	// 12.25 dash periods and the initial phase is 0.75 periods.
+	const periods = 12.25
+	period := length / periods
+	subpath := Subpath{
+		Points: []Point{device0, device0},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: device1,
+			Control2: device2,
+			End: device0,
+		}},
+		Closed: true,
+	}
+	runs := DashPath([]Subpath{subpath}, []float64{period / 2, period / 2}, period*0.75, ctm)
+	if len(runs) != 12 {
+		t.Fatalf("closed cubic with an off seam produced %d runs; want 12 independent on-runs", len(runs))
+	}
+	seam := device0
+	first, last := runs[0].Points, runs[len(runs)-1].Points
+	if len(first) < 2 || len(last) < 2 {
+		t.Fatalf("off-seam dash produced degenerate edge runs: first=%+v last=%+v", first, last)
+	}
+	if first[0] == seam || last[len(last)-1] == seam {
+		t.Fatalf("runs were incorrectly joined across the off seam at %+v: first=%+v last=%+v", seam, first, last)
+	}
+	for i, run := range runs {
+		if run.Closed {
+			t.Fatalf("partial dash run %d was incorrectly marked closed", i)
+		}
+		if len(run.Segments) == 0 {
+			t.Fatalf("native cubic run %d lost its curve segments", i)
+		}
+		for j, segment := range run.Segments {
+			if segment.Command != PathSegmentCubic {
+				t.Fatalf("run %d segment %d lost native cubic geometry: %+v", i, j, segment)
+			}
+		}
+	}
+}
+
+
 func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
