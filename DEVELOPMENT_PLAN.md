@@ -1,3 +1,10 @@
+## Increment 4208 — make resize benchmark names unambiguous
+
+- Follow-up to the user's repeated compile report: rename the legacy direct-region versus crop-then-resize benchmark to `BenchmarkResizePageRegionDirectVsCrop`; the multi-scenario benchmark remains `BenchmarkResizePageRegionScenarios`.
+- The test file no longer declares the generic `BenchmarkResizePageRegion` name, preventing collision with an older copy or duplicated patch of that benchmark.
+- The latest reported failure still points to a checkout where both declarations had the generic name. Remote `main` was inspected before this change and already had the scenario benchmark renamed; this follow-up makes both names explicit.
+- Post-change Go test execution is pending. Next run gofmt, focused resize tests, both named benchmarks, and the full test suite from the updated `main` checkout.
+
 ## Increment 4207 — fix duplicate resize benchmark declaration
 
 - Fixed the compile-time redeclaration reported by the user: `render/render_test.go` already contained a `BenchmarkResizePageRegion` comparing direct-region resizing with crop-then-resize, while Increment 4205 had added a second function with the same name.
