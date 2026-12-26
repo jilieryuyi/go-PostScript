@@ -498,3 +498,10 @@
 - Add a three-page vector-PDF serializer regression with the same Type1 font and byte content on every page: pages 1 and 2 use identical ToUnicode mappings, while page 3 maps the same character code to a different Unicode scalar.
 - Assert identical font serialization is shared across pages, distinct ToUnicode mappings receive distinct font objects, each font has its own ToUnicode reference, and both CMap payloads are present. This protects semantic font-resource identity while retaining safe cross-page deduplication.
 - No production behavior is changed. Run the focused resource-sharing test and complete Go suite on the exact resulting main revision before recording validation.
+
+
+## Increment 4394 — PDF font serialization identity
+
+- Extend PDF resource-key regression coverage beyond ToUnicode CMaps: identical font resources must have identical keys, while different BaseFont names, explicit glyph-name encodings, and implicit versus explicit StandardEncoding must remain distinct.
+- This guards the cross-page font-object deduplication key against merging resources whose serialized PDF font dictionaries have different semantics.
+- No production behavior is changed. Validate the focused font-resource tests and the complete Go suite on the exact resulting main revision.
