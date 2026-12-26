@@ -8409,6 +8409,14 @@ func TestSharePDFPageImageSamples(t *testing.T) {
 	}
 }
 
+func samplePlaneReferenceCount(index map[[32]byte][]pdfImageSamplePlaneReference) int {
+	count := 0
+	for _, bucket := range index {
+		count += len(bucket)
+	}
+	return count
+}
+
 func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	first := pdfVectorPage{images: []pdfImageResource{{
@@ -8432,8 +8440,8 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	if second.images[0].Name != "Im2" || second.images[0].ObjectNumber != 202 {
 		t.Fatalf("sharing changed page-local image metadata: name=%q object=%d", second.images[0].Name, second.images[0].ObjectNumber)
 	}
-	if len(set.shared) != 1 {
-		t.Fatalf("unique digest count = %d, want 1", len(set.shared))
+	if samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.alphaPlanes) != 2 {
+		t.Fatalf("unique sample plane count = %d, want 2", samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes))
 	}
 
 	third := pdfVectorPage{images: []pdfImageResource{{
@@ -8444,8 +8452,8 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	if &third.images[0].RGB[0] == canonicalRGB {
 		t.Fatal("different image samples unexpectedly reused the canonical RGB buffer")
 	}
-	if len(set.shared) != 2 {
-		t.Fatalf("unique digest count after distinct image = %d, want 2", len(set.shared))
+	if samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes) != 3 {
+		t.Fatalf("unique sample plane count after distinct image = %d, want 3", samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes))
 	}
 }
 
@@ -19953,8 +19961,8 @@ func TestPDFImageSampleSharingKeepsDistinctAlphaPlanesSeparate(t *testing.T) {
 	if first.images[0].Alpha[0] != 64 || second.images[0].Alpha[0] != 192 {
 		t.Fatalf("alpha samples changed during sharing: %d and %d", first.images[0].Alpha[0], second.images[0].Alpha[0])
 	}
-	if len(set.shared) != 2 {
-		t.Fatalf("distinct RGB/alpha image resources = %d; want 2", len(set.shared))
+	if samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes) != 3 {
+		t.Fatalf("distinct sample plane count = %d; want 3", samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes))
 	}
 }
 
@@ -20026,8 +20034,8 @@ func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *te
 	if first.images[0].Alpha[0] != 200 || second.images[0].Alpha[0] != 200 {
 		t.Fatal("shared alpha samples changed")
 	}
-	if len(set.shared) != 2 {
-		t.Fatalf("distinct Gray image resources = %d; want 2", len(set.shared))
+	if samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes) != 3 {
+		t.Fatalf("distinct sample plane count = %d; want 3", samplePlaneReferenceCount(set.rgbPlanes)+samplePlaneReferenceCount(set.grayPlanes)+samplePlaneReferenceCount(set.alphaPlanes))
 	}
 }
 

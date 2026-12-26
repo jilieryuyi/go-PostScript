@@ -1690,3 +1690,13 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This benchmark exercises the exact case optimized by independent sample-plane indexes and allows comparing allocation behavior across page counts without conflating distinct alpha masks.
 - **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 955f802c. Benchmark and test execution are not available in this GitHub-only session.
 - Next: run the benchmark with `-benchmem`, compare against the prior revision, and investigate whether per-plane index metadata should be bounded or compacted for very large documents.
+
+
+
+## Increment 4553 — remove redundant complete-image sharing index
+
+- Inspection found that the complete-image `shared` map duplicated references already retained by the independent RGB/Gray/Alpha plane indexes. It retained an extra map key, bucket slice, and metadata record per unique complete image, while every payload could already be canonicalized independently.
+- Removed the redundant complete-image index and simplified `sharePage` to canonicalize each color and alpha plane directly. This preserves sample-buffer sharing while reducing per-unique-image metadata and avoiding a second full-image digest/equality pass.
+- Updated regression assertions to count canonical plane references rather than obsolete complete-image entries; page-local names and object numbers remain unchanged.
+- **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 08028135. No Go tests or benchmarks were executed in this GitHub-only session.
+- Next: run allocation benchmarks before/after and profile retained heap on large documents; consider compact digest bucket storage if metadata remains material.

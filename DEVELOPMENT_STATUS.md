@@ -3946,3 +3946,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added a multi-page benchmark for identical RGB planes with distinct Alpha planes at 4/64/256 pages; records allocation counts and throughput.
 - **Validation:** benchmark and Go tests not executed in this session. The user's reported full-suite pass applies to parent commit 955f802c; latest changes remain unverified by Go execution.
+
+
+
+## Increment 4553 — compact PDF image sharing index
+
+- Removed redundant complete-image digest/reference storage; RGB, Gray, and Alpha plane indexes now provide all required canonical-buffer sharing. This avoids duplicate per-image index metadata and redundant full-resource comparisons.
+- Regression assertions now measure canonical plane entries; page-local names and object numbers remain unchanged.
+- **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 08028135; tests, benchmarks, and `go vet ./...` remain pending for this revision.
