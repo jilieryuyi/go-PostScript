@@ -838,6 +838,13 @@ func operatorImage(context *ExecutionContext) error {
 		return fmt.Errorf("vm: image requires an operand stack")
 	}
 	stack := context.OperandStack
+	if stack.Len() < 1 {
+		return ErrStackUnderflow
+	}
+	operand, _ := stack.Peek(0)
+	if operand.Kind == psobject.DictionaryKind {
+		return operatorImageDictionary(context, operand)
+	}
 	if stack.Len() < 5 {
 		return ErrStackUnderflow
 	}
@@ -917,6 +924,116 @@ func operatorImage(context *ExecutionContext) error {
 		}
 	}
 	stack.values = stack.values[:stack.Len()-5]
+	return nil
+}
+
+// operatorImageDictionary implements the Level 2 ImageType 1 dictionary
+// form for DeviceGray and DeviceRGB string data sources.
+func operatorImageDictionary(context *ExecutionContext, operand psobject.Object) error {
+	dictionary, ok := operand.Value.(*psobject.Dictionary)
+	if !ok || dictionary == nil {
+		return postScriptLanguageError(ErrTypeCheck, "image requires a valid image dictionary")
+	}
+	get := func(name string) (psobject.Object, bool, error) {
+		return dictionary.Get(psobject.Object{Kind: psobject.LiteralNameKind, Value: name})
+	}
+	requiredInteger := func(name string) (int64, error) {
+		value, found, err := get(name)
+		if err != nil {
+			return 0, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("image dictionary /%s: %v", name, err))
+		}
+		if !found {
+			return 0, postScriptLanguageError(ErrUndefined, fmt.Sprintf("image dictionary is missing /%s", name))
+		}
+		if value.Kind != psobject.IntegerKind {
+			return 0, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image dictionary /%s must be an integer", name))
+		}
+		number, valid := value.Value.(int64)
+		if !valid {
+			return 0, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image dictionary /%s is malformed", name))
+		}
+		return number, nil
+	}
+	imageType, err := requiredInteger("ImageType")
+	if err != nil { return err }
+	if imageType != 1 { return postScriptLanguageError(ErrRangeCheck, "image supports only ImageType 1") }
+	width, err := requiredInteger("Width")
+	if err != nil { return err }
+	height, err := requiredInteger("Height")
+	if err != nil { return err }
+	bits, err := requiredInteger("BitsPerComponent")
+	if err != nil { return err }
+	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) ||
+		(bits != 1 && bits != 2 && bits != 4 && bits != 8) {
+		return postScriptLanguageError(ErrRangeCheck, "image dictionary dimensions or bit depth out of range")
+	}
+	if width > raster.DefaultMaxPixels/height {
+		return postScriptLanguageError(ErrLimitCheck, "image dictionary dimensions exceed the raster pixel limit")
+	}
+	matrixObject, found, err := get("ImageMatrix")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /ImageMatrix") }
+	matrix, _, err := matrixFromArray(matrixObject)
+	if err != nil { return err }
+	colorSpaceObject, found, err := get("ColorSpace")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /ColorSpace") }
+	if colorSpaceObject.Kind != psobject.NameKind && colorSpaceObject.Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name")
+	}
+	colorSpace, valid := colorSpaceObject.Value.(string)
+	if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace is malformed") }
+	channels := 0
+	switch colorSpace {
+	case "DeviceGray": channels = 1
+	case "DeviceRGB": channels = 3
+	default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpace))
+	}
+	sourceObject, found, err := get("DataSource")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if !found { return postScriptLanguageError(ErrUndefined, "image dictionary is missing /DataSource") }
+	if sourceObject.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string")
+	}
+	source, valid := sourceObject.Value.(*psobject.String)
+	if !valid || source == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource is malformed") }
+	data, err := source.Bytes()
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	var decode []float64
+	decodeObject, hasDecode, err := get("Decode")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if hasDecode {
+		if decodeObject.Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "image dictionary /Decode must be an array") }
+		array, valid := decodeObject.Value.(*psobject.Array)
+		if !valid || array == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /Decode is malformed") }
+		values, readErr := array.Values()
+		if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
+		if len(values) != channels*2 { return postScriptLanguageError(ErrRangeCheck, "image dictionary /Decode must contain two values per component") }
+		decode = make([]float64, len(values))
+		for index, value := range values {
+			number, valid := numeric(value)
+			if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /Decode values must be finite numbers") }
+			decode[index] = number
+		}
+	}
+	state, err := graphicsState(context, "image")
+	if err != nil { return err }
+	var drawErr error
+	if channels == 1 {
+		drawErr = state.DrawImageWithDecode(int(width), int(height), int(bits), matrix, data, decode)
+	} else {
+		drawErr = state.DrawColorImageBitsWithDecode(int(width), int(height), int(bits), matrix, data, decode)
+	}
+	if drawErr != nil {
+		switch {
+		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits),
+			errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix),
+			errors.Is(drawErr, graphics.ErrInvalidImageDecode):
+			return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
+		default: return drawErr
+		}
+	}
+	_, _ = context.OperandStack.Pop()
 	return nil
 }
 
