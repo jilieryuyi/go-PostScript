@@ -17231,3 +17231,12 @@ The initial inventory note overstated the object package production-file count. 
 - This complements the existing PDF-only singular fallback regression and the graphics-level flattened/native dash fallback test.
 - Validation: the user reported the full `go test ./... -json -timeout=300s` suite passed before this increment. The new regression has not been independently executed in this environment; do not treat that earlier pass as validation of this commit.
 - Next: extend backend parity coverage to singular-CTM dashed strokes and verify phase/geometry fallback consistently for SVG and PDF.
+
+
+## Increment 4578 — singular-CTM dashed stroke parity
+
+- Added `TestVectorBackendsSingularAffineDashFallbackAgree` to the existing render regression suite.
+- Exercises SVG and PDF with the same rank-one singular stroke CTM, dash pattern `[2 2]`, and phases `0`, `-1`, and `1`. Both serialized outputs are checked against the exact geometry produced by the shared device-metric fallback; stroke width and expanded PDF dash serialization are also checked.
+- This closes the immediate coverage gap left by Increment 4577: singular affine fallback is now checked for both solid and dashed strokes across both vector backends.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been independently executed in this environment; validation of this commit remains pending.
+- Next: inspect closed-subpath seam handling and cap/join parity for dashed vector strokes, then move to EPS fixture-level cross-backend rendering comparisons.
