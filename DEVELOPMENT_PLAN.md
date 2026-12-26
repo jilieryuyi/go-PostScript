@@ -47,7 +47,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 ## Current verification checkpoint
 
-The latest inspected main commit is `55b73d0e74c90184297dd6c051adab2ccbcf1e40`. Increment 4517 records updated vector-render assertions and a PDF combined-paint adjustment, but explicitly marks test execution pending. Prior local test execution was reported blocked by insufficient space in `E:\\go-build`. Therefore the recent affine SVG/PDF changes are not yet verified on this checkpoint.
+The latest inspected source checkpoint is `55b73d0e74c90184297dd6c051adab2ccbcf1e40`; documentation follow-ups are recorded in later commits. Increment 4517 records updated vector-render assertions and a PDF combined-paint adjustment, but test execution remains pending. The latest user-provided run fails before any test case executes: `vet.exe` cannot import `bytes` and `link.exe` cannot open intermediate artifacts under `E:\\go-build`. This is consistent with a missing/corrupt/unavailable Go build-cache artifact, not a reported package assertion failure. README.md now documents Windows cache recovery. Therefore recent affine SVG/PDF changes are still unverified.
 
 Next action: run the focused affine stroke/page-local regressions, then the complete Go test suite and `go vet ./...`. Diagnose any remaining failures against current source and current test output before changing expectations or implementation. After verification, continue with real PS/EPS corpus fidelity rather than expanding unrelated language coverage.
 
