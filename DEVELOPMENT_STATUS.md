@@ -1,3 +1,10 @@
+## Increment 4479 — verify shared PDF font encoding regression placement
+
+- **Status:** REGRESSION ASSERTION PLACEMENT CORRECTED; FULL LOCAL TEST VALIDATION STILL PENDING.
+- During source review, caught and corrected an assertion that had initially matched a neighboring PDF resource test instead of the intended shared-font fixture. The unrelated image/font resource test no longer contains the Aacute assertion.
+- The shared-font fixture now supplies identical custom Encoding Differences on both pages and asserts the canonical shared font object contains `/Differences [ 65 /Aacute ]`, alongside its existing single-object/single-CMap and page-local resource-name checks.
+- This is a test-only correction; it does not change the PDF serializer implementation from Increment 4478. The user's previously reported full-suite pass predates these commits; rerun the full suite on the latest main before treating this increment as validated.
+
 ## Increment 4478 — store canonical PDF font serialization data once
 
 - **Status:** IMPLEMENTATION AND SHARED-ENCODING REGRESSION TEST COMMITTED; USER-REPORTED PREVIOUS FULL SUITE PASSED; THIS INCREMENT REQUIRES VALIDATION.
