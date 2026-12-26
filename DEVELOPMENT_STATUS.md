@@ -4229,3 +4229,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The test checks PNG/JPEG raster consistency, SVG embedded PNG source-order RGB/alpha, the SVG matrix, PDF DeviceRGB source-order bytes, and the PDF image matrix.
 - Latest test change is committed but has not been executed locally; validation of the new HEAD remains pending.
 - Next: address any reproduced transform/sample mismatch and add reflected non-uniform RGB coverage.
+
+
+## Increment 4612 — correct rotated RGB regression fixture (2026-12-26)
+
+- User reported one full-suite failure on `49248e8d06deda0567fd80da6c0f9d3e4156ce19` in `TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends`.
+- Root cause was a fixture/expectation mismatch: encoded samples were red, green, black, white, but expected samples were red, green, blue, yellow. The three backends agreed on the encoded source bytes.
+- Corrected the EPS RGB hex data to `ff0000 00ff00 0000ff ffff00`; preserved the rotation mapping and raster/SVG/PDF assertions.
+- User must rerun the full suite on the new HEAD; this correction has not yet been executed locally.
+- Next: confirm rotated and sheared/non-uniform RGB regressions pass, then add reflected/non-uniform RGB coverage.
