@@ -48,9 +48,13 @@ func parsePageSelection(spec string) (pageSelection, error) {
 		}
 		return ordered[i].first < ordered[j].first
 	})
+	maxLast := ordered[0].last
 	for index := 1; index < len(ordered); index++ {
-		if ordered[index].first <= ordered[index-1].last {
+		if ordered[index].first <= maxLast {
 			return pageSelection{}, fmt.Errorf("render: page selection %q contains duplicate pages", spec)
+		}
+		if ordered[index].last > maxLast {
+			maxLast = ordered[index].last
 		}
 	}
 	return parsed,nil
