@@ -7094,7 +7094,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return compressed.Bytes()
 	}
-	rgbSamples := compressSamples(nil)
+	rgbSamples := compressSamples([]byte{0, 0, 0})
 	alphaSamples := compressSamples([]byte{128})
 	var output bytes.Buffer
 	objects := []string{
