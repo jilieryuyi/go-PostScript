@@ -1,3 +1,11 @@
+## Increment 4285 — benchmark PDF object validation costs
+
+- Added `BenchmarkPDFRasterObjectValidation`, which builds a four-page 512×512 translucent PDF fixture once and measures object-extent validation, indirect-reference scanning, cross-reference verification, and the combined extent/reference checks independently.
+- The benchmark derives object offsets and the xref position from the generated PDF before timing, so setup and fixture generation are excluded from validation measurements.
+- No production serializer or validation behavior changed; this increment establishes measurements before considering scan fusion, parser allocation changes, or output-buffer tuning.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4284. The new benchmark has not been run in this environment.
+- **Next:** run the validation benchmark with `-benchmem -count=3`, then profile the dominant validator before changing correctness-sensitive PDF parsing.
+
 ## Increment 4284 — benchmark PDF RGBA conversion paths
 
 - Added `BenchmarkPDFRasterRGBAUnpremultiplication` with identical 65,536-sample inputs for the direct integer conversion and the standard `color.NRGBAModel.Convert` reference path.
