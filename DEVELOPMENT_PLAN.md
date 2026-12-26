@@ -1,3 +1,12 @@
+## Increment 4227 — correct chunky 8-bit RGB EPS fixture (2026-12-26)
+
+- User ran the full suite after Increment 4226 and reported one failure in `TestRenderEPSChunkyColorImageRowsAcrossBackends`; the same missing-blue sample appeared consistently in PNG, SVG embedded PNG, and PDF decoded DeviceRGB bytes.
+- Diagnosis: the test fixture itself encoded the third pixel of the first row as `00 00 00` (black), while its expected source row declared blue (`00 00 ff`). The intended first-row RGB bytes are `ff 00 00 00 ff 00 00 00 ff`; the corrected complete 3x2 source payload is `ff000000ff000000ffffff0000ffffff00ff`.
+- Corrected only the EPS hex sample in the test. Kept all pixel and PDF stream assertions unchanged; no renderer code change was appropriate because all three backends agreed on the actual source bytes.
+- Fix commit: `a733f4af37291b1d620a3ff0b63f3ac21b13cfcc`.
+- **Validation:** the user's failure output establishes that the previous version's tests ran, but the corrected fixture has not yet been executed. Run `gofmt -w render/render_test.go`, focused tests `go test ./render -run '^TestRenderEPSChunkyColorImage(Rows|RowPadding)AcrossBackends$' -count=1`, and full `go test ./... -json -timeout=300s`.
+- Next: continue with actual interpreter-supported image sample semantics after the corrected cross-backend regression passes; distinguish fixture defects from implementation defects by decoding the EPS sample bytes before changing production code.
+
 ## Increment 4226 — packed chunky RGB scanline padding across backends (2026-12-26)
 
 - Added `TestRenderEPSChunkyColorImageRowPaddingAcrossBackends` using an EPS `false 3 colorimage` with 1-bit RGB components, width 3, and two rows. Each row contains nine sample bits and must be independently padded to two bytes; the fixture is `88 80 77 00`.
