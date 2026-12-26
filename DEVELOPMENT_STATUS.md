@@ -1,3 +1,11 @@
+## Increment 4697 — escape SVG font-family as an XML attribute (2026-12-27)
+
+- Add `svgXMLAttribute` so arbitrary PostScript font-family names are escaped for a double-quoted XML attribute, including embedded quotes as well as XML markup characters.
+- Use the attribute-safe value when serializing SVG text font-family metadata.
+- Add `TestSVGXMLAttributeEscapesQuotesAndMarkup`, which parses the generated attribute with Go's XML decoder and verifies round-trip preservation of the original family name.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision; this production change and regression require a fresh run.
+- This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4695 — SVG XML character-safety regression (2026-12-27)
 
 - Added `TestRenderSVGReplacesCharactersForbiddenByXML10`: an EPS custom Encoding maps two source glyphs to U+0001 and U+FFFE.

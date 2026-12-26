@@ -12721,6 +12721,24 @@ func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
 	}
 }
 
+func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
+	got, err := svgXMLAttribute("Custom\"Font & <Family>")
+	if err != nil {
+		t.Fatalf("svgXMLAttribute: %v", err)
+	}
+	document := "<svg xmlns=\"http://www.w3.org/2000/svg\" font-family=\"" + got + "\"/>"
+	var parsed struct {
+		XMLName xml.Name
+		FontFamily string `xml:"font-family,attr"`
+	}
+	if err := xml.Unmarshal([]byte(document), &parsed); err != nil {
+		t.Fatalf("escaped SVG font-family attribute is not well-formed XML: %v; %s", err, document)
+	}
+	if parsed.FontFamily != "Custom\"Font & <Family>" {
+		t.Fatalf("decoded font-family = %q; want original font name", parsed.FontFamily)
+	}
+}
+
 func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
 	family, weight, style := svgFontStyle("CustomPSFont-Regular")
 	if family != "CustomPSFont-Regular" || weight != "" || style != "" {

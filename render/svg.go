@@ -333,6 +333,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 			if err := xml.EscapeText(escapedFont, []byte(fontFamily)); err != nil {
 				return err
 			}
+			escapedFontValue := strings.ReplaceAll(escapedFont.String(), "\"", "&quot;")
 			fontAttributes := ""
 			if fontWeight != "" {
 				fontAttributes += fmt.Sprintf(" font-weight=\"%s\"", fontWeight)
@@ -354,7 +355,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 					return err
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
-					escapedFont.String(), fontAttributes, textColor, textOpacity,
+					escapedFontValue, fontAttributes, textColor, textOpacity,
 					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
 					run.origin.X, run.origin.Y, clipAttribute, escapedText.String())
 			}
@@ -732,7 +733,16 @@ func writeSVG(writer io.Writer, data []byte) error {
 
  // svgFontStyle maps PostScript Core 14 face names to SVG's family and style
  // attributes. Non-Core-14 fonts retain their original family name.
- func svgFontStyle(fontName string) (family, weight, style string) {
+ // svgXMLAttribute escapes text for use inside a double-quoted XML attribute.
+func svgXMLAttribute(value string) (string, error) {
+	var escaped strings.Builder
+	if err := xml.EscapeText(&escaped, []byte(value)); err != nil {
+		return "", err
+	}
+	return strings.ReplaceAll(escaped.String(), "\"", "&quot;"), nil
+}
+
+func svgFontStyle(fontName string) (family, weight, style string) {
 	baseFont, ok := graphics.Core14BaseFont(fontName)
 	if !ok {
 		return fontName, "", ""
