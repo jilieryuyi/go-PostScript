@@ -56,3 +56,11 @@
 - Extend the multi-page clipped/sheared imagemask regression to selected output in reverse page order for PNG/JPEG/SVG/PDF.
 - Compare selected raster/vector pages with full-render counterparts and verify PDF RGB image, soft-mask, and content streams retain the correct page association.
 - Acceptance: focused clipped/sheared imagemask regression and the complete Go test suite.
+
+
+## Increment 4336 — snap reconstructed raster dimensions at integer pixel edges
+
+- Apply the existing ULP-aware `rasterPixelEdge` normalization before `scaledRasterDimension` performs its ceiling operation. This prevents bounds reconstructed from integer-aligned device coordinates from spuriously allocating an extra row or column (for example, a mathematical 10-pixel extent represented as 10.000000000000002).
+- Preserve outward rounding for genuinely fractional dimensions.
+- Add focused regression assertions for both floating-point integer noise and real fractional extents.
+- Acceptance: focused pixel-edge/dimension tests, clipped/sheared imagemask selected/full parity, explicit-dimension page-selection parity, and the full Go test suite.
