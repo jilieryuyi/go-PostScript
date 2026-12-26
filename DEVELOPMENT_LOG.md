@@ -16756,3 +16756,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added 128-page repeated and unique font/ToUnicode serializer regressions, preserving page-local resource names and asserting correct object sharing boundaries.
 - Added 4/64/256-page repeated-versus-unique font/CMap allocation benchmark.
 - Test commit: 631d9fb620eb8cdb6673903b5bc265868741002b. New tests/benchmark await execution; the prior full-suite pass does not include this commit.
+
+
+## 2026-12-26 — Increment 4445: reduce PDF font-key copying
+
+- Following the user's full-suite pass on Increment 4444, changed cross-page font reuse to index by BaseFont/encoding key plus SHA-256 CMap digest, with byte-for-byte CMap comparison inside digest buckets. This preserves collision safety while avoiding conversion and copying of the full CMap into each serialization key.
+- Added a direct regression for dictionary-key semantics (CMap-independent, encoding-sensitive).
+- Commits: ded35a2ea1ca4947b23a51e752fb51475670e507 and e6df2ff33da9a30f1884476ccaa992cd96c4e03a.
+- Tests and benchmarks for this revision await execution.
