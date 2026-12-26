@@ -1,3 +1,11 @@
+## Increment 4194 — cover fractional page crops with explicit sizing
+
+- Extended the render integration tests with fractional negative page origins under explicit 144-DPI rendering, width-only sizing, and height-only sizing.
+- The new cases verify page-local dimensions and visible center coverage. Natural-DPI outward rounding remains covered by TestRenderPagesCropNegativeAndFractionalPageOriginsOutward; explicit sizing continues to honor its exact output-size contract.
+- The production implementation for natural-DPI outward crop preservation is already present in clonePageSurface (commit 41e01339). Rerun the reported failure against current main head 09d1171e to distinguish a stale checkout from a remaining regression.
+- This GitHub editing environment does not execute the Go toolchain. Run gofmt -w render/render_test.go, the focused fractional-origin tests, and go test ./... -json -timeout=300s locally.
+- Next: if the original 10×10 failure reproduces on current main, trace parsed page bounds and crop coordinates before changing production geometry again.
+
 ## Increment 4193 — preserve outward-rounded natural page crops
 
 - Fixed the reported `TestRenderPagesCropNegativeAndFractionalPageOriginsOutward/fractional_negative_origin` regression in `clonePageSurface`. The crop already rounds page edges outward, but the natural-DPI path then resampled that 10×11 crop back to the width/height-only 10×10 estimate, discarding the extra row required by the fractional negative origin.
