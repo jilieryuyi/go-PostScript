@@ -2101,3 +2101,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - README now documents the standard encoder's 4:2:0 behavior.
 - **Status: IMPLEMENTED; VALIDATION PENDING.** The 16x16 JPEG fixture was independently checked against Go 1.23's standard JPEG encoder and decoded with maximum sampled-channel error of 1. The repository test suite has not been run against the latest main revision.
 - **Next:** run the focused raster and sheared EPS tests, then `go test ./... -json -timeout=300s` and `go vet ./...`. Continue reflected/non-uniform RGB transform coverage after regressions are green.
+
+## Increment 4615 — reflected chunky RGB image transform parity
+
+- User reports `go test ./... -json -timeout=300s` passes on the previously current main revision `85e3a67b8d01bf10948c5715a02361a7a450229d`, validating the corrected JPEG behavior and sheared/non-uniform RGB integration regression.
+- Added `TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends` with a 2x2 red/green/blue/yellow chunky RGB image and image matrix `[-1 0 0 1 2 0]`.
+- The regression checks raster dimensions and retention of all four source colors, SVG embedded PNG source-order RGB/alpha, negative affine determinant in SVG and PDF image matrices, and exact PDF DeviceRGB source-order samples.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** The user-reported full-suite pass applies to the preceding HEAD, not this new test commit.
+- **Next:** run the focused reflected RGB test and full suite. If green, add reflected + shear/non-uniform scale composition and then validate image-mask/clip interactions under the same affine transforms.
