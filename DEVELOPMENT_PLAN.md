@@ -1,3 +1,13 @@
+## Increment 4282 — stream PDF raster samples by scanline
+
+- Replaced full-page RGB and Alpha sample materialization in the raster PDF serializer with direct Flate compression from bounded scanline buffers.
+- RGB conversion retains the existing NRGBA conversion semantics; alpha is streamed independently into the soft-mask image object.
+- The page-local image/soft-mask digest and object-sharing behavior is unchanged. Repeated resources are still emitted once.
+- Added a regression test that decompresses both streamed image objects and compares their samples byte-for-byte with the established `pdfRasterPixelSamples` conversion for a non-zero-origin image.
+- This removes the full-page RGB and alpha staging allocations from the serializer; the input RGBA surface and final compressed PDF output remain resident.
+- **Validation:** the user reported the full `go test ./... -json -timeout=300s` suite passed before this change. This increment has not yet been run in a Go environment. Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestWriteCompressedPDFRasterStreamsMatchPixelSamples|TestBuildRasterPagesPDF' -count=1`, the large translucent benchmark with `-benchmem`, and the full suite.
+- **Next:** compare benchmark allocations and peak memory against the previous revision; extend streamed-sample regression coverage for opaque images and padded strides if any discrepancy is found.
+
 ## Increment 4281 — benchmark large translucent PDF raster pages
 
 - **User validation:** go test ./... -json -timeout=300s passed after Increment 4280.
