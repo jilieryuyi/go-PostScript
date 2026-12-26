@@ -3365,7 +3365,7 @@ func pdfFormatPreciseNumber(value float64) string {
 	}
 	// At large magnitudes, a six-decimal string can parse back to the
 	// same float64 even when its decimal digits expose binary rounding noise.
-	// Skip this shortcut there and use shortest-round-trip formatting below.
+	// Skip this shortcut there and use ULP-based fixed-point precision below.
 	formatted := fmt.Sprintf("%.6f", value)
 	if math.Abs(value) < 1e10 {
 		if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
