@@ -803,7 +803,10 @@ func TestSVGCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
 			if !valid { t.Fatal("transform clip failed") }
 			operation := graphics.PaintOperation{
 				Path: devicePath,
-				ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+				ClipPaths: []graphics.ClipRegion{
+			{Path: deviceClip, Rule: graphics.ClipNonZero},
+			{Path: deviceEvenOddClip, Rule: graphics.ClipEvenOdd},
+		},
 				Fill: true, Stroke: true,
 				FillColor: color.RGBA{R: 255, A: 255},
 				StrokeColor: color.RGBA{B: 255, A: 255},
@@ -934,10 +937,15 @@ func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *t
 	localClip := []graphics.Subpath{{Points: []graphics.Point{
 		{X: 0, Y: 0}, {X: 20, Y: 0}, {X: 20, Y: 8}, {X: 0, Y: 8},
 	}, Closed: true}}
+	localEvenOddClip := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 3, Y: 1}, {X: 18, Y: 1}, {X: 11, Y: 7},
+	}, Closed: true}}
 	devicePath, valid := graphics.TransformSubpaths(localPath, matrix)
 	if !valid { t.Fatal("transform path failed") }
 	deviceClip, valid := graphics.TransformSubpaths(localClip, matrix)
 	if !valid { t.Fatal("transform clip failed") }
+	deviceEvenOddClip, valid := graphics.TransformSubpaths(localEvenOddClip, matrix)
+	if !valid { t.Fatal("transform even-odd clip failed") }
 	dashedDevicePath := graphics.DashPath(devicePath, []float64{2, 2}, 0.5, matrix)
 	inverse, ok := matrix.Inverse()
 	if !ok { t.Fatal("test matrix unexpectedly singular") }
@@ -949,8 +957,12 @@ func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *t
 	if err != nil { t.Fatalf("svgPathData stroke: %v", err) }
 	fillClipData, err := svgPathData(deviceClip)
 	if err != nil { t.Fatalf("svgPathData fill clip: %v", err) }
+	fillEvenOddClipData, err := svgPathData(deviceEvenOddClip)
+	if err != nil { t.Fatalf("svgPathData fill even-odd clip: %v", err) }
 	strokeClipData, err := svgPathData(localClip)
 	if err != nil { t.Fatalf("svgPathData stroke clip: %v", err) }
+	strokeEvenOddClipData, err := svgPathData(localEvenOddClip)
+	if err != nil { t.Fatalf("svgPathData stroke even-odd clip: %v", err) }
 	operation := graphics.PaintOperation{
 		Path: devicePath,
 		ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
@@ -966,10 +978,12 @@ func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *t
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-fill-0)\"", fillPathData),
-		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-stroke-0)\"", strokePathData),
-		fmt.Sprintf("d=\"%s\"", fillClipData),
-		fmt.Sprintf("d=\"%s\"", strokeClipData),
+		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-fill-1)\"", fillPathData),
+		fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-11-stroke-1)\"", strokePathData),
+		fmt.Sprintf("d=\"%s\" clip-rule=\"nonzero\"", fillClipData),
+		fmt.Sprintf("d=\"%s\" clip-rule=\"evenodd\" clip-path=\"url(#clip-11-fill-0)\"", fillEvenOddClipData),
+		fmt.Sprintf("d=\"%s\" clip-rule=\"nonzero\"", strokeClipData),
+		fmt.Sprintf("d=\"%s\" clip-rule=\"evenodd\" clip-path=\"url(#clip-11-stroke-0)\"", strokeEvenOddClipData),
 		"stroke-width=\"2.000000\"",
 		"transform=\"matrix(1.000000000 0.500000000 0.250000000 1.000000000 2.000000000 1.000000000)\"",
 	} {
@@ -987,22 +1001,29 @@ func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *t
 		return output.String()
 	}
 	fillClipText := pathText(deviceClip)
+	fillEvenOddClipText := pathText(deviceEvenOddClip)
 	fillPathText := pathText(devicePath)
 	strokeClipText := pathText(localClip)
+	strokeEvenOddClipText := pathText(localEvenOddClip)
 	strokePathText := pathText(expectedStrokePath)
 	matrixCommand := fmt.Sprintf("%s %s %s %s %s %s cm",
 		pdfFormatMatrixNumber(matrix.A), pdfFormatMatrixNumber(matrix.B),
 		pdfFormatMatrixNumber(matrix.C), pdfFormatMatrixNumber(matrix.D),
 		pdfFormatMatrixNumber(matrix.TX), pdfFormatMatrixNumber(matrix.TY))
 	fillClipIndex := strings.Index(pdf, fillClipText)
+	fillEvenOddClipIndex := strings.Index(pdf, fillEvenOddClipText)
 	fillPathIndex := strings.Index(pdf, fillPathText)
 	matrixIndex := strings.Index(pdf, matrixCommand)
 	strokeClipIndex := strings.Index(pdf, strokeClipText)
+	strokeEvenOddClipIndex := strings.Index(pdf, strokeEvenOddClipText)
 	strokePathIndex := strings.Index(pdf, strokePathText)
-	if fillClipIndex < 0 || fillPathIndex <= fillClipIndex ||
+	if fillClipIndex < 0 || fillEvenOddClipIndex <= fillClipIndex || fillPathIndex <= fillEvenOddClipIndex ||
 		matrixIndex <= fillPathIndex || strokeClipIndex <= matrixIndex ||
-		strokePathIndex <= strokeClipIndex {
-		t.Fatalf("PDF combined dashed affine paint used inconsistent fill/stroke coordinate spaces: %s", pdf)
+		strokeEvenOddClipIndex <= strokeClipIndex || strokePathIndex <= strokeEvenOddClipIndex {
+		t.Fatalf("PDF combined dashed affine paint used inconsistent nested fill/stroke clip spaces: %s", pdf)
+	}
+	if strings.Count(pdf, "W*\nn") != 2 {
+		t.Fatalf("PDF did not preserve the even-odd rule for both independently transformed clip chains: %s", pdf)
 	}
 	if !strings.Contains(pdf, "2.000000 w") || !strings.Contains(pdf, "f\n") || !strings.Contains(pdf, "S\n") {
 		t.Fatalf("PDF combined dashed affine paint lost user-space width, fill, or stroke: %s", pdf)
