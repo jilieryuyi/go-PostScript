@@ -1,3 +1,11 @@
+## Increment 4217 — EPS image paint-order regression (2026-12-26)
+
+- **Status:** SOURCE-DRIVEN CROSS-BACKEND TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
+- User reports the complete Go suite passed on Increment 4216.
+- Added a one-pixel EPS fixture with sequential red and blue planar `colorimage` operations. Assertions cover final raster compositing, ordered SVG embedded image pixels, ordered PDF `Do` commands, and matching PDF RGB resource streams.
+- No production change was justified before a source-driven regression demonstrated a defect; no post-change test pass is claimed.
+- **Next:** run `go test ./... -json -timeout=300s`; then extend coverage to interleaved vector/image operations and repeated identical images.
+
 ## Increment 4216 — SVG partial-alpha PNG baseline correction (2026-12-26)
 
 - **Status:** TEST FIX COMMITTED; POST-CHANGE VALIDATION PENDING.
