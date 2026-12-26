@@ -7262,6 +7262,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(trailingRGBStream, trailingRGBOffsets, resources, len(trailingRGBStream)); err == nil {
 		t.Fatal("Flate image stream with trailing bytes after its zlib member was accepted")
 	}
+	trailingAlpha := append(append([]byte(nil), alphaSamples...), 0x00)
+	trailingAlphaStream, trailingAlphaOffsets := mutateObject(
+		8,
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(alphaSamples), string(alphaSamples)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(trailingAlpha), string(trailingAlpha)),
+	)
+	if err := validatePDFResourceObjectTypes(trailingAlphaStream, trailingAlphaOffsets, resources, len(trailingAlphaStream)); err == nil {
+		t.Fatal("Flate soft-mask stream with trailing bytes after its zlib member was accepted")
+	}
 	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
 		t.Fatal("font object with duplicate /Type keys was accepted")
