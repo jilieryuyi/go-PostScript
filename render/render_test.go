@@ -186,19 +186,21 @@ newpath 0 5 moveto 20 5 lineto stroke
 		t.Fatalf("SVG clip reference count = %d; want two nested clip links plus the paint path reference: %s", got, svg)
 	}
 	var clipDocument struct {
-		Definitions []struct {
-			ClipPaths []struct {
-				ID string `xml:"id,attr"`
-				Paths []struct {
-					ClipPath string `xml:"clip-path,attr"`
-				} `xml:"path"`
-			} `xml:"clipPath"`
-		} `xml:"defs"`
-		Paths []struct {
-			Fill string `xml:"fill,attr"`
-			Stroke string `xml:"stroke,attr"`
-			ClipPath string `xml:"clip-path,attr"`
-		} `xml:"path"`
+		Groups []struct {
+			Definitions []struct {
+				ClipPaths []struct {
+					ID string `xml:"id,attr"`
+					Paths []struct {
+						ClipPath string `xml:"clip-path,attr"`
+					} `xml:"path"`
+				} `xml:"clipPath"`
+			} `xml:"defs"`
+			Paths []struct {
+				Fill string `xml:"fill,attr"`
+				Stroke string `xml:"stroke,attr"`
+				ClipPath string `xml:"clip-path,attr"`
+			} `xml:"path"`
+		} `xml:"g"`
 	}
 	if err := xml.Unmarshal(svgOutput.Bytes(), &clipDocument); err != nil {
 		t.Fatalf("decode nested affine dashed EPS SVG clip chain: %v", err)
@@ -209,8 +211,16 @@ newpath 0 5 moveto 20 5 lineto stroke
 			ClipPath string `xml:"clip-path,attr"`
 		} `xml:"path"`
 	}, 0, 3)
-	for _, definition := range clipDocument.Definitions {
-		clipDefinitions = append(clipDefinitions, definition.ClipPaths...)
+	paintPaths := make([]struct {
+		Fill string `xml:"fill,attr"`
+		Stroke string `xml:"stroke,attr"`
+		ClipPath string `xml:"clip-path,attr"`
+	}, 0)
+	for _, group := range clipDocument.Groups {
+		for _, definition := range group.Definitions {
+			clipDefinitions = append(clipDefinitions, definition.ClipPaths...)
+		}
+		paintPaths = append(paintPaths, group.Paths...)
 	}
 	if len(clipDefinitions) != 3 {
 		t.Fatalf("decoded SVG clip definitions = %d; want three: %+v", len(clipDefinitions), clipDefinitions)
@@ -221,14 +231,14 @@ newpath 0 5 moveto 20 5 lineto stroke
 		t.Fatalf("SVG clip definitions do not form the expected source-ordered nested chain: %+v", clipDefinitions)
 	}
 	paintReferencesFinalClip := false
-	for _, path := range clipDocument.Paths {
+	for _, path := range paintPaths {
 		if path.Fill == "none" && path.Stroke != "" && path.ClipPath == "url(#"+clipDefinitions[2].ID+")" {
 			paintReferencesFinalClip = true
 			break
 		}
 	}
 	if !paintReferencesFinalClip {
-		t.Fatalf("SVG stroked paint path does not reference the final nested clip %q: %+v", clipDefinitions[2].ID, clipDocument.Paths)
+		t.Fatalf("SVG stroked paint path does not reference the final nested clip %q: %+v", clipDefinitions[2].ID, paintPaths)
 	}
 	if !strings.Contains(svg, "stroke-linecap=\"round\"") || strings.Contains(svg, "stroke-dasharray=") {
 		t.Fatalf("SVG did not preserve round caps with explicit affine dash runs: %s", svg)
