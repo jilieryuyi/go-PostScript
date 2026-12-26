@@ -506,7 +506,9 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 // 10.000000000000002 and spuriously include an extra crop pixel.
 func rasterPixelEdge(value float64) float64 {
 	nearest := math.Round(value)
-	tolerance := 1e-9 * math.Max(1, math.Abs(value))
+	magnitude := math.Abs(value)
+	ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
+	tolerance := 8 * ulp
 	if math.Abs(value-nearest) <= tolerance {
 		return nearest
 	}
