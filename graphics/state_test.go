@@ -2853,3 +2853,42 @@ func TestShowRasterizesLatinStrokeVariants(t *testing.T) {
 		})
 	}
 }
+
+
+func TestShowRasterizesCore14Ligatures(t *testing.T) {
+	render := func(t *testing.T, glyphName string) ([]byte, Point, string) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		operations := state.TextOperations()
+		if len(operations) != 1 { t.Fatalf("text operation count = %d; want 1", len(operations)) }
+		return append([]byte(nil), surface.RGBA().Pix...), position, operations[0].FontName
+	}
+
+	question, _, _ := render(t, "question")
+	for glyphName, advance := range map[string]float64{"fi": 500, "fl": 500} {
+		t.Run(glyphName, func(t *testing.T) {
+			mask := rasterLigatureMask(glyphName)
+			if mask == ([7]byte{}) { t.Fatalf("rasterLigatureMask(%q) is empty", glyphName) }
+			got, position, fontName := render(t, glyphName)
+			if bytes.Equal(got, question) {
+				t.Fatalf("rasterized %q is identical to the question-mark fallback", glyphName)
+			}
+			if fontName != "Helvetica" { t.Fatalf("recorded font = %q; want Helvetica", fontName) }
+			if math.Abs(position.X-(2+advance*0.02)) > 1e-9 || math.Abs(position.Y-26) > 1e-9 {
+				t.Fatalf("text position after %q = %+v; want (%.2f,26)", glyphName, position, 2+advance*0.02)
+			}
+		})
+	}
+}
