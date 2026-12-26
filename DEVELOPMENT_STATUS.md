@@ -3406,3 +3406,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a no-matrix dashed control and explicit raster, SVG, and PDF comparisons against the matrix-transformed dashed output.
 - Existing checks still require dashed coverage to be nonempty and smaller than the solid outline, and require SVG/PDF explicit dash-run geometry rather than native dash operators.
 - The user's full-suite pass applies to the pre-strengthening revision; run gofmt, the focused regression, full Go tests, and go vet on the new HEAD before marking this increment verified.
+
+
+## Increment 4502 — successful rectstroke matrix state restoration
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Commit: `67c207ac74c703d49a2291036d7cb420dd7f3603`.
+- Extended `TestRectStrokeOperatorArraySupportsOptionalMatrix` so successful array-form rectstroke cases assert the graphics state's CTM is unchanged from before execution. The existing malformed-input cases already assert CTM preservation on failure.
+- This verifies the temporary optional matrix is scoped to rectstroke and cannot leak into subsequent drawing.
+- The user-reported full-suite pass predates this new assertion. Run gofmt, the focused VM regression, full Go tests, and go vet on the new HEAD before marking it verified.
