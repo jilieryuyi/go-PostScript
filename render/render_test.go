@@ -202,16 +202,31 @@ newpath 0 5 moveto 20 5 lineto stroke
 		t.Fatalf("read nested affine dashed EPS PDF operators: %v", err)
 	}
 	nonzeroClips, evenOddClips := 0, 0
-	for _, operator := range operators {
+	clipOperatorIndices := make([]int, 0, 3)
+	strokeOperatorIndex := -1
+	for index, operator := range operators {
 		switch operator {
 		case "W":
 			nonzeroClips++
+			clipOperatorIndices = append(clipOperatorIndices, index)
 		case "W*":
 			evenOddClips++
+			clipOperatorIndices = append(clipOperatorIndices, index)
+		case "S":
+			if strokeOperatorIndex < 0 {
+				strokeOperatorIndex = index
+			}
 		}
 	}
 	if nonzeroClips != 2 || evenOddClips != 1 {
 		t.Fatalf("PDF clip operators W/W* = %d/%d; want two nonzero and one even-odd clip: %v", nonzeroClips, evenOddClips, operators)
+	}
+	if len(clipOperatorIndices) != 3 ||
+		operators[clipOperatorIndices[0]] != "W" ||
+		operators[clipOperatorIndices[1]] != "W*" ||
+		operators[clipOperatorIndices[2]] != "W" ||
+		strokeOperatorIndex <= clipOperatorIndices[2] {
+		t.Fatalf("PDF did not apply nonzero/even-odd/nonzero clip chain in source order before the dashed stroke: clip indices %v, stroke index %d, operators: %v", clipOperatorIndices, strokeOperatorIndex, operators)
 	}
 	if !containsString(operators, "cm") || !containsString(operators, "S") {
 		t.Fatalf("PDF omitted affine transform or explicit dashed stroke path: %v", operators)
