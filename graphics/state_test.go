@@ -3105,3 +3105,44 @@ func TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically(t *testing.T) {
 	if err := state.RectStrokeMany(nil); err != nil { t.Fatalf("empty rectangle list: %v", err) }
 	if len(state.Path()) != 0 { t.Fatal("empty RectStrokeMany did not replace current path") }
 }
+
+
+// TestRectFillManyPreservesPathWhenTransformedRectangleOverflows verifies
+// that a late CTM overflow cannot replace the caller's path with a partial fill.
+func TestRectFillManyPreservesPathWhenTransformedRectangleOverflows(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(5, 3); err != nil {
+		t.Fatal(err)
+	}
+	beforePath := state.Path()
+	if err := state.SetCTM(Matrix{A: 1e308, D: 1, TX: 0, TY: 0}); err != nil {
+		t.Fatal(err)
+	}
+	beforeOperations := state.Operations()
+
+	// The first rectangle transforms to finite device coordinates; the
+	// second overflows. Validation must finish before any path mutation.
+	err = state.RectFillMany([][4]float64{
+		{0, 1, 0.5, 1},
+		{2, 1, 1, 1},
+	})
+	if !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("RectFillMany transformed overflow error = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("transformed overflow changed current path: got %#v, want %#v", got, beforePath)
+	}
+	if got := state.Operations(); !reflect.DeepEqual(got, beforeOperations) {
+		t.Fatalf("transformed overflow appended paint operations: got %d, want %d", len(got), len(beforeOperations))
+	}
+}
