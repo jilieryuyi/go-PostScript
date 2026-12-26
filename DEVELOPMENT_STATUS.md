@@ -2738,3 +2738,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed selected raster rendering to use the same union of document/all-page bounds and the same document-wide raster scale as a full render. Page selection still limits which page snapshots are retained and encoded; the interpreter executes all pages as before.
 - The existing fractional-origin regression now directly exercises the corrected transform path for PNG/JPEG/SVG, while PDF checks page-local vector event isolation.
 - The user-reported failure is the validation baseline; this fix has not been run in a Go environment in this session. Run gofmt and the focused regression, then the complete suite.
+
+
+## Increment 4310 — make raster page selection a post-delivery filter (2026-12-26)
+
+- The user reran the fractional-origin regression after increment 4309 and both selected PNG pages still differed from full-render output. The shared-canvas adjustment alone was therefore insufficient.
+- Removed selection-dependent snapshot creation: every delivered page is now snapshotted using the same execution and crop path as `RenderPages`; the selection is applied only when assembling the returned page slice. This makes the selected API reuse the canonical per-page snapshots rather than allowing selection to affect snapshot timing or allocation.
+- Correctness is prioritized over the prior memory optimization: selected raster calls currently allocate snapshots for unselected pages too. Encoding still occurs only for returned pages. Reintroduce skipped snapshot allocation only after a proven parity-preserving delivery design is available.
+- The change has not been executed in a Go environment in this session. Run gofmt, the focused fractional-origin test, and the full suite.
