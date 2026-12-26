@@ -4,7 +4,7 @@
 - Require the saved-state red paint to receive both the outer and inner clips, while the post-`grestore` blue paint receives only the outer clip.
 - Require a PDF graphics-state restore between the two fill operations, preventing a leaked inner clip from silently constraining later paint.
 - Keep raster pixel sampling and SVG clip-reference checks as independent backend assertions.
-- **Validation pending:** run the focused restore regression and full Go suite.
+- **Validation pending:** the first compile attempt exposed a malformed escaped quote in the preceding Increment 4665 SVG assertion; corrected in commit `f0828cc`. Re-run the focused restore regression and full Go suite.
 
 ## Increment 4665 — verify SVG nested clip references structurally (2026-12-27)
 
