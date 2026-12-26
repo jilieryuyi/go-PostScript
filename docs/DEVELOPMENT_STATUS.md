@@ -11196,3 +11196,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing `TestRenderRasterBackendsReportShortWrites` remains the end-to-end regression guard.
 - Commit: `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
 - Focused and full Go tests have not yet been executed.
+
+
+## Increment 4325 — PNG short-write regression validated; PDF memory work measurement-gated
+- User reports the full `go test ./... -json -timeout=300s` suite passes after Increment 4324.
+- This is user-reported validation; no independent Go test execution is claimed. The focused test was not separately reported.
+- Current PDF backend already has incremental cross-page sample sharing, shared PDF image/soft-mask/font/ToUnicode/alpha objects, and early release of page paint-event graphs.
+- Existing benchmarks cover multi-page repeated/unique image resources, large images, font/CMAP sharing, and combined resource sharing. Next change is gated on fresh `-benchmem` results rather than speculative buffering edits.
