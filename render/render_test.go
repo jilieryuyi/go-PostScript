@@ -2236,6 +2236,68 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 }
 
 
+func TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 4 4
+0 0 1 setrgbcolor 0 0 4 4 rectfill
+1 1 8 [1 0 0 1 1 1] <ff0000> false 3 colorimage
+0 1 0 setrgbcolor 1 1 1 1 rectfill
+%%EOF
+`)
+
+	var rasterOutput bytes.Buffer
+	if _, err := RenderPNG(source, &rasterOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(rasterOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(raster.At(1, 2)).(color.RGBA); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("raster overlap pixel = %+v; want final green vector paint", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var paintOrder []string
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG paint order: %v", tokenErr)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		switch start.Name.Local {
+		case "path", "image":
+			paintOrder = append(paintOrder, start.Name.Local)
+		}
+	}
+	if len(paintOrder) != 3 || paintOrder[0] != "path" || paintOrder[1] != "image" || paintOrder[2] != "path" {
+		t.Fatalf("SVG vector/image paint order = %v; want [path image path]: %s", paintOrder, svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	blueFill := strings.Index(pdf, "0.000000 0.000000 1.000000 rg")
+	imagePaint := strings.Index(pdf, "/Im1 Do")
+	greenFill := strings.Index(pdf, "0.000000 1.000000 0.000000 rg")
+	if blueFill < 0 || imagePaint <= blueFill || greenFill <= imagePaint {
+		t.Fatalf("PDF vector/image/vector paint order is wrong: blue=%d image=%d green=%d; %s",
+			blueFill, imagePaint, greenFill, pdf)
+	}
+}
+
 func TestRenderEPSImagePaintOrderAgreesAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 1 1
