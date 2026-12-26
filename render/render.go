@@ -240,93 +240,77 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 // to the document-wide device grid, preserving pixel phase without allocating
 // the potentially enormous union of unselected page boxes.
 func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
+	var pages []*raster.Surface
+	info, err := renderPagesSelectedWithCallback(data, options, spec, func(_ int, surface *raster.Surface) error {
+		pages = append(pages, surface)
+		return nil
+	})
+	if err != nil {
+		return nil, info, err
+	}
+	return pages, info, nil
+}
+
+// renderPagesSelectedWithCallback delivers selected page snapshots immediately
+// after each showpage. Consumers that encode pages can release each RGBA
+// surface before the interpreter advances, rather than retaining every
+// selected page surface until the complete document has executed.
+func renderPagesSelectedWithCallback(data []byte, options Options, spec string, deliver func(int, *raster.Surface) error) (document.Info, error) {
 	selection, err := parsePageSelection(spec)
-	if err != nil { return nil, document.Info{}, err }
-	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
+	if err != nil { return document.Info{}, err }
+	if err := validateRenderOptions(options); err != nil { return document.Info{}, err }
 	metadata, err := document.Parse(data)
-	if err != nil { return nil, metadata, err }
+	if err != nil { return metadata, err }
 	documentBounds, ok := metadata.PageBounds()
 	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
-		return nil, metadata, ErrMissingPageBounds
+		return metadata, ErrMissingPageBounds
 	}
-
-	// Keep selected-page rendering bounded to the selected page boxes while
-	// retaining the document's absolute device-pixel origin. This keeps the
-	// interpreter CTM identical to full rendering, including inverse-matrix
-	// sampling used by sheared image masks.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
-	// Keep the same document-wide execution scale as full rendering. Page
-	// selection limits the canvas bounds, not the device grid: changing the
-	// scale for a subset changes image-mask sampling and fractional-origin
-	// rasterization, breaking byte parity with the corresponding full page.
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
-	if err != nil { return nil, metadata, err }
+	if err != nil { return metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-
-	// Prefer the exact same zero-origin device surface as full-document
-	// rendering whenever it fits the caller's pixel budget. This guarantees
-	// byte-identical rasterization for ordinary documents. Only use an
-	// absolute-origin compact surface when the full page union would exceed
-	// MaxPixels; this preserves selected-page rendering for documents whose
-	// unselected pages are extremely far apart.
 	fullWidth, err := scaledRasterDimension(fullBounds.Width() * scaleX)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return metadata, err }
 	fullHeight, err := scaledRasterDimension(fullBounds.Height() * scaleY)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return metadata, err }
 	maxPixels := options.MaxPixels
-	if maxPixels <= 0 {
-		maxPixels = raster.DefaultMaxPixels
-	}
+	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
 	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
 	var deviceBounds image.Rectangle
 	if fullFitsBudget {
 		deviceBounds = image.Rect(0, 0, fullWidth, fullHeight)
 	} else {
 		deviceBounds, err = pageBoundsToDeviceRect(selectedBounds, fullBounds, scaleX, scaleY)
-		if err != nil {
-			return nil, metadata, err
-		}
+		if err != nil { return metadata, err }
 	}
-	// The interpreter always uses the complete document's world origin and
-	// CTM. The surface is zero-origin when affordable, and otherwise stores
-	// only the selected page window at its absolute device-pixel coordinates.
 	surfaceBounds := fullBounds
 	requestedScale := [2]float64{scaleX, scaleY}
-
-	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
+	selectedPageCount := 0
 	pageHandler := func(state *graphics.State) error {
 		pageIndex := deliveredPages
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		// Page delivery always advances the same interpreter state and clears
-		// the same shared surface. Snapshot creation is a pure crop/resize, so
-		// only selected pages need the extra allocation even when the complete
-		// document canvas fits the pixel budget.
 		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
-			if selection.contains(pageIndex) {
-				selectedPages[pageIndex] = snapshot
+			if deliver != nil {
+				if err := deliver(pageIndex, snapshot); err != nil { return err }
 			}
+			selectedPageCount++
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
 	}
-
 	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
 		data, options, pageHandler, true, &surfaceBounds, &requestedScale, &deviceBounds,
 	)
-	if err != nil { return nil, info, err }
+	if err != nil { return info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
@@ -335,19 +319,16 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
-			if snapshotErr != nil { return nil, info, snapshotErr }
-			if selection.contains(finalPage) {
-				selectedPages[finalPage] = snapshot
+			if snapshotErr != nil { return info, snapshotErr }
+			if deliver != nil {
+				if err := deliver(finalPage, snapshot); err != nil { return info, err }
 			}
+			selectedPageCount++
 		}
 	}
-	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
-	pages := make([]*raster.Surface, 0, len(selectedPages))
-	for _, index := range selection.indices(deliveredPages) {
-		if page := selectedPages[index]; page != nil { pages = append(pages, page) }
-	}
-	info.Pages = len(pages)
-	return pages, info, nil
+	if err := selection.validate(deliveredPages); err != nil { return info, err }
+	info.Pages = selectedPageCount
+	return info, nil
 }
 
 // expandedPageBounds returns the union of the document box and all effective
