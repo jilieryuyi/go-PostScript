@@ -11476,3 +11476,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed after Increment 4385 and before this additional cross-backend assertion. This assertion has not been independently executed in this environment.
 - **Commits:** `6bd49ea3fe3fce8db36c1644642830f45f495331` (cross-backend matrix equivalence).
 - **Next:** use decoded image samples and transformed corner coordinates to verify actual visible placement, not only serialized matrix consistency, then address any renderer discrepancy found.
+
+### Increment 4387 — fix affine concat operand in integration fixture (2026-12-26)
+
+- [x] Diagnose the reported `TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry` failure: the fixture supplied six scalar operands to `concat`, while the VM correctly requires a matrix array.
+- [x] Change the PostScript input to `[1 0.25 0.4 1 3 2] concat`; retain the outer affine transform and all nested clipping/image assertions.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` on the corrected revision.
+- **Validation:** the user-reported failure is explained by invalid test PostScript. The correction is committed, but no Go tests have been executed in this environment.
+- **Commit:** `82bd10b9df3a9629adf5e851aa4ed19b1d8bc9f3`.
+- **Next:** verify the corrected fixture through the focused and full test suites, then continue device-space corner and decoded-sample comparisons.
