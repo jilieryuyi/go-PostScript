@@ -2,7 +2,7 @@
 
 - Inspected `RenderPages` and `RenderPDFPageSelection`. Both collect pages as the interpreter delivers them and set the returned `Info.Pages` from the actual output slice; the DSC page-count hint is not used to size those collections.
 - Added `TestRenderPagesUsesDeliveredCountInsteadOfDSCPageHint`: a document declares 100,000 pages but delivers one page, and the raster API must return one page with `Info.Pages == 1`.
-- Test commit: `d3e5df0f33368db225690feef7775367b4564610`; style follow-up: `ceeee9a54ae737adc750f98558cbf34dda3d1449`.
+- Test commit: `d3e5df0f33368db225690feef7775367b4564610`; style follow-ups: `ceeee9a54ae737adc750f98558cbf34dda3d1449`, `c8e1cc0fd3f6417bff6d30620dbcc89f0c630ac7`.
 - User reports the full suite passed after Increment 4468. No Go test or gofmt execution is claimed after this increment; validation remains pending.
 
 ## 2026-12-26 — Increment 4468: cap declared DSC page counts
