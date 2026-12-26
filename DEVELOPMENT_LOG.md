@@ -12,7 +12,7 @@
 - Updated the VM regression source to use the corrected operand order.
 - Added SVG/PDF integration tests checking two rectangle subpaths, one combined stroke operation, blue stroke color, and visible matrix effect.
 - User-reported validation for the preceding Increment 4470: `go test ./... -json -timeout=300s` passed. This new increment has not been executed in a Go runtime here.
-- Commit: pending.
+- Commit: `dcb6ac0d34674ace7ec8e41860921850436a76a5` (`fix(vm): honor rectstroke array matrix operand order`).
 
 
 
