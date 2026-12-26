@@ -280,6 +280,7 @@ type executionMarker struct {
 	imageMatrix [6]float64
 	imageData   []byte
 	imageBytes  int
+	imageDecode []float64
 	imageMask   bool
 	imageMaskPolarity bool
 	imageMaskColor [4]uint8
@@ -325,6 +326,16 @@ func validateExecutionMarker(marker *executionMarker) error {
 	case markerImageSource:
 		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageChannels != 1 && marker.imageChannels != 3 || marker.imageBytes <= 0 || len(marker.imageData) > marker.imageBytes {
 			return fmt.Errorf("vm: malformed image source continuation")
+		}
+		if marker.imageDecode != nil {
+			if len(marker.imageDecode) != marker.imageChannels*2 {
+				return fmt.Errorf("vm: malformed image Decode continuation")
+			}
+			for _, value := range marker.imageDecode {
+				if math.IsNaN(value) || math.IsInf(value, 0) {
+					return fmt.Errorf("vm: non-finite image Decode continuation")
+				}
+			}
 		}
 		if marker.imageMask && (marker.imageBits != 1 || marker.imageChannels != 1) {
 			return fmt.Errorf("vm: malformed imagemask source continuation")
