@@ -12082,6 +12082,62 @@ func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T
 }
 
 
+// TestRenderPDFKeepsUsedCharacterMappingsPageLocalForSharedEncoding verifies
+// that identical font dictionaries still receive distinct ToUnicode maps when
+// separate pages use disjoint subsets of the same encoding.
+func TestRenderPDFKeepsUsedCharacterMappingsPageLocalForSharedEncoding(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont setfont
+5 45 moveto (A) show
+showpage
+5 15 moveto (B) show
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil { t.Fatalf("RenderPDF with shared page font encoding: %v", err) }
+	if info.Pages != 2 { t.Fatalf("PDF page count = %d; want 2", info.Pages) }
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 { t.Fatalf("PDF object %d is missing", number) }
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 { t.Fatalf("PDF object %d has no endobj marker", number) }
+		return string(pdf[start : start+end])
+	}
+	pageFont := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const marker = "/Font << /F1 "
+		start := strings.Index(body, marker)
+		if start < 0 { t.Fatalf("page object %d has no F1 font: %s", pageObject, body) }
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(marker):], "%d 0 R", &number); err != nil { t.Fatalf("parse page %d font reference: %v", pageObject, err) }
+		return number
+	}
+	readCMap := func(fontObject int) string {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 { t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body) }
+		var cmapObject int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil { t.Fatalf("parse ToUnicode reference: %v", err) }
+		return objectBody(cmapObject)
+	}
+	firstFont, secondFont := pageFont(3), pageFont(5)
+	if firstFont == secondFont { t.Fatalf("pages share font object %d despite different used-character maps", firstFont) }
+	firstCMap, secondCMap := readCMap(firstFont), readCMap(secondFont)
+	if !strings.Contains(firstCMap, "<41> <0041>") || strings.Contains(firstCMap, "<42> <0042>") {
+		t.Fatalf("first page ToUnicode map should contain A only: %s", firstCMap)
+	}
+	if !strings.Contains(secondCMap, "<42> <0042>") || strings.Contains(secondCMap, "<41> <0041>") {
+		t.Fatalf("second page ToUnicode map should contain B only: %s", secondCMap)
+	}
+}
 func TestRenderPDFKeepsCustomFontEncodingAndToUnicodePageLocal(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
