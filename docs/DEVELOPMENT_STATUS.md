@@ -11189,3 +11189,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing `TestRenderRasterBackendsReportShortWrites` covers the exact regression.
 - Commit: `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
 - Focused and full Go tests still need to be executed; no pass is claimed.
+
+
+## Increment 4324 — sticky PNG short-write detection committed; validation pending
+- `EncodePNG` now remembers short destination writes and checks the flag after encoding, catching encoder paths that fail to propagate the writer error.
+- Existing `TestRenderRasterBackendsReportShortWrites` remains the end-to-end regression guard.
+- Commit: `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
+- Focused and full Go tests have not yet been executed.
