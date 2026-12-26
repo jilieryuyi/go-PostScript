@@ -6203,3 +6203,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `ae072235d65e040e436bf4dd2d69ffab20f6cc5d`.
 - Validation: source-level syntax correction only; no Go runtime is available in this environment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSAccentedGlyphRasterizesDiacritic$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: use the targeted and full-suite results to identify the next concrete regression, retaining the complete render test file during all edits.
+
+## Increment 4240 — rasterize additional Core 14 Latin diacritics (2026-12-26)
+
+- Identified a mismatch in the existing Latin glyph metric table: `Ccedilla`, `Ccaron`, `Ecaron`, `Emacron`, and `Ncaron` (including lowercase variants) already had explicit base-letter AFM metric mappings, but the raster accent-mask resolver did not recognize them. They therefore rendered through the generic question-mark bitmap despite having known glyph identity and base-letter metrics.
+- Added compact cedilla, caron, and macron masks. Cedilla uses the reserved bottom bitmap row; caron and macron use the reserved top rows. Existing glyph advances and vector text encoding remain unchanged.
+- Added a grouped graphics regression covering all ten upper/lowercase glyph names. Each case verifies a non-empty accent mask, actual raster paint, and output distinct from the corresponding unaccented base glyph.
+- Commits: `4c559108950b189a0b09b8f6d96a1ea1c1446770` (raster glyph implementation), `b1aee7a39ed2d783a22cd240d4ea7d997f6031ed` (graphics regression tests).
+- Validation: GitHub editing tools do not provide a Go runtime; formatting and execution have not been verified here. Run `gofmt -w graphics/font.go graphics/state_test.go`, `go test ./graphics -run '^TestShowRasterizesAdditionalLatinDiacritics$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Status: implementation and regression source are committed; runtime validation is pending. This does not upgrade general font rendering beyond PARTIAL.
+- Next: validate the added cases, then extend source-driven raster/vector text parity only where the supported glyph encoding and actual document samples demonstrate a concrete fidelity gap.
