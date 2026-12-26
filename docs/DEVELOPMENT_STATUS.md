@@ -11211,3 +11211,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Canonical shared payloads and object serialization are unchanged.
 - Commit: `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
 - Post-change focused tests, full suite, and `-benchmem` measurements remain pending.
+
+
+## Increment 4327 — PDF resource discovery allocation reduction implemented; validation pending
+- `pdfAlphaKeys` now uses a fixed 256-value bitmap instead of allocating a temporary map and sorting its keys.
+- `buildVectorPagesPDF` reuses the font-name scratch slice across pages.
+- Existing tests cover alpha token filtering, invalid names, duplicates, and deterministic order.
+- Commit: `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
+- Post-change focused tests, full suite, and `-benchmem` measurements are pending.
