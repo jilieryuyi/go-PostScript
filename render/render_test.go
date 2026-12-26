@@ -188,7 +188,7 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 			// path coordinates when the singular stroke fallback has already
 			// moved the path into device space. Compare the resulting geometry,
 			// not byte serialization against the reference's transform choice.
-			wantPath := `d="M 2.000000 5.000000 L 2.000000 5.000000 L 12.000000 5.000000"`
+			wantPath := `d="M 2.000000000 5.000000000 L 2.000000000 5.000000000 L 12.000000000 5.000000000"`
 			if !strings.Contains(gotSVG.String(), wantPath) {
 				t.Fatalf("SVG singular-CTM path was not serialized in the expected page coordinates for %s cap: %s",
 					cap.name, gotSVG.String())
@@ -300,8 +300,8 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 				t.Fatalf("SVG delegated singular-CTM dash styling instead of expanding runs: %s", svg)
 			}
 			for _, fragment := range []string{
-				"M 3.000000 5.000000 L 6.000000 5.000000",
-				"M 8.000000 5.000000 L 11.000000 5.000000",
+				"M 3.000000000 5.000000000 L 6.000000000 5.000000000",
+				"M 8.000000000 5.000000000 L 11.000000000 5.000000000",
 				`stroke-linecap="` + cap.name + `"`,
 			} {
 				if !strings.Contains(svg, fragment) {
@@ -1053,7 +1053,7 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 		if attributes["stroke"] == "#ff0000" { svgDashPath = attributes["d"] }
 	}
 	if svgDashPath == "" { t.Fatalf("SVG fixture has no red stroke path: %s", svg) }
-	expectedDashPath := "M 0.000000 4.000000 L 2.500000 4.000000 M 4.500000 4.000000 L 7.500000 4.000000 M 9.500000 4.000000 L 12.500000 4.000000 M 14.500000 4.000000 L 17.500000 4.000000 M 19.500000 4.000000 L 22.500000 4.000000 M 24.500000 4.000000 L 25.000000 4.000000"
+	expectedDashPath := "M 0.000000000 4.000000000 L 2.500000000 4.000000000 M 4.500000000 4.000000000 L 7.500000000 4.000000000 M 9.500000000 4.000000000 L 12.500000000 4.000000000 M 14.500000000 4.000000000 L 17.500000000 4.000000000 M 19.500000000 4.000000000 L 22.500000000 4.000000000 M 24.500000000 4.000000000 L 25.000000000 4.000000000"
 	if svgDashPath != expectedDashPath {
 		t.Fatalf("SVG dashed stroke path = %q; want exact phase-expanded geometry %q", svgDashPath, expectedDashPath)
 	}
@@ -1411,11 +1411,11 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 	svg := output.String()
 	for _, fragment := range []string{
-		"d=\"M 1.000000 3.000000 L 5.000000 3.000000\"",
+		"d=\"M 1.000000000 3.000000000 L 5.000000000 3.000000\"",
 		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
 		"stroke-width=\"1.000000\"",
 		"clip-7-stroke-0",
-		"d=\"M 0.000000 0.000000 L 5.000000 0.000000 L 5.000000 8.000000 Z\"",
+		"d=\"M 0.000000000 0.000000000 L 5.000000000 0.000000000 L 5.000000000 8.000000000 Z\"",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG affine stroke output omitted %q: %s", fragment, svg)
@@ -1446,10 +1446,10 @@ func TestSVGCombinedAffineFillStrokeUsesSeparateClipSpaces(t *testing.T) {
 	}
 	svg := output.String()
 	for _, fragment := range []string{
-		"d=\"M 2.000000 3.000000 L 10.000000 3.000000 L 10.000000 8.000000 Z\" clip-path=\"url(#clip-9-fill-0)\"",
-		"d=\"M 1.000000 3.000000 L 5.000000 3.000000 L 5.000000 8.000000 Z\" clip-path=\"url(#clip-9-stroke-0)\"",
-		"d=\"M 0.000000 0.000000 L 10.000000 0.000000 L 10.000000 8.000000 Z\"",
-		"d=\"M 0.000000 0.000000 L 5.000000 0.000000 L 5.000000 8.000000 Z\"",
+		"d=\"M 2.000000000 3.000000000 L 10.000000000 3.000000000 L 10.000000000 8.000000000 Z\" clip-path=\"url(#clip-9-fill-0)\"",
+		"d=\"M 1.000000000 3.000000000 L 5.000000000 3.000000000 L 5.000000000 8.000000000 Z\" clip-path=\"url(#clip-9-stroke-0)\"",
+		"d=\"M 0.000000000 0.000000000 L 10.000000000 0.000000000 L 10.000000000 8.000000000 Z\"",
+		"d=\"M 0.000000000 0.000000000 L 5.000000000 0.000000000 L 5.000000000 8.000000000 Z\"",
 		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
 		"stroke-width=\"1.000000\"",
 	} {
@@ -1535,7 +1535,7 @@ func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	}
 	svg := output.String()
 	for _, fragment := range []string{
-		"d=\"M 1.000000 3.000000 L 3.000000 3.000000 M 5.000000 3.000000 L 7.000000 3.000000\"",
+		"d=\"M 1.000000000 3.000000000 L 3.000000000 3.000000000 M 5.000000000 3.000000000 L 7.000000000 3.000000\"",
 		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
 		"stroke-width=\"1.000000\"",
 	} {
@@ -2041,7 +2041,7 @@ func TestVectorBackendsSingularAffineStrokeFallbackAgree(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"d=\"M 2.000000 3.000000 L 10.000000 3.000000\"",
+		"d=\"M 2.000000000 3.000000000 L 10.000000000 3.000000\"",
 		"stroke-width=\"1.500000\"",
 	} {
 		if !strings.Contains(svg, fragment) {
@@ -2137,7 +2137,7 @@ func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.
 	svg := svgOutput.String()
 	for _, fragment := range []string{
 		"<clipPath", "clip-path=\"url(#clip-19-stroke-0)\"",
-		"d=\"M 3.000000 2.000000 L 8.000000 2.000000 L 8.000000 4.000000 L 3.000000 4.000000 Z\"",
+		"d=\"M 3.000000000 2.000000000 L 8.000000000 2.000000000 L 8.000000000 4.000000000 L 3.000000000 4.000000000 Z\"",
 		"stroke-width=\"1.500000\"",
 	} {
 		if !strings.Contains(svg, fragment) {
@@ -3071,7 +3071,7 @@ showpage
 		if index == 1 {
 			y = "4.000000"
 		}
-		expected := fmt.Sprintf("M 2.000000 %s L 4.000000 %s", y, y)
+		expected := fmt.Sprintf("M 2.000000000 %s L 4.000000000 %s", y, y)
 		if !bytes.Contains(page, []byte(expected)) {
 			t.Errorf("SVG page %d did not retain the dash pattern and phase (%q): %s", index+1, expected, page)
 		}
@@ -3455,8 +3455,8 @@ newpath
 		t.Fatalf("SVG lost the nonzero winding rule: %s", svgOutput)
 	}
 	for _, fragment := range []string{
-		"M 11.000000 15.000000 L 3.000000 15.000000 L 3.000000 7.000000 L 11.000000 7.000000 Z",
-		"M 9.000000 13.000000 L 9.000000 9.000000 L 5.000000 9.000000 L 5.000000 13.000000 Z",
+		"M 11.000000000 15.000000000 L 3.000000000 15.000000000 L 3.000000000 7.000000000 L 11.000000000 7.000000000 Z",
+		"M 9.000000000 13.000000000 L 9.000000000 9.000000000 L 5.000000000 9.000000000 L 5.000000000 13.000000000 Z",
 	} {
 		if !strings.Contains(svgOutput, fragment) {
 			t.Errorf("SVG did not preserve reflected contour direction %q: %s", fragment, svgOutput)
@@ -4709,7 +4709,7 @@ func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
 	var svg bytes.Buffer
 	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
-	if strings.Contains(svg.String(),`stroke-dasharray=`) || !strings.Contains(svg.String(),`M 2.000000 6.000000 L 4.000000 6.000000 M 6.000000 6.000000 L 9.000000 6.000000`) { t.Fatalf("SVG did not preserve explicit dash runs: %s",svg.String()) }
+	if strings.Contains(svg.String(),`stroke-dasharray=`) || !strings.Contains(svg.String(),`M 2.000000000 6.000000000 L 4.000000000 6.000000000 M 6.000000000 6.000000000 L 9.000000000 6.000000000`) { t.Fatalf("SVG did not preserve explicit dash runs: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`) || !strings.Contains(pdf.String(),"2.000000 6.000000 m\n4.000000 6.000000 l\n6.000000 6.000000 m\n9.000000 6.000000 l") { t.Fatalf("PDF did not preserve explicit dash runs: %s",pdf.String()) }
@@ -4719,7 +4719,7 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 24 10\n2 1 scale [2 2] 0 setdash newpath 1 4 moveto 11 4 lineto stroke\n")
 	var svg bytes.Buffer
 	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(svg.String(),`d="M 1.000000 4.000000 L 3.000000 4.000000 M 5.000000 4.000000 L 7.000000 4.000000 M 9.000000 4.000000 L 11.000000 4.000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
+	if !strings.Contains(svg.String(),`d="M 1.000000000 4.000000000 L 3.000000000 4.000000000 M 5.000000000 4.000000000 L 7.000000000 4.000000000 M 9.000000000 4.000000000 L 11.000000000 4.000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if !strings.Contains(pdf.String(),"2.000000 0 0 -1.000000 0 10.000000 cm") ||
@@ -4785,7 +4785,7 @@ func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
     if firstPath < 0 || textA <= firstPath || textAmp <= textA || textLess <= textAmp || secondPath <= textLess {
         t.Fatalf("SVG paint order or per-glyph XML escaping is incorrect: %s", svg)
     }
-    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000 0.000000 -0.000000 0.012000 10.000000 80.000000)`} {
+    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000000 0.000000000 -0.000000000 0.012000000 10.000000000 80.000000000)`} {
         if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
     }
 }
@@ -8819,13 +8819,13 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both ashow glyphs: %s", svg)
 	}
-	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)") {
+	if !strings.Contains(svg, "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)") {
 		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
 	}
 
 	// The second origin includes the transformed Helvetica A advance and the
 	// ashow displacement (1,2) under the reflected/sheared user CTM.
-	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)") {
+	if !strings.Contains(svg, "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)") {
 		t.Errorf("SVG ashow second glyph origin is incorrect: %s", svg)
 	}
 
@@ -8992,8 +8992,8 @@ func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 	for _, fragment := range []string{
 		">A</text>",
 		">B</text>",
-		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
-		"matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 78.000000)",
+		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 10.000000000 80.000000000)",
+		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 78.000000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG spaced text missing %q: %s", fragment, svg)
@@ -9031,8 +9031,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"matrix(0.020000 -0.030000 -0.040000 0.050000 20.000000 67.000000)",
-		"matrix(0.020000 -0.030000 -0.040000 0.050000 43.340000 33.990000)",
+		"matrix(0.020000000 -0.030000000 -0.040000000 0.050000000 20.000000000 67.000000000)",
+		"matrix(0.020000000 -0.030000000 -0.040000000 0.050000000 43.340000000 33.990000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
@@ -9168,9 +9168,9 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("SVG did not preserve mixed widthshow glyph sequence: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 -2.545500 8.726000)",
+		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)",
+		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)",
+		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 -2.545500000 8.726000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
@@ -9210,8 +9210,8 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("SVG did not preserve both widthshow glyphs: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
+		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)",
+		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG reflected FontMatrix widthshow missing matrix %q: %s", matrix, svg)
@@ -9253,7 +9253,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both non-matching widthshow glyphs: %s", svg)
 	}
-	wantSVG := "matrix(-0.019500 -0.011000 0.003500 0.031500 11.961000 22.563000)"
+	wantSVG := "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 11.961000000 22.563000000)"
 	if !strings.Contains(svg, wantSVG) {
 		t.Errorf("SVG applied widthshow displacement to a non-matching character; missing %q: %s", wantSVG, svg)
 	}
@@ -9286,9 +9286,9 @@ func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	for _, fragment := range []string{
 		">A</text>",
 		">B</text>",
-		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
-		"matrix(0.010000 0.000000 -0.000000 0.010000 19.670000 78.000000)",
-		"matrix(0.010000 0.000000 -0.000000 0.010000 26.340000 78.000000)",
+		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 10.000000000 80.000000000)",
+		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 19.670000000 78.000000000)",
+		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 26.340000000 78.000000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG widthshow output missing %q: %s", fragment, svg)
@@ -9904,7 +9904,7 @@ func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
 	var output strings.Builder
 	if err := writeSVGPaintOperation(&output, operation, 4); err != nil { t.Fatal(err) }
 	got := output.String()
-	fillPath := "<path d=\"M 1.000000 1.000000 L 9.000000 1.000000\""
+	fillPath := "<path d=\"M 1.000000000 1.000000000 L 9.000000000 1.000000\""
 	if !strings.Contains(got, fillPath) {
 		t.Fatalf("dashed stroke changed the original fill geometry: %s", got)
 	}
@@ -9917,7 +9917,7 @@ func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
 	strokeDataEnd := strings.Index(got[strokeDataStart:], "\"")
 	if strokeDataEnd < 0 { t.Fatalf("malformed SVG stroke path: %s", got) }
 	strokeData := got[strokeDataStart:strokeDataStart+strokeDataEnd]
-	if strokeData == "M 1.000000 1.000000 L 9.000000 1.000000" {
+	if strokeData == "M 1.000000000 1.000000000 L 9.000000000 1.000000000" {
 		t.Fatalf("dashed stroke unexpectedly reused the unbroken fill geometry: %s", got)
 	}
 }
@@ -15336,7 +15336,7 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	if !strings.Contains(svg, "viewBox=\"0 0 100 50\"") ||
-		!strings.Contains(svg, "d=\"M 10.000000 20.000000 L 110.000000 70.000000\"") ||
+		!strings.Contains(svg, "d=\"M 10.000000000 20.000000000 L 110.000000000 70.000000\"") ||
 		!strings.Contains(svg, "transform=\"matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -10.000000000 70.000000000)\"") ||
 		!strings.Contains(svg, "stroke=\"#000000\"") {
 		t.Fatalf("SVG does not preserve normalized non-square EPS geometry: %s", svg)
@@ -15981,12 +15981,12 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 			t.Errorf("SVG page %d has incorrect local viewport: %s", index+1, output)
 		}
 	}
-	if !strings.Contains(firstSVG, "M 0.000000 60.750000") ||
+	if !strings.Contains(firstSVG, "M 0.000000000 60.750000000") ||
 		!strings.Contains(firstSVG, "fill=\"#ff0000\"") ||
 		strings.Contains(firstSVG, "#0000ff") {
 		t.Errorf("negative-origin SVG page lost its local geometry or paint: %s", firstSVG)
 	}
-	if !strings.Contains(secondSVG, "M 50.750000 20.000000") ||
+	if !strings.Contains(secondSVG, "M 50.750000000 20.000000000") ||
 		!strings.Contains(secondSVG, "fill=\"#0000ff\"") ||
 		strings.Contains(secondSVG, "#ff0000") {
 		t.Errorf("positive-origin SVG page lost its local geometry or paint: %s", secondSVG)
@@ -16172,10 +16172,10 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 		if !strings.Contains(output, `<g transform="`+want[index].transform+`">`) {
 			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
 		}
-		if !strings.Contains(output, "d=\"M 10.000000 20.000000 L 40.000000 20.000000\"") && index == 0 {
+		if !strings.Contains(output, "d=\"M 10.000000000 20.000000000 L 40.000000000 20.000000\"") && index == 0 {
 			t.Errorf("first page is missing the user-space stroke path under its affine transform: %s", output)
 		}
-		if !strings.Contains(output, "d=\"M 50.000000 10.000000 L 130.000000 10.000000\"") && index == 1 {
+		if !strings.Contains(output, "d=\"M 50.000000000 10.000000000 L 130.000000000 10.000000\"") && index == 1 {
 			t.Errorf("second page is missing the user-space stroke path under its affine transform: %s", output)
 		}
 		if !strings.Contains(output, `transform="matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -0.000000000 100.000000000)"`) {
@@ -16384,7 +16384,7 @@ func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
 	if err != nil {
 		t.Fatalf("svgImageClipPathData: %v", err)
 	}
-	want := "M 1.000000 8.000000 C 3.000000 6.000000 5.000000 4.000000 7.000000 2.000000 Z"
+	want := "M 1.000000000 8.000000000 C 3.000000000 6.000000000 5.000000000 4.000000000 7.000000000 2.000000000 Z"
 	if got != want {
 		t.Fatalf("svgImageClipPathData = %q, want %q", got, want)
 	}
@@ -16478,7 +16478,7 @@ newpath 4 4 moveto 5 4 11 12 13 12 curveto 5 14 lineto closepath eoclip
 	for _, fragment := range []string{
 		`<clipPath id="image-clip-0-0"`,
 		`<clipPath id="image-clip-0-1"`,
-		`transform="matrix(1 0 0 -1 0 20.000000)"`,
+		`transform="matrix(1 0 0 -1 0 20.000000000)"`,
 		`clip-path="url(#image-clip-0-0)"`,
 		`clip-path="url(#image-clip-0-1)"/>`,
 	} {
@@ -16539,9 +16539,9 @@ newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
 	for _, fragment := range []string{
 		`<clipPath id="image-clip-0-0"`,
 		`<clipPath id="image-clip-0-1"`,
-		`d="M 1.000000 1.000000 L 9.000000 1.000000 L 9.000000 9.000000 L 1.000000 9.000000 Z"`,
-		`d="M 2.000000 2.000000 L 8.000000 2.000000 L 8.000000 8.000000 L 2.000000 8.000000 Z"`,
-		`transform="matrix(1 0 0 -1 0 10.000000)"`,
+		`d="M 1.000000000 1.000000000 L 9.000000000 1.000000000 L 9.000000000 9.000000000 L 1.000000000 9.000000000 Z"`,
+		`d="M 2.000000000 2.000000000 L 8.000000000 2.000000000 L 8.000000000 8.000000000 L 2.000000000 8.000000000 Z"`,
+		`transform="matrix(1 0 0 -1 0 10.000000000)"`,
 		`clip-path="url(#image-clip-0-0)"`,
 		`clip-path="url(#image-clip-0-1)"/>`,
 	} {
@@ -16579,7 +16579,7 @@ showpage
 		`width="20" height="20" viewBox="0 0 20 20"`,
 		`<g transform="translate(-15.000000000 -8.000000000)"`,
 			`<clipPath id="image-clip-0-0"`,
-				`transform="matrix(1 0 0 -1 0 40.000000)"`,
+				`transform="matrix(1 0 0 -1 0 40.000000000)"`,
 					`href="data:image/png;base64,`,
 	} {
 		if !strings.Contains(output, fragment) {
@@ -16630,7 +16630,7 @@ func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testi
 			wantGeometry[index].viewport,
 			wantGeometry[index].translate,
 			"<clipPath id=\"image-clip-0-0\"",
-			"transform=\"matrix(1 0 0 -1 0 40.000000)\"",
+			"transform=\"matrix(1 0 0 -1 0 40.000000000)\"",
 			"clip-path=\"url(#image-clip-0-0)\"",
 		} {
 			if !strings.Contains(output, fragment) {
@@ -17994,17 +17994,17 @@ func TestRenderVectorBackendsPreserveArrayShowGlyphOrigins(t *testing.T) {
 	}{
 		{
 			name: "xshow", operator: "xshow", array: "[2 3]",
-			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 80.000000)",
+			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 80.000000000)",
 			pdfSecond: "18.670000 80.000000 Tm",
 		},
 		{
 			name: "yshow", operator: "yshow", array: "[2 3]",
-			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 16.670000 78.000000)",
+			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 16.670000000 78.000000000)",
 			pdfSecond: "16.670000 78.000000 Tm",
 		},
 		{
 			name: "xyshow", operator: "xyshow", array: "[2 1 3 2]",
-			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 79.000000)",
+			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 79.000000000)",
 			pdfSecond: "18.670000 79.000000 Tm",
 		},
 	}
@@ -18064,17 +18064,17 @@ func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t 
 	}{
 		{
 			name: "xshow", operator: "xshow", array: "[3 4]",
-			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 5.660000 25.165000)",
+			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 5.660000000 25.165000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 5.660000 25.165000 Tm",
 		},
 		{
 			name: "yshow", operator: "yshow", array: "[3 4]",
-			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 12.410000 17.665000)",
+			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 12.410000000 17.665000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 12.410000 17.665000 Tm",
 		},
 		{
 			name: "xyshow", operator: "xyshow", array: "[3 2 4 1]",
-			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 6.160000 19.165000)",
+			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 6.160000000 19.165000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 6.160000 19.165000 Tm",
 		},
 	}
@@ -22331,7 +22331,7 @@ newpath 2 8 moveto 10 8 lineto 10 0 lineto stroke
 	if strings.Contains(svgSource, "stroke-dasharray=") {
 		t.Fatalf("SVG emitted native dash styling instead of explicit transformed runs: %s", svgSource)
 	}
-	if !strings.Contains(svgSource, `d="M 2.000000 8.000000 L 10.000000 8.000000 L 10.000000 1.000000"`) {
+	if !strings.Contains(svgSource, `d="M 2.000000000 8.000000000 L 10.000000000 8.000000000 L 10.000000000 1.000000000"`) {
 		t.Errorf("SVG did not preserve the exact 15-unit dash endpoint across the reflected non-uniform CTM: %s", svgSource)
 	}
 
@@ -23937,7 +23937,7 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 		"<clipPath",
 		`clip-path="url(#`,
 		"matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)",
-		`d="M 2.000000 8.000000 L 10.000000 8.000000 L 10.000000 1.000000"`,
+		`d="M 2.000000000 8.000000000 L 10.000000000 8.000000000 L 10.000000000 1.000000000"`,
 		`stroke-linecap="round"`,
 		`stroke-linejoin="round"`,
 	} {
