@@ -15709,6 +15709,104 @@ showpage
 	}
 }
 
+// DSC PageOrder and ordinal metadata describe file ordering; they must not
+// cause page-selection APIs to reorder execution-delivered pages by ordinal.
+func TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%PageOrder: Descend
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: back-cover 3
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 10 scalefont setfont
+2 10 moveto (A) show
+showpage
+%%Page: middle 2
+0 1 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 10 scalefont setfont
+2 10 moveto (B) show
+showpage
+%%Page: front-cover 1
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 10 scalefont setfont
+2 10 moveto (C) show
+showpage
+%%EOF
+`)
+	options := Options{Width: 20, Height: 20}
+
+	metadata, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("document.Parse: %v", err)
+	}
+	if metadata.PageOrder != "Descend" || len(metadata.PageDetails) != 3 {
+		t.Fatalf("DSC ordering metadata = %q with %d pages; want Descend and 3",
+			metadata.PageOrder, len(metadata.PageDetails))
+	}
+	wantLabels := []string{"back-cover", "middle", "front-cover"}
+	wantOrdinals := []int{3, 2, 1}
+	for i, page := range metadata.PageDetails {
+		if page.Label != wantLabels[i] || page.Ordinal != wantOrdinals[i] {
+			t.Fatalf("DSC page metadata[%d] = label %q ordinal %d; want %q ordinal %d",
+				i, page.Label, page.Ordinal, wantLabels[i], wantOrdinals[i])
+		}
+	}
+
+	fullPNG, fullPNGInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, options, "1")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection(1): %v", err)
+	}
+	if len(fullPNG) != 3 || fullPNGInfo.Pages != 3 || len(selectedPNG) != 1 ||
+		selectedPNGInfo.Pages != 1 || !bytes.Equal(selectedPNG[0], fullPNG[0]) {
+		t.Fatalf("PNG execution order/selection mismatch: full=%d/%d selected=%d/%d",
+			len(fullPNG), fullPNGInfo.Pages, len(selectedPNG), selectedPNGInfo.Pages)
+	}
+	firstPNG, err := png.Decode(bytes.NewReader(selectedPNG[0]))
+	if err != nil {
+		t.Fatalf("decode selected first PNG: %v", err)
+	}
+	if got := firstPNG.At(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("selected page 1 center = %v; want first executed red page (ordinal 3)", got)
+	}
+
+	fullSVG, fullSVGInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, "1")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection(1): %v", err)
+	}
+	if len(fullSVG) != 3 || fullSVGInfo.Pages != 3 || len(selectedSVG) != 1 ||
+		selectedSVGInfo.Pages != 1 || !bytes.Equal(selectedSVG[0], fullSVG[0]) ||
+		!strings.Contains(string(selectedSVG[0]), ">A</text>") ||
+		strings.Contains(string(selectedSVG[0]), ">C</text>") {
+		t.Fatalf("SVG selection 1 did not preserve first executed page: %s", selectedSVG[0])
+	}
+
+	var fullPDF, selectedPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(1): %v", err)
+	}
+	if fullPDFInfo.Pages != 3 || selectedPDFInfo.Pages != 1 ||
+		strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 ||
+		strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 ||
+		!strings.Contains(selectedPDF.String(), "<41> Tj") ||
+		strings.Contains(selectedPDF.String(), "<43> Tj") {
+		t.Fatalf("PDF selection 1 did not preserve first executed page: %s", selectedPDF.String())
+	}
+}
+
 // Explicit showpage calls must deliver blank pages even when they contain no
 // visible pixels. State-only operators on a blank page must not cause it to be
 // merged with its neighbors or omitted by any selected-page backend.
