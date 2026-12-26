@@ -11388,3 +11388,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt, the focused render test, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Validation: pending.** No Go toolchain execution is available through the GitHub editing connection; no test pass is asserted for this commit.
 - **Implementation impact:** test-only; existing SVG sanitization and conversion behavior are unchanged.
+
+
+## Increment 4702 — SVG text affine precision (2026-12-27)
+
+- [x] Changed SVG text matrix formatting from six to nine fractional decimal places; preserves the six affine coefficients and glyph origin with the same precision used by SVG image/page transforms.
+- [x] Added `TestSVGTextPreservesSubMicroUnitTransformPrecision` in the existing render test file; checks exact matrix serialization and XML well-formedness.
+- [ ] Run gofmt, focused test, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Validation: pending.** Source changes and commits are confirmed; Go commands have not been executed in this GitHub editing environment.
+- **Prior increment 4701:** malformed UTF-8 SVG font-attribute regression remains committed with validation pending.
