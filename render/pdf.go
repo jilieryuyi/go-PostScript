@@ -3985,6 +3985,12 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 }
 
 func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) ([]byte, error) {
+	// Validate page geometry at the serializer boundary as well as in public
+	// render entry points. Internal callers must not be able to emit a PDF
+	// MediaBox containing zero, negative, NaN, or infinite dimensions.
+	if !finite(width, height) || width <= 0 || height <= 0 {
+		return nil, ErrInvalidOptions
+	}
 	// Keep this single-page serializer's image contract aligned with the vector
 	// page builder. Invalid resources must not be emitted as a superficially valid
 	// PDF (for example, Unknown color spaces silently becoming DeviceRGB).
