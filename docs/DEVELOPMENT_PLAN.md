@@ -11523,6 +11523,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a test helper that composes all PDF `cm` operands in content-stream order before the image paint operation.
 - [x] Reuse the composed device-space matrix in both nested-clip regressions, including the reflected-transform determinant check.
 - [ ] Run the focused affine nested-clip tests and `go test ./... -json -timeout=300s`.
-- **Validation:** code correction committed; execution is pending user confirmation.
-- **Commit:** `bb96f5c027ac5c63c96dbb1edfe4254deb52bf0e`.
-- **Next:** confirm PDF matrix multiplication order against the renderer output and address any remaining device-space discrepancy without weakening the geometric assertions.
+- **Validation:** user reports two failures after this increment: the affine corner comparison included an extra factor of two, and the reflected test asserted a local matrix sign using the page-composed convention. The attempted accumulated-matrix helper was therefore incorrect and has been superseded by Increment 4392.
+
+### Increment 4392 — correct PDF image-local coordinate assertions (2026-12-26)
+
+- [x] Trace the affine corner mismatch to inconsistent image coordinate domains: the PDF image `cm` already scales its normalized unit-square basis by source pixel dimensions, while SVG's `<image>` matrix acts on pixel coordinates.
+- [x] Compare PDF normalized unit-square corners against SVG pixel-space corners, without applying the image-size factor twice.
+- [x] Replace the accumulated PDF CTM helper with extraction of the final image-local `cm`; exclude the preceding page transform because the assertion is specifically about the image mapping.
+- [x] Make the reflected fixture use the direct `scale` operator to express a negative-determinant CTM without relying on the earlier dynamic-array `concat` fixture.
+- [x] Check the reflected determinant on the image-local PDF and SVG matrices, which share the same image-space convention.
+- [ ] Run both focused regressions and `go test ./... -json -timeout=300s`.
+- **Validation:** the user-reported failures exposed incorrect test coordinate assumptions; this correction is committed and awaits execution.
+- **Commit:** `cc7db0a38535b79faa989d84eea05ef813e420f4`.
+- **Next:** verify both local matrix comparisons against actual renderer output before expanding the transform matrix.
