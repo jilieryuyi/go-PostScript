@@ -10642,6 +10642,56 @@ func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
 }
 
 
+func TestResizePageRegionPrecomputedSamplingMatchesReference(t *testing.T) {
+	source, err := raster.NewSurface(13, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 11; y++ {
+		for x := 0; x < 13; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*17 + y*3), G: uint8(y*19 + x*5),
+				B: uint8(x*7 + y*11), A: uint8(40 + (x*13+y*9)%216),
+			})
+		}
+	}
+
+	cases := []struct {
+		name   string
+		region image.Rectangle
+		target image.Point
+	}{
+		{name: "offset_fractional_downsample", region: image.Rect(2, 1, 12, 10), target: image.Pt(7, 6)},
+		{name: "offset_fractional_upscale", region: image.Rect(1, 2, 11, 9), target: image.Pt(17, 13)},
+		{name: "single_row", region: image.Rect(3, 4, 12, 5), target: image.Pt(19, 3)},
+		{name: "single_column", region: image.Rect(6, 1, 7, 10), target: image.Pt(4, 15)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cropped, err := raster.NewSurface(tc.region.Dx(), tc.region.Dy())
+			if err != nil {
+				t.Fatal(err)
+			}
+			for y := tc.region.Min.Y; y < tc.region.Max.Y; y++ {
+				for x := tc.region.Min.X; x < tc.region.Max.X; x++ {
+					cropped.RGBA().SetRGBA(x-tc.region.Min.X, y-tc.region.Min.Y, source.RGBA().RGBAAt(x, y))
+				}
+			}
+			want, err := resizePageSurface(cropped, tc.target, int64(tc.target.X)*int64(tc.target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := resizePageRegion(source, tc.region, tc.target, int64(tc.target.X)*int64(tc.target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got.RGBA().Pix, want.RGBA().Pix) {
+				t.Fatal("precomputed region resampling differs from crop-then-resize reference")
+			}
+		})
+	}
+}
+
 func BenchmarkResizePageRegion(b *testing.B) {
 	source, err := raster.NewSurface(1024, 1024)
 	if err != nil {
