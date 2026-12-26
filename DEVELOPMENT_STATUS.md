@@ -1,3 +1,10 @@
+## Increment 4210 — same-size resize copy fast paths committed (2026-12-26)
+
+- **Status:** PRODUCTION AND TEST CHANGES COMMITTED; validation pending.
+- Both `resizePageSurface` and `resizePageRegion` now use direct row copies when no scaling is required. The destination remains separately allocated and owned.
+- Added exact-pixel and non-aliasing tests for full-surface identity resize and offset same-size crop.
+- The user's latest full-suite pass applies to the preceding revision. Re-run focused tests, benchmarks, and the full suite after syncing `main`.
+
 ## Increment 4209 — full-surface resize sampling precomputed (2026-12-26)
 
 - **Status:** PRODUCTION OPTIMIZATION AND REFERENCE TEST COMMITTED; post-change validation pending.
