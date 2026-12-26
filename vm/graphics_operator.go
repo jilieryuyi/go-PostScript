@@ -26,6 +26,9 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"show", operatorShow},
 		{"ashow", operatorAShow},
 		{"widthshow", operatorWidthShow},
+		{"xshow", operatorXShow},
+		{"yshow", operatorYShow},
+		{"xyshow", operatorXYShow},
 		{"image", operatorImage},
 		{"imagemask", operatorImageMask},
 		{"colorimage", operatorColorImage},
@@ -1988,6 +1991,88 @@ func operatorWidthShow(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
 	}
 	for i := 0; i < 4; i++ { _, _ = context.OperandStack.Pop() }
+	return nil
+}
+
+// operatorXShow, operatorYShow and operatorXYShow share the same
+// operand validation and differ only in how the displacement array is read.
+func operatorXShow(context *ExecutionContext) error { return operatorArrayShow(context, 0) }
+func operatorYShow(context *ExecutionContext) error { return operatorArrayShow(context, 1) }
+func operatorXYShow(context *ExecutionContext) error { return operatorArrayShow(context, 2) }
+
+func operatorArrayShow(context *ExecutionContext, mode int) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: text show requires an operand stack")
+	}
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil { return err }
+	if arrayObject.Kind != psobject.ArrayKind {
+		return postScriptLanguageError(ErrTypeCheck, "xshow/yshow/xyshow requires an array")
+	}
+	var elements []psobject.Object
+	if arrayObject.Children != nil {
+		elements = append([]psobject.Object(nil), arrayObject.Children...)
+	} else if array, ok := arrayObject.Value.(*psobject.Array); ok && array != nil {
+		elements, err = array.Values()
+		if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	} else {
+		return postScriptLanguageError(ErrTypeCheck, "text displacement operand is not a readable array")
+	}
+	stringObject, err := context.OperandStack.Peek(1)
+	if err != nil { return err }
+	if stringObject.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "xshow/yshow/xyshow requires a string")
+	}
+	textValue, ok := stringObject.Value.(*psobject.String)
+	if !ok || textValue == nil {
+		return postScriptLanguageError(ErrTypeCheck, "text show received a malformed string")
+	}
+	data, err := textValue.Bytes()
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	multiplier := 1
+	if mode == 2 { multiplier = 2 }
+	if len(elements) != len(data)*multiplier {
+		return postScriptLanguageError(ErrRangeCheck, "text displacement array length does not match string")
+	}
+	number := func(value psobject.Object) (float64, bool) {
+		switch value.Kind {
+		case psobject.IntegerKind:
+			v, ok := value.Value.(int64); return float64(v), ok
+		case psobject.RealKind:
+			v, ok := value.Value.(float64); return v, ok
+		default: return 0, false
+		}
+	}
+	displacements := make([]graphics.Point, len(data))
+	for i := range data {
+		if mode == 0 || mode == 2 {
+			x, ok := number(elements[i*multiplier])
+			if !ok { return postScriptLanguageError(ErrTypeCheck, "text displacement array must contain numbers") }
+			displacements[i].X = x
+		}
+		if mode == 1 {
+			y, ok := number(elements[i])
+			if !ok { return postScriptLanguageError(ErrTypeCheck, "text displacement array must contain numbers") }
+			displacements[i].Y = y
+		} else if mode == 2 {
+			y, ok := number(elements[i*2+1])
+			if !ok { return postScriptLanguageError(ErrTypeCheck, "text displacement array must contain numbers") }
+			displacements[i].Y = y
+		}
+	}
+	state, err := graphicsState(context, "xshow/yshow/xyshow")
+	if err != nil { return err }
+	if err := state.ShowWithDisplacements(data, displacements); err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+			return postScriptLanguageError(ErrInvalidFont, err.Error())
+		}
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, err.Error())
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
 	return nil
 }
 
