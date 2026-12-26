@@ -6349,3 +6349,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: test `075613a725e7ad0e3b53942d7775b5d1a07948d9`.
 - Status: regression-test coverage only; no production code changed. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
 - Next: verify this combined geometry fixture, then inspect image-mask clipping and alpha compositing under page-local offsets.
+
+ 
+## Increment 4254 — combine page-local soft masks with clipped sheared images (2026-12-26)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4253.
+- [x] Add `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` with two offset pages, independent clipping paths, sheared/nonuniform image matrices, and opposite `imagemask` polarity/color.
+- [x] Exercise and decode both PNG/JPEG page outputs; assert PNG contains both opaque and transparent pixels. Verify SVG page-local clip references and embedded PNG payloads retain distinct alpha masks. Verify PDF has page-local image/soft-mask XObjects, references, RGB streams, and the expected opposite mask samples.
+- Validation: this GitHub-only session cannot execute Go. The user's full-suite pass predates this increment; run the focused test and full suite locally. The expected PDF alpha rows follow the existing `TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage` polarity expectations, now combined with shear, clipping, and offset page bounds.
+- Commits: test `4e427a820d017f00d55d8f1eb981c0eb0afab9f1`; raster alpha assertion `c1a7bfcd35db77e6793d531876463ec591bc2bc4`.
+- Status: regression-test coverage only; production code unchanged. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
+- Next: use the focused/full test result to resolve any alpha orientation or clipping mismatch; then examine compositing of multiple overlapping translucent images on separate pages.
