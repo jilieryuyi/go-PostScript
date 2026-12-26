@@ -1,3 +1,9 @@
+## Increment 4658 — affine closed-subpath seam join (2026-12-27)
+
+- Added a raster regression for the first-vertex join of a closed path under non-uniform shear and reflected shear.
+- The test contrasts a closed path with an open path containing the same segments and asserts the miter-only pixel is painted exclusively by the closed path.
+- This closes a path-topology coverage gap left by the earlier open-polyline miter-limit cases. Test execution is pending.
+
 ## Increment 4657 — end-to-end affine miter threshold coverage (2026-12-27)
 
 - Extended the EPS vector-backend miter-limit test to check bevel fallback at 1.2 and permitted miter at 2, under identity, reflected, and sheared CTMs.
