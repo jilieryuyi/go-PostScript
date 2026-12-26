@@ -3150,3 +3150,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production code changes: this increment strengthens source-interpreter and backend regression coverage without assuming a rendering defect.
 - **Validation:** new tests are committed but have not been executed in this session. The user's passing full-suite result is a pre-change baseline, not evidence that these newly added cases pass.
 - **Next:** strengthen vector parity assertions by comparing normalized SVG path geometry and PDF path coordinates between signed and positive-dimension inputs, then investigate fill winding and stroke joins under reflected (negative-determinant) CTMs.
+
+
+## Increment 4353 — affine vector path coordinate parity (2026-12-26)
+
+- **Baseline validation:** user reported `go test ./... -json -timeout=300s` passed after Increment 4352 and before this increment.
+- Extended `TestRenderNegativeDimensionRectanglesUnderAffineCTMs` with a reflected (negative-determinant) CTM, covering translation, rotation, shear, and reflection for both `rectfill` and `rectstroke` (eight combinations).
+- Added SVG and PDF path-coordinate extraction assertions. Signed and positive-dimension equivalent rectangles must serialize the same sorted coordinate sets, in addition to preserving the appropriate closed-path paint operators.
+- No production code change: this increment tightens geometric regression assertions; no runtime discrepancy has yet been demonstrated.
+- **Validation:** the user's full-suite pass is the pre-change baseline. The expanded eight-case test and coordinate parsers have not been executed in this session.
+- **Next:** run focused and full tests in a Go-capable environment; if coordinate parity exposes a mismatch, fix the responsible backend. Then add compound-path winding and reflected stroke-join coverage.
