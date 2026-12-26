@@ -10295,3 +10295,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Explicit encoder/writer errors remain wrapped and take precedence; the sticky check catches silent truncation paths.
 - Commit: `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
 - Go tests were not run in this editing environment; focused and full-suite validation remain pending.
+
+
+## 2026-12-26 — Increment 4325 PNG validation checkpoint and PDF benchmark audit
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 4324's sticky PNG short-write detection.
+- Updated the Increment 4324 plan validation state as user-reported full-suite success; the focused test was not separately reported and no independent Go execution is claimed.
+- Re-audited `RenderPDFPageSelection`, `pdfPageImageSampleSet`, and `buildVectorPagesPDF`. The pipeline already incrementally shares page image sample backing arrays, deduplicates image/soft-mask/font/ToUnicode/alpha objects, and releases per-page paint events after conversion.
+- Found existing representative benchmarks for repeated/unique multi-page images, large image payloads, fonts/CMAPs, and combined resource sharing. Avoided adding redundant benchmarks or speculative serializer changes before obtaining current `-benchmem` measurements.
+- Next measurement command: `go test ./render -run '^$' -bench 'Benchmark(RenderPDFMultipageImageResources|BuildVectorPagesPDFCombinedResources|BuildVectorPagesPDFFontResources|BuildVectorPagesPDFImageResourceIndex)$' -benchmem -count=3`.
