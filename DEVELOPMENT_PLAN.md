@@ -1053,3 +1053,10 @@
 - An embedded document's `%%Trailer` must not close the containing document's active page metadata scope.
 - Only a top-level `%%Trailer` resets the outer current-page association; embedded metadata remains isolated.
 - Acceptance: a regression fixture with an embedded trailer preserves and updates the containing page's BoundingBox after `%%EndDocument`; focused and full Go test suites pass.
+
+## Increment 4463 — bound embedded DSC nesting
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Limit nested `%%BeginDocument` sections to 256 levels and return `ErrInvalidDSC` when the next level would exceed the limit.
+- Preserve acceptance at the exact limit and reject only the first level beyond it.
+- Acceptance: boundary regression covers 256 nested sections and 257 nested sections; focused and full Go test suites pass.
