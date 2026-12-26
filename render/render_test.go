@@ -7115,7 +7115,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		objectOffsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
@@ -12274,6 +12274,20 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 }
 
 func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) {
+	compressSamples := func(samples []byte) []byte {
+		t.Helper()
+		var compressed bytes.Buffer
+		writer := zlib.NewWriter(&compressed)
+		if _, err := writer.Write(samples); err != nil {
+			t.Fatalf("compress diagnostic fixture samples: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("finish diagnostic fixture samples: %v", err)
+		}
+		return compressed.Bytes()
+	}
+	rgbSamples := compressSamples([]byte{0, 0, 0})
+	alphaSamples := compressSamples([]byte{128})
 	var output bytes.Buffer
 	objects := []string{
 		"<< /Type /Catalog /Pages 2 0 R >>",
@@ -12282,8 +12296,8 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		"<< /Length 7 >>\nstream\ncontent\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples)),
 		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
 	for index, body := range objects {
@@ -12292,7 +12306,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
-		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
+		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
 	validateFixture := func(pdf []byte) error {
 		// Mutations may change serialized object lengths. Rebuild the xref-like
