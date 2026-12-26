@@ -10812,6 +10812,90 @@ func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
 	}
 }
 
+func TestResizePageSurfacePrecomputedSamplingMatchesReference(t *testing.T) {
+	source, err := raster.NewSurface(13, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 11; y++ {
+		for x := 0; x < 13; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*17 + y*3), G: uint8(y*19 + x*5),
+				B: uint8(x*7 + y*11), A: uint8(40 + (x*13+y*9)%216),
+			})
+		}
+	}
+
+	reference := func(target image.Point) *image.RGBA {
+		t.Helper()
+		dst := image.NewRGBA(image.Rect(0, 0, target.X, target.Y))
+		src := source.RGBA()
+		sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+		dw, dh := target.X, target.Y
+		for y := 0; y < dh; y++ {
+			sy := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
+			if sy < 0 {
+				sy = 0
+			}
+			if sy > float64(sh-1) {
+				sy = float64(sh - 1)
+			}
+			y0 := int(math.Floor(sy))
+			y1 := minRenderInt(y0+1, sh-1)
+			fy := sy - float64(y0)
+			for x := 0; x < dw; x++ {
+				sx := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
+				if sx < 0 {
+					sx = 0
+				}
+				if sx > float64(sw-1) {
+					sx = float64(sw - 1)
+				}
+				x0 := int(math.Floor(sx))
+				x1 := minRenderInt(x0+1, sw-1)
+				fx := sx - float64(x0)
+				p00 := src.PixOffset(x0, y0)
+				p10 := src.PixOffset(x1, y0)
+				p01 := src.PixOffset(x0, y1)
+				p11 := src.PixOffset(x1, y1)
+				out := dst.PixOffset(x, y)
+				for channel := 0; channel < 4; channel++ {
+					top := float64(src.Pix[p00+channel])*(1-fx) + float64(src.Pix[p10+channel])*fx
+					bottom := float64(src.Pix[p01+channel])*(1-fx) + float64(src.Pix[p11+channel])*fx
+					value := top*(1-fy) + bottom*fy
+					if value < 0 {
+						value = 0
+					}
+					if value > 255 {
+						value = 255
+					}
+					dst.Pix[out+channel] = uint8(math.Round(value))
+				}
+			}
+		}
+		return dst
+	}
+
+	for _, target := range []image.Point{
+		image.Pt(1, 1),
+		image.Pt(7, 6),
+		image.Pt(17, 13),
+		image.Pt(19, 3),
+		image.Pt(4, 15),
+	} {
+		t.Run(fmt.Sprintf("%dx%d", target.X, target.Y), func(t *testing.T) {
+			got, err := resizePageSurface(source, target, int64(target.X)*int64(target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := reference(target)
+			if !bytes.Equal(got.RGBA().Pix, want.Pix) {
+				t.Fatalf("precomputed surface resampling differs from reference for target %v", target)
+			}
+		})
+	}
+}
+
 func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
 	source, err := raster.NewSurface(2, 1)
 	if err != nil {
