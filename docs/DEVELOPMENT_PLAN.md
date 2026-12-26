@@ -11921,3 +11921,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute both focused tests and the complete Go test suite. The GitHub editing connection cannot run Go commands; results remain unverified.
 - Implementation scope: regression fixture and coordinate-space assertion corrections; no production backend behavior changed in this increment.
 - [x] Keep the rotated fixture's geometry comments and plan record synchronized: the narrowed post-CTM clip maps to device X=12..40, Y=5..25.
+
+## Increment 4686 — make singular-CTM PDF clip regression inspect serialized bytes (2026-12-27)
+
+- [x] Replace the token-sequence assertion for the singular-CTM PDF clip with a direct byte-substring check against the raw `pdfContent` stream. This removes ambiguity between parsed operands and serialized coordinates.
+- [x] Preserve the emitted page-flip CTM explanation: content-stream Y=2..4 is transformed to device Y=18..16 by the page matrix.
+- [x] Commit `3095e8c` changes to `render/render_test.go`; the Go CI workflow was triggered by the Go source change.
+- [ ] Wait for and inspect the GitHub Actions result for commit `3095e8c`; do not mark the regression or full suite passing until the job completes successfully.
+- Scope: test assertion only; no production PDF/SVG rendering behavior changed.
