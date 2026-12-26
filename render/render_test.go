@@ -1295,8 +1295,6 @@ showpage
 		if bytes.Contains(page, []byte(`stroke-dasharray=`)) {
 			t.Errorf("SVG page %d unexpectedly serialized a native dash array instead of explicit runs: %s", index+1, page)
 		}
-		// SVG's viewBox uses a downward-positive Y axis, so the
-		// PostScript user-space Y coordinate is inverted in serialized paths.
 		// The path remains in PostScript user space; the SVG matrix
 		// performs the page-local Y inversion (12 - y).
 		y := "8.000000"
