@@ -78,12 +78,12 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // include every DSC page box. Page snapshots can then crop their own geometry
 // without losing content whose page-local bounds extend beyond the document box.
 func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
-	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil)
+	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil, nil)
 }
 
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
-func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64) (*raster.Surface, document.Info, *graphics.State, error) {
+func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64, requestedMatrix *graphics.Matrix) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -153,6 +153,17 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		D:  -scaleY,
 		TX: -surfaceBounds.LLX * scaleX,
 		TY: surfaceBounds.URY * scaleY,
+	}
+	// A selected canvas may start at a fractional document coordinate. Its
+	// bounds are reconstructed from integer pixel offsets, and multiplying
+	// that reconstructed float by the scale can introduce a tiny rounding
+	// difference in the CTM translation. Preserve the full-render transform
+	// exactly by accepting the matrix computed from the document origin.
+	if requestedMatrix != nil {
+		matrix = *requestedMatrix
+	}
+	if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) {
+		return nil, info, nil, ErrInvalidOptions
 	}
 	if err := state.SetCTM(matrix); err != nil {
 		return nil, info, nil, err
@@ -244,6 +255,20 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	if err != nil {
 		return nil, metadata, err
 	}
+	// Keep the selected canvas on precisely the same device-space lattice as
+	// the full canvas. Derive translation from the original document origin
+	// and integral pixel offsets instead of multiplying reconstructed bounds.
+	pixelOffsetX := math.Round((surfaceBounds.LLX - fullBounds.LLX) * scaleX)
+	pixelOffsetY := math.Round((fullBounds.URY - surfaceBounds.URY) * scaleY)
+	matrix := graphics.Matrix{
+		A:  scaleX,
+		D:  -scaleY,
+		TX: -fullBounds.LLX*scaleX - pixelOffsetX,
+		TY: fullBounds.URY*scaleY - pixelOffsetY,
+	}
+	if !finite(pixelOffsetX, pixelOffsetY, matrix.TX, matrix.TY) {
+		return nil, metadata, ErrInvalidOptions
+	}
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
@@ -273,7 +298,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	// Keep the execution canvas bounded to selected pages, but derive its
 	// origin and scale from the same global raster grid as RenderPages.
 	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
-		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY},
+		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY}, &matrix,
 	)
 	if err != nil {
 		return nil, info, err
