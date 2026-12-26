@@ -1,3 +1,12 @@
+## Increment 4518 — repair and reconcile the project development plan (2026-12-26)
+
+- Removed an unrelated GitHub Actions workflow-runs JSON payload that had been prepended to `DEVELOPMENT_PLAN.md`.
+- Preserved the existing historical implementation increment log beginning at Increment 4311.
+- Restored a concise project objective, four-format support snapshot, prioritized workstreams, evidence-based task states, engineering rules, and the current verification checkpoint.
+- Recorded the current affine SVG/PDF work as pending verification; no test pass is claimed.
+- Validation: documentation structure and preservation were checked through the GitHub file API. Go tests and `go vet` were not run because this increment changes documentation only and this editing environment does not provide a repository Go execution workspace.
+- Next: execute the focused affine SVG/PDF regressions and full local Go test suite when the Go build cache has sufficient disk space; resolve remaining failures from current logs before expanding compatibility work.
+
 ## Increment 4517 — repair stale vector-render assertions (2026-12-26)
 
 - **Status:** IMPLEMENTED; TEST EXECUTION PENDING.
