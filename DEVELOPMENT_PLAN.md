@@ -6478,6 +6478,6 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a Level 2 ImageType 1 DeviceRGB EPS regression with 2-bit interleaved RGB samples, two independently byte-aligned scanlines, and six distinct fractional Decode endpoints.
 - The packed source bytes are `1b 90 c6 c0`; the expected decoded 2×2 RGB pixels are asserted through PNG and SVG embedded PNG, JPEG with lossy tolerance, and the PDF DeviceRGB image stream.
 - Exercises component interleaving, row padding, and independent per-channel Decode mapping. No production decoder change.
-- Test commit: `a8abd1645a399ec8090896dcf9646f7d97276377`.
+- Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
 - Validation: not executed in this GitHub editing session. Increment 4263's packed DeviceGray regression also remains pending; validate both focused tests and then run `go test ./... -json -timeout=300s`.
 - Next: use the focused and full-suite results to determine whether a production decoder fix is required before expanding packed image coverage.
