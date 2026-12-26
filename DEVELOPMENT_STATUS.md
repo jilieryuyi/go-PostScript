@@ -3319,3 +3319,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - Result: all tests passed, including non-leading descending DSC selections (pages 2 and 3) across PNG, JPEG, SVG, and PDF.
 - This closes Increment 4377 validation.
+
+
+## Increment 4378 — CLI descending DSC page-selection integration (2026-12-26)
+
+- **Status:** CLI regression test committed; runtime validation pending.
+- Add `TestRunDescendingDSCPageSelectionPreservesExecutionOrderAcrossFormats` to exercise the public `gops` command path with a three-page `%%PageOrder: Descend` document whose DSC ordinals are 3, 2, 1.
+- Invoke `-pages 2,3` and verify the CLI writes numbered outputs for the second and third pages in execution order for PNG, JPEG, and SVG; inspect decoded raster colors and SVG page-local text to ensure they are green/B then blue/C, not DSC ordinal order.
+- Verify PDF output contains exactly two pages, includes selected green and blue page content, and excludes the unselected red first page.
+- This adds end-to-end CLI coverage on top of renderer API tests; no production code changed.
+- Commit: `ff4aa083384b9e5c36ca2894e22ecfd24788bb7f`.
+- **Validation:** pending focused CLI regression and full-suite run on this revision.
+- Increment 4377 full-suite validation was confirmed by the user on `80d70e3b9234dc3b6309d4eeb5b8e7d002e8bf53`.
