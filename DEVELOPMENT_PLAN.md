@@ -346,3 +346,12 @@
 - To avoid relying on the token helper or a potentially stale local test binary/source checkout, both assertions now inspect the extracted PDF content stream directly with `strings.Index` for ` f `, `/Im1 Do`, and ` BT `, and compare byte offsets.
 - The failure output itself continues to show the correct emitted order (vector fill, image Do, text BT); this change makes the assertion measure that stream order directly.
 - Awaiting a fresh test run on the current main commit.
+
+## Increment 4370 — blank-page and implicit-final-page lifecycle composition
+
+- Record the user's full-suite pass after Increment 4369.
+- Add a combined three-page fixture: two explicit blank pages (the second performs graphics-state-only operations before `showpage`) followed by a painted final page without `showpage`.
+- Compare selected PNG/JPEG/SVG pages and PDF page content streams against full-render pages for selections 1, 2, 3, and 1-3; assert all backends retain exactly three pages.
+- Add a separate trailing-state-only fixture after an explicit painted `showpage`; assert it does not create a phantom undelivered page in raster, SVG, or PDF, and that selecting page 2 is rejected.
+- These are regression-only additions based on current lifecycle contracts; production behavior is unchanged unless user test execution exposes a mismatch.
+- Validation is pending on this exact revision; the user-reported full-suite pass is the pre-change baseline.
