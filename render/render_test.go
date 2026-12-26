@@ -2654,11 +2654,11 @@ showpage
 	secondMatrix := readSVGTextMatrix(svgPages[1], "B")
 	for index := 0; index < 4; index++ {
 		if math.Abs(firstMatrix[index]-secondMatrix[index]) > 1e-6 {
-			t.Errorf("SVG page 2 text basis component %d = %.6f; page 1 = %.6f", index, secondMatrix[index], firstMatrix[index])
+			t.Errorf("SVG page 2 text basis component %d = %.9f; page 1 = %.9f", index, secondMatrix[index], firstMatrix[index])
 		}
 	}
 	if math.Abs(firstMatrix[4]-secondMatrix[4])+math.Abs(firstMatrix[5]-secondMatrix[5]) < 1e-6 {
-		t.Errorf("SVG text cursor did not advance across showpage: page 1 origin=(%.6f,%.6f), page 2 origin=(%.6f,%.6f)",
+		t.Errorf("SVG text cursor did not advance across showpage: page 1 origin=(%.9f,%.9f), page 2 origin=(%.9f,%.9f)",
 			firstMatrix[4], firstMatrix[5], secondMatrix[4], secondMatrix[5])
 	}
 	if !bytes.Contains(svgPages[1], []byte(`font-family="Helvetica"`)) {
@@ -24042,8 +24042,28 @@ func TestSVGPathDataPreservesCommandsAndFormatting(t *testing.T) {
 	}
 	got, err := svgPathData(path)
 	if err != nil { t.Fatalf("svgPathData() error = %v", err) }
-	want := "M 1.000000 2.000000 L 3.000000 4.000000 C 5.000000 6.000000 7.000000 8.000000 9.000000 10.000000 Z M -1.250000 0.500000"
+	want := "M 1.000000000 2.000000000 L 3.000000000 4.000000000 C 5.000000000 6.000000000 7.000000000 8.000000000 9.000000000 10.000000000 Z M -1.250000000 0.500000000"
 	if got != want { t.Fatalf("svgPathData() = %q, want %q", got, want) }
+}
+
+func TestSVGPathDataPreservesSubMicroUnitCoordinates(t *testing.T) {
+	path := []graphics.Subpath{{
+		Points: []graphics.Point{{X: 0.000000123, Y: -0.000000234}},
+		Segments: []graphics.PathSegment{{
+			Command: graphics.PathSegmentCubic,
+			Control1: graphics.Point{X: 1.234567891, Y: 2.345678912},
+			Control2: graphics.Point{X: -3.456789123, Y: -4.567891234},
+			End: graphics.Point{X: 5.678912345, Y: -6.789123456},
+		}},
+	}}
+	got, err := svgPathData(path)
+	if err != nil {
+		t.Fatalf("svgPathData() error = %v", err)
+	}
+	want := "M 0.000000123 -0.000000234 C 1.234567891 2.345678912 -3.456789123 -4.567891234 5.678912345 -6.789123456"
+	if got != want {
+		t.Fatalf("svgPathData() = %q, want %q", got, want)
+	}
 }
 
 func TestSVGPathDataRejectsNonFiniteCoordinates(t *testing.T) {
@@ -24065,23 +24085,23 @@ func svgPathDataFmtReference(subpaths []graphics.Subpath) (string, error) {
 		if len(subpath.Points) == 0 { continue }
 		if !finite(subpath.Points[0].X, subpath.Points[0].Y) { return "", ErrInvalidOptions }
 		if path.Len() > 0 { path.WriteByte(' ') }
-		fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
+		fmt.Fprintf(&path, "M %.9f %.9f", subpath.Points[0].X, subpath.Points[0].Y)
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
 				switch segment.Command {
 				case graphics.PathSegmentLine:
 					if !finite(segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
-					fmt.Fprintf(&path, " L %.6f %.6f", segment.End.X, segment.End.Y)
+					fmt.Fprintf(&path, " L %.9f %.9f", segment.End.X, segment.End.Y)
 				case graphics.PathSegmentCubic:
 					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
-					fmt.Fprintf(&path, " C %.6f %.6f %.6f %.6f %.6f %.6f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
+					fmt.Fprintf(&path, " C %.9f %.9f %.9f %.9f %.9f %.9f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
 				default: return "", ErrInvalidOptions
 				}
 			}
 		} else {
 			for _, point := range subpath.Points[1:] {
 				if !finite(point.X, point.Y) { return "", ErrInvalidOptions }
-				fmt.Fprintf(&path, " L %.6f %.6f", point.X, point.Y)
+				fmt.Fprintf(&path, " L %.9f %.9f", point.X, point.Y)
 			}
 		}
 		if subpath.Closed { path.WriteString(" Z") }
