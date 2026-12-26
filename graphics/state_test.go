@@ -5117,10 +5117,17 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 			if !ok {
 				t.Fatal("test matrix unexpectedly has no inverse")
 			}
-			// Inverse affine mapping can move mathematically exact boundary
-			// samples by a few ULPs. Keep the oracle inclusive at the stroke
-			// edge without masking meaningful geometric differences.
-			coverageLimit := halfWidth*halfWidth + 1e-12*math.Max(1, halfWidth*halfWidth)
+			// Keep the oracle independent from the renderer's coverage helper:
+			// allow only 32 representable squared-distance steps at the circle
+			// boundary, rather than a fixed absolute epsilon.
+			withinOracleRadius := func(dx, dy float64) bool {
+				distanceSquared := dx*dx + dy*dy
+				limit := halfWidth * halfWidth
+				for step := 0; step < 32 && distanceSquared > limit; step++ {
+					limit = math.Nextafter(limit, math.Inf(1))
+				}
+				return distanceSquared <= limit
+			}
 			for y := 0; y < 80; y++ {
 				for x := 0; x < 80; x++ {
 					user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
@@ -5130,24 +5137,22 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 						dx, dy := b.X-a.X, b.Y-a.Y
 						lengthSquared := dx*dx + dy*dy
 						projection := ((user.X-a.X)*dx + (user.Y-a.Y)*dy) / lengthSquared
-						// Match the renderer's documented endpoint-rounding
-						// tolerance: inverse mapping can put an exact endpoint
-						// sample a few ULPs beyond the segment parameter range.
-						const endpointTolerance = 32 * 2.220446049250313e-16
-						if projection < -endpointTolerance || projection > 1+endpointTolerance {
+						// Butt-capped segments include only their closed longitudinal
+						// interval. Do not clamp a near-outside projection to an endpoint:
+						// that would silently turn the endpoint into a round cap.
+						if projection < 0 || projection > 1 {
 							continue
 						}
-						projection = math.Max(0, math.Min(1, projection))
 						nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
-						if offsetX*offsetX+offsetY*offsetY <= coverageLimit {
+						if withinOracleRadius(offsetX, offsetY) {
 							want = true
 							break
 						}
 					}
 					if !want {
 						dx, dy := user.X-points[1].X, user.Y-points[1].Y
-						want = dx*dx+dy*dy <= coverageLimit
+						want = withinOracleRadius(dx, dy)
 					}
 					got := surface.RGBA().RGBAAt(x, y).A != 0
 					if got != want {
