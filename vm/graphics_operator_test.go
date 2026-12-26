@@ -2375,6 +2375,21 @@ func TestImageOperatorSupportsLevelTwoDecodeDictionaries(t *testing.T) {
 			want: color.RGBA{R:255,G:255,B:128,A:255},
 		},
 		{
+			name: "procedure DataSource applies Decode",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <00> } put dup /Decode [1 0] put image",
+			want: color.RGBA{R: 255, G: 255, B: 255, A: 255},
+		},
+		{
+			name: "nested procedure DataSource",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { { <804020> } exec } put image",
+			want: color.RGBA{R: 128, G: 64, B: 32, A: 255},
+		},
+		{
+			name: "reject non-string procedure result",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { 42 } put image",
+			wantErr: ErrTypeCheck,
+		},
+		{
 			name: "clamp independently decoded RGB components",
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <00ff80> put dup /Decode [-1 2 2 -1 0.25 0.75] put image",
 			want: color.RGBA{R: 0, G: 0, B: 128, A: 255},
