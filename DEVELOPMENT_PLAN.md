@@ -6999,3 +6999,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - Selected raster rendering must retain the same shared device-space origin and scale as full-document rendering; only snapshot retention/encoding is selection-limited. A page-only execution canvas changes pixel-grid phase for fractional or distant page origins.
 - Acceptance: the fractional-origin selected-vs-full PNG/JPEG/SVG parity test passes for both pages; then run the complete Go suite.
+
+
+## Increment 4310 — correctness-first raster selection
+
+- If selected-page snapshots differ from full-render snapshots, do not let the selection predicate affect page delivery. Snapshot every delivered page through the canonical full-render path and filter only the returned page slice.
+- This temporarily trades page-snapshot memory savings for deterministic parity; retain selected-only encoding. Re-optimize snapshot retention only with a regression proving byte parity.
+- Acceptance: fractional-origin selected-vs-full PNG/JPEG/SVG parity passes for both pages, followed by the complete test suite.
