@@ -231,3 +231,12 @@
 - Add SVG/PDF integration coverage for default and custom miter limits under identity, reflected, and sheared CTMs.
 - Acceptance: focused TestVectorBackendsPreserveMiterLimitUnderAffineCTMs, existing line-join/dash tests, and full go test ./... -json -timeout=300s.
 - Validation note: source updates were committed to main; Go tests have not been executed in this environment and must be run in a Go-capable checkout.
+
+
+## Increment 4357 — verify nonzero winding across reflected compound paths
+
+- Extend raster fill coverage so same-direction nested contours remain filled and opposite-direction contours retain their hole under identity and reflected CTMs; add a sheared opposite-winding case.
+- Add SVG/PDF integration coverage for a reflected compound path, checking that transformed contour direction is retained and vector output continues to use the nonzero winding rule.
+- Keep renderer behavior unchanged unless the new tests expose a concrete mismatch; reflection reverses the orientation of every contour together and must not change their relative winding relationship.
+- Acceptance: focused graphics winding tests, TestVectorBackendsPreserveNonZeroWindingUnderReflection, and full go test ./... -json -timeout=300s.
+- Validation note: user reported the full suite passed before these new regression tests were added; this environment has not executed the newly added tests.
