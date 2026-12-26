@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4491: quiet consolidated test script output
+
+- Changed the root `test.sh` so each correctness, vet, and benchmark command writes to a temporary log instead of flooding the console on success.
+- Default output is one concise PASS/FAIL line per check plus total elapsed time. On failure, the last 100 lines are printed and the complete failing command output is retained in `test-failure.log`.
+- Added opt-in successful-command output with `TEST_VERBOSE=1`; all six existing checks and benchmark groups are retained.
+- Commit: `a36ba62c10223800b4b610da7cdfa658f3cc2789`.
+- The script was verified through GitHub, but it has not been executed in this editing environment; run it from Git Bash or WSL to validate runtime behavior.
+
 ## 2026-12-26 — Increment 4490: bound PDF object-validation benchmark to xref
 
 - Reviewed the uploaded `test-results.log` from the user's Windows/amd64 run (Go 1.26.4, Intel Core i5-8500).
