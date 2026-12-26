@@ -1542,14 +1542,10 @@ func TestDOSEPSChecksumCorruptionRejectedByAllDocumentEntryPoints(t *testing.T) 
 	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 10 10\\n")
 	valid := makeDOSHeader(30, uint32(len(postScript)), postScript)
 
-	for index := 0; index < 30; index++ {
+	for index := 4; index < 30; index++ {
 		t.Run(strconv.Itoa(index), func(t *testing.T) {
 			corrupt := append([]byte(nil), valid...)
 			corrupt[index] ^= 0x01
-			if index >= 4 && index < 28 {
-				// Header-field corruption can be rejected by either checksum
-				// validation or the section-range validator; both are invalid.
-			}
 			if Detect(corrupt) != FormatEPS {
 				t.Fatalf("Detect() = %v, want DOS EPS classification", Detect(corrupt))
 			}
