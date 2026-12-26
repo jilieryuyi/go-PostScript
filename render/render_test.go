@@ -1493,55 +1493,68 @@ func TestVectorBackendsSingularAffineDashFallbackAgree(t *testing.T) {
 }
 
 func TestVectorBackendsPreserveClosedDashSeamAndStrokeStyle(t *testing.T) {
-	path := []graphics.Subpath{{
-		Points: []graphics.Point{{X: 0, Y: 0}, {X: 11, Y: 0}, {X: 11, Y: 10}, {X: 0, Y: 10}},
-		Closed: true,
-	}}
-	operation := graphics.PaintOperation{
-		Path: path, Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
-		LineWidth: 1.5, VectorLineWidth: 1.5, StrokeCTM: graphics.Identity(),
-		LineCap: 2, LineJoin: 2, MiterLimit: 2,
-		DashArray: []float64{2, 2},
+	joins := []struct {
+		name, svg string
+		value int
+	}{
+		{name: "miter", svg: "miter", value: 0},
+		{name: "round", svg: "round", value: 1},
+		{name: "bevel", svg: "bevel", value: 2},
 	}
-	expectedRuns := graphics.DashPath(path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
-	if len(expectedRuns) != 10 {
-		t.Fatalf("closed contour produced %d runs after seam merge; want 10: %+v", len(expectedRuns), expectedRuns)
-	}
-	seam := expectedRuns[0]
-	if len(seam.Points) < 3 || seam.Points[0] != (graphics.Point{X: 0, Y: 2}) ||
-		seam.Points[1] != (graphics.Point{X: 0, Y: 0}) ||
-		seam.Points[2] != (graphics.Point{X: 2, Y: 0}) {
-		t.Fatalf("first dash run does not traverse the closed seam continuously: %+v", seam.Points)
-	}
-	if seam.Closed || seam.Points[0] == seam.Points[len(seam.Points)-1] {
-		t.Fatalf("partial seam-crossing dash was incorrectly closed or retained a duplicate seam endpoint: %+v", seam)
-	}
+	for _, join := range joins {
+		t.Run(join.name, func(t *testing.T) {
+			path := []graphics.Subpath{{
+				Points: []graphics.Point{{X: 0, Y: 0}, {X: 11, Y: 0}, {X: 11, Y: 10}, {X: 0, Y: 10}},
+				Closed: true,
+			}}
+			operation := graphics.PaintOperation{
+				Path: path, Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 1.5, VectorLineWidth: 1.5, StrokeCTM: graphics.Identity(),
+				LineCap: 2, LineJoin: join.value, MiterLimit: 2,
+				DashArray: []float64{2, 2},
+			}
+			expectedRuns := graphics.DashPath(path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+			if len(expectedRuns) != 10 {
+				t.Fatalf("closed contour produced %d runs after seam merge; want 10: %+v", len(expectedRuns), expectedRuns)
+			}
+			seam := expectedRuns[0]
+			if len(seam.Points) < 3 || seam.Points[0] != (graphics.Point{X: 0, Y: 2}) ||
+				seam.Points[1] != (graphics.Point{X: 0, Y: 0}) ||
+				seam.Points[2] != (graphics.Point{X: 2, Y: 0}) {
+				t.Fatalf("first dash run does not traverse the closed seam continuously: %+v", seam.Points)
+			}
+			if seam.Closed || seam.Points[0] == seam.Points[len(seam.Points)-1] {
+				t.Fatalf("partial seam-crossing dash was incorrectly closed or retained a duplicate seam endpoint: %+v", seam)
+			}
 
-	expectedSVGPath, err := svgPathData(expectedRuns)
-	if err != nil {
-		t.Fatalf("svgPathData: %v", err)
-	}
-	var svgOutput strings.Builder
-	if err := writeSVGPaintOperation(&svgOutput, operation, 23); err != nil {
-		t.Fatalf("writeSVGPaintOperation: %v", err)
-	}
-	svg := svgOutput.String()
-	if !strings.Contains(svg, fmt.Sprintf("d=\"%s\"", expectedSVGPath)) {
-		t.Fatalf("SVG output changed the seam-merged dash geometry %q: %s", expectedSVGPath, svg)
-	}
-	if strings.Count(svg, " M ") != 9 || !strings.Contains(svg, "stroke-linecap=\"square\"") ||
-		!strings.Contains(svg, "stroke-linejoin=\"bevel\"") || !strings.Contains(svg, "stroke-miterlimit=\"2.000000\"") {
-		t.Fatalf("SVG output has unexpected subpath count or stroke style: %s", svg)
-	}
+			expectedSVGPath, err := svgPathData(expectedRuns)
+			if err != nil {
+				t.Fatalf("svgPathData: %v", err)
+			}
+			var svgOutput strings.Builder
+			if err := writeSVGPaintOperation(&svgOutput, operation, 23); err != nil {
+				t.Fatalf("writeSVGPaintOperation: %v", err)
+			}
+			svg := svgOutput.String()
+			if !strings.Contains(svg, fmt.Sprintf("d=\"%s\"", expectedSVGPath)) {
+				t.Fatalf("SVG output changed the seam-merged dash geometry %q: %s", expectedSVGPath, svg)
+			}
+			if strings.Count(svg, " M ") != 9 || !strings.Contains(svg, "stroke-linecap=\"square\"") ||
+				!strings.Contains(svg, fmt.Sprintf("stroke-linejoin=\"%s\"", join.svg)) ||
+				!strings.Contains(svg, "stroke-miterlimit=\"2.000000\"") {
+				t.Fatalf("SVG output has unexpected subpath count or %s stroke style: %s", join.name, svg)
+			}
 
-	pdfBytes, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
-	if err != nil {
-		t.Fatalf("pdfContent: %v", err)
-	}
-	pdf := string(pdfBytes)
-	if strings.Count(pdf, " m\n") != 10 || !strings.Contains(pdf, "2 J\n") ||
-		!strings.Contains(pdf, "2 j\n") || !strings.Contains(pdf, "2.000000 M\n") {
-		t.Fatalf("PDF output has unexpected subpath count or stroke style: %s", pdf)
+			pdfBytes, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+			if err != nil {
+				t.Fatalf("pdfContent: %v", err)
+			}
+			pdf := string(pdfBytes)
+			if strings.Count(pdf, " m\\n") != 10 || !strings.Contains(pdf, "2 J\\n") ||
+				!strings.Contains(pdf, fmt.Sprintf("%d j\\n", join.value)) || !strings.Contains(pdf, "2.000000 M\\n") {
+				t.Fatalf("PDF output has unexpected subpath count or %s stroke style: %s", join.name, pdf)
+			}
+		})
 	}
 }
 
