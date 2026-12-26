@@ -6142,3 +6142,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `24eb34e48e6818ea8d91e2dd70e208c6de973a8e`.
 - Validation: this new EPS regression has not been executed in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveArrayShowGlyphOrigins$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: once validated, continue source-driven Level 2 text fidelity work by checking other implemented text operators for exact glyph positioning and error/operand semantics; do not add unsupported language surface without an end-to-end rendering benefit.
+
+## Increment 4234 — array-show user-space offsets under reflected/sheared CTM (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4233.
+- Added a second public-path EPS regression covering `xshow`, `yshow`, and `xyshow` under the reflected/sheared matrix `[-2 0.5 0.25 3 40 5]`.
+- The assertions verify the second glyph's complete SVG text transform and PDF text matrix, including both the transformed glyph basis and the origin after the user-space displacement. The three fixtures use distinct horizontal, vertical, and paired offsets.
+- No production serializer change was made; this increment strengthens evidence that the existing CTM mapping is preserved across both vector outputs.
+- Test commit: `b142904857983d7e81ba6076336a792b1ec0fc1e`.
+- Validation: the user's full-suite pass applies to the baseline before this increment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: after validation, inspect the raster PNG path for equivalent per-glyph placement under these operators, then move to the next reproducible text fidelity gap.
