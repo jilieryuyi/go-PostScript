@@ -10597,3 +10597,60 @@ func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
 		})
 	}
 }
+
+
+func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
+	source, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().SetRGBA(0, 0, color.RGBA{R: 200, G: 40, B: 20, A: 255})
+	// A transparent pixel must contain zero premultiplied color channels.
+	source.RGBA().SetRGBA(1, 0, color.RGBA{})
+
+	resized, err := resizePageSurface(source, image.Pt(4, 1), 4)
+	if err != nil {
+		t.Fatalf("resizePageSurface: %v", err)
+	}
+	if got := resized.Bounds().Size(); got != (image.Point{X: 4, Y: 1}) {
+		t.Fatalf("resized dimensions = %v; want 4x1", got)
+	}
+
+	for _, x := range []int{1, 2} {
+		got := resized.RGBA().RGBAAt(x, 0)
+		if got.A == 0 {
+			t.Fatalf("pixel %d unexpectedly became fully transparent", x)
+		}
+		if got.R == 0 || got.G == 0 || got.B == 0 {
+			t.Errorf("pixel %d lost premultiplied source color: %+v", x, got)
+		}
+		if got.R != uint8(math.Round(float64(got.A)*200/255)) ||
+			got.G != uint8(math.Round(float64(got.A)*40/255)) ||
+			got.B != uint8(math.Round(float64(got.A)*20/255)) {
+			t.Errorf("pixel %d channels = %+v; want color proportional to alpha (no dark/colored fringe)", x, got)
+		}
+	}
+	if got := resized.RGBA().RGBAAt(3, 0); got != (color.RGBA{}) {
+		t.Fatalf("last pixel = %+v; want transparent black", got)
+	}
+}
+
+func TestResizePageSurfaceEnforcesMaxPixels(t *testing.T) {
+	source, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 4); err != nil {
+		t.Fatalf("resize at exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 3); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 8); err != nil {
+		t.Fatalf("resize at larger exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 7); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("larger resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
