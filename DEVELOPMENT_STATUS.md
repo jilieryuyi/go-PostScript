@@ -4,7 +4,11 @@
 - User reports `go test ./... -json -timeout=300s` passed after the Increment 4496 rectfill rotation and negative-dimension regression work.
 - This report applies to the tested revision before Increment 4497.
 
-## Validation follow-up — SVG assertion compile failure
+## Validation follow-up — SVG assertion compile failures
+
+- First reported failure pointed to the rectfill SVG color assertion. A broad replacement accidentally modified the earlier Dore tree assertion instead of the intended rectfill assertion.
+- Restored the Dore tree condition as a single valid three-part check, retaining its original red-fill assertion.
+- The rectfill assertion remains a normal quoted Go string literal; its reported lexer error was likely cascading from the malformed earlier syntax. Re-run compile/tests to confirm.
 
 - User reported a package compile failure at the SVG fill-color assertion in Increment 4495.
 - Replaced the hash-prefixed color literal check with the equivalent `ff0000` substring check to avoid the reported illegal-character token.
