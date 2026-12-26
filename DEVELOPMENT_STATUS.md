@@ -4905,3 +4905,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a document-level regression containing valid WMF and TIFF preview sections whose bytes deliberately resemble PostScript and conflicting DSC metadata.
 - Confirms extraction returns exactly the declared PostScript section and parsing ignores all preview payload content while preserving the declared offset and length.
 - Validation pending: gofmt, focused/document tests, full Go test suite, and go vet.
+
+
+## Increment 4713 — DOS EPS section ordering and integer boundaries
+
+- Added a valid binary EPS regression with a WMF preview located before the embedded PostScript section.
+- Added maximum-`uint32` offsets and lengths for the PostScript, WMF, and TIFF section descriptors, plus all truncated header lengths from 4 to 29 bytes.
+- Assertions require exact PostScript extraction or `ErrInvalidEPSHeader` for invalid boundaries. Validation pending: gofmt, focused/document tests, full suite, and go vet.
