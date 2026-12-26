@@ -5661,6 +5661,6 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added an end-to-end EPS fixture with two asymmetric, non-rectangular cubic clipping paths (one nonzero and one even-odd) applied before an image paint.
 - The SVG assertions check well-formed XML, both page-surface-relative inverse transforms, nested clip references, and preservation of both native cubic path commands.
 - The PDF assertions check that both clipping operations and both cubic path commands are emitted before the image paint.
-- Commit: `d61b1a562f378e0ccbf67c9b360e7cc364283f47`.
+- Commits: `d61b1a562f378e0ccbf67c9b360e7cc364283f47` (integration fixture) and `b53aded2820ca884b2cc985706d47837906b194d` (PDF assertion accounts for both `W` and `W*` clipping rules).
 - Validation status: this new integration test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveAsymmetricCurvedNestedImageClips$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: use the focused test result to decide whether any renderer change is needed. If it passes, extend the fixture to page-local SVG output and non-default BoundingBox origins; if it fails, correct the specific geometry or serialization mismatch rather than weakening the assertions. Keep real PS/EPS conversion fidelity ahead of coverage-only work.
