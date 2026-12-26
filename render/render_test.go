@@ -9990,3 +9990,40 @@ newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
 		}
 	}
 }
+
+
+func TestRenderSVGPagesKeepImageClipTransformInDocumentSurfaceCoordinates(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 1
+%%BoundingBox: -10 -5 40 35
+%%EndComments
+%%Page: 1 1
+%%PageBoundingBox: 5 7 25 27
+newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip
+1 1 8 [1 0 0 -1 7 16] <ff000080> image
+showpage
+%%EOF
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages(nonzero document and page bounds): %v", err)
+	}
+	if info.Pages != 1 || len(pages) != 1 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want one page", len(pages), info.Pages)
+	}
+	output := string(pages[0])
+	if err := xml.Unmarshal(pages[0], new(struct{})); err != nil {
+		t.Fatalf("page-local image-clip SVG is not well-formed XML: %v; SVG: %s", err, output)
+	}
+	for _, fragment := range []string{
+		`width="20" height="20" viewBox="0 0 20 20"`,
+		`<g transform="translate(-15.000000000 -8.000000000)"`,
+			`<clipPath id="image-clip-0-0"`,
+				`transform="matrix(1 0 0 -1 0 40.000000)"`,
+					`href="data:image/png;base64,`,
+	} {
+		if !strings.Contains(output, fragment) {
+			t.Errorf("page-local image clipping is missing %q: %s", fragment, output)
+		}
+	}
+}
