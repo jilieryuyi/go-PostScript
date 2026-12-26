@@ -669,3 +669,11 @@
 - Add negative cases where one font object number is reused with a different ToUnicode object or serialization key.
 - Add a negative case where distinct font objects claim one shared ToUnicode object number with different CMap digests.
 - Test-only regression coverage; production serializer behavior and format-support claims remain unchanged. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
+
+
+## Increment 4416 — validate shared PDF transparency state identity
+
+- Add allocator-level coverage for ExtGState alpha objects shared across pages when opacity values are identical.
+- Reject reuse of one ExtGState object number for different opacity values.
+- Confirm distinct ExtGState objects may represent the same opacity without being conflated.
+- Test-only regression coverage; production serializer behavior and format-support claims remain unchanged. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
