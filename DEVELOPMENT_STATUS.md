@@ -3369,3 +3369,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the rotated rectfill EPS test to pass a PostScript matrix array to concat: `[0 1 -1 0 16 0] concat`. The prior source omitted the required array delimiters and failed at runtime before exercising CTM behavior.
 - Code commit: `4196be553370bc4a03a467241bfc98e10662636b`.
 - **Validation:** fetched the committed source back and checked both edits. No local Go compiler, gofmt, full tests, or vet were run; both reported regressions need user revalidation.
+
+
+## Validation follow-up — repeated failures reference superseded test source
+
+- The latest user-provided Dore tree failure still reports the removed `redFill` assertion and its old failure message. The current main revision no longer checks a fixed red palette; it checks only the SVG root and vector paths.
+- The current rotated-rectfill fixture also contains `[0 1 -1 0 16 0] concat`. The reported matrix type error therefore needs to be reconciled against the exact checked-out source before changing VM behavior.
+- **Action:** request the user's `git rev-parse HEAD`, `git status --short`, and the checked-out source around both tests. No new implementation change is justified until the actual compiled revision is established.
