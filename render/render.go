@@ -232,12 +232,11 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	// page origins retain exactly the same sampling phase.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
 	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	// The selected canvas must be sized for the selected pages only. Using
-	// the maximum resolution of an unselected page can make a tiny remote
-	// selection exceed MaxPixels even though its returned page is within the
-	// configured budget. The selected page's own output dimensions still
-	// determine its raster scale.
-	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+	// All pages in a document share one interpreter CTM. Match the full
+	// renderer's document-wide scale so fractional page origins land on the
+	// same pixel lattice, while keeping the allocated canvas bounded to the
+	// selected page boxes below.
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil {
 		return nil, metadata, err
 	}
