@@ -141,6 +141,29 @@ func validPDFImageResourceName(name string) bool {
 	}
 	return true
 }
+// skipPDFTrivia advances over PDF whitespace and comments, stopping at limit.
+func skipPDFTrivia(data []byte, index, limit int) int {
+	if limit > len(data) { limit = len(data) }
+	for index < limit { switch data[index] {
+	case 0, '\t', '\n', '\f', '\r', ' ': index++
+	case '%': for index < limit && data[index] != '\n' && data[index] != '\r' { index++ }
+	default: return index
+	} }
+	return index
+}
+
+// parsePDFDirectLength reads a non-negative direct integer and returns the first position after its token.
+func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
+	start = skipPDFTrivia(data, start, limit)
+	if start >= limit { return 0, start, ErrInvalidOptions }
+	end := start
+	for end < limit && data[end] >= '0' && data[end] <= '9' { end++ }
+	if end == start || (end < limit && !isPDFDelimiter(data[end])) { return 0, end, ErrInvalidOptions }
+	value, err := strconv.Atoi(string(data[start:end]))
+	if err != nil || value < 0 { return 0, end, ErrInvalidOptions }
+	return value, end, nil
+}
+
 // decodePDFFlateSamples inflates exactly the number of samples declared by
 // the image resource. Limiting the read to expectedLength+1 prevents a small
 // PDF stream from expanding without bound during validation.
@@ -912,22 +935,16 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return -1
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
-		lengthMarker := []byte("/Length ")
+		lengthMarker := []byte("/Length")
 		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
 			candidate := bytes.Index(body[searchFrom:], lengthMarker)
-			if candidate < 0 {
-				return 0, false
-			}
+			if candidate < 0 { return 0, false }
 			candidate += searchFrom
 			keyEnd := candidate + len(lengthMarker)
-			// A syntactically visible /Length is not necessarily a stream
-			// dictionary key: it may belong to a nested metadata dictionary or
-			// appear as a name value. Count it only when the top-level
-			// dictionary parser recognizes this occurrence as a key.
-			before := countPDFDictionaryKeys(body[:candidate], "Length")
-			after := countPDFDictionaryKeys(body[:keyEnd], "Length")
-			if isPDFSyntaxPosition(body, candidate) && after == before+1 {
-				return candidate, true
+			if keyEnd < len(body) && isPDFDelimiter(body[keyEnd]) && isPDFSyntaxPosition(body, candidate) &&
+				countPDFDictionaryKeys(body[:keyEnd], "Length") == countPDFDictionaryKeys(body[:candidate], "Length")+1 {
+				valueStart := skipPDFTrivia(body, keyEnd, len(body))
+				if valueStart < len(body) { return valueStart, true }
 			}
 			searchFrom = candidate + 1
 		}
@@ -973,21 +990,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if lengthIndex > streamStart || !streamFound {
 			return ErrInvalidOptions
 		}
-		lengthFields := strings.Fields(string(body[lengthIndex+len("/Length "):]))
-		if len(lengthFields) == 0 {
-			return ErrInvalidOptions
-		}
-		// This writer emits direct integer lengths. Do not accept an
-		// indirect-reference tail or another non-key token as part of
-		// the value; the next dictionary token must begin another key
-		// or close the dictionary.
-		if len(lengthFields) > 1 && !strings.HasPrefix(lengthFields[1], "/") && lengthFields[1] != ">>" {
-			return ErrInvalidOptions
-		}
-		declared, err := strconv.Atoi(lengthFields[0])
-		if err != nil || declared < 0 {
-			return ErrInvalidOptions
-		}
+		declared, valueEnd, lengthErr := parsePDFDirectLength(body, lengthIndex, streamStart)
+		if lengthErr != nil { return ErrInvalidOptions }
+		nextToken := skipPDFTrivia(body, valueEnd, streamStart)
+		if nextToken < streamStart && body[nextToken] != '/' &&
+			!(nextToken+1 < streamStart && body[nextToken] == '>' && body[nextToken+1] == '>') { return ErrInvalidOptions }
+
 		// /Length counts only payload bytes. Require the EOL delimiter
 		// and endstream keyword immediately after those bytes. Anchoring
 		// the terminator at /Length also permits arbitrary binary payloads
@@ -1032,14 +1040,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if !lengthFound || !streamFound || lengthIndex > streamStart {
 			return nil, ErrInvalidOptions
 		}
-		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamStart]))
-		if len(fields) == 0 {
-			return nil, ErrInvalidOptions
-		}
-		declared, err := strconv.Atoi(fields[0])
-		if err != nil || declared < 0 {
-			return nil, ErrInvalidOptions
-		}
+		declared, _, lengthErr := parsePDFDirectLength(body, lengthIndex, streamStart)
+		if lengthErr != nil { return nil, ErrInvalidOptions }
+
 		start := streamStart
 		end := start + declared
 		if end < start || end > len(body) {
