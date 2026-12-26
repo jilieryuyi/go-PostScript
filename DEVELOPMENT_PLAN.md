@@ -1,3 +1,11 @@
+## Increment 4283 — reduce PDF raster sample conversion overhead
+
+- Replaced repeated `color.NRGBAModel.Convert(color.RGBA{...})` interface/model conversions in PDF raster digesting, RGB stream writing, and the reference sample converter with a small direct integer helper.
+- The helper preserves the standard library's exact multiply-then-divide unpremultiplication and alpha-zero/opaque special cases; it does not assume channel values are clamped to alpha.
+- Added exhaustive 65,536 alpha/sample combinations with distinct RGB channel values against `color.NRGBAModel.Convert`.
+- **Validation:** the user reported the full `go test ./... -json -timeout=300s` suite passed after Increment 4282. The conversion formula was independently checked with Go 1.23.2 against the standard library for 65,536 combinations. The repository test suite and benchmark have not been run in this environment.
+- **Next:** run focused PDF raster tests and compare `BenchmarkBuildRasterPagesPDFLargeTranslucentPages` with `-benchmem`; inspect output compatibility and resource sharing before pursuing further changes.
+
 ## Increment 4282 — stream PDF raster samples by scanline
 
 - Replaced full-page RGB and Alpha sample materialization in the raster PDF serializer with direct Flate compression from bounded scanline buffers.
