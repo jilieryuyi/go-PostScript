@@ -2694,6 +2694,26 @@ func TestImageDecodeMapsGrayAndRGBSamples(t *testing.T) {
 	}
 }
 
+func TestImageDecodeRoundsFractionalHalfStepsConsistently(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The third 2-bit component is sample 1, whose Decode result is
+	// mathematically 0.3 + (1/3)*(0.7-0.3) = 0.4333..., or 110.5
+	// in 8-bit space. It must round half away from zero to 111.
+	if err := state.DrawColorImageBitsWithDecode(1, 1, 2, Identity(), []byte{0x04}, []float64{0, 1, 0, 1, 0.3, 0.7}); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R: 0, G: 0, B: 111, A: 255}) {
+		t.Fatalf("fractional half-step RGB pixel = %+v; want {0 0 111 255}", got)
+	}
+}
+
 func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
 	for _, decode := range [][]float64{
 		{0, 1, 0, 1},
