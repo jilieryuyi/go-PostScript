@@ -6287,3 +6287,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user confirmed `go test ./... -json -timeout=300s` passed before this increment. New test has not been executed in a Go runtime in this session; run `gofmt -w graphics/state_test.go`, `go test ./graphics -run '^TestShowRejectsNotdefWithoutPartialPaintOrAdvance$' -count=1`, `go test ./render -run '^(TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings|TestSVGTextFromEncodingRejectsUndefinedGlyphNames)$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Status: behavior is intentionally conservative: do not invent `.notdef` metrics or Unicode. Text, SVG, PDF, PNG, and JPEG conversion support remain PARTIAL.
 - Next: inspect glyph-name normalization and Type 1 Encoding Differences edge cases, especially names that are valid PDF names but do not have a Unicode mapping; preserve source bytes and avoid fabricated text extraction mappings.
+
+## Increment 4248 — update SVG paint-order tests for per-glyph text fragments (2026-12-26)
+
+- Fixed two user-reported regressions in `render/render_test.go` caused by Increment 4245's deliberate per-source-glyph SVG serialization. `TestRenderSVGSerializesTextInPaintOrder` previously searched for one combined `A&amp;&lt;` text node; it now asserts separate `A`, `&amp;`, and `&lt;` text fragments in source order, between the preceding and following path paint operations. `TestRenderSVGUsesPostScriptStandardEncodingGlyphNames` previously expected adjacent Unicode punctuation in one text node; it now asserts ordered independent `’` and `‘` glyph fragments.
+- No renderer behavior was rolled back: per-glyph origins continue to prevent browser kerning/shaping from changing PostScript advances. XML escaping, paint order, and StandardEncoding punctuation mappings remain covered.
+- Commit: `8848bc172896ed666f4b58269e837b7869956ff8`.
+- Validation: user-reported full suite passed before this test-only correction. The updated tests have not been run in a Go runtime in this session; run `gofmt -w render/render_test.go`, `go test ./render -run '^(TestRenderSVGSerializesTextInPaintOrder|TestRenderSVGUsesPostScriptStandardEncodingGlyphNames|TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries)$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Status: this increment changes regression expectations only; rendering output remains per-source-glyph and all conversion backends remain PARTIAL.
+- Next: resume Type 1 Encoding Differences hardening after this SVG test regression is verified.
