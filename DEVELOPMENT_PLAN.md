@@ -31167,3 +31167,22 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Bound expansion checks to selectors whose maximum page is at most 64, avoiding unbounded allocations for fuzz-generated inputs.
 - [ ] Run the full suite on this exact revision, a bounded fuzz campaign, gofmt, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## 2026-12-27 — Increment 4737 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4737's bounded index-expansion and page-count validation fuzz properties.
+- [x] Record this as user-reported full-suite validation for that revision.
+- [ ] Run the expanded fuzz campaign and `go vet ./...` separately.
+- **Status: TEST-VALIDATED (USER-REPORTED); extended fuzzing and static validation remain open.**
+
+
+## Increment 4738 — benchmark page-selection scaling
+
+- [x] Add parse benchmarks for 16, 256, and 4096 disjoint page ranges.
+- [x] Add containment benchmarks at the same range counts, excluding parsing from the timed lookup loop.
+- [x] Report allocations and input throughput for parsing; report allocations for containment.
+- [ ] Run the focused benchmarks with `-benchmem` and capture baseline results on the target environment.
+- [ ] Run the full test suite, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
+- **Scope:** Benchmarks measure parser scaling and the binary-search range index without changing runtime behavior.
