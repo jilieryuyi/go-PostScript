@@ -31131,3 +31131,22 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused selector tests and `go test ./... -json -timeout=300s` on this exact revision.
 - [ ] Run gofmt and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## 2026-12-27 — Increment 4735 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing the invalid page-index boundary guard and its regression assertions.
+- [x] Record the full-suite result as user-reported validation for Increment 4735.
+- [ ] Run `go vet ./...` and confirm gofmt separately.
+- **Status: TEST-VALIDATED (USER-REPORTED); static validation remains open.**
+
+
+## Increment 4736 — fuzz page-selection parser and range-index invariants
+
+- [x] Add a Go fuzz target with valid, invalid, reordered, sparse, whitespace, overlap, and integer-boundary seed selectors.
+- [x] Check successful parse state, sorted non-overlapping range-index invariants, and agreement between binary-search containment and a simple reference scan.
+- [x] Check negative and MaxInt indexes are rejected, including in all-pages mode.
+- [ ] Run the focused fuzz seed corpus, a bounded fuzz campaign, focused selector tests, and the full Go suite on this exact revision.
+- [ ] Run gofmt and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Scope:** This adds property-oriented fuzz coverage without changing selector behavior or its public syntax.
