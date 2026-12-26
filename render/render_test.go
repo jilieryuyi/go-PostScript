@@ -25418,3 +25418,53 @@ func FuzzParsePageSelectionMaintainsRangeIndexInvariants(f *testing.F) {
 		}
 	})
 }
+
+
+func benchmarkPageSelectionSpec(rangeCount int) string {
+	var spec strings.Builder
+	for index := 0; index < rangeCount; index++ {
+		if index > 0 {
+			spec.WriteByte(',')
+		}
+		// Odd page numbers create disjoint, ascending single-page ranges.
+		spec.WriteString(strconv.Itoa(index*2 + 1))
+	}
+	return spec.String()
+}
+
+func BenchmarkParsePageSelectionManyDisjointRanges(b *testing.B) {
+	for _, rangeCount := range []int{16, 256, 4096} {
+		b.Run(strconv.Itoa(rangeCount), func(b *testing.B) {
+			spec := benchmarkPageSelectionSpec(rangeCount)
+			b.ReportAllocs()
+			b.SetBytes(int64(len(spec)))
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				if _, err := parsePageSelection(spec); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+var pageSelectionContainsBenchmarkSink bool
+
+func BenchmarkPageSelectionContainsManyDisjointRanges(b *testing.B) {
+	for _, rangeCount := range []int{16, 256, 4096} {
+		b.Run(strconv.Itoa(rangeCount), func(b *testing.B) {
+			selection, err := parsePageSelection(benchmarkPageSelectionSpec(rangeCount))
+			if err != nil {
+				b.Fatal(err)
+			}
+			// Probe a mix of selected and unselected pages without including
+			// selector parsing in the timed containment loop.
+			probeCount := rangeCount * 4
+			b.ReportAllocs()
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				pageSelectionContainsBenchmarkSink = selection.contains((iteration % probeCount))
+			}
+		})
+	}
+}
