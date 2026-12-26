@@ -2481,6 +2481,6 @@
 - **Baseline:** user-reported full-suite pass applies to Increment 4262 only; it does not include the Increment 4263/4264 test additions.
 - **Coverage:** 2-bit interleaved DeviceRGB samples across two independently byte-aligned rows, with distinct fractional Decode pairs for R, G, and B.
 - **Backends:** exact PNG/SVG sampled pixels, JPEG tolerance, and exact PDF DeviceRGB stream bytes.
-- **Commit:** `a8abd1645a399ec8090896dcf9646f7d97276377`.
+- **Commit:** `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
 - **Validation:** not run here. Run gofmt, both packed DeviceGray and DeviceRGB focused tests, then the full Go suite.
 - **Next:** validate both packed Decode regressions before changing production image decoding code.
