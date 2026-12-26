@@ -280,3 +280,11 @@
 - Add `TestTextAndImageOperationsReturnDeepCopiedSnapshots`, verifying that mutating returned decoded image pixels, image clip geometry, and text clip geometry cannot mutate the renderer's retained snapshots.
 - Keep production code unchanged: `ImageOperations()` and `TextOperations()` already clone pixel buffers and nested clip paths; this test locks down that API contract across all three paint-operation accessors.
 - Validation: not executed in this environment. The user reported the full suite passing before this increment; rerun `go test ./... -json -timeout=300s` to include both new snapshot-isolation tests.
+
+
+## Increment 4363 — preserve monotonic paint order across page snapshot resets
+
+- Record the user's report that `go test ./... -json -timeout=300s` passed with the Increment 4362 snapshot-isolation coverage.
+- Add `TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence` to exercise image, text, and vector paint streams together, clear the delivered-page snapshots, and verify the next page's operation sequence remains strictly monotonic.
+- The test also verifies that all retained operation accessors are empty and `HasImages()` is false after reset. It protects the existing page-delivery lifecycle without changing graphics-state semantics or production code.
+- Validation: not executed in this environment; the full suite was reported passing by the user before this increment. Run `go test ./... -json -timeout=300s` to validate the new regression.
