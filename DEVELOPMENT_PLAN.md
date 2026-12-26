@@ -1,3 +1,11 @@
+## Increment 4746 — preserve precision in PDF transform matrices (2026-12-27)
+
+- Generalize the lossless fixed-point formatter introduced for text matrices and apply it to PDF transformation-matrix operands as well.
+- Preserve legacy six-decimal output whenever it round-trips exactly, while retaining sub-micro scales, shears, and translations in page, image, and stroke transform matrices.
+- Add a focused regression covering sub-micro values, ordinary six-decimal-compatible values, and zero.
+- **Validation: pending.** The user reported the full suite passing on the parent revision; this new matrix-serialization change has not yet been run locally. This GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4745 — preserve sub-micro precision in PDF text matrices (2026-12-27)
 
 - Add a dedicated PDF text-number formatter so glyph text matrices and text origins retain enough decimal digits to round-trip their original finite float64 values.
