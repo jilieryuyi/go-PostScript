@@ -11796,3 +11796,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Current development priority is the production PS/EPS conversion pipeline and observable output correctness across PNG, JPEG, PDF, and SVG. PostScript language breadth and statement coverage are supporting work, not prerequisites for conversion features.
 - Regression tests must assert the actual public API contract. In particular, page-selection PNG APIs return encoded `[]byte` payloads; tests should decode those bytes when checking image dimensions or pixels rather than treating them as `image.Image` values.
 - The compact selected-page pixel-budget boundary regression now checks PNG dimensions through `png.DecodeConfig`. Its focused and full-suite execution remain pending an available Go runtime.
+
+
+## Increment 4552 — resume conversion-first work after full-suite recovery (2026-12-27)
+
+- [x] Reconfirm the active target is `main` at `0f04899c38aa8d2b7128649dbe5310e939d03ba1`; no branch switch or force update was performed.
+- [x] Reconcile the latest repository state with the conversion-first product priority. The current implementation remains explicitly partial for PNG, JPEG, SVG, and PDF; no output format is promoted to COMPLETED by this planning update.
+- [x] Record the user's latest report that `go test ./... -json -timeout=300s` passes. This is user-reported validation, not an independently executed test result in the GitHub editing environment.
+- [x] Retain the affine vector-stroke work as implemented groundwork: SVG/PDF serialize inverse-mapped stroke geometry and transformed clips, while singular transforms use the documented device-space fallback. Independent PDF renderer validation remains outstanding.
+- [ ] Next implementation priority: validate PDF affine stroke transforms and clipping with an independent PDF renderer, especially page transform + shear/nonuniform scale + nested clips + dashed runs; add a reproducible fixture or test harness that checks rendered pixels, not only content-stream tokens.
+- [ ] Continue expanding real PS/EPS corpus coverage and measure observable PNG/JPEG/SVG/PDF output fidelity. Do not resume language-operator or coverage-only work unless it directly improves conversion behavior.
+- **Validation:** full `go test ./... -json -timeout=300s` pass reported by the user after the latest code/test fixes; no local Go execution or `go vet ./...` result is claimed here.
