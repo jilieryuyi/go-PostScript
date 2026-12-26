@@ -12073,3 +12073,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./render -run '^TestRenderEPSAtEndHiResBoundingBoxAcrossBackends$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported passing suite applies to the revision before this new end-to-end regression.
+
+## Increment 4555 — exact floating-point miter-limit boundary fixture correction
+
+- [x] Reproduce the reported failure: diagonal perpendicular segments normalize to a computed miter ratio one ULP below `math.Sqrt2`.
+- [x] Replace the diagonal fixture with axis-aligned perpendicular segments, yielding normalized direction vectors `(1, 0)` and `(0, -1)` and an exactly computed `sqrt(2)` miter ratio.
+- [x] Move the pixel assertion to `(9, 9)`, inside the miter tip and outside the bevel wedge for the revised geometry.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^TestMiterLimitComparisonIsInclusiveAtExactRatio$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failure was caused by a one-ULP mismatch in the test fixture's computed ratio, not by a demonstrated production comparison defect.
