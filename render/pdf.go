@@ -622,6 +622,7 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	fontToUnicode := make(map[int]int)
 	fontSerializationKeys := make(map[int]string)
 	toUnicodeDigests := make(map[int][32]byte)
+	toUnicodePayloads := make(map[int][]byte)
 	alphaValues := make(map[int]uint8)
 	sharedImageResources := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[int]pdfImageResource)
@@ -672,11 +673,15 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 			if font.toUnicodeObject != 0 {
 				if existing, ok := toUnicodeDigests[font.toUnicodeObject]; ok {
-					if existing != font.toUnicodeDigest {
+					// A digest is only a lookup accelerator. Confirm the actual
+					// CMap payload too before allowing a shared stream object.
+					if existing != font.toUnicodeDigest ||
+						!bytes.Equal(toUnicodePayloads[font.toUnicodeObject], font.toUnicode) {
 						return ErrInvalidOptions
 					}
 				} else {
 					toUnicodeDigests[font.toUnicodeObject] = font.toUnicodeDigest
+					toUnicodePayloads[font.toUnicodeObject] = font.toUnicode
 				}
 			}
 			if font.toUnicodeObject != 0 {
@@ -3667,7 +3672,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		pageResources.fonts = append(pageResources.fonts, pdfFontReference{
 			name: key, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
 			serializationKey: pdfFontResourceSerializationKey(resource),
-			toUnicodeDigest: sha256.Sum256(resource.ToUnicode),
+			toUnicodeDigest: sha256.Sum256(resource.ToUnicode), toUnicode: resource.ToUnicode,
 		})
 	}
 	for _, alpha := range alphaKeys {
