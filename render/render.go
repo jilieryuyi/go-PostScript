@@ -490,12 +490,12 @@ func documentRasterGeometry(info document.Info, documentBounds document.Box, opt
 	var scaleX, scaleY float64
 	for index := 0; index < pageCount; index++ {
 		pageBounds, ok := info.PageBoundsAt(index)
-		if !ok {
-			pageBounds = documentBounds
-		}
-		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		if !ok || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
-			return document.Box{}, 0, 0, ErrMissingPageBounds
+			// Match expandedPageBounds and pageRasterScaleForSelection:
+			// malformed or missing page-local metadata falls back to the
+			// document box instead of making otherwise renderable input fail.
+			pageBounds = documentBounds
 		}
 		bounds.LLX = math.Min(bounds.LLX, pageBounds.LLX)
 		bounds.LLY = math.Min(bounds.LLY, pageBounds.LLY)
