@@ -536,8 +536,11 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		!strings.Contains(matrixSVG.String(), "stroke=\"#0000ff\"") {
 		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
 	}
-	if bytes.Equal(matrixSVG.Bytes(), plainSVG.Bytes()) {
-		t.Fatal("SVG output did not reflect the optional rectstroke stroke matrix")
+	if !strings.Contains(matrixSVG.String(), `stroke-width="2.000000"`) {
+		t.Fatalf("SVG did not scale the rectstroke pen with its optional matrix: %s", matrixSVG.String())
+	}
+	if strings.Contains(plainSVG.String(), `stroke-width="2.000000"`) {
+		t.Fatalf("plain SVG unexpectedly used the optional matrix stroke width: %s", plainSVG.String())
 	}
 
 	var matrixPDF, plainPDF bytes.Buffer
@@ -18187,7 +18190,7 @@ func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
 	matrixArraySource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 24 16
 0 0 1 setrgbcolor 1 setlinewidth
-[1 1 4 4 8 1 4 4] [1 0 0 1 2 0] rectstroke
+[1 1 4 4 8 1 4 4] [2 0 0 2 0 0] rectstroke
 `)
 
 	var arraySVG, matrixSVG bytes.Buffer
@@ -18205,8 +18208,8 @@ func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
 			t.Errorf("SVG %s rectstroke contains %d move commands; want two rectangle contours: %s", name, got, svg)
 		}
 	}
-	if bytes.Equal(arraySVG.Bytes(), matrixSVG.Bytes()) {
-		t.Fatal("SVG output did not apply rectangle-array matrix")
+	if !strings.Contains(matrixSVG.String(), `stroke-width="2.000000"`) {
+		t.Fatalf("SVG rectangle-array stroke did not apply the optional scale matrix: %s", matrixSVG.String())
 	}
 
 	var arrayPDF, matrixPDF bytes.Buffer
@@ -18562,7 +18565,7 @@ func TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends(t *testing.
 1 setlinewidth
 0 setlinecap
 ` + dash + `
-1 1 4 2 ` + matrix + ` rectstroke
+1 1 12 8 ` + matrix + ` rectstroke
 %%EOF
 `)
 	}
