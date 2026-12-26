@@ -211,3 +211,13 @@
 - Correct invalid CTM fixture syntax: PostScript `concat` consumes a single six-element matrix array, not six bare numeric operands.
 - Retain translation, rotation, shear, and reflection coverage using `[a b c d e f] concat`.
 - Acceptance: rerun the focused affine rectangle test and full `go test ./... -json -timeout=300s`; investigate any further parser/backend failures before extending coverage.
+
+
+## Increment 4355 — correct SVG path coordinate regression parsing
+
+- Fix the affine rectangle regression helper to parse SVG path syntax, where path commands precede their coordinate parameters; keep the separate PDF content-stream parser, where operands precede operators.
+- Tokenize both spaced and compact SVG path forms, including comma separators, signed values, decimals, and scientific notation.
+- Add focused helper tests for move/line/curve commands, compact syntax, and malformed or unsupported path data.
+- Do not change renderer production code: the reported failure is in the test's SVG coordinate extraction helper, not evidence of incorrect rendered geometry.
+- Acceptance: focused TestSVGPathCoordinateValues, TestRenderNegativeDimensionRectanglesUnderAffineCTMs, and full go test ./... -json -timeout=300s.
+- Validation note: GitHub source updates succeeded; local Go execution is unavailable in this environment, so test results remain unverified until run in a Go-capable checkout.
