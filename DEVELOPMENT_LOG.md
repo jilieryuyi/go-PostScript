@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4210: avoid resampling for same-size outputs
+
+- Inspected `raster.Surface`: it owns a zero-origin `image.RGBA`, and `NewSurfaceWithLimit` allocates a fresh tightly packed destination.
+- Added direct row-copy paths to full-surface resize when source and target sizes match, and to region resize when crop dimensions already equal target dimensions. Both retain output allocation and MaxPixels validation, but skip axis sample allocations and bilinear interpolation.
+- Added tests for byte-exact channel preservation and independent destination storage, including a non-zero-origin crop.
+- Production commit: `322a4b44ed3130e4685a8ac8aaa3881803a1d5b1`.
+- Test commit: `dbf0de67a4cf96a547fa60038dc450e547617dcd`.
+- User's full-suite pass was reported before this increment; no post-change test or benchmark execution is claimed.
+
 ## 2026-12-26 — Increment 4209: precompute full-surface resize sampling
 
 - Inspected `resizePageSurface` and found it still recalculated floating-point source coordinates, clamped them, called `math.Floor`, and converted indices for every destination pixel, unlike the optimized page-region path.
