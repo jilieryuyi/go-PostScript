@@ -1550,8 +1550,8 @@ func TestVectorBackendsPreserveClosedDashSeamAndStrokeStyle(t *testing.T) {
 				t.Fatalf("pdfContent: %v", err)
 			}
 			pdf := string(pdfBytes)
-			if strings.Count(pdf, " m\\n") != 10 || !strings.Contains(pdf, "2 J\\n") ||
-				!strings.Contains(pdf, fmt.Sprintf("%d j\\n", join.value)) || !strings.Contains(pdf, "2.000000 M\\n") {
+			if strings.Count(pdf, " m\n") != 10 || !strings.Contains(pdf, "2 J\n") ||
+				!strings.Contains(pdf, fmt.Sprintf("%d j\\n", join.value)) || !strings.Contains(pdf, "2.000000 M\n") {
 				t.Fatalf("PDF output has unexpected subpath count or %s stroke style: %s", join.name, pdf)
 			}
 		})
