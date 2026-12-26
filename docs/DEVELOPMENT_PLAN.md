@@ -11906,7 +11906,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ## Increment 4684 — make rotated affine raster clip visibly restrictive (2026-12-27)
 
-- [x] Correct the rotated Poppler fixture: its pre-CTM device clip now covers X=25..70 and Y=0..20, while the post-CTM clip covers X=12..40 and Y=5..33.
+- [x] Correct the rotated Poppler fixture: its pre-CTM device clip now covers X=25..70 and Y=0..20, while the post-CTM clip covers X=12..40 and Y=5..25 after narrowing its local X maximum to 20.
 - [x] The transformed stroke runs at device X=30 over Y=6..43, so the intersected clips retain a visible segment and exclude the tail; this makes the strict-subset assertion meaningful rather than relying on an enclosing clip.
 - [x] Confirm the current main version of TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip tokenizes pdfContent bytes directly with pdfContentTokens; the user's pdfContentOperators failure text refers to a different/older test source snapshot and should be re-run against the latest commit.
 - [ ] Run TestRenderPDFEPSAffineDashedStrokeWithPoppler, TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip, and go test ./... -json -timeout=300s. GitHub file editing cannot execute Go tests; no passing result is claimed.
@@ -11920,3 +11920,4 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Correct the singular-CTM PDF test to compare content-stream coordinates (Y=2..4) under the emitted page flip matrix; these map to device coordinates Y=18..16 on a 20-point page.
 - [ ] Execute both focused tests and the complete Go test suite. The GitHub editing connection cannot run Go commands; results remain unverified.
 - Implementation scope: regression fixture and coordinate-space assertion corrections; no production backend behavior changed in this increment.
+- [x] Keep the rotated fixture's geometry comments and plan record synchronized: the narrowed post-CTM clip maps to device X=12..40, Y=5..25.
