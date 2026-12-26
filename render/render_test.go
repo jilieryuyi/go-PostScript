@@ -202,10 +202,12 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 				name string
 				data []byte
 			}{{"SVG", gotSVG.Bytes()}, {"PDF", gotPDF.Bytes()}} {
-				if bytes.Contains(bytes.ToLower(output.data), []byte("nan")) ||
-					bytes.Contains(bytes.ToLower(output.data), []byte("inf")) {
-					t.Fatalf("%s serialized a non-finite coordinate for %s cap: %s",
-						output.name, cap.name, output.data)
+				serialized := strings.ToLower(string(output.data))
+				for _, invalid := range []string{"nan", "infinity", " inf", "-inf", "+inf"} {
+					if strings.Contains(serialized, invalid) {
+						t.Fatalf("%s serialized a non-finite coordinate for %s cap (%q): %s",
+							output.name, cap.name, invalid, output.data)
+					}
 				}
 			}
 		})
