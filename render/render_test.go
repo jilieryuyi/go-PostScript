@@ -10530,11 +10530,11 @@ func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			source := []byte("%!PS-Adobe-3.0\n" +
 				"%%Pages: 1\n" +
-				t.documentBounds +
+				tt.documentBounds +
 				"%%EndComments\n" +
 				"%%Page: geometry 1\n" +
-				t.pageBounds +
-				t.path +
+				tt.pageBounds +
+				tt.path +
 				"showpage\n%%EOF\n")
 			pages, info, err := RenderPages(source, Options{})
 			if err != nil {
