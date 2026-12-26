@@ -14791,3 +14791,17 @@ func TestPageRasterScaleForSelectionIgnoresUnselectedPageResolution(t *testing.T
 	if selectedX != 10 || selectedY != 10 { t.Fatalf("selected scale=(%v,%v); want (10,10)",selectedX,selectedY) }
 	if allX != 100 || allY != 100 { t.Fatalf("all-page scale=(%v,%v); want (100,100)",allX,allY) }
 }
+
+
+func TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage(t *testing.T) {
+	documentBounds := document.Box{LLX:0,LLY:0,URX:10,URY:10}
+	info := document.Info{
+		PageDetails: []document.Page{
+			{BoundingBox:&document.Box{LLX:-20,LLY:5,URX:-10,URY:15}},
+			{BoundingBox:&document.Box{LLX:100,LLY:-30,URX:120,URY:-10}},
+		},
+	}
+	got := expandedPageBounds(info,documentBounds)
+	want := document.Box{LLX:-20,LLY:-30,URX:120,URY:15}
+	if got != want { t.Fatalf("expandedPageBounds()=%+v, want %+v",got,want) }
+}
