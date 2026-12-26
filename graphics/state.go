@@ -909,6 +909,7 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 	advances := make([]float64, len(data))
 	glyphCodes := make([]byte, len(data))
 	accentMasks := make([][7]byte, len(data))
+	ligatureMasks := make([][7]byte, len(data))
 	for i, code := range data {
 		glyphName, ok := s.font.GlyphName(code)
 		if !ok { return ErrUnsupportedFontMetrics }
@@ -916,6 +917,7 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
 		accentMasks[i] = rasterAccentMask(glyphName)
+		ligatureMasks[i] = rasterLigatureMask(glyphName)
 		advance := glyphNameAdvance(fontName, glyphName)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
 		advances[i] = advance
@@ -966,6 +968,9 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			if column < 0 || column >= 5 || row < 0 || row >= 7 { continue }
 			glyph, ok := rasterGlyph5x7[glyphCodes[character]]
 			if !ok { glyph = rasterGlyph5x7['?'] }
+			if ligatureMasks[character] != ([7]byte{}) {
+				glyph = ligatureMasks[character]
+			}
 			mask := byte(1 << uint(4-column))
 			accentMask := accentMasks[character][row]
 			if row == 1 {
