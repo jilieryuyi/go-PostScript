@@ -1,3 +1,11 @@
+## Increment 4206 — precomputed page-region resize sampling (2026-12-26)
+
+- **Status:** OPTIMIZATION AND PARITY TEST ADDED; post-change validation pending.
+- Precomputes X/Y source indices and interpolation fractions once per output axis, reducing repeated coordinate math in the nested pixel loop.
+- Added exact byte-for-byte reference comparisons for fractional downsampling/upscaling and degenerate one-row/one-column crops. Existing MaxPixels and premultiplied-alpha behavior is unchanged by design.
+- User confirmed the full suite passed on the preceding revision; that result predates these changes. No new test or benchmark result is claimed.
+- **Next:** gofmt, run focused resize tests and `BenchmarkResizePageRegion -benchmem`, then run `go test ./... -json -timeout=300s`.
+
 ## Increment 4205 — page-region resize benchmarks (2026-12-26)
 
 - **Status:** BENCHMARKS ADDED; post-change validation pending.
