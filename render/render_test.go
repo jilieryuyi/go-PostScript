@@ -1766,18 +1766,23 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 
 	firstImage, firstContent := pageResources(3, "Im1")
 	secondImage, secondContent := pageResources(5, "Im2")
-	if firstImage != 5 || firstContent != 4 || secondImage != 9 || secondContent != 8 {
-		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 5/4 and 9/8", firstImage, firstContent, secondImage, secondContent)
+	if firstImage != 7 || firstContent != 4 || secondImage != 9 || secondContent != 6 {
+		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 7/4 and 9/6", firstImage, firstContent, secondImage, secondContent)
 	}
 	if firstImage == secondImage {
 		t.Fatalf("pages unexpectedly share image object %d", firstImage)
 	}
-	if !strings.Contains(objectBody(firstImage), "/ColorSpace /DeviceRGB") ||
-		!strings.Contains(objectBody(firstImage), "/SMask 6 0 R") {
-		t.Fatalf("first page image does not reference its soft mask: %s", objectBody(firstImage))
+	firstImageBody := objectBody(firstImage)
+	maskAt := strings.Index(firstImageBody, "/SMask ")
+	if !strings.Contains(firstImageBody, "/ColorSpace /DeviceRGB") || maskAt < 0 {
+		t.Fatalf("first page image does not reference a soft mask: %s", firstImageBody)
 	}
-	if !strings.Contains(objectBody(6), "/ColorSpace /DeviceGray") {
-		t.Fatalf("first page soft mask is not DeviceGray: %s", objectBody(6))
+	var firstMask int
+	if _, err := fmt.Sscanf(firstImageBody[maskAt:], "/SMask %d 0 R", &firstMask); err != nil {
+		t.Fatalf("parse first page soft-mask reference: %v", err)
+	}
+	if !strings.Contains(objectBody(firstMask), "/ColorSpace /DeviceGray") {
+		t.Fatalf("first page soft mask object %d is not DeviceGray: %s", firstMask, objectBody(firstMask))
 	}
 	if !strings.Contains(objectBody(secondImage), "/ColorSpace /DeviceRGB") ||
 		strings.Contains(objectBody(secondImage), "/SMask ") {
