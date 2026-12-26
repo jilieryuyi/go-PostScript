@@ -1949,3 +1949,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Extend selected-page parity coverage to assert the inverse scale compensation explicitly, so future changes cannot restore integer-pixel stretching while keeping only the MediaBox/viewBox dimensions correct.
 - The SVG backend now expresses page geometry in PostScript point units and converts all shared-device paint events back into that coordinate space through one enclosing group transform. This applies consistently to paths, text, image matrices, and clipping resources.
 - Validation remains pending: this repository editing session cannot run Go commands locally. The reported user test failures are the basis for the changes, not a claim that the updated suite passes.
+
+
+## Increment 4598 — normalize fractional page raster snapshots
+
+- Treat outward-rounded shared-canvas crop bounds as an intermediate sampling region, not as the final page dimensions. Raster snapshots now always honor each page's own `RasterDimensionsAt` size, including the default-DPI path, preventing fractional page origins from leaking an extra row or column into PNG/raster outputs.
+- Update out-of-document multi-page vector assertions to validate the actual shared-device-to-page-local transforms and device-grid path coordinates rather than expecting raw PostScript source coordinates in serialized output.
+- Preserve PostScript graphics-state semantics across `showpage`: a clipping path remains active on the next page unless the program changes it. The PDF regression now accounts for the inherited clip plus the second page's own clip.
+- Align the fractional PDF matrix assertion with the serializer's canonical zero formatting.
+- Validation pending: run gofmt, the three affected focused render regressions, the full test suite, and go vet in a local Go environment.
