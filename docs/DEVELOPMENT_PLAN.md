@@ -11448,3 +11448,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** no Go test run is available in this session. The repeated compiler output predates the current `main` source; update the local checkout to the latest commit before rerunning.
 - **Commit:** `42ac9ffc899065d62852f68b3df930925f6c6a53`.
 - **Next:** run the focused PDF resource validation test after syncing `main`, then the full suite; only proceed to image-transform work once the package compiles.
+
+### Increment 4384 — fuzz DOS EPS section extraction (2026-12-26)
+
+- [x] Add a focused fuzz target to the existing document/document_test.go; do not create a one-purpose test file.
+- [x] Seed valid DOS EPS input, the checksum-ignore sentinel, checksum corruption, an invalid PostScript offset, an overlapping preview range, and a truncated DOS EPS header.
+- [x] Assert that every successful extraction returns a PostScript signature; malformed containers must return an error rather than panic.
+- [ ] Run the focused document tests, a bounded fuzz session, and go test ./... -json -timeout=300s.
+- **Validation:** the user reports the full Go suite passed before this increment. This session cannot execute Go tests locally; the new fuzz target is committed but not yet independently executed.
+- **Next:** continue PS/EPS conversion fidelity work after validating the DOS EPS fuzz seeds; prioritize output-semantic regressions over parser-only coverage increments.
