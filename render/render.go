@@ -94,19 +94,11 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 		bounds.Width() <= 0 || bounds.Height() <= 0 {
 		return nil, info, nil, ErrMissingPageBounds
 	}
-	size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
-	if err != nil {
-		return nil, info, nil, err
-	}
-
 	surfaceBounds := bounds
+	var surfaceSize document.RasterSize
+	var scaleX, scaleY float64
 	if includePageBounds {
 		surfaceBounds = expandedPageBounds(info, bounds)
-	}
-	scaleX := float64(size.Width) / bounds.Width()
-	scaleY := float64(size.Height) / bounds.Height()
-	surfaceSize := size
-	if includePageBounds {
 		scaleX, scaleY, err = pageRasterScale(info, bounds, options)
 		if err != nil {
 			return nil, info, nil, err
@@ -119,6 +111,13 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 		if err != nil {
 			return nil, info, nil, err
 		}
+	} else {
+		surfaceSize, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+		if err != nil {
+			return nil, info, nil, err
+		}
+		scaleX = float64(surfaceSize.Width) / bounds.Width()
+		scaleY = float64(surfaceSize.Height) / bounds.Height()
 	}
 
 	var surface *raster.Surface
