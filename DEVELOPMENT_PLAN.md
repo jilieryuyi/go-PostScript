@@ -6747,3 +6747,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 7e67b8bd032616e7cf09585b98419667e3b10c94.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. The new SVG validation and regression test have not been run here; run gofmt and focused SVG image tests, followed by the full suite.
 - Next: audit the other output encoders for consistent validation of image payload dimensions and storage before encoding.
+
+
+## Increment 4293 — validate raster surface storage before PNG/JPEG encoding (2026-12-26)
+
+- Added a raster-package-local RGBA storage validator and call it from both `Surface.EncodePNG` and `Surface.EncodeJPEG` before passing exposed backing pixels to standard-library encoders or `draw.Draw`.
+- This closes the lower-level gap created by `Surface.RGBA()` exposing mutable storage: callers can replace or truncate `Pix`, or alter `Stride`, after allocation. Both encoders now return an error for invalid storage instead of relying on downstream encoder/drawing behavior.
+- Added `TestSurfaceEncodingRejectsInvalidPixelStorage` covering undersized stride, truncated storage, and negative stride for both PNG and JPEG.
+- Implementation commit: 05c1fa2d751d5f49a1049d9e875100d2d0fa9f5b.
+- Test commit: 7556b503db146fa8db4700cbe1e151ec56301072.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. New raster changes have not been executed in this environment; run gofmt, `go test ./raster`, and the full suite on this revision.
+- Next: inspect whether other public APIs that accept or expose mutable `image.RGBA` storage need equivalent preflight checks, keeping validation centralized where possible.
