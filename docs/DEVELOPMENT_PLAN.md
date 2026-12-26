@@ -11606,4 +11606,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Keep the bounded compressed stream in a `bytes.Reader` so zlib consumption can be measured.
 - [x] Reject trailing bytes or concatenated zlib members after the first complete Flate stream.
 - [x] Add a PDF image regression with a valid `/Length` that includes trailing compressed-payload garbage.
-- [ ] Run the focused PDF resource test and full suite on this revision.
+- [x] User reports `go test ./... -json -timeout=300s` passes on this revision (`4d44d60332bc3d46ffe25aca658a4878bc55eedd`).
+- [x] Add a matching soft-mask regression that rejects trailing bytes after a valid zlib member, with `/Length` updated to include the extra byte.
+- [ ] Run the focused PDF resource test and full suite including the new soft-mask case.
+
+### Increment 4429 — extend Flate trailing-data coverage to soft masks
+
+- [x] Add a soft-mask object regression with trailing bytes after a complete zlib member.
+- [x] Keep the declared `/Length` accurate so rejection specifically tests Flate payload consumption.
+- [ ] Run focused PDF resource validation and the full Go suite.
