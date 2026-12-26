@@ -10451,3 +10451,53 @@ func TestRenderPagesUsePageLocalBoundsAndIncludeOutOfDocumentContent(t *testing.
 		}
 	}
 }
+
+func TestRenderEncodedPagesPreservePageLocalDimensions(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 50 50\n" +
+		"%%EndComments\n" +
+		"%%Page: first 1\n" +
+		"%%PageBoundingBox: 10 10 30 30\n" +
+		"newpath 10 10 moveto 30 10 lineto 30 30 lineto 10 30 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: second 2\n" +
+		"%%PageBoundingBox: 60 60 90 90\n" +
+		"newpath 60 60 moveto 90 60 lineto 90 90 lineto 60 90 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	wantSizes := []image.Point{{X: 20, Y: 20}, {X: 30, Y: 30}}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("PNG page %d size = %v; want %v", index+1, got, wantSizes[index])
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("JPEG page %d size = %v; want %v", index+1, got, wantSizes[index])
+		}
+	}
+}
