@@ -30946,3 +30946,16 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Retain existing SVG writer-error and short-write regression coverage; confirm all four writer backends have explicit error-propagation tests.
 - [ ] Run gofmt, focused writer tests, render package tests, full suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to preceding revision (`7de9a80`).
+
+
+## Increment 4717 — verify DOS EPS rendered paint fidelity across all backends (2026-12-27)
+
+- [x] Strengthen the existing DOS EPS end-to-end fixture without creating another test file.
+- [x] Verify decoded PNG center and corner pixels contain the expected opaque red full-page fill.
+- [x] Verify decoded JPEG center pixel retains the expected red paint within lossy-compression tolerance.
+- [x] Verify SVG preserves the 8×8 viewBox and native red vector fill.
+- [x] Verify PDF preserves the 8×8 MediaBox and red vector fill operator.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestRenderDOSBinaryEPSAcrossAllBackends$' -count=1`, render package tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST STRENGTHENED / VALIDATION PENDING.** This GitHub editing session cannot execute Go commands; no test pass is claimed for this increment.
+- **Acceptance scope:** Confirms that the embedded PostScript section produces visible expected paint in all four backends, not merely a decodable output container. It does not establish broad DOS EPS corpus compatibility or complete visual fidelity.
