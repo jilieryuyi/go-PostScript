@@ -393,3 +393,10 @@
 ## Validation update — Increment 4376
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `cca1650d5597cb3709aa7dae47256c7924d0b169`. The descending DSC JPEG regression is therefore covered by a passing full-suite run.
+
+
+## Increment 4377 — non-leading DSC execution-order selection
+
+- Expand the descending DSC regression to select pages 2 and 3, in addition to page 1, across PNG, JPEG, SVG, and PDF.
+- Compare raster and SVG bytes to the corresponding full-render execution-order page; assert page-local SVG/PDF text and exclude neighboring page glyphs in PDF.
+- Test-only compatibility coverage. Run focused and full Go test suites on the resulting commit before closing this increment.
