@@ -2760,3 +2760,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** 933635d0eaec9cd50c9839059929889e69a1d9ed (graphics RectClip primitive), 2f01c2808ec82b1ac4b2a0bf13dfaac623466c14 (VM operator), f94661a443b137c138758e14bda3417bffe37a84 (VM tests), 4f154acaf475a68aa4f7f3fc51d8ad090b9f1790 (canonical selected-page canvas), 0851d99899eddd89834606485cb95e3ee66f6994 (raster parity regression).
 - **Next:** run focused rectclip and TestRenderMultiPageClippedShearedImageMasksRemainPageLocal tests first. If mask parity persists, compare selected and full-render page surface pixels before PNG/JPEG encoding and inspect clonePageSurface crop coordinates and the image-mask inverse transform.
 
+
+
+## Increment 4312 — support rectclip rectangle arrays (2026-12-26)
+
+- **Status:** SOURCE, REGRESSION TESTS, AND DOCUMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+- Extended the graphics API with RectClipMany. It validates every rectangle and transformed corner before mutating the clip state, preserves the current path, normalizes negative dimensions, and treats an empty rectangle list as an empty clipping region.
+- Extended the VM rectclip operator to accept both the four-number form and an array containing zero or more x/y/width/height quadruples. Malformed array lengths return rangecheck; nonnumeric elements return typecheck; inaccessible arrays return invalidaccess. Operands remain on the stack when validation fails.
+- Added VM tests for disjoint rectangle union, empty arrays, malformed array length, and nonnumeric array members. The existing cross-backend EPS tests continue to cover zero-height and zero-area rectangles.
+- **Validation:** no Go toolchain is available in the current GitHub editing environment. The new tests and source have not been run or gofmt'd here. Run gofmt on graphics/state.go, vm/graphics_operator.go, and vm/graphics_operator_test.go; run focused rectclip tests; then run go test ./... -json -timeout=300s. No pass is claimed.
+- **Commits:** adc0e5204caf63fca64d2c600a2471ff575670d4 (graphics rectangle union), d3ab1c1a884be2784282a5a471ea5e786df1d05e (VM array operand support), 928a5c1d74b8f6c65104b6cd8da46e2a41e02b8c (array semantics regression tests).
+- **Next:** validate the rectclip scalar and array forms, then use the user's next full-suite report to address the six omitted failures and confirm selected-page sheared-mask byte parity.
+
