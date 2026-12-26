@@ -31309,3 +31309,21 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Expected impact:** Invalid optional DSC page boxes no longer contaminate selection scale calculations; the benchmark quantifies the traversal reduction without asserting unmeasured speedups.
+
+
+## 2026-12-27 — Increment 4746 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing invalid page-geometry fallback hardening, its regression test, and the 100,000-page combined-geometry benchmark.
+- [x] Record the result as user-reported validation for the pre-follow-up revision; it does not validate the subsequent page-delivery fallback change.
+- [ ] Re-run focused geometry/selection tests and the full suite on the latest revision.
+- **Status: TEST-VALIDATED (USER-REPORTED); latest follow-up change pending validation.**
+
+
+## Increment 4747 — apply invalid page-box fallback at raster delivery
+
+- [x] Validate page-local bounds at both explicit `showpage` delivery and final undelivered-page delivery.
+- [x] Fall back to document bounds when delivered page metadata is missing, non-finite, or degenerate, matching geometry and scale calculations.
+- [ ] Run selected-page raster regressions and the full Go suite on this exact revision.
+- [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Rationale:** A geometry calculation can safely fall back while page snapshot cropping still receives the malformed page box; validating the delivery boundary closes that remaining inconsistency.
