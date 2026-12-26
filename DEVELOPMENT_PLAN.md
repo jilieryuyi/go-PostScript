@@ -1,3 +1,11 @@
+## Increment 4287 — avoid per-token copies in PDF reference validation
+
+- Changed the PDF object-reference scanner to retain token spans as byte slices into the existing serialized PDF buffer instead of converting every token into a new string.
+- Keyword and reference-marker checks now compare token bytes directly. Only the two numeric operands of a candidate indirect reference are converted for integer parsing; stream payload boundaries and string/comment/name skipping remain unchanged.
+- Existing reference-validation regression cases cover normal references, out-of-order objects, literal strings, comments/stream payload handling, invalid generations, and unreachable objects.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4286. This increment's tests and benchmarks have not yet been run in this environment.
+- **Next:** run `TestValidatePDFObjectReferences`, `BenchmarkPDFRasterObjectValidation` with `-benchmem -count=3`, and the full suite. Confirm allocation changes before claiming measured gains.
+
 ## Increment 4286 — compare PDF cross-reference data in place
 
 - Reworked `validatePDFCrossReference` to compare the canonical xref table and trailer directly against the serialized output rather than formatting a duplicate `bytes.Buffer` containing the complete table.
