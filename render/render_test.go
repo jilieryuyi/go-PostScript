@@ -544,6 +544,40 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		ClipPaths: []graphics.ClipRegion{{
+			Path: []graphics.Subpath{{Points: []graphics.Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8}}, Closed: true}},
+			Rule: graphics.ClipNonZero,
+		}},
+		Stroke: true,
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: math.Sqrt2,
+		VectorLineWidth: 1,
+		StrokeCTM: graphics.Matrix{A: 2, D: 1},
+	}
+	content, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+	if err != nil {
+		t.Fatalf("pdfContent: %v", err)
+	}
+	pdf := string(content)
+	for _, fragment := range []string{
+		"2.000000 0.000000 0.000000 1.000000 0.000000 0.000000 cm",
+		"0.000000 0.000000 m\n5.000000 0.000000 l\n5.000000 8.000000 l\nh",
+		"1.000000 3.000000 m\n5.000000 3.000000 l",
+		"1.000000 w",
+		"S\n",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF affine stroke output omitted %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Contains(pdf, "2.000000 w") {
+		t.Fatalf("PDF used scalar geometric-mean width instead of user-space width: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
