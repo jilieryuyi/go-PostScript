@@ -10654,3 +10654,40 @@ func TestResizePageSurfaceEnforcesMaxPixels(t *testing.T) {
 		t.Fatalf("larger resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
 	}
 }
+
+
+func TestRenderPagesEnforcesMaxPixelsOnSharedCanvas(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 100 100\n" +
+		"%%EndComments\n" +
+		"%%Page: portrait 1\n" +
+		"%%PageBoundingBox: 0 0 20 40\n" +
+		"newpath 0 0 moveto 20 0 lineto 20 40 lineto 0 40 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: landscape 2\n" +
+		"%%PageBoundingBox: 0 0 40 20\n" +
+		"newpath 0 0 moveto 40 0 lineto 40 20 lineto 0 20 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	// Each delivered page is 20x20, but the shared interpreter canvas must
+	// cover the 100x100 document bounding box at the maximum page-local scale.
+	options := Options{Width: 20, Height: 20, MaxPixels: 10000}
+	pages, _, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages at exact shared-canvas pixel limit: %v", err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("RenderPages returned %d pages; want 2", len(pages))
+	}
+	for index, page := range pages {
+		if got := page.Bounds().Size(); got != image.Pt(20, 20) {
+			t.Errorf("page %d dimensions = %v; want 20x20", index+1, got)
+		}
+	}
+
+	options.MaxPixels = 9999
+	if _, _, err := RenderPages(source, options); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("RenderPages below shared-canvas pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
