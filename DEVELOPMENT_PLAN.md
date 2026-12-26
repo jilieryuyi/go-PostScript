@@ -2109,3 +2109,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The regression checks raster dimensions and retention of all four source colors, SVG embedded PNG source-order RGB/alpha, negative affine determinant in SVG and PDF image matrices, and exact PDF DeviceRGB source-order samples.
 - **Status: IMPLEMENTED; VALIDATION PENDING.** The user-reported full-suite pass applies to the preceding HEAD, not this new test commit.
 - **Next:** run the focused reflected RGB test and full suite. If green, add reflected + shear/non-uniform scale composition and then validate image-mask/clip interactions under the same affine transforms.
+
+## Increment 4616 — reflected + sheared/non-uniform RGB image transforms
+
+- Extend transformed chunky RGB coverage with a single affine matrix combining negative orientation, shear, and non-uniform scale: `[-2 0.5 1 3 4 0]`.
+- The new regression checks successful non-empty PNG rasterization and retained color detail, SVG embedded PNG source-order RGB/alpha and a negative affine determinant, plus PDF DeviceRGB source-order samples and negative image-matrix determinant.
+- No production renderer behavior was changed; this is targeted regression coverage for affine composition across raster/vector backends.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** The user's reported full-suite pass predates both Increment 4615 and this new regression.
+- **Next:** run focused reflected and reflected+sheared RGB tests, then the full suite and vet. If green, extend image clipping under reflected affine transforms.
