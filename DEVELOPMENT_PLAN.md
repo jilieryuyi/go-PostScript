@@ -1,3 +1,12 @@
+## Increment 4268 — one-bit chunky DeviceRGB Decode across backends (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the baseline at `34807a8f9d601ee610b3afffc4afdfd20160566b`.
+- Added an EPS Level 2 `ImageType 1` regression for a 2×2, one-bit chunky DeviceRGB image. Each row contains six meaningful sample bits followed by two padding bits; distinct per-channel fractional Decode pairs exercise the component mapping at both endpoints.
+- The regression checks exact PNG pixels, exact source-space pixels in the SVG-embedded PNG, and exact decoded PDF DeviceRGB samples. No production change was needed; this increment closes a missing cross-backend case alongside the existing low-level one-bit interleaved RGB row-alignment test.
+- Test commit: `29056bc9cb37add63e0b7fbae8e390bd3e6c30fc`.
+- Validation: the user-reported full-suite pass predates this test. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use the focused/full-suite result to determine whether a real one-bit image decoding defect exists; do not change production decoding without a failing pixel-level assertion.
+
 ## Increment 4232 — Level 2 per-glyph text displacement operators (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the revision containing Increment 4231.
