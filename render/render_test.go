@@ -47,7 +47,7 @@ func (document *svgTestImageDocument) UnmarshalXML(decoder *xml.Decoder, start x
 		token, err := decoder.Token()
 		if err != nil {
 			if err == io.EOF {
-				return nil
+				return io.ErrUnexpectedEOF
 			}
 			return err
 		}
