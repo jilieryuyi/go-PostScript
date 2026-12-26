@@ -1,3 +1,11 @@
+## Increment 4774 — verify page-local PDF font and ToUnicode isolation (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
+- Add a two-page regression in which both pages use the same local font resource name (`F1`) and the same BaseFont, but carry different ToUnicode CMap payloads.
+- Assert each page resolves its own font object, each font points to a distinct ToUnicode stream, and both streams retain their exact page-specific payload. This complements the existing 128-page shared-CMap and unique-CMap coverage by exercising the common page-local resource-name case.
+- Production serialization code is unchanged; the test guards against accidental cross-page resource-name or CMap coupling.
+- **Validation:** regression test committed to `main`; this GitHub editing session cannot execute Go. The user's full-suite pass is a baseline for the parent revision, not evidence that this new test has run. Execute `go test ./render -run TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: REGRESSION COVERAGE ADDED / EXECUTION PENDING.**
 ## Increment 4773 — verify PDF digest collision-bucket reuse (2026-12-27)
 
 - Extend the cross-page PDF image/soft-mask digest-collision regression from two distinct resources to four pages: two distinct RGB+alpha payloads followed by duplicates of each payload, all deliberately assigned the same precomputed image and alpha digests.
