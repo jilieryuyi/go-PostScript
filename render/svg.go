@@ -545,7 +545,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 }
 
 func appendSVGPathFloat(dst []byte, value float64) []byte {
-	return strconv.AppendFloat(dst, value, 'f', 6, 64)
+	return strconv.AppendFloat(dst, value, 'f', 9, 64)
 }
 
 func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
