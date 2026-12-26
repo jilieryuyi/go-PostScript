@@ -119,6 +119,99 @@ func TestRenderEPSFilledRectangle(t *testing.T) {
 	for _,point:=range []image.Point{{X:0,Y:0},{X:19,Y:19}} { if got:=surface.RGBA().RGBAAt(point.X,point.Y);got.A!=0{t.Fatalf("outside pixel at %v = %+v; want transparent",point,got)} }
 }
 
+// TestRenderEPSSingularCTMCollapsedSegmentPreservesFollowingStrokeAcrossBackends
+// compares a collapsed nonzero source segment with its explicit device-space
+// equivalent. The following visible segment must survive every cap style.
+func TestRenderEPSSingularCTMCollapsedSegmentPreservesFollowingStrokeAcrossBackends(t *testing.T) {
+	for _, cap := range []struct {
+		name string
+		value int
+	}{
+		{name: "butt", value: 0},
+		{name: "round", value: 1},
+		{name: "square", value: 2},
+	} {
+		t.Run(cap.name, func(t *testing.T) {
+			const header = `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 8
+1 0 0 setrgbcolor
+2 setlinewidth
+`
+			collapsed := []byte(header + fmt.Sprintf(`%d setlinecap
+[1 0 0 0 2 3] concat
+newpath 0 0 moveto 0 4 lineto 10 4 lineto stroke
+%%EOF
+`, cap.value))
+			deviceReference := []byte(header + fmt.Sprintf(`%d setlinecap
+newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
+%%EOF
+`, cap.value))
+
+			var gotPNG, wantPNG bytes.Buffer
+			if _, err := RenderPNG(collapsed, &gotPNG, Options{}); err != nil {
+				t.Fatalf("RenderPNG singular-CTM EPS: %v", err)
+			}
+			if _, err := RenderPNG(deviceReference, &wantPNG, Options{}); err != nil {
+				t.Fatalf("RenderPNG device-space reference EPS: %v", err)
+			}
+			gotImage, err := png.Decode(bytes.NewReader(gotPNG.Bytes()))
+			if err != nil {
+				t.Fatalf("decode singular-CTM PNG: %v", err)
+			}
+			wantImage, err := png.Decode(bytes.NewReader(wantPNG.Bytes()))
+			if err != nil {
+				t.Fatalf("decode device-space PNG: %v", err)
+			}
+			if !reflect.DeepEqual(gotImage.Bounds(), wantImage.Bounds()) {
+				t.Fatalf("PNG bounds differ: got %v, want %v", gotImage.Bounds(), wantImage.Bounds())
+			}
+			for y := gotImage.Bounds().Min.Y; y < gotImage.Bounds().Max.Y; y++ {
+				for x := gotImage.Bounds().Min.X; x < gotImage.Bounds().Max.X; x++ {
+					got := color.RGBAModel.Convert(gotImage.At(x, y)).(color.RGBA)
+					want := color.RGBAModel.Convert(wantImage.At(x, y)).(color.RGBA)
+					if got != want {
+						t.Fatalf("PNG pixel (%d,%d) differs for %s cap: got %+v, want %+v",
+							x, y, cap.name, got, want)
+					}
+				}
+			}
+
+			var gotSVG, wantSVG bytes.Buffer
+			if _, err := RenderSVG(collapsed, &gotSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG singular-CTM EPS: %v", err)
+			}
+			if _, err := RenderSVG(deviceReference, &wantSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG device-space reference EPS: %v", err)
+			}
+			if !bytes.Equal(gotSVG.Bytes(), wantSVG.Bytes()) {
+				t.Fatalf("SVG output differs from explicit device-space reference for %s cap:\ngot: %s\nwant: %s",
+					cap.name, gotSVG.String(), wantSVG.String())
+			}
+
+			var gotPDF, wantPDF bytes.Buffer
+			if _, err := RenderPDF(collapsed, &gotPDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF singular-CTM EPS: %v", err)
+			}
+			if _, err := RenderPDF(deviceReference, &wantPDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF device-space reference EPS: %v", err)
+			}
+			if !bytes.Equal(gotPDF.Bytes(), wantPDF.Bytes()) {
+				t.Fatalf("PDF output differs from explicit device-space reference for %s cap", cap.name)
+			}
+			for _, output := range []struct {
+				name string
+				data []byte
+			}{{"SVG", gotSVG.Bytes()}, {"PDF", gotPDF.Bytes()}} {
+				if bytes.Contains(bytes.ToLower(output.data), []byte("nan")) ||
+					bytes.Contains(bytes.ToLower(output.data), []byte("inf")) {
+					t.Fatalf("%s serialized a non-finite coordinate for %s cap: %s",
+						output.name, cap.name, output.data)
+				}
+			}
+		})
+	}
+}
+
 func TestRenderPNGAndJPEG(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\nnewpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath 0 0 1 setrgbcolor fill\n")
 	var pngBytes bytes.Buffer
