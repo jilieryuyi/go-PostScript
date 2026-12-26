@@ -11240,3 +11240,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The temporary key slice remains eliminated; ordering and shared ExtGState references are unchanged.
 - Commit: `2e309dc51699e81f426d187abd053feacede746c`.
 - Post-change focused tests, full suite, and `-benchmem` measurements are pending.
+
+
+## Increment 4331 — PDF alpha-name parser optimized; validation pending
+- Both alpha-resource token scans now use a direct fixed-width parser for canonical `/GS000`–`/GS255` names instead of `strconv.Atoi` and `fmt.Sprintf`.
+- Regression tests cover valid bounds and malformed token names.
+- Commits: `2530d3917`, `9433d1391`.
+- Post-change focused tests, full suite, and allocation benchmarks remain pending.
