@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4467: bound DSC page metadata allocations
+
+- Reviewed the DSC parser's resource guards. It already limits individual lines to 1 MiB and embedded-document nesting to 256 levels, but each accepted top-level `%%Page` also allocates a page record and an ordinal-map entry without an aggregate limit.
+- Added `maxDSCPages = 100000` and reject the next page declaration with `ErrInvalidDSC` before parsing and allocating its page metadata.
+- Added an exact-boundary test for 100,000 declarations and an over-limit test for 100,001 declarations.
+- Parser and test commits: `1a998014460b1c27f072f96572cba209bbe3bade`, `98503a4dc87db833aee2573dd31701a6f004d31c`.
+- The user reported a full-suite pass before this increment. No Go test or gofmt execution is claimed after these changes; validation remains pending.
+
 ## 2026-12-26 — Increment 4268: one-bit chunky DeviceRGB Decode across backends
 
 - User reports the full Go test suite passed on baseline commit `34807a8f9d601ee610b3afffc4afdfd20160566b`.
