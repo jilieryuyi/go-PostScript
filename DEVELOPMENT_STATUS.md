@@ -1,3 +1,11 @@
+## Increment 4529 — add vector HiRes page fallback regression (2026-12-26)
+
+- Added `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride` to `render/render_test.go`.
+- The fixture combines fractional document `HiResBoundingBox`, document integer `BoundingBox`, a page without local bounds, and a sibling page with an explicit integer `PageBoundingBox`.
+- SVG checks page XML validity and page-origin transforms; PDF checks independent page `/MediaBox` dimensions for the document-level fallback and page-local override.
+- **Status: COMMITTED; VALIDATION PENDING.** The GitHub editing environment cannot execute Go tests locally. Do not treat the preceding user-reported full-suite pass as validation of this newly added test.
+- **Next:** run the focused regression and full Go suite; adjust assertions only if actual renderer output demonstrates a mismatch.
+
 ## Increment 4528 — record full-suite verification (2026-12-26)
 
 - **Status: USER-REPORTED TEST PASS.** The user reports `go test ./... -json -timeout=300s` completed with all tests passing after Increments 4526–4527.
