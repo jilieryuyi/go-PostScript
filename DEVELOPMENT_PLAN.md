@@ -1735,3 +1735,6 @@ Increment 4558 adds SVG combined Fill+Stroke affine clip-space coverage. The reg
 ## Latest P0 increment — 2026-12-26
 
 Increment 4559 extends SVG combined affine Fill+Stroke clip-space coverage to translated shear and rotation. Next, mirror these assertions in PDF and compare output semantics across vector backends. The reported full-suite pass applies to parent commit 47852bf, not this unexecuted revision.
+
+
+Increment 4560 corrects XML quote escaping in the new shear/rotation SVG regression assertions. Run focused and full tests on this revision before extending the same scenario to PDF.

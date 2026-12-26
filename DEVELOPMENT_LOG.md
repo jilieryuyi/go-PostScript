@@ -17094,3 +17094,9 @@ The initial inventory note overstated the object package production-file count. 
 - The assertions also lock down user-space line width and ensure each fixture genuinely distinguishes device and user coordinates.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding commit (47852bf); this new commit has not been executed yet. Run focused SVG affine tests, then the full suite and `go vet ./...`.
 - Next: add matching combined Fill+Stroke shear/rotation clip assertions for PDF and investigate any cross-backend discrepancies.
+
+
+## Increment 4560 — affine test expectation quoting correction
+
+- Corrected Go string escaping in the newly added shear/rotation SVG regression expectations so they match the literal XML attribute quotes emitted by the SVG writer, rather than expecting backslash characters.
+- The previous user-reported full-suite pass applies to parent commit 47852bf; this regression and its correction still require execution.

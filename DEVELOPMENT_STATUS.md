@@ -3993,3 +3993,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added combined Fill+Stroke tests under translated shear and translated quarter-turn rotation with active clips. The tests assert independent device-space fill and inverse-mapped user-space stroke geometry/clips, restored CTM, and preserved user-space width.
 - User reports the full Go suite passed on parent commit 47852bf. This revision remains pending execution.
+
+
+## 2026-12-26 — affine regression expectation correction
+
+- Corrected SVG regression expected-fragment string escaping to match emitted XML quotes. Full-suite validation for this new test remains pending.

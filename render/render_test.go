@@ -621,15 +621,15 @@ func TestSVGCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
 			fillClip, _ := svgPathData(deviceClip)
 			strokePath, _ := svgPathData(localPath)
 			strokeClip, _ := svgPathData(localClip)
-			matrixAttribute := fmt.Sprintf("transform=\\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\\"",
+			matrixAttribute := fmt.Sprintf("transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"",
 				test.matrix.A, test.matrix.B, test.matrix.C, test.matrix.D, test.matrix.TX, test.matrix.TY)
 			for _, fragment := range []string{
-				fmt.Sprintf("d=\\"%s\\" clip-path=\\"url(#clip-10-fill-0)\\"", fillPath),
-				fmt.Sprintf("d=\\"%s\\" clip-path=\\"url(#clip-10-stroke-0)\\"", strokePath),
-				fmt.Sprintf("d=\\"%s\\" clip-rule=\\"nonzero\\"/>", fillClip),
-				fmt.Sprintf("d=\\"%s\\" clip-rule=\\"nonzero\\"/>", strokeClip),
+				fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-10-fill-0)\"", fillPath),
+				fmt.Sprintf("d=\"%s\" clip-path=\"url(#clip-10-stroke-0)\"", strokePath),
+				fmt.Sprintf("d=\"%s\" clip-rule=\"nonzero\"/>", fillClip),
+				fmt.Sprintf("d=\"%s\" clip-rule=\"nonzero\"/>", strokeClip),
 				matrixAttribute,
-				"stroke-width=\\"2.000000\\"",
+				"stroke-width=\"2.000000\"",
 			} {
 				if !strings.Contains(svg, fragment) {
 					t.Errorf("SVG %s combined affine paint omitted %q: %s", test.name, fragment, svg)
