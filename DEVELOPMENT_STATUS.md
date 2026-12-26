@@ -3387,3 +3387,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** user confirmed `go test ./... -json -timeout=300s` passed on this revision.
 - This closes Increment 4381 validation.
 - Increment 4380 full-suite validation was confirmed by the user on `1b97d75cd8fdabf12e06f30c2ba9bd39258223db`.
+
+
+## Increment 4382 — DOS EPS preview-bearing CLI containers (2026-12-26)
+
+- **Status:** regression coverage committed; runtime validation pending.
+- Extend the four-format DOS EPS CLI fixture to contain valid, non-overlapping PostScript, WMF preview, and TIFF preview sections with correctly populated little-endian offsets/lengths and the computed DOS EPS XOR checksum.
+- Add a CLI rejection case for a checksum-valid DOS EPS header whose WMF preview overlaps the embedded PostScript section; assert conversion fails and no output file is created.
+- This covers real container section layout and ensures preview bytes are validated but never mistaken for executable PostScript.
+- Commit: `78625a8ad73eb49cc2f541e258d83f2f52dea2de`.
+- **Validation:** pending focused and full-suite runs on this revision.
+- Increment 4381 full-suite validation was user-confirmed on `b2b7b94805f039d5c4cc0ef1e8dd3d7b169fcdcb`.
