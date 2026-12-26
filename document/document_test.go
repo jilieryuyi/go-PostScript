@@ -988,12 +988,12 @@ func TestParseDSCEmbeddedDocumentNestingLimit(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var source strings.Builder
-			source.WriteString("%!PS-Adobe-3.0\\n")
+			source.WriteString("%!PS-Adobe-3.0\n")
 			for i := 0; i < tc.depth; i++ {
-				source.WriteString("%%BeginDocument: nested.eps\\n")
+				source.WriteString("%%BeginDocument: nested.eps\n")
 			}
 			for i := 0; i < tc.depth; i++ {
-				source.WriteString("%%EndDocument\\n")
+				source.WriteString("%%EndDocument\n")
 			}
 			_, err := Parse([]byte(source.String()))
 			if (err != nil) != tc.wantErr {
