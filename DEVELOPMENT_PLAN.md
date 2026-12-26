@@ -919,3 +919,14 @@
 - Commits: `ded35a2ea1ca4947b23a51e752fb51475670e507` (serializer optimization), `e6df2ff33da9a30f1884476ccaa992cd96c4e03a` (key test).
 - Validation: the user's full-suite pass covers the parent revision before this optimization. This optimization and its new test have not yet been run; focused and full test results are pending.
 - Next: run focused font sharing/key tests, then the repeated/unique benchmark with `-benchmem`; compare allocations and bytes/op before pursuing any further optimization.
+
+
+## Increment 4446 — make PDF image digest reuse collision-safe
+
+- User confirmed the full Go suite passes after Increment 4445, covering the prior font-key optimization and its new regression.
+- Audited the remaining cross-page resource digest maps and found image XObjects and soft masks were reused solely by SHA-256 key, without checking complete payload equality.
+- Changed image and soft-mask indexes to digest buckets. Image candidates now require matching dimensions, color space, selected sample bytes, and alpha bytes; soft-mask candidates require matching dimensions and complete alpha bytes. Hashes are therefore lookup accelerators rather than equality proofs.
+- Added direct equality tests for image dimensions/color space/sample/alpha differences and soft-mask dimensions/alpha differences.
+- Commits: `ab86f7d08a6512ba86a0ccfc20dd10fab0756cfd` (implementation), `cc0d82a1d3f44989fc56066b6bbd4e08aa122518` (tests).
+- Validation: the user's full-suite pass covers the parent revision before this increment. New image/soft-mask equality tests and full suite are pending execution.
+- Next: run focused equality tests and existing multi-page image/soft-mask sharing regressions, then the full suite. If green, measure resource-heavy PDF serialization allocations before considering further changes.
