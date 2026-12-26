@@ -3,7 +3,7 @@
 - Fixed error classification at the array parser actually producing the reported rangecheck: validate all elements before checking tuple length, so a string component produces typecheck.
 - Matrix parser now reads both inline object children and reference-backed arrays.
 - No local Go execution available in this workflow; focused and full test runs remain pending.
-- Commit: pending.
+- Commit: `68b261f1ca6402a4b42645df82f3465f386fa451` (`fix(vm): classify malformed rectstroke array elements`).
 
 ## 2026-12-26 — Increment 4475: classify scalar rectstroke matrix by operand signature
 
