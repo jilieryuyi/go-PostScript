@@ -12174,3 +12174,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./... -json -timeout=300s` after this increment and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passed before this increment; that result does not validate these new changes. GitHub editing cannot execute Go commands.
 - **Scope:** SVG path number formatting only; path topology and geometry calculations are unchanged.
+
+
+## Increment 4704 — synchronize SVG precision regression expectations (2026-12-27)
+
+- [x] Investigated the reported 14-failure full-suite run; the supplied xshow/yshow/xyshow failures all show correct nine-decimal SVG matrices while assertions still expect six decimals.
+- [x] Updated SVG text-matrix expectations across the existing vector-backend glyph-origin tests to nine decimals; PDF text-matrix expectations remain at their independent six-decimal format.
+- [x] Updated SVG path serialization expectations from six to nine decimals wherever tests assert serialized path data.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run focused SVG text-origin, path-serialization, and high-precision tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: EXPECTATIONS UPDATED / VALIDATION PENDING.** The user-reported failure is from the first run after Increment 4703; this correction has not yet been executed in a Go environment.
+- **Compatibility note:** SVG output precision is intentionally nine decimals. PDF formatting remains unchanged; this increment corrects tests rather than reducing SVG precision.
