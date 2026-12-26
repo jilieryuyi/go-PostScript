@@ -1,3 +1,15 @@
+## Increment 4523 — identify stale PDF regression test output (2026-12-26)
+
+- **Finding:** the newly supplied six-failure report is not from the current `main` test source. It reproduces the pre-Increment-4522 assertions verbatim.
+- Evidence against current `main` (`render/render_test.go`):
+  - The stroke-width test now checks local path points `12.000000 30.000000` and `28.000000 30.000000`, plus both page and stroke CTMs. The report still expects device-space points `4.000000 5.000000` and `36.000000 5.000000`.
+  - The dash regression's current failure diagnostic is `PDF dash runs did not preserve local geometry and affine CTM`; the report's diagnostic is the previous `PDF dash runs ignored nonuniform CTM`.
+  - The EPS test now checks source points `10 20` and `110 70` with the EPS normalization matrix. The report still expects `0 50` and `100 0`.
+- Current main contains Increment 4522 test changes at `9383216bc3d969832e5cfa18f967525e88db1a22`; the latest main commits are documentation follow-ups `9cc1045e` and `e768dcf3`.
+- The report therefore indicates a stale local checkout, a different branch/worktree, or a test command executed before syncing to main. It does **not** show that the updated assertions failed.
+- **Action required before interpreting another test result:** in the repository, run `git fetch origin`, inspect `git status --short --branch` and `git rev-parse HEAD`, then update the intended worktree to `origin/main` (only after preserving any local work). Verify the three current test fragments with `git show origin/main:render/render_test.go`, then rerun focused tests and the full suite.
+- **Validation:** no local Go test/vet result is available here. GitHub Actions run `51953441747` for code commit `9383216b` remains pending; no pass is claimed. Three other failures in the user's six-failure summary are still omitted and cannot be diagnosed yet.
+
 ## Increment 4522 — reconcile PDF affine path assertions (2026-12-26)
 
 - **Status:** regression expectations updated to validate PDF user-space paths together with their nested CTMs; execution pending.
