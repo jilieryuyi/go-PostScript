@@ -967,7 +967,11 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			glyph, ok := rasterGlyph5x7[glyphCodes[character]]
 			if !ok { glyph = rasterGlyph5x7['?'] }
 			mask := byte(1 << uint(4-column))
-			ink := glyph[row]&mask != 0 || accentMasks[character][row]&mask != 0
+			accentMask := accentMasks[character][row]
+			if row == 1 {
+				accentMask |= accentMasks[character][0]
+			}
+			ink := glyph[row]&mask != 0 || accentMask&mask != 0
 			if bold && column > 0 { ink = ink || glyph[row]&(mask<<1) != 0 }
 			if !ink { continue }
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) { image.SetRGBA(x, y, paint) }
