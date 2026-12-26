@@ -16844,3 +16844,11 @@ The initial inventory note overstated the object package production-file count. 
 - Rejects empty declarations, extra tokens, fractional values, negative counts, and non-numeric counts as `ErrInvalidDSC` instead of accepting a valid-looking first token and ignoring trailing malformed content.
 - Added table-driven parser regression coverage for malformed declarations.
 - The user's reported full-suite pass applies to the parent revision; this change still needs focused and full-suite execution.
+
+
+## Increment 4456 — preserve explicit zero-page DSC declarations
+
+- Track whether a numeric `%%Pages` declaration was actually present instead of using `Info.Pages == 0` as a proxy for missing metadata.
+- Preserve an explicit `%%Pages: 0`; infer from `%%Page` sections only when the count is absent or marked `(atend)` without a numeric trailer value.
+- Added regression coverage for numeric trailer values, inferred `(atend)` values, and explicit zero.
+- Validation pending; the user's reported full-suite pass applies to the parent revision.
