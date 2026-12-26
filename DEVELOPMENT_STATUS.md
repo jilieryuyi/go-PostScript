@@ -2911,3 +2911,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Conflicting repeated numeric document-level and page-level BoundingBox/HiResBoundingBox declarations now return `ErrInvalidDSC`; matching duplicates and `(atend)` trailer resolution remain valid.
+
+
+## Increment 4459 — duplicate DSC page ordinals
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Duplicate positive `%%Page` ordinals now return `ErrInvalidDSC`; distinct non-sequential ordinals remain accepted.
