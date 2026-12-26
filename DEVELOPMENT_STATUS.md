@@ -2746,3 +2746,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Removed selection-dependent snapshot creation: every delivered page is now snapshotted using the same execution and crop path as `RenderPages`; the selection is applied only when assembling the returned page slice. This makes the selected API reuse the canonical per-page snapshots rather than allowing selection to affect snapshot timing or allocation.
 - Correctness is prioritized over the prior memory optimization: selected raster calls currently allocate snapshots for unselected pages too. Encoding still occurs only for returned pages. Reintroduce skipped snapshot allocation only after a proven parity-preserving delivery design is available.
 - The change has not been executed in a Go environment in this session. Run gofmt, the focused fractional-origin test, and the full suite.
+
+
+## Increment 4311 — bound selected raster canvas without changing sampling phase (2026-12-26)
+
+- The user reported that the correctness-first full-document canvas caused `TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes` to exceed its explicit 1,024-pixel budget when selecting a distant page.
+- Replaced the full-union allocation with a selected-page canvas whose bounds are expanded outward to integer pixel boundaries on the full-document raster grid. The global scale and device-space sampling phase are preserved, while the allocated surface covers only the selected page region.
+- Restored skipping snapshots for unselected pages; all pages still execute in the interpreter and clear the shared selected canvas at showpage.
+- This is intended to satisfy both fractional-origin byte parity and bounded selected-page allocation. It has not been run in a Go environment in this session; focused and full tests are required.
