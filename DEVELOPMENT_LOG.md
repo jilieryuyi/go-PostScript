@@ -17745,3 +17745,11 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected escaped-newline formatting in the development plan's Increment 4591 entry.
 - Recorded the user's report that `go test ./... -json -timeout=300s` passed for the previous increment. The added assertion is not yet independently validated.
 - Hosted Go CI for the preceding commit was observed pending; no CI result is claimed.
+
+## 2026-12-27 — Increment 4593: validate nested EPS clipping
+
+- Extended the existing cross-backend EPS affine/dash/clip regression from one `rectclip` to two sequential clip regions.
+- Asserted raster pixel containment, two SVG clipPath levels with chaining, and two PDF nonzero clip operators.
+- Kept the fixture in the existing render integration test file.
+- Recorded prior user-reported full-suite pass; the new nested clipping assertions require a fresh focused and full test run.
+- No production renderer change was made in this increment; this is an observable-output regression expansion targeting remaining P0 behavior.
