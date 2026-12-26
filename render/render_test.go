@@ -13189,6 +13189,9 @@ showpage
 
 
 func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
+	// ImageMatrix maps user coordinates to image samples. Identity maps this
+	// two-unit page to both pixels; a horizontal scale of two would cover only
+	// the first page unit and leave the second expected sample outside the image.
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
