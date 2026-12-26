@@ -73,6 +73,17 @@ func sharePDFImageSamplePlane(index map[[32]byte][]pdfImageSamplePlaneReference,
 	return samples
 }
 
+ // release drops the temporary lookup indexes after page collection. Page image
+// slices keep their canonical sample buffers alive for PDF serialization.
+func (set *pdfPageImageSampleSet) release() {
+	if set == nil {
+		return
+	}
+	set.rgbPlanes = nil
+	set.grayPlanes = nil
+	set.alphaPlanes = nil
+}
+
 // sharePDFPageImageSamples retains the batch helper used by tests and callers
 // that already hold a complete page collection.
 func sharePDFPageImageSamples(pages []pdfVectorPage) {
