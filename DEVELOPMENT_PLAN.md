@@ -6932,3 +6932,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Fix commit: d8a7384dfa3c36ec3e87f752787dcd8edcb7c4ea.
 - Validation: user-reported failure was from the prior revision. This fix has not been executed with `go test` in this environment; no passing result is claimed. Run `gofmt -w render/render.go`, `go test ./render -run 'TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage|PageSelection|ExpandedPageBoundsForSelection|PageRasterScaleForSelection' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: if the regression passes, add parity coverage for explicit selection under inherited CTM/clipping, negative/fractional page origins, and JPEG output; if it fails, compare the shared-surface CTM and page-local crop against the full-render path before further memory changes.
+
+
+## Increment 4303 — fix recursive all-page bounds helper (2026-12-26)
+
+- Diagnosed the reported `go test ./... -json -timeout=300s` exit 1 with zero captured test failures: `expandedPageBounds` delegated to `expandedPageBoundsForSelection(all)`, while the latter immediately delegated back to `expandedPageBounds`, causing unbounded recursion whenever the full-page bounds path was used. This can terminate the test process before normal per-test failure output is emitted.
+- Removed the recursive delegation. The shared selection helper now treats `selection.all` as an instruction to include the document box and iterate every page box, while explicit selections still union only selected page boxes and retain fallback handling.
+- Added `TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage`, covering a negative-origin page, a distant page, and the document box in the full union.
+- Commits: implementation 746392051f95217a47b3878f41c4b4352d409d4a; regression test 23810f10bf3ef3c17fd50eb85ef20e068d559c6e.
+- Validation: the user's latest full-suite run failed without captured test details. This fix has not yet been executed by Go locally; no passing result is claimed. Run `gofmt -w render/render.go render/render_test.go`, `go test ./render -run 'ExpandedPageBounds|PageSelection|SelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: inspect the next concrete failure if any; then add selected-page parity tests for negative/fractional origins and inherited CTM/clipping across skipped pages.
