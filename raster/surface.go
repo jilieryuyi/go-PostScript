@@ -191,8 +191,14 @@ func (s *Surface) EncodeJPEG(w io.Writer, quality int, background color.Color) e
 	opaque := image.NewRGBA(bounds)
 	draw.Draw(opaque, bounds, image.NewUniform(background), image.Point{}, draw.Src)
 	draw.Draw(opaque, bounds, s.image, bounds.Min, draw.Over)
-	if err := jpeg.Encode(w, opaque, &jpeg.Options{Quality: quality}); err != nil {
+	// Match PNG's writer-contract enforcement: an encoder must not report
+	// success when a destination silently accepts only part of a write.
+	destination := &shortWriteDetectingWriter{Writer: w}
+	if err := jpeg.Encode(destination, opaque, &jpeg.Options{Quality: quality}); err != nil {
 		return fmt.Errorf("raster: encode JPEG: %w", err)
+	}
+	if destination.shortWrite {
+		return fmt.Errorf("raster: encode JPEG: %w", io.ErrShortWrite)
 	}
 	return nil
 }

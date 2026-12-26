@@ -6,6 +6,10 @@ Last reconciled: 2026-12-26
 
 Build a production-oriented Go PS/EPS rendering and conversion engine. Prioritize useful document conversion and visual fidelity over complete PostScript LanguageLevel 1/2/3 conformance. Implement the language subset required by practical PS/EPS workloads and report unsupported behavior clearly.
 
+## Product-priority policy
+
+Conversion fidelity and practical PS/EPS compatibility take precedence over completing unrelated PostScript LanguageLevel checklists. Coverage remains a long-term engineering target and must not block conversion work. PNG, JPEG, SVG, and PDF remain PARTIAL until representative output-fidelity evidence justifies promotion.
+
 ## Conversion support snapshot
 
 All four output backends exist, but remain **PARTIAL**; a working encoder or valid container is not proof of full document fidelity.

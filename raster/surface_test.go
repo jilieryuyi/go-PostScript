@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/draw"
 	"image/jpeg"
+	"io"
 	"image/png"
 	"testing"
 )
@@ -266,6 +267,27 @@ func TestNewSurfaceWithBoundsEnforcesPixelLimitAndRejectsEmptyBounds(t *testing.
 	}
 	if _, err := NewSurfaceWithBounds(image.Rect(4, 4, 4, 8), 10); !errors.Is(err, ErrInvalidDimensions) {
 		t.Fatalf("empty bounds error = %v, want %v", err, ErrInvalidDimensions)
+	}
+}
+
+type silentShortWriter struct{}
+
+func (silentShortWriter) Write(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	return len(p) - 1, nil
+}
+
+func TestJPEGEncoderRejectsSilentShortWrites(t *testing.T) {
+	surface, err := NewSurface(8, 8)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	surface.Fill(color.RGBA{R: 20, G: 80, B: 160, A: 255})
+	err = surface.EncodeJPEG(silentShortWriter{}, 90, color.White)
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("EncodeJPEG error = %v, want %v", err, io.ErrShortWrite)
 	}
 }
 
