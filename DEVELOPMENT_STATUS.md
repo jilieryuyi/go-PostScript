@@ -4268,3 +4268,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated README and development plan with accurate JPEG limitations.
 - **Status: COMMITTED; REPOSITORY TESTS PENDING.** Isolated Go 1.23 checks confirm the new quadrant fixture's sampled pixels are within tolerance; the full repository suite has not been executed.
 - **Next:** run focused raster and sheared EPS tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+
+## Increment 4615 — reflected chunky RGB image transform parity (2026-12-27)
+
+- User reports the complete `go test ./... -json -timeout=300s` suite passes on main revision `85e3a67b8d01bf10948c5715a02361a7a450229d`.
+- Added a reflected 2x2 chunky RGB EPS fixture covering PNG, SVG embedded image resources, SVG/PDF affine orientation, and PDF DeviceRGB samples.
+- **Status: COMMITTED; NEW TEST VALIDATION PENDING.** The successful full-suite report predates this new regression.
+- Next: run the focused reflected RGB test and the full suite, then extend reflected/sheared/non-uniform transform coverage.
