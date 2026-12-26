@@ -38,11 +38,21 @@ func NewSurfaceWithLimit(width, height int, maxPixels int64) (*Surface, error) {
 	if width <= 0 || height <= 0 || maxPixels <= 0 {
 		return nil, ErrInvalidDimensions
 	}
-	if int64(width) > (1<<63-1)/int64(height) {
+	maxInt := int64(^uint(0) >> 1)
+	if int64(width) > maxInt/int64(height) {
 		return nil, ErrImageTooLarge
 	}
 	pixels := int64(width) * int64(height)
 	if pixels > maxPixels {
+		return nil, ErrImageTooLarge
+	}
+	// image.NewRGBA stores four bytes per pixel and computes row offsets
+	// using int. Bound the complete backing allocation before constructing it.
+	if int64(width) > maxInt/4 {
+		return nil, ErrImageTooLarge
+	}
+	rowBytes := int64(width) * 4
+	if int64(height) > maxInt/rowBytes {
 		return nil, ErrImageTooLarge
 	}
 	return &Surface{image: image.NewRGBA(image.Rect(0, 0, width, height))}, nil
