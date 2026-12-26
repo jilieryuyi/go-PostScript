@@ -11503,11 +11503,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ## Increment 4315 — derive selected-page raster resolution only from requested pages (2026-12-26)
 
-- **Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING.
-- Replaced the all-pages shared raster scale in `renderPagesSelected` with `pageRasterScaleForSelection`. Unselected pages must not increase the execution scale of a selected-page request: a high-resolution or very large unselected page could otherwise push the selected canvas over `MaxPixels` despite its compact bounds.
-- The selected canvas remains aligned to the document-wide pixel grid; selected page output is expected to match a full render when both paths use the same effective raster scale. If unselected pages require a higher scale, selected rendering now prioritizes the selected page's own requested dimensions rather than allocating for that unselected requirement.
+- **Status:** SCALE REGRESSION REVERTED; LOCAL VALIDATION PENDING.
+- The first attempt to derive execution scale only from selected pages caused regressions in fractional-origin rasterization and sheared image-mask sampling. Reverted that scale change in commit `2acf8223`: selected rendering again uses the same document-wide execution scale as full rendering, while keeping the shared canvas bounds restricted to the selected page boxes.
+- The selected canvas remains aligned to the document-wide device grid. This preserves image-mask sampling and byte parity for the same page in selected and full-document renders. The unselected-page resolution isolation experiment remains covered by a helper-level test but is not used by the render path.
 - Improved allocation errors to include computed raster dimensions, world bounds, and scale. This turns future pixel-budget failures into actionable diagnostics rather than reporting only the limit error.
 - **Validation:** not run locally. The reported failure has not yet been confirmed fixed. Run gofmt and the focused selected-page bounds, fractional-origin, and sheared-mask tests, then the full suite.
-- **Commit:** 0851e60b309f8a1da938c9fefc0014b08c9a602c.
-- **Next:** use the new allocation diagnostics if the reported 10×10 page still exceeds the limit; then preserve cross-page byte parity without allowing unselected pages to dictate selected-page allocation.
+- **Commits:** initial experiment `0851e60b309f8a1da938c9fefc0014b08c9a602c`; parity-preserving revert `2acf82231f2b279013701244d57f5b9c11f0a628`.
+- **Next:** rerun the reported MaxPixels case and all selected/full parity tests. If the 10×10 case still fails, use the expanded allocation diagnostics to isolate the shared-surface dimensions; do not change execution scale to fix an allocation-bounds problem.
 
