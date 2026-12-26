@@ -1,3 +1,10 @@
+## Increment 4752 — precise PDF image placement matrices (2026-12-27)
+
+- User-reported full-suite validation passed on the parent revision (Increment 4751).
+- PDF image XObject placement previously used fixed six-decimal formatting even though other affine matrices preserve meaningful sub-micro values.
+- Updated image placement serialization to use the shared precise matrix formatter and added a regression for a 0.0000004 image translation.
+- **Validation of this increment: pending.**
+
 ## Increment 4751 — whitespace-normalized PDF matrix assertion (2026-12-27)
 
 - Updated the shared-font test to normalize PDF content whitespace and verify both full text matrices, including font-size scales and origins.
