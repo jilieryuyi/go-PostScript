@@ -264,6 +264,16 @@ func rasterAccentMask(glyphName string) [7]byte {
 		return [7]byte{0b01010, 0b00100}
 	case "Emacron", "emacron":
 		return [7]byte{0b01110}
+	case "Abreve", "abreve", "Gbreve", "gbreve":
+		return [7]byte{0b01010, 0b00100, 0b01110}
+	case "Dcaron", "dcaron", "Lcaron", "lcaron", "Rcaron", "rcaron",
+		"Scaron", "scaron", "Tcaron", "tcaron", "Zcaron", "zcaron":
+		return [7]byte{0b01010, 0b00100}
+	case "Lacute", "lacute", "Racute", "racute", "Sacute", "sacute",
+		"Zacute", "zacute":
+		return [7]byte{0b00100, 0b00010}
+	case "Uhungarumlaut", "uhungarumlaut":
+		return [7]byte{0b01010, 0b01010}
 	default:
 		return [7]byte{}
 	}
@@ -504,6 +514,13 @@ var latinAccentMetricCodes = map[string]byte{
 	"Uacute": 'U', "Ucircumflex": 'U', "Udieresis": 'U', "Ugrave": 'U',
 	"uacute": 'u', "ucircumflex": 'u', "udieresis": 'u', "ugrave": 'u',
 	"Yacute": 'Y', "Ydieresis": 'Y', "yacute": 'y', "ydieresis": 'y',
+	"Abreve": 'A', "abreve": 'a', "Dcaron": 'D', "dcaron": 'd',
+	"Gbreve": 'G', "gbreve": 'g', "Lacute": 'L', "lacute": 'l',
+	"Lcaron": 'L', "lcaron": 'l', "Racute": 'R', "racute": 'r',
+	"Rcaron": 'R', "rcaron": 'r', "Sacute": 'S', "sacute": 's',
+	"Scaron": 'S', "scaron": 's', "Tcaron": 'T', "tcaron": 't',
+	"Uhungarumlaut": 'U', "uhungarumlaut": 'u',
+	"Zacute": 'Z', "zacute": 'z', "Zcaron": 'Z', "zcaron": 'z',
 }
 
 // glyphMetricCode returns an ASCII AFM lookup code when a Core 14 metric is
