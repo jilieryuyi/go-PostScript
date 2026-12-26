@@ -2958,3 +2958,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Added `FuzzParseDSCEmbeddedPayloadBoundaries` with seven adversarial seeds covering binary and line-counted payload boundaries, mixed line endings, malformed counts, truncation, and unbalanced document markers. The fuzz body invokes `Parse` and asserts panic-free handling.
 - User reports `go test ./... -json -timeout=300s` passed before this increment; the new fuzz seeds have not been executed in this session.
+
+## Increment 4466 — exact binary payload isolation fuzzing
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Added `FuzzParseDSCBinaryPayloadIsolation`, a property-style fuzz target that wraps arbitrary payload bytes (capped at 4 KiB per case) in a correctly sized `%%BeginBinary` section and varies LF/CRLF line endings.
+- The invariant checks that the outer BoundingBox is preserved and the Title after the payload is parsed, regardless of DSC-looking bytes inside the payload. Added seeds for fake DSC metadata, binary control bytes, and an empty payload.
+- Corrected Go escape sequences in the fuzz fixture. User reports `go test ./... -json -timeout=300s` passed before this increment; new fuzz seeds have not been executed in this session.
