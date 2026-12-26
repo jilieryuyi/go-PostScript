@@ -17214,3 +17214,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a regression using the smallest representable determinant above 1.0 and verifies exact expected dash endpoints for both flattened and native line paths.
 - Production and regression changes are committed to `main`. **Validation pending:** the execution environment cannot resolve `github.com`, so a local checkout could not be synchronized and `go test ./... -json -timeout=300s` / `go vet ./...` were not run on this revision. Do not treat earlier user-reported test passes as validation of this new commit.
 - Next: run the focused graphics dash test and full suite on the current HEAD; then continue P0 affine stroke reconciliation only where backend output comparisons show a concrete mismatch.
+
+
+## Increment 4576 — singular-CTM dash fallback regression
+
+- Added a graphics regression covering a rank-one singular CTM for both flattened and native line paths.
+- The test asserts the documented fallback behavior: when the CTM has no inverse, dash traversal uses device-space lengths consistently rather than allowing path representation to change the result.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed on the current workflow. The newly added regression itself has not been independently executed in this environment.
+- Next: continue with concrete vector-backend parity defects (dash, clipping, and affine stroke semantics), using rendered output/structure tests rather than operator registration as completion evidence.
