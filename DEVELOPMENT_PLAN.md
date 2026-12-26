@@ -1782,3 +1782,7 @@ Increment 4569 adds direct dash-path geometry tests for phase normalization acro
 ## Latest P0 increment — 2026-12-26
 
 Increment 4570 adds end-to-end `setdash` phase equivalence checks through the PostScript interpreter and both vector renderers. It compares SVG/PDF path coordinates for positive multi-cycle and negative phases, including exact on/off boundary equivalents. Validation is pending on this revision. Next investigate odd-length patterns and zero-length dash entries.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4571 corrects the dash phase geometry test oracle: exact structural checks are retained, while floating-point coordinates use a (1e-9) absolute tolerance. The observed boundary discrepancy was (7.000000000000001) versus (7), not a demonstrated rendering defect. Validation is pending. Review any remaining failures after rerunning the complete suite.
