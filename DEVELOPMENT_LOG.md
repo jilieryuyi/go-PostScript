@@ -17956,3 +17956,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestDOSBinaryEPSPreviewPayloadsAreIsolatedFromPostScript` in `document/document_test.go`.
 - The fixture has valid, non-overlapping WMF and TIFF preview ranges containing misleading `%!PS` headers and conflicting DSC title/bounds. The regression asserts exact PostScript extraction and verifies Parse uses only the embedded PostScript metadata.
 - No production parser behavior changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new regression is pending.
+
+
+## 2026-12-27 — Increment 4713: DOS EPS section ordering and integer boundaries
+
+- The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`c3ca7c1`), before this increment.
+- Added tests for a valid WMF preview before the PostScript section, maximum-`uint32` offsets/lengths across all three DOS EPS section descriptors, and each truncated DOS EPS header length from 4 to 29 bytes.
+- No production parser code changed. The tests and documentation are committed; this session cannot execute gofmt, Go tests, or go vet, so the new cases remain unvalidated.
