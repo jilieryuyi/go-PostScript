@@ -10998,7 +10998,7 @@ showpage
 	}
 }
 
-func BenchmarkResizePageRegion(b *testing.B) {
+func BenchmarkResizePageRegionScenarios(b *testing.B) {
 	benchmarks := []struct {
 		name   string
 		source image.Point
