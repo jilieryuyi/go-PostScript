@@ -9898,6 +9898,55 @@ func TestSVGImageClipPathDataRejectsInvalidGeometry(t *testing.T) {
 	}
 }
 
+
+func TestRenderVectorBackendsPreserveAsymmetricCurvedNestedImageClips(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+newpath 2 3 moveto 4 3 8 15 10 15 curveto 3 17 lineto closepath clip
+newpath 4 4 moveto 5 4 11 12 13 12 curveto 5 14 lineto closepath eoclip
+1 1 8 [1 0 0 -1 4 12] <ff000080> image
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(asymmetric curved nested image clips): %v", err)
+	}
+	svg := svgOutput.String()
+	if err := xml.Unmarshal(svgOutput.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("curved nested-clip SVG is not well-formed XML: %v; SVG: %s", err, svg)
+	}
+	for _, fragment := range []string{
+		`<clipPath id="image-clip-0-0"`,
+		`<clipPath id="image-clip-0-1"`,
+		`transform="matrix(1 0 0 -1 0 20.000000)"`,
+		`clip-path="url(#image-clip-0-0)"`,
+		`clip-path="url(#image-clip-0-1)"/>`,
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("curved nested image clipping is missing %q: %s", fragment, svg)
+		}
+	}
+	if got := strings.Count(svg, " C "); got < 2 {
+		t.Errorf("SVG preserved %d cubic clip segments; want both native curves: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(asymmetric curved nested image clips): %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("PDF image paint operation is missing: %s", pdf)
+	}
+	if got := strings.Count(pdf[:paint], "W\nn\n"); got < 2 {
+		t.Errorf("PDF image has %d clipping operations before paint; want both nested clips: %s", got, pdf)
+	}
+	if got := strings.Count(pdf[:paint], " c\n"); got < 2 {
+		t.Errorf("PDF preserved %d cubic clip segments before image paint; want both native curves: %s", got, pdf)
+	}
+}
+
 func TestRenderVectorBackendsPreserveNestedImageClips(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
