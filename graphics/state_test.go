@@ -4079,7 +4079,9 @@ func TestRasterAffineStrokeMatchesInverseMappedCoverage(t *testing.T) {
 						}
 						got := surface.RGBA().RGBAAt(x, y).A != 0
 						if got != want {
-							t.Fatalf("cap %s pixel (%d,%d) coverage = %t; inverse-mapped stroke geometry wants %t", capNames[cap], x, y, got, want)
+							normalDistance := ((user.X-start.X)*dy - (user.Y-start.Y)*dx) / math.Sqrt(lengthSquared)
+							extension := radius / math.Sqrt(lengthSquared)
+							t.Fatalf("cap %s pixel (%d,%d) coverage = %t; inverse-mapped stroke geometry wants %t (user=(%.17g,%.17g) projection=%.17g extension=%.17g normalDistance=%.17g radius=%.17g)", capNames[cap], x, y, got, want, user.X, user.Y, projection, extension, normalDistance, radius)
 						}
 					}
 				}
