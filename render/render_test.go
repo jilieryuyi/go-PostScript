@@ -620,8 +620,6 @@ func TestPDFAffineStrokeComposesWithPageTransform(t *testing.T) {
 		t.Fatalf("pdfContentOrderedWithImagesForPage: %v", err)
 	}
 	pdf := string(content)
-	pageMatrix := "2.000000 0 -0?  "
-	_ = pageMatrix
 	pageIndex := strings.Index(pdf, "2.000000 0 -2.000000 10.000000 60.000000 cm")
 	strokeIndex := strings.Index(pdf, "2.000000 0 0 1.000000 0 0 cm")
 	if pageIndex < 0 || strokeIndex < 0 || pageIndex >= strokeIndex {
