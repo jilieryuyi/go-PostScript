@@ -11620,6 +11620,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ### Increment 4431 — diagnose PDF fixture revision and offset mismatches
 
+- [x] User reports `go test ./... -json -timeout=300s` passes on Increment 4431 HEAD `3e3691bbc9e3e53ca18b9068a41fea3a91bae3e0`.
+
 - [x] Compare the exact user-reported object 7 mutation target with current `main`; identify that the report omits the existing `/SMask 8 0 R` entry.
 - [x] Assert that each xref-derived object extent starts with the expected indirect-object header.
 - [x] Include the selected object extent and bounded actual object prefix in mutation failure diagnostics.
@@ -11631,3 +11633,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Scope test fixture mutations to the selected indirect object's xref-derived byte extent.
 - [x] Preserve the image/soft-mask reference in both sides of the RGB payload mutation and adjust subsequent xref offsets.
 - [ ] Run `TestValidatePDFResourceObjectTypes` and the full Go suite on this revision.
+
+### Increment 4432 — parse PDF Flate stream EOLs and syntax-scoped lengths
+
+- [x] Locate the stream keyword at a PDF syntax position and accept CR, LF, and CRLF after it.
+- [x] Reuse the same stream payload boundary for stream-length validation and Flate decoding.
+- [x] Resolve the executable `/Length` token while ignoring commented-out decoys.
+- [x] Add CR-only, CRLF, and dictionary-comment regression cases.
+- [x] Record the preceding user-reported full-suite pass on Increment 4431.
+- [ ] Run focused PDF resource validation and `go test ./... -json -timeout=300s` on this increment.
+- **Validation:** pending; the Increment 4431 full-suite pass predates these changes.
