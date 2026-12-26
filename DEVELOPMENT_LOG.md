@@ -17618,3 +17618,10 @@ The initial inventory note overstated the object package production-file count. 
 - This tests the real integration of `ResetPaintOperations` with showpage delivery rather than only the graphics-state method in isolation.
 - Commits: `12383d852c112c707f9e8fbee1b08ecc10149f14` (test), `4bcf93e62aab09e3ce94438b32a80e067c4cdf4d` (correct PDF stream delimiters).
 - **Validation pending.** The current-path unit-test extension from Increment 4634 and this integration test have not been executed in this session.
+
+
+## 2026-12-27 — Increment 4634/4635 validation
+
+- User reports `go test ./... -json -timeout=300s` passes after the current-path-preservation unit and integration regressions were committed.
+- Marked Increment 4634 (unfinished path survives `ResetPaintOperations`) and Increment 4635 (unfinished path continues across `showpage` and is painted on the subsequent SVG/PDF page) completed on the basis of that user-reported full-suite result.
+- No independent Go test execution is claimed.
