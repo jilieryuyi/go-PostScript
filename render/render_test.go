@@ -9939,8 +9939,9 @@ newpath 4 4 moveto 5 4 11 12 13 12 curveto 5 14 lineto closepath eoclip
 	if paint < 0 {
 		t.Fatalf("PDF image paint operation is missing: %s", pdf)
 	}
-	if got := strings.Count(pdf[:paint], "W\nn\n"); got < 2 {
-		t.Errorf("PDF image has %d clipping operations before paint; want both nested clips: %s", got, pdf)
+	clipOperations := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n")
+	if clipOperations < 2 {
+		t.Errorf("PDF image has %d clipping operations before paint; want both nested clips: %s", clipOperations, pdf)
 	}
 	if got := strings.Count(pdf[:paint], " c\n"); got < 2 {
 		t.Errorf("PDF preserved %d cubic clip segments before image paint; want both native curves: %s", got, pdf)
