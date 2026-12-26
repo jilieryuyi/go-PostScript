@@ -14672,13 +14672,13 @@ func TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage(t *testin
 %%Page: image-one 1
 gsave
 newpath 0 0 moveto 8 0 lineto 8 8 lineto 0 8 lineto closepath clip
-2 2 8 [0.25 0 0 -0.25 0 2] <ff0000ff00000000ff0000ff00000000> false 3 colorimage
+2 2 8 [0.25 0 0 -0.25 0 2] <ff0000ff0000ff0000ff0000> false 3 colorimage
 grestore
 showpage
 %%Page: image-two 2
 gsave
 newpath 8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath clip
-2 2 8 [0.25 0 0 -0.25 -2 4] <0000ff0000ff00000000ff0000ff0000> false 3 colorimage
+2 2 8 [0.25 0 0 -0.25 -2 4] <0000ff0000ff0000ff0000ff> false 3 colorimage
 grestore
 showpage
 %%EOF
