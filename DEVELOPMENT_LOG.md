@@ -17183,3 +17183,10 @@ The initial inventory note overstated the object package production-file count. 
 - Each phase case also compares SVG and PDF path-coordinate sequences, checking the actual serialized geometry rather than relying on direct `DashPath` calls or run counts.
 - No production code changed. **Validation:** the user's full-suite pass applies to Increment 4569; this new render test has not yet been executed. Run the focused render test, full suite, and vet.
 - Next: once validated, extend the integration matrix to odd-length dash arrays and zero-length entries, where PostScript pattern duplication and boundary advancement require separate compatibility checks.
+
+## Increment 4571 — tolerate floating-point noise in dash geometry assertions
+
+- Fixed the phase-boundary regression tests to compare path structure exactly and point coordinates with a (1e-9) absolute tolerance instead of `reflect.DeepEqual` on floating-point structs.
+- The reported mismatch was a representational artifact (`7.000000000000001` versus `7`), while run count, endpoints within numerical precision, and dash topology matched. No production algorithm change is justified by this evidence.
+- The focused test and full suite have not yet been rerun on this commit. Re-run the graphics phase test, interpreter-level vector phase test, full suite, and vet.
+- The three additional failures in the user's truncated report remain to be reviewed if they persist after this correction.
