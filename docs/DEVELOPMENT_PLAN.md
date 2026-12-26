@@ -11536,3 +11536,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user-reported failures exposed incorrect test coordinate assumptions; this correction is committed and awaits execution.
 - **Commits:** `cc7db0a38535b79faa989d84eea05ef813e420f4` (coordinate-domain correction), `03d9437e69e20b4c325e5139f659780715f9c502` (apply the image-local helper consistently to the affine regression).
 - **Next:** verify both local matrix comparisons against actual renderer output before expanding the transform matrix.
+
+
+### Increment 4393 — normalize SVG/PDF page coordinate conventions in image regressions (2026-12-26)
+
+- [x] Diagnose the remaining matrix and corner mismatches: SVG image transforms use downward-positive page Y coordinates, while PDF content streams use upward-positive page Y coordinates.
+- [x] Add an explicit SVG-to-PDF affine conversion that negates the Y basis components and maps the translation to `pageHeight - y`.
+- [x] Evaluate the reflected determinant only after converting the SVG matrix into PDF page coordinates; a raw SVG determinant has the opposite sign under the page-axis reflection.
+- [x] Compare both PDF image matrices and all four image corners using the converted SVG matrix, retaining the source-pixel scaling and strict numeric tolerance.
+- [ ] Run both focused regressions and `go test ./... -json -timeout=300s` on this revision.
+- **Validation:** changes address the precise user-reported component and corner mismatches algebraically; no Go tests have been executed in this environment.
+- **Commit:** `7fb7811a35282f20c32bec3e74aa99eccd1fb211`.
+- **Next:** confirm both coordinate-normalized regressions pass, then continue with rotated/reflected nested-clip combinations and broaden malformed/edge-case image transform coverage.
