@@ -11685,3 +11685,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Measure existing PDF resource benchmarks with `-benchmem`; no performance claim is made before measurements.
 - **Validation:** implementation and regression tests committed; post-change test results pending.
 - **Commits:** `2530d3917`, `9433d1391`.
+
+
+### Increment 4332 — unify PDF alpha-name validation
+
+- [x] Reuse the fixed-width `/GS000`–`/GS255` parser in the PDF `gs` reference validator, removing its duplicate integer parsing and formatted-string check.
+- [x] Add validator regression tests for canonical boundary values and malformed/noncanonical resource names.
+- [ ] Run focused alpha parser/discovery/validation and multi-page PDF tests plus the full Go suite after this change.
+- [ ] Run existing PDF resource benchmarks with `-benchmem`; performance impact remains unmeasured.
+- **Validation:** implementation and tests committed; post-change tests pending.
+- **Commits:** `7b8dbbfc4`, `a8f2fab0e`.
