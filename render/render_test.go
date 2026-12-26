@@ -14805,3 +14805,26 @@ func TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage(t *testing.T)
 	want := document.Box{LLX:-20,LLY:-30,URX:120,URY:15}
 	if got != want { t.Fatalf("expandedPageBounds()=%+v, want %+v",got,want) }
 }
+
+
+func TestRenderPagesFullSelectionUsesNonRecursivePageBounds(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 20 10
+%%EndComments
+%%Page: left 1
+1 0 0 setrgbcolor 0 0 10 10 rectfill showpage
+%%Page: right 2
+0 0 1 setrgbcolor 10 0 20 10 rectfill showpage
+%%EOF
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil { t.Fatalf("RenderPages: %v", err) }
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("RenderPages returned %d pages (info.Pages=%d), want 2",len(pages),info.Pages)
+	}
+	if pages[0] == nil || pages[1] == nil || pages[0].RGBA() == nil || pages[1].RGBA() == nil {
+		t.Fatal("RenderPages returned a nil page surface")
+	}
+	if pages[0] == pages[1] { t.Fatal("RenderPages reused the same surface for both pages") }
+}
