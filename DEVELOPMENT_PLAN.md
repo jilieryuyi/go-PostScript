@@ -320,3 +320,12 @@
 
 - The PDF paint-order assertion reads the selected page's referenced content object (rather than the first stream in the file, which may be a compressed image XObject), so the vector/image/text ordering check is scoped to the actual page content stream.
 - Follow-up review corrected the test's PDF object/stream delimiter literals so the parser locates the actual `4 0 obj` content stream.
+
+## Increment 4367 — selected final undelivered page across backends
+
+- Record the user's report that the complete Go suite passed after Increment 4366.
+- Add a three-page PS fixture with two explicit `showpage` deliveries followed by a visibly painted final page that is not explicitly delivered.
+- Verify PNG and JPEG page selection returns the same encoded final page as full rendering; verify SVG selection returns the same final document and contains only its unique glyph.
+- Verify PDF full/selected page counts, selected-page image-resource count, trailing-page glyph isolation, and vector → image → text operator order in the selected page content stream.
+- This specifically exercises the final-page inclusion rule shared by raster and vector backends; production behavior changes only if a test exposes a mismatch.
+- Validation: the user's reported full-suite pass is the pre-change baseline. The new focused regression and full suite must be executed on this exact revision before it is marked verified.
