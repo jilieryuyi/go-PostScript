@@ -13701,6 +13701,159 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 }
 
 
+// TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox verifies
+// that page-local DSC boxes outside the document BoundingBox are not clipped
+// before raster, SVG, or PDF page serialization.
+func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 20 20\n" +
+		"%%EndComments\n" +
+		"%%Page: negative 1\n" +
+		"%%PageHiResBoundingBox: -20.5 -10.25 -0.5 9.75\n" +
+		"newpath -20.5 -10.25 moveto -0.5 -10.25 lineto -0.5 9.75 lineto -20.5 9.75 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: positive 2\n" +
+		"%%PageHiResBoundingBox: 30.25 30.5 50.25 50.5\n" +
+		"newpath 30.25 30.5 moveto 50.25 30.5 lineto 50.25 50.5 lineto 30.25 50.5 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	wantSize := image.Point{X: 20, Y: 20}
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages: %v", err)
+	}
+	if info.Pages != 2 || len(pages) != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, want := range []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}} {
+		if got := pages[index].Bounds().Size(); got != wantSize {
+			t.Errorf("raster page %d size = %v; want %v", index+1, got, wantSize)
+		}
+		if got := pages[index].RGBA().RGBAAt(10, 10); got != want {
+			t.Errorf("raster page %d center = %+v; want %+v", index+1, got, want)
+		}
+	}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != wantSize {
+			t.Errorf("PNG page %d size = %v; want %v", index+1, got, wantSize)
+		}
+		got := color.RGBAModel.Convert(decoded.At(10, 10)).(color.RGBA)
+		if index == 0 && (got.R < 240 || got.G > 10 || got.B > 10 || got.A < 240) {
+			t.Errorf("negative-origin PNG page center = %+v; want red", got)
+		}
+		if index == 1 && (got.B < 240 || got.R > 10 || got.G > 10 || got.A < 240) {
+			t.Errorf("positive-origin PNG page center = %+v; want blue", got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	for index, output := range []string{firstSVG, secondSVG} {
+		if !strings.Contains(output, `width="20" height="20" viewBox="0 0 20 20"`) {
+			t.Errorf("SVG page %d has incorrect local viewport: %s", index+1, output)
+		}
+	}
+	if !strings.Contains(firstSVG, "M -20.500000 -10.250000") ||
+		!strings.Contains(firstSVG, "fill=\"#ff0000\"") ||
+		strings.Contains(firstSVG, "#0000ff") {
+		t.Errorf("negative-origin SVG page lost its local geometry or paint: %s", firstSVG)
+	}
+	if !strings.Contains(secondSVG, "M 30.250000 30.500000") ||
+		!strings.Contains(secondSVG, "fill=\"#0000ff\"") ||
+		strings.Contains(secondSVG, "#ff0000") {
+		t.Errorf("positive-origin SVG page lost its local geometry or paint: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 {
+		t.Fatalf("PDF page count = %d; want two page objects: %s", pdfInfo.Pages, pdf)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdfOutput.Bytes()[start : start+end])
+	}
+	pageContent := func(pageNumber int) string {
+		t.Helper()
+		page := objectBody(pageNumber)
+		if !strings.Contains(page, "/MediaBox [0 0 20.000000 20.000000]") {
+			t.Fatalf("PDF page %d MediaBox does not use its fractional page-local box: %s", pageNumber, page)
+		}
+		at := strings.Index(page, "/Contents ")
+		if at < 0 {
+			t.Fatalf("PDF page %d has no content reference: %s", pageNumber, page)
+		}
+		var contentNumber int
+		if _, scanErr := fmt.Sscanf(page[at:], "/Contents %d 0 R", &contentNumber); scanErr != nil {
+			t.Fatalf("parse PDF page %d content reference: %v", pageNumber, scanErr)
+		}
+		stream := objectBody(contentNumber)
+		at = strings.Index(stream, "\nstream\n")
+		if at < 0 {
+			t.Fatalf("PDF content object %d has no stream", contentNumber)
+		}
+		stream = stream[at+len("\nstream\n"):]
+		if end := strings.Index(stream, "\nendstream"); end >= 0 {
+			stream = stream[:end]
+		}
+		return stream
+	}
+	firstPDF, secondPDF := pageContent(3), pageContent(5)
+	if !strings.Contains(firstPDF, "-20.500000 -10.250000 m") ||
+		!strings.Contains(firstPDF, "1.000000 0.000000 0.000000 rg") {
+		t.Errorf("PDF page 1 lost negative-origin geometry or red paint: %s", firstPDF)
+	}
+	if !strings.Contains(secondPDF, "30.250000 30.500000 m") ||
+		!strings.Contains(secondPDF, "0.000000 0.000000 1.000000 rg") {
+		t.Errorf("PDF page 2 lost positive-origin geometry or blue paint: %s", secondPDF)
+	}
+
+	// Selection must compute the canvas from the selected page, not require
+	// allocating the distant, unselected page box.
+	var selectedPDF bytes.Buffer
+	selectedInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{MaxPixels: 500}, "2")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection for out-of-document page 2: %v", err)
+	}
+	if selectedInfo.Pages != 1 || strings.Count(selectedPDF.String(), "/Type /Page ") != 1 ||
+		!strings.Contains(selectedPDF.String(), "/MediaBox [0 0 20.000000 20.000000]") {
+		t.Fatalf("selected PDF did not isolate page 2 with its local bounds: %s", selectedPDF.String())
+	}
+}
+
 func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 2\n" +
