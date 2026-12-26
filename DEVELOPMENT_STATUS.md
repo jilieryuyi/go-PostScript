@@ -2664,3 +2664,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Parity test:** 21484ccf886097fac36fd3bc5dabf73d731b532a verifies selected remote-page output matches the corresponding full-render page.
 - **Benchmark:** c2d458204fc56bfede45a4ad88fc629169fed90a updates the 12-page benchmark to place pages at separated DSC coordinates, exercising the reduced canvas for a single selected page.
 - **Next:** test negative/fractional page origins plus inherited clipping and CTM when unselected pages are clipped by the reduced surface.
+
+
+## Increment 4302 — fix full-render page-selection regression (2026-12-26)
+
+- **Reported failure:** `render.TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` failed because the two PNG pages from a full render were unexpectedly identical.
+- **Fix:** empty selection (all pages) now calls the original `renderWithPageDeliveryBounds` path. Only explicit page selections call `renderWithPageDeliveryBoundsForSurface` with the reduced selected-page bounds and selected-page raster scale.
+- **Rationale:** the memory optimization is for explicit page selection; full-document rendering must preserve its established canvas/CTM and scale path. This also avoids coupling the all-pages baseline to the selected-page allocation logic.
+- **Commit:** d8a7384dfa3c36ec3e87f752787dcd8edcb7c4ea.
+- **Validation:** fix committed, but not yet run in a Go test environment. Do not treat the reported failing run as a pass or infer success from the code change.
+- **Next:** run the targeted regression and full suite, then test selected-page parity with inherited CTM/clipping and negative/fractional page origins.
