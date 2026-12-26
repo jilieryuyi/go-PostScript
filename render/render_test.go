@@ -14705,8 +14705,9 @@ func BenchmarkRenderPNGPageSelectionMultiPage(b *testing.B) {
 	var source strings.Builder
 	source.WriteString("%!PS-Adobe-3.0\n%%Pages: 12\n%%BoundingBox: 0 0 256 256\n%%EndComments\n")
 	for page:=0;page<pageCount;page++ {
-		fmt.Fprintf(&source,"%%%%Page: page-%d %d\n",page+1,page+1)
-		fmt.Fprintf(&source,"%0.3f %0.3f %0.3f setrgbcolor 0 0 256 256 rectfill showpage\n",float64(page%3)/2,float64((page+1)%3)/2,float64((page+2)%3)/2)
+		offset := page * 512
+		fmt.Fprintf(&source,"%%%%Page: page-%d %d\n%%%%PageBoundingBox: %d 0 %d 256\n",page+1,page+1,offset,offset+256)
+		fmt.Fprintf(&source,"%0.3f %0.3f %0.3f setrgbcolor %d 0 256 256 rectfill showpage\n",float64(page%3)/2,float64((page+1)%3)/2,float64((page+2)%3)/2,offset)
 	}
 	input:=[]byte(source.String())
 	for _,selection:=range []struct{name,spec string}{{"all-pages",""},{"last-page","12"}} {
