@@ -113,6 +113,40 @@ func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	}
 }
 
+func TestParseDSCPagesAtEndAndExplicitZero(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		source string
+		want int
+	}{
+		{
+			name: "atend trailer count",
+			source: "%!PS-Adobe-3.0\n%%Pages: (atend)\n%%Page: one 1\n%%Page: two 2\n%%Trailer\n%%Pages: 2\n",
+			want: 2,
+		},
+		{
+			name: "atend inferred from page sections",
+			source: "%!PS-Adobe-3.0\n%%Pages: (atend)\n%%Page: one 1\n%%Page: two 2\n",
+			want: 2,
+		},
+		{
+			name: "explicit zero is not treated as missing",
+			source: "%!PS-Adobe-3.0\n%%Pages: 0\n%%Page: one 1\n",
+			want: 0,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			info, err := Parse([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.Pages != tc.want {
+				t.Fatalf("Pages = %d, want %d", info.Pages, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseDSCPageMetadataRejectsInvalidOrdinalAndBounds(t *testing.T) {
 	for _, source := range []string{
 		"%!PS\n%%Page: only-label\n",
