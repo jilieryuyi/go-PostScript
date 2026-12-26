@@ -16726,3 +16726,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a 128-page sharing regression and an allocation-reporting benchmark for 4/64/256 repeated and unique page image payloads.
 - Commits: 7167fb80f0bb6e5671508bff09358945284afb2f, 5a7de190b613a3bf8d1f95d084c0b2c25fed831e, a3d8d2fb64c608d9c8c9224ab1b15db0d64044ea, 649d42084e9477af67553856432d55910ce1deb7.
 - Go tests and benchmarks were not executable in this editing environment; validation remains pending on the committed main revision.
+
+
+## 2026-12-26 — Increment 4441: correct DSC bounds in compact-page regression fixture
+
+- The previously reported compact selected-page test still failed. The fixture's fractional values were placed in integer-only DSC BoundingBox fields. Replaced them with outward-rounded integer BoundingBox values and precise HiResBoundingBox values for both document and pages.
+- Added pre-render metadata assertions for the global and selected-page effective bounds.
+- Commit: 44961dd1d0f6bd17c28be63780e33c769be59b35.
+- Focused and full Go tests have not been run in this editing environment.
