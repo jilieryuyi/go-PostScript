@@ -22,6 +22,7 @@ func sharePDFPageImageSamples(pages []pdfVectorPage) {
 			digest := pdfImageResourceDigestWithColorSpace(
 				image.Width, image.Height, image.ColorSpace, samples, image.Alpha,
 			)
+			matched := false
 			for _, existing := range shared[digest] {
 				if existing.Width != image.Width || existing.Height != image.Height ||
 					existing.ColorSpace != image.ColorSpace ||
@@ -33,9 +34,15 @@ func sharePDFPageImageSamples(pages []pdfVectorPage) {
 				image.RGB = existing.RGB
 				image.Gray = existing.Gray
 				image.Alpha = existing.Alpha
+				matched = true
 				break
 			}
-			shared[digest] = append(shared[digest], *image)
+			// Keep only distinct payloads in a digest bucket. Appending every
+			// duplicate makes later pages scan an ever-growing list of identical
+			// resources, turning the common repeated-image case quadratic.
+			if !matched {
+				shared[digest] = append(shared[digest], *image)
+			}
 		}
 	}
 }
