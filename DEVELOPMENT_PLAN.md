@@ -1184,3 +1184,13 @@
 - Acceptance: gofmt on vm/graphics_operator_test.go, focused rectfill VM tests, full go test ./... -json -timeout=300s, and go vet ./....
 - Validation is pending local execution; this increment must not be marked verified until the updated main revision passes.
 
+
+
+## Increment 4495 — cross-backend rectangle-array fill fidelity
+
+- Add a single focused render integration test for PostScript array-form rectfill across raster, SVG, and PDF.
+- Cover two separate contours, fill color, transparent gap, PostScript nonzero winding semantics, and a sheared CTM.
+- Require observable geometry changes under the CTM in all three backends; SVG/PDF must retain vector paths rather than flattening the operation.
+- Acceptance: gofmt render/render_test.go, focused TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends, full go test ./... -json -timeout=300s, and go vet ./....
+- Increment 4494 full-suite validation is user-reported successful; validation for this newly added increment remains pending.
+
