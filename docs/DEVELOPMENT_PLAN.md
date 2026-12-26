@@ -11572,3 +11572,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Preserve strict production PDF stream validation.
 - [x] Record that the reported `/Length 14` failure does not match the current main-branch test source, which derives the expected value from `len(rgbSamples)`; verify the test checkout revision.
 - [ ] Run both focused PDF resource tests and the full Go suite on the current main revision; execution unavailable in this environment.
+
+### Increment 4424 — enforce exact lengths for filtered PDF streams
+
+- [x] Restrict the EOL-inclusive stream-length compatibility path to unfiltered streams.
+- [x] Ensure FlateDecode image and soft-mask streams use exact declared payload lengths.
+- [x] Record the root cause and regression coverage.
+- [ ] Run the focused PDF resource tests and full Go suite; local execution is currently blocked by DNS resolution for github.com.
