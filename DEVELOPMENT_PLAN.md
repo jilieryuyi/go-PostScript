@@ -1866,3 +1866,12 @@ Increment 4573 adds zero-length dash-entry geometry coverage for both flattened 
 - Tightened PDF operator assertions to compare the serializer's six-decimal numeric representation rather than unformatted numeric tokens.
 - Validation: user-reported `go test ./... -json -timeout=300s` passed before these additions. The new renderer test has not been independently executed here; rerun the full suite and address any output-format or pixel expectation mismatches.
 - Next: extend this EPS fixture family to round caps/joins and reflected/non-uniform transforms, then compare stable raster bounds and vector path geometry across backends.
+
+
+## Increment 4584 — round dashed strokes under reflected nonuniform CTM
+
+- Added `TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends` with a reflected, nonuniform EPS CTM, a dashed corner-crossing path, round line caps, and round joins.
+- Raster output is compared with a butt-cap/miter-join variant to ensure the style settings affect actual pixels under the transform. SVG checks round cap/join attributes, a matrix transform, and explicit dash geometry. PDF checks round cap/join operators, an affine transform operator, and absence of the native dash operator.
+- This extends the prior square/bevel + shear coverage to round styling and reflection/nonuniform scaling without changing rendering implementation absent a demonstrated defect.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed here; rerun the full suite to validate raster differences and backend serialization expectations.
+- Next: add stable geometric bounds assertions for dash endpoints under reflection/nonuniform scaling, then move to EPS fixture-level raster/vector comparisons.
