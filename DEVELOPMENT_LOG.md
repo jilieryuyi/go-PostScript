@@ -16746,3 +16746,12 @@ The initial inventory note overstated the object package production-file count. 
 - Validation remains pending on this exact revision; the user's previous full-suite pass predates this test.
 
 - Added a PDF vector-content assertion requiring line and fill operators on each page in addition to image and text paints.
+
+## 2026-12-26 — Increment 4366: selected-page paint order and isolation
+
+- Added TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages.
+- The fixture selects page 2 from a three-page PS document; each page has unique text and image content, and page 2 paints vector → image → text.
+- SVG selected output must exactly match the corresponding full-render page and contain no neighboring page glyphs.
+- PDF selected output must contain one page, one image XObject, only the selected glyph, and vector/image/text operators in source order.
+- No production changes were made because this increment targets regression coverage for existing page selection behavior.
+- Validation is pending on this exact commit; the user's preceding full-suite pass predates this test.
