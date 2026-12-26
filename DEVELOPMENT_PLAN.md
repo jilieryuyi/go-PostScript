@@ -5664,3 +5664,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `d61b1a562f378e0ccbf67c9b360e7cc364283f47` (integration fixture) and `b53aded2820ca884b2cc985706d47837906b194d` (PDF assertion accounts for both `W` and `W*` clipping rules).
 - Validation status: this new integration test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveAsymmetricCurvedNestedImageClips$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: use the focused test result to decide whether any renderer change is needed. If it passes, extend the fixture to page-local SVG output and non-default BoundingBox origins; if it fails, correct the specific geometry or serialization mismatch rather than weakening the assertions. Keep real PS/EPS conversion fidelity ahead of coverage-only work.
+
+
+## Increment 4188 — page-local SVG image clips with offset document bounds
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the current checkout before this incremental regression was added.
+- Added a multi-coordinate-frame EPS/PS integration case for `RenderSVGPages`: the document BoundingBox has a negative, nonzero origin, while the page BoundingBox is independently offset and cropped.
+- The regression verifies the page-local 20×20 SVG viewport and translation, while requiring image clip-path compensation to use the full 40-unit document surface height rather than the cropped page height. It also validates XML well-formedness and embedded image emission.
+- Renderer implementation was not changed; this increment adds coverage for the existing separation between document-surface clip coordinates and page-local viewport coordinates.
+- Commit: `cdf1ad723fae4fc438f7f4992d2acc8804420709`.
+- Validation status: the new regression has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderSVGPagesKeepImageClipTransformInDocumentSurfaceCoordinates$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if this passes, add a two-page image fixture where each page has a distinct PageBoundingBox and its own clipped image, then verify image resources and clip transforms remain page-local across showpage. If it fails, use the emitted SVG and actual bounds to correct the coordinate expectation or renderer path; do not weaken the geometry assertions.
