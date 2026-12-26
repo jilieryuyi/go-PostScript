@@ -19,5 +19,5 @@ go test ./document -run '^TestParseDSCPageTrailerBoundsFollowDeclarationOrderNot
 go test ./... -json -timeout=300s
 ```
 
-Validation is pending. The user's preceding full-suite pass predates this new regression.
+The user subsequently reported `go test ./... -json -timeout=300s` passing with this regression included. Increment 4558 is complete based on that reported validation.
 
