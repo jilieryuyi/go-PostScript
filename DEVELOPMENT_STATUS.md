@@ -3458,3 +3458,19 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Next:** validate the decoded-stream regression and full suite; then extend pixel-level checks to multi-row images and vector PDF image operations with transformed/clipped placement.
 
 - Test fixture follow-up: `d68e7ed69fbd5041e199e4b8fb47a75908e57e3e` adds the `compress/zlib` and `io` imports required by the decoded-stream regression. This is a source-level correction only; no Go test execution is available in this session.
+
+
+## Validation update — Increment 4403 (2026-12-26)
+
+- **Status:** user reports `go test ./... -json -timeout=300s` passed on `main` revision `0e9eaca28aab74805f8743d4639d78c6116e69fa`.
+- This confirms the decoded PDF RGB/SoftMask stream regression and its required imports on that revision.
+- Increment 4404 subsequently strengthens the same regression with multiple rows and a non-zero raster origin; that follow-up is not covered by this validation report.
+
+## Increment 4404 — multi-row and offset-origin PDF raster stream fidelity (2026-12-26)
+
+- **Status:** regression strengthened; validation pending.
+- Update `TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples` to construct a 2×2 surface at origin (7, 11), with transparent and opaque samples on both rows.
+- Assert the decoded RGB and SoftMask streams in row-major order, including exact integer unpremultiplication results.
+- Commits: `a817ac0207e325ec3b186fca8516e838686eedb4` (multi-row/non-zero-origin fixture), `a35a075a24880514bb4b1aeaa5e05e48b911937e` (rounding expectation correction).
+- No production code changed.
+- **Validation:** pending focused and full Go test runs on the updated HEAD.
