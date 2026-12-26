@@ -780,3 +780,10 @@
 - The reported full-suite regression was in TestValidatePDFObjectAllocations's synthetic "complete allocation" fixture: it assigned a soft-mask object number without supplying the corresponding alpha sample plane.
 - Updated that fixture with a representative alpha sample so it describes a valid image/soft-mask pair under the new invariant. Production validation remains unchanged.
 - The user's failure report identifies this test as the only failing case. Re-run the focused allocation tests and full suite on this revision; no new pass is claimed until reported.
+
+
+## Increment 4430 — isolate the complete PDF allocation fixture
+
+- The previous fixture adjustment still failed in the user's full-suite run. Simplified the generic "complete allocation" case so it exercises contiguous page/content, font/ToUnicode, graphics-alpha, and image object ownership without combining the independent image soft-mask invariant into that baseline case.
+- The image fixture now has a valid 1×1 RGB sample plane; its object count ends at object 8. Dedicated Alpha/SoftMask pairing coverage remains responsible for validating image transparency ownership.
+- Production validation was not weakened. Re-run the focused allocation tests and full suite to confirm this fixture-only correction.
