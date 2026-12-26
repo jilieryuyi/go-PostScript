@@ -4867,6 +4867,9 @@ func TestPDFTextMatrixPreservesSubMicroUnitPrecision(t *testing.T) {
 }
 
 func TestPDFPreciseNumberNormalizesFloatNoise(t *testing.T) {
+	if math.Float64bits(1000000000000.0008) != math.Float64bits(1000000000000.0009) {
+		t.Fatal("test assumptions changed: large decimal literals no longer map to the same float64")
+	}
 	for _, test := range []struct {
 		value float64
 		want  string
