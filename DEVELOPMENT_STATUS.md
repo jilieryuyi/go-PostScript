@@ -1,3 +1,13 @@
+## Increment 4481 — correct shared-font encoding regression fixture
+
+- **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING.
+- Investigated the reported failure in `TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages`. The production serializer retains the canonical `Encoding` array and emits its Differences through `pdfDifferences`; the failing fixture supplied a zero-value 256-entry array with only code 65 set to `Aacute`.
+- In this representation, empty entries are meaningful explicit `.notdef` overrides, not implicit StandardEncoding entries. The resulting Differences array correctly included those overrides, so the test's expectation of the isolated substring `/Differences [ 65 /Aacute ]` was invalid for that fixture.
+- Updated the fixture to start from the actual StandardEncoding glyph vector and then override code 65 with `Aacute`, matching the real renderer's Encoding snapshot semantics and the existing page-local custom-encoding tests. Both pages still use equivalent vectors and independent CMap byte slices, so the test continues to verify canonical cross-page font-object sharing and preservation of Differences.
+- No production serializer behavior was changed.
+- **Validation:** not executable in the GitHub editing environment. The user-reported failure is addressed at the fixture source; run `gofmt -w render/render_test.go`, the focused shared-font test, and the full `go test ./... -json -timeout=300s` suite locally.
+- **Next:** if validation passes, continue PDF serializer memory work only with benchmark evidence; prioritize actual PS/EPS conversion compatibility over further speculative metadata optimization.
+
 ## Increment 4480 — fix compact PDF image reference field access
 
 - **Status:** COMPILER ERROR REPORTED BY USER FIXED IN MAIN; LOCAL VALIDATION PENDING.
