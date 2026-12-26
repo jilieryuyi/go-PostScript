@@ -10738,7 +10738,7 @@ func TestResizePageRegionAcceptsSinglePixelRegion(t *testing.T) {
 	}
 }
 
-
+func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
 	source, err := raster.NewSurface(3, 2)
 	if err != nil {
 		t.Fatalf("NewSurface: %v", err)
