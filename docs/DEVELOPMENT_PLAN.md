@@ -11565,3 +11565,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Keep production PDF validation strict and unchanged.
 - [x] Record the correction in `docs/DEVELOPMENT_INCREMENT_4422.md`.
 - [ ] Run focused `TestValidatePDFResourceObjectTypes` tests and `go test ./... -json -timeout=300s`; not run in this environment because the local container cannot resolve github.com.
+
+### Increment 4423 — isolate PDF soft-mask stream mutation
+
+- [x] Scope the soft-mask stream-length mutation to PDF object 8 and verify its serialized compressed payload before mutation.
+- [x] Preserve strict production PDF stream validation.
+- [x] Record that the reported `/Length 14` failure does not match the current main-branch test source, which derives the expected value from `len(rgbSamples)`; verify the test checkout revision.
+- [ ] Run both focused PDF resource tests and the full Go suite on the current main revision; execution unavailable in this environment.
