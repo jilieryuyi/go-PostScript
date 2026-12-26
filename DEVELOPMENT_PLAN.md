@@ -1,3 +1,11 @@
+## Increment 4755 — normalize floating-point noise in precise PDF numbers (2026-12-27)
+
+- **Failure addressed:** `TestRenderPDFPreservesSubMicroHiResPageDimensions` showed values such as `10.000000400000001` and `5.0000005000000005` in the PDF MediaBox. The previous shortest-round-trip fallback preserved binary float artifacts instead of the intended decimal geometry.
+- Change the precise-number fallback to 15 significant decimal digits. This retains sub-micro page, image, and stroke values while suppressing insignificant binary arithmetic tails; scientific notation is still expanded for PDF numeric syntax.
+- Add direct formatter regressions for noisy page-size values and sub-micro values, alongside the existing end-to-end EPS HiResBoundingBox test.
+- **Validation: pending.** The user-reported failure applies to the previous revision. This GitHub editing environment cannot execute Go tests or gofmt. Run the formatter test, page geometry test, stroke precision test, then `gofmt`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Serializer commit: `68c0965`; formatter regression commit: `c9895c4`.
+
 ## Increment 4754 — preserve sub-micro precision in PDF stroke state (2026-12-27)
 
 - Replace fixed six-decimal serialization of PDF stroke width (`w`) and miter limit (`M`) with `pdfFormatPreciseNumber` in both combined fill/stroke and independent stroke paths.
