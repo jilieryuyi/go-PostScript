@@ -1,3 +1,9 @@
+## Increment 4657 — end-to-end affine miter threshold coverage (2026-12-27)
+
+- Extended the EPS vector-backend miter-limit test to check bevel fallback at 1.2 and permitted miter at 2, under identity, reflected, and sheared CTMs.
+- SVG must retain the exact `stroke-miterlimit` value and PDF must emit the matching `M` operator. The direct raster test in Increment 4656 independently checks the actual pixel footprint.
+- Current test changes are pending execution; the user's full-suite pass was for the preceding revision.
+
 ## Increment 4656 — affine miter-limit fallback regression (2026-12-27)
 
 - Added a regression proving that the 90-degree affine join uses a miter when the configured limit is 2 and falls back to bevel when the limit is 1.2 (the geometric miter ratio is sqrt(2)).
