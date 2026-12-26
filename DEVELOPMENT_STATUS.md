@@ -4090,3 +4090,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a regression using the smallest representable determinant above 1.0 and verifies exact expected dash endpoints for both flattened and native line paths.
 - Production and regression changes are committed to `main`. **Validation pending:** the execution environment cannot resolve `github.com`, so a local checkout could not be synchronized and `go test ./... -json -timeout=300s` / `go vet ./...` were not run on this revision. Do not treat earlier user-reported test passes as validation of this new commit.
 - Next: run the focused graphics dash test and full suite on the current HEAD; then continue P0 affine stroke reconciliation only where backend output comparisons show a concrete mismatch.
+
+
+## Increment 4577 — singular affine stroke parity across vector backends
+
+- Added `TestVectorBackendsSingularAffineStrokeFallbackAgree` in the existing render test suite.
+- Exercises one singular StrokeCTM through both SVG and PDF serialization. It checks that both retain device-space path coordinates and the scalar line width, and that SVG does not emit the non-invertible matrix as a transform while PDF does not inverse-map the path.
+- This complements the existing PDF-only singular fallback regression and the graphics-level flattened/native dash fallback test.
+- Validation: the user reported the full `go test ./... -json -timeout=300s` suite passed before this increment. The new regression has not been independently executed in this environment; do not treat that earlier pass as validation of this commit.
+- Next: extend backend parity coverage to singular-CTM dashed strokes and verify phase/geometry fallback consistently for SVG and PDF.
