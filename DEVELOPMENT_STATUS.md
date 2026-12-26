@@ -2898,3 +2898,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Explicit `%%Pages: 0` is preserved; page-section inference now runs only when no numeric declaration was encountered.
 - Added tests for `(atend)` trailer count, inferred `(atend)`, and explicit zero.
+
+
+## Increment 4457 — conflicting DSC Pages declarations
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Repeated numeric `%%Pages` declarations now reject conflicting values; `(atend)` placeholders remain supported.
+- Added regression tests for matching and conflicting declarations, including trailer values.
