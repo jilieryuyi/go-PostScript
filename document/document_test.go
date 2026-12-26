@@ -992,7 +992,7 @@ func TestParseDSCDeclaredPageCountLimit(t *testing.T) {
 		{name: "integer overflow", count: "999999999999999999999999999999", wantErr: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := Parse([]byte("%!PS-Adobe-3.0\\n%%Pages: " + tc.count + "\\n"))
+			_, err := Parse([]byte("%!PS-Adobe-3.0\n%%Pages: " + tc.count + "\n"))
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("Parse() error = %v, wantErr %v", err, tc.wantErr)
 			}
@@ -1000,7 +1000,7 @@ func TestParseDSCDeclaredPageCountLimit(t *testing.T) {
 				t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
 			}
 			if !tc.wantErr {
-				info, parseErr := Parse([]byte("%!PS-Adobe-3.0\\n%%Pages: " + tc.count + "\\n"))
+				info, parseErr := Parse([]byte("%!PS-Adobe-3.0\n%%Pages: " + tc.count + "\n"))
 				if parseErr != nil || info.Pages != maxDSCPages {
 					t.Fatalf("Parse() info.Pages = %d, error = %v; want %d", info.Pages, parseErr, maxDSCPages)
 				}
