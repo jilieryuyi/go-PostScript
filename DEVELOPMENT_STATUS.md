@@ -1,3 +1,11 @@
+## Increment 4216 — SVG partial-alpha PNG baseline correction (2026-12-26)
+
+- **Status:** TEST FIX COMMITTED; POST-CHANGE VALIDATION PENDING.
+- Root cause: the page-isolation test compared decoded embedded-PNG RGB against an NRGBA conversion of premultiplied RGBA storage. The PNG encoder's 8-bit channel quantization can differ from that conversion by one or more values.
+- The test now compares the SVG-embedded PNG pixel to a separately encoded/decoded PNG baseline from the same source RGBA image. This isolates SVG embedding correctness from color-model conversion rounding.
+- User's supplied failure is from the preceding checkout; no test pass is claimed for this fix. Run `go test ./... -json -timeout=300s` against current `main`.
+- **Next:** continue PS/EPS image resource ordering, showpage isolation, and backend parity using only source features the interpreter actually supports.
+
 ## Increment 4215 — multiple partial-alpha images compared across SVG/PDF (2026-12-26)
 
 - **Status:** TESTS COMMITTED; POST-CHANGE VALIDATION PENDING.
