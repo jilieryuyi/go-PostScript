@@ -4604,6 +4604,22 @@ func TestRasterAffineMiterLimitBevelsTransformedJoin(t *testing.T) {
 			if got := mitered.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
 				t.Fatalf("permitted miter omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
 			}
+
+			// The configured limit is inclusive and measured in half-widths.
+			// A 90-degree join has an exact sqrt(2) ratio: the immediately
+			// smaller float must bevel, while sqrt(2) and its successor permit it.
+			belowLimit := render(math.Nextafter(math.Sqrt2, 0))
+			if got := belowLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got != 0 {
+				t.Fatalf("miter below exact limit painted outer miter pixel (%d,%d): alpha=%d", tc.sample.X, tc.sample.Y, got)
+			}
+			exactLimit := render(math.Sqrt2)
+			if got := exactLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
+				t.Fatalf("miter at exact limit omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+			}
+			aboveLimit := render(math.Nextafter(math.Sqrt2, math.Inf(1)))
+			if got := aboveLimit.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
+				t.Fatalf("miter above exact limit omitted outer miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+			}
 		})
 	}
 }
