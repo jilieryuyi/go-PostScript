@@ -31203,3 +31203,20 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the full suite, gofmt, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
 - **Scope:** Benchmark-only change; production page-selection behavior is unchanged.
+
+
+## 2026-12-27 — Increment 4739 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main at `66070bed6100c33203d73b1d4b4b2f912eb51641`, validating the prior sparse-vs-all page-index allocation benchmark compiles with the full suite.
+- [x] Record the result as user-reported validation for the benchmark revision.
+- [ ] Execute page-selection benchmarks with `-benchmem` and run `go vet ./...`.
+
+
+## Increment 4740 — benchmark descending page-range parse order
+
+- [x] Add a descending-range selector generator for 16, 256, and 4096 disjoint ranges.
+- [x] Add parse benchmarks that exercise sorting a reverse-ordered range list while retaining the caller's requested order.
+- [ ] Run ascending and descending parse benchmarks with `-benchmem` and capture target-environment results.
+- [ ] Run the full suite, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
+- **Scope:** Benchmark-only change; parser and rendering behavior are unchanged.
