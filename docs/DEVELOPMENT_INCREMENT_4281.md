@@ -51,3 +51,14 @@ Recommended validation:
     go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4284 — conversion microbenchmark
+
+Added a focused benchmark comparing direct integer RGBA unpremultiplication with Go's standard color-model conversion over the same 65,536 RGBA combinations. It reports allocations and throughput for both implementations. This is measurement infrastructure only; no production code changed.
+
+The user reported the full test suite passed after Increment 4283. The new benchmark is not yet executed. Run:
+
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterRGBAUnpremultiplication$' -benchmem -count=3
+    go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
