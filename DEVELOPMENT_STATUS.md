@@ -1,3 +1,16 @@
+## Increment 4541 — selected PDF font resources after a skipped page (2026-12-26)
+
+- Extended `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` with distinct Helvetica text on both pages.
+- The selected PDF page 2 must contain exactly one font object, expose its local `/F1` resource, preserve glyph B, and exclude glyph A from the skipped first page.
+- The regression now checks both image and font resource isolation when an earlier page is omitted, alongside PNG/JPEG/SVG selected-versus-full parity.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's full-suite pass applies to Increment 4540, before this font-resource extension.
+- **Next:** run the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4540
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the PDF selected-page image-resource assertions were committed.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4540 — selected PDF image resources after a skipped page (2026-12-26)
 
 - Extended `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` to render its two-page image fixture as PDF.
