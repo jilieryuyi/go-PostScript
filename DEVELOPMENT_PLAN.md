@@ -2039,3 +2039,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This tightens cross-backend regression detection without changing renderer behavior absent a reproduced production defect.
 - User-reported `go test ./... -json -timeout=300s` passed on main at bd66f4a0b9cd420ccaa0cfe53706167856380cb7 before this test extension. Focused and full-suite validation of the new assertion remain pending.
 - Next: apply equivalent source-order-aware comparisons to chunky RGB and transformed image fixtures, then investigate any concrete raster/vector divergence.
+
+
+## Increment 4609 — compare chunky RGB SVG resources with raster pixels
+
+- Extend TestRenderEPSChunkyColorImageRowsAcrossBackends with a direct per-pixel comparison between the SVG embedded PNG and PNG raster output.
+- Respect the different row conventions: SVG embedded resources retain PostScript image-space source order, while raster delivery flips the image-space Y axis. Compare source row y with raster row height-1-y.
+- Use color.NRGBAModel so the parity assertion includes alpha, while retaining explicit source-row expectations and the PDF DeviceRGB stream check.
+- User-reported `go test ./... -json -timeout=300s` passed on main at 055b58efcd4992049a63a0c9f239528cc52216f1 before this test extension. New assertion validation remains pending.
+- Next: add equivalent comparisons for transformed RGB colorimage fixtures, then fix any reproduced renderer mismatch.
