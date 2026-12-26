@@ -454,3 +454,11 @@
 ## Validation update — Increment 4381
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `b2b7b94805f039d5c4cc0ef1e8dd3d7b169fcdcb`.
+
+
+## Increment 4382 — DOS EPS preview-section integration
+
+- Exercise CLI conversion with a DOS EPS container carrying all three section types: PostScript, WMF preview, and TIFF preview.
+- Verify valid checksummed section offsets are accepted across PNG, JPEG, SVG, and PDF.
+- Verify an overlapping preview range is rejected without leaving an output artifact.
+- Run the focused CLI test and complete Go suite before closing the increment.
