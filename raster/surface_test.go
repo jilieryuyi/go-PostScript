@@ -268,3 +268,48 @@ func TestNewSurfaceWithBoundsEnforcesPixelLimitAndRejectsEmptyBounds(t *testing.
 		t.Fatalf("empty bounds error = %v, want %v", err, ErrInvalidDimensions)
 	}
 }
+
+func TestEncodeJPEGPreservesSmallHighChromaGraphics(t *testing.T) {
+	surface, err := NewSurface(4, 4)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	palette := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+		{B: 255, A: 255},
+		{R: 255, G: 255, A: 255},
+	}
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 4; x++ {
+			surface.RGBA().SetRGBA(x, y, palette[(y%2)*2+x%2])
+		}
+	}
+
+	var encoded bytes.Buffer
+	if err := surface.EncodeJPEG(&encoded, 100, color.White); err != nil {
+		t.Fatalf("EncodeJPEG: %v", err)
+	}
+	decoded, err := jpeg.Decode(bytes.NewReader(encoded.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 4; x++ {
+			got := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+			want := palette[(y%2)*2+x%2]
+			if absChannel(int(got.R)-int(want.R)) > 45 ||
+				absChannel(int(got.G)-int(want.G)) > 45 ||
+				absChannel(int(got.B)-int(want.B)) > 45 {
+				t.Errorf("JPEG pixel (%d,%d) = %+v; want %+v within 45 levels", x, y, got, want)
+			}
+		}
+	}
+}
+
+func absChannel(value int) int {
+	if value < 0 {
+		return -value
+	}
+	return value
+}
