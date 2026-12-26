@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4205: page-region resize performance baselines
+
+- Added `BenchmarkResizePageRegion` to the existing render test file with full 2048×2048→1024×1024 downsampling, an offset 1536×1536 crop→768×768 downsample, and a fractional-ratio 566×422→1131×843 upscale.
+- Source surface allocation and deterministic pixel initialization happen before the timer. Each case reports allocations and output-byte throughput.
+- No production resampling code changed: the direct page-region path already avoids the intermediate crop allocation, and further algorithm changes should be driven by benchmark evidence.
+- User confirmed `go test ./... -json -timeout=300s` passed on the preceding `main` revision; the new benchmark is pending gofmt, compilation, and execution.
+- Test/benchmark commit: `8c8982328637a429ad4d2165c7d34f644ea0b673`.
+- Next: capture `-benchmem` baselines and full-suite validation, then profile before selecting an optimization.
+
 ## 2026-12-26 — Increment 4204: distinguish PDF page-local soft-mask samples
 
 - Strengthened TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage: page one carries alpha bytes [128,255], page two carries [64,255].
