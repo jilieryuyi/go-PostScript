@@ -78,18 +78,11 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return writeOutputs([]string{*output}, [][]byte{encoded.Bytes()})
 	}
 
-	metadata, err := document.Parse(input)
-	if err != nil {
-		return err
-	}
-	totalPages := metadata.Pages
-	if len(metadata.PageDetails) > totalPages {
-		totalPages = len(metadata.PageDetails)
-	}
-	if totalPages < 1 {
-		totalPages = 1
-	}
-	selected, err := selectPageIndices(*pageSelection, totalPages)
+	// DSC page counts describe declarations, not necessarily the number of
+	// pages actually delivered by executing the PostScript program. Let the
+	// renderer validate explicit selectors against its execution-derived page
+	// count instead of rejecting valid trailing pages from metadata alone.
+	selected, err := selectPageIndices(*pageSelection, 0)
 	if err != nil {
 		return err
 	}
@@ -110,6 +103,12 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	}
 	if err != nil {
 		return err
+	}
+	if strings.TrimSpace(*pageSelection) == "" {
+		selected = make([]int, len(pages))
+		for i := range selected {
+			selected[i] = i
+		}
 	}
 	if len(pages) != len(selected) {
 		return fmt.Errorf("renderer returned %d selected pages; expected %d", len(pages), len(selected))
@@ -167,9 +166,9 @@ func pageOutputPath(path string, page int) string {
 
 // selectPageIndices parses one-based selectors such as "1,3-5".
 func selectPageIndices(spec string, total int) ([]int, error) {
-	if total < 1 { return nil, fmt.Errorf("document has no pages") }
+	if total < 0 { return nil, fmt.Errorf("invalid document page count %d", total) }
 	spec = strings.TrimSpace(spec)
-	if spec == "" { out := make([]int, total); for i := range out { out[i] = i }; return out, nil }
+	if spec == "" { if total == 0 { return nil, nil }; out := make([]int, total); for i := range out { out[i] = i }; return out, nil }
 	seen := make(map[int]bool)
 	var out []int
 	for _, item := range strings.Split(spec, ",") {
@@ -181,7 +180,7 @@ func selectPageIndices(spec string, total int) ([]int, error) {
 		if err != nil || start < 1 { return nil, fmt.Errorf("invalid page number %q", parts[0]) }
 		end := start
 		if len(parts) == 2 { end, err = strconv.Atoi(strings.TrimSpace(parts[1])); if err != nil || end < start { return nil, fmt.Errorf("invalid page range %q", item) } }
-		if end > total { return nil, fmt.Errorf("page selection %q exceeds document page count %d", item, total) }
+		if total > 0 && end > total { return nil, fmt.Errorf("page selection %q exceeds document page count %d", item, total) }
 		for page := start; page <= end; page++ { if seen[page] { return nil, fmt.Errorf("page %d is selected more than once", page) }; seen[page] = true; out = append(out, page-1) }
 	}
 	return out, nil
