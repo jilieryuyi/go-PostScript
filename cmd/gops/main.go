@@ -81,11 +81,11 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	var pages [][]byte
 	switch format {
 	case "png":
-		pages, _, err = render.RenderPNGPages(input, options)
+		pages, _, err = render.RenderPNGPageSelection(input, options, *pageSelection)
 	case "jpg":
-		pages, _, err = render.RenderJPEGPages(input, *quality, bg, options)
+		pages, _, err = render.RenderJPEGPageSelection(input, *quality, bg, options, *pageSelection)
 	case "svg":
-		pages, _, err = render.RenderSVGPages(input, options)
+		pages, _, err = render.RenderSVGPageSelection(input, options, *pageSelection)
 	default:
 		return fmt.Errorf("unsupported output format %q", format)
 	}
@@ -93,14 +93,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return err
 	}
 	if len(pages) == 0 { return fmt.Errorf("renderer produced no pages") }
-	selected, err := selectPageIndices(*pageSelection, len(pages))
+	pageNumbers, err := selectedPageNumbers(*pageSelection, len(pages))
 	if err != nil { return err }
-	outputs := make([][]byte, 0, len(selected))
-	paths := make([]string, 0, len(selected))
-	for _, index := range selected {
-		outputs = append(outputs, pages[index])
+	outputs := make([][]byte, 0, len(pages))
+	paths := make([]string, 0, len(pages))
+	for index, page := range pages {
+		outputs = append(outputs, page)
 		path := *output
-		if len(selected) > 1 { path = pageOutputPath(*output, index+1) }
+		if len(pages) > 1 { path = pageOutputPath(*output, pageNumbers[index]) }
 		paths = append(paths, path)
 	}
 	return writeOutputs(paths, outputs)
@@ -144,13 +144,19 @@ func pageOutputPath(path string, page int) string {
 	return fmt.Sprintf("%s-%03d%s", base, page, ext)
 }
 
-// selectPageIndices parses one-based selectors such as "1,3-5".
-func selectPageIndices(spec string, total int) ([]int, error) {
-	if total < 1 { return nil, fmt.Errorf("document has no pages") }
+// selectedPageNumbers parses one-based selectors such as "1,3-5". The
+// selection renderer has already validated the requested upper bound before
+// this helper is called, so this only reconstructs original page numbers for
+// deterministic output filenames.
+func selectedPageNumbers(spec string, renderedPages int) ([]int, error) {
 	spec = strings.TrimSpace(spec)
-	if spec == "" { out := make([]int, total); for i := range out { out[i] = i }; return out, nil }
+	if spec == "" {
+		pages := make([]int, renderedPages)
+		for index := range pages { pages[index] = index + 1 }
+		return pages, nil
+	}
 	seen := make(map[int]bool)
-	var out []int
+	var pages []int
 	for _, item := range strings.Split(spec, ",") {
 		item = strings.TrimSpace(item)
 		if item == "" { return nil, fmt.Errorf("invalid empty page selector in %q", spec) }
@@ -160,8 +166,32 @@ func selectPageIndices(spec string, total int) ([]int, error) {
 		if err != nil || start < 1 { return nil, fmt.Errorf("invalid page number %q", parts[0]) }
 		end := start
 		if len(parts) == 2 { end, err = strconv.Atoi(strings.TrimSpace(parts[1])); if err != nil || end < start { return nil, fmt.Errorf("invalid page range %q", item) } }
-		if end > total { return nil, fmt.Errorf("page selection %q exceeds document page count %d", item, total) }
-		for page := start; page <= end; page++ { if seen[page] { return nil, fmt.Errorf("page %d is selected more than once", page) }; seen[page] = true; out = append(out, page-1) }
+		for page := start; page <= end; page++ {
+			if seen[page] { return nil, fmt.Errorf("page %d is selected more than once", page) }
+			seen[page] = true
+			pages = append(pages, page)
+		}
+	}
+	if len(pages) != renderedPages {
+		return nil, fmt.Errorf("page selection resolved to %d pages, renderer returned %d", len(pages), renderedPages)
+	}
+	return pages, nil
+}
+
+// selectPageIndices parses one-based selectors such as "1,3-5".
+func selectPageIndices(spec string, total int) ([]int, error) {
+	if total < 1 { return nil, fmt.Errorf("document has no pages") }
+	if strings.TrimSpace(spec) == "" {
+		out := make([]int, total)
+		for i := range out { out[i] = i }
+		return out, nil
+	}
+	pages, err := selectedPageNumbers(spec, -1)
+	if err != nil { return nil, err }
+	out := make([]int, len(pages))
+	for index, page := range pages {
+		if page > total { return nil, fmt.Errorf("page selection %q exceeds document page count %d", spec, total) }
+		out[index] = page - 1
 	}
 	return out, nil
 }
