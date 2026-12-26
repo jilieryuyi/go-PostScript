@@ -1,3 +1,11 @@
+## Increment 4775 — verify end-to-end multi-scalar glyph extraction in PDF (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
+- Add a real PostScript-to-PDF regression that assigns glyph name `uni00660069` to one encoded character and paints that character through the normal text rendering path.
+- Assert the PDF preserves the original `/Differences` glyph name and emits the ToUnicode mapping `<41> <00660069>`, proving one source byte extracts as the ordered two-scalar sequence `fi` rather than being reduced to one rune.
+- Existing unit tests already cover UTF-16BE supplementary-plane surrogate pairs, combining sequences, invalid scalar rejection, deterministic ordering, and 100-entry CMap chunking. This increment connects multi-scalar mapping to the complete PostScript text-to-PDF path; production code is unchanged.
+- **Validation:** test committed on `main`; this GitHub editing session cannot execute Go. The user's full-suite pass is a baseline for the parent revision only. Execute `go test ./render -run TestRenderPDFWritesMultiScalarGlyphNameToUnicodeCMap -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: END-TO-END REGRESSION ADDED / EXECUTION PENDING.**
 ## Increment 4774 — verify page-local PDF font and ToUnicode isolation (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
