@@ -1,3 +1,11 @@
+## Increment 4749 — tolerance-based PDF decimal normalization (2026-12-27)
+
+- Broaden the PDF serializer's normalization of arithmetic representation noise from an ULP count to a small relative decimal tolerance (`max(1e-12, abs(value)*1e-12)`). This handles accumulated floating-point operations while remaining far below the sub-micro precision exercised by the formatter tests.
+- Preserve shortest-round-trip output for values whose difference from six-decimal formatting exceeds that tolerance.
+- The user reports the same three PDF regressions after Increment 4748. The checked-in formatter already contains the ULP-aware branch; this change makes the intended decimal normalization explicit and less sensitive to accumulated arithmetic error.
+- **Validation: pending.** Do not treat the user's reported failures as passing; focused and full-suite tests must be rerun against this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4748 — normalize floating-point representation noise in PDF matrices (2026-12-27)
 
 - Correct the remaining Increment 4747 regression: shortest-round-trip formatting preserves binary arithmetic artifacts such as `26.340000000000003` and `0.9500000000000001`, while existing PDF output contracts expect their six-decimal values.
