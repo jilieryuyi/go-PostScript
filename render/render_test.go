@@ -7521,6 +7521,20 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(topLevelFilterContent, topLevelFilterOffsets, resources, len(topLevelFilterContent)); err == nil {
 		t.Fatal("filtered content stream with an EOL-inclusive /Length was accepted")
 	}
+	crTerminatedContent, crTerminatedOffsets := mutateObjectDictionary(
+		4, "<< /Length 7 >>\\nstream\\ncontent\\nendstream",
+		"<< /Length 7 >>\\nstream\\ncontent\\rendstream",
+	)
+	if err := validatePDFResourceObjectTypes(crTerminatedContent, crTerminatedOffsets, resources, len(crTerminatedContent)); err != nil {
+		t.Fatalf("content stream with a CR-only endstream delimiter was rejected: %v", err)
+	}
+	endstreamPrefixContent, endstreamPrefixOffsets := mutateObjectDictionary(
+		4, "<< /Length 7 >>\\nstream\\ncontent\\nendstream",
+		"<< /Length 7 >>\\nstream\\ncontent\\nendstreamX",
+	)
+	if err := validatePDFResourceObjectTypes(endstreamPrefixContent, endstreamPrefixOffsets, resources, len(endstreamPrefixContent)); err == nil {
+		t.Fatal("content stream with trailing bytes attached to the endstream keyword was accepted")
+	}
 	badContentStreamLength := mutateObjectLength(4, "7", "6")
 	if err := validatePDFResourceObjectTypes(badContentStreamLength, objectOffsets, resources, len(badContentStreamLength)); err == nil {
 		t.Fatal("page content stream with a mismatched /Length was accepted")
