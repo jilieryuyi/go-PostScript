@@ -9738,3 +9738,56 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 		}
 	}
 }
+
+func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) {
+	var output bytes.Buffer
+	objects := []string{
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im1 7 0 R >> >> >>",
+		"<< /Length 7 >>\\nstream\\ncontent\\nendstream",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /ExtGState /ca 1 /CA 1 >>",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\\nstream\\ncompressed-rgb\\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\\nstream\\n\\nendstream",
+		"<< /Length 4 >>\\nstream\\ncmap\\nendstream",
+	}
+	offsets := make([]int, len(objects)+1)
+	for index, body := range objects {
+		number := index + 1
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\\n%s\\nendobj\\n", number, body)
+	}
+	resources := []pdfVectorPageResources{{
+		pageObject: 3, contentObject: 4,
+		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
+	}}
+	assertDiagnostic := func(name string, pdf []byte, want string) {
+		t.Helper()
+		err := validatePDFResourceObjectTypes(pdf, offsets, resources, len(pdf))
+		if !errors.Is(err, ErrInvalidOptions) {
+			t.Fatalf("%s: error = %v; want ErrInvalidOptions", name, err)
+		}
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("%s: error %q does not contain %q", name, err, want)
+		}
+	}
+	wrongReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 9 0 R"), 1)
+	assertDiagnostic("wrong soft-mask reference", wrongReference, "image object 7 has 1 top-level /SMask keys")
+	if err := validatePDFResourceObjectTypes(wrongReference, offsets, resources, len(wrongReference)); err == nil || !strings.Contains(err.Error(), "expected reference to object 8 present=false") {
+		t.Fatalf("wrong soft-mask reference diagnostic = %v; want expected object and missing-reference context", err)
+	}
+	wrongColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray"), []byte("/ColorSpace /DeviceRGB"), 1)
+	assertDiagnostic("wrong soft-mask color space", wrongColorSpace, "image object 7 soft-mask object 8 is invalid")
+	if err := validatePDFResourceObjectTypes(wrongColorSpace, offsets, resources, len(wrongColorSpace)); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
+		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
+	}
+	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\\nstream\\n\\nendstream"), []byte("/Length 1 >>\\nstream\\n\\nendstream"), 1)
+	if bytes.Equal(wrongStreamLength, output.Bytes()) {
+		t.Fatal("soft-mask stream-length mutation did not apply")
+	}
+	assertDiagnostic("wrong soft-mask stream length", wrongStreamLength, "image object 7 soft-mask object 8 is invalid")
+	if err := validatePDFResourceObjectTypes(wrongStreamLength, offsets, resources, len(wrongStreamLength)); err == nil || !strings.Contains(err.Error(), "stream error=") {
+		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
+	}
+}
