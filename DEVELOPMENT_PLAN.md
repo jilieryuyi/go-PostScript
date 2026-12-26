@@ -6758,3 +6758,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 7556b503db146fa8db4700cbe1e151ec56301072.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. New raster changes have not been executed in this environment; run gofmt, `go test ./raster`, and the full suite on this revision.
 - Next: inspect whether other public APIs that accept or expose mutable `image.RGBA` storage need equivalent preflight checks, keeping validation centralized where possible.
+
+
+## Increment 4294 — guard raster surface mutation against invalid backing storage (2026-12-26)
+
+- Extended the shared RGBA storage preflight to `Surface.Fill`. Because `Surface.RGBA()` intentionally exposes mutable backing pixels, callers can invalidate the image after allocation; `Fill` previously passed that malformed buffer to `draw.Draw`, which could panic. It now safely returns without mutation when storage is invalid (the method has no error return).
+- Added `TestSurfaceFillIgnoresInvalidPixelStorage` for undersized stride and truncated storage, asserting the invalid bytes remain unchanged and the call completes safely.
+- Implementation commit: e902147125806380b9d8055a1eea9ffa2bf20d73.
+- Test commit: 63b181222778130a1f70ebbf39d8a0293c24a2be.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. The new Fill guard and regression test have not been run here; run gofmt, `go test ./raster`, and the full suite on this revision.
+- Next: audit raster surface lifecycle and mutation APIs for consistent nil/invalid-state behavior, then return to end-to-end PS/EPS conversion gaps.
