@@ -20298,6 +20298,32 @@ func TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage(t *testing.T)
 }
 
 
+func TestDocumentRasterGeometryMatchesSeparateBoundsAndScaleCalculations(t *testing.T) {
+	documentBounds := document.Box{LLX:0, LLY:0, URX:10, URY:10}
+	pages := []document.Page{
+		{BoundingBox: &document.Box{LLX:-20, LLY:5, URX:-10, URY:15}},
+		{HiResBoundingBox: &document.Box{LLX:100, LLY:-30, URX:120, URY:-10}},
+		{},
+	}
+	info := document.Info{PageDetails: pages}
+	for _, options := range []Options{{}, {DPI: 144}, {Width: 20}, {Height: 11}, {Width: 20, Height: 11}} {
+		wantBounds := expandedPageBounds(info, documentBounds)
+		wantX, wantY, wantErr := pageRasterScale(info, documentBounds, options)
+		gotBounds, gotX, gotY, gotErr := documentRasterGeometry(info, documentBounds, options)
+		if (wantErr != nil) != (gotErr != nil) {
+			t.Fatalf("options %+v: errors separate=%v combined=%v", options, wantErr, gotErr)
+		}
+		if wantErr != nil {
+			continue
+		}
+		if gotBounds != wantBounds || gotX != wantX || gotY != wantY {
+			t.Fatalf("options %+v: geometry=(%+v,%v,%v), want (%+v,%v,%v)",
+				options, gotBounds, gotX, gotY, wantBounds, wantX, wantY)
+		}
+	}
+}
+
+
 func TestRenderPagesFullSelectionUsesNonRecursivePageBounds(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
