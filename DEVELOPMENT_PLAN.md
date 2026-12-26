@@ -6698,3 +6698,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: 4ee5662112ea1339a24a0e430255d7f9d5cd3485.
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. The benchmark-only change itself has not yet been gofmt'd or executed in a Go-capable environment. Run `gofmt -w render/render_test.go`, `go test ./... -json -timeout=300s`, and `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3` on this commit; compare opaque-pages with repeated-pages and unique-pages. Do not claim a measured performance gain until benchmark results exist.
 - Next: use local benchmark output to quantify opaque digest savings and assess whether unique-page digesting overhead warrants a streaming one-pass serializer design.
+
+
+## Increment 4288 — benchmark unique opaque PDF pages (2026-12-26)
+
+- Expanded BenchmarkBuildRasterPagesPDFMultiPage from three to four workloads: repeated transparent pages, unique transparent pages, repeated opaque pages, and unique opaque pages.
+- The new `opaque-unique-pages` case varies page pixel content while keeping alpha fully opaque. This separates the cost of digesting unique RGB payloads from the lazy-alpha path and makes it possible to compare unique-page costs with and without soft masks.
+- Existing benchmark dimensions, page count, deterministic pixel generation, allocation reporting, throughput, and PDF output-size metric are unchanged.
+- Commit: a2e590f52c990f3fc7555d27a73f168001616c7f.
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. This benchmark-only extension has not yet been gofmt'd or executed here. Run gofmt and the full test suite on this commit, then run `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3` to collect the four comparison points. No performance claim is made until measurements are available.
+- Next: compare opaque and transparent unique-page costs; if hashing dominates, investigate a one-pass digest-and-sample strategy that retains buffers only for unique resources and explicitly measure peak allocations.
