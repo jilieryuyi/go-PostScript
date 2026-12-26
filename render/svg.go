@@ -85,12 +85,9 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
-			pageSize, sizeErr := metadata.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
-			if sizeErr != nil {
-				pageSize, sizeErr = metadata.RasterDimensions(options.DPI, options.Width, options.Height)
-				if sizeErr != nil { return sizeErr }
-			}
-			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), float64(pageSize.Width), float64(pageSize.Height), surfaceBounds, pageBounds)
+			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, pageIndex, options, pageBounds)
+			if sizeErr != nil { return sizeErr }
+			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
 			if err != nil { return err }
 			selectedPages[pageIndex] = svg
 		}
@@ -107,12 +104,9 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		if selection.contains(finalIndex) {
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
-			pageSize, sizeErr := metadata.RasterDimensionsAt(finalIndex, options.DPI, options.Width, options.Height)
-			if sizeErr != nil {
-				pageSize, sizeErr = metadata.RasterDimensions(options.DPI, options.Width, options.Height)
-				if sizeErr != nil { return nil, info, sizeErr }
-			}
-			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), float64(pageSize.Width), float64(pageSize.Height), surfaceBounds, pageBounds)
+			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, finalIndex, options, pageBounds)
+			if sizeErr != nil { return nil, info, sizeErr }
+			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
 			selectedPages[finalIndex] = svg
 		}
@@ -122,6 +116,25 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
 	info.Pages = len(pages)
 	return pages, info, nil
+}
+
+// svgPageViewport keeps vector output in exact page-space units unless the
+// caller requests a raster resolution or explicit pixel dimensions. Raster
+// backends round their pixel extents; applying that rounding to a vector
+// viewport would discard fractional DSC HiResBoundingBox geometry.
+func svgPageViewport(info document.Info, pageIndex int, options Options, pageBounds document.Box) (float64, float64, error) {
+	if options.DPI == 0 && options.Width == 0 && options.Height == 0 {
+		if !finite(pageBounds.Width(), pageBounds.Height()) || pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+			return 0, 0, ErrInvalidOptions
+		}
+		return pageBounds.Width(), pageBounds.Height(), nil
+	}
+	size, err := info.RasterDimensionsAt(pageIndex, options.DPI, options.Width, options.Height)
+	if err != nil {
+		size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+		if err != nil { return 0, 0, err }
+	}
+	return float64(size.Width), float64(size.Height), nil
 }
 
 func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
@@ -155,7 +168,7 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 	transformScaleX := outputScaleX / scaleX
 	transformScaleY := outputScaleY / scaleY
 	translateX := (deviceBounds.LLX - pageBounds.LLX) * outputScaleX
-	translateY := (deviceBounds.URY - pageBounds.URY) * outputScaleY
+	translateY := (pageBounds.URY - deviceBounds.URY) * outputScaleY
 	if !finite(width, height, outputScaleX, outputScaleY, transformScaleX, transformScaleY, translateX, translateY) ||
 		width <= 0 || height <= 0 || outputScaleX <= 0 || outputScaleY <= 0 ||
 		transformScaleX <= 0 || transformScaleY <= 0 {
