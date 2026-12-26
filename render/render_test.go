@@ -2262,7 +2262,7 @@ showpage
 		var document struct {
 			Images []struct {
 				Href string `xml:"href,attr"`
-			} `xml:"image"`
+			} `xml:"g>image"`
 		}
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
@@ -2356,7 +2356,7 @@ showpage
 		var document struct {
 			Images []struct {
 				Href string `xml:"href,attr"`
-			} `xml:"image"`
+			} `xml:"g>image"`
 		}
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
