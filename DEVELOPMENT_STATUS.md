@@ -3115,3 +3115,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production change was needed: current rectangle construction preserves signed dimensions and computes all transformed corners before replacing the path; Save/Restore already preserve the documented path-exclusion behavior.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression tests have not been run here.
 - **Next:** add VM-level nested `gsave`/`grestore` coverage around failed `rectfill`/`rectstroke` and compare negative-dimension geometry across raster, SVG, and PDF output paths.
+
+
+## Increment 4350 — resolve VM test compile errors and cover nested restore (2026-12-26)
+
+- **Reported failure:** the user's build log identified stale VM test code using nonexistent `graphics.State.PaintOperations` and passing a value slice to `object.NewArray(int)`.
+- **Resolution verified on main:** commit `460c82d95bd24ee6ffbbad0727791b2e5fed2928` changed those calls to the existing `State.Operations()` accessor and `object.ArrayFrom([]object.Object)`. The current `vm/graphics_operator_test.go` contains neither invalid API usage. The failing log therefore corresponds to the earlier intermediate test commit `b8a675a`, before the corrective commit landed.
+- Added `TestGraphicsNestedSaveRestoreAfterFailedRectangleOperators` for both VM `rectfill` and `rectstroke`. It establishes two `gsave` levels, triggers transformed-coordinate overflow, checks `rangecheck`, retained operands, unchanged path and save depth, then executes two `grestore` operations and checks CTM/path/depth restoration.
+- No production code change was needed for this increment.
+- **Validation:** source-level API checks confirm the reported compile errors are fixed on current main. The new nested VM test has not been run in this session. The user-provided failed build was from the earlier intermediate revision; no local Go execution is available here.
+- **Next:** compare negative-dimension rectangle geometry through actual PostScript source execution and raster/SVG/PDF backends, then inspect any backend-specific path-orientation differences.
