@@ -438,16 +438,20 @@ func parseDSC(source []byte, info *Info) error {
 			if err != nil {
 				return fmt.Errorf("%w: PageBoundingBox: %v", ErrInvalidDSC, err)
 			}
-			if present && currentPage >= 0 && info.PageDetails[currentPage].BoundingBox == nil {
-				info.PageDetails[currentPage].BoundingBox = &box
+			if present && currentPage >= 0 {
+				if err := setDSCBox(&info.PageDetails[currentPage].BoundingBox, box, "PageBoundingBox"); err != nil {
+					return err
+				}
 			}
 		case "PageHiResBoundingBox":
 			box, present, err := parseBox(value, true)
 			if err != nil {
 				return fmt.Errorf("%w: PageHiResBoundingBox: %v", ErrInvalidDSC, err)
 			}
-			if present && currentPage >= 0 && info.PageDetails[currentPage].HiResBoundingBox == nil {
-				info.PageDetails[currentPage].HiResBoundingBox = &box
+			if present && currentPage >= 0 {
+				if err := setDSCBox(&info.PageDetails[currentPage].HiResBoundingBox, box, "PageHiResBoundingBox"); err != nil {
+					return err
+				}
 			}
 		case "BeginBinary":
 			count, err := strconv.ParseUint(value, 10, 64)
@@ -503,11 +507,19 @@ func parseDSC(source []byte, info *Info) error {
 		case "BoundingBox":
 			box, present, err := parseBox(value, false)
 			if err != nil { return fmt.Errorf("%w: BoundingBox: %v", ErrInvalidDSC, err) }
-			if present && info.BoundingBox == nil { info.BoundingBox = &box }
+			if present {
+				if err := setDSCBox(&info.BoundingBox, box, "BoundingBox"); err != nil {
+					return err
+				}
+			}
 		case "HiResBoundingBox":
 			box, present, err := parseBox(value, true)
 			if err != nil { return fmt.Errorf("%w: HiResBoundingBox: %v", ErrInvalidDSC, err) }
-			if present && info.HiResBoundingBox == nil { info.HiResBoundingBox = &box }
+			if present {
+				if err := setDSCBox(&info.HiResBoundingBox, box, "HiResBoundingBox"); err != nil {
+					return err
+				}
+			}
 		case "Pages":
 			if value != "(atend)" {
 				fields := strings.Fields(value)
@@ -544,6 +556,18 @@ func parseDSC(source []byte, info *Info) error {
 	if !pagesDeclared && len(info.PageDetails) > 0 {
 		info.Pages = len(info.PageDetails)
 	}
+	return nil
+}
+
+func setDSCBox(target **Box, box Box, key string) error {
+	if *target != nil {
+		if **target != box {
+			return fmt.Errorf("%w: conflicting %s declarations", ErrInvalidDSC, key)
+		}
+		return nil
+	}
+	copy := box
+	*target = &copy
 	return nil
 }
 
