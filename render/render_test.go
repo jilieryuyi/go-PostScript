@@ -25497,3 +25497,33 @@ func BenchmarkPageSelectionIndicesSparseVsAll(b *testing.B) {
 }
 
 var pageSelectionIndicesBenchmarkSink []int
+
+
+func benchmarkPageSelectionDescendingSpec(rangeCount int) string {
+	var spec strings.Builder
+	for index := rangeCount - 1; index >= 0; index-- {
+		if spec.Len() > 0 {
+			spec.WriteByte(',')
+		}
+		// Descending odd page numbers force the parser's sort index to
+		// reorder the caller's ranges while preserving output order.
+		spec.WriteString(strconv.Itoa(index*2 + 1))
+	}
+	return spec.String()
+}
+
+func BenchmarkParsePageSelectionDescendingRanges(b *testing.B) {
+	for _, rangeCount := range []int{16, 256, 4096} {
+		b.Run(strconv.Itoa(rangeCount), func(b *testing.B) {
+			spec := benchmarkPageSelectionDescendingSpec(rangeCount)
+			b.ReportAllocs()
+			b.SetBytes(int64(len(spec)))
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				if _, err := parsePageSelection(spec); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
