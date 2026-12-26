@@ -1,3 +1,13 @@
+## 2026-12-26 — Increment 4490: bound PDF object-validation benchmark to xref
+
+- Reviewed the uploaded `test-results.log` from the user's Windows/amd64 run (Go 1.26.4, Intel Core i5-8500).
+- Confirmed `go test ./... -json -timeout=300s` completed successfully for all packages and `go vet ./...` returned without diagnostics.
+- Confirmed the raster PDF benchmark group passed. Repeated-page raster PDF output was 194,395 bytes versus 773,446 bytes for unique pages; the large opaque case was 766,445 versus 3,061,641 bytes; the large translucent case was 3,153,373 versus 12,610,384 bytes.
+- Confirmed all resize benchmarks passed after the earlier pixel-limit correction. Direct-region resize measured about 8.0 ms, 1.16 MB/op, 5 allocs/op; crop-then-resize about 12.6 ms, 3.72 MB/op, 8 allocs/op.
+- The next benchmark group exposed a fixture-boundary error in `BenchmarkPDFRasterObjectValidation`: the benchmark passed the entire PDF to `validatePDFWrittenObjects`, whose contract is to validate only the indirect-object section and reject trailing xref/trailer bytes. Consequently, the final object's measured extent ended at `%%EOF`.
+- Changed both written-object validation calls to use `pdf[:xrefOffset]`; retained the full PDF for object-reference and xref validation. Committed as `ed50179f24393646fe35382041ae5bf19a779d42`.
+- The uploaded run stopped at this benchmark under `set -e`, so vector resource-reuse benchmarks were not run. No post-fix test result is claimed; rerun is required.
+
 ## 2026-12-26 — Increment 4469: verify rendered page counts ignore DSC hints
 
 - Inspected `RenderPages` and `RenderPDFPageSelection`. Both collect pages as the interpreter delivers them and set the returned `Info.Pages` from the actual output slice; the DSC page-count hint is not used to size those collections.
