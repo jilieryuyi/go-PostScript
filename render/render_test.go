@@ -7508,6 +7508,42 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("image sample mismatch diagnostic = %v; want exact first differing byte", mismatchErr)
 	}
 
+	mutateSameLength := func(oldValue, newValue string) []byte {
+		t.Helper()
+		if len(oldValue) != len(newValue) {
+			t.Fatalf("test mutation changes length: %q -> %q", oldValue, newValue)
+		}
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("test mutation %q was not found", oldValue)
+		}
+		return mutated
+	}
+	invalidSoftMasks := []struct {
+		name string
+		pdf  []byte
+	}{
+		{
+			name: "soft-mask dimensions differ from parent image",
+			pdf: mutateSameLength("/Width 1 /Height 1 /ColorSpace /DeviceGray", "/Width 2 /Height 1 /ColorSpace /DeviceGray"),
+		},
+		{
+			name: "soft-mask reference targets a font object",
+			pdf: mutateSameLength("/SMask 8 0 R", "/SMask 9 0 R"),
+		},
+		{
+			name: "soft-mask decoded alpha differs from source",
+			pdf: mutateSameLength(string(alphaSamples), string(compressSamples([]byte{127}))),
+		},
+	}
+	for _, test := range invalidSoftMasks {
+		t.Run(test.name, func(t *testing.T) {
+			if err := validatePDFResourceObjectTypes(test.pdf, objectOffsets, resources, len(test.pdf)); err == nil {
+				t.Fatal("invalid soft-mask resource was accepted")
+			}
+		})
+	}
+
 	mutatePageTree := func(oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
 		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)

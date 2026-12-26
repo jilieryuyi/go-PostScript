@@ -1652,3 +1652,13 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Added direct image-resource validation tests for DeviceRGB and DeviceGray with valid alpha planes, mismatched RGB/gray sample arrays, short alpha planes, zero dimensions, integer sample-count overflow, and duplicate resource names.
 - **Validation pending:** user-reported full-suite pass applies to parent commit e1af229c. Run the two focused tests and `go test ./... -json -timeout=300s` on this revision; run `go vet ./...` as a separate check. GitHub-only editing did not execute Go tests.
 - Next: extend PDF image stream checks to verify emitted Flate streams against declared dimensions and soft-mask references across multiple pages.
+
+
+
+## Increment 4549 — soft-mask object graph regression checks
+
+- Extended the hand-built valid PDF fixture in `TestValidatePDFResourceObjectTypes` with same-length corruptions so object offsets remain authoritative while individual soft-mask invariants are isolated.
+- Added rejection cases for a soft-mask whose dimensions differ from its parent RGB image, an `/SMask` reference redirected to a font object, and a valid Flate stream whose decoded alpha sample differs from the source alpha plane.
+- These cases exercise the existing production checks for mask dimensions, indirect-object role/type, and decoded alpha equality without weakening PDF acceptance.
+- **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 57e2a893. Run `go test ./render -run '^TestValidatePDFResourceObjectTypes$' -count=1`, then the full suite and `go vet ./...` on this revision. GitHub-only editing did not execute Go tests.
+- Next: test soft-mask reuse and image-object reuse when RGB data is identical but alpha data differs, including page-local references.
