@@ -16671,5 +16671,5 @@ The initial inventory note overstated the object package production-file count. 
 
 - Added a 2×2, 2-bit packed DeviceRGB ImageType 1 EPS fixture with independently byte-aligned rows (`1b 90 c6 c0`) and per-channel fractional Decode ranges.
 - Added PNG/SVG embedded PNG pixel assertions, JPEG tolerance checks, and exact PDF DeviceRGB stream validation.
-- Test commit: `a8abd1645a399ec8090896dcf9646f7d97276377`.
+- Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88` (follow-up commit corrects escaped EPS fixture newlines).
 - Increment 4263 packed DeviceGray and Increment 4264 packed DeviceRGB tests are both pending execution; no Go test result is claimed for either new test.
