@@ -5643,3 +5643,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verified against GitHub: `main` points at `b5a302c651796d592e2759dee3aaac5a04229f95`; the renderer correction is present in commit `773af1d2261baae293cba7d740bb50ea084df1df`, the transform regression assertion is present in `bc7c7f24413d410956fd78ba1bfe6c56cdbdafb4`, and the page-height follow-up is in `ef353ac47bf818c595e4c02dde16eb64d11860a6`.
 - The reported run also emits only the two original path-data assertion failures; the current committed test includes an additional required transform fragment. This is strong evidence that the test was run against an older checkout or a different branch/worktree, not the current GitHub `main`.
 - No speculative renderer change is made for this report: changing code that already contains the expected path normalization would duplicate the existing fix and risk altering correct clipping behavior. Synchronize the test checkout to `main` at or beyond `b5a302c651796d592e2759dee3aaac5a04229f95`, then rerun the focused regression. Validation on the user's runtime remains unconfirmed.
+
+
+## Increment 4186 — SVG image clip curve-coordinate regression coverage
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the synchronized `main` checkout after the nested-image clipping correction. This is recorded as user-provided test evidence, not as a test executed by the GitHub editing environment.
+- Added focused tests for `svgImageClipPathData`: cubic Bezier start/control/end coordinates are converted to PostScript Y-up serialization coordinates; the source point and segment slices remain unchanged; zero, negative, NaN, and infinite surface heights are rejected; and non-finite path coordinates are rejected.
+- Kept the tests in the existing `render/render_test.go` module test file, avoiding a new test file.
+- Commit: `8ba3645a20f0cb6c03bada190452921664eb3a58`.
+- Validation status: the full suite passed before this incremental test-only change according to the user. The newly added focused tests have not yet been executed in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSVGImageClipPathData' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: after validating these tests, extend the real-file regression matrix to asymmetric and curved nested image clips and compare SVG output geometry with PDF clipping behavior. Continue prioritizing conversion fidelity and real PS/EPS samples; statement coverage remains a non-blocking quality target.
