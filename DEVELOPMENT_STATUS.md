@@ -1,3 +1,12 @@
+## Increment 4507 — apply rectstroke matrix scale to the stroke pen
+
+- **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
+- `RectStrokeManyWithMatrix` now scales the recorded/raster stroke width by the optional matrix's geometric-mean linear scale, in addition to using the composed stroke CTM for dash segmentation.
+- Uniform scale, rotation, and reflection are represented exactly by this scalar width adjustment. Anisotropic scale/shear still use a geometric-mean raster approximation; exact transformed pen outlines remain future work.
+- The caller's configured line width, current path, and CTM are restored after the temporary rectangle stroke.
+- Added `TestRectStrokeManyWithMatrixScalesRasterPen` to verify a 2× optional scale doubles the recorded line width and paints the corresponding outer raster edge.
+- **Validation:** no Go command was run in the GitHub editing environment. Run `gofmt -w graphics/state.go graphics/state_test.go`, the focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` locally. This increment is not yet verified.
+
 ## Validation update — Increment 4496
 
 - **Status:** USER-REPORTED FULL-SUITE PASS.
