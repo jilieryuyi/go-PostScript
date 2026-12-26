@@ -6619,3 +6619,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Regression-test commit: 43292f2f5bf729257e5352f79fbd24a56ec19b22.
 - Validation: GitHub-only editing session; no Go tests, gofmt, or benchmarks were executed here. Run gofmt -w render/pdf.go render/render_test.go, go test ./... -json -timeout=300s, then the multipage image benchmark with -benchmem.
 - Next: if green, compare benchmark results and inspect PDF stream compression/output buffering before further optimizations. No conversion output semantics are intentionally changed.
+
+
+## Increment 4282 — verify DeviceGray resource deduplication through PDF paint events (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passes on the preceding DeviceGray fingerprint fix.
+- Extended coverage beyond the digest helper: two distinct RGBA source images with identical serialized DeviceGray samples but different unused green/blue channels are submitted as separate paint events. The renderer must retain one gray XObject and emit two `/Im1 Do` placements.
+- This validates the practical effect of the previous fingerprint correction at the image-resource collection boundary, including preservation of each placement operation.
+- Regression test commit: bdcebd7bcd6a602d887237b2a150855239472376.
+- Validation: this GitHub-only session did not run gofmt or Go tests. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestPDF(ReusesDeviceGrayImagesWithDifferentUnusedRGBChannels|GrayImagePixelsDigestMatchesSerializedSamples)$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: after validation, examine raster PDF page resource allocation: unlike vector PDF pages, current raster-page assembly allocates one image and optional soft mask per page without cross-page deduplication. Determine whether a safe shared-object implementation is warranted, with page-local references and transparency isolation tests.
