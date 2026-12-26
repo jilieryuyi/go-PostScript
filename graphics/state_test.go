@@ -3893,3 +3893,26 @@ func TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence
 	}
 }
 
+
+
+func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
+	surface, err := raster.NewSurface(28, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(Matrix{A:2, D:3}); err != nil { t.Fatal(err) }
+	if err := state.SetLineWidth(2); err != nil { t.Fatal(err) }
+	if err := state.SetLineCap(0); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(2, 4); err != nil { t.Fatal(err) }
+	if err := state.LineTo(10, 4); err != nil { t.Fatal(err) }
+	if err := state.Stroke(); err != nil { t.Fatal(err) }
+
+	// The horizontal path is scaled by three in Y. A two-unit user-space
+	// stroke therefore spans six device pixels, not two.
+	if got := surface.RGBA().RGBAAt(10, 9).A; got == 0 {
+		t.Fatal("affine stroke omitted a pixel inside its transformed width")
+	}
+	if got := surface.RGBA().RGBAAt(10, 8).A; got != 0 {
+		t.Fatalf("affine stroke painted outside its transformed width: alpha=%d", got)
+	}
+}
