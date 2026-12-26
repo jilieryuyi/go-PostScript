@@ -1,3 +1,12 @@
+## Increment 4486 — fuzz raster dimension arithmetic
+
+- **Status:** RASTER GEOMETRY FUZZ TARGET COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; NEW TARGET VALIDATION PENDING.
+- Added `FuzzRasterDimensions` for document-level and page-level raster sizing. Seed cases cover ordinary and explicit dimensions, high DPI, extreme finite coordinates, subnormal page dimensions, NaN/Inf DPI, and negative dimensions.
+- The property under test is that any successful calculation returns strictly positive pixel dimensions; malformed bounds/options may return the documented error but must not panic. The target exercises both `Info.RasterDimensions` and `Info.RasterDimensionsAt`.
+- This is test-only hardening; production conversion behavior is unchanged. The earlier DOS EPS extraction fuzz target remains in place.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The newly added raster fuzz seeds and fuzz campaign have not been run in this editing environment.
+- **Next:** run `gofmt -w document/document_test.go`, both document fuzz seed targets, and bounded 30-second campaigns for `FuzzExtractPostScriptDOSHeader` and `FuzzRasterDimensions`, then rerun the full suite. Once validated, return to real PS/EPS conversion fidelity and collect the outstanding PDF resource-sharing benchmark baseline.
+
 ## Increment 4485 — fuzz DOS EPS container extraction boundaries
 
 - **Status:** FUZZ REGRESSION TARGET COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; NEW TARGET VALIDATION PENDING.
