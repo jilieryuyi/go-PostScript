@@ -604,6 +604,34 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestPDFAffineStrokeComposesWithPageTransform(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 2, VectorLineWidth: 1, StrokeCTM: graphics.Matrix{A: 2, D: 1},
+	}
+	events := []paintEvent{{paint: &operation}}
+	content, _, _, err := pdfContentOrderedWithImagesForPage(
+		events, 20, 20,
+		document.Box{LLX: 10, LLY: 20, URX: 50, URY: 60},
+		document.Box{LLX: 0, LLY: 0, URX: 100, URY: 100},
+	)
+	if err != nil {
+		t.Fatalf("pdfContentOrderedWithImagesForPage: %v", err)
+	}
+	pdf := string(content)
+	pageMatrix := "2.000000 0 -0?  "
+	_ = pageMatrix
+	pageIndex := strings.Index(pdf, "2.000000 0 -2.000000 10.000000 60.000000 cm")
+	strokeIndex := strings.Index(pdf, "2.000000 0 0 1.000000 0 0 cm")
+	if pageIndex < 0 || strokeIndex < 0 || pageIndex >= strokeIndex {
+		t.Fatalf("PDF did not apply page transform before stroke CTM: %s", pdf)
+	}
+	if !strings.Contains(pdf, "1.000000 3.000000 m\n5.000000 3.000000 l") {
+		t.Fatalf("PDF did not preserve local stroke coordinates: %s", pdf)
+	}
+}
+
 func TestPDFAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
