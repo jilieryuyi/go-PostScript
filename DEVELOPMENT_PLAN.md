@@ -31496,3 +31496,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the focused cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass validates the preceding Increment 4755 revision, not these new cancellation-boundary changes.
 - **Rationale:** VM execution already observes context cancellation between PostScript operations, but selected-page callbacks may perform expensive surface cloning and raster encoding. Checking only before parsing and during VM execution can allow a cancellation triggered inside a page-delivery callback to be reported as success. The new checks make cancellation observable at both page-delivery paths without changing nil-context behavior.
+
+
+## Increment 4757 — propagate cancellation through SVG serialization (2026-12-27)
+
+- [x] Wrap the single-document SVG output writer with a context-aware writer that stops forwarding writes as soon as the render context is canceled.
+- [x] Check cancellation before and after serializing each selected `showpage` page and the final undelivered page in the multi-page SVG path.
+- [x] Add a regression proving that a cancellation triggered by the first underlying SVG write prevents subsequent writes from reaching the destination.
+- [ ] Run the focused SVG/context-cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates Increments 4756 and 4757; neither is represented as test-validated.
+- **Rationale:** Raster selected-page delivery now checks cancellation around callbacks, but single-document SVG output could continue writing a large vector document after cancellation, and multi-page SVG generation lacked page-boundary checks. The context-aware writer prevents further destination writes, while page-boundary checks make multi-page SVG cancellation visible between page serializations.
