@@ -4243,8 +4243,35 @@ func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
 		t.Fatalf("RenderPNG with sheared image matrix: %v", err)
 	}
-	if _, err := png.Decode(bytes.NewReader(pngOutput.Bytes())); err != nil {
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
 		t.Fatalf("decode raster PNG with sheared image matrix: %v", err)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG with sheared image matrix: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode raster JPEG with sheared image matrix: %v", err)
+	}
+	if jpegImage.Bounds().Size() != pngImage.Bounds().Size() {
+		t.Fatalf("JPEG bounds = %v; PNG bounds = %v", jpegImage.Bounds(), pngImage.Bounds())
+	}
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			pngPixel := color.RGBAModel.Convert(pngImage.At(x, y)).(color.RGBA)
+			if pngPixel.A == 0 {
+				continue
+			}
+			jpegPixel := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			if absInt(int(jpegPixel.R)-int(pngPixel.R)) > 45 ||
+				absInt(int(jpegPixel.G)-int(pngPixel.G)) > 45 ||
+				absInt(int(jpegPixel.B)-int(pngPixel.B)) > 45 {
+				t.Errorf("JPEG pixel (%d,%d) = %+v; PNG reference = %+v", x, y, jpegPixel, pngPixel)
+			}
+		}
 	}
 
 	var svgOutput bytes.Buffer
@@ -12518,4 +12545,11 @@ func TestRenderEPSAccentedGlyphRasterizesDiacritic(t *testing.T) {
 	if accentedInk <= baseInk {
 		t.Fatalf("Aacute raster ink = %d pixels; want more than base A (%d)", accentedInk, baseInk)
 	}
+}
+
+func absInt(value int) int {
+	if value < 0 {
+		return -value
+	}
+	return value
 }
