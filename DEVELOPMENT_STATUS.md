@@ -1,3 +1,13 @@
+## Increment 4473 — reduce PDF serializer page metadata copies
+
+- **Status:** SERIALIZER METADATA COPY REDUCTION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Replaced the full `[]pdfVectorPage` shallow copy in `buildVectorPagesPDF` with a compact `[]map[string]pdfFontResource` snapshot. The serializer only read the copied page slice later to retrieve the already-cloned font maps; it did not need duplicate page content, image-slice headers, dimensions, or event-slice headers.
+- Kept per-page font-map cloning intact because serialization assigns PDF-local ToUnicode object numbers and must not mutate caller-owned font resources.
+- Added `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` to verify the caller's ToUnicode object number, CMap bytes, and encoding remain unchanged.
+- This reduces serializer metadata allocation proportional to page count without changing PDF object numbering, resource references, page order, or stream contents. It does not remove the separate image-resource slice copies, which carry serialization-local object numbers and require a distinct design to avoid mutating caller input.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. The GitHub editing environment cannot execute Go tests, gofmt, or allocation benchmarks; current changes remain pending local validation.
+- **Next:** run the full suite and `BenchmarkBuildVectorPagesPDFCombinedResources -benchmem` across 4/64/256 pages. Then evaluate whether page image-resource copies can be replaced by compact per-page references without retaining redundant image metadata or mutating caller-owned resources.
+
 ## Increment 4472 — share PDF image sample buffers incrementally
 
 - **Status:** INCREMENTAL CROSS-PAGE SAMPLE SHARING AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
