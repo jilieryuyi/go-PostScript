@@ -10692,7 +10692,7 @@ func TestResizePageRegionPrecomputedSamplingMatchesReference(t *testing.T) {
 	}
 }
 
-func BenchmarkResizePageRegion(b *testing.B) {
+func BenchmarkResizePageRegionDirectVsCrop(b *testing.B) {
 	source, err := raster.NewSurface(1024, 1024)
 	if err != nil {
 		b.Fatalf("NewSurface: %v", err)
