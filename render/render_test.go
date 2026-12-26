@@ -17537,3 +17537,138 @@ func TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin(t *tes
 		t.Fatal("compact selected JPEG page 2 differs from full-render page 2")
 	}
 }
+
+
+func TestBuildVectorPagesPDFFontResourcesScaleAcrossManyPages(t *testing.T) {
+	const pageCount = 128
+	makePages := func(unique bool) []pdfVectorPage {
+		pages := make([]pdfVectorPage, pageCount)
+		for pageIndex := range pages {
+			cmap := []byte("begincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")
+			if unique {
+				cmap = []byte(fmt.Sprintf("begincmap\n%% page-specific-%03d\nendcmap", pageIndex))
+			} else {
+				cmap = append(cmap, []byte("endcmap")...)
+			}
+			name := fmt.Sprintf("F%03d", pageIndex+1)
+			pages[pageIndex] = pdfVectorPage{
+				content: []byte(fmt.Sprintf("BT /%s 12 Tf <41> Tj ET\n", name)),
+				fonts: map[string]pdfFontResource{
+					name: {BaseFont: "Helvetica", ToUnicode: cmap},
+				},
+			}
+		}
+		return pages
+	}
+	objectBody := func(pdf []byte, number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontObject := func(pdf []byte, pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pdf, pageObject)
+		prefix := "/Font << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no font %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font %s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+
+	t.Run("identical-font-and-ToUnicode-payloads", func(t *testing.T) {
+		pdf, err := buildVectorPagesPDF(makePages(false), 100, 100)
+		if err != nil {
+			t.Fatalf("build repeated-font PDF: %v", err)
+		}
+		wantObject := fontObject(pdf, 3, "F001")
+		for pageIndex := 1; pageIndex < pageCount; pageIndex++ {
+			name := fmt.Sprintf("F%03d", pageIndex+1)
+			if got := fontObject(pdf, 3+2*pageIndex, name); got != wantObject {
+				t.Fatalf("page %d font object = %d, want shared object %d", pageIndex+1, got, wantObject)
+			}
+		}
+		if got := bytes.Count(pdf, []byte("/Type /Font")); got != 1 {
+			t.Fatalf("font object definitions = %d, want 1", got)
+		}
+		if got := bytes.Count(pdf, []byte("begincmap")); got != 1 {
+			t.Fatalf("ToUnicode CMap definitions = %d, want 1", got)
+		}
+	})
+	t.Run("page-unique-ToUnicode-payloads", func(t *testing.T) {
+		pdf, err := buildVectorPagesPDF(makePages(true), 100, 100)
+		if err != nil {
+			t.Fatalf("build unique-font PDF: %v", err)
+		}
+		seen := make(map[int]struct{}, pageCount)
+		for pageIndex := 0; pageIndex < pageCount; pageIndex++ {
+			name := fmt.Sprintf("F%03d", pageIndex+1)
+			number := fontObject(pdf, 3+2*pageIndex, name)
+			if _, exists := seen[number]; exists {
+				t.Fatalf("page %d unexpectedly reuses font object %d", pageIndex+1, number)
+			}
+			seen[number] = struct{}{}
+		}
+		if got := bytes.Count(pdf, []byte("/Type /Font")); got != pageCount {
+			t.Fatalf("font object definitions = %d, want %d", got, pageCount)
+		}
+		if got := bytes.Count(pdf, []byte("begincmap")); got != pageCount {
+			t.Fatalf("ToUnicode CMap definitions = %d, want %d", got, pageCount)
+		}
+	})
+}
+
+// BenchmarkBuildVectorPagesPDFFontResources isolates cross-page font and
+// ToUnicode resource allocation from PostScript execution and image encoding.
+func BenchmarkBuildVectorPagesPDFFontResources(b *testing.B) {
+	for _, pageCount := range []int{4, 64, 256} {
+		for _, unique := range []bool{false, true} {
+			name := fmt.Sprintf("pages-%d/", pageCount)
+			if unique {
+				name += "unique-fonts-and-cmaps"
+			} else {
+				name += "repeated-fonts-and-cmaps"
+			}
+			b.Run(name, func(b *testing.B) {
+				pages := make([]pdfVectorPage, pageCount)
+				for pageIndex := range pages {
+					cmap := []byte("begincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\nendcmap")
+					if unique {
+						cmap = []byte(fmt.Sprintf("begincmap\n%% page-specific-%03d\nendcmap", pageIndex))
+					}
+					fontName := fmt.Sprintf("F%03d", pageIndex+1)
+					pages[pageIndex] = pdfVectorPage{
+						content: []byte(fmt.Sprintf("BT /%s 12 Tf <41> Tj ET\n", fontName)),
+						fonts: map[string]pdfFontResource{
+							fontName: {BaseFont: "Helvetica", ToUnicode: cmap},
+						},
+					}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				var outputBytes int
+				for iteration := 0; iteration < b.N; iteration++ {
+					pdf, err := buildVectorPagesPDF(pages, 612, 792)
+					if err != nil {
+						b.Fatalf("buildVectorPagesPDF: %v", err)
+					}
+					outputBytes = len(pdf)
+				}
+				b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
+			})
+		}
+	}
+}
