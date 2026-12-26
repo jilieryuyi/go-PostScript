@@ -137,6 +137,7 @@ func TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends(t *t
 [1 0.5 0.25 1 2 1] concat
 newpath 0 0 moveto 20 0 lineto 20 10 lineto 0 10 lineto closepath clip
 newpath 2 2 moveto 18 2 lineto 10 8 lineto closepath eoclip
+4 1 12 8 rectclip
 1 0 0 setrgbcolor
 2 setlinewidth
 1 setlinecap
@@ -175,11 +176,14 @@ newpath 0 5 moveto 20 5 lineto stroke
 		t.Fatalf("RenderSVG nested affine dashed EPS: %v", err)
 	}
 	svg := svgOutput.String()
-	if got := strings.Count(svg, "<clipPath id="); got != 2 {
-		t.Fatalf("SVG clip path count = %d; want two chained affine clip regions: %s", got, svg)
+	if got := strings.Count(svg, "<clipPath id="); got != 3 {
+		t.Fatalf("SVG clip path count = %d; want three chained affine clip regions: %s", got, svg)
 	}
 	if !strings.Contains(svg, "clip-rule=\"evenodd\"") {
 		t.Fatalf("SVG omitted even-odd rule for the inner EPS clip: %s", svg)
+	}
+	if got := strings.Count(svg, "clip-path=\"url(#clip-"); got != 2 {
+		t.Fatalf("SVG clip-chain reference count = %d; want two references linking three clips: %s", got, svg)
 	}
 	if !strings.Contains(svg, "clip-path=\"url(#clip-") {
 		t.Fatalf("SVG did not chain the inner clip to the outer clip: %s", svg)
@@ -209,8 +213,8 @@ newpath 0 5 moveto 20 5 lineto stroke
 			evenOddClips++
 		}
 	}
-	if nonzeroClips != 1 || evenOddClips != 1 {
-		t.Fatalf("PDF clip operators W/W* = %d/%d; want one of each: %v", nonzeroClips, evenOddClips, operators)
+	if nonzeroClips != 2 || evenOddClips != 1 {
+		t.Fatalf("PDF clip operators W/W* = %d/%d; want two nonzero and one even-odd clip: %v", nonzeroClips, evenOddClips, operators)
 	}
 	if !containsString(operators, "cm") || !containsString(operators, "S") {
 		t.Fatalf("PDF omitted affine transform or explicit dashed stroke path: %v", operators)
