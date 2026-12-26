@@ -47,19 +47,18 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 ## Current verification checkpoint
 
-The latest source changes for Increment 4520 are `c1a4a70308f74bbb07aacc2602194a3e60c13334` and `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`. SVG clip IDs now retain the established short form for single-pass paints, while combined fill/stroke paints use separate namespaces. The non-uniform dash and non-zero-origin EPS SVG regressions now assert the local path together with its affine matrix rather than comparing untransformed path coordinates. These are source/test changes only: no local Go tests or vet were run, and no completed CI run was available. The latest user run reported eight failing tests (only three shown) plus an independent linker failure opening an artifact under `E:\\go-build`; the five omitted test failures still need classification.
+The latest source/test commits for Increment 4520 are `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`, and follow-up `818c4e8ec112003f5e0e6e77b0e1f155b67dfcc0`. SVG fill-only clipping uses the established short page-local IDs, stroke-only clipping keeps its stroke namespace, and combined fill/stroke passes remain independently namespaced. Dash and non-zero-origin EPS SVG tests now check the local path and its affine matrix together. These changes remain unverified by execution.
 
-Next action: run the focused SVG dash, compound page-local clipping, and non-zero-origin EPS geometry tests, then `go test ./... -json -timeout=300s` and `go vet ./...` with a stable writable Go build cache. Resolve the five omitted failures from their exact logs before expanding PS/EPS corpus fidelity.
+Increment 4521 changed CI concurrency from a unique group per commit to one group per branch, retaining an active run and only the newest pending revision. At inspection, the latest 100 GitHub Actions runs for `main` were all queued and none had started. This is hosted-runner scheduling blockage; there is no test outcome to report. The user-provided run had eight failures overall, only three detailed, plus an independent `object.test` linker error under `E:\\go-build`; the five omitted test failures remain unclassified.
 
-## Increment 4520 — reconcile SVG affine geometry and page-local clip IDs
+Next action: allow the latest branch-head CI run to start, then inspect its complete test log. In parallel, obtain the missing five failure logs from the user's local run and rerun with a stable writable Go build cache. Do not claim validation from queued workflow runs.
 
-- Preserve the established short page-local clip identifiers for fill-only SVG paints, the existing stroke namespace for stroke paints, and separate namespaces when a combined fill/stroke operation emits distinct clip chains.
-- Treat inverse-mapped SVG stroke paths and their affine transform as one geometry contract. Dash assertions must validate the local path and matrix together.
-- Validate non-zero-origin EPS normalization through the page affine matrix and viewport, not by requiring the source path to be rewritten into device coordinates.
-- Fix the three reported SVG assertions/clip-ID issues while retaining the independent linker-cache failure as an environment blocker.
-- Acceptance: focused `TestVectorDashRunsRespectNonUniformCTM`, `TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage`, `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`; full `go test ./... -json -timeout=300s`; `go vet ./...`.
-- Commits: `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `818c4e8ec112003f5e0e6e77b0e1f155b67dfcc0`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`.
-- Validation pending. Eight user-reported failures were supplied, but only three logs are present; the other five remain unclassified. The `object.test` linker failure under `E:\\go-build` is separate and no test pass is claimed.
+## Increment 4521 — bound per-branch CI queue growth
+
+- Change Go CI concurrency from a distinct group per commit to one group per branch, with `cancel-in-progress: false`. This lets an active run finish and keeps only the newest pending run, avoiding unbounded queues during rapid direct-to-main development.
+- Motivation: inspection found the latest 100 main-branch Actions runs all queued, with no jobs started. The previous `github.sha` group prevented GitHub from coalescing pending runs.
+- Commit: `ddd314fdcf86aefd3a483e23973141b8e7051fe6`.
+- Validation pending: wait for the latest head workflow to start and inspect test logs; queued is not a pass or fail.
 
 ## Historical implementation increments
 
