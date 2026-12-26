@@ -1,3 +1,12 @@
+## Increment 4508 — correct rectstroke vector regression expectations
+
+- **Status:** TEST FIXES COMMITTED; LOCAL VALIDATION PENDING.
+- User-reported failures exposed two invalid SVG assertions: a translation-only optional matrix does not alter the rectangle path, stroke width, or dash metric, so it cannot be required to change serialized output. The rectangle-array vector test now uses a uniform scale matrix and checks the resulting doubled SVG stroke width.
+- The scalar rectstroke matrix regression now asserts the expected scaled SVG pen width explicitly rather than relying only on whole-document inequality.
+- The optional-matrix dash fixture now uses a longer rectangle so the scaled dash metric produces multiple visible on-runs; the prior 4-by-2 rectangle was too short to guarantee additional path segments.
+- The existing graphics-layer regression still checks the effective stroke width and caller line-width restoration.
+- **Validation:** Go tests were not run in the GitHub editing environment. Run gofmt and the focused render tests, then `go test ./... -json -timeout=300s` and `go vet ./...` locally.
+
 ## Increment 4507 — apply rectstroke matrix scale to the stroke pen
 
 - **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
