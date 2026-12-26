@@ -11312,3 +11312,87 @@ func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) 
 		t.Fatal("different page-local RGBA image samples produced identical embedded PNG resources")
 	}
 }
+
+
+func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T) {
+	samples := []color.NRGBA{
+		{R: 230, G: 70, B: 15, A: 128},
+		{R: 25, G: 160, B: 215, A: 64},
+	}
+	operations := make([]graphics.ImageOperation, len(samples))
+	events := make([]paintEvent, len(samples))
+	for index, sample := range samples {
+		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		pixels.Set(0, 0, sample)
+		operations[index] = graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1, TX: float64(index)},
+		}
+		events[index] = paintEvent{sequence: uint64(index + 1), image: &operations[index]}
+	}
+
+	svg, err := renderSVGDocumentWithViewport(events, 2, 1, "", 1)
+	if err != nil {
+		t.Fatalf("render SVG image resources: %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svg))
+	var svgSamples []color.NRGBA
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		var href string
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local == "href" {
+				href = attribute.Value
+				break
+			}
+		}
+		const prefix = "data:image/png;base64,"
+		if !strings.HasPrefix(href, prefix) {
+			t.Fatalf("SVG image href = %q; want embedded PNG", href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG PNG data URI: %v", decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode embedded SVG PNG: %v", decodeErr)
+		}
+		svgSamples = append(svgSamples, color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA))
+	}
+	if len(svgSamples) != len(samples) {
+		t.Fatalf("SVG image count = %d; want %d", len(svgSamples), len(samples))
+	}
+	for index, want := range samples {
+		if svgSamples[index] != want {
+			t.Errorf("SVG image %d sample = %+v; want %+v", index, svgSamples[index], want)
+		}
+	}
+
+	_, _, resources, err := pdfContentOrderedWithImages(events, 2, 1, 2, 1)
+	if err != nil {
+		t.Fatalf("build PDF image resources: %v", err)
+	}
+	if len(resources) != len(samples) {
+		t.Fatalf("PDF image resource count = %d; want %d", len(resources), len(samples))
+	}
+	for index, want := range samples {
+		resource := resources[index]
+		if !bytes.Equal(resource.RGB, []byte{want.R, want.G, want.B}) {
+			t.Errorf("PDF image %d RGB = %v; want [%d %d %d]", index, resource.RGB, want.R, want.G, want.B)
+		}
+		if !bytes.Equal(resource.Alpha, []byte{want.A}) {
+			t.Errorf("PDF image %d alpha = %v; want [%d]", index, resource.Alpha, want.A)
+		}
+	}
+}
