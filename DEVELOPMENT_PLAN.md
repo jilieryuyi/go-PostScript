@@ -1,3 +1,10 @@
+## Increment 4675 — tolerate affine endpoint round-off in closed dash seam regression (2026-12-27)
+
+- Correct the non-uniform-shear closed-seam test to compare transformed dash endpoints with a 1e-9 coordinate tolerance instead of exact Point equality.
+- Preserve exact seam-vertex uniqueness, expected run count and point count, endpoint order, and the requirement that a partial seam-crossing run remains open.
+- This is a test-oracle precision correction: the reported coordinates differ from the independently transformed expectations only by floating-point round-off; no production geometry is changed.
+- **Validation pending:** focused TestDashPathAffineClosedSeamOnAndOffTopology, full go test ./... -json -timeout=300s, and go vet ./... must be run on the updated main revision.
+
 ## Increment 4674 — preserve native cubic geometry across affine dash seams (2026-12-27)
 
 - Add a native closed-cubic regression under non-uniform shear and reflected shear CTMs, with a dash run that crosses the close-path seam.
