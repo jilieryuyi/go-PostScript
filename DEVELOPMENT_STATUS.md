@@ -4420,3 +4420,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This validates the defensive-copy contract consumed by SVG/PDF vector and image serialization paths.
 - **Status: COMMITTED; VALIDATION PENDING**. This session did not run Go tests.
 - Next: execute the focused graphics test and the full `go test ./... -json -timeout=300s` suite; after validation, investigate cross-backend image placement and alpha parity.
+
+
+## Increment 4631 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the nested clipping snapshot regression was committed.
+- [x] Regression covers `Operations`, `TextOperations`, and `ImageOperations`, including nested clip path points and cubic segment data.
+- **Increment 4631: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go execution is claimed by this session.
+- Next: inspect vector `Path` and `DashArray` snapshot ownership, then add focused tests if any gap remains.
