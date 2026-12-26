@@ -1926,3 +1926,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Preserve the original assertions for image clip references, page viewBoxes, and negative/positive page translations; no test is removed or weakened.
 - This is a compile-hygiene correction prompted by the reported package-level parser error at `render/render_test.go:13890`.
 - Validation pending: run `gofmt -w render/render_test.go`, the focused regression, then `go test ./... -json -timeout=300s` and `go vet ./...` on this commit. Do not claim runtime tests passed until executed.
+
+
+## Increment 4595 — normalize the exact failing SVG assertions
+
+- Normalize all four SVG attribute assertions inside `TestRenderMultiPageVectorImagesOutsideDocumentBounds` to escaped interpreted Go strings. The initial correction had matched earlier duplicate assertions elsewhere in the file; this follow-up scopes the change to the reported test itself.
+- The assertions still verify the embedded image clip reference, page-local SVG viewport, and both fractional-origin translations; behavior and expected values are unchanged.
+- Validation remains pending because this GitHub editing session has no attached local Go execution environment. Required next checks: `gofmt -w render/render_test.go`, focused render regression, `go test ./... -json -timeout=300s`, and `go vet ./...`.
