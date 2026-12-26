@@ -10440,3 +10440,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a capped 64 KiB capacity estimate to avoid repeated path-buffer growth on ordinary inputs without allocating proportionally to untrusted large path sizes.
 - Extended `BenchmarkSVGPathData` with append and fmt-reference variants for direct allocation/time comparison.
 - New code validation and benchmark execution remain pending.
+
+## 2026-12-27 — Increment 4554 EPS trailer HiResBoundingBox conversion
+
+- Added an end-to-end EPS regression with document BoundingBox and HiResBoundingBox declared as `(atend)` and resolved from `%%Trailer`.
+- Used a negative fractional HiRes origin and a distinct integer BoundingBox to assert HiRes precedence in the converter.
+- Verified resolved page bounds, raster paint, PNG dimensions at 144 DPI, JPEG dimensions, SVG viewport/fill, and PDF MediaBox/fill operators.
+- User-reported full-suite success applies to the preceding revision; gofmt, focused execution, and full-suite validation for this increment remain pending.
+- Plan: `docs/DEVELOPMENT_INCREMENT_4554.md`.
