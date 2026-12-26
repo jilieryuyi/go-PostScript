@@ -31239,3 +31239,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused bounds tests/benchmarks, the full suite, gofmt, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Expected complexity:** Explicit selection metadata traversal is proportional to selected pages (plus range count), rather than total document page count.
+
+
+## Increment 4742 — selection-aware shared raster resolution
+
+- [x] Route page-selection rendering through `pageRasterScaleForSelection` instead of calculating a shared scale for every page.
+- [x] Change the scale helper to traverse requested ranges directly; full-document rendering still evaluates every page.
+- [x] Add an end-to-end PNG regression where an unselected tiny page would otherwise inflate the shared scale beyond the selected render's pixel budget.
+- [x] Add a 100,000-page sparse-versus-all scale benchmark.
+- [ ] Run focused selection tests, the full suite, the benchmark, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Expected behavior:** Unselected page dimensions no longer increase the raster resolution or pixel budget required by a selected-page render.
