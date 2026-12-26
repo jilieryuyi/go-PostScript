@@ -3312,9 +3312,12 @@ func pdfFormatPreciseNumber(value float64) string {
 		// from its intended decimal. Keep the established six-place output
 		// for that representation noise, but never round meaningful
 		// sub-micro values or other genuine precision away.
-		magnitude := math.Abs(value)
-		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
-		if math.Abs(rounded-value) <= 8*ulp {
+		// A relative decimal tolerance also covers accumulated rounding
+		// across several arithmetic operations, where the final value may
+		// differ by more than a handful of ULPs. The tolerance is deliberately
+		// far below the smallest precision this serializer promises to retain.
+		tolerance := math.Max(1e-12, math.Abs(value)*1e-12)
+		if math.Abs(rounded-value) <= tolerance {
 			return formatted
 		}
 	}
