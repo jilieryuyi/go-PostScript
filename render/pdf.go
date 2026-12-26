@@ -3363,8 +3363,12 @@ func pdfFormatPreciseNumber(value float64) string {
 	if value == 0 {
 		return "0"
 	}
+	// At large magnitudes, a six-decimal string can parse back to the
+	// same float64 even when its decimal digits expose binary rounding noise.
+	// Skip this shortcut there and use shortest-round-trip formatting below.
 	formatted := fmt.Sprintf("%.6f", value)
-	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
+	if math.Abs(value) < 1e10 {
+		if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
 		// Arithmetic such as 19.67 + 6.67 can land one ULP away
 		// from its intended decimal. Keep the established six-place output
 		// for that representation noise, but never round meaningful
@@ -3374,8 +3378,9 @@ func pdfFormatPreciseNumber(value float64) string {
 		// an unbounded tolerance, while the relative term preserves tiny
 		// nonzero operands instead of rounding them to zero.
 		tolerance := math.Min(math.Abs(value)*1e-9, 1e-8)
-		if math.Abs(rounded-value) <= tolerance {
-			return formatted
+			if math.Abs(rounded-value) <= tolerance {
+				return formatted
+			}
 		}
 	}
 	// Fifteen significant digits suppress ordinary arithmetic tails for
