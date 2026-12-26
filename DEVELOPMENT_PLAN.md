@@ -1,9 +1,16 @@
+## Increment 4680 — verify positive-width stroke caps under singular CTMs (2026-12-27)
+
+- Add a rank-one affine transform whose source segment maps to a finite device-space line.
+- Compare raster output under the singular CTM with the equivalent directly specified device-space stroke.
+- Cover butt, round, and square caps at a nonzero line width, complementing Increment 4679's zero-width hairline coverage.
+- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+
 ## Increment 4679 — verify singular-CTM hairline fallback against device-space geometry (2026-12-27)
 
 - Add a singular rank-one CTM fixture whose transformed path is a finite device-space line.
 - Compare zero-width raster hairline output pixel-for-pixel with the equivalent directly specified device-space path.
 - Cover butt, round, and square caps to ensure the singular-transform fallback retains device-space hairline semantics.
-- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+- **Validation: COMPLETED (user-reported full suite)** — user confirms `go test ./... -json -timeout=300s` passes with this increment present on main. Focused tests were not independently executed in this session.
 
 ## Increment 4678 — preserve continuous closed EPS strokes across zero-length dash gaps (2026-12-27)
 
