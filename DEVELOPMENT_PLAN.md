@@ -1,3 +1,14 @@
+## Increment 4232 — Level 2 per-glyph text displacement operators (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing Increment 4231.
+- Identified a concrete PostScript text-fidelity gap: the graphics VM registered `show`, `ashow`, and `widthshow`, but not the Level 2 `xshow`, `yshow`, or `xyshow` operators.
+- Added `graphics.State.ShowWithDisplacements`, which validates the complete byte run and all per-glyph user-space offsets before painting, transforms each offset through the current CTM, emits independently positioned glyph operations, and advances the text cursor.
+- Registered VM implementations of `xshow`, `yshow`, and `xyshow`. They validate readable numeric arrays, require one displacement per character (two values per character for `xyshow`), preserve operands on validation errors, and consume operands only after successful rendering.
+- Added VM regressions for all three operators' glyph origins and final text positions, plus mismatched-array rejection and operand preservation.
+- Commits: `7101b71e0e4dd49e95aa164fd67310720b4702fd` (graphics implementation), `9295189dcaeda6798fb85fc6a719dad6c827f00f` (VM operators), `58ab2c0e0b8196c8d2a3c7450ab5cff83a73d58a` (tests), `68c48b5b1b83c33934d8ff8def71a28cc06b337e` (correct test expectations).
+- Validation: new code and tests have not been run in a Go runtime. Run `gofmt -w graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./graphics ./vm -run 'ShowWithDisplacements|ArrayShowOperators' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: add cross-backend EPS coverage for the three operators and verify SVG/PDF preserve their distinct glyph origins; then continue with other high-value Level 2 text operators only when a concrete rendering gap is identified.
+
 ## Increment 4231 — preserve caller operands on image DataSource type errors (2026-12-26)
 
 - Strengthened `TestImageDictionaryProcedureDataSourceRejectsNonStringChunks`: it now seeds a caller operand and makes the procedure leave an extra temporary value beneath a non-string chunk.
