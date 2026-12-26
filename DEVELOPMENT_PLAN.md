@@ -2339,3 +2339,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This keeps the integration test valid if PDF resource allocation changes (fonts, alpha states, images, or other objects may shift object numbers).
 - Commit: `371a0b90fb37196cfc8c7484c25f7f8e4539e023`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4636 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the PDF page-stream lookup was changed to follow each page dictionary's `/Contents` reference.
+- **Increment 4636: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4637 — current path across raster page delivery (2026-12-27)
+
+- Extended `TestVectorBackendsPreserveCurrentPathAcrossShowPage` to render the same fixture with `RenderPNGPages`.
+- Decode both PNG pages and count non-transparent pixels: the first page must remain unpainted while the continued path must produce painted pixels on the second page.
+- This extends the page-delivery lifecycle regression beyond SVG/PDF to the raster backend without relying on a single antialiased pixel coordinate.
+- Commit: `61b361e93768afd355fcbea38f957cda862ec709`.
+- **Status: COMMITTED; VALIDATION PENDING.**
