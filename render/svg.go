@@ -430,9 +430,12 @@ type svgTextRun struct {
 	origin graphics.Point
 }
 
-// svgTextRuns preserves multi-scalar glyph boundaries even when a producer
-// records an entire PostScript show string as one TextOperation. Adjacent
-// ordinary glyphs stay grouped to keep SVG output compact.
+// svgTextRuns preserves source glyph boundaries even when a producer records
+// an entire PostScript show string as one TextOperation. Each ordinary glyph
+// receives its own source origin so browser font substitution, kerning, and
+// shaping cannot shift later glyphs away from their PostScript advances.
+// Multi-scalar glyph names remain a single run because they represent one
+// source glyph and share one advance.
 func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 	font := graphics.Font{
 		Name: operation.FontName,
@@ -442,16 +445,6 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 	}
 	position := operation.Origin
 	var runs []svgTextRun
-	var ordinary strings.Builder
-	ordinaryOrigin := position
-	flushOrdinary := func() {
-		if ordinary.Len() == 0 {
-			return
-		}
-		runs = append(runs, svgTextRun{text: ordinary.String(), origin: ordinaryOrigin})
-		ordinary.Reset()
-		ordinaryOrigin = position
-	}
 	for _, code := range []byte(operation.Text) {
 		name, ok := font.GlyphName(code)
 		if !ok {
@@ -472,22 +465,13 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 		if !finite(advance.X, advance.Y) {
 			return nil, false
 		}
-		if len(sequence) > 1 {
-			flushOrdinary()
-			runs = append(runs, svgTextRun{text: string(sequence), origin: position})
-		} else {
-			ordinary.WriteRune(sequence[0])
-		}
+		runs = append(runs, svgTextRun{text: string(sequence), origin: position})
 		position.X += advance.X
 		position.Y += advance.Y
 		if !finite(position.X, position.Y) {
 			return nil, false
 		}
-		if len(sequence) > 1 {
-			ordinaryOrigin = position
-		}
 	}
-	flushOrdinary()
 	return runs, true
 }
 
