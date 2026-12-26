@@ -4022,3 +4022,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Strengthened the affine dashed EPS cross-backend integration test: every non-transparent PNG pixel must match the fixture's pure-red stroke. The earlier nonempty-pixel assertion could not detect wrong-color raster output.
 - User reports full-suite tests passed on parent commit db4a093; the stricter new assertion remains pending execution.
+
+
+## 2026-12-26 — affine EPS dash and transformed-clip pixel checks
+
+- Added PNG pixel assertions to the repository-authored affine dashed EPS integration test: two interior dash samples must be opaque red, the intervening gap must remain transparent, and the stroke continuation outside the transformed clipping edge must be transparent.
+- This closes the gap between checking only nonempty/color-correct raster output and checking actual dash/clip geometry.
+- No production rendering code changed in this increment.
+- Validation is pending; the GitHub editing environment did not execute Go tests or vet. The user's earlier full-suite pass applies to its reported revision, not automatically to this new commit.
