@@ -288,8 +288,30 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		if err != nil { return err }
 	}
 	strokePath := operation.Path
-	if operation.Stroke && len(operation.DashArray) > 0 {
-		strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+	strokeClips := operation.ClipPaths
+	strokeTransform := graphics.Identity()
+	strokeWidth := operation.VectorLineWidth
+	if strokeWidth == 0 && operation.LineWidth != 0 { strokeWidth = operation.LineWidth }
+	if operation.Stroke {
+		if len(operation.DashArray) > 0 {
+			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+		}
+		matrix := operation.StrokeCTM
+		if matrix == (graphics.Matrix{}) { matrix = graphics.Identity() }
+		if inverse, ok := matrix.Inverse(); ok {
+			localPath, valid := graphics.TransformSubpaths(strokePath, inverse)
+			if valid {
+				localClips := make([]graphics.ClipRegion, len(operation.ClipPaths))
+				for index, clip := range operation.ClipPaths {
+					localClip, clipValid := graphics.TransformSubpaths(clip.Path, inverse)
+					if !clipValid { valid = false; break }
+					localClips[index] = graphics.ClipRegion{Path: localClip, Rule: clip.Rule}
+				}
+				if valid {
+					strokePath, strokeClips, strokeTransform = localPath, localClips, matrix
+				}
+			}
+		}
 	}
 	strokePathData := ""
 	if operation.Stroke {
@@ -297,60 +319,83 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		if err != nil { return err }
 	}
 	if fillPathData == "" && strokePathData == "" { return nil }
-	clipID := ""
-	for clipIndex, clip := range operation.ClipPaths {
-		clipData, err := svgPathData(clip.Path)
-		if err != nil { return err }
-		rule, err := svgClipRule(clip.Rule)
-		if err != nil { return err }
-		id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
-		output.WriteString("<defs>\n")
-		if clipIndex == 0 {
-			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
-		} else {
-			previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
-			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
+
+	emitClips := func(clips []graphics.ClipRegion, suffix string) (string, error) {
+		clipID := ""
+		for clipIndex, clip := range clips {
+			clipData, clipErr := svgPathData(clip.Path)
+			if clipErr != nil { return "", clipErr }
+			rule, ruleErr := svgClipRule(clip.Rule)
+			if ruleErr != nil { return "", ruleErr }
+			id := fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex)
+			output.WriteString("<defs>\n")
+			if clipIndex == 0 {
+				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
+			} else {
+				previous := fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex-1)
+				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
+			}
+			output.WriteString("</defs>\n")
+			clipID = id
 		}
-		output.WriteString("</defs>\n")
-		clipID = id
+		return clipID, nil
 	}
-	clipAttribute := ""
-	if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
-	if operation.Fill && fillPathData != "" {
-		fillRule, err := svgClipRule(operation.FillRule)
+	fillClipID := ""
+	if operation.Fill {
+		fillClipID, err = emitClips(operation.ClipPaths, "fill")
 		if err != nil { return err }
+	}
+	strokeClipID := ""
+	if operation.Stroke {
+		strokeClipID, err = emitClips(strokeClips, "stroke")
+		if err != nil { return err }
+	}
+	clipAttribute := func(id string) string {
+		if id == "" { return "" }
+		return fmt.Sprintf(" clip-path=\"url(#%s)\"", id)
+	}
+	if operation.Fill && fillPathData != "" {
+		fillRule, ruleErr := svgClipRule(operation.FillRule)
+		if ruleErr != nil { return ruleErr }
 		fillColor, fillOpacity := svgPaintColor(operation.FillColor)
 		opacityAttribute := ""
 		if fillOpacity < 1 { opacityAttribute = fmt.Sprintf(" fill-opacity=\"%.6f\"", fillOpacity) }
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\"%s fill-rule=\"%s\" stroke=\"none\"/>\n", fillPathData, clipAttribute, fillColor, opacityAttribute, fillRule)
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\"%s fill-rule=\"%s\" stroke=\"none\"/>\n",
+			fillPathData, clipAttribute(fillClipID), fillColor, opacityAttribute, fillRule)
 	}
 	if operation.Stroke {
-		width := operation.LineWidth
+		width := strokeWidth
 		if width == 0 { width = 1 }
 		if math.IsNaN(width) || math.IsInf(width, 0) || width < 0 { return ErrInvalidOptions }
 		lineCaps := [...]string{"butt", "round", "square"}
 		lineJoins := [...]string{"miter", "round", "bevel"}
-		if operation.LineJoin < 0 || operation.LineJoin >= len(lineJoins) { return ErrInvalidOptions }
-		if operation.LineCap < 0 || operation.LineCap >= len(lineCaps) { return ErrInvalidOptions }
+		if operation.LineJoin < 0 || operation.LineJoin >= len(lineJoins) || operation.LineCap < 0 || operation.LineCap >= len(lineCaps) {
+			return ErrInvalidOptions
+		}
 		miterLimit := operation.MiterLimit
-		// Zero-valued snapshots produced by callers predating miter-limit
-		// capture retain the PostScript default of 10.
 		if miterLimit == 0 { miterLimit = 10 }
-		if !finite(miterLimit) || miterLimit < 0 { return ErrInvalidOptions }
-		if !finite(operation.DashPhase) { return ErrInvalidOptions }
+		if !finite(miterLimit) || miterLimit < 0 || !finite(operation.DashPhase) { return ErrInvalidOptions }
 		var dashTotal float64
 		for _, dashLength := range operation.DashArray {
 			if !finite(dashLength) || dashLength < 0 { return ErrInvalidOptions }
 			dashTotal += dashLength
 			if !finite(dashTotal) { return ErrInvalidOptions }
 		}
-		if len(operation.DashArray)>0 && dashTotal==0 { return ErrInvalidOptions }
-		// Dashed runs are emitted explicitly so arbitrary CTMs retain
-		// PostScript user-space dash distances in device-space geometry.
+		if len(operation.DashArray) > 0 && dashTotal == 0 { return ErrInvalidOptions }
 		strokeColor, strokeOpacity := svgPaintColor(operation.StrokeColor)
 		opacityAttribute := ""
 		if strokeOpacity < 1 { opacityAttribute = fmt.Sprintf(" stroke-opacity=\"%.6f\"", strokeOpacity) }
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%.6f\"/>\n", strokePathData, clipAttribute, strokeColor, opacityAttribute, width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], miterLimit)
+		transformAttribute := ""
+		if strokeTransform != graphics.Identity() {
+			if !finite(strokeTransform.A, strokeTransform.B, strokeTransform.C, strokeTransform.D, strokeTransform.TX, strokeTransform.TY) {
+				return ErrInvalidOptions
+			}
+			transformAttribute = fmt.Sprintf(" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"",
+				strokeTransform.A, strokeTransform.B, strokeTransform.C, strokeTransform.D, strokeTransform.TX, strokeTransform.TY)
+		}
+		fmt.Fprintf(output, "<path d=\"%s\"%s%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%.6f\"/>\n",
+			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, width,
+			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], miterLimit)
 	}
 	return nil
 }
