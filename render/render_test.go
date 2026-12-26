@@ -7120,6 +7120,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 
+	mismatchedResources := append([]pdfVectorPageResources(nil), resources...)
+	mismatchedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
+	mismatchedResources[0].images[0].RGB = []byte{0, 0, 1}
+	mismatchErr := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, mismatchedResources, output.Len())
+	if mismatchErr == nil ||
+		!strings.Contains(mismatchErr.Error(), "first mismatch at byte 2: decoded=00 source=01") {
+		t.Fatalf("image sample mismatch diagnostic = %v; want exact first differing byte", mismatchErr)
+	}
+
 	mutatePageTree := func(oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
 		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
