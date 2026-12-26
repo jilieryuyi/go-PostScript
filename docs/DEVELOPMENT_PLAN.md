@@ -11548,3 +11548,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** changes address the precise user-reported component and corner mismatches algebraically; no Go tests have been executed in this environment.
 - **Commit:** `7fb7811a35282f20c32bec3e74aa99eccd1fb211`.
 - **Next:** confirm both coordinate-normalized regressions pass, then continue with rotated/reflected nested-clip combinations and broaden malformed/edge-case image transform coverage.
+
+### Increment 4421 — PDF image sample mismatch diagnostics
+
+- [x] Distinguish Flate decoding failures from decoded/source sample mismatches.
+- [x] Report decoded/source lengths and first differing byte details without weakening strict validation.
+- [x] Add a focused regression assertion for first-difference diagnostics.
+- [x] Archive increment details in `docs/DEVELOPMENT_INCREMENT_4421.md`.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`; not run in this environment because the local container cannot resolve github.com.
+- [ ] Repair the underlying sample mismatch after inspecting the detailed failure output; do not mark the regression complete until tests pass.
