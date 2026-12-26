@@ -17562,3 +17562,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `2f3db44a30775461c0e5c658efe3b8ea585423fb`.
 - **Validation: PENDING**; no independent Go execution is claimed.
 - Next: run the focused graphics regression and full test suite, then inspect SVG/PDF image placement and alpha parity with cross-backend fixtures.
+
+
+## 2026-12-27 — Increment 4631 validation
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 4631 was committed.
+- Recorded Increment 4631 as completed: nested clipping snapshots from vector, text, and image paint accessors remain detached when callers mutate nested clip rules, path points, cubic controls, and endpoints.
+- Validation provenance is user-reported; this session did not independently execute Go tests.
+- Next work: audit vector paint snapshot ownership for nested path geometry and dash arrays, and add focused coverage only where needed.
