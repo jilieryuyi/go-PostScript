@@ -3050,8 +3050,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4343 — define zero-width rectclip behavior across backends (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the rotated-CTM regression in increment 4342.
 - Added `TestRenderEPSRectClipWithZeroWidthAcrossBackends`: a zero-width rectangle clips a subsequent full-page fill; PNG pixels are required to remain transparent, while SVG/PDF output must retain the clipping operation.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithZeroWidthAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** verify zero-height rectangles and finite-coordinate edge cases in the VM and conversion pipeline.
+
+
+## Increment 4344 — define zero-height rectclip behavior across backends (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the zero-width rectangle regression in increment 4343.
+- Added `TestRenderEPSRectClipWithZeroHeightAcrossBackends`: a zero-height rectangle clips a subsequent full-page fill; PNG pixels must remain transparent, and SVG/PDF must retain clipping serialization.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithZeroHeightAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** cover zero-area rectangles with both dimensions zero and review invalid/overflowing coordinate handling.
