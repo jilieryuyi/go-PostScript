@@ -18987,3 +18987,68 @@ showpage
 		}
 	}
 }
+
+
+func TestSelectedVectorPagesPreserveFractionalNegativeHiResGeometry(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%HiResBoundingBox: -100 -100 100 100
+%%BoundingBox: -100 -100 100 100
+%%EndComments
+%%Page: distant 1
+%%PageBoundingBox: -90 -90 90 90
+newpath -80 -80 moveto 80 -80 lineto 80 80 lineto -80 80 lineto closepath 1 0 0 setrgbcolor fill
+showpage
+%%Page: fractional 2
+%%PageBoundingBox: -3 -2 8 9
+%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5
+newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill
+showpage
+%%EOF
+`)
+
+	fullSVG, fullSVGInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, "2")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection(2): %v", err)
+	}
+	if len(fullSVG) != 2 || fullSVGInfo.Pages != 2 ||
+		len(selectedSVG) != 1 || selectedSVGInfo.Pages != 1 {
+		t.Fatalf("SVG full/selected pages = %d/%d and %d/%d; want 2 and 1",
+			len(fullSVG), fullSVGInfo.Pages, len(selectedSVG), selectedSVGInfo.Pages)
+	}
+	if !bytes.Equal(selectedSVG[0], fullSVG[1]) {
+		t.Fatal("selected SVG page 2 differs from full-render page 2")
+	}
+	if !strings.Contains(string(selectedSVG[0]), `width="9.5" height="10" viewBox="0 0 9.5 10"`) {
+		t.Fatalf("selected SVG lost fractional page viewport: %s", selectedSVG[0])
+	}
+
+	var fullPDF, selectedPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(2): %v", err)
+	}
+	if fullPDFInfo.Pages != 2 || strings.Count(fullPDF.String(), "/Type /Page /Parent") != 2 ||
+		selectedPDFInfo.Pages != 1 || strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 {
+		t.Fatalf("PDF full/selected pages = %d/%d and %d/%d; want 2 and 1",
+			strings.Count(fullPDF.String(), "/Type /Page /Parent"), fullPDFInfo.Pages,
+			strings.Count(selectedPDF.String(), "/Type /Page /Parent"), selectedPDFInfo.Pages)
+	}
+	if !strings.Contains(selectedPDF.String(), "/MediaBox [0 0 9.500000 10.000000]") {
+		t.Fatalf("selected PDF lost fractional page MediaBox: %s", selectedPDF.String())
+	}
+	if !bytes.Equal(
+		pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3),
+		pdfPageContentForSelectionTest(t, fullPDF.Bytes(), 5),
+	) {
+		t.Fatal("selected PDF page 2 content differs from full-render page 2")
+	}
+}
