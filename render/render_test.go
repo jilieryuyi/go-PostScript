@@ -13523,3 +13523,125 @@ func TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF decoded DeviceRGB samples = %v; want %v", pdfSamples[0], wantPDF)
 	}
 }
+
+
+// Four-bit RGB pixels with an odd number of packed samples per scanline
+// leave a half-byte pad at the end of each row. Distinct channel Decode
+// ranges (including a reversed blue range) must not bleed across row edges.
+func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
+		"%%BoundingBox: 0 0 3 2\\n" +
+		"8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put " +
+		"dup /BitsPerComponent 4 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource <0123456780fedcba9870> put " +
+		"dup /Decode [0 1 0.1 0.9 1 0] put image\\n%%EOF\\n")
+	want := []color.RGBA{
+		{R: 0, G: 38, B: 221, A: 255},
+		{R: 51, G: 73, B: 170, A: 255},
+		{R: 102, G: 109, B: 119, A: 255},
+		{R: 255, G: 192, B: 34, A: 255},
+		{R: 204, G: 157, B: 85, A: 255},
+		{R: 153, G: 121, B: 136, A: 255},
+	}
+	samplePoints := []image.Point{
+		{X: 16, Y: 16}, {X: 48, Y: 16}, {X: 80, Y: 16},
+		{X: 16, Y: 48}, {X: 48, Y: 48}, {X: 80, Y: 48},
+	}
+	options := Options{Width: 96, Height: 64}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG(nibble-packed DeviceRGB Decode): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for index, point := range samplePoints {
+		if got := color.RGBAModel.Convert(decodedPNG.At(point.X, point.Y)).(color.RGBA); got != want[index] {
+			t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", point.X, point.Y, got, want[index])
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, options); err != nil {
+		t.Fatalf("RenderJPEG(nibble-packed DeviceRGB Decode): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	for index, point := range samplePoints {
+		got := color.RGBAModel.Convert(decodedJPEG.At(point.X, point.Y)).(color.RGBA)
+		for channel, pair := range [][2]uint8{{got.R, want[index].R}, {got.G, want[index].G}, {got.B, want[index].B}} {
+			if delta := absInt(int(pair[0]) - int(pair[1])); delta > 14 {
+				t.Errorf("JPEG pixel (%d,%d) channel %d = %d; want %d ±14", point.X, point.Y, channel, pair[0], pair[1])
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG(nibble-packed DeviceRGB Decode): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	for index, point := range samplePoints {
+		if got := color.RGBAModel.Convert(svgImage.At(point.X, point.Y)).(color.RGBA); got != want[index] {
+			t.Errorf("SVG pixel (%d,%d) = %+v; want %+v", point.X, point.Y, got, want[index])
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{Width: 3, Height: 2}); err != nil {
+		t.Fatalf("RenderPDF(nibble-packed DeviceRGB Decode): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
+	}
+	wantPDF := []byte{
+		0, 38, 221, 51, 73, 170, 102, 109, 119,
+		255, 192, 34, 204, 157, 85, 153, 121, 136,
+	}
+	if !bytes.Equal(pdfSamples[0], wantPDF) {
+		t.Fatalf("PDF decoded DeviceRGB samples = %v; want %v", pdfSamples[0], wantPDF)
+	}
+}
