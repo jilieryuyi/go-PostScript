@@ -1,3 +1,10 @@
+## Increment 4744 — transformed SVG text advance regression (2026-12-27)
+
+- Added vertical, sheared, and reflected text-matrix cases to the existing SVG glyph-run test.
+- Each case checks that the next glyph's origin includes the complete affine text-matrix advance on both axes.
+- **Validation: pending.** The user-reported full-suite pass applies to the parent revision; this new regression has not yet been executed in this GitHub editing session.
+- This is test coverage for existing behavior, not a claim that a new rendering feature was implemented.
+
 ## Increment 4743 — selected-page raster parity and full-suite validation (2026-12-27)
 
 - The user reports that `go test ./... -json -timeout=300s` completed with all tests passing after the selected-page raster parity and pixel-budget corrections recorded in Increment 4743.
