@@ -2480,7 +2480,7 @@
 - **Coverage:** 2-bit interleaved DeviceRGB samples across two independently byte-aligned rows, with distinct fractional Decode pairs for R, G, and B.
 - **Backends:** exact PNG/SVG sampled pixels, JPEG tolerance, and exact PDF DeviceRGB stream bytes.
 - **Commit:** `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
-- **Validation:** the latest user-reported run failed this test only. Follow-up commits `b991f5c3f00fd04ea76e2786b76d000a1644d86e`, `1f4af2e24af1b89cf65a33a8ee78ead5359856aa`, and `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61` correct quantization and SVG source-coordinate assertions; test execution remains pending.
+- **Validation:** latest user-reported output still contains the old 64×64 canvas sample coordinates and old 110 blue samples, so it was produced from a checkout predating fixes `b991f5c3f00fd04ea76e2786b76d000a1644d86e` and `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61`. Those fixes remain unverified; rerun on latest main.
 
 
 ## Increment 4265 — 4-bit DeviceRGB odd-width row padding
@@ -2489,4 +2489,12 @@
 - **Coverage:** 3×2 DeviceRGB, 4-bit samples, nine nibbles per row, independent byte-aligned rows, and distinct channel Decode intervals (including reversed blue).
 - **Backends:** exact PNG/SVG pixels, JPEG tolerance, and exact PDF DeviceRGB decoded samples.
 - **Commit:** `8292e6aed32c6ffe611419e119bde877389638b7`.
-- **Validation:** not listed among failures in the user's latest full-suite run; rerun after the shared rounding change for final confirmation.
+- **Validation:** user's latest run exposed the same stale SVG canvas-coordinate sampling in this test. Fixed in `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`; latest-main execution pending.
+
+
+## Increment 4266 — packed RGB SVG source-coordinate coverage
+
+- The latest user-reported output includes stale 2-bit RGB assertions (SVG coordinates 16/48 and blue value 110), even though current main had already changed those assertions to source coordinates and added the floating-point half-step correction. Treat the run as having used an earlier checkout; it does not test the fix commits.
+- Corrected the 4-bit RGB SVG regression too: assert 3×2 embedded PNG dimensions and sample source pixels at x=0..2, y=0..1.
+- Commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
+- No Go test execution is claimed here. Re-run focused tests and the full suite from latest main.
