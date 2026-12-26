@@ -291,7 +291,7 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	svg := svgOutput.String()
 	for _, fragment := range []string{
 		"<clipPath id=",
-		`transform="matrix(1.000000000 0.500000000 0.250000000 1.000000000 4.000000000 3.000000000)"`,
+		`transform="matrix(1.000000000 -0.500000000 0.250000000 -1.000000000 4.000000000 27.000000000)"`,
 		`stroke-width="2.000000"`,
 	} {
 		if !strings.Contains(svg, fragment) { t.Errorf("SVG fixture output omitted %q: %s", fragment, svg) }
@@ -321,7 +321,7 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
 	pdf := pdfOutput.String()
 	for _, fragment := range []string{
-		"1.000000 0.500000 0.250000 1.000000 4.000000 3.000000 cm",
+		"1.000000 -0.500000 0.250000 -1.000000 4.000000 27.000000 cm",
 		"W\nn",
 		"S\n",
 	} {
