@@ -3241,3 +3241,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a state-only tail after a delivered page and asserted it does not become an extra page; raster, SVG, and PDF page 2 selections must fail.
 - **Validation:** the user reported the complete suite passing before these additions. No post-change execution has been reported.
 - **Next:** run the focused new tests and the complete Go suite. If they pass, continue with DSC page-count mismatches and page metadata versus actually delivered page boundaries.
+
+## Increment 4371 — newline-delimited PDF operator assertion fix (2026-12-26)
+
+- **Status:** test-only correction committed; awaiting execution.
+- Root cause from the user's latest test output: the extracted PDF content stream formats each operator on its own line. Searching for ` f ` and ` BT ` therefore returned -1 even though the operators were present.
+- Updated both selected-page paint-order checks to match newline-delimited `f`, `/Im1 Do`, and `BT` tokens using direct byte offsets.
+- **Validation:** the user reported two failures before this fix. No post-fix test result is available.
