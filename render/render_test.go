@@ -16242,10 +16242,8 @@ showpage
 		t.Fatalf("selected PDF image XObjects = %d; want only selected page's image", got)
 	}
 	pdf := selectedPDF.String()
-	for _, glyph := range []string{"(B) Tj", "<42> Tj"} {
-		if strings.Contains(pdf, glyph) {
-			break
-		}
+	if strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 {
+		t.Fatalf("full PDF page objects = %d; want 3", strings.Count(fullPDF.String(), "/Type /Page /Parent"))
 	}
 	if !strings.Contains(pdf, "(B) Tj") && !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("selected PDF is missing page-two glyph B: %s", pdf)
@@ -16254,10 +16252,23 @@ showpage
 		strings.Contains(pdf, "(C) Tj") || strings.Contains(pdf, "<43> Tj") {
 		t.Fatalf("selected PDF leaked text from an unselected page: %s", pdf)
 	}
-	operators, err := pdfContentOperators(pdf)
-	if err != nil {
-		t.Fatalf("selected PDF content: %v", err)
+	contentHeader := []byte("4 0 obj\\n")
+	contentStart := bytes.Index(selectedPDF.Bytes(), contentHeader)
+	if contentStart < 0 {
+		t.Fatal("selected PDF content object 4 is missing")
 	}
+	contentStart += len(contentHeader)
+	streamMarker := []byte("\\nstream\\n")
+	streamOffset := bytes.Index(selectedPDF.Bytes()[contentStart:], streamMarker)
+	if streamOffset < 0 {
+		t.Fatal("selected PDF content object has no stream")
+	}
+	streamStart := contentStart + streamOffset + len(streamMarker)
+	streamEnd := bytes.Index(selectedPDF.Bytes()[streamStart:], []byte("\\nendstream"))
+	if streamEnd < 0 {
+		t.Fatal("selected PDF content stream is unterminated")
+	}
+	operators := pdfContentTokens(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
 	vectorIndex, imageIndex, textIndex := -1, -1, -1
 	for i, token := range operators {
 		if token == "f" && vectorIndex < 0 {
