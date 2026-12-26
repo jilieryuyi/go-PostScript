@@ -551,3 +551,12 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 
 - Strengthened the existing all-backend DOS EPS integration test to assert actual red raster pixels in PNG/JPEG, native red vector paint and 8×8 viewBox in SVG, and red PDF fill plus 8×8 MediaBox.
 - Validation is pending on this increment; run the focused regression and full Go suite before treating it as verified.
+
+
+## Increment 4718 — real EPS cross-backend paint validation (2026-12-27)
+
+- Strengthened the existing render.TestRenderRepositoryEPSFixtureAcrossBackends test for the pinned public-domain TeX Live test-simple.eps fixture.
+- PNG/JPEG checks now inspect decoded pixels and require visible diagonal-stroke paint, not only successful decoding and dimensions.
+- SVG checks its 100×100 page geometry and native black vector stroke; PDF checks the matching MediaBox and stroke operator.
+- The corpus manifest and provenance README now record this rendering coverage. Fixture bytes and upstream attribution are unchanged.
+- The user's full-suite pass reported immediately before this increment does not include these newly added assertions; rerun the focused regression and full suite.
