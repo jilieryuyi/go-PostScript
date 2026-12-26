@@ -17457,3 +17457,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `482ede46170efd51796705f6767beb3e97c67fe2`.
 - **Validation: PENDING.** Run the focused test and `go test ./... -json -timeout=300s` against this revision before treating the increment as validated.
 - Next: after the regression is green, extend the same affine clipping scenario to image masks and transparent samples.
+
+
+## 2026-12-27 — Increment 4622: reflected/sheared imagemask clipping parity
+
+- Added `TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends`, combining an active EPS clip with a negative-determinant affine imagemask transform.
+- Validates non-empty opaque and transparent PNG samples, red paint color, SVG clip-path attachment and embedded alpha, and PDF clipping order plus grayscale soft-mask presence.
+- The user-reported full-suite pass validates parent revision `f366baf7c140d0ca43122ac14e1810c8ca488ead` (Increment 4621); the new test was committed afterward and remains unvalidated.
+- Commit: `f6a667016db0496b314952fbe35592eff9278544`.
+- **Validation: PENDING** on the new HEAD.
+- Next: validate the regression, then add direct alpha/polarity sample parity for reflected image masks.
