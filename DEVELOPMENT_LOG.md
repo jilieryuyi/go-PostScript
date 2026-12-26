@@ -17580,3 +17580,17 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `8bbd76153d27c277fa128905467b0902fb1743fa`.
 - **Validation: PENDING**; the previously reported full-suite pass predates this commit and is not claimed as validation of this new test.
 - Next: run the focused graphics test and full suite.
+
+
+## 2026-12-27 — Increment 4632 validation
+
+- User reports `go test ./... -json -timeout=300s` passes after the dash-snapshot regression commit.
+- Increment 4632 is recorded as completed. This validates the detached dash-pattern snapshot regression by user-reported full-suite evidence; this session did not independently execute Go tests.
+
+## 2026-12-27 — Increment 4633: paint snapshot reset lifecycle
+
+- Added `TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence` in `graphics/state_test.go`.
+- The regression seeds vector, text, and image operation snapshots, calls `ResetPaintOperations`, verifies all three collections are empty, confirms CTM preservation, then records a new stroke and checks that its sequence remains 17 rather than restarting.
+- Commit: `26365eeffdd53dde4de459ae5c72bb439143e3bd`.
+- **Validation: PENDING**; the user's reported full-suite pass predates this new test.
+- Next: run the focused reset lifecycle test and full suite.
