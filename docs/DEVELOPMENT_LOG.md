@@ -10521,3 +10521,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Addressed the reported `TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder` failure by correcting its expected indices to follow the test selector's literal range order (`...100-102,20-21`).
 - The actual indices were correct; the test expectation had inadvertently placed the final range before the preceding range. No runtime code changed.
 - User-reported failure was on HEAD 9f840a0db82f5714e42a711ac487192a143d4810. Retest pending.
+
+
+## 2026-12-27 — Increment 4739: remove redundant raster page-index allocation
+
+- Recorded the user-reported full-suite pass after Increment 4738 on parent HEAD afb3de3139d499648fc47dab89427787940ac3de.
+- Added `orderedEncodedPageResults` and routed both PNG and JPEG page-selection APIs through it. Explicit selections now walk the caller-ordered ranges directly, eliminating the intermediate `[]int` returned by `selection.indices`; all-pages output remains sorted by source page index.
+- Added focused helper tests for out-of-order ranges, all-pages order, exact result capacity, and defensive handling of missing encoded entries.
+- Validation of this increment remains pending; no local Go toolchain is available in this GitHub editing session.

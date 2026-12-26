@@ -12387,3 +12387,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Corrected the expected indices in TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder to match the selector `900001-900003,3,100-102,20-21`: ranges are emitted in caller-specified order, so the 100-102 range precedes 20-21.
 - The implementation output `[900000,900001,900002,2,99,100,101,19,20]` was correct; the previous assertion incorrectly expected numerical sorting of the ranges. No production behavior changed.
 - User-reported test failure on HEAD 9f840a0db82f5714e42a711ac487192a143d4810 was limited to this stale expected-order assertion. Validation of this correction pending.
+
+
+## Increment 4739 — avoid temporary page-index slices when assembling raster selections (2026-12-27)
+
+- [x] Record the user-reported full-suite pass after Increment 4738 on main HEAD `afb3de3139d499648fc47dab89427787940ac3de`.
+- [x] Replace the PNG/JPEG selected-page result assembly's intermediate `selection.indices(...)` allocation with direct traversal of the caller-ordered ranges.
+- [x] Preserve ascending source-page order for the all-pages case, and preserve arbitrary caller range order for explicit selections.
+- [x] Add focused helper coverage for reordered ranges, all-pages ordering, defensive missing-entry behavior, and result capacity.
+- [ ] Run gofmt, focused raster selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported full-suite pass applies to the parent revision only; no test result is claimed for this increment.

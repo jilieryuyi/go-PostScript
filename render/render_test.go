@@ -19799,6 +19799,42 @@ func TestRasterAndSVGPageSelectionSharePDFSelectionSemantics(t *testing.T) {
 }
 
 
+func TestOrderedEncodedPageResultsPreservesSelectionOrderWithoutIndexSlice(t *testing.T) {
+	first, second, third := []byte("first"), []byte("second"), []byte("third")
+	encoded := map[int][]byte{0: first, 1: second, 2: third}
+
+	selection, err := parsePageSelection("3,1-2")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	got := orderedEncodedPageResults(selection, encoded)
+	want := [][]byte{third, first, second}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("ordered selected pages = %q, want %q", got, want)
+	}
+	if cap(got) != len(encoded) {
+		t.Fatalf("selected result capacity = %d, want %d", cap(got), len(encoded))
+	}
+
+	all, err := parsePageSelection("")
+	if err != nil {
+		t.Fatalf("parse all-pages selection: %v", err)
+	}
+	got = orderedEncodedPageResults(all, map[int][]byte{2: third, 0: first, 1: second})
+	want = [][]byte{first, second, third}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("all-pages output = %q, want ascending source order %q", got, want)
+	}
+
+	// Missing entries are ignored defensively; normal render callbacks deliver
+	// every validated selected page before the result is assembled.
+	got = orderedEncodedPageResults(selection, map[int][]byte{0: first, 2: third})
+	want = [][]byte{third, first}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("sparse encoded results = %q, want %q", got, want)
+	}
+}
+
 func TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder(t *testing.T) {
 	selection, err := parsePageSelection("900001-900003,3,100-102,20-21")
 	if err != nil {

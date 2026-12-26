@@ -11505,3 +11505,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Fixed the expected slice in TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder. It now reflects caller range order rather than ascending page order.
 - Production page-selection code is unchanged; the reported implementation output was consistent with the API's order-preservation contract.
 - Status: test assertion corrected; validation pending.
+
+
+## Increment 4739 — raster selected-page assembly allocation
+
+- PNG/JPEG result assembly now traverses the already-parsed selector ranges directly instead of allocating a second `[]int` containing every selected page index.
+- Caller range order is preserved; the all-pages case remains ascending by source page index.
+- Added focused helper coverage for reordered, all-pages, and incomplete encoded-page maps.
+- Status: implementation committed; formatting and Go test/vet validation pending.
