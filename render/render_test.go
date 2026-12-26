@@ -2696,9 +2696,9 @@ func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 				"/Helvetica findfont 10 scalefont setfont 10 20 moveto (AB) " +
-				test.array + " " + test.operator + "\\n%%EOF\\n")
+				test.array + " " + test.operator + "\n%%EOF\n")
 			surface, _, err := Render(source, Options{})
 			if err != nil {
 				t.Fatalf("Render %s: %v", test.operator, err)
