@@ -1918,3 +1918,11 @@ Selected SVG/PDF rendering must preserve the expanded full-document execution bo
 ## Increment 4593 — test compilation hygiene
 
 Keep SVG image/clip regression assertions valid Go source and require the render package to compile before evaluating backend behavior. Re-run focused and full tests after the literal correction.
+
+
+## Increment 4594 — repair render test source parsing
+
+- Correct the malformed SVG assertion string literals in `TestRenderMultiPageVectorImagesOutsideDocumentBounds` by using escaped interpreted strings instead of raw-string delimiters.
+- Preserve the original assertions for image clip references, page viewBoxes, and negative/positive page translations; no test is removed or weakened.
+- This is a compile-hygiene correction prompted by the reported package-level parser error at `render/render_test.go:13890`.
+- Validation pending: run `gofmt -w render/render_test.go`, the focused regression, then `go test ./... -json -timeout=300s` and `go vet ./...` on this commit. Do not claim runtime tests passed until executed.
