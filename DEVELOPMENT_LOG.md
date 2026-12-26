@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4211: measure resize fast paths
+
+- Inspected the current resize benchmarks and found they primarily exercised resampled page regions; the new same-size copy branches and the full-surface resize path lacked dedicated benchmark cases.
+- Added `BenchmarkResizePageSurfaceScenarios` with same-size copy, half-size downsample, and fractional upscale workloads. Added `BenchmarkResizePageRegionSameSizeCopy` for an offset crop copied without interpolation.
+- Source creation and initialization occur before benchmark timers start; all cases report allocations and bytes processed.
+- Test commit: `3f2e38359024f4908d7c65d088040dffc7548ce6`.
+- User reported all tests passed before this benchmark-only increment. No post-change Go test, gofmt, or benchmark execution is claimed.
+
 ## 2026-12-26 — Increment 4210: avoid resampling for same-size outputs
 
 - Inspected `raster.Surface`: it owns a zero-origin `image.RGBA`, and `NewSurfaceWithLimit` allocates a fresh tightly packed destination.
