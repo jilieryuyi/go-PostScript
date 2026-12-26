@@ -1,3 +1,11 @@
+## Increment 4220 — distinct cross-page EPS image payload isolation (2026-12-26)
+
+- **Status:** SOURCE-DRIVEN CROSS-PAGE RESOURCE TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
+- User reports the full Go suite passed on Increment 4219.
+- Added a two-page PostScript regression with equal image dimensions but different grayscale samples. SVG validates the decoded sample on each page; PDF validates two image XObjects and distinct page-level object references.
+- The test establishes the complementary resource rule: identical pixels can share an object, but equal dimensions with different pixels must not.
+- **Next:** run `go test ./... -json -timeout=300s` on current `main`; then validate distinct partial-alpha payloads and correct soft-mask pairing across pages.
+
 ## Increment 4219 — cross-page identical EPS image resource regression (2026-12-26)
 
 - **Status:** SOURCE-DRIVEN MULTI-PAGE RESOURCE TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
