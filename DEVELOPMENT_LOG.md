@@ -16701,3 +16701,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added a 3×2 bounds assertion and sampled all six pixels at source coordinates (0..2, 0..1).
 - Commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
 - The report also repeats pre-fix 2-bit Decode and SVG failures; its source checkout predates the current-main fixes for those assertions. Validation on latest main is pending.
+
+
+## 2026-12-26 — Increment 4267: one-bit interleaved RGB row alignment
+
+- Added `TestImageDecodeReadsOneBitInterleavedRGBRows` for a 2×2 DeviceRGB sample stream at 1 bit per component.
+- The fixture encodes two independently byte-aligned rows: six meaningful interleaved bits per row, with distinct R/G/B Decode intervals and reversed blue.
+- The assertion checks all four exact pixels, so a decoder that treats the two rows as one continuous bitstream will fail.
+- Commit: `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
+- Validation remains pending; no local Go execution is available in the GitHub editing environment.
