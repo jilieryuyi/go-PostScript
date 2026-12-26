@@ -575,3 +575,9 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - The Dore tree regression now compares decoded PNG and quality-85 JPEG RGB samples at a fixed 4-pixel grid across the 612×612 page.
 - The mean absolute per-channel error must remain at or below 20, a lossy-tolerant consistency check that complements each format's independent paint-diversity checks.
 - The corpus manifest records this cross-raster criterion. It compares the project's own backends, not an independent Ghostscript golden image; validation is pending a fresh Go test run.
+
+
+## Increment 4721 — localized raster-difference guard (2026-12-27)
+
+- The Dore tree PNG/JPEG sample comparison now complements its global mean RGB channel error limit (20) with a localized guard: no more than 5% of sampled coordinates may have mean channel error above 64.
+- This prevents a small but substantial region of raster divergence from being masked by a low page-wide average. The check remains an internal cross-encoder consistency test, not an independent reference golden; validation is pending a fresh Go test run.
