@@ -16770,3 +16770,11 @@ The initial inventory note overstated the object package production-file count. 
 - Validation remains pending on this exact revision; the user's preceding full-suite pass is the baseline, not evidence that this new test passes.
 
 - Strengthened page isolation with three distinct page fonts and a direct `strings.Fields` parse of the selected PDF content stream; this keeps the test self-contained and makes font leakage observable.
+
+## 2026-12-26 — Increment 4368: correct PDF image operator index
+
+- Investigated the user's failing TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages report.
+- The PDF stream in the failure output already had vector fill, then `/Im1 Do`, then text `BT`; the test's image index was wrong because it used a suffix search while storing the suffix's starting index.
+- Corrected both PDF paint-order checks to detect the exact `/Im1` token followed by `Do` and record that token's actual index.
+- This is a test assertion correction; no production rendering code was changed because the reported stream demonstrates the output order itself was correct.
+- Awaiting a fresh focused and full-suite run on this commit.
