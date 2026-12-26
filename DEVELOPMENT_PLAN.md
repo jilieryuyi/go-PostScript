@@ -637,3 +637,11 @@
 - Verify both page-local resource names resolve to the same image XObject, the shared image retains its soft-mask reference, and each original `Do` paint invocation remains present exactly once.
 - Verify the serializer emits only one image XObject and one soft-mask XObject. This complements the existing cross-page resource-sharing regression by covering the same-page aliasing boundary.
 - Test-only change; no production behavior or format-support claims change. Run the focused PDF resource-sharing test and `go test ./... -json -timeout=300s` on the resulting `main` revision before recording validation as passed.
+
+
+## Increment 4412 — reject cross-role PDF image object aliases
+
+- Add table-driven negative coverage for image XObjects and soft-mask XObjects attempting to reuse page-dictionary or content-stream object numbers.
+- Verify an image XObject cannot alias its own soft mask, and neither resource type can claim an object already owned exclusively by a page or content stream.
+- Exercise the PDF indirect-object ownership validator at the boundary between shareable resource roles and exclusive page/content roles.
+- Test-only change; production serializer behavior and format-support claims remain unchanged. The user reports the full Go suite passed before this increment; the new regression itself still requires local execution.
