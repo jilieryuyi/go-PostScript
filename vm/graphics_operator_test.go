@@ -72,9 +72,49 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
+}
+
+
+func TestRectClipOperatorPreservesCurrentPathAndClipsPaint(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("newpath 0 0 moveto 10 0 lineto 10 10 lineto 0 10 lineto closepath 2 2 4 4 rectclip fill")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+	if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Fatalf("pixel inside rectclip = %d; want 255", got) }
+	if got := surface.RGBA().RGBAAt(8, 8).A; got != 0 { t.Fatalf("pixel outside rectclip = %d; want 0", got) }
+}
+
+func TestRectClipOperatorRejectsInvalidOperandsWithoutConsumingThem(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.StringKind, Value: object.NewString([]byte("width"))},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("rectclip", context); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("rectclip error = %v; want typecheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 4 { t.Fatalf("rectclip consumed operands on failure: depth %d", got) }
 }
 
 
