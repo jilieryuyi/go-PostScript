@@ -12307,7 +12307,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Apply the existing XML 1.0 character policy to SVG text nodes, not only font-family attributes.
 - [x] Replace malformed UTF-8 and forbidden C0 controls with U+FFFD before XML text escaping.
 - [x] Add a regression that parses generated text content containing malformed UTF-8, forbidden controls, valid whitespace, supplementary Unicode, and XML metacharacters.
-- [ ] Run gofmt on `render/svg.go` and `render/render_test.go`.
-- [ ] Run focused `TestSVGXMLTextReplacesInvalidUTF8AndXMLControls` and related SVG text tests.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported passing suite predates Increment 4716; no test result is claimed for these changes.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt on `render/svg.go` and `render/render_test.go`, focused SVG text tests, and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
