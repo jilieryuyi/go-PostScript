@@ -2290,6 +2290,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			fontNames = append(fontNames, name)
 		}
 		sort.Strings(fontNames)
+		// Resource references are page-local and their upper bounds are
+		// known before appending. Allocate once to avoid growth copies while
+		// retaining the canonical payloads only in the shared object indexes.
+		resources[pageIndex].fonts = make([]pdfFontReference, 0, len(fontNames))
 		for _, name := range fontNames {
 			font := page.fonts[name]
 			// Object numbers belong to this serialization, never to caller resources.
@@ -2331,7 +2335,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
-		for _, alpha := range pdfAlphaKeys(page.content) {
+		alphaKeys := pdfAlphaKeys(page.content)
+		resources[pageIndex].alphas = make([]pdfAlphaReference, 0, len(alphaKeys))
+		for _, alpha := range alphaKeys {
 			object, ok := sharedAlphas[alpha]
 			if !ok {
 				object = nextObject
@@ -2340,6 +2346,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: object})
 		}
+		resources[pageIndex].imageReferences = make([]pdfImageReference, 0, len(page.images))
 		for imageIndex := range page.images {
 			// Keep only the page-local resource name and object number here.
 			// The canonical image payload is retained once in imageObjects,
