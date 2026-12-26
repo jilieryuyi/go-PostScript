@@ -3403,22 +3403,11 @@ func TestMiterLimitComparisonIsInclusiveAtExactRatio(t *testing.T) {
 			if err := state.SetMiterLimit(tc.value); err != nil {
 				t.Fatal(err)
 			}
-			// Axis-aligned perpendicular segments produce an exactly representable
-			// normalized miter vector (1, 1), whose ratio is exactly sqrt(2).
-			if err := state.MoveTo(3, 8); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.LineTo(8, 8); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.LineTo(8, 3); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.Stroke(); err != nil {
-				t.Fatal(err)
-			}
+			// Draw only the join. Stroked path segments would mask the bevel/miter difference.
+			identity := Matrix{A: 1, D: 1}
+			state.drawJoinAffine(surface.Bounds(), Point{X: 3, Y: 8}, Point{X: 8, Y: 8}, Point{X: 8, Y: 3}, identity, identity)
 
-			// Pixel (9, 9) is inside the miter tip but outside the bevel wedge.
+			// This sample is inside the miter triangle and outside the bevel triangle.
 			gotMiterTip := surface.RGBA().RGBAAt(9, 9).A != 0
 			if gotMiterTip != tc.wantMiter {
 				t.Fatalf("miter-tip pixel coverage = %t with limit %.17g; want %t", gotMiterTip, tc.value, tc.wantMiter)
