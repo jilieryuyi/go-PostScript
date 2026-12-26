@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4472: preserve rectstroke matrix errors
+
+- Changed optional array-matrix detection to propagate matrixFromArray errors when a rectangle array is directly below the top matrix operand.
+- Added malformed tuple/matrix combinations and invalid matrix component regression cases; assert operand-stack depth and CTM remain unchanged after failure.
+- User-reported `bash test.sh` validation applies to the preceding revision, not this increment.
+- Commit: pending.
+
 ## 2026-12-26 — Increment 4470: implement array-form rectstroke
 
 - Added graphics.State.RectStrokeMany, with pre-validation of all rectangles and one combined stroke operation; retained scalar behavior by delegating RectStroke.

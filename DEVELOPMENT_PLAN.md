@@ -1120,3 +1120,10 @@
 - Added vector-backend integration coverage for multiple rectangle contours in SVG and PDF, including matrix-transformed arrays. Assertions check multiple path starts, a single combined stroke paint, stroke color, and changed geometry when the matrix is applied.
 - The user reported that `go test ./... -json -timeout=300s` passed after Increment 4470. This increment has not yet been run locally; run gofmt and focused render/VM tests followed by the full suite.
 - Next: test array-plus-matrix operand preservation on malformed/inaccessible arrays, and compare raster pixels with SVG/PDF geometry for negative dimensions and non-orthogonal CTMs.
+
+## Increment 4472 — preserve matrix-specific rectstroke errors
+
+- When the operand stack has a rectangle array followed by a six-element matrix array, the top array is parsed as the optional matrix even when malformed. Propagate the matrix parser's exact type/range/access error rather than falling through and misclassifying matrix components as a rectangle array.
+- Added VM regressions for malformed rectangle tuples with a matrix, a nonnumeric matrix component, stack-depth preservation, and unchanged CTM after failure.
+- The user reported the consolidated `bash test.sh` passed on the preceding revision. This increment has not been run in a Go runtime here; run gofmt, focused VM/render tests, and the full test script locally.
+- Next: extend affine/non-orthogonal matrix parity checks across raster, SVG, and PDF, then inspect array-backed runtime access and empty-array edge cases.

@@ -1,3 +1,10 @@
+## Increment 4472 — rectstroke matrix error fidelity
+
+- **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
+- Matrix-form detection now propagates malformed matrix errors instead of reinterpreting the six matrix entries as rectangle tuples.
+- Added invalid tuple + matrix and invalid matrix element cases; tests assert exact PostScript error category, original operand depth, and unchanged CTM.
+- The user reported the full consolidated test script passed on the preceding revision; this increment remains unverified until local focused and full tests pass.
+
 ## Increment 4492 — validate the quiet consolidated test script
 
 - **Status:** USER-REPORTED FULL VALIDATION PASSED.

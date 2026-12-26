@@ -1660,33 +1660,37 @@ func operatorRectStroke(context *ExecutionContext) error {
 	// rectangleArray matrix. The matrix is the top operand in both forms.
 	scalarMatrixForm := false
 	arrayMatrixForm := false
-	if top.Kind == psobject.ArrayKind {
-		if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil && stack.Len() >= 2 {
-			previous, _ := stack.Peek(1)
-			if previous.Kind == psobject.ArrayKind {
+	if top.Kind == psobject.ArrayKind && stack.Len() >= 2 {
+		previous, _ := stack.Peek(1)
+		if previous.Kind == psobject.ArrayKind {
+			// In array form, the top operand is unambiguously the optional
+			// matrix. Preserve matrix-specific type/range/access errors instead
+			// of misreporting the six matrix entries as rectangle tuples.
+			candidateMatrix, _, matrixErr := matrixFromArray(top)
+			if matrixErr != nil {
+				return matrixErr
+			}
+			matrix = candidateMatrix
+			useMatrix = true
+			operandCount = 2
+			arrayMatrixForm = true
+		} else if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil && stack.Len() >= 5 {
+			allNumeric := true
+			for depth := 1; depth <= 4; depth++ {
+				value, _ := stack.Peek(depth)
+				if _, ok := numeric(value); !ok {
+					allNumeric = false
+					break
+				}
+			}
+			if allNumeric {
 				matrix = candidateMatrix
 				useMatrix = true
-				operandCount = 2
-				arrayMatrixForm = true
-			} else if stack.Len() >= 5 {
-				allNumeric := true
-				for depth := 1; depth <= 4; depth++ {
-					value, _ := stack.Peek(depth)
-					if _, ok := numeric(value); !ok {
-						allNumeric = false
-						break
-					}
-				}
-				if allNumeric {
-					matrix = candidateMatrix
-					useMatrix = true
-					operandCount = 5
-					scalarMatrixForm = true
-				}
+				operandCount = 5
+				scalarMatrixForm = true
 			}
 		}
 	}
-
 	readRectangles := func(arrayObject psobject.Object) ([][4]float64, error) {
 		var values []psobject.Object
 		if arrayObject.Children != nil {

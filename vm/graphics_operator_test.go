@@ -2893,6 +2893,7 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 		name string
 		source string
 		wantErr error
+		expectedStackDepth int
 		check func(*testing.T, *raster.Surface)
 	}{
 		{
@@ -2924,6 +2925,9 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 		},
 		{name: "bad length", source: "[0 0 2] rectstroke", wantErr: ErrRangeCheck},
 		{name: "bad element", source: "[0 0 (bad) 2] rectstroke", wantErr: ErrTypeCheck},
+		{name: "bad array length with matrix", source: "[0 0 2] [1 0 0 1 0 0] rectstroke", wantErr: ErrRangeCheck, expectedStackDepth: 2},
+		{name: "bad array element with matrix", source: "[0 0 (bad) 2] [1 0 0 1 0 0] rectstroke", wantErr: ErrTypeCheck, expectedStackDepth: 2},
+		{name: "bad matrix element", source: "[0 0 2 2] [1 0 (bad) 1 0 0] rectstroke", wantErr: ErrTypeCheck, expectedStackDepth: 2},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(20, 12)
@@ -2933,6 +2937,7 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 			context, err := NewExecutionContext(32, 16, 1000)
 			if err != nil { t.Fatal(err) }
 			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			originalCTM := state.CTM()
 			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 			if err != nil { t.Fatal(err) }
 			parsed, err := parser.ParseSource([]byte(test.source))
@@ -2942,7 +2947,10 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 			err = interpreter.Execute(program)
 			if test.wantErr != nil {
 				if !errors.Is(err, test.wantErr) { t.Fatalf("Execute error = %v; want %v", err, test.wantErr) }
-				if got := context.OperandStack.Len(); got != 1 { t.Fatalf("failed array rectstroke operand depth = %d; want 1", got) }
+				wantDepth := test.expectedStackDepth
+				if wantDepth == 0 { wantDepth = 1 }
+				if got := context.OperandStack.Len(); got != wantDepth { t.Fatalf("failed array rectstroke operand depth = %d; want %d", got, wantDepth) }
+				if got := state.CTM(); got != originalCTM { t.Fatalf("failed array rectstroke changed CTM: got %+v, want %+v", got, originalCTM) }
 				return
 			}
 			if err != nil { t.Fatal(err) }
