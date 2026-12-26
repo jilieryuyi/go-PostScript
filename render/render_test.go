@@ -968,7 +968,10 @@ func TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip(t *t
 	if err != nil { t.Fatalf("svgPathData stroke even-odd clip: %v", err) }
 	operation := graphics.PaintOperation{
 		Path: devicePath,
-		ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+		ClipPaths: []graphics.ClipRegion{
+			{Path: deviceClip, Rule: graphics.ClipNonZero},
+			{Path: deviceEvenOddClip, Rule: graphics.ClipEvenOdd},
+		},
 		Fill: true, Stroke: true,
 		FillColor: color.RGBA{R: 255, A: 255},
 		StrokeColor: color.RGBA{B: 255, A: 255},
