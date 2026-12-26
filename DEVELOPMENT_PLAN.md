@@ -3,7 +3,7 @@
 - Add a negative seam-topology regression for a genuinely curved, single-cubic closed contour under a sheared CTM.
 - Arrange the dash phase and perimeter so the path origin lies inside an off interval on both sides; require the first and last visible runs to remain separate and neither to terminate at the seam.
 - Verify all emitted partial runs remain open and retain native cubic commands.
-- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+- **Validation: COMPLETED (full-suite user report)** — user confirms `go test ./... -json -timeout=300s` passes on main containing this regression. The focused test has not been independently reported.
 
 ## Increment 4675 — tolerate affine endpoint round-off in closed dash seam regression (2026-12-27)
 
