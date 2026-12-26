@@ -11615,3 +11615,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a soft-mask object regression with trailing bytes after a complete zlib member.
 - [x] Keep the declared `/Length` accurate so rejection specifically tests Flate payload consumption.
 - [ ] Run focused PDF resource validation and the full Go suite.
+
+### Increment 4430 — isolate PDF object mutation fixtures
+
+- [x] Fix the RGB mutation's expected PDF object 7 bytes to include its existing `/SMask 8 0 R` entry.
+- [x] Scope test fixture mutations to the selected indirect object's xref-derived byte extent.
+- [x] Preserve the image/soft-mask reference in both sides of the RGB payload mutation and adjust subsequent xref offsets.
+- [ ] Run `TestValidatePDFResourceObjectTypes` and the full Go suite on this revision.
