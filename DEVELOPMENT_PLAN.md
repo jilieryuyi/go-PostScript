@@ -1618,3 +1618,10 @@ Keep integration assertions tied to documented output contracts rather than inci
 - For every emitted PDF stream, verify the direct `/Length` equals the exact payload byte count by checking that the declared endpoint is immediately followed by `endstream` and `endobj`.
 - This covers content, image, and font/ToUnicode streams in selected-page serialization.
 - **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
+
+## Validation correction — Increment 4544
+
+- **USER-REPORTED FAILURE:** `TestRenderPDFPageSelectionWritesValidXrefOffsets/single_middle_page` rejected a valid compact xref table with six entries (object 0 through object 5).
+- Root cause was an over-constrained test assumption (`objectCount >= 7`), not evidence of a PDF writer defect. A single selected page without page-specific resource objects legitimately emits fewer objects than the noncontiguous selection.
+- Corrected the assertion to require a structurally nonempty xref subsection, enough lines for all entries and the trailer, and an explicit trailer marker. The existing per-object offset checks remain unchanged.
+- **Correction committed; revalidation pending.** The new Increment 4545 stream-length test also remains pending validation.
