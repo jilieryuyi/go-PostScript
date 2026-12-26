@@ -499,7 +499,9 @@ func validatePDFAlphaReferences(content []byte) error {
 }
 
 func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
-	if objectCount < 2 {
+	// The ownership table needs one sentinel slot beyond the highest object
+	// number. Reject the only int value for which that size would overflow.
+	if objectCount < 2 || objectCount == int(^uint(0)>>1) {
 		return ErrInvalidOptions
 	}
 	// Track ownership, not merely whether a number has been seen: only
