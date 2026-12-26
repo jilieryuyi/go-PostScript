@@ -1,3 +1,16 @@
+## Increment 4542 — selected PDF custom font encoding and ToUnicode (2026-12-26)
+
+- Added `TestRenderPDFPageSelectionPreservesCustomEncodingAndToUnicode`.
+- The fixture assigns Helvetica encoding slot 65 to `Aacute` on page 1 and `Aring` on page 2, then selects each page separately.
+- Each selected PDF must contain exactly one font object and one ToUnicode reference, retain its own Differences/Unicode mapping, and exclude the other page's mapping.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass applies to Increment 4541, before this new selected-page encoding regression.
+- **Next:** run the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4541
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after selected PDF font-resource isolation assertions were committed.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4541 — selected PDF font resources after a skipped page (2026-12-26)
 
 - Extended `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` with distinct Helvetica text on both pages.
