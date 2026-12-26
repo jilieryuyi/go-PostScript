@@ -10034,7 +10034,8 @@ func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 	}{
 		{name: "repeated-pages"},
 		{name: "unique-pages", uniquePage: true},
-		{name: "opaque-pages", opaquePages: true},
+		{name: "opaque-repeated-pages", opaquePages: true},
+		{name: "opaque-unique-pages", uniquePage: true, opaquePages: true},
 	} {
 		b.Run(test.name, func(b *testing.B) {
 			surfaces := make([]*raster.Surface, pageCount)
