@@ -4987,3 +4987,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reports the full Go test suite passes on main at `05d2a75c80f0b1a02f698b906f60711b471aa34f`. This is before the new sparse-vs-all allocation benchmark.
 - Added `BenchmarkPageSelectionIndicesSparseVsAll`, comparing three selected indexes against all indexes for a 100,000-page input and reporting allocations.
 - No benchmark measurements are claimed. The new benchmark and full suite on its commit remain pending execution.
+
+
+## 2026-12-27 — descending page-range parse benchmark
+
+- The user reports `go test ./... -json -timeout=300s` passes on main at `66070bed6100c33203d73b1d4b4b2f912eb51641`, which includes the sparse-vs-all index allocation benchmark but predates this descending-order benchmark.
+- Added `BenchmarkParsePageSelectionDescendingRanges` at 16, 256, and 4096 ranges. Unlike the existing ascending inputs, these force the parser's sorted lookup index to reorder the caller's reverse-ordered ranges.
+- The new benchmark and full suite on its commit remain pending execution; no timing or allocation measurements are claimed.
