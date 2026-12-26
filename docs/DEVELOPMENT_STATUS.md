@@ -11407,3 +11407,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt, focused SVG path tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Validation: pending for Increment 4703.** User-reported full-suite success was received before these source/test changes and is not treated as validation of this increment.
 - **Implementation impact:** serialization precision only; no change to path construction or raster rendering.
+
+
+## Increment 4704 — repair stale SVG precision assertions (2026-12-27)
+
+- [x] Root-caused the reported xshow/yshow/xyshow failures: SVG implementation emitted nine decimal places as intended; existing tests searched for six-decimal strings.
+- [x] Updated 27 lines containing SVG matrix expectations and 29 lines containing SVG path expectations to match the nine-decimal serializer.
+- [x] Kept PDF Tm expectations at six decimals; verified no PDF Tm assertion line was accidentally changed.
+- [ ] Run gofmt, focused SVG serialization/origin regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Validation: pending.** The reported full-suite run failed before this expectation-only correction; no new pass is claimed.
+- **Scope:** test expectation synchronization only; production code and conversion behavior are unchanged from Increment 4703.
