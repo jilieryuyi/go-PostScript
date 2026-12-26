@@ -115,6 +115,12 @@ type pdfFontReference struct {
 	toUnicodeObject     int
 	serializationKey    string
 	toUnicodeDigest     [32]byte
+	toUnicode           []byte
+}
+
+type pdfFontResourceShareKey struct {
+	serializationKey string
+	toUnicodeDigest  [32]byte
 }
 
 type pdfAlphaReference struct {
@@ -2170,7 +2176,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	copy(serializedPages, pages)
 	sharedImages := make(map[[32]byte]pdfImageResource)
 	sharedSoftMasks := make(map[[32]byte]int)
-	sharedFonts := make(map[string]pdfFontReference)
+	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
@@ -2200,7 +2206,20 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			// Object numbers belong to this serialization, never to caller resources.
 			font.ToUnicodeObjectNumber = 0
 			key := pdfFontResourceSerializationKey(font)
-			if existing, ok := sharedFonts[key]; ok {
+			digest := sha256.Sum256(font.ToUnicode)
+			shareKey := pdfFontResourceShareKey{serializationKey: key, toUnicodeDigest: digest}
+			var existing pdfFontReference
+			shared := false
+			for _, candidate := range sharedFonts[shareKey] {
+				// Keep digest bucketing collision-safe: equal hashes are only a
+				// lookup accelerator, never proof that CMap payloads are equal.
+				if bytes.Equal(candidate.toUnicode, font.ToUnicode) {
+					existing = candidate
+					shared = true
+					break
+				}
+			}
+			if shared {
 				font.ToUnicodeObjectNumber = existing.toUnicodeObject
 				pageFonts[name] = font
 				resources[pageIndex].fonts = append(resources[pageIndex].fonts, existing)
@@ -2216,9 +2235,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			pageFonts[name] = font
 			fontRef := pdfFontReference{
 				name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
-				serializationKey: key, toUnicodeDigest: sha256.Sum256(font.ToUnicode),
+				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
 			}
-			sharedFonts[key] = fontRef
+			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
 		for _, alpha := range pdfAlphaKeys(page.content) {
@@ -3257,9 +3276,10 @@ func pdfBaseFont(name string) (string, bool) {
 	return graphics.Core14BaseFont(name)
 }
 
-// pdfFontResourceSerializationKey returns an unambiguous key for every
-// field that affects the emitted Type1 font dictionary or ToUnicode stream.
-// Caller-owned lookup maps and object numbers are deliberately excluded.
+// pdfFontResourceSerializationKey returns an unambiguous key for fields
+// emitted in the Type1 font dictionary. ToUnicode bytes are fingerprinted
+// separately and compared byte-for-byte in digest buckets, avoiding large
+// temporary string copies while keeping hash collisions safe.
 func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	var key strings.Builder
 	writeField := func(value string) {
@@ -3276,7 +3296,6 @@ func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	} else {
 		key.WriteByte(0)
 	}
-	writeField(string(font.ToUnicode))
 	return key.String()
 }
 
