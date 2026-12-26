@@ -16908,3 +16908,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added a regression for `%%BeginData` line-count payloads within nested-document scope, with fake DSC terminators and page declarations in the payload and mixed line endings.
 - The test checks that only the real `%%EndDocument` closes the embedded section and that outer metadata remains intact.
 - Validation remains pending; the user's reported full-suite pass predates this test addition.
+
+## Increment 4465 — fuzz nested DSC payload boundaries
+
+- Added `FuzzParseDSCEmbeddedPayloadBoundaries` to exercise nested DSC parsing with adversarial payload declarations and terminator-like payload content.
+- Corrected seed fixtures to contain actual CR/LF characters via Go escape sequences.
+- Validation remains pending; the latest user-reported full-suite pass predates this fuzz target.
