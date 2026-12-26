@@ -21,7 +21,7 @@ var (
 	ErrInvalidJPEGQuality = errors.New("raster: JPEG quality must be between 1 and 100")
 )
 
-// Surface owns a zero-origin, 8-bit RGBA raster image.
+// Surface owns an 8-bit RGBA raster image whose bounds may retain an absolute device-space origin.
 type Surface struct {
 	image *image.RGBA
 }
