@@ -4523,3 +4523,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `RenderJPEGPages` coverage to the current-path-across-`showpage` regression. The first encoded page must remain white; the second must contain non-white pixels after the continued path is stroked.
 - Commit: `b8fe7b3e54d9d0a20bf42821047a196c2107704b`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4638 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with JPEG current-path page-delivery assertions present.
+- **Increment 4638: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4639 — multi-page interleaved SVG paint order
+
+- Added two-page path/text/image/path paint-order assertions and page-specific glyph checks.
+- Commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
+- **Status: COMMITTED; VALIDATION PENDING.**
