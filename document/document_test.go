@@ -653,6 +653,34 @@ func setDOSChecksum(data []byte) {
 // lengths, optional preview ranges, and checksums. Successful extraction must
 // always return a complete PostScript header; malformed headers must fail
 // without panicking during either extraction or DSC parsing.
+// FuzzRasterDimensions exercises floating-point geometry and integer
+// output-size boundaries. Successful calculations must never return a
+// zero/negative dimension, regardless of malformed DSC bounds or options.
+func FuzzRasterDimensions(f *testing.F) {
+	f.Add(72.0, 0, 0, 100.0, 200.0)
+	f.Add(144.0, 640, 0, 612.0, 792.0)
+	f.Add(math.MaxFloat64, 0, 0, math.MaxFloat64, math.SmallestNonzeroFloat64)
+	f.Add(math.NaN(), 100, 100, 10.0, 10.0)
+	f.Add(math.Inf(1), -1, 1, 10.0, 10.0)
+
+	f.Fuzz(func(t *testing.T, dpi float64, width, height int, pageWidth, pageHeight float64) {
+		bounds := Box{LLX: 0, LLY: 0, URX: pageWidth, URY: pageHeight}
+		info := Info{BoundingBox: &bounds, PageDetails: []PageDetail{{BoundingBox: &bounds}}}
+		for _, calculate := range []struct {
+			name string
+			fn   func() (RasterSize, error)
+		}{
+			{"document", func() (RasterSize, error) { return info.RasterDimensions(dpi, width, height) }},
+			{"page", func() (RasterSize, error) { return info.RasterDimensionsAt(0, dpi, width, height) }},
+		} {
+			size, err := calculate.fn()
+			if err == nil && (size.Width <= 0 || size.Height <= 0) {
+				t.Fatalf("%s dimensions = %+v without an error", calculate.name, size)
+			}
+		}
+	})
+}
+
 func FuzzExtractPostScriptDOSHeader(f *testing.F) {
 	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n")
 	valid := makeDOSHeader(30, uint32(len(ps)), ps)
