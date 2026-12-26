@@ -312,6 +312,10 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 		if attributes["stroke"] == "#ff0000" { svgDashPath = attributes["d"] }
 	}
 	if svgDashPath == "" { t.Fatalf("SVG fixture has no red stroke path: %s", svg) }
+	expectedDashPath := "M 0.000000 4.000000 L 2.500000 4.000000 M 4.500000 4.000000 L 7.500000 4.000000 M 9.500000 4.000000 L 12.500000 4.000000 M 14.500000 4.000000 L 17.500000 4.000000 M 19.500000 4.000000 L 22.500000 4.000000 M 24.500000 4.000000 L 25.000000 4.000000"
+	if svgDashPath != expectedDashPath {
+		t.Fatalf("SVG dashed stroke path = %q; want exact phase-expanded geometry %q", svgDashPath, expectedDashPath)
+	}
 	svgDashRuns := strings.Count(svgDashPath, "M ")
 	if svgDashRuns < 3 || strings.Count(svgDashPath, "L ") != svgDashRuns {
 		t.Fatalf("SVG dashed stroke path = %q; want at least three independent move/line dash runs", svgDashPath)
@@ -345,6 +349,10 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	}
 	if pdfDashRuns < 3 || pdfDashLines != pdfDashRuns {
 		t.Fatalf("PDF dashed stroke has %d move and %d line segments; want at least three paired dash runs: %v", pdfDashRuns, pdfDashLines, pdfOperators[strokeStart:strokePaint])
+	}
+	expectedPDFDashPath := strings.Fields("0.000000 4.000000 m 2.500000 4.000000 l 4.500000 4.000000 m 7.500000 4.000000 l 9.500000 4.000000 m 12.500000 4.000000 l 14.500000 4.000000 m 17.500000 4.000000 l 19.500000 4.000000 m 22.500000 4.000000 l 24.500000 4.000000 m 25.000000 4.000000 l")
+	if !reflect.DeepEqual(pdfOperators[strokeStart:strokePaint], expectedPDFDashPath) {
+		t.Fatalf("PDF dashed stroke path = %v; want exact phase-expanded geometry %v", pdfOperators[strokeStart:strokePaint], expectedPDFDashPath)
 	}
 	if pdfDashRuns != svgDashRuns {
 		t.Fatalf("SVG/PDF dash-run counts differ: SVG=%d PDF=%d", svgDashRuns, pdfDashRuns)
