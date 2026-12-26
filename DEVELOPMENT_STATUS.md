@@ -2729,3 +2729,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reports `go test ./... -json -timeout=300s` passed on base revision `1a9fea0bd508d8e137405fa1960cad83a3df0243`. The added PDF assertions have not been executed in this session; no new test pass is claimed.
 - Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - If PDF selection includes the opposite page's vector event, trace `orderedPaintEvents` capture/reset at each `showpage`; do not relax the page-color assertion.
+
+
+## Increment 4309 — preserve the full-render raster grid for selected pages (2026-12-26)
+
+- The user reproduced the fractional-origin regression: selected PNG page 1 and page 2 both differed byte-for-byte from their corresponding full-render pages.
+- Root cause: `renderPagesSelected` built its shared interpreter canvas from only the selected page boxes and computed scale from only those pages. This changes both the CTM origin and, for differently sized fractional pages, the device pixel scale. Outward-rounded cropping cannot restore pixels sampled on a different raster grid.
+- Fixed selected raster rendering to use the same union of document/all-page bounds and the same document-wide raster scale as a full render. Page selection still limits which page snapshots are retained and encoded; the interpreter executes all pages as before.
+- The existing fractional-origin regression now directly exercises the corrected transform path for PNG/JPEG/SVG, while PDF checks page-local vector event isolation.
+- The user-reported failure is the validation baseline; this fix has not been run in a Go environment in this session. Run gofmt and the focused regression, then the complete suite.

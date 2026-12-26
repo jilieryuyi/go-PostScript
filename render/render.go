@@ -218,8 +218,13 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+	// Keep the shared device-space origin and pixel scale identical to a
+	// full-document render. Cropping the execution canvas to selected pages
+	// changes the raster sampling grid when page origins are fractional or
+	// distant from the document origin, making selected output differ from
+	// the corresponding page in a full render.
+	surfaceBounds := expandedPageBounds(metadata, documentBounds)
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
 
 	selectedPages := make(map[int]*raster.Surface)
@@ -242,12 +247,10 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	}
 	var surface *raster.Surface
 	var info document.Info
-	if selection.all {
-		// Preserve the established full-document canvas sizing and CTM path.
-		surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
-	} else {
-		surface, info, _, err = renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY})
-	}
+	// Selection controls which page snapshots are retained, not the shared
+	// interpreter canvas transform. Using the same full-document bounds for
+	// every selection preserves page-local pixel alignment with RenderPages.
+	surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
