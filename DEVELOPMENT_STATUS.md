@@ -1,3 +1,12 @@
+## Increment 4483 — record successful full-suite validation and benchmark gate
+
+- **Status:** USER-REPORTED FULL TEST SUITE PASSED; RESOURCE-SHARING BENCHMARKS READY; PERFORMANCE MEASUREMENTS PENDING.
+- The user reports that `go test ./... -json -timeout=300s` completed with all tests passing after Increments 4481 and 4482. This validates the shared-font Encoding Differences fixture correction and the collision-safe ToUnicode object-allocation validation against the current main source.
+- Reviewed the existing `BenchmarkBuildVectorPagesPDFCombinedResources`, `BenchmarkBuildVectorPagesPDFFontResources`, and `BenchmarkBuildVectorPagesPDFImageResourceIndex` benchmarks. The combined matrix already covers 4, 64, and 256 pages with shared versus unique font/CMap/image/soft-mask/alpha resources, reports allocations, and records PDF output size. The focused font and image benchmarks isolate their respective resource indexes.
+- No speculative serializer changes were made: without benchmark output, further compacting resource bookkeeping could trade CPU or correctness for unproven memory savings.
+- **Validation:** full `go test ./... -json -timeout=300s` reported passing by the user. Benchmark execution and `go vet` have not been reported or run in this editing environment.
+- **Next:** collect baseline results with `go test ./render -run '^$' -bench 'BenchmarkBuildVectorPagesPDF(CombinedResources|FontResources|ImageResourceIndex)$' -benchmem -benchtime=1x`. Compare ns/op, B/op, allocs/op, and pdf-bytes/op across the shared/unique 4/64/256-page cases. Use repeated runs with a longer benchtime before accepting any optimization. Then return to real PS/EPS corpus conversion fidelity.
+
 ## Increment 4482 — make shared ToUnicode allocation validation collision-safe
 
 - **Status:** VALIDATOR HARDENING AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
