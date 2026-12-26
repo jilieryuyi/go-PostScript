@@ -12139,3 +12139,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./document -run '^TestParseDSCDescendingPageOrderPreservesDeclarationOrderAndBounds$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: TEST ADDED / VALIDATION PENDING.**
+
+
+## Increment 4701 — reject malformed UTF-8 in SVG font attributes (2026-12-27)
+
+- [x] Add a regression using malformed UTF-8 byte sequences in a PostScript font name, followed by valid ASCII and a supplementary-plane Unicode character.
+- [x] Parse the generated attribute with Go's XML decoder and assert malformed sequences become U+FFFD while valid characters survive unchanged.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestSVGXMLAttributeReplacesInvalidUTF8$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** GitHub's source-editing interface cannot execute Go commands; no passing result is claimed for this new regression.
+- **Scope:** regression coverage for the existing `svgXMLAttribute` sanitizer; no output semantics or conversion API changes.
