@@ -2520,7 +2520,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			writeObject(alpha.object, body)
 		}
 		for _, imageReference := range resources[index].imageReferences {
-			image := imageObjects[imageReference.ObjectNumber]
+			image, exists := imageObjects[imageReference.ObjectNumber]
+			if !exists {
+				return nil, fmt.Errorf("render: missing canonical PDF image object %d: %w", imageReference.ObjectNumber, ErrInvalidOptions)
+			}
 			if writtenObjects[image.ObjectNumber]&writtenImage != 0 {
 				continue
 			}
