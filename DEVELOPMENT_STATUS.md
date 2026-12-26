@@ -3073,3 +3073,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This complements the independent zero-width and zero-height cases and checks the fully degenerate path through the shared conversion pipeline.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment; that report validates the preceding zero-height regression, not the newly added test. Run the focused test and full suite after syncing this commit.
 - **Next:** add finite-coordinate overflow regressions for `rectclip` (including finite operands whose endpoint or CTM-transformed coordinates overflow), then verify consistent VM range-check behavior and backend error propagation.
+
+
+## Increment 4346 — reject overflowing rectclip coordinates atomically (2026-12-26)
+
+- **Status:** REGRESSION TESTS COMMITTED; NEW TESTS NOT YET RUN IN THIS SESSION.
+- Added graphics-layer coverage for finite operands whose rectangle endpoint overflows, and for finite CTM coefficients whose transformed corner becomes non-finite.
+- Added VM operator coverage requiring both cases to map to PostScript `rangecheck`, preserve all four operands on the stack, and avoid installing a partial clipping region.
+- The existing `graphics.State.ClipRect` implementation already checks finite operands, endpoint sums, and all four CTM-transformed corners before appending a clip region. This increment locks down that atomic validation contract rather than changing stable production code without evidence of a defect.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed before these tests were added. The new tests require focused execution and a subsequent full-suite run.
+- **Next:** verify whether `rectclip` errors leave the VM graphics-state stack and current path unchanged when nested under `gsave`; then add equivalent finite-number overflow tests for `rectfill`/ `rectstroke` only where shared helper behavior is not already covered.
