@@ -4320,6 +4320,47 @@ func TestRasterHairlineJoinsAreDeviceSpaceInvariant(t *testing.T) {
 	}
 }
 
+func TestRasterSingularCTMCollapsedSegmentCapsMatchDeviceSpace(t *testing.T) {
+	// This rank-one transform discards the user-space Y axis. The first
+	// source segment is nonzero but collapses to one device-space point.
+	matrix := Matrix{A: 1, TX: 12, TY: 10}
+	for _, capStyle := range []int{0, 1, 2} {
+		t.Run(map[int]string{0: "butt", 1: "round", 2: "square"}[capStyle], func(t *testing.T) {
+			makeState := func() (*State, *raster.Surface) {
+				surface, err := raster.NewSurface(36, 24)
+				if err != nil { t.Fatal(err) }
+				state, err := NewState(surface)
+				if err != nil { t.Fatal(err) }
+				if err := state.SetLineWidth(3); err != nil { t.Fatal(err) }
+				if err := state.SetLineCap(capStyle); err != nil { t.Fatal(err) }
+				return state, surface
+			}
+
+			affineState, affineSurface := makeState()
+			if err := affineState.SetCTM(matrix); err != nil { t.Fatal(err) }
+			if err := affineState.MoveTo(4, 2); err != nil { t.Fatal(err) }
+			if err := affineState.LineTo(4, 8); err != nil { t.Fatal(err) }
+			if err := affineState.LineTo(12, 8); err != nil { t.Fatal(err) }
+			if err := affineState.Stroke(); err != nil { t.Fatal(err) }
+
+			deviceState, deviceSurface := makeState()
+			if err := deviceState.MoveTo(16, 10); err != nil { t.Fatal(err) }
+			if err := deviceState.LineTo(16, 10); err != nil { t.Fatal(err) }
+			if err := deviceState.LineTo(24, 10); err != nil { t.Fatal(err) }
+			if err := deviceState.Stroke(); err != nil { t.Fatal(err) }
+
+			for y := 0; y < 24; y++ {
+				for x := 0; x < 36; x++ {
+					got, want := affineSurface.RGBA().RGBAAt(x, y), deviceSurface.RGBA().RGBAAt(x, y)
+					if got != want {
+						t.Fatalf("singular-CTM collapsed segment with cap %d differs from device-space reference at (%d,%d): affine=%+v direct=%+v", capStyle, x, y, got, want)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterSingularCTMCollinearJoinsRespectDeviceSpaceClip(t *testing.T) {
 	matrix := Matrix{A: 1, C: 2, TX: 10, TY: 12}
 	for _, joinStyle := range []int{0, 1, 2} {
