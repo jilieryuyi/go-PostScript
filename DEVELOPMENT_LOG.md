@@ -16787,3 +16787,5 @@ The initial inventory note overstated the object package production-file count. 
 - Following the user's full-suite pass after Increment 4447, changed image and soft-mask indexes to keep the first digest candidate inline in the map value and allocate collision slices only for actual digest collisions. Full payload equality checks remain in place.
 - Added a direct serializer benchmark over 4/64/256 pages with repeated and unique image samples.
 - Commits: 8762974105d6a4b94b4fa1d2c708d31793f0ded8 and 0866f99a3b9dc12ac6a834528b5d7809a6cce74b. New benchmark and full tests await execution.
+
+- Follow-up correction: benchmark page dimensions use the serializer's `float64` point fields. Commit: e8839c18bdb6a0360c2cef664187ee2dc408d7fb.
