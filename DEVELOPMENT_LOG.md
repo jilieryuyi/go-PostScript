@@ -17304,3 +17304,13 @@ The initial inventory note overstated the object package production-file count. 
 - No production rendering code changed: the reported output matches dash alternation and the page-coordinate transform. These regressions were asserting different geometry.
 - Validation: not run in this environment. The GitHub repository can be read/written through the connected GitHub integration, but this runtime cannot resolve github.com to clone the checkout. Do not treat the user-reported failing run as a pass. Run go test ./graphics ./render and then go test ./... -json -timeout=300s on the updated main.
 - Next: verify these corrected regressions on updated main; then continue the highest-priority real EPS affine/dash fidelity issue exposed by any remaining failures.
+
+
+## Increment 4586 — identify stale dash/affine regression report
+
+- Rechecked the current default-branch sources after receiving another failing `go test ./... -json -timeout=300s` report.
+- The reported assertions do not match the current `main` source: `graphics/state_test.go` expects two runs for phase -4; `render/render_test.go` expects two zero-entry dash runs and the EPS page-composed affine matrix coefficient -0.25. The supplied failure output instead expects three runs and +0.25.
+- These mismatches indicate that the test output was produced from a checkout older than the already-published regression corrections, or from a stale test binary/worktree. They do not establish a failure in the current HEAD.
+- Current verified source HEAD at investigation time: `25f252ef48aa6355ff7ed37961ffb016e611f559`. The source comparison is verified through GitHub; no local Go test was run because this environment cannot clone the repository (GitHub DNS resolution is unavailable).
+- Required next validation: fetch/reset the local checkout to the current `origin/main`, confirm `git rev-parse HEAD` equals the current remote HEAD, run `gofmt -w graphics/state_test.go render/render_test.go` only if formatting changes are needed, then run `go test ./graphics ./render -count=1` followed by `go test ./... -json -timeout=300s`. If failures remain, report the new failure output together with the tested commit SHA.
+- Next: once the current source is validated, continue EPS transformed-dash geometry and cross-backend parity; do not modify correct production geometry to satisfy stale expectations.
