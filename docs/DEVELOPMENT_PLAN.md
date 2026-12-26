@@ -11807,3 +11807,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Next implementation priority: validate PDF affine stroke transforms and clipping with an independent PDF renderer, especially page transform + shear/nonuniform scale + nested clips + dashed runs; add a reproducible fixture or test harness that checks rendered pixels, not only content-stream tokens.
 - [ ] Continue expanding real PS/EPS corpus coverage and measure observable PNG/JPEG/SVG/PDF output fidelity. Do not resume language-operator or coverage-only work unless it directly improves conversion behavior.
 - **Validation:** full `go test ./... -json -timeout=300s` pass reported by the user after the latest code/test fixes; no local Go execution or `go vet ./...` result is claimed here.
+
+
+## Increment 4553 — end-to-end nested affine PDF stroke regression (2026-12-27)
+
+- [x] Add an EPS-to-PDF integration regression combining a clip established before the source CTM, a second clip established after the CTM, non-uniform affine scaling with shear and translation, and a dashed multi-segment stroke.
+- [x] Assert PDF content ordering: page transform first, source affine stroke transform next, then both nested clip operations, followed by the stroke.
+- [x] Assert dash geometry is expanded into explicit runs and the PDF stroke state is solid rather than delegating the source dash array to a native PDF dash operator.
+- [x] Keep the regression in the existing renderer test suite rather than introducing a one-purpose test file.
+- [ ] Execute the new focused regression and full `go test ./... -json -timeout=300s` after this commit; the user's all-pass report predates this newly added test and is not evidence that this test ran.
+- [ ] Continue toward independent PDF rasterizer comparison. This test validates the generated content stream and transformation/clip ordering, not final rendered pixels.
+- **Implementation commit:** `03c1cda2934226f0616bd9cb5affdac0a381abd4`.
+- **Validation:** no Go runtime was available through the GitHub editing tools; no test pass is claimed for the newly added regression.
