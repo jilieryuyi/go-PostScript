@@ -2293,16 +2293,14 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			return nil, ErrInvalidOptions
 		}
 		bounds := surface.Bounds()
-		hasTransparency, err := pdfRasterHasTransparency(surface.RGBA())
-		if err != nil {
-			return nil, fmt.Errorf("render: inspect PDF raster page %d: %w", i+1, err)
+		if !validPDFRGBAPixelBuffer(surface.RGBA()) {
+			return nil, fmt.Errorf("render: inspect PDF raster page %d: %w", i+1, ErrInvalidOptions)
 		}
 		page := pdfRasterPage{width: bounds.Dx(), height: bounds.Dy(), pageObject: nextObject}
 		nextObject++
 		page.contentObject = nextObject
 		nextObject++
 		pages[i] = page
-		_ = hasTransparency
 	}
 	for i, surface := range surfaces {
 		digest, hasTransparency := pdfImagePixelsDigest(surface.RGBA())
