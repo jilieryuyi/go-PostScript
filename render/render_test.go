@@ -15831,6 +15831,18 @@ func TestVectorPathCoordinateValuesIgnoreInterleavedPDFOperators(t *testing.T) {
 	}
 }
 
+func TestPDFPathCoordinatesIgnoreStrokeStateOperators(t *testing.T) {
+	source := "%PDF-1.4\nstream\n2 3 m 4 5 l 2 J 1 j 10 M 6 7 l S\nendstream\n%%EOF"
+	got, err := pdfPathCoordinates(source)
+	if err != nil {
+		t.Fatalf("pdfPathCoordinates with interleaved stroke state: %v", err)
+	}
+	want := []float64{2, 3, 4, 5, 6, 7}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("PDF path coordinates = %v; want %v", got, want)
+	}
+}
+
 func pdfPathCoordinates(source string) ([]float64, error) {
 	operators, err := pdfContentOperators(source)
 	if err != nil { return nil, err }
