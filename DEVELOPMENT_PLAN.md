@@ -1,3 +1,10 @@
+## Increment 4688 — keep affine round-join oracle faithful to butt caps (2026-12-27)
+
+- Remove the test oracle's fixed absolute squared-distance epsilon and replace it with an independent 32-ULP boundary comparison.
+- Stop clamping slightly out-of-range segment projections onto endpoints in the round-join oracle. The tested segments are butt-capped; endpoint clamping incorrectly introduces round-cap coverage at path endpoints.
+- Keep the explicit round-join disk at the shared vertex, so the oracle models the intended union of butt-capped segment bodies and the round join itself.
+- **Validation: pending.** Full local Go execution is unavailable in the current GitHub-only editing session; verify the affine round-join table test and full suite in a Go environment.
+
 ## Increment 4687 — bound affine stroke tolerance to floating-point ULPs (2026-12-27)
 
 - Replace the fixed `1e-12 * max(1, radius²)` expansion in affine segment and round-join coverage with a shared 32-ULP inclusive squared-radius predicate.
