@@ -1,3 +1,11 @@
+## Increment 4653 — affine butt-cap oracle endpoint precision (2026-12-27)
+
+- Fixed the false-negative geometry oracle at exact affine segment endpoints: inverse-transform round-trip error could produce a tiny negative projection for a pixel center mathematically on the butt-cap boundary.
+- The oracle now accepts a 1e-12 projection tolerance and clamps only the endpoint projection before applying the unchanged exact distance-to-segment test.
+- Production renderer code was not changed; this is a numerical robustness correction to the independent test oracle, not a claim of changed raster output.
+- Commit: `81bbfc9d8bcec01dc72fce32730e205f34b2c5f3`.
+- **Status: COMMITTED; VALIDATION PENDING.** No Go test or gofmt execution is available in this GitHub connector session. The two previously reported failing subtests must be rerun, followed by the full suite and `go vet ./...`.
+
 ## Increment 4597 — Correct SVG nested clip reference accounting (2026-12-27)
 
 - [x] Correct the three-clip affine dashed-stroke regression: three SVG `clipPath` definitions produce two references between successive clip definitions plus one reference from the painted path to the final clip.
