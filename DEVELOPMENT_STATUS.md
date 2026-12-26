@@ -3437,3 +3437,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commits: `5103b9098a6627832c547424ea4fb0ecb4108a1b` (test), `75f723e3934f22e8dc8c7719b5f3ef24768e338c` (premultiplied fixture correction).
 - **Validation baseline:** user confirmed `go test ./... -json -timeout=300s` passed on preceding revision `3e430ebd0da0c528c8959d47e4d45c388b348782`. The new Increment 4402 test has not yet been run.
 - **Next:** validate the focused PDF resource-sharing tests and full Go suite, then prioritize an end-to-end PDF open/render comparison against source raster content rather than more isolated identity checks.
+
+- Follow-up test-maintenance commits: `508262f59bb00b4a9a09394346d5574f8b09dbaa` (add the required `image` import) and `02e73ff4d626a45c30d1e34ff63d88f2a9421348` (normalize gofmt import ordering). Validation remains pending on the resulting HEAD.
