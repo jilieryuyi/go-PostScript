@@ -1,3 +1,14 @@
+## Increment 4228 — Level 2 image dictionaries and Decode mapping (2026-12-26)
+
+- User-confirmed validation baseline before this increment: `go test ./... -json -timeout=300s` passed.
+- Confirmed the existing five-operand `image` and seven-operand `colorimage` paths did not apply a PostScript `Decode` array; samples were always normalized directly to the full component range.
+- Added graphics APIs for grayscale and interleaved RGB images that apply per-component Decode low/high pairs after sample normalization, clamp decoded values to the component range, and preserve existing default behavior when Decode is absent. Invalid pair counts and non-finite values are rejected before an image operation is recorded.
+- Added Level 2 `ImageType 1` dictionary handling to `image` for `/DeviceGray` and `/DeviceRGB`, including `/Width`, `/Height`, `/BitsPerComponent`, `/ImageMatrix`, `/ColorSpace`, `/DataSource`, and optional `/Decode`. The initial dictionary path deliberately supports string DataSource values; procedure data sources and other color spaces remain unsupported in this increment.
+- Added graphics unit tests for inverted grayscale, component-specific RGB mapping, malformed Decode pairs, and atomic rejection. Added VM tests for executable PostScript dictionaries, RGB/gray Decode behavior, and stack preservation on malformed Decode. Added a PNG/SVG/PDF EPS regression that decodes actual output pixels/samples.
+- Commits: `ffe1d503ebda23ef4fa1eca971801057415ce338` (graphics Decode implementation), `08c4c447ab4c8bbf0900eb416efe602c75790612` (VM dictionary image implementation), `7fe4aee836fa5e33562e63b66e4cca6fc91f2d60` and `ea550260ce7905c1cc5aca7ea8ac7585f73fbe99` (graphics tests), `262f0dc35199c57b1e524e844c35375a5660bdac` (VM tests), `40a087176a26a8c7a32b8dcf2076d04a5e6f6433` (undefined-key error classification), `6965a2c4c189db783cd82f94021249766f98eebb` (cross-backend EPS regression).
+- Validation status: these new changes have not been executed in a Go runtime. User must run gofmt and the focused/full tests below before this increment is considered validated.
+- Next: extend the Level 2 dictionary path to procedure DataSource continuations while preserving Decode state across deferred execution; then consider additional PostScript color spaces and Decode edge cases.
+
 ## Increment 4227 — correct chunky 8-bit RGB EPS fixture (2026-12-26)
 
 - User ran the full suite after Increment 4226 and reported one failure in `TestRenderEPSChunkyColorImageRowsAcrossBackends`; the same missing-blue sample appeared consistently in PNG, SVG embedded PNG, and PDF decoded DeviceRGB bytes.
