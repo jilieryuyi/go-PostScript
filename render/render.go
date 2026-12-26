@@ -6,7 +6,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"image"
 	"image/color"
+	"image/draw"
 	"io"
 	"math"
 	"sort"
@@ -68,6 +70,13 @@ func renderWithState(data []byte, options Options) (*raster.Surface, document.In
 }
 
 func renderWithPageDelivery(data []byte, options Options, pageHandler func(*graphics.State) error) (*raster.Surface, document.Info, *graphics.State, error) {
+	return renderWithPageDeliveryBounds(data, options, pageHandler, false)
+}
+
+// renderWithPageDeliveryBounds optionally expands the shared raster canvas to
+// include every DSC page box. Page snapshots can then crop their own geometry
+// without losing content whose page-local bounds extend beyond the document box.
+func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -89,11 +98,29 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 		return nil, info, nil, err
 	}
 
+	surfaceBounds := bounds
+	if includePageBounds {
+		surfaceBounds = expandedPageBounds(info, bounds)
+	}
+	scaleX := float64(size.Width) / bounds.Width()
+	scaleY := float64(size.Height) / bounds.Height()
+	surfaceSize := size
+	if includePageBounds {
+		surfaceSize.Width, err = scaledDimension(surfaceBounds.Width() * scaleX)
+		if err != nil {
+			return nil, info, nil, err
+		}
+		surfaceSize.Height, err = scaledDimension(surfaceBounds.Height() * scaleY)
+		if err != nil {
+			return nil, info, nil, err
+		}
+	}
+
 	var surface *raster.Surface
 	if options.MaxPixels > 0 {
-		surface, err = raster.NewSurfaceWithLimit(size.Width, size.Height, options.MaxPixels)
+		surface, err = raster.NewSurfaceWithLimit(surfaceSize.Width, surfaceSize.Height, options.MaxPixels)
 	} else {
-		surface, err = raster.NewSurface(size.Width, size.Height)
+		surface, err = raster.NewSurface(surfaceSize.Width, surfaceSize.Height)
 	}
 	if err != nil {
 		return nil, info, nil, fmt.Errorf("render: allocate raster surface: %w", err)
@@ -103,13 +130,11 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 	if err != nil {
 		return nil, info, nil, err
 	}
-	scaleX := float64(size.Width) / bounds.Width()
-	scaleY := float64(size.Height) / bounds.Height()
 	matrix := graphics.Matrix{
 		A:  scaleX,
 		D:  -scaleY,
-		TX: -bounds.LLX * scaleX,
-		TY: bounds.URY * scaleY,
+		TX: -surfaceBounds.LLX * scaleX,
+		TY: surfaceBounds.URY * scaleY,
 	}
 	if err := state.SetCTM(matrix); err != nil {
 		return nil, info, nil, err
@@ -157,25 +182,43 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // is included when it contains visible pixels; if the program never calls
 // showpage, its final surface is returned as the sole page.
 func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info, error) {
+	metadata, err := document.Parse(data)
+	if err != nil {
+		return nil, metadata, err
+	}
+	documentBounds, ok := metadata.PageBounds()
+	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
+		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
+		return nil, metadata, ErrMissingPageBounds
+	}
+	surfaceBounds := expandedPageBounds(metadata, documentBounds)
+
 	var pages []*raster.Surface
-	surface, info, _, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
+	surface, info, _, err := renderWithPageDeliveryBounds(data, options, func(state *graphics.State) error {
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		current := state.Surface()
-		snapshot, err := cloneSurface(current, options)
-		if err != nil {
-			return err
+		pageBounds, found := metadata.PageBoundsAt(len(pages))
+		if !found {
+			pageBounds = documentBounds
+		}
+		snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, documentBounds, pageBounds, metadata, options)
+		if snapshotErr != nil {
+			return snapshotErr
 		}
 		pages = append(pages, snapshot)
-		current.Fill(color.Transparent)
+		state.Surface().Fill(color.Transparent)
 		return nil
-	})
+	}, true)
 	if err != nil {
 		return nil, info, err
 	}
 	if len(pages) == 0 || hasVisiblePixels(surface) {
-		snapshot, snapshotErr := cloneSurface(surface, options)
+		pageBounds, found := metadata.PageBoundsAt(len(pages))
+		if !found {
+			pageBounds = documentBounds
+		}
+		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, documentBounds, pageBounds, metadata, options)
 		if snapshotErr != nil {
 			return nil, info, snapshotErr
 		}
@@ -183,6 +226,87 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 	}
 	info.Pages = len(pages)
 	return pages, info, nil
+}
+
+// expandedPageBounds returns the union of the document box and all effective
+// page boxes. The shared execution surface must cover this union because the
+// interpreter keeps one CTM while showpage delivers successive page snapshots.
+func expandedPageBounds(info document.Info, documentBounds document.Box) document.Box {
+	bounds := documentBounds
+	pageCount := len(info.PageDetails)
+	if pageCount == 0 {
+		pageCount = 1
+	}
+	for index := 0; index < pageCount; index++ {
+		page, ok := info.PageBoundsAt(index)
+		if !ok || !finite(page.LLX, page.LLY, page.URX, page.URY) ||
+			page.Width() <= 0 || page.Height() <= 0 {
+			continue
+		}
+		bounds.LLX = math.Min(bounds.LLX, page.LLX)
+		bounds.LLY = math.Min(bounds.LLY, page.LLY)
+		bounds.URX = math.Max(bounds.URX, page.URX)
+		bounds.URY = math.Max(bounds.URY, page.URY)
+	}
+	return bounds
+}
+
+// clonePageSurface crops one page's effective DSC box from the shared device
+// surface. Pixel edges are rounded outward so fractional-point page bounds do
+// not lose their outermost covered samples.
+func clonePageSurface(source *raster.Surface, surfaceBounds, documentBounds, pageBounds document.Box, info document.Info, options Options) (*raster.Surface, error) {
+	if source == nil || source.RGBA() == nil ||
+		!finite(surfaceBounds.LLX, surfaceBounds.LLY, surfaceBounds.URX, surfaceBounds.URY,
+			documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY,
+			pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		surfaceBounds.Width() <= 0 || surfaceBounds.Height() <= 0 ||
+		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 ||
+		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+		return nil, ErrMissingPageBounds
+	}
+	baseSize, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
+	if err != nil {
+		return nil, err
+	}
+	scaleX := float64(baseSize.Width) / documentBounds.Width()
+	scaleY := float64(baseSize.Height) / documentBounds.Height()
+	left := int(math.Floor((pageBounds.LLX - surfaceBounds.LLX) * scaleX))
+	top := int(math.Floor((surfaceBounds.URY - pageBounds.URY) * scaleY))
+	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
+	bottom := int(math.Ceil((surfaceBounds.URY - pageBounds.LLY) * scaleY))
+	sourceBounds := source.RGBA().Bounds()
+	left = maxInt(left, 0)
+	top = maxInt(top, 0)
+	right = minInt(right, sourceBounds.Dx())
+	bottom = minInt(bottom, sourceBounds.Dy())
+	if right <= left || bottom <= top {
+		return nil, ErrMissingPageBounds
+	}
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 {
+		maxPixels = raster.DefaultMaxPixels
+	}
+	snapshot, err := raster.NewSurfaceWithLimit(right-left, bottom-top, maxPixels)
+	if err != nil {
+		return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
+	}
+	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
+		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
+	return snapshot, nil
+}
+
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 func cloneSurface(source *raster.Surface, options Options) (*raster.Surface, error) {
