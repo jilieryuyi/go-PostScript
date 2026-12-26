@@ -12111,3 +12111,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Focused parser regression included in the user's reported passing full-suite run.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4558 — page-trailer bounds with non-sequential page ordinals
+- [x] Add three pages declared in ordinal order `3, 1, 2`.
+- [x] Give each page distinct deferred integer and fractional HiRes bounds in its own `%%PageTrailer`.
+- [x] Assert declaration-order `PageDetails`, preserved ordinals, and per-index `PageBoundsAt` results.
+- [ ] Run `gofmt -w document/document_test.go`.
+- [ ] Run `go test ./document -run '^TestParseDSCPageTrailerBoundsFollowDeclarationOrderNotOrdinal$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: TEST ADDED / VALIDATION PENDING.**
