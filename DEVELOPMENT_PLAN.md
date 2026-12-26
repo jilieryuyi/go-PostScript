@@ -5635,3 +5635,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The clip-coordinate correction now receives the original device-surface height separately from the page-local SVG viewport height. This matters when an SVG page crops or translates a document whose DSC page bounds differ from the document BoundingBox: the inverse clip transform must be centered on the shared device surface, not the cropped page viewport.
 - Commit: `ef353ac47bf818c595e4c02dde16eb64d11860a6`.
 - Validation remains pending: no Go compiler or test runner is available in this GitHub editing session. Run gofmt, the nested-image clipping test, the page-local SVG BoundingBox tests, and the full suite before treating the change as verified.
+
+
+### Increment 4185 validation diagnosis — test run does not include the committed main fix
+
+- The subsequent failure report still shows the pre-fix SVG markup: image clip paths contain the original Y-down path data and have no compensating `transform` attribute. That output cannot be produced by the current `main` implementation, which calls `svgImageClipPathData`, emits the inverse Y transform, and whose current regression test also asserts that transform.
+- Verified against GitHub: `main` points at `b5a302c651796d592e2759dee3aaac5a04229f95`; the renderer correction is present in commit `773af1d2261baae293cba7d740bb50ea084df1df`, the transform regression assertion is present in `bc7c7f24413d410956fd78ba1bfe6c56cdbdafb4`, and the page-height follow-up is in `ef353ac47bf818c595e4c02dde16eb64d11860a6`.
+- The reported run also emits only the two original path-data assertion failures; the current committed test includes an additional required transform fragment. This is strong evidence that the test was run against an older checkout or a different branch/worktree, not the current GitHub `main`.
+- No speculative renderer change is made for this report: changing code that already contains the expected path normalization would duplicate the existing fix and risk altering correct clipping behavior. Synchronize the test checkout to `main` at or beyond `b5a302c651796d592e2759dee3aaac5a04229f95`, then rerun the focused regression. Validation on the user's runtime remains unconfirmed.
