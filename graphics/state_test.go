@@ -3745,3 +3745,58 @@ func TestImageOperationsPreserveNonZeroBoundsAndPaddedStride(t *testing.T) {
 	if pixels.Pix[0] != 0x10 { t.Fatalf("mutating snapshot changed source backing buffer: %v", pixels.Pix) }
 	if !bytes.Equal(state.ImageOperations()[0].Pixels.Pix, pixels.Pix) { t.Fatal("mutating snapshot changed the next snapshot's padded pixel buffer") }
 }
+
+
+func TestPaintOperationAccessorsDetachNestedClipSnapshots(t *testing.T) {
+	clip := []ClipRegion{{
+		Rule: ClipEvenOdd,
+		Path: []Subpath{{
+			Points: []Point{{X: 1, Y: 2}, {X: 7, Y: 2}},
+			Segments: []PathSegment{{
+				Command: PathSegmentCubic,
+				Control1: Point{X: 3, Y: 4},
+				Control2: Point{X: 5, Y: 6},
+				End: Point{X: 7, Y: 2},
+			}},
+			Closed: true,
+		}},
+	}}
+	state := &State{
+		operations: []PaintOperation{{ClipPaths: cloneClipPaths(clip)}},
+		textOperations: []TextOperation{{ClipPaths: cloneClipPaths(clip)}},
+		imageOperations: []ImageOperation{{ClipPaths: cloneClipPaths(clip)}},
+	}
+
+	mutate := func(name string, paths []ClipRegion, snapshot func() []ClipRegion) {
+		t.Helper()
+		if len(paths) != 1 || len(paths[0].Path) != 1 {
+			t.Fatalf("%s clip snapshot = %#v; want one region and one subpath", name, paths)
+		}
+		paths[0].Path[0].Points[0] = Point{X: 90, Y: 91}
+		paths[0].Path[0].Segments[0].Control1 = Point{X: 92, Y: 93}
+		paths[0].Path[0].Segments[0].End = Point{X: 94, Y: 95}
+		paths[0].Rule = ClipNonZero
+
+		again := snapshot()
+		if len(again) != 1 || again[0].Rule != ClipEvenOdd {
+			t.Fatalf("%s stored clip rule changed through returned snapshot: %#v", name, again)
+		}
+		subpath := again[0].Path[0]
+		if got, want := subpath.Points[0], (Point{X: 1, Y: 2}); got != want {
+			t.Errorf("%s stored clip point = %+v; want %+v", name, got, want)
+		}
+		if got, want := subpath.Segments[0].Control1, (Point{X: 3, Y: 4}); got != want {
+			t.Errorf("%s stored clip control point = %+v; want %+v", name, got, want)
+		}
+		if got, want := subpath.Segments[0].End, (Point{X: 7, Y: 2}); got != want {
+			t.Errorf("%s stored clip segment endpoint = %+v; want %+v", name, got, want)
+		}
+	}
+
+	vector := state.Operations()
+	mutate("vector", vector[0].ClipPaths, func() []ClipRegion { return state.Operations()[0].ClipPaths })
+	text := state.TextOperations()
+	mutate("text", text[0].ClipPaths, func() []ClipRegion { return state.TextOperations()[0].ClipPaths })
+	images := state.ImageOperations()
+	mutate("image", images[0].ClipPaths, func() []ClipRegion { return state.ImageOperations()[0].ClipPaths })
+}
