@@ -1,3 +1,11 @@
+## Increment 4780 — preserve unknown glyph text events for backend-specific handling (2026-12-27)
+
+- The user reported that both `TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode` and `TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode` still failed in `show` with `ErrUnsupportedFontMetrics`.
+- Rechecked the live `main` implementation: the previous `.notdef` special case in `State.Show` was insufficient because other text paths and unknown custom glyph names still flowed into strict Core 14 metric/raster validation. The PDF backend needs the original encoded text event, while SVG is responsible for rejecting text that cannot be mapped to Unicode.
+- `Font.StringWidth` now uses zero advance for glyph names without Core 14 metrics instead of failing. `State.Show` records `.notdef` and unknown-metric glyph bytes as non-painting text operations, while continuing to rasterize supported glyphs and preserving the original encoded byte and font encoding snapshot.
+- Updated graphics tests so undefined encoding bytes and custom unknown glyph names are expected to survive as non-painting text events with no text-position advance. Existing renderer-level tests continue to assert PDF preserves source bytes without fabricated ToUnicode and SVG rejects undecodable text.
+- **Validation:** changes committed to `main`; this GitHub editing session cannot execute Go or gofmt. User-reported failures are the evidence motivating this fix; no post-fix test execution is available yet. Run `gofmt -w graphics/font.go graphics/state.go graphics/state_test.go`, `go test ./graphics -run 'TestShowTreatsNotdefAsNonPaintingZeroAdvanceGlyph|TestShowRejectsMissingPositionFontAndUnsupportedMetrics|TestStandardFontMetricsTreatNotdefEncodingAsZeroAdvance' -count=1`, `go test ./render -run 'TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode|TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Status: RUNTIME POLICY REVISED / EXECUTION PENDING.**
 ## Increment 4779 — allow .notdef text through PostScript show and PDF conversion (2026-12-27)
 
 - The user reported one full-suite failure in the new `TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode`: PostScript execution rejected Helvetica byte 0x41 mapped to `/.notdef` before PDF serialization.
