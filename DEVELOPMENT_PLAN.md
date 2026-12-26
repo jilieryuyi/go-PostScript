@@ -1778,3 +1778,7 @@ Increment 4568 upgrades the affine dashed EPS integration regression from compar
 ## Latest P0 increment — 2026-12-26
 
 Increment 4569 adds direct dash-path geometry tests for phase normalization across pattern cycles. The `[3 2]` pattern is checked with positive multi-cycle and negative phases, plus exact on/off boundary equivalents. Validation is pending. Next, carry equivalent phases through PostScript execution and verify SVG/PDF output equivalence.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4570 adds end-to-end `setdash` phase equivalence checks through the PostScript interpreter and both vector renderers. It compares SVG/PDF path coordinates for positive multi-cycle and negative phases, including exact on/off boundary equivalents. Validation is pending on this revision. Next investigate odd-length patterns and zero-length dash entries.
