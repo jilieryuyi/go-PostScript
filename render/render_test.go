@@ -26299,3 +26299,96 @@ func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 		t.Fatalf("soft-mask streams = %v; want the two distinct original alpha samples", alphaStreams)
 	}
 }
+
+// TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage verifies that
+// identical resource names on different pages do not couple their font or
+// ToUnicode objects when the page-specific CMap payloads differ.
+func TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage(t *testing.T) {
+	firstCMap := []byte("begincmap\n% page-one-unicode-map\nendcmap")
+	secondCMap := []byte("begincmap\n% page-two-unicode-map\nendcmap")
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: firstCMap},
+		}},
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: secondCMap},
+		}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with page-local F1 resources: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontObject := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const prefix = "/Font << /F1 "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no page-local F1 resource: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d F1 reference: %v", pageObject, err)
+		}
+		return number
+	}
+	toUnicodeObject := func(fontObject int) int {
+		t.Helper()
+		body := objectBody(fontObject)
+		at := strings.Index(body, "/ToUnicode ")
+		if at < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse ToUnicode reference from font object %d: %v", fontObject, err)
+		}
+		return number
+	}
+	firstFont, secondFont := fontObject(3), fontObject(5)
+	if firstFont == secondFont {
+		t.Fatalf("page-local F1 resources unexpectedly share font object %d", firstFont)
+	}
+	firstMapObject, secondMapObject := toUnicodeObject(firstFont), toUnicodeObject(secondFont)
+	if firstMapObject == secondMapObject {
+		t.Fatalf("different page-local CMaps unexpectedly share object %d", firstMapObject)
+	}
+	streamPayload := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("ToUnicode object %d is missing", number)
+		}
+		start += len(header)
+		stream := bytes.Index(pdf[start:], []byte("\nstream\n"))
+		if stream < 0 {
+			t.Fatalf("ToUnicode object %d has no stream", number)
+		}
+		start += stream + len("\nstream\n")
+		end := bytes.Index(pdf[start:], []byte("\nendstream"))
+		if end < 0 {
+			t.Fatalf("ToUnicode object %d has no endstream", number)
+		}
+		return pdf[start : start+end]
+	}
+	if got := streamPayload(firstMapObject); !bytes.Equal(got, firstCMap) {
+		t.Fatalf("page one ToUnicode payload = %q, want %q", got, firstCMap)
+	}
+	if got := streamPayload(secondMapObject); !bytes.Equal(got, secondCMap) {
+		t.Fatalf("page two ToUnicode payload = %q, want %q", got, secondCMap)
+	}
+}
