@@ -12601,6 +12601,34 @@ func TestRenderJPEGPagesValidatesQualityBeforeExecutingInput(t *testing.T) {
 	}
 }
 
+func TestSVGTextPreservesSubMicroUnitTransformPrecision(t *testing.T) {
+	operation := graphics.TextOperation{
+		FontName: "Helvetica",
+		Text:     "A",
+		Origin:   graphics.Point{X: 1.234567891, Y: 2.345678912},
+		Matrix: graphics.Matrix{
+			A: 0.123456789,
+			B: 0.234567891,
+			C: -0.345678912,
+			D: 0.456789123,
+		},
+		Color: color.RGBA{A: 255},
+	}
+	svg, err := renderSVGDocumentWithViewport(
+		[]paintEvent{{text: &operation}}, 100, 100, "", 100,
+	)
+	if err != nil {
+		t.Fatalf("renderSVGDocumentWithViewport: %v", err)
+	}
+	const transform = `matrix(0.123456789 0.234567891 0.345678912 -0.456789123 1.234567891 2.345678912)`
+	if !strings.Contains(string(svg), transform) {
+		t.Fatalf("SVG text transform lost sub-micro-unit precision; missing %q in %s", transform, svg)
+	}
+	if err := xml.Unmarshal(svg, new(struct{})); err != nil {
+		t.Fatalf("SVG text with precise transform is not well-formed XML: %v", err)
+	}
+}
+
 func TestSVGTextFromEncodingSupportsGlyphNameSequences(t *testing.T) {
 	var encoding [256]string
 	encoding[0x41] = "f_f_i"
