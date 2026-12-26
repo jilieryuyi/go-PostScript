@@ -4378,3 +4378,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported compile failure applies to parent HEAD `c4436a709876a0040845402007b7bb389d1b6948`.
 - **Status: COMMITTED; VALIDATION PENDING** on the corrected HEAD.
 - Next: rerun `go test ./... -json -timeout=300s`; if sample assertions fail, diagnose actual pixel conversion or PDF serialization rather than weakening them.
+
+
+## Increment 4628 — explicit RGBA fixture declaration (2026-12-27)
+
+- Made the local variable's type explicit as `*image.RGBA` in the reflected/sheared partial-alpha regression.
+- Current main before this change already used `image.NewRGBA` at the reported line, inconsistent with the compiler's reported inferred type `*image.NRGBA`. The repeated diagnostic therefore appears to come from a stale/different working tree, not the current committed source.
+- **Status: COMMITTED; VALIDATION PENDING**. Re-run against the latest main commit and verify the checkout revision if the same diagnostic persists.
