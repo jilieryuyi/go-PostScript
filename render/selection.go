@@ -36,11 +36,22 @@ func parsePageSelection(spec string) (pageSelection, error) {
 			last,err=strconv.Atoi(strings.TrimSpace(parts[1]))
 			if err!=nil||last<first { return pageSelection{},fmt.Errorf("render: invalid page range %q",item) }
 		}
-		for _,existing:=range parsed.ranges {
-			if first<=existing.last && last>=existing.first { return pageSelection{},fmt.Errorf("render: page selection %q contains duplicate pages",item) }
-		}
 		parsed.ranges=append(parsed.ranges,pageRange{first:first,last:last})
 		if last>parsed.max { parsed.max=last }
+	}
+	// Keep caller order for output, but validate overlap against a sorted copy.
+	// This avoids quadratic pairwise scans for selectors with many ranges.
+	ordered := append([]pageRange(nil), parsed.ranges...)
+	sort.Slice(ordered, func(i, j int) bool {
+		if ordered[i].first == ordered[j].first {
+			return ordered[i].last < ordered[j].last
+		}
+		return ordered[i].first < ordered[j].first
+	})
+	for index := 1; index < len(ordered); index++ {
+		if ordered[index].first <= ordered[index-1].last {
+			return pageSelection{}, fmt.Errorf("render: page selection %q contains duplicate pages", spec)
+		}
 	}
 	return parsed,nil
 }
