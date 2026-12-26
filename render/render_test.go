@@ -7847,6 +7847,10 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-a"))}}},
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b"))}}},
 		}, count: 9, wantErr: true},
+		{name: "shared ToUnicode object rejects digest collision with different stream bytes", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: []byte("cmap-a")}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: []byte("cmap-b")}}},
+		}, count: 9, wantErr: true},
 		{name: "shared ToUnicode object retains stream bytes", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
