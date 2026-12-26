@@ -988,3 +988,10 @@
 - **Status:** FIXTURE CORRECTED; EXECUTION PENDING.
 - The 256-page unique-resource benchmark now assigns all 256 distinct 8-bit alpha keys; the shared case retains one common key.
 - Validate using the focused combined-resource benchmark with `-benchmem`, then the complete Go test suite.
+
+
+## Increment 4453 — validate SVG winding rules
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Validate fill and clip winding-rule enums consistently for vector, text, and image SVG paint events; reject unknown values rather than coercing to nonzero.
+- Acceptance: focused invalid-rule test and complete Go test suite pass.
