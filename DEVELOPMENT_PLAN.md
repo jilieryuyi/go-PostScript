@@ -64,3 +64,12 @@
 - Preserve outward rounding for genuinely fractional dimensions.
 - Add focused regression assertions for both floating-point integer noise and real fractional extents.
 - Acceptance: focused pixel-edge/dimension tests, clipped/sheared imagemask selected/full parity, explicit-dimension page-selection parity, and the full Go test suite.
+
+
+## Increment 4337 — PostScript rectangle clipping operator
+
+- Add the commonly used `rectclip` operator to the VM and expose a device-independent `graphics.State.ClipRect` primitive.
+- Construct the clipping rectangle through the active CTM, validate finite user/device coordinates, and intersect it with the existing clip stack.
+- Preserve the current path and text position; `rectclip` must not consume or replace the current path.
+- Add graphics-state coverage for transformed clipping and path preservation, plus a VM integration test that verifies actual clipped paint and operand-stack consumption.
+- Acceptance: focused graphics/VM tests and `go test ./... -json -timeout=300s`.
