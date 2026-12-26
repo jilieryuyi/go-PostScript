@@ -1661,29 +1661,20 @@ func operatorRectStroke(context *ExecutionContext) error {
 	scalarMatrixForm := false
 	arrayMatrixForm := false
 	if top.Kind == psobject.ArrayKind && stack.Len() >= 5 {
-		// Four numeric operands immediately below an array identify the
-		// scalar-plus-matrix form. Parse the top array as a matrix even when
-		// malformed so its typecheck/rangecheck/access error is preserved.
-		allNumeric := true
-		for depth := 1; depth <= 4; depth++ {
-			value, _ := stack.Peek(depth)
-			if _, ok := numeric(value); !ok {
-				allNumeric = false
-				break
-			}
+		// In scalar-plus-matrix form the top array follows four rectangle
+		// operands. Select this operand signature before inspecting the
+		// matrix contents: malformed matrix elements must still produce the
+		// matrix parser's typecheck/rangecheck rather than rectangle-array
+		// validation errors.
+		candidateMatrix, _, matrixErr := matrixFromArray(top)
+		if matrixErr != nil {
+			return matrixErr
 		}
-		if allNumeric {
-			candidateMatrix, _, matrixErr := matrixFromArray(top)
-			if matrixErr != nil {
-				return matrixErr
-			}
-			matrix = candidateMatrix
-			useMatrix = true
-			operandCount = 5
-			scalarMatrixForm = true
-		}
+		matrix = candidateMatrix
+		useMatrix = true
+		operandCount = 5
+		scalarMatrixForm = true
 	}
-
 	if !scalarMatrixForm && top.Kind == psobject.ArrayKind && stack.Len() >= 2 {
 		previous, _ := stack.Peek(1)
 		topHasMatrixShape := false

@@ -1140,3 +1140,9 @@
 - Kept array-plus-matrix detection separate so unrelated lower arrays are not consumed by the scalar form.
 - Regression source: `1 2 3 4 [1 0 0 1 0 (bad)] rectstroke`; expected `typecheck`, unchanged five operands, and unchanged CTM.
 - Local formatting and Go test execution remain pending; the reported full-suite failure is not considered resolved until the user reruns the focused and full suite.
+
+## Increment 4475 — classify scalar rectstroke matrix by operand signature
+
+- Follow-up to the repeated `nonnumeric_matrix_component` failure. Removed the unreliable numeric-value probe over the four lower stack entries; select scalar-plus-matrix parsing from the operator's five-operand signature before examining matrix contents.
+- This ensures malformed top matrix arrays are passed to `matrixFromArray`, preserving `typecheck` / `rangecheck` instead of falling through to rectangle tuple length validation.
+- Local Go tests remain required; do not mark verified until the reported regression and full suite pass.

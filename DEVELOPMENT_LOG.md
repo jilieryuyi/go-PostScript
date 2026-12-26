@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4475: classify scalar rectstroke matrix by operand signature
+
+- Removed the numeric-type probe that failed to recognize the reported scalar-plus-matrix stack in the interpreter.
+- A top array with the five-operand scalar-plus-matrix signature now goes directly through matrix parsing, so a nonnumeric matrix component returns typecheck rather than rectangle-array rangecheck.
+- Local Go execution is unavailable in this workflow; user must rerun focused and full tests.
+- Commit: pending.
+
 ## 2026-12-26 — Increment 4474: fix scalar rectstroke matrix error classification
 
 - Reordered matrix-form detection so four numeric operands beneath the top array select scalar-plus-matrix parsing even when the matrix itself is malformed.

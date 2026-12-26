@@ -1,3 +1,9 @@
+## Increment 4475 — scalar rectstroke malformed matrix classification
+
+- **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
+- Scalar-plus-matrix form is now selected before matrix-content validation based on the five-operand stack signature; matrix parser errors are returned directly.
+- The repeated user-reported nonnumeric component failure is the acceptance test; focused and full local Go tests remain pending.
+
 ## Increment 4474 — fix scalar rectstroke matrix error classification
 
 - **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
