@@ -2996,3 +2996,19 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Registered VM `rectclip` with four finite numeric operands and range-check error mapping. Added graphics-level transformed/path-preservation coverage and a VM integration fixture proving paint is restricted to the rectangle.
 - **Validation required:** `gofmt -w graphics/state.go graphics/state_test.go vm/graphics_operator.go vm/graphics_operator_test.go`; `go test ./graphics ./vm -run 'TestClipRectPreservesCurrentPathAndAppliesCurrentTransform|TestGraphicsOperatorRectClipPreservesPathAndRestrictsPaint' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** fix any test failures before starting another feature; after passing, document `rectclip` in the supported graphics operator matrix and add a PS/EPS conversion fixture.
+
+
+## Increment 4337 — PostScript rectangle clipping operator (2026-12-26)
+
+- **Status:** IMPLEMENTED, COMMITTED, AND FULL-SUITE VERIFIED BY USER.
+- Added `graphics.State.ClipRect`, transforming rectangle corners through the active CTM and intersecting the existing clipping stack without mutating the current path.
+- Registered VM `rectclip` with four finite numeric operands and range-check error mapping. Added graphics-level transformed/path-preservation coverage and a VM integration fixture proving paint is restricted to the rectangle and operands are consumed.
+- **Validation:** user reported `go test ./... -json -timeout=300s` completed with all tests passing.
+
+## Increment 4338 — document and exercise rectclip through PS/EPS conversion (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Updated README's VM capability description to include `rectclip`, transformed rectangular clipping, and current-path preservation.
+- Added `TestRenderEPSRectClipToPNG`, an EPS-to-PNG integration regression that paints a full-page rectangle after `rectclip` and checks both an interior red pixel and an exterior transparent pixel.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run TestRenderEPSRectClipToPNG -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** fix any conversion-test failures before extending the rectangular clipping operator matrix to multiple rectangles or transformed EPS fixtures.
