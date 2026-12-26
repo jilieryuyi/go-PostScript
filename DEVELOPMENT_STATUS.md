@@ -3781,3 +3781,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the test budget to 2,025 and added an explanatory comment. This still forces compact rendering because the full document surface is much larger.
 - Fix commit: `bc0ab127b8c260d85312f2b466dede5a6142af01`.
 - The user-reported failure applies to the earlier test configuration. The corrected test and the new Increment 4536 budget test remain unverified until the focused and full suites are rerun.
+
+## Validation reconciliation — Increment 4537
+
+- **Status: USER-REPORTED FAILURES DO NOT MATCH CURRENT MAIN; LOCAL REVISION NEEDS RECONCILIATION.**
+- Latest report claims the explicit-sizing fixture still uses a 1,024-pixel budget, but current GitHub `main` sets it to 2,025 (45×45).
+- Latest report claims the fractional-edge test expects x=5, but current GitHub `main` expects x=10, which follows the outward-rounding formula for the fixture's grid origin and bounds.
+- No renderer code was changed: both reported failures conflict with the checked-in current test source, so changing implementation would risk breaking correct geometry or the MaxPixels contract.
+- Request the local HEAD SHA and relevant test source if failures remain after syncing to latest main.
+- No Go tests or `go vet` were executed in this GitHub-only session.
