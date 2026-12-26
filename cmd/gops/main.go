@@ -8,8 +8,8 @@ import (
 	"image/color"
 	"io"
 	"os"
-	"strconv"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
