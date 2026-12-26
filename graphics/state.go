@@ -2053,10 +2053,13 @@ func (s *State) drawJoinDiskAffine(bounds image.Rectangle, center Point, radius 
 // drawJoin paints the outer join wedge at a connected pair of segments.
 // The PostScript miter limit defaults to 10, with over-limit miters beveling.
 func (s *State) drawJoin(bounds image.Rectangle, a, vertex, b Point) {
-	if s.lineWidth <= 0 || !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
+	if s.lineWidth < 0 || !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
 	matrix := s.ctm
 	if matrix == (Matrix{}) { matrix = Identity() }
-	if matrix != Identity() {
+	// A PostScript zero-width stroke is a device-space hairline. Its segment
+	// rasterizer uses a half-pixel device radius, so keep its joins in device
+	// coordinates too instead of inverse-mapping a zero user-space width.
+	if s.lineWidth > 0 && matrix != Identity() {
 		if inverse, ok := matrix.Inverse(); ok {
 			s.drawJoinAffine(bounds, a, vertex, b, matrix, inverse)
 			return

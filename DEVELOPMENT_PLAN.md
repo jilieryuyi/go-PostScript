@@ -2506,3 +2506,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Sample bevel coverage at pixel (20,23), strictly inside the transformed bevel triangle.
 - [ ] Verify focused join regression and full Go test suite.
+
+ 
+## Increment 4649 — affine hairline join consistency (2026-12-27)
+
+- [x] Route zero-width hairline joins through device-space geometry, matching hairline segment rasterization.
+- [x] Add a non-uniform-CTM miter-hairline regression.
+- [ ] Run focused graphics test, full test suite, and go vet; validate round/bevel hairline sampling and singular-CTM behavior.

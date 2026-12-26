@@ -4680,3 +4680,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the bevel sample from pixel (20,22) to (20,23). With device-space vertices (20,21), (21,24), and (20,24), pixel center (20.5,22.5) lies on the sloped boundary, while (20.5,23.5) is strictly inside the triangle.
 - Miter and round sample locations are unchanged.
 - Validation pending: run the focused graphics test and full suite; no test pass is claimed.
+
+ 
+## Increment 4649 — preserve device-space hairline joins under affine CTMs
+
+- Changed raster join dispatch so zero-width PostScript strokes bypass affine user-space join construction and use the same device-space geometry as the hairline segment rasterizer.
+- Zero-width strokes are no longer rejected by the join guard; negative widths remain rejected.
+- Added TestRasterHairlineMiterJoinSurvivesNonUniformCTM to verify the transformed miter vertex receives its expected device-space join pixel under scale(2,3).
+- The user reports the full Go test suite passed before this increment. **This increment is unvalidated until the focused and full test commands are rerun.**

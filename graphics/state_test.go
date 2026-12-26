@@ -3989,6 +3989,47 @@ func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
 }
 
 
+func TestRasterHairlineMiterJoinSurvivesNonUniformCTM(t *testing.T) {
+	surface, err := raster.NewSurface(32, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 2, D: 3}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineCap(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineJoin(0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(4, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(10, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(10, 14); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	// The transformed vertex is (20,24). A device-space half-pixel
+	// miter reaches the pixel centered at (20.5,23.5); this would be
+	// omitted if a zero user-space width were sent through affine joins.
+	if got := surface.RGBA().RGBAAt(20, 23).A; got == 0 {
+		t.Fatal("zero-width miter hairline omitted its device-space join pixel")
+	}
+}
+
 func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
 			surface, err := raster.NewSurface(32, 40)
