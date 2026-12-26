@@ -16800,3 +16800,9 @@ The initial inventory note overstated the object package production-file count. 
 - Updated both tests to find `\nf\n`, `\n/Im1 Do\n`, and `\nBT\n`, preserving the byte-offset ordering assertion.
 - No production renderer change was necessary; the failure was solely due to mismatched test expectations for stream formatting.
 - Increment 4370's new blank-page/final-page tests are still awaiting a full suite result.
+
+## 2026-12-26 — Increment 4372: line-ending-agnostic PDF operator checks
+
+- Follow-up to the repeated failures in the selected-page PDF paint-order tests: newline-specific matching continued to produce missing offsets despite the stream dump visibly showing the operators.
+- Both tests now locate `f`, `/Im1 Do`, and `BT` without depending on whitespace or line endings, while retaining the vector-before-image-before-text ordering assertion.
+- This is a test assertion adjustment only. Increment 4370 lifecycle coverage and the full suite still require validation.
