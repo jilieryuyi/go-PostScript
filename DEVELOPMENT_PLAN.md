@@ -195,3 +195,12 @@
 - Verify SVG emits vector paths and PDF emits closed paths with the correct paint operator for both signed and normalized rectangles.
 - Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
 - Follow-up: compare actual normalized SVG/PDF path coordinates, then cover reflected CTMs, winding behavior, and stroke joins.
+
+
+## Increment 4353 — affine vector coordinate parity
+
+- Extend signed rectangle source tests to include a reflected CTM with negative determinant.
+- Extract SVG path coordinates and PDF path construction coordinates; compare sorted coordinate sets for negative-width and equivalent positive-width rectangles.
+- Cover both fill and stroke under translation, rotation, shear, and reflection.
+- Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
+- Follow-up: validate compound-path winding and stroke joins under reflected transforms; make production changes only for demonstrated mismatches.
