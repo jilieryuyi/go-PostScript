@@ -80,3 +80,69 @@ showpage
 		})
 	}
 }
+
+ 
+// Selected raster output must include a final page that is delivered only when
+// the interpreter exits, after earlier pages have already called showpage.
+func TestSelectedRasterPagesMatchFullRenderWithFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 40 30
+%%EndComments
+%%Page: delivered 1
+1 0 0 setrgbcolor
+newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill
+showpage
+%%Page: final 2
+0 0 1 setrgbcolor
+newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill
+%%EOF
+`)
+	options := Options{Width: 80, Height: 60}
+
+	fullPNG, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	fullJPEG, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(fullPNG) != 2 || pngInfo.Pages != 2 || len(fullJPEG) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("full raster page counts: PNG=%d/%d JPEG=%d/%d; want 2 each", len(fullPNG), pngInfo.Pages, len(fullJPEG), jpegInfo.Pages)
+	}
+
+	for _, selection := range []string{"1", "2", "2,1"} {
+		t.Run(selection, func(t *testing.T) {
+			indices := []int{0}
+			switch selection {
+			case "2":
+				indices = []int{1}
+			case "2,1":
+				indices = []int{1, 0}
+			}
+			selectedPNG, info, err := RenderPNGPageSelection(source, options, selection)
+			if err != nil {
+				t.Fatalf("RenderPNGPageSelection(%s): %v", selection, err)
+			}
+			if len(selectedPNG) != len(indices) || info.Pages != len(indices) {
+				t.Fatalf("selected PNG pages = %d, info.Pages = %d; want %d", len(selectedPNG), info.Pages, len(indices))
+			}
+			selectedJPEG, jpegInfo, err := RenderJPEGPageSelection(source, 95, color.White, options, selection)
+			if err != nil {
+				t.Fatalf("RenderJPEGPageSelection(%s): %v", selection, err)
+			}
+			if len(selectedJPEG) != len(indices) || jpegInfo.Pages != len(indices) {
+				t.Fatalf("selected JPEG pages = %d, info.Pages = %d; want %d", len(selectedJPEG), jpegInfo.Pages, len(indices))
+			}
+			for outputIndex, sourceIndex := range indices {
+				if !bytes.Equal(selectedPNG[outputIndex], fullPNG[sourceIndex]) {
+					t.Errorf("selected PNG output page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(selectedJPEG[outputIndex], fullJPEG[sourceIndex]) {
+					t.Errorf("selected JPEG output page %d does not match full-render page %d", outputIndex+1, sourceIndex+1)
+				}
+			}
+		})
+	}
+}
