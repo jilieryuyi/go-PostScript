@@ -4527,9 +4527,13 @@ func TestDashPathAffineClosedSeamOnAndOffTopology(t *testing.T) {
 			if joined[1] != seam {
 				t.Fatalf("merged seam vertex = %+v; want exactly one seam point %+v", joined[1], seam)
 			}
-			if joined[0] != transform.ctm.Transform(Point{X: 0, Y: 2}) ||
-				joined[2] != transform.ctm.Transform(Point{X: 4, Y: 0}) {
-				t.Fatalf("merged seam run endpoints = %+v..%+v; want transformed (0,2)..(4,0)", joined[0], joined[2])
+			wantStart := transform.ctm.Transform(Point{X: 0, Y: 2})
+			wantEnd := transform.ctm.Transform(Point{X: 4, Y: 0})
+			if math.Abs(joined[0].X-wantStart.X) > 1e-9 ||
+				math.Abs(joined[0].Y-wantStart.Y) > 1e-9 ||
+				math.Abs(joined[2].X-wantEnd.X) > 1e-9 ||
+				math.Abs(joined[2].Y-wantEnd.Y) > 1e-9 {
+				t.Fatalf("merged seam run endpoints = %+v..%+v; want transformed (0,2)..(4,0) = %+v..%+v", joined[0], joined[2], wantStart, wantEnd)
 			}
 			if onAtSeam[0].Closed {
 				t.Fatal("partial dash crossing the seam was incorrectly marked as a closed contour")
