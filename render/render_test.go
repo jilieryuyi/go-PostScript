@@ -515,13 +515,15 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 
 func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
-		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},
 		ClipPaths: []graphics.ClipRegion{{
 			Path: []graphics.Subpath{{Points: []graphics.Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8}}, Closed: true}},
 			Rule: graphics.ClipNonZero,
 		}},
 		Stroke: true,
+		Fill: true,
 		StrokeColor: color.RGBA{B: 255, A: 255},
+		FillColor: color.RGBA{R: 255, A: 255},
 		LineWidth: math.Sqrt2,
 		VectorLineWidth: 1,
 		StrokeCTM: graphics.Matrix{A: 2, D: 1},
@@ -565,7 +567,8 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	for _, fragment := range []string{
 		"2.000000 0.000000 0.000000 1.000000 0.000000 0.000000 cm",
 		"0.000000 0.000000 m\n5.000000 0.000000 l\n5.000000 8.000000 l\nh",
-		"1.000000 3.000000 m\n5.000000 3.000000 l",
+		"2.000000 3.000000 m\n10.000000 3.000000 l\n10.000000 8.000000 l\n2.000000 8.000000 l\nh",
+		"1.000000 3.000000 m\n5.000000 3.000000 l\n5.000000 8.000000 l\n1.000000 8.000000 l\nh",
 		"1.000000 w",
 		"S\n",
 	} {
