@@ -1247,6 +1247,35 @@ func cloneClipPaths(paths []ClipRegion) []ClipRegion {
 }
 
 // Clip intersects the current clipping region using PostScript's nonzero rule.
+// ClipRect intersects the current clipping region with a rectangle in user space.
+// Unlike clip, it leaves the current path and current text position unchanged.
+func (s *State) ClipRect(x, y, width, height float64) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
+		return ErrInvalidNumber
+	}
+	corners := [...]Point{
+		{x, y},
+		{x + width, y},
+		{x + width, y + height},
+		{x, y + height},
+	}
+	points := make([]Point, len(corners))
+	for i, corner := range corners {
+		points[i] = s.ctm.Transform(corner)
+		if !finite(points[i].X, points[i].Y) {
+			return ErrInvalidNumber
+		}
+	}
+	s.clipPaths = append(s.clipPaths, ClipRegion{
+		Path: []Subpath{{Points: points, Closed: true}},
+		Rule: ClipNonZero,
+	})
+	return nil
+}
+
 func (s *State) Clip() error { return s.clip(ClipNonZero) }
 
 // ClipEvenOdd intersects the current clipping region using the even-odd rule.
