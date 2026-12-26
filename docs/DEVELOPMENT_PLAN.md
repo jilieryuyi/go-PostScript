@@ -11534,5 +11534,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Check the reflected determinant on the image-local PDF and SVG matrices, which share the same image-space convention.
 - [ ] Run both focused regressions and `go test ./... -json -timeout=300s`.
 - **Validation:** the user-reported failures exposed incorrect test coordinate assumptions; this correction is committed and awaits execution.
-- **Commit:** `cc7db0a38535b79faa989d84eea05ef813e420f4`.
+- **Commits:** `cc7db0a38535b79faa989d84eea05ef813e420f4` (coordinate-domain correction), `03d9437e69e20b4c325e5139f659780715f9c502` (apply the image-local helper consistently to the affine regression).
 - **Next:** verify both local matrix comparisons against actual renderer output before expanding the transform matrix.
