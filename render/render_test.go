@@ -4534,6 +4534,78 @@ func TestRenderMultiPageShearedImageMatricesRemainPageLocal(t *testing.T) {
 	}
 }
 
+func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
+		"%%Page: 1 1\n%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\nshowpage\n" +
+		"%%Page: 2 2\n%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"2 2 8 [2 0.5 1 3 1 0] <14283c50> image\nshowpage\n%%EOF\n")
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for pageIndex, page := range svgPages {
+		var document struct {
+			Images []struct {
+				Transform string `xml:"transform,attr"`
+				ClipPath  string `xml:"clip-path,attr"`
+				Href      string `xml:"href,attr"`
+			} `xml:"g>image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
+		}
+		if len(document.Images) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1", pageIndex+1, len(document.Images))
+		}
+		if !strings.HasPrefix(document.Images[0].ClipPath, "url(#image-clip-") {
+			t.Errorf("SVG page %d image clip reference = %q; want page-local clip path", pageIndex+1, document.Images[0].ClipPath)
+		}
+		if !strings.HasPrefix(document.Images[0].Href, "data:image/png;base64,") {
+			t.Errorf("SVG page %d image href is not an embedded PNG", pageIndex+1)
+		}
+		var matrix [6]float64
+		if n, scanErr := fmt.Sscanf(document.Images[0].Transform,
+			"matrix(%f %f %f %f %f %f)",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); scanErr != nil || n != len(matrix) {
+			t.Fatalf("parse SVG page %d image matrix: n=%d err=%v value=%q",
+				pageIndex+1, n, scanErr, document.Images[0].Transform)
+		}
+		if math.Abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]) < 1e-8 {
+			t.Errorf("SVG page %d image matrix is singular: %v", pageIndex+1, matrix)
+		}
+	}
+	if strings.Contains(string(svgPages[0]), "translate(-5.000000000 -17.000000000)") == strings.Contains(string(svgPages[1]), "translate(-5.000000000 -17.000000000)") {
+		t.Errorf("SVG pages do not retain distinct offset page-bound translations")
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want two page-local images", got)
+	}
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF page-local image paint count = %d; want 2", got)
+	}
+	if got := strings.Count(pdf, "W\nn\n"); got+strings.Count(pdf, "W*\nn\n") < 2 {
+		t.Errorf("PDF clipping operators = %d; want a clip on each page", got)
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
