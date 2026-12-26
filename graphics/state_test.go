@@ -4365,15 +4365,31 @@ func TestRasterAffineDashedClosedSeamPreservesJoinGeometry(t *testing.T) {
 		Closed: true,
 	}
 	dash := []float64{2, 2}
-	runs := DashPath([]Subpath{path}, dash, 0, Matrix{A: 1.5, B: 0.4, C: 0.3, D: 1.2, TX: 20, TY: 10})
+	ctm := Matrix{A: 1.5, B: 0.4, C: 0.3, D: 1.2, TX: 20, TY: 10}
+	// DashPath consumes device-space geometry, as does State's stroke path.
+	// Transform the source contour before measuring its user-space dash metric.
+	devicePath, ok := TransformSubpaths([]Subpath{path}, ctm)
+	if !ok {
+		t.Fatal("failed to transform closed contour into device space")
+	}
+	runs := DashPath(devicePath, dash, 0, ctm)
 	if len(runs) != 10 {
 		t.Fatalf("affine closed contour produced %d dash runs after seam merge; want 10: %+v", len(runs), runs)
 	}
 	seam := runs[0]
-	if len(seam.Points) < 3 || seam.Points[0] != (Point{X: 10, Y: 12}) ||
-		seam.Points[1] != (Point{X: 10, Y: 10}) ||
-		seam.Points[2] != (Point{X: 12, Y: 10}) {
-		t.Fatalf("affine closed dash run does not cross the starting seam continuously: %+v", seam.Points)
+	wantSeam := []Point{
+		ctm.Transform(Point{X: 10, Y: 12}),
+		ctm.Transform(Point{X: 10, Y: 10}),
+		ctm.Transform(Point{X: 12, Y: 10}),
+	}
+	if len(seam.Points) < len(wantSeam) {
+		t.Fatalf("affine closed dash run has %d points; want at least %d: %+v", len(seam.Points), len(wantSeam), seam.Points)
+	}
+	for i, want := range wantSeam {
+		got := seam.Points[i]
+		if math.Abs(got.X-want.X) > 1e-9 || math.Abs(got.Y-want.Y) > 1e-9 {
+			t.Fatalf("affine closed dash seam point %d = %+v; want %+v", i, got, want)
+		}
 	}
 
 	transforms := []struct {
