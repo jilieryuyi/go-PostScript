@@ -11397,3 +11397,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt, focused test, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Validation: pending.** Source changes and commits are confirmed; Go commands have not been executed in this GitHub editing environment.
 - **Prior increment 4701:** malformed UTF-8 SVG font-attribute regression remains committed with validation pending.
+
+
+## Increment 4703 — SVG path coordinate precision (2026-12-27)
+
+- [x] Changed `appendSVGPathFloat` from six to nine fractional decimal places, retaining sub-micro-unit move, line, cubic-control, and endpoint coordinates.
+- [x] Updated the existing path serialization expectation and benchmark reference formatter.
+- [x] Added `TestSVGPathDataPreservesSubMicroUnitCoordinates` covering signed tiny coordinates and precise cubic Bézier points.
+- [ ] Run gofmt, focused SVG path tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Validation: pending for Increment 4703.** User-reported full-suite success was received before these source/test changes and is not treated as validation of this increment.
+- **Implementation impact:** serialization precision only; no change to path construction or raster rendering.
