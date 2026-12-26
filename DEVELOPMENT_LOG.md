@@ -17258,3 +17258,12 @@ The initial inventory note overstated the object package production-file count. 
 - Existing zero-on and zero-off alternation coverage remains in place for both flattened and native line paths; native cubic zero-gap continuity remains separately covered.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression and implementation change have not been independently executed in this environment; run the full suite before treating this increment as verified.
 - Next: extend the zero-entry matrix to phase offsets at exact boundaries, then verify EPS fixtures across raster/SVG/PDF outputs with pixel and vector-structure comparisons.
+
+
+## Increment 4581 — exact phase boundaries with zero-length dash entries
+
+- Added `TestDashPathZeroLengthEntriesAtExactPhaseBoundaries` for the mixed pattern `[0 2 3 1]`, checking phases 2, 5, 6, and -4 (equivalent wrapped boundary) on both flattened and native line paths.
+- The regression asserts exact visible run coordinates around transitions where the pattern contains an initial zero-length on entry and where phase lands precisely at an off/on boundary or a complete pattern cycle.
+- This increment is test-focused: existing phase normalization and zero-entry traversal are now pinned against exact-boundary regressions without changing the dash algorithm speculatively.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed in this environment; rerun the full suite to validate the added cases.
+- Next: test equivalent exact boundaries in vector backend output and move into EPS fixture comparisons across raster, SVG, and PDF.
