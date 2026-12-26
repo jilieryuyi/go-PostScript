@@ -1,3 +1,11 @@
+## Increment 4757 — bound PDF decimal normalization by float precision (2026-12-27)
+
+- A formatter audit found that the relative tolerance from Increment 4756 could become larger than meaningful fractional geometry at large magnitudes. It could accept a six-decimal value even when the difference represented several float64 ULPs.
+- Restrict the six-decimal noise shortcut to at most one ULP. For fallback serialization, retain at least 15 significant digits and increase up to 17 as magnitude requires, so large coordinates keep representable fractional components rather than being rounded away.
+- Add a regression for the large coordinate `1000000000000.0004`, alongside the existing sub-picounit positive/negative cases and noisy EPS page dimensions.
+- **Validation: pending.** The user reported the full test suite passed on the parent revision before this increment. Run focused formatter/page/stroke tests, then `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Formatter commit: `ddae888`; regression commit: `7658106`; precision adjustment: `743ec1b`.
+
 ## Increment 4756 — preserve sub-picounit PDF operands (2026-12-27)
 
 - Audit of the precise-number formatter found that its absolute tolerance floor (`1e-12`) could classify a real operand such as `0.0000000000004` as harmless noise and serialize it as six-decimal zero.
