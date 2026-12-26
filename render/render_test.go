@@ -14991,6 +14991,49 @@ func TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends(t *testing
 }
 
 
+// TestRenderEPSAtEndHiResBoundingBoxAcrossBackends verifies that trailer-resolved
+// HiResBoundingBox metadata reaches every public conversion backend.
+func TestRenderEPSAtEndHiResBoundingBoxAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: (atend)\n" +
+		"%%HiResBoundingBox: (atend)\n" +
+		"%%EndComments\n" +
+		"newpath -5.5 -3.25 moveto 14.5 -3.25 lineto 14.5 16.75 lineto -5.5 16.75 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"%%Trailer\n" +
+		"%%BoundingBox: -6 -4 15 17\n" +
+		"%%HiResBoundingBox: -5.5 -3.25 14.5 16.75\n" +
+		"%%EOF\n")
+	wantBounds := document.Box{LLX: -5.5, LLY: -3.25, URX: 14.5, URY: 16.75}
+
+	surface, info, err := Render(source, Options{})
+	if err != nil { t.Fatalf("Render EPS with trailer HiResBoundingBox: %v", err) }
+	if got, ok := info.PageBounds(); !ok || got != wantBounds { t.Fatalf("PageBounds() = %+v, %v; want %+v", got, ok, wantBounds) }
+	if got := surface.Bounds().Size(); got != image.Pt(20, 20) { t.Fatalf("raster dimensions = %v; want 20x20", got) }
+	if got := surface.RGBA().RGBAAt(10, 10); got.R < 240 || got.G > 10 || got.B > 10 || got.A < 240 { t.Fatalf("raster center = %+v; want opaque red", got) }
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{DPI: 144}); err != nil { t.Fatalf("RenderPNG: %v", err) }
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	if got := pngImage.Bounds().Size(); got != image.Pt(40, 40) { t.Fatalf("PNG dimensions = %v; want 40x40", got) }
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{}); err != nil { t.Fatalf("RenderJPEG: %v", err) }
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil { t.Fatalf("decode JPEG: %v", err) }
+	if got := jpegImage.Bounds().Size(); got != image.Pt(20, 20) { t.Fatalf("JPEG dimensions = %v; want 20x20", got) }
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG: %v", err) }
+	svg := svgOutput.String()
+	if !strings.Contains(svg, `width="20" height="20"`) || !strings.Contains(svg, `fill="#ff0000"`) { t.Fatalf("SVG did not use trailer HiResBoundingBox or preserve red fill: %s", svg) }
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") || !strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") || !strings.Contains(pdf, "f") { t.Fatalf("PDF did not use trailer HiResBoundingBox or preserve red fill: %s", pdf) }
+}
+
 // TestRenderRepositoryEPSFixtureAcrossBackends exercises a provenance-tracked
 // real EPS file through each currently supported output backend.
 func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
