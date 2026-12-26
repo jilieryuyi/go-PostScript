@@ -220,7 +220,7 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
-	if code, ok := latinAccentMetricCodes[glyphName]; ok {
+	if code, ok := latinAccentMetricCodes[glyphName]; ok && rasterAccentMask(glyphName) != ([7]byte{}) {
 		return code, true
 	}
 	if code, ok := StandardEncodingCode(glyphName); ok && code >= 32 && code <= 126 {
