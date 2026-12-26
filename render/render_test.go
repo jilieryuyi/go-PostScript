@@ -15610,6 +15610,9 @@ func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.
 		t.Fatal("selected remote page differs from page 2 of full render")
 	}
 
+	if _,_,err:=RenderPNGPageSelection(source,options,"1-2"); !errors.Is(err,raster.ErrImageTooLarge) {
+		t.Fatalf("RenderPNGPageSelection(1-2) with distant pages error=%v; want ErrImageTooLarge",err)
+	}
 	if _,_,err:=RenderPNGPages(source,options); !errors.Is(err,raster.ErrImageTooLarge) {
 		t.Fatalf("RenderPNGPages with distant second page error=%v; want ErrImageTooLarge",err)
 	}
