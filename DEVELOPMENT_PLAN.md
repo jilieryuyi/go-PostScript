@@ -2048,3 +2048,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Use color.NRGBAModel so the parity assertion includes alpha, while retaining explicit source-row expectations and the PDF DeviceRGB stream check.
 - User-reported `go test ./... -json -timeout=300s` passed on main at 055b58efcd4992049a63a0c9f239528cc52216f1 before this test extension. New assertion validation remains pending.
 - Next: add equivalent comparisons for transformed RGB colorimage fixtures, then fix any reproduced renderer mismatch.
+
+
+## Increment 4610 — rotated chunky RGB sample-order parity
+
+- Add TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends for a 2x2 RGB colorimage under a quarter-turn image matrix.
+- Assert exact device-space raster pixel locations, source-order RGB samples in the SVG-embedded PNG, and source-order DeviceRGB bytes in the PDF image stream.
+- This closes a transformed RGB gap: existing affine image-matrix tests primarily use grayscale samples, while the new fixture uses distinct red/green/blue/yellow pixels so channel order and rotation are observable.
+- User-reported `go test ./... -json -timeout=300s` passed on main at d89064cdea75982bd96a302c5a552563da526cbd before this regression was added. The new test and latest full suite remain unvalidated.
+- Next: extend the same sample-level parity to sheared/nonuniform RGB matrices and check PDF/SVG transform composition.
