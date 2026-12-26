@@ -17352,3 +17352,11 @@ The initial inventory note overstated the object package production-file count. 
 
 - Follow-up precision correction: page-local SVG viewport sizing and PDF device-to-page matrices now use the exact document-wide execution scale rather than inferring it from the rounded-up integer canvas dimensions. This prevents fractional union bounds from subtly rescaling otherwise exact 20-point pages.
 - Next: run the focused out-of-document page-bounds test plus existing page-selection, SVG/PDF page-local bounds, and full-suite tests. Inspect any failures against the exact selected surface bounds before changing page transforms.
+
+
+## Increment 4591 — vector image resources beyond document bounds
+
+- Added `TestRenderMultiPageVectorImagesOutsideDocumentBounds` to extend the page-box union regression beyond vector paths: two pages outside the document BoundingBox each paint a clipped embedded image at a negative or positive fractional origin.
+- SVG assertions validate independent page viewports, exact translations relative to the expanded shared execution surface, valid XML, page-local image payloads, and retained image clip paths. PDF assertions validate one image paint and clipping operation per page, image XObjects, and page-local MediaBoxes.
+- Validation: pending on the new main revision. The user's full-suite pass was reported for the preceding HEAD and does not include this new regression.
+- Next: run the focused out-of-document path and image tests, the existing offset-page image/clip tests, PDF page-selection tests, and the full suite. Inspect decoded embedded image samples if a backend differs.
