@@ -22625,10 +22625,19 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Render unclipped affine dashed EPS stroke: %v", err)
 	}
-	clippedPixels := countPainted(clippedRaster.RGBA())
-	unclippedPixels := countPainted(unclippedRaster.RGBA())
+	clippedImage := clippedRaster.RGBA()
+	unclippedImage := unclippedRaster.RGBA()
+	clippedPixels := countPainted(clippedImage)
+	unclippedPixels := countPainted(unclippedImage)
 	if clippedPixels == 0 || clippedPixels >= unclippedPixels {
 		t.Fatalf("affine clip painted %d pixels; want a nonempty strict subset of the unclipped stroke (%d)", clippedPixels, unclippedPixels)
+	}
+	for y := clippedImage.Bounds().Min.Y; y < clippedImage.Bounds().Max.Y; y++ {
+		for x := clippedImage.Bounds().Min.X; x < clippedImage.Bounds().Max.X; x++ {
+			if clippedImage.RGBAAt(x, y).A != 0 && unclippedImage.RGBAAt(x, y).A == 0 {
+				t.Fatalf("clipped affine stroke introduced a pixel absent from unclipped output at (%d,%d)", x, y)
+			}
+		}
 	}
 
 	var svg bytes.Buffer
