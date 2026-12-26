@@ -2814,6 +2814,111 @@ func TestRenderEPSChunkyColorImageRowsAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSChunkyColorImageRowPaddingAcrossBackends(t *testing.T) {
+	// Three RGB pixels at one bit per component occupy nine bits per row.
+	// Each PostScript image row is padded independently to two bytes.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 3 2\n" +
+		"3 2 1 [1 0 0 1 0 0] <88807700> false 3 colorimage\n" +
+		"%%EOF\n")
+	sourceRows := [][]color.RGBA{
+		{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}},
+		{{G: 255, B: 255, A: 255}, {R: 255, B: 255, A: 255}, {R: 255, G: 255, A: 255}},
+	}
+	rasterRows := [][]color.RGBA{sourceRows[1], sourceRows[0]}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(padded chunky colorimage): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decodedPNG.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range rasterRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(padded chunky colorimage): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if got := svgImage.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range sourceRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(padded chunky colorimage): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
+	}
+	var wantPDF []byte
+	for _, row := range sourceRows {
+		for _, pixel := range row {
+			wantPDF = append(wantPDF, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(pdfSamples[0], wantPDF) {
+		t.Fatalf("PDF RGB samples = %v; want decoded source samples %v", pdfSamples[0], wantPDF)
+	}
+}
+
 func TestRenderEPSPlanarColorImageProcedureChunksAcrossBackends(t *testing.T) {
 	tests := []struct {
 		name string
