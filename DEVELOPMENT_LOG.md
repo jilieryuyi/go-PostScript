@@ -17385,3 +17385,14 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: `d3b15168b1eb6b2dbb4d4d9fdcc0487a5d4734b7` (encoder), `d5d0947345523a4bf2f408a200ea5de354900d97` (test), `c3a5686c04bdb9c03283fed865e041d460a4ce64` (plan), `7e0c3ba2cbee9e73ec260ed496cf1aec2b258374` (README).
 - **Validation: PENDING.** No Go runtime is available in this GitHub editing workflow; neither the focused raster test nor the full suite has been executed after these changes.
 - Next: run the focused raster chroma test, the sheared EPS cross-backend test, `go test ./... -json -timeout=300s`, and `go vet ./...`. If the test passes, continue with reflected/non-uniform RGB image transform coverage.
+
+## 2026-12-27 — JPEG validation correction and test repair
+
+- Inspected Go 1.23's standard-library `image/jpeg` encoder source and confirmed it emits baseline 4:2:0 JPEG. Passing a precomputed YCbCr 4:4:4 image does not change the encoder's output sampling mode; the previous claimed chroma-preserving optimization was ineffective.
+- Reverted the extra YCbCr conversion and allocation in `raster.Surface.EncodeJPEG`.
+- Replaced the impossible 4x4 checkerboard per-pixel JPEG assertion with 16x16 saturated quadrants aligned to the encoder's 8x8 DCT blocks; the representative interior samples decode within one channel level in an isolated Go 1.23 check.
+- Removed per-pixel JPEG-vs-PNG assertions from the 4x4 sheared EPS test. JPEG remains required to decode, match output dimensions, and contain non-uniform image detail; lossless SVG/PDF checks continue to assert exact source RGB ordering.
+- Corrected README and development-plan statements to document the actual standard JPEG encoder behavior.
+- Commits: `868e388049da666c0e1609e5245e3840ff07f379` (revert ineffective conversion), `cb8e571e071a7333a476c4beb266163b84e324f6` (raster test), `e224d63b3dd5d6ec60be6a7711ce478857958449` (render integration test), `4e6b1a5477fc7c9cbbf6f5aa4a9ac05e7f1d1335` (README).
+- **Validation: PARTIAL.** An isolated Go 1.23 program verified the JPEG behavior and the new 16x16 quadrant sample tolerance. The repository's focused tests, full `go test ./...`, and `go vet ./...` were not run because the environment cannot resolve github.com to clone the repository.
+- Next: execute focused raster and EPS tests on latest main, full Go suite, and vet; then add reflected/non-uniform RGB image transform coverage.
