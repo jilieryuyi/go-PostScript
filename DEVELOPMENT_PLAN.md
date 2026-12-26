@@ -1,3 +1,14 @@
+## Increment 4790 — verify pre-canceled contexts stop every output backend (2026-12-27)
+
+- [x] Add one table-driven renderer regression covering PNG, JPEG, SVG, and PDF with an already-canceled context.
+- [x] Assert every backend returns an error matching `context.Canceled` before writing any bytes to the destination.
+- [x] Keep the test in the existing renderer integration test file; no per-format test file or new production abstraction is needed.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestRenderBackendsHonorPreCanceledContextWithoutWriting$' -count=1` and `go test ./... -json -timeout=300s`.
+- [ ] Run `go vet ./...`.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session can commit source changes but cannot execute Go commands. No post-change test, formatting, or vet pass is claimed.
+- **Rationale:** `Options.Context` documents early cancellation. This regression makes the contract observable across all four encoders and prevents a canceled request from emitting a partial output document.
+
 ## Increment 4789 — assert unmapped spacing-show rejection leaves raster untouched (2026-12-27)
 
 - [x] Extend the `AShow` and `WidthShow` unmapped-byte rejection regressions to snapshot the raster before execution.
