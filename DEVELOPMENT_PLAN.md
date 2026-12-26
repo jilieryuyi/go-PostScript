@@ -2313,3 +2313,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This distinguishes completed paint snapshot disposal from interpreter current-path state, which must remain intact at a page-delivery bookkeeping boundary.
 - Commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4635 — current path across actual page delivery (2026-12-27)
+
+- Added `TestVectorBackendsPreserveCurrentPathAcrossShowPage` in `render/render_test.go`.
+- The PostScript fixture starts a path before the first `showpage`, continues and strokes it on the next page. The regression asserts the first SVG/PDF page contains no painted path and the second page contains the stroke.
+- This validates the interaction between page-local completed-paint snapshot reset and the interpreter's live current path at the actual SVG/PDF page-delivery boundary.
+- Commits: `12383d852c112c707f9e8fbee1b08ecc10149f14` (test), `4bcf93e62aab09e3ce94438b32a80e067c4cdf4d` (PDF stream delimiter correction).
+- **Status: COMMITTED; VALIDATION PENDING.**
