@@ -1,3 +1,11 @@
+## Increment 4751 — normalize whitespace in shared-font matrix assertion (2026-12-27)
+
+- The user reports the shared-font test still failing at the matrix assertion, even though the emitted PDF stream visibly contains both expected scale sequences.
+- The current assertion uses raw substring matching. Normalize content-stream whitespace with `strings.Fields` before matching complete six-operand text matrices, so harmless line/spacing differences cannot cause a false negative.
+- No production serializer behavior changes; the test continues to verify both requested font sizes and origins.
+- **Validation: pending.** The user-reported failure applies to the preceding revision. This change has not been run locally.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4750 — align shared-font PDF test with compact zero operands (2026-12-27)
 
 - The user reports only one remaining failing test: `TestRenderPDFSharesFontResourceAcrossFontSizes`.
