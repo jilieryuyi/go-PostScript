@@ -74,6 +74,24 @@ func (s *Surface) Fill(c color.Color) {
 	draw.Draw(s.image, s.image.Bounds(), image.NewUniform(c), image.Point{}, draw.Src)
 }
 
+func validRGBAStorage(pixels *image.RGBA) bool {
+	if pixels == nil || pixels.Bounds().Empty() {
+		return false
+	}
+	bounds := pixels.Bounds()
+	width, height := int64(bounds.Dx()), int64(bounds.Dy())
+	stride := int64(pixels.Stride)
+	maxInt := int64(^uint(0) >> 1)
+	if width <= 0 || height <= 0 || stride <= 0 || width > maxInt/4 {
+		return false
+	}
+	rowBytes := width * 4
+	if stride < rowBytes || height-1 > (maxInt-rowBytes)/stride {
+		return false
+	}
+	return (height-1)*stride+rowBytes <= int64(len(pixels.Pix))
+}
+
 // EncodePNG writes the surface as PNG, preserving its alpha channel.
 func (s *Surface) EncodePNG(w io.Writer) error {
 	if s == nil || s.image == nil {
@@ -81,6 +99,9 @@ func (s *Surface) EncodePNG(w io.Writer) error {
 	}
 	if w == nil {
 		return errors.New("raster: nil PNG writer")
+	}
+	if !validRGBAStorage(s.image) {
+		return errors.New("raster: invalid PNG pixel buffer")
 	}
 	if err := png.Encode(w, s.image); err != nil {
 		return fmt.Errorf("raster: encode PNG: %w", err)
@@ -99,6 +120,9 @@ func (s *Surface) EncodeJPEG(w io.Writer, quality int, background color.Color) e
 	}
 	if quality < 1 || quality > 100 {
 		return ErrInvalidJPEGQuality
+	}
+	if !validRGBAStorage(s.image) {
+		return errors.New("raster: invalid JPEG pixel buffer")
 	}
 	if background == nil {
 		background = color.White
