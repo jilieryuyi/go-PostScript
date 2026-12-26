@@ -5125,3 +5125,147 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 		})
 	}
 }
+
+
+// affineJoinOracleContains evaluates a butt-capped polyline and its outer
+// join wedge in user space. It intentionally does not call renderer helpers.
+func affineJoinOracleContains(point Point, points []Point, halfWidth float64, join int, miterLimit float64) bool {
+	for i := 0; i+1 < len(points); i++ {
+		a, b := points[i], points[i+1]
+		dx, dy := b.X-a.X, b.Y-a.Y
+		lengthSquared := dx*dx + dy*dy
+		projection := ((point.X-a.X)*dx + (point.Y-a.Y)*dy) / lengthSquared
+		if projection < -1e-12 || projection > 1+1e-12 {
+			continue
+		}
+		projection = math.Max(0, math.Min(1, projection))
+		nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
+		ox, oy := point.X-nearest.X, point.Y-nearest.Y
+		if ox*ox+oy*oy <= halfWidth*halfWidth {
+			return true
+		}
+	}
+	if len(points) < 3 {
+		return false
+	}
+
+	vertex := points[1]
+	d1x, d1y := vertex.X-points[0].X, vertex.Y-points[0].Y
+	d2x, d2y := points[2].X-vertex.X, points[2].Y-vertex.Y
+	l1, l2 := math.Hypot(d1x, d1y), math.Hypot(d2x, d2y)
+	if l1 == 0 || l2 == 0 {
+		return false
+	}
+	d1x, d1y, d2x, d2y = d1x/l1, d1y/l1, d2x/l2, d2y/l2
+	cross := d1x*d2y - d1y*d2x
+	if math.Abs(cross) < 1e-12 {
+		return false
+	}
+	sign := 1.0
+	if cross > 0 {
+		sign = -1
+	}
+	n1 := Point{X: sign * -d1y, Y: sign * d1x}
+	n2 := Point{X: sign * -d2y, Y: sign * d2x}
+	a := Point{X: vertex.X + n1.X*halfWidth, Y: vertex.Y + n1.Y*halfWidth}
+	b := Point{X: vertex.X + n2.X*halfWidth, Y: vertex.Y + n2.Y*halfWidth}
+	c := vertex
+	if join == 0 {
+		dot := n1.X*n2.X + n1.Y*n2.Y
+		denom := 1 + dot
+		if denom > 1e-12 {
+			mx, my := (n1.X+n2.X)/denom, (n1.Y+n2.Y)/denom
+			if math.Hypot(mx, my) <= miterLimit {
+				c = Point{X: vertex.X + mx*halfWidth, Y: vertex.Y + my*halfWidth}
+			}
+		}
+	}
+	orient := func(p, q, r Point) float64 {
+		return (q.X-p.X)*(r.Y-p.Y) - (q.Y-p.Y)*(r.X-p.X)
+	}
+	u, v, w := orient(a, b, point), orient(b, c, point), orient(c, a, point)
+	return (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) ||
+		(u <= 1e-9 && v <= 1e-9 && w <= 1e-9)
+}
+
+// TestRasterAffineMiterAndBevelJoinCoverage compares complete affine join
+// masks against an independent user-space segment-and-wedge geometry oracle.
+func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
+	transforms := []struct {
+		name   string
+		matrix Matrix
+	}{
+		{name: "non-uniform scale", matrix: Matrix{A: 2, D: 3, TX: 4, TY: 3}},
+		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
+		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
+	}
+	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
+	const halfWidth = 2.0
+	joins := []struct {
+		name       string
+		style      int
+		miterLimit float64
+	}{
+		{name: "miter", style: 0, miterLimit: 10},
+		{name: "bevel", style: 2, miterLimit: 10},
+		{name: "miter limit bevel fallback", style: 0, miterLimit: 1.2},
+	}
+
+	for _, transform := range transforms {
+		for _, join := range joins {
+			t.Run(transform.name+"/"+join.name, func(t *testing.T) {
+				surface, err := raster.NewSurface(80, 80)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetCTM(transform.matrix); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineWidth(2 * halfWidth); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineCap(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineJoin(join.style); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetMiterLimit(join.miterLimit); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.MoveTo(points[0].X, points[0].Y); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(points[1].X, points[1].Y); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(points[2].X, points[2].Y); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Stroke(); err != nil {
+					t.Fatal(err)
+				}
+
+				inverse, ok := transform.matrix.Inverse()
+				if !ok {
+					t.Fatal("test matrix unexpectedly has no inverse")
+				}
+				for y := 0; y < 80; y++ {
+					for x := 0; x < 80; x++ {
+						user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
+						want := affineJoinOracleContains(user, points, halfWidth, join.style, join.miterLimit)
+						got := surface.RGBA().RGBAAt(x, y).A != 0
+						if got != want {
+							t.Fatalf("join pixel (%d,%d) coverage = %t; %s oracle wants %t (user=(%.17g,%.17g))",
+								x, y, got, join.name, want, user.X, user.Y)
+						}
+					}
+				}
+			})
+		}
+	}
+}

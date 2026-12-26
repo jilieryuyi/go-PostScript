@@ -30737,3 +30737,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The independent oracle inverse-maps each device pixel and evaluates the union of the two butt-capped user-space segment strips and the circular join disk.
 - This validates the complete join footprint and both adjoining segment boundaries rather than relying on a handful of sample pixels.
 - Validation is pending until the focused graphics test, full Go suite, gofmt, and go vet run against this commit.
+
+
+## Increment 4655 — affine miter/bevel join coverage oracle (2026-12-27)
+
+- Added an independent user-space geometry oracle for butt-capped segments plus the outer join wedge.
+- Added full pixel-mask comparisons for miter joins, bevel joins, and miter-limit bevel fallback.
+- Exercises non-uniform scale, shear, and reflected shear; checks the full 80×80 output rather than selected sample pixels.
+- The reported full-suite pass applies to the preceding revision; this increment still requires focused and full-suite verification.

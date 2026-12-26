@@ -17884,3 +17884,12 @@ The initial inventory note overstated the object package production-file count. 
 - Expected coverage is calculated independently in user space from the finite segment projections and the round-join disk.
 - No production code changed; this increment strengthens the raster geometry acceptance oracle before expanding miter/bevel and dashed-join cases.
 - Validation is pending; this GitHub editing session cannot execute Go tests or gofmt.
+
+
+## 2026-12-27 — Increment 4655: affine miter/bevel join pixel oracle
+
+- Added affineJoinOracleContains, a test-only geometry oracle that evaluates finite segment strips and the outer join triangle in user space.
+- Added TestRasterAffineMiterAndBevelJoinCoverage for miter, bevel, and miter-limit fallback under non-uniform scaling, shear, and reflected shear.
+- The expected geometry is inverse-mapped from device pixel centers and compared against every pixel in the raster output.
+- No production rendering behavior changed in this increment.
+- Validation pending: the user-reported full-suite pass preceded this increment; this GitHub-only session cannot run gofmt, Go tests, or go vet.
