@@ -6335,6 +6335,97 @@ func TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends(t *testin
 	}
 }
 
+func TestRenderEPSReflectedShearedInverseImageMaskPreservesClipAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -10 -5 40 35\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"1 0 0 setrgbcolor 2 2 false " +
+		"[0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 -5.846153846153846 3.6923076923076925] " +
+		"<8040> imagemask\n%%EOF\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG reflected/sheared clipped inverse imagemask: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode clipped imagemask PNG: %v", err)
+	}
+	var pngOpaque, pngTransparent int
+	for y := raster.Bounds().Min.Y; y < raster.Bounds().Max.Y; y++ {
+		for x := raster.Bounds().Min.X; x < raster.Bounds().Max.X; x++ {
+			pixel := color.NRGBAModel.Convert(raster.At(x, y)).(color.NRGBA)
+			if pixel.A == 255 {
+				pngOpaque++
+				if pixel.R != 255 || pixel.G != 0 || pixel.B != 0 {
+					t.Errorf("opaque PNG pixel (%d,%d) = %+v; want red", x, y, pixel)
+				}
+			} else if pixel.A == 0 {
+				pngTransparent++
+			}
+		}
+	}
+	if pngOpaque == 0 || pngTransparent == 0 {
+		t.Fatalf("clipped imagemask PNG opaque/transparent pixels = %d/%d; want both", pngOpaque, pngTransparent)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected/sheared clipped imagemask: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode clipped imagemask SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("clipped imagemask SVG image count = %d; want 1", len(svgDocument.Images))
+	}
+	if !strings.HasPrefix(svgDocument.Images[0].ClipPath, "url(#image-clip-") {
+		t.Errorf("clipped imagemask SVG clip reference = %q; want image clip path", svgDocument.Images[0].ClipPath)
+	}
+	const prefix = "data:image/png;base64,"
+	if !strings.HasPrefix(svgDocument.Images[0].Href, prefix) {
+		t.Fatalf("clipped imagemask SVG href = %q; want embedded PNG", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode clipped imagemask SVG data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode clipped imagemask SVG PNG: %v", err)
+	}
+	var svgOpaque, svgTransparent int
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+			if pixel.A == 255 {
+				svgOpaque++
+			} else if pixel.A == 0 {
+				svgTransparent++
+			}
+		}
+	}
+	if svgOpaque == 0 || svgTransparent == 0 {
+		t.Errorf("embedded SVG imagemask opaque/transparent pixels = %d/%d; want both", svgOpaque, svgTransparent)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected/sheared clipped imagemask: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("clipped imagemask PDF paint operation is missing: %s", pdf)
+	}
+	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got == 0 {
+		t.Fatalf("clipped imagemask PDF has no clip operation before image paint: %s", pdf[:paint])
+	}
+	if !strings.Contains(pdf, "/SMask ") || !strings.Contains(pdf, "/ColorSpace /DeviceGray") {
+		t.Fatalf("clipped imagemask PDF is missing its grayscale soft mask: %s", pdf)
+	}
+}
+
 func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
