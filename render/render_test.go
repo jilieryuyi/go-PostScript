@@ -1493,16 +1493,20 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		t.Skip("pdftoppm is not installed; install poppler-utils for independent PDF raster validation")
 	}
 
-	makeSource := func(withClip bool) []byte {
+	makeSource := func(withClip, dashed bool) []byte {
 		clip := ""
 		if withClip {
 			clip = "newpath 0 0 moveto 70 0 lineto 70 50 lineto 0 50 lineto closepath clip\n"
+		}
+		dash := ""
+		if dashed {
+			dash = "[5 3] 1 setdash\n"
 		}
 		return []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 			"%%BoundingBox: 0 0 80 60\n" + clip +
 			"[2 0.5 0.25 1 4 3] concat\n" +
 			"newpath 0 0 moveto 32 0 lineto 32 28 lineto 0 28 lineto closepath clip\n" +
-			"2 setlinewidth\n0 setlinecap\n0 setlinejoin\n[5 3] 1 setdash\n" +
+			"2 setlinewidth\n0 setlinecap\n0 setlinejoin\n" + dash +
 			"0 0 1 setrgbcolor\nnewpath 1 10 moveto 38 10 lineto 38 27 lineto stroke\n%%EOF\n")
 	}
 
@@ -1539,10 +1543,11 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		return converted
 	}
 
-	clipped := render("clipped", makeSource(true))
-	unclipped := render("unclipped", makeSource(false))
-	if clipped.Bounds().Size() != unclipped.Bounds().Size() {
-		t.Fatalf("Poppler page sizes differ: clipped=%v unclipped=%v", clipped.Bounds(), unclipped.Bounds())
+	clipped := render("clipped-dashed", makeSource(true, true))
+	unclipped := render("unclipped-dashed", makeSource(false, true))
+	solid := render("clipped-solid", makeSource(true, false))
+	if clipped.Bounds().Size() != unclipped.Bounds().Size() || clipped.Bounds().Size() != solid.Bounds().Size() {
+		t.Fatalf("Poppler page sizes differ: clipped=%v unclipped=%v solid=%v", clipped.Bounds(), unclipped.Bounds(), solid.Bounds())
 	}
 	countPainted := func(pixels *image.RGBA) int {
 		count := 0
@@ -1557,8 +1562,12 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 		return count
 	}
 	clippedCount, unclippedCount := countPainted(clipped), countPainted(unclipped)
+	solidCount := countPainted(solid)
 	if clippedCount == 0 || clippedCount >= unclippedCount {
 		t.Fatalf("independent PDF rasterizer painted %d clipped pixels and %d unclipped pixels; want a nonempty strict subset", clippedCount, unclippedCount)
+	}
+	if solidCount <= clippedCount {
+		t.Fatalf("independent PDF rasterizer painted %d pixels for the clipped dashed stroke and %d for the clipped solid stroke; want dash gaps to reduce coverage", clippedCount, solidCount)
 	}
 	for y := clipped.Bounds().Min.Y; y < clipped.Bounds().Max.Y; y++ {
 		for x := clipped.Bounds().Min.X; x < clipped.Bounds().Max.X; x++ {
