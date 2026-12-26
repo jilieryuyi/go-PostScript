@@ -3384,11 +3384,11 @@ func pdfFormatPreciseNumber(value float64) string {
 		}
 	}
 	if magnitude := math.Abs(value); magnitude >= 1e10 {
-		// Above this range, float64 spacing is large enough that the shortest
-		// round-trip string can expose binary representation noise as decimal
-		// digits (1e12 + .0004 is represented as ...000366). Round only to
-		// the decimal place justified by the local ULP, preserving all
-		// meaningful precision the float64 can carry at this magnitude.
+		// Above this range, float64 spacing is large enough that shortest
+		// round-trip decimal digits can expose binary representation noise
+		// (1e12 + .0004 is represented as ...000366). Round only to the
+		// decimal place justified by the local ULP, preserving the precision
+		// the float64 can represent at this magnitude.
 		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
 		decimalPlaces := 0
 		// Nextafter(MaxFloat64, +Inf) is +Inf, so its ULP is infinite.
