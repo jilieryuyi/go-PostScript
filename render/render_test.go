@@ -17398,3 +17398,17 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 		t.Errorf("PDF has no image XObject for affine clipped image")
 	}
 }
+
+
+func TestPageBoundsToDeviceRectUsesDocumentPixelOrigin(t *testing.T) {
+	grid := document.Box{LLX: -10, LLY: -5, URX: 40, URY: 35}
+	selected := document.Box{LLX: -5, LLY: -2, URX: 15, URY: 18}
+	got, err := pageBoundsToDeviceRect(selected, grid, 2, 2)
+	if err != nil {
+		t.Fatalf("pageBoundsToDeviceRect: %v", err)
+	}
+	want := image.Rect(10, 34, 50, 74)
+	if got != want {
+		t.Fatalf("device bounds = %v, want %v", got, want)
+	}
+}
