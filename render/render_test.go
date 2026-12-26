@@ -7930,6 +7930,45 @@ func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
 	}
 }
 
+func BenchmarkSharePDFPageImageSamples(b *testing.B) {
+	for _, pageCount := range []int{4, 64, 256} {
+		for _, unique := range []bool{false, true} {
+			name := fmt.Sprintf("pages-%d/repeated", pageCount)
+			if unique {
+				name = fmt.Sprintf("pages-%d/unique", pageCount)
+			}
+			b.Run(name, func(b *testing.B) {
+				const sampleBytes = 1024
+				pages := make([]pdfVectorPage, pageCount)
+				originals := make([][]byte, pageCount)
+				for pageIndex := range pages {
+					samples := make([]byte, sampleBytes)
+					for sampleIndex := range samples {
+						samples[sampleIndex] = byte((sampleIndex*31 + pageIndex*17) % 256)
+					}
+					if !unique && pageIndex > 0 {
+						samples = append([]byte(nil), originals[0]...)
+					}
+					originals[pageIndex] = samples
+					pages[pageIndex].images = []pdfImageResource{{
+						Name: fmt.Sprintf("Im%d", pageIndex+1), Width: sampleBytes, Height: 1,
+						RGB: samples, ColorSpace: graphics.ImageColorSpaceRGB,
+					}}
+				}
+				b.ReportAllocs()
+				b.SetBytes(int64(pageCount * sampleBytes))
+				b.ResetTimer()
+				for iteration := 0; iteration < b.N; iteration++ {
+					for pageIndex := range pages {
+						pages[pageIndex].images[0].RGB = originals[pageIndex]
+					}
+					sharePDFPageImageSamples(pages)
+				}
+			})
+		}
+	}
+}
+
 func TestSharePDFPageImageSamples(t *testing.T) {
 	firstRGB := []byte{12, 34, 56}
 	secondRGB := append([]byte(nil), firstRGB...)
