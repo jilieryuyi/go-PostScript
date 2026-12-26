@@ -141,7 +141,7 @@ func TestPDFRepeatedImagePaintsShareResourceWithoutCollapsingOperations(t *testi
 	if got := bytes.Count(content, []byte("/Im1 Do\n")); got != 2 {
 		t.Fatalf("image paint invocations = %d, want 2: %s", got, content)
 	}
-	firstMatrix := bytes.Index(content, []byte("4.000000 0 0 -3.000000 0 10.000000 cm\n"))
+	firstMatrix := bytes.Index(content, []byte("10.000000 0 0 -10.000000 0 100.000000 cm\n"))
 	firstImageMatrix := bytes.Index(content, []byte("4.000000 0.000000 0.000000 3.000000 4.000000 5.000000 cm\n"))
 	secondImageMatrix := bytes.Index(content, []byte("10.000000 0.000000 0.000000 7.000000 11.000000 13.000000 cm\n"))
 	if firstMatrix < 0 || firstImageMatrix < 0 || secondImageMatrix < 0 {
