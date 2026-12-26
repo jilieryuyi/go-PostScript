@@ -4162,3 +4162,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This extends the prior square/bevel + shear coverage to round styling and reflection/nonuniform scaling without changing rendering implementation absent a demonstrated defect.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed here; rerun the full suite to validate raster differences and backend serialization expectations.
 - Next: add stable geometric bounds assertions for dash endpoints under reflection/nonuniform scaling, then move to EPS fixture-level raster/vector comparisons.
+
+
+## Validation correction — SVG image regression decoder (2026-12-26)
+
+- The reported `SVG image count = 0` failures are caused by test XML structs selecting `image` only as a direct child of the SVG root. Current SVG output correctly nests paint elements under the page-level `<g transform="...">` wrapper.
+- Updated the eight SVG image test selectors to `xml:"g>image"`, preserving all existing payload, matrix, alpha, clipping, and count assertions.
+- Status: TEST FIX COMMITTED; local focused/full-suite validation pending. No Go test or vet result is claimed from the GitHub editing environment.
