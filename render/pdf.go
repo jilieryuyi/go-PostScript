@@ -2278,7 +2278,11 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
 				samples = image.Gray
 			}
-			digest := pdfImageResourceDigestWithColorSpace(image.Width, image.Height, image.ColorSpace, samples, image.Alpha)
+			sampleDigest := sha256.Sum256(samples)
+			alphaDigest := sha256.Sum256(image.Alpha)
+			digest := pdfImageResourceDigestFromDigests(
+				image.Width, image.Height, image.ColorSpace, sampleDigest, alphaDigest, len(image.Alpha) > 0,
+			)
 			var existingImage pdfImageResource
 			imageShared := false
 			for _, candidate := range sharedImages[digest] {
@@ -2296,11 +2300,11 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			image.ObjectNumber = nextObject
 			nextObject++
 			if len(image.Alpha) > 0 {
-				alphaDigest := pdfImageResourceDigestParts(
-					image.Width, image.Height, true, sha256.Sum256(nil), sha256.Sum256(image.Alpha),
+				maskDigest := pdfImageResourceDigestParts(
+					image.Width, image.Height, true, sha256.Sum256(nil), alphaDigest,
 				)
 				maskShared := false
-				for _, candidate := range sharedSoftMasks[alphaDigest] {
+				for _, candidate := range sharedSoftMasks[maskDigest] {
 					if pdfSoftMaskResourcesEqual(candidate, image.Width, image.Height, image.Alpha) {
 						image.SoftMaskObjectNumber = candidate.object
 						maskShared = true
@@ -2310,7 +2314,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				if !maskShared {
 					image.SoftMaskObjectNumber = nextObject
 					nextObject++
-					sharedSoftMasks[alphaDigest] = append(sharedSoftMasks[alphaDigest], pdfSoftMaskReference{
+					sharedSoftMasks[maskDigest] = append(sharedSoftMasks[maskDigest], pdfSoftMaskReference{
 						width: image.Width, height: image.Height, alpha: image.Alpha, object: image.SoftMaskObjectNumber,
 					})
 				}
@@ -2901,9 +2905,13 @@ func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
 }
 
 func pdfImageResourceDigestWithColorSpace(width, height int, colorSpace graphics.ImageColorSpace, samples, alpha []byte) [32]byte {
-	sampleDigest := sha256.Sum256(samples)
-	alphaDigest := sha256.Sum256(alpha)
-	base := pdfImageResourceDigestParts(width, height, len(alpha) > 0, sampleDigest, alphaDigest)
+	return pdfImageResourceDigestFromDigests(
+		width, height, colorSpace, sha256.Sum256(samples), sha256.Sum256(alpha), len(alpha) > 0,
+	)
+}
+
+func pdfImageResourceDigestFromDigests(width, height int, colorSpace graphics.ImageColorSpace, sampleDigest, alphaDigest [32]byte, hasAlpha bool) [32]byte {
+	base := pdfImageResourceDigestParts(width, height, hasAlpha, sampleDigest, alphaDigest)
 	if colorSpace == graphics.ImageColorSpaceRGB {
 		return base
 	}
