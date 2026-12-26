@@ -3007,7 +3007,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4338 — document and exercise rectclip through PS/EPS conversion (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Updated README's VM capability description to include `rectclip`, transformed rectangular clipping, and current-path preservation.
 - Added `TestRenderEPSRectClipToPNG`, an EPS-to-PNG integration regression that paints a full-page rectangle after `rectclip` and checks both an interior red pixel and an exterior transparent pixel.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run TestRenderEPSRectClipToPNG -count=1`; then `go test ./... -json -timeout=300s`.
@@ -3016,7 +3016,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4339 — verify intersecting rectclip regions in raster and vector output (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Added `TestRenderEPSIntersectingRectClipsAcrossBackends`: two successive EPS `rectclip` operators are checked against PNG interior/exterior pixels, nested SVG clip-path serialization, and two PDF nonzero clipping operators.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipToPNG|TestRenderEPSIntersectingRectClipsAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** address any clipping conversion mismatch before extending to negative dimensions and rotated/sheared rectangles.
@@ -3024,7 +3024,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4340 — cover negative rectangle dimensions in EPS clipping (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Added `TestRenderEPSRectClipWithNegativeWidthAcrossBackends`, exercising `5 1 -4 4 rectclip` followed by a full-page fill. It checks interior/exterior PNG pixels and confirms SVG/PDF clipping serialization.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPS(RectClipToPNG|IntersectingRectClipsAcrossBackends|WithNegativeWidthAcrossBackends)' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** verify rotated/sheared rectangle clipping through the raster and vector backends.
+
+
+## Increment 4341 — verify rectclip under a sheared CTM (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the preceding rectclip conversion regressions (increments 4338–4340).
+- Added `TestRenderEPSRectClipWithShearedCTMAcrossBackends`. It applies a shear matrix before `rectclip`, checks a pixel inside the transformed quadrilateral and one outside it in PNG, and confirms SVG/PDF emit clipping.
+- **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithShearedCTMAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** validate rotation and degenerate rectangle dimensions, including their backend parity.
