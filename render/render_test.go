@@ -13529,12 +13529,12 @@ func TestRenderEPSLevelTwoPackedRGBDecodeAcrossBackends(t *testing.T) {
 // leave a half-byte pad at the end of each row. Distinct channel Decode
 // ranges (including a reversed blue range) must not bleed across row edges.
 func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-		"%%BoundingBox: 0 0 3 2\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 3 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put " +
 		"dup /BitsPerComponent 4 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put dup /DataSource <0123456780fedcba9870> put " +
-		"dup /Decode [0 1 0.1 0.9 1 0] put image\\n%%EOF\\n")
+		"dup /Decode [0 1 0.1 0.9 1 0] put image\n%%EOF\n")
 	want := []color.RGBA{
 		{R: 0, G: 38, B: 221, A: 255},
 		{R: 51, G: 73, B: 170, A: 255},
