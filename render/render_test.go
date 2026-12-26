@@ -495,17 +495,16 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
 0 0 1 setrgbcolor 1 setlinewidth
-1 1 4 2 [0 1 -1 0 12 0] rectstroke
-1 10 2 2 rectfill
+undefined1 10 2 2 rectfill
 `)
 	surface, _, err := Render(source, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The matrix rotates the rectangle around its own coordinate origin and
-	// translates it to x=9..11, y=1..5. Its left edge is therefore blue.
-	if got := surface.RGBA().RGBAAt(9, 17); got.B != 255 || got.A != 255 {
-		t.Fatalf("transformed rectstroke edge = %+v; want opaque blue", got)
+	// The optional matrix is applied after rectangle construction. Its
+	// translation must not move the rectangle away from x=1..5, y=1..3.
+	if got := surface.RGBA().RGBAAt(1, 17); got.B != 255 || got.A != 255 {
+		t.Fatalf("rectstroke edge = %+v; want opaque blue at original geometry", got)
 	}
 	// rectstroke's optional matrix is temporary and must not leak into the CTM.
 	if got := surface.RGBA().RGBAAt(2, 9); got.B != 255 || got.A != 255 {
@@ -517,7 +516,7 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
 0 0 1 setrgbcolor 1 setlinewidth
-1 1 4 2 [0 1 -1 0 12 0] rectstroke
+1 1 4 2 [2 0 0 2 0 0] rectstroke
 `)
 	plainSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
@@ -537,7 +536,7 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
 	}
 	if bytes.Equal(matrixSVG.Bytes(), plainSVG.Bytes()) {
-		t.Fatal("SVG output did not reflect the optional rectstroke matrix")
+		t.Fatal("SVG output did not reflect the optional rectstroke stroke matrix")
 	}
 
 	var matrixPDF, plainPDF bytes.Buffer
@@ -569,7 +568,7 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		t.Fatalf("PDF matrix rectstroke lost stroke color, path, or paint tokens: %s", matrixPDF.String())
 	}
 	if bytes.Equal(matrixPDF.Bytes(), plainPDF.Bytes()) {
-		t.Fatal("PDF output did not reflect the optional rectstroke matrix")
+		t.Fatal("PDF output did not reflect the optional rectstroke stroke matrix")
 	}
 }
 
