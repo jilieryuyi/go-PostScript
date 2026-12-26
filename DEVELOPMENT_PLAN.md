@@ -1546,3 +1546,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Extend `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` beyond encoded dimensions and budget errors: decode the selected PNG and assert its center pixel is opaque blue; decode the selected JPEG and assert its center pixel is blue within a lossy-compression tolerance.
 - This guards against valid-but-empty or incorrectly painted output passing the compact-canvas resource regression.
 - **Validation pending:** the user's reported full-suite pass applies to Increment 4538, not this new pixel-content assertion. Run the focused test and full suite on this exact revision; run `go vet ./...` as a separate static check.
+
+## Validation update — Increment 4539
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the PNG/JPEG selected-page center-pixel assertions were committed.
+- This is attributed to the user's local execution; this GitHub-only session did not independently execute Go tests. `go vet ./...` remains unverified.
+
+## Increment 4540 — selected PDF image resources after a skipped page
+
+- Extend `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` to render the same two-page image fixture through PDF.
+- Verify the full PDF contains both page image XObjects, while selecting page 2 emits exactly one page and one image XObject, with its paint operation remapped to the selected page-local resource (`/Im1 Do`) and no stale `/Im2 Do` operation.
+- This adds PDF coverage to the existing PNG/JPEG/SVG selected-versus-full parity fixture and specifically checks resource isolation after omitting a prior image page.
+- **Validation pending:** the user's reported full-suite pass applies to Increment 4539, not this new PDF assertion. Run the focused test, full suite, and `go vet ./...` on this exact revision.
