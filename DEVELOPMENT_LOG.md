@@ -17414,3 +17414,12 @@ The initial inventory note overstated the object package production-file count. 
 - No production code changed; the increment adds focused regression coverage.
 - **Validation: PENDING.** The user's full-suite pass was reported before Increment 4615 and 4616. These new tests have not yet been run.
 - Next: run both reflected RGB focused tests, the full suite, and vet; then add reflected affine image clipping tests.
+
+## 2026-12-27 — Increment 4617: correct device-space reflection determinant checks
+
+- User reported one failing test: `TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends`, with SVG matrix determinant `1) and PDF image matrix determinant `4), while the tests incorrectly expected negative values.
+- Revisited the matrix contract: `ImageOperation.Matrix` is in device coordinates and includes the PostScript-to-device Y-axis inversion. Thus a reflected source image has positive determinant after the second axis inversion; PDF additionally scales by image width × height.
+- Corrected determinant assertions for SVG and PDF in both the simple reflected RGB test and the combined reflected/sheared/non-uniform test. No production renderer change was warranted by this test-only mismatch.
+- Commit: `45cf91f2474f452acaf2df648e30b8fa81fcc888`.
+- **Validation: PENDING.** The reported failure belongs to the parent revision. The corrected focused tests and full repository suite have not yet been run.
+- Next: run both reflected RGB tests and the full suite, then cover reflected affine image clipping.
