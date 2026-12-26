@@ -16185,6 +16185,33 @@ showpage
 	if len(allSVG) != 2 || len(selectedSVG) != 1 { t.Fatalf("SVG pages full=%d selected=%d",len(allSVG),len(selectedSVG)) }
 	if !bytes.Equal(selectedSVG[0], allSVG[1]) { t.Fatal("selected SVG differs from page 2 of full render") }
 	if bytes.Equal(allSVG[0], allSVG[1]) { t.Fatal("test pages unexpectedly produced identical SVG output") }
+
+	var fullPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil { t.Fatalf("RenderPDF: %v", err) }
+	if fullPDFInfo.Pages != 2 {
+		t.Fatalf("full PDF pages = %d; want 2", fullPDFInfo.Pages)
+	}
+	if got := bytes.Count(fullPDF.Bytes(), []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("full PDF image XObjects = %d; want 2", got)
+	}
+
+	var selectedPDF bytes.Buffer
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2")
+	if err != nil { t.Fatalf("RenderPDFPageSelection(2): %v", err) }
+	selectedPDFText := selectedPDF.String()
+	if selectedPDFInfo.Pages != 1 || !strings.Contains(selectedPDFText, "/Count 1") {
+		t.Fatalf("selected PDF page count = %d or page tree is incorrect", selectedPDFInfo.Pages)
+	}
+	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Subtype /Image")); got != 1 {
+		t.Fatalf("selected PDF image XObjects = %d; want only page two's image", got)
+	}
+	if !strings.Contains(selectedPDFText, "/Im1 Do") {
+		t.Fatalf("selected PDF page is missing its remapped local image paint operation: %s", selectedPDFText)
+	}
+	if strings.Contains(selectedPDFText, "/Im2 Do") {
+		t.Fatalf("selected PDF page retained a stale image resource from the skipped first page: %s", selectedPDFText)
+	}
 }
 
 func BenchmarkRenderPNGPageSelectionMultiPage(b *testing.B) {
