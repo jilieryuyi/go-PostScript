@@ -3208,7 +3208,7 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 		}
 	}
 	if svgMatrix == ([6]float64{}) || svgDocument.Images[0].ClipPath != "url(#image-clip-0-0)" ||
-		!strings.Contains(svgOutput.String(), "<clipPath id=\\"image-clip-0-0\\"") {
+		!strings.Contains(svgOutput.String(), "<clipPath id=\"image-clip-0-0\"") {
 		t.Fatalf("SVG image transform or clipping reference/definition is missing: %s", svgOutput.String())
 	}
 }
