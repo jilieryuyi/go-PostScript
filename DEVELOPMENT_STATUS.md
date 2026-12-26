@@ -1,3 +1,10 @@
+## Increment 4597 — Correct SVG nested clip reference accounting (2026-12-27)
+
+- [x] Correct the three-clip affine dashed-stroke regression: three SVG `clipPath` definitions produce two references between successive clip definitions plus one reference from the painted path to the final clip.
+- [x] Assert exactly three total `clip-path="url(#clip-...)"` references; retain the independent three-definition and even-odd-rule checks.
+- [ ] Re-run the focused regression and full Go test suite after this correction. No execution result is available from the GitHub connector session.
+- [ ] Recheck the pending CI run for the preceding gsave/grestore regression; it does not validate this new assertion correction.
+
 ## Increment 4596 — EPS gsave/grestore clip restoration across backends (2026-12-27)
 
 - [x] Add an EPS integration fixture with an outer clip, a narrower `rectclip` inside `gsave`, an inner red paint, `grestore`, and a later blue paint.
