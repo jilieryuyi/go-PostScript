@@ -1,3 +1,14 @@
+## Increment 4783 — restore atomic rejection of unmapped bytes in ashow/widthshow (2026-12-27)
+
+- [x] Diagnose the two reported regressions: `AShow` and `WidthShow` relied only on `StringWidth`, which returns a zero advance for an unmapped encoding byte and therefore failed to reject the invalid run.
+- [x] Restore full-run preflight validation before painting: reject bytes with no Encoding glyph-name mapping, and reject mapped, positively metered glyph names that have no raster glyph implementation.
+- [x] Preserve the intended zero-advance/nonpainting behavior for explicitly mapped unknown glyph names and `.notdef`; this keeps the mixed-run compatibility work from Increment 4781/4782 intact.
+- [x] Reuse the existing regression tests `TestAShowRejectsInvalidRunBeforePainting` and `TestWidthShowRejectsInvalidRunBeforePainting`, which assert the error, no recorded glyphs, and unchanged text position.
+- [ ] Run `gofmt -w graphics/state.go`.
+- [ ] Run `go test ./graphics -run '^(TestAShowRejectsInvalidRunBeforePainting|TestWidthShowRejectsInvalidRunBeforePainting|TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: FIX COMMITTED / VALIDATION PENDING.** The reported failures are addressed by distinguishing an unmapped byte (`GlyphName` returns false) from a mapped unknown glyph name (mapping exists but no positive supported metric). The former remains an invalid run for ashow/widthshow; the latter remains a preserved nonpainting zero-advance event. The GitHub editing session cannot execute Go tests, so no pass is claimed.
+
 ## Increment 4782 — align xshow preflight with unknown-glyph preservation (2026-12-27)
 
 - [x] Fix `State.ShowWithDisplacements` so an unmapped or unknown glyph name is not rejected by its preflight validation when its metric policy is zero-advance/nonpainting.
