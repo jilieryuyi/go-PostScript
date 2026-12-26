@@ -10493,3 +10493,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Formatting and test execution remain pending.
 
 - User reports `go test ./... -json -timeout=300s` passing with Increment 4559's identical/conflicting duplicate page-trailer bounds regression included; Increment 4559 is complete.
+
+## 2026-12-27 — Increment 4560: descending page order
+- Added a three-page `PageOrder: Descend` fixture with page ordinals 3, 2, 1 and distinct page-local bounding boxes.
+- Asserted that parser metadata and `PageBoundsAt` preserve the source declaration order rather than sorting pages by ordinal.
+- Formatting and test execution remain pending.
