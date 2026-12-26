@@ -12007,3 +12007,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4695 follow-up
 - Reused the writer-backed emitter from the existing byte-slice SVG helper to eliminate duplicated serialization logic.
 - Added a short-write regression assertion alongside the destination error test.
+
+### Increment 4695 writer semantics
+- The writer adapter now completes legal partial writes, rejects zero-progress writes, and propagates destination errors.
+- Added coverage for both partial-progress success and zero-progress short-write failure.

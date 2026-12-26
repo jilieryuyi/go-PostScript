@@ -11307,3 +11307,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 4695 follow-up
 - Byte-slice SVG rendering now delegates to the writer-backed emitter.
 - Tests include destination errors and short writes; execution remains pending.
+
+### Increment 4695 writer semantics
+- Positive partial writes are retried; zero-progress writes fail with `io.ErrShortWrite`.
+- Added both success and failure regression coverage. Validation remains pending.

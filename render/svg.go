@@ -593,10 +593,25 @@ type svgOutputWriter struct {
 func (w *svgOutputWriter) Write(data []byte) (int, error) {
 	if w == nil || w.writer == nil { return 0, ErrInvalidOptions }
 	if w.err != nil { return 0, w.err }
-	n, err := w.writer.Write(data)
-	if err == nil && n != len(data) { err = io.ErrShortWrite }
-	if err != nil { w.err = err }
-	return n, err
+	written := 0
+	for len(data) > 0 {
+		n, err := w.writer.Write(data)
+		if n < 0 || n > len(data) {
+			w.err = io.ErrShortWrite
+			return written, w.err
+		}
+		written += n
+		data = data[n:]
+		if err != nil {
+			w.err = err
+			return written, err
+		}
+		if n == 0 {
+			w.err = io.ErrShortWrite
+			return written, w.err
+		}
+	}
+	return written, nil
 }
 func (w *svgOutputWriter) WriteString(value string) (int, error) { return w.Write([]byte(value)) }
 func (w *svgOutputWriter) WriteByte(value byte) error { _, err := w.Write([]byte{value}); return err }

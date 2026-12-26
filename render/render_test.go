@@ -23601,11 +23601,21 @@ func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	if _, err := RenderSVG(data, shortSVGWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("RenderSVG() short-write error = %v; want %v", err, io.ErrShortWrite)
 	}
+	var partial bytes.Buffer
+	if _, err := RenderSVG(data, partialSVGWriter{target: &partial}, Options{}); err != nil {
+		t.Fatalf("RenderSVG() partial-write error = %v", err)
+	}
+	if !strings.Contains(partial.String(), "</svg>") { t.Fatal("partial writer did not receive complete SVG") }
 }
 type failingSVGWriter struct { err error }
 func (w failingSVGWriter) Write([]byte) (int, error) { return 0, w.err }
 type shortSVGWriter struct{}
 func (shortSVGWriter) Write(data []byte) (int, error) { return len(data)-1, nil }
+type partialSVGWriter struct { target *bytes.Buffer }
+func (w partialSVGWriter) Write(data []byte) (int, error) {
+	if len(data) > 7 { data = data[:7] }
+	return w.target.Write(data)
+}
 
 func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 	var output strings.Builder

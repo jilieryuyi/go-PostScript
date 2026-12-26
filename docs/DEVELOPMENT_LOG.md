@@ -10417,3 +10417,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-27 — Increment 4695 serialization consolidation
 - The byte-slice SVG document helper now wraps the same writer-backed emitter, avoiding two copies of SVG serialization logic.
 - Added explicit short-write handling coverage. Validation is pending.
+
+## 2026-12-27 — Increment 4695 partial-write handling
+- Updated the SVG writer adapter to continue after positive partial writes, matching the package's previous writer behavior.
+- Added a bounded-write success test and retained a zero-progress short-write failure test.
+- Validation remains pending.
