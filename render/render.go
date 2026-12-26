@@ -210,23 +210,36 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 // corresponding page returned by RenderPages.
 func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
 	selection, err := parsePageSelection(spec)
-	if err != nil { return nil, document.Info{}, err }
-	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
+	if err != nil {
+		return nil, document.Info{}, err
+	}
+	if err := validateRenderOptions(options); err != nil {
+		return nil, document.Info{}, err
+	}
 	metadata, err := document.Parse(data)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return nil, metadata, err
+	}
 	documentBounds, ok := metadata.PageBounds()
 	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	// Keep the shared device-space origin and pixel scale identical to a
-	// full-document render. Cropping the execution canvas to selected pages
-	// changes the raster sampling grid when page origins are fractional or
-	// distant from the document origin, making selected output differ from
-	// the corresponding page in a full render.
-	surfaceBounds := expandedPageBounds(metadata, documentBounds)
+
+	// Preserve the full-render pixel lattice while allocating only the
+	// selected pages' device-space region. The selected canvas origin is
+	// snapped to integer pixels on the full-document grid, so fractional
+	// page origins retain exactly the same sampling phase.
+	fullBounds := expandedPageBounds(metadata, documentBounds)
+	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return nil, metadata, err
+	}
+	surfaceBounds, err = alignBoundsToRasterGrid(fullBounds, surfaceBounds, scaleX, scaleY)
+	if err != nil {
+		return nil, metadata, err
+	}
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
@@ -235,6 +248,10 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
+		}
+		if !selection.contains(pageIndex) {
+			state.Surface().Fill(color.Transparent)
+			return nil
 		}
 		pageBounds, found := metadata.PageBoundsAt(pageIndex)
 		if !found {
@@ -248,31 +265,71 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		state.Surface().Fill(color.Transparent)
 		return nil
 	}
-	var surface *raster.Surface
-	var info document.Info
-	// Selection is applied after all page snapshots have been produced;
-	// it controls only which snapshots are returned to the caller.
-	surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
-	if err != nil { return nil, info, err }
+
+	// Keep the execution canvas bounded to selected pages, but derive its
+	// origin and scale from the same global raster grid as RenderPages.
+	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
+		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY},
+	)
+	if err != nil {
+		return nil, info, err
+	}
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
-		pageBounds, found := metadata.PageBoundsAt(finalPage)
-		if !found {
-			pageBounds = documentBounds
+		if selection.contains(finalPage) {
+			pageBounds, found := metadata.PageBoundsAt(finalPage)
+			if !found {
+				pageBounds = documentBounds
+			}
+			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
+			if snapshotErr != nil {
+				return nil, info, snapshotErr
+			}
+			selectedPages[finalPage] = snapshot
 		}
-		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
-		if snapshotErr != nil {
-			return nil, info, snapshotErr
-		}
-		selectedPages[finalPage] = snapshot
 	}
-	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
+	if err := selection.validate(deliveredPages); err != nil {
+		return nil, info, err
+	}
 	pages := make([]*raster.Surface, 0, len(selectedPages))
-	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
+	for _, index := range selection.indices(deliveredPages) {
+		if page := selectedPages[index]; page != nil {
+			pages = append(pages, page)
+		}
+	}
 	info.Pages = len(pages)
 	return pages, info, nil
+}
+
+// alignBoundsToRasterGrid expands bounds outward to integer pixel boundaries
+// on the reference document's raster grid. Its returned origin therefore
+// produces the same device-space sampling phase as rendering reference in full.
+func alignBoundsToRasterGrid(reference, bounds document.Box, scaleX, scaleY float64) (document.Box, error) {
+	if !finite(reference.LLX, reference.URY, bounds.LLX, bounds.LLY, bounds.URX, bounds.URY, scaleX, scaleY) ||
+		reference.Width() <= 0 || reference.Height() <= 0 || bounds.Width() <= 0 || bounds.Height() <= 0 ||
+		scaleX <= 0 || scaleY <= 0 {
+		return document.Box{}, ErrInvalidOptions
+	}
+	left := math.Floor((bounds.LLX - reference.LLX) * scaleX)
+	top := math.Floor((reference.URY - bounds.URY) * scaleY)
+	right := math.Ceil((bounds.URX - reference.LLX) * scaleX)
+	bottom := math.Ceil((reference.URY - bounds.LLY) * scaleY)
+	if !finite(left, top, right, bottom) || right <= left || bottom <= top {
+		return document.Box{}, ErrInvalidOptions
+	}
+	aligned := document.Box{
+		LLX: reference.LLX + left/scaleX,
+		LLY: reference.URY - bottom/scaleY,
+		URX: reference.LLX + right/scaleX,
+		URY: reference.URY - top/scaleY,
+	}
+	if !finite(aligned.LLX, aligned.LLY, aligned.URX, aligned.URY) ||
+		aligned.Width() <= 0 || aligned.Height() <= 0 {
+		return document.Box{}, ErrInvalidOptions
+	}
+	return aligned, nil
 }
 
 // expandedPageBounds returns the union of the document box and all effective
