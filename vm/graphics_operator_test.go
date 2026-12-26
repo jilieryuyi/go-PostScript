@@ -1745,6 +1745,67 @@ func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *tes
 }
 
 
+func TestGraphicsArrayShowOperatorsApplyPerGlyphDisplacements(t *testing.T) {
+	tests := []struct {
+		name, operator, source string
+		wantSecond graphics.Point
+		wantFinal graphics.Point
+	}{
+		{name: "xshow", operator: "xshow", source: "(AB) [2 3] xshow", wantSecond: graphics.Point{X: 18.67, Y: 20}, wantFinal: graphics.Point{X: 32.34, Y: 20}},
+		{name: "yshow", operator: "yshow", source: "(AB) [2 3] yshow", wantSecond: graphics.Point{X: 16.67, Y: 22}, wantFinal: graphics.Point{X: 23.34, Y: 25}},
+		{name: "xyshow", operator: "xyshow", source: "(AB) [2 1 3 2] xyshow", wantSecond: graphics.Point{X: 18.67, Y: 21}, wantFinal: graphics.Point{X: 30.34, Y: 23}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			source := "/Helvetica findfont 10 scalefont setfont 10 20 moveto " + test.source
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("%s left %d operands; want 0", test.operator, context.OperandStack.Len()) }
+			operations := state.TextOperations()
+			if len(operations) != 2 || operations[0].Text != "A" || operations[1].Text != "B" {
+				t.Fatalf("%s operations = %+v; want separate A and B glyphs", test.operator, operations)
+			}
+			if math.Abs(operations[1].Origin.X-test.wantSecond.X) > 1e-9 || math.Abs(operations[1].Origin.Y-test.wantSecond.Y) > 1e-9 {
+				t.Fatalf("%s second glyph origin = %+v; want %+v", test.operator, operations[1].Origin, test.wantSecond)
+			}
+			position, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			if math.Abs(position.X-test.wantFinal.X) > 1e-9 || math.Abs(position.Y-test.wantFinal.Y) > 1e-9 {
+				t.Fatalf("%s final text position = %+v; want %+v", test.operator, position, test.wantFinal)
+			}
+		})
+	}
+}
+
+func TestGraphicsArrayShowOperatorsRejectMismatchedDisplacementArrayWithoutConsumingOperands(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("AB")},
+		{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := NewStandardOperatorRegistry().Execute("xshow", context); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("xshow mismatch error = %v; want ErrRangeCheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("xshow mismatch consumed operands: depth = %d; want 2", got)
+	}
+}
+
 func TestGraphicsAShowOperatorUsesCharacterSpacing(t *testing.T) {
 	surface, err := raster.NewSurface(64, 32)
 	if err != nil { t.Fatal(err) }
