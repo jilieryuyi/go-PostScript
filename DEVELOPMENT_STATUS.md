@@ -2650,3 +2650,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** PDF early filtering 08706d33c1f39ddfcb0b7c23b48737afa4899b71; regression and benchmark 302c2bcc3b5743b76e6e9458e86320f3d921a8f6; clipping-fixture correction e94a6008ad0eb4b150dda7936d5a2be559b7796b; plan a0152909c4bf78e0947eae12021573e16233ebbb; status f83da84abe5f7359c067c56dda32cacee5da0d10.
 - **Validation:** user reports the full suite passed on the preceding revision. Increment 4300 is not yet tested; no new pass is claimed.
 - **Next:** measure shared-canvas memory overhead and explore page-local allocation while preserving global PostScript execution and coordinate transforms.
+
+
+## Increment 4301 — selected-page shared-canvas bounds (2026-12-26)
+
+- **Implemented:** explicit PNG/JPEG page selection now sizes the shared execution surface from the union of selected pages' effective DSC boxes. It no longer reserves pixels for distant unselected page boxes or for the document box when every selected page has valid local bounds.
+- **Resolution:** shared raster scale is derived from selected pages only. Full `RenderPages`/`RenderPNGPages` behavior remains all-page and retains its previous union-of-all-pages canvas.
+- **Execution semantics:** all PostScript code still runs, including skipped pages. The device surface clips unselected geometry outside the selected canvas; page delivery still clears it. Missing selected-page bounds and a selected final page without DSC metadata include the document box as a safe fallback.
+- **Regression:** added a two-page document whose second page is at a distant coordinate. Selecting page 2 succeeds under `MaxPixels: 1024`, returns a 10x10 opaque-blue PNG, while rendering all pages fails with `raster.ErrImageTooLarge`. Added direct bounds-helper coverage.
+- **Commits:** 10b62bf27abd2efdb80acd6f4f249920d1868233, ffa3154a501991b9d3a678ac4d392e97a4df8aeb, d1416b34fc032a4e4dd029510eb4c9e9913f946e, e15c477a8903514695d424a9c66446e3d96e5cab, 837020f3e061356b3863ee96890b5679daada36c, b695874452d875de7945eab5095fbf94908ce656, 1cde754b32fe42578258b2741d410af5ab924281, 35c58273b3b3274d08a8950d28bd278420613513.
+- **Validation:** user reports the full suite passed on the preceding revision. Increment 4301 has not yet been tested; no pass is claimed for these changes.
+- **Next:** benchmark distant-page selection memory and test negative/fractional page origins plus inherited clipping and CTM when unselected pages are clipped by the reduced surface.
