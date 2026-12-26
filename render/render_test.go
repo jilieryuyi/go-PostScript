@@ -6684,6 +6684,90 @@ func TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 	}
 }
 
+
+func TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends(t *testing.T) {
+	// Keep the affine RGB image from the reflected/sheared sampling regression,
+	// but clip it before painting. This verifies that source sample order and
+	// the active user-space clip survive the same transform in every backend.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n" +
+		"newpath 0 0 moveto 4 0 lineto 4 8 lineto 0 8 lineto closepath clip\n" +
+		"2 2 8 [0.5 0.125 -0.25 -0.75 1 5] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
+	wantSamples := []byte{255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 0}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG reflected/sheared clipped RGB image: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode clipped RGB PNG: %v", err)
+	}
+	colors := make(map[[3]uint8]struct{})
+	for y := raster.Bounds().Min.Y; y < raster.Bounds().Max.Y; y++ {
+		for x := raster.Bounds().Min.X; x < raster.Bounds().Max.X; x++ {
+			pixel := color.RGBAModel.Convert(raster.At(x, y)).(color.RGBA)
+			colors[[3]uint8{pixel.R, pixel.G, pixel.B}] = struct{}{}
+		}
+	}
+	if len(colors) < 2 {
+		t.Errorf("clipped reflected/sheared PNG contains %d colors; want visible image detail", len(colors))
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected/sheared clipped RGB image: %v", err)
+	}
+	var document svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &document); err != nil {
+		t.Fatalf("decode clipped RGB SVG: %v", err)
+	}
+	if len(document.Images) != 1 {
+		t.Fatalf("clipped RGB SVG image count = %d; want 1", len(document.Images))
+	}
+	if !strings.Contains(document.Images[0].ClipPath, "image-clip-") {
+		t.Errorf("clipped RGB SVG image clip reference = %q; want image clip path", document.Images[0].ClipPath)
+	}
+	const prefix = "data:image/png;base64,"
+	if !strings.HasPrefix(document.Images[0].Href, prefix) {
+		t.Fatalf("clipped RGB SVG href = %q; want embedded PNG", document.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode clipped RGB SVG data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode clipped RGB SVG image: %v", err)
+	}
+	var gotSamples []byte
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+			gotSamples = append(gotSamples, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(gotSamples, wantSamples) {
+		t.Errorf("clipped SVG RGB source samples = %v; want %v", gotSamples, wantSamples)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected/sheared clipped RGB image: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("clipped RGB PDF image paint operation is missing: %s", pdf)
+	}
+	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got == 0 {
+		t.Fatalf("clipped RGB PDF has no clipping operation before image paint: %s", pdf[:paint])
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Errorf("clipped PDF DeviceRGB samples = %v; want source order %v", pdfSamples, wantSamples)
+	}
+}
+
 func TestRenderEPSReflectedShearedNonUniformChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 	// Combine reflection, shear, and non-uniform scale in one affine matrix.
 	// Its negative determinant distinguishes the reflected orientation.
