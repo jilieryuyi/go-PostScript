@@ -220,10 +220,10 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 	return renderPagesSelected(data, options, "")
 }
 
-// renderPagesSelected executes the complete document and snapshots each
-// delivered page on the canonical full-document raster grid. Selection is
-// applied after delivery so selected-page output is byte-identical to the
-// corresponding page returned by RenderPages.
+// renderPagesSelected executes the complete document in source order,
+// retaining snapshots only for requested pages. Selected renders use a compact
+// canvas aligned to the full-render raster origin; full renders retain the
+// canonical expanded canvas and historical fractional crop behavior.
 func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
 	selection, err := parsePageSelection(spec)
 	if err != nil {
