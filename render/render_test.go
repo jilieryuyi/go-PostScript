@@ -9540,6 +9540,18 @@ func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing
 	}
 }
 
+func TestPDFUnpremultiplyRGBAExactlyMatchesColorModel(t *testing.T) {
+	for alpha := 0; alpha <= 255; alpha++ {
+		for sample := 0; sample <= 255; sample++ {
+			gotRed, gotGreen, gotBlue := pdfUnpremultiplyRGBA(byte(sample), byte(sample), byte(sample), byte(alpha))
+			want := color.NRGBAModel.Convert(color.RGBA{R: byte(sample), G: byte(sample), B: byte(sample), A: byte(alpha)}).(color.NRGBA)
+			if gotRed != want.R || gotGreen != want.G || gotBlue != want.B {
+				t.Fatalf("sample=%d alpha=%d: got RGB=(%d,%d,%d), want (%d,%d,%d)", sample, alpha, gotRed, gotGreen, gotBlue, want.R, want.G, want.B)
+			}
+		}
+	}
+}
+
 func TestWriteCompressedPDFRasterStreamsMatchPixelSamples(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(-2, 3, 2, 5))
 	for i := 0; i < len(pixels.Pix); i += 4 {
