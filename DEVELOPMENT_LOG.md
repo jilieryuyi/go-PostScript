@@ -16764,3 +16764,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a direct regression for dictionary-key semantics (CMap-independent, encoding-sensitive).
 - Commits: ded35a2ea1ca4947b23a51e752fb51475670e507 and e6df2ff33da9a30f1884476ccaa992cd96c4e03a.
 - Tests and benchmarks for this revision await execution.
+
+
+## 2026-12-26 — Increment 4446: collision-safe PDF image and soft-mask reuse
+
+- Following the user's full-suite pass on Increment 4445, audited cross-page resource digest maps. Image XObjects and soft masks previously treated digest equality as payload equality.
+- Reworked both indexes as digest buckets with exact dimension/color-space/sample/alpha comparisons before reusing object numbers.
+- Added focused equality tests for image and soft-mask payload boundaries.
+- Commits: ab86f7d08a6512ba86a0ccfc20dd10fab0756cfd and cc0d82a1d3f44989fc56066b6bbd4e08aa122518. New tests await execution.
