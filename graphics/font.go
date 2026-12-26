@@ -211,6 +211,19 @@ func Core14BaseFont(name string) (string, bool) {
 	}
 }
 
+// rasterLigatureMask returns compact five-by-seven masks for common StandardEncoding ligatures.
+// These masks preserve a recognizable fi/fl shape instead of painting the generic '?' fallback.
+func rasterLigatureMask(glyphName string) [7]byte {
+	switch glyphName {
+	case "fi":
+		return [7]byte{0b01110, 0b00100, 0b11110, 0b00100, 0b00101, 0b00101, 0b00111}
+	case "fl":
+		return [7]byte{0b01110, 0b00100, 0b11110, 0b00100, 0b00100, 0b00100, 0b00111}
+	default:
+		return [7]byte{}
+	}
+}
+
 // rasterGlyphCode resolves glyph names supported by the compact bitmap rasterizer.
 // Unicode-mappable glyphs outside its ASCII repertoire use '?' as a visual
 // placeholder while retaining their original names for vector/text extraction.
