@@ -26,7 +26,24 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	if err != nil {
 		return info, err
 	}
-	svg, err := renderSVGDocument(orderedPaintEvents(state), surface.Bounds().Dx(), surface.Bounds().Dy())
+	pageBounds, ok := info.PageBounds()
+	if !ok || pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+		return info, ErrMissingPageBounds
+	}
+	viewportWidth, viewportHeight, err := svgPageViewport(info, 0, options, pageBounds)
+	if err != nil {
+		return info, err
+	}
+	surfaceWidth, surfaceHeight := surface.Bounds().Dx(), surface.Bounds().Dy()
+	if surfaceWidth <= 0 || surfaceHeight <= 0 {
+		return info, ErrInvalidOptions
+	}
+	scaleX := float64(surfaceWidth) / pageBounds.Width()
+	scaleY := float64(surfaceHeight) / pageBounds.Height()
+	svg, err := renderSVGDocumentForPageAtScale(
+		orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
+		viewportWidth, viewportHeight, pageBounds, pageBounds,
+	)
 	if err != nil {
 		return info, err
 	}
