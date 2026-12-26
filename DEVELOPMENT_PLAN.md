@@ -47,9 +47,19 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 ## Current verification checkpoint
 
-The latest inspected source checkpoint is `55b73d0e74c90184297dd6c051adab2ccbcf1e40`; documentation follow-ups are recorded in later commits. Increment 4517 records updated vector-render assertions and a PDF combined-paint adjustment, but test execution remains pending. The latest user-provided run fails before any test case executes: `vet.exe` cannot import `bytes` and `link.exe` cannot open intermediate artifacts under `E:\\go-build`. This is consistent with a missing/corrupt/unavailable Go build-cache artifact, not a reported package assertion failure. README.md now documents Windows cache recovery. Therefore recent affine SVG/PDF changes are still unverified.
+The latest source changes for Increment 4520 are `c1a4a70308f74bbb07aacc2602194a3e60c13334` and `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`. SVG clip IDs now retain the established short form for single-pass paints, while combined fill/stroke paints use separate namespaces. The non-uniform dash and non-zero-origin EPS SVG regressions now assert the local path together with its affine matrix rather than comparing untransformed path coordinates. These are source/test changes only: no local Go tests or vet were run, and no completed CI run was available. The latest user run reported eight failing tests (only three shown) plus an independent linker failure opening an artifact under `E:\\go-build`; the five omitted test failures still need classification.
 
-Next action: run the focused affine stroke/page-local regressions, then the complete Go test suite and `go vet ./...`. Diagnose any remaining failures against current source and current test output before changing expectations or implementation. After verification, continue with real PS/EPS corpus fidelity rather than expanding unrelated language coverage.
+Next action: run the focused SVG dash, compound page-local clipping, and non-zero-origin EPS geometry tests, then `go test ./... -json -timeout=300s` and `go vet ./...` with a stable writable Go build cache. Resolve the five omitted failures from their exact logs before expanding PS/EPS corpus fidelity.
+
+## Increment 4520 — reconcile SVG affine geometry and page-local clip IDs
+
+- Preserve stable page-local clip identifiers for fill-only and stroke-only SVG paints; namespace IDs separately only when a combined fill/stroke operation emits distinct clip chains.
+- Treat inverse-mapped SVG stroke paths and their affine transform as one geometry contract. Dash assertions must validate the local path and matrix together.
+- Validate non-zero-origin EPS normalization through the page affine matrix and viewport, not by requiring the source path to be rewritten into device coordinates.
+- Fix the three reported SVG assertions/clip-ID issues while retaining the independent linker-cache failure as an environment blocker.
+- Acceptance: focused `TestVectorDashRunsRespectNonUniformCTM`, `TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage`, `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`; full `go test ./... -json -timeout=300s`; `go vet ./...`.
+- Commits: `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`.
+- Validation pending. Eight user-reported failures were supplied, but only three logs are present; the other five remain unclassified. The `object.test` linker failure under `E:\\go-build` is separate and no test pass is claimed.
 
 ## Historical implementation increments
 
