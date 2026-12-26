@@ -1,3 +1,12 @@
+## Increment 4231 — preserve caller operands on image DataSource type errors (2026-12-26)
+
+- Strengthened `TestImageDictionaryProcedureDataSourceRejectsNonStringChunks`: it now seeds a caller operand and makes the procedure leave an extra temporary value beneath a non-string chunk.
+- The regression asserts the continuation returns `ErrTypeCheck`, removes the procedure temporary, preserves the exact caller operand, and records no partial image operation.
+- This specifically exercises deferred continuation-resume cleanup for a type error, complementing Increment 4230's runtime-error case.
+- Test commit: `1eae0f9906cc58a4d015138d724804c0e3666c9d`.
+- Validation: not run in the GitHub editing environment. Run `gofmt -w vm/graphics_operator_test.go`, `go test ./vm -run '^TestImageDictionaryProcedureDataSourceRejectsNonStringChunks$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: return to source-driven PS/EPS vector and text fidelity work after this regression is validated; avoid further isolated VM cleanup cases unless a concrete defect is found.
+
 ## Increment 4230 — clean image DataSource procedure operands on every abort (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4229.
