@@ -15853,6 +15853,59 @@ showpage
 	}
 }
 
+func TestRenderPDFPageSelectionPreservesCustomEncodingAndToUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 60
+%%EndComments
+%%Page: acute 1
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+%%Page: ring 2
+/Helvetica findfont dup /Encoding get dup 65 /Aring put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+%%EOF
+`)
+	for _, selection := range []struct {
+		page, difference, mapping, otherDifference, otherMapping string
+	}{
+		{page: "1", difference: "/Differences [ 65 /Aacute ]", mapping: "<41> <00C1>", otherDifference: "/Differences [ 65 /Aring ]", otherMapping: "<41> <00C5>"},
+		{page: "2", difference: "/Differences [ 65 /Aring ]", mapping: "<41> <00C5>", otherDifference: "/Differences [ 65 /Aacute ]", otherMapping: "<41> <00C1>"},
+	} {
+		t.Run("page_"+selection.page, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, selection.page)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%s): %v", selection.page, err)
+			}
+			if info.Pages != 1 {
+				t.Fatalf("selected PDF pages = %d; want 1", info.Pages)
+			}
+			pdf := output.String()
+			if got := strings.Count(pdf, "/Type /Font"); got != 1 {
+				t.Fatalf("selected PDF font objects = %d; want 1", got)
+			}
+			if got := strings.Count(pdf, "/ToUnicode "); got != 1 {
+				t.Fatalf("selected PDF ToUnicode references = %d; want 1", got)
+			}
+			for _, expected := range []string{selection.difference, selection.mapping} {
+				if !strings.Contains(pdf, expected) {
+					t.Errorf("selected page %s is missing its own encoding data %q", selection.page, expected)
+				}
+			}
+			for _, unwanted := range []string{selection.otherDifference, selection.otherMapping} {
+				if strings.Contains(pdf, unwanted) {
+					t.Errorf("selected page %s contains the other page's encoding data %q", selection.page, unwanted)
+				}
+			}
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionPreservesSelectedPageBounds(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
