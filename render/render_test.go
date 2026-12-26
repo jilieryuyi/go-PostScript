@@ -16252,19 +16252,19 @@ showpage
 		strings.Contains(pdf, "(C) Tj") || strings.Contains(pdf, "<43> Tj") {
 		t.Fatalf("selected PDF leaked text from an unselected page: %s", pdf)
 	}
-	contentHeader := []byte("4 0 obj\\n")
+	contentHeader := []byte("4 0 obj\n")
 	contentStart := bytes.Index(selectedPDF.Bytes(), contentHeader)
 	if contentStart < 0 {
 		t.Fatal("selected PDF content object 4 is missing")
 	}
 	contentStart += len(contentHeader)
-	streamMarker := []byte("\\nstream\\n")
+	streamMarker := []byte("\nstream\n")
 	streamOffset := bytes.Index(selectedPDF.Bytes()[contentStart:], streamMarker)
 	if streamOffset < 0 {
 		t.Fatal("selected PDF content object has no stream")
 	}
 	streamStart := contentStart + streamOffset + len(streamMarker)
-	streamEnd := bytes.Index(selectedPDF.Bytes()[streamStart:], []byte("\\nendstream"))
+	streamEnd := bytes.Index(selectedPDF.Bytes()[streamStart:], []byte("\nendstream"))
 	if streamEnd < 0 {
 		t.Fatal("selected PDF content stream is unterminated")
 	}
