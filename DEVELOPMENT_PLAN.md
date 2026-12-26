@@ -1073,3 +1073,10 @@
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Add a Go fuzz target around `document.Parse` seeded with nested-document binary byte counts, line-counted data, mixed CR/LF/CRLF, malformed and overflowing declarations, truncated payloads, and unmatched terminators.
 - Acceptance: seed corpus runs in ordinary `go test`; sustained fuzzing produces no panic or unexpected process failure; full Go suite passes.
+
+## Increment 4466 — property-style fuzzing of exact binary payload isolation
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Add a property-style fuzz target that constructs a valid EPS/DSC envelope around arbitrary bounded binary payload bytes and declares the exact payload length.
+- Vary LF and CRLF declaration boundaries; assert payload bytes resembling DSC terminators, page records, bounds, or title metadata cannot affect parsed outer metadata, and that metadata after the payload remains visible.
+- Acceptance: ordinary `go test` executes the fuzz seed corpus; sustained fuzzing finds no invariant violation; full Go suite passes.
