@@ -16768,3 +16768,5 @@ The initial inventory note overstated the object package production-file count. 
 - Added PDF page count, single image XObject, glyph isolation, and page content-stream paint-order assertions.
 - No production code changed; this increment protects the existing final-page contract across all four output formats.
 - Validation remains pending on this exact revision; the user's preceding full-suite pass is the baseline, not evidence that this new test passes.
+
+- Strengthened page isolation with three distinct page fonts and a direct `strings.Fields` parse of the selected PDF content stream; this keeps the test self-contained and makes font leakage observable.
