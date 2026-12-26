@@ -218,6 +218,11 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
 		return glyphName[0], true
 	}
+	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
+	// compact accent mark so they do not collapse to the generic '?' glyph.
+	if code, ok := latinAccentMetricCodes[glyphName]; ok {
+		return code, true
+	}
 	if code, ok := StandardEncodingCode(glyphName); ok && code >= 32 && code <= 126 {
 		return code, true
 	}
@@ -225,6 +230,35 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '?', true
 	}
 	return 0, false
+}
+
+// rasterAccentMask returns a seven-row bitmap for common Latin diacritics.
+// The base glyph is compressed to six rows when a mask is present, leaving
+// the top row (and, where needed, the next row) for the accent.
+func rasterAccentMask(glyphName string) [7]byte {
+	switch glyphName {
+	case "Aacute", "aacute", "Cacute", "cacute", "Eacute", "eacute",
+		"Iacute", "iacute", "Nacute", "nacute", "Oacute", "oacute",
+		"Uacute", "uacute", "Yacute", "yacute":
+		return [7]byte{0b00100, 0b00010}
+	case "Agrave", "agrave", "Egrave", "egrave", "Igrave", "igrave",
+		"Ograve", "ograve", "Ugrave", "ugrave":
+		return [7]byte{0b00010, 0b00100}
+	case "Acircumflex", "acircumflex", "Ecircumflex", "ecircumflex",
+		"Icircumflex", "icircumflex", "Ocircumflex", "ocircumflex",
+		"Ucircumflex", "ucircumflex":
+		return [7]byte{0b00100, 0b01010}
+	case "Adieresis", "adieresis", "Edieresis", "edieresis",
+		"Idieresis", "idieresis", "Odieresis", "odieresis",
+		"Udieresis", "udieresis", "Ydieresis", "ydieresis":
+		return [7]byte{0b01010}
+	case "Atilde", "atilde", "Ntilde", "ntilde", "Otilde", "otilde":
+		return [7]byte{0b01010, 0b10100}
+	case "Aring", "aring":
+		return [7]byte{0b00100, 0b01010, 0b01110}
+	default:
+		return [7]byte{}
+	}
 }
 
 // StringWidth returns the advance vector using Adobe Core 14 AFM metrics
