@@ -1,3 +1,12 @@
+## Increment 4488 — remove the unresolved bytes reference from EPS fuzz test
+
+- **Status:** REPEATED COMPILATION FAILURE REPORTED; TEST ASSERTION REWRITTEN TO USE EXISTING STRINGS IMPORT; REVALIDATION PENDING.
+- The user reported the same `undefined: bytes` compile error again, now at the shifted line 698. The preceding main revision did contain a `bytes` import, so the repeated report indicates that relying on that new import did not resolve the user's build path.
+- Removed the `bytes` import and replaced `bytes.HasPrefix(source, []byte("%!PS"))` with `strings.HasPrefix(string(source), "%!PS")`. The `strings` package was already imported and used elsewhere in this test file, eliminating the disputed identifier entirely.
+- No production code or fuzz behavior changed; the assertion still checks the same PostScript prefix.
+- **Validation:** no Go test execution is available in this GitHub editing environment. The user must ensure their checkout has pulled commit `dbb3a83` before rerunning the full suite.
+- **Next:** verify the exact checked-out revision and rerun `go test ./... -json -timeout=300s`. Do not proceed with more fuzz or conversion changes until this compile failure is cleared.
+
 ## Increment 4487 — fix missing bytes import in DOS EPS fuzz test
 
 - **Status:** COMPILATION ISSUE REPORTED BY USER; IMPORT FIX COMMITTED; REVALIDATION PENDING.
