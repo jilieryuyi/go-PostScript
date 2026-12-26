@@ -649,6 +649,33 @@ func setDOSChecksum(data []byte) {
 	binary.BigEndian.PutUint16(data[28:30], checksum)
 }
 
+// FuzzExtractPostScriptDOSHeader exercises untrusted DOS EPS offsets,
+// lengths, optional preview ranges, and checksums. Successful extraction must
+// always return a complete PostScript header; malformed headers must fail
+// without panicking during either extraction or DSC parsing.
+func FuzzExtractPostScriptDOSHeader(f *testing.F) {
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n")
+	valid := makeDOSHeader(30, uint32(len(ps)), ps)
+	f.Add(valid)
+	f.Add([]byte{0xC5, 0xD0, 0xD3, 0xC6})
+	f.Add([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n"))
+	overlap := append([]byte(nil), valid...)
+	binary.LittleEndian.PutUint32(overlap[12:16], 30)
+	binary.LittleEndian.PutUint32(overlap[16:20], 4)
+	setDOSChecksum(overlap)
+	f.Add(overlap)
+
+	f.Fuzz(func(t *testing.T, data []byte) {
+		source, err := ExtractPostScript(data)
+		if err == nil && !bytes.HasPrefix(source, []byte("%!PS")) {
+			t.Fatalf("successful extraction returned a non-PostScript prefix: %x", source[:min(len(source), 16)])
+		}
+		if _, err := Parse(data); err == nil && err != nil {
+			t.Fatalf("unreachable parse error state: %v", err)
+		}
+	})
+}
+
 func TestExtractPostScript(t *testing.T) {
 	ascii := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	got, err := ExtractPostScript(ascii)
