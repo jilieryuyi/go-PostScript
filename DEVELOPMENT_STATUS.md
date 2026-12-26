@@ -1,3 +1,11 @@
+## Validation update — nested clip regression (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passed after the previous single-clip affine stroke/clip regression.
+- Increment 4593 adds a second sequential `rectclip`, SVG clip-chain assertions and a PDF two-clip-operator assertion. This new test change has **not** been covered by that reported run and remains pending validation.
+- Corrected the SVG nested-clip assertion to search for the literal `clip-path="url(#` attribute.
+- GitHub Actions for the latest test commit was observed pending at the time of this status update; no CI outcome is claimed.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Increment 4593 — nested EPS clipping regression added (2026-12-27)
 
 - Extended `TestRenderEPSAffineDashedStrokeClipAcrossBackends` with a second sequential `rectclip`, so the test exercises the intersection of two clipping regions.
