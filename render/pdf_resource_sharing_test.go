@@ -236,6 +236,14 @@ func TestValidatePDFRasterPageStructureAllowsIdenticalSharedSoftMasks(t *testing
 			t.Fatalf("validatePDFRasterPageStructure error = %v; want ErrInvalidOptions", err)
 		}
 	})
+	t.Run("different image samples reuse image object", func(t *testing.T) {
+		mismatch := second
+		mismatch.imageDigest = sha256.Sum256([]byte("different RGB samples"))
+		mismatch.imageObject = first.imageObject
+		if err := validatePDFRasterPageStructure([]pdfRasterPage{first, mismatch}, 8); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFRasterPageStructure error = %v; want ErrInvalidOptions", err)
+		}
+	})
 	t.Run("different dimensions", func(t *testing.T) {
 		mismatch := second
 		mismatch.width, mismatch.height = 1, 2
