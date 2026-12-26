@@ -613,8 +613,41 @@ func (w *svgOutputWriter) Write(data []byte) (int, error) {
 	}
 	return written, nil
 }
-func (w *svgOutputWriter) WriteString(value string) (int, error) { return w.Write([]byte(value)) }
-func (w *svgOutputWriter) WriteByte(value byte) error { _, err := w.Write([]byte{value}); return err }
+func (w *svgOutputWriter) WriteString(value string) (int, error) {
+	if w == nil || w.writer == nil { return 0, ErrInvalidOptions }
+	if w.err != nil { return 0, w.err }
+	written := 0
+	for len(value) > 0 {
+		var n int
+		var err error
+		if stringWriter, ok := w.writer.(io.StringWriter); ok {
+			n, err = stringWriter.WriteString(value)
+		} else {
+			n, err = w.writer.Write([]byte(value))
+		}
+		if n < 0 || n > len(value) {
+			w.err = io.ErrShortWrite
+			return written, w.err
+		}
+		written += n
+		value = value[n:]
+		if err != nil {
+			w.err = err
+			return written, err
+		}
+		if n == 0 {
+			w.err = io.ErrShortWrite
+			return written, w.err
+		}
+	}
+	return written, nil
+}
+func (w *svgOutputWriter) WriteByte(value byte) error {
+	var data [1]byte
+	data[0] = value
+	_, err := w.Write(data[:])
+	return err
+}
 
 func writeSVG(writer io.Writer, data []byte) error {
 	for len(data) > 0 {

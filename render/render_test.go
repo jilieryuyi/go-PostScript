@@ -23606,11 +23606,27 @@ func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 		t.Fatalf("RenderSVG() partial-write error = %v", err)
 	}
 	if !strings.Contains(partial.String(), "</svg>") { t.Fatal("partial writer did not receive complete SVG") }
+	stringWriter := &observedSVGStringWriter{}
+	if _, err := RenderSVG(data, stringWriter, Options{}); err != nil {
+		t.Fatalf("RenderSVG() string-writer error = %v", err)
+	}
+	if stringWriter.stringWrites == 0 || !strings.Contains(stringWriter.target.String(), "</svg>") {
+		t.Fatalf("RenderSVG() did not use io.StringWriter or produce a complete document: writes=%d", stringWriter.stringWrites)
+	}
 }
 type failingSVGWriter struct { err error }
 func (w failingSVGWriter) Write([]byte) (int, error) { return 0, w.err }
 type shortSVGWriter struct{}
 func (shortSVGWriter) Write(data []byte) (int, error) { return len(data)-1, nil }
+type observedSVGStringWriter struct {
+	target bytes.Buffer
+	stringWrites int
+}
+func (w *observedSVGStringWriter) Write(data []byte) (int, error) { return w.target.Write(data) }
+func (w *observedSVGStringWriter) WriteString(value string) (int, error) {
+	w.stringWrites++
+	return w.target.WriteString(value)
+}
 type partialSVGWriter struct { target *bytes.Buffer }
 func (w partialSVGWriter) Write(data []byte) (int, error) {
 	if len(data) > 7 { data = data[:7] }

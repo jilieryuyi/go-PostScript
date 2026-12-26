@@ -10422,3 +10422,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated the SVG writer adapter to continue after positive partial writes, matching the package's previous writer behavior.
 - Added a bounded-write success test and retained a zero-progress short-write failure test.
 - Validation remains pending.
+
+## 2026-12-27 — Increment 4696 SVG writer fast path
+- Added an `io.StringWriter` fast path to the SVG writer adapter so common destinations such as buffers can accept serialized strings without conversion to temporary byte slices.
+- Kept partial-write retry and error semantics, and changed byte writes to use stack storage.
+- Added regression coverage asserting the string-writer interface is exercised.
+- Formatting and test execution are pending; no benchmark result is claimed.

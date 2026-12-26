@@ -11311,3 +11311,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 4695 writer semantics
 - Positive partial writes are retried; zero-progress writes fail with `io.ErrShortWrite`.
 - Added both success and failure regression coverage. Validation remains pending.
+
+## Increment 4696 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added the `io.StringWriter` path and allocation-conscious single-byte writes.
+- [x] Added test coverage for StringWriter use and complete output.
+- [ ] Run gofmt, focused SVG tests, and full test suite.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

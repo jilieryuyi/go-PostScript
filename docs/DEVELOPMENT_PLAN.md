@@ -12011,3 +12011,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4695 writer semantics
 - The writer adapter now completes legal partial writes, rejects zero-progress writes, and propagates destination errors.
 - Added coverage for both partial-progress success and zero-progress short-write failure.
+
+## Increment 4696 — avoid SVG writer string-conversion allocations (2026-12-27)
+
+- [x] Implement a dedicated `io.StringWriter` fast path in the SVG output adapter.
+- [x] Preserve partial-write retries, zero-progress detection, and sticky error propagation for string writes.
+- [x] Use a stack-backed byte for single-byte writes rather than allocating a one-byte slice.
+- [x] Add a test writer that confirms the StringWriter path is used and output remains complete.
+- [ ] Run gofmt, focused SVG tests, and the full Go test suite.
+- **Purpose:** avoid repeated string-to-byte-slice conversions when the destination supports `io.StringWriter`; no performance gain is claimed until benchmarked.
