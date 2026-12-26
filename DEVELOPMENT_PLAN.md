@@ -2476,3 +2476,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Preserve round-cap longitudinal extent with an elliptical endpoint test when only normal coverage is enlarged.
 - [x] Add a tiny uniform CTM regression for square-cap endpoint leakage.
 - [ ] Validate formatting, focused graphics/render tests, full test suite, and vet in a Go-capable checkout.
+
+
+## Increment 4554 — invalid-transform test syntax hardening (2026-12-27)
+
+- [x] Expand nested test-case composite literals into explicit multiline structures.
+- [x] Remove the t.Run callback from the affected regression test while preserving all four cases and assertions.
+- [ ] Verify gofmt, focused graphics tests, and full go test ./... in CI or a Go-capable checkout.

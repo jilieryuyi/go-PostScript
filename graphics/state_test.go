@@ -63,21 +63,53 @@ func TestTransformSubpathsTransformsPointsAndNativeSegments(t *testing.T) {
 
 func TestTransformSubpathsRejectsInvalidOrOverflowingGeometry(t *testing.T) {
 	tests := []struct {
-		name string
-		path []Subpath
+		name   string
+		path   []Subpath
 		matrix Matrix
 	}{
-		{name: "non-finite matrix", path: []Subpath{{Points: []Point{{X: 1, Y: 2}}}}, matrix: Matrix{A: math.NaN(), D: 1}},
-		{name: "overflowing point", path: []Subpath{{Points: []Point{{X: math.MaxFloat64, Y: 1}}}}, matrix: Matrix{A: 2, D: 1}},
-		{name: "overflowing cubic control", path: []Subpath{{Segments: []PathSegment{{Command: PathSegmentCubic, Control1: Point{X: math.MaxFloat64}, End: Point{X: 1}}}}}, matrix: Matrix{A: 2, D: 1}},
-		{name: "unknown segment", path: []Subpath{{Segments: []PathSegment{{Command: 'Q', End: Point{X: 1, Y: 1}}}}}, matrix: Identity()},
+		{
+			name: "non-finite matrix",
+			path: []Subpath{{Points: []Point{{X: 1, Y: 2}}}},
+			matrix: Matrix{A: math.NaN(), D: 1},
+		},
+		{
+			name: "overflowing point",
+			path: []Subpath{{Points: []Point{{X: math.MaxFloat64, Y: 1}}}},
+			matrix: Matrix{A: 2, D: 1},
+		},
+		{
+			name: "overflowing cubic control",
+			path: []Subpath{
+				{
+					Segments: []PathSegment{
+						{
+							Command:  PathSegmentCubic,
+							Control1: Point{X: math.MaxFloat64},
+							End:      Point{X: 1},
+						},
+					},
+				},
+			},
+			matrix: Matrix{A: 2, D: 1},
+		},
+		{
+			name: "unknown segment",
+			path: []Subpath{
+				{
+					Segments: []PathSegment{
+						{Command: 'Q', End: Point{X: 1, Y: 1}},
+					},
+				},
+			},
+			matrix: Identity(),
+		},
 	}
+
 	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if got, ok := TransformSubpaths(test.path, test.matrix); ok || got != nil {
-				t.Fatalf("TransformSubpaths = (%v, %t); want (nil, false)", got, ok)
-			}
-		})
+		got, ok := TransformSubpaths(test.path, test.matrix)
+		if ok || got != nil {
+			t.Errorf("%s: TransformSubpaths = (%v, %t); want (nil, false)", test.name, got, ok)
+		}
 	}
 }
 

@@ -4642,3 +4642,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Round end caps use an ellipse when the normal sampling radius is enlarged, preserving the original longitudinal cap extent.
 - Added a tiny-uniform-CTM regression asserting square caps do not leak into pixels beyond their geometric endpoints.
 - **Validation: pending.** Run gofmt, focused graphics tests, full go test suite, and go vet. No test execution is claimed in this GitHub editing session.
+
+
+## Increment 4554 — make invalid-transform regression table parser-unambiguous (2026-12-27)
+
+- Rewrote TestTransformSubpathsRejectsInvalidOrOverflowingGeometry using explicitly multiline composite literals.
+- Removed the per-case t.Run closure to make argument and block delimiters unambiguous.
+- Preserved all four cases (non-finite matrix, overflowing point, overflowing cubic control, unknown segment) and their rejection assertions.
+- **Validation: pending.** Run gofmt and the graphics/full test suites in a Go-capable checkout; no test pass is claimed here.
