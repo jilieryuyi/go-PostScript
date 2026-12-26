@@ -150,3 +150,12 @@
 - Add a grouped graphics regression for both painting operators, asserting the path and paint-operation list remain unchanged and no pixels are painted after failure.
 - Acceptance: focused graphics regression and `go test ./... -json -timeout=300s`.
 - Follow-up: verify VM operand preservation for `rectfill`/`rectstroke` range errors and exercise negative dimensions with transformed CTMs.
+
+
+## Increment 4348 — verify VM rectangle overflow atomicity
+
+- Add VM operator regressions for `rectfill` and `rectstroke` covering finite endpoint overflow and CTM-transformed-corner overflow.
+- Assert `rangecheck`, retained operands, unchanged path/CTM, and no recorded or raster paint after failure.
+- Cover optional-matrix `rectstroke` failure after temporary CTM concatenation and require restoration of the original CTM and preservation of all five operands.
+- Acceptance: focused VM rectangle overflow tests and `go test ./... -json -timeout=300s`.
+- Follow-up: exercise negative dimensions with translated/rotated/sheared CTMs and nested `gsave`/`grestore` failure paths.
