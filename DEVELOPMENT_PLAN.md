@@ -73,3 +73,10 @@
 - Preserve the current path and text position; `rectclip` must not consume or replace the current path.
 - Add graphics-state coverage for transformed clipping and path preservation, plus a VM integration test that verifies actual clipped paint and operand-stack consumption.
 - Acceptance: focused graphics/VM tests and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4338 — document and exercise rectclip through PS/EPS conversion
+
+- Record `rectclip` in the public conversion/VM capability description, including its transformed rectangle and current-path preservation semantics.
+- Add an end-to-end EPS-to-PNG regression proving a subsequent full-page fill is restricted to the rectangle and pixels outside the clip remain transparent.
+- Acceptance: focused render conversion test and `go test ./... -json -timeout=300s`.
