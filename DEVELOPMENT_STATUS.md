@@ -3379,10 +3379,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4381 — CLI DOS EPS container compatibility (2026-12-26)
 
-- **Status:** end-to-end regression test committed; runtime validation pending.
+- **Status:** full-suite validation passed on main revision `b2b7b94805f039d5c4cc0ef1e8dd3d7b169fcdcb`, as reported by the user.
 - Add `TestRunConvertsDOSSizedEPSContainerAcrossFormats`, constructing a valid 30-byte DOS EPS header with the checksum-ignore sentinel and an embedded ASCII EPS PostScript section.
 - Exercise the public CLI file-input path for PNG, JPEG, SVG, and PDF. Decode raster outputs and verify red page content; verify SVG artwork and a single-page PDF contain the expected vector content.
 - This closes a CLI-level compatibility gap in coverage: document-level DOS EPS extraction was already tested, but the command-line conversion path did not have a four-format DOS EPS fixture.
 - Commit: `1eed1d8255d8775a3695b4998db20e0534a10746`.
-- **Validation:** pending focused test and full-suite run on this revision.
+- **Validation:** user confirmed `go test ./... -json -timeout=300s` passed on this revision.
+- This closes Increment 4381 validation.
 - Increment 4380 full-suite validation was confirmed by the user on `1b97d75cd8fdabf12e06f30c2ba9bd39258223db`.
