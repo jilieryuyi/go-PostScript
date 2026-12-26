@@ -7917,6 +7917,40 @@ func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
 	}
 }
 
+func TestSharePDFPageImageSamples(t *testing.T) {
+	firstRGB := []byte{12, 34, 56}
+	secondRGB := append([]byte(nil), firstRGB...)
+	firstAlpha := []byte{128}
+	secondAlpha := append([]byte(nil), firstAlpha...)
+	pages := []pdfVectorPage{
+		{images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: firstRGB, Alpha: firstAlpha, ColorSpace: graphics.ImageColorSpaceRGB}}},
+		{images: []pdfImageResource{{Name: "Im2", Width: 1, Height: 1, RGB: secondRGB, Alpha: secondAlpha, ColorSpace: graphics.ImageColorSpaceRGB}}},
+	}
+	sharePDFPageImageSamples(pages)
+	if &pages[0].images[0].RGB[0] != &pages[1].images[0].RGB[0] {
+		t.Fatal("identical RGB sample buffers were not shared")
+	}
+	if &pages[0].images[0].Alpha[0] != &pages[1].images[0].Alpha[0] {
+		t.Fatal("identical alpha sample buffers were not shared")
+	}
+
+	pages = []pdfVectorPage{
+		{images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB}}},
+		{images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 4}, ColorSpace: graphics.ImageColorSpaceRGB}}},
+		{images: []pdfImageResource{{Width: 1, Height: 1, Gray: []byte{1}, ColorSpace: graphics.ImageColorSpaceGray}}},
+	}
+	sharePDFPageImageSamples(pages)
+	if &pages[0].images[0].RGB[0] == &pages[1].images[0].RGB[0] {
+		t.Fatal("different RGB samples unexpectedly share a buffer")
+	}
+	if pages[0].images[0].RGB[0] != 1 || pages[1].images[0].RGB[2] != 4 {
+		t.Fatal("sharing changed image sample contents")
+	}
+	if &pages[0].images[0].RGB[0] == &pages[2].images[0].Gray[0] {
+		t.Fatal("different color spaces unexpectedly share a buffer")
+	}
+}
+
 func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.T) {
 	pixels := []byte{12, 34, 56}
 	alpha := []byte{128}

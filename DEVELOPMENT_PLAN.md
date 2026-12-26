@@ -804,3 +804,11 @@
 - Added explicit invalid-count boundary cases for negative, below-minimum, maximum-int, and near-maximum unbacked object counts.
 - Preserved all object ownership and semantic resource-sharing checks.
 - Validation: the user-reported full suite passed before this increment. This GitHub editing environment cannot execute Go tests, so the changed revision still requires focused allocation tests and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4433 — restore cross-page PDF sample-buffer sharing helper
+
+- Fixed the reported render package build failure: `RenderPDFPageSelection` called `sharePDFPageImageSamples`, but the helper definition was absent from `render/pdf.go`.
+- Implemented cross-page sample-buffer reuse for identical image dimensions, color spaces, and RGB/Gray/Alpha bytes. Digest matches are confirmed with full metadata and byte comparisons to avoid treating a hash collision as resource equality.
+- Added focused tests for shared RGB/alpha buffers and for preserving distinct image bytes and color spaces.
+- Validation: the user reported the current main revision fails at compile time with the undefined helper. The helper and tests are committed as a repair; this GitHub editing environment cannot execute Go tests, so the focused test and full `go test ./... -json -timeout=300s` must be rerun on this commit.
