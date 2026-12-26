@@ -214,6 +214,94 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 	}
 }
 
+// TestRenderPDFEPSSingularCTMCollapsedStrokeWithPoppler compares the
+// independent Poppler rasterization of singular-CTM output with an equivalent
+// explicitly device-space EPS reference.
+func TestRenderPDFEPSSingularCTMCollapsedStrokeWithPoppler(t *testing.T) {
+	pdftoppm, err := exec.LookPath("pdftoppm")
+	if err != nil {
+		t.Skip("pdftoppm is not installed; install poppler-utils for independent PDF raster validation")
+	}
+
+	for _, cap := range []struct {
+		name  string
+		value int
+	}{
+		{name: "butt", value: 0},
+		{name: "round", value: 1},
+		{name: "square", value: 2},
+	} {
+		t.Run(cap.name, func(t *testing.T) {
+			const header = `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 8
+1 0 0 setrgbcolor
+2 setlinewidth
+`
+			collapsed := []byte(header + fmt.Sprintf(`%d setlinecap
+[1 0 0 0 2 3] concat
+newpath 0 0 moveto 0 4 lineto 10 4 lineto stroke
+%%EOF
+`, cap.value))
+			deviceReference := []byte(header + fmt.Sprintf(`%d setlinecap
+newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
+%%EOF
+`, cap.value))
+
+			rasterize := func(name string, source []byte) image.Image {
+				t.Helper()
+				var pdf bytes.Buffer
+				if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+					t.Fatalf("RenderPDF %s: %v", name, err)
+				}
+				dir := t.TempDir()
+				pdfPath := filepath.Join(dir, name+".pdf")
+				if err := os.WriteFile(pdfPath, pdf.Bytes(), 0600); err != nil {
+					t.Fatalf("write %s PDF: %v", name, err)
+				}
+				prefix := filepath.Join(dir, name)
+				command := exec.Command(pdftoppm, "-r", "72", "-singlefile", "-png", pdfPath, prefix)
+				if output, err := command.CombinedOutput(); err != nil {
+					t.Fatalf("pdftoppm %s: %v\n%s", name, err, output)
+				}
+				file, err := os.Open(prefix + ".png")
+				if err != nil {
+					t.Fatalf("open %s Poppler raster: %v", name, err)
+				}
+				defer file.Close()
+				decoded, err := png.Decode(file)
+				if err != nil {
+					t.Fatalf("decode %s Poppler raster: %v", name, err)
+				}
+				return decoded
+			}
+
+			got := rasterize("singular-ctm", collapsed)
+			want := rasterize("device-reference", deviceReference)
+			if got.Bounds() != want.Bounds() {
+				t.Fatalf("Poppler bounds differ for %s cap: got %v, want %v",
+					cap.name, got.Bounds(), want.Bounds())
+			}
+			painted := 0
+			for y := got.Bounds().Min.Y; y < got.Bounds().Max.Y; y++ {
+				for x := got.Bounds().Min.X; x < got.Bounds().Max.X; x++ {
+					gotPixel := color.NRGBAModel.Convert(got.At(x, y)).(color.NRGBA)
+					wantPixel := color.NRGBAModel.Convert(want.At(x, y)).(color.NRGBA)
+					if gotPixel != wantPixel {
+						t.Fatalf("Poppler pixel (%d,%d) differs for %s cap: got %+v, want %+v",
+							x, y, cap.name, gotPixel, wantPixel)
+					}
+					if gotPixel.R < 245 || gotPixel.G < 245 || gotPixel.B < 245 {
+						painted++
+					}
+				}
+			}
+			if painted == 0 {
+				t.Fatalf("Poppler rendered no visible stroke pixels for %s cap", cap.name)
+			}
+		})
+	}
+}
+
 func TestRenderPNGAndJPEG(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\nnewpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath 0 0 1 setrgbcolor fill\n")
 	var pngBytes bytes.Buffer
