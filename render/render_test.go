@@ -9745,18 +9745,18 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im1 7 0 R >> >> >>",
-		"<< /Length 7 >>\\nstream\\ncontent\\nendstream",
+		"<< /Length 7 >>\nstream\ncontent\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\\nstream\\ncompressed-rgb\\nendstream",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\\nstream\\n\\nendstream",
-		"<< /Length 4 >>\\nstream\\ncmap\\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
+		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
 	for index, body := range objects {
 		number := index + 1
 		offsets[number] = output.Len()
-		fmt.Fprintf(&output, "%d 0 obj\\n%s\\nendobj\\n", number, body)
+		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
@@ -9782,7 +9782,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	if err := validatePDFResourceObjectTypes(wrongColorSpace, offsets, resources, len(wrongColorSpace)); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
 		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
 	}
-	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\\nstream\\n\\nendstream"), []byte("/Length 1 >>\\nstream\\n\\nendstream"), 1)
+	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
 	if bytes.Equal(wrongStreamLength, output.Bytes()) {
 		t.Fatal("soft-mask stream-length mutation did not apply")
 	}
