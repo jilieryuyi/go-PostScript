@@ -6727,3 +6727,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: ae57fd6f0e942f57e3d49050fe2c2ebdacea7c4a.
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. The new benchmark has not been gofmt'd or executed in this environment. Run gofmt and the full test suite, then run both `BenchmarkBuildRasterPagesPDFMultiPage` and `BenchmarkBuildRasterPagesPDFLargeOpaquePages` with `-benchmem -count=3`.
 - Next: use actual benchmark results to decide whether the repeated/unique page paths merit a one-pass digest/sample implementation; include memory and output-size trade-offs rather than optimizing solely for CPU time.
+
+
+## Increment 4291 — scanline-based PDF raster pixel reads (2026-12-26)
+
+- Updated `pdfImagePixelsDigestWithColorSpace` and `pdfRasterPixelSamples` to compute each row's starting offset once with `PixOffset`, then read RGBA channels directly from the validated pixel buffer.
+- This removes repeated `image.RGBA.At(x, y)` coordinate/bounds and offset work in the inner loops while preserving `color.NRGBAModel` conversion, so premultiplied-alpha normalization and serialized sample semantics remain unchanged.
+- Existing regression coverage exercises non-zero/negative bounds, padded stride, transparent pixels, opaque pixels, and digest equivalence with serialized samples. The full suite is not rerun in this environment.
+- Commit: ad685b383b3ad56743f3a88a4c12f4081108d0de.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. Run gofmt and the focused PDF digest/sample tests plus the full suite on this commit. Compare both PDF raster benchmarks with `-benchmem -count=3`; no speedup is claimed until measured.
+- Next: inspect benchmark results before retaining or revising this inner-loop optimization; prioritize end-to-end PS/EPS conversion gaps after the PDF path is validated.
