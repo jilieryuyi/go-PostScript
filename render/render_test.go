@@ -10850,3 +10850,97 @@ func TestRenderPagesEnforcesMaxPixelsOnSharedCanvas(t *testing.T) {
 		t.Fatalf("RenderPages below shared-canvas pixel limit error = %v; want raster.ErrImageTooLarge", err)
 	}
 }
+
+func TestRenderPDFPagesKeepImageXObjectsPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] <ffffffff> image
+showpage
+2 2 8 [1 0 0 -1 0 2] <00000000> image
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+
+	pdf := output.Bytes()
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	imageSamples := func(pageObject int) []byte {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := bytes.Index(page, []byte("/XObject << /Im1 "))
+		if resourceAt < 0 {
+			t.Fatalf("page object %d has no page-local /Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, scanErr := fmt.Sscanf(string(page[resourceAt:]), "/XObject << /Im1 %d 0 R", &imageObject); scanErr != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, scanErr)
+		}
+		body := objectBody(imageObject)
+		if !bytes.Contains(body, []byte("/Subtype /Image")) ||
+			!bytes.Contains(body, []byte("/ColorSpace /DeviceGray")) ||
+			!bytes.Contains(body, []byte("/Width 2 /Height 2")) {
+			t.Fatalf("page %d image object %d has unexpected dictionary: %s", pageObject, imageObject, body)
+		}
+		lengthAt := bytes.Index(body, []byte("/Length "))
+		if lengthAt < 0 {
+			t.Fatalf("image object %d has no stream length", imageObject)
+		}
+		var streamLength int
+		if _, scanErr := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); scanErr != nil || streamLength < 0 {
+			t.Fatalf("parse image object %d stream length: length=%d err=%v", imageObject, streamLength, scanErr)
+		}
+		streamAt := bytes.Index(body, []byte("stream\n"))
+		if streamAt < 0 {
+			t.Fatalf("image object %d has no stream", imageObject)
+		}
+		streamAt += len("stream\n")
+		if streamLength > len(body)-streamAt {
+			t.Fatalf("image object %d stream length %d exceeds object body", imageObject, streamLength)
+		}
+		reader, readErr := zlib.NewReader(bytes.NewReader(body[streamAt : streamAt+streamLength]))
+		if readErr != nil {
+			t.Fatalf("open image object %d Flate stream: %v", imageObject, readErr)
+		}
+		samples, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode image object %d samples: %v", imageObject, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close image object %d stream: %v", imageObject, closeErr)
+		}
+		return samples
+	}
+
+	firstSamples := imageSamples(3)
+	secondSamples := imageSamples(5)
+	if !bytes.Equal(firstSamples, []byte{255, 255, 255, 255}) {
+		t.Errorf("first page PDF image samples = %v; want four white grayscale samples", firstSamples)
+	}
+	if !bytes.Equal(secondSamples, []byte{0, 0, 0, 0}) {
+		t.Errorf("second page PDF image samples = %v; want four black grayscale samples", secondSamples)
+	}
+	if bytes.Equal(firstSamples, secondSamples) {
+		t.Fatal("PDF pages unexpectedly share identical image samples for different source images")
+	}
+}
+
