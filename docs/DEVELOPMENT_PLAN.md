@@ -11432,3 +11432,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed before this increment. The new nested-clipping regression has not been executed in this session; run the focused test and full suite before treating this increment as verified.
 - **Commits:** `e976ab6226ce4c00d56a04e220842b4b751eee13` (initial regression), `5a761ab46871bc5e6eaa97db4448edf810fd838a` (repair test literal escaping), `e781b19b1362c05e40ea16c05de8e1bdf8314677` (correct raw-string delimiters).
 - **Next:** validate nested clip behavior with the focused and full test suites; then strengthen image-transform assertions with non-axis-aligned and asymmetric sample geometry.
+
+### Increment 4132 — restore offsets in the general PDF resource fixture (2026-12-26)
+- [x] Fix the compile failure reported in `TestValidatePDFResourceObjectTypes`: its original object-offset table had been removed while isolating the SoftMask fixture change, even though the broader test still uses and adjusts `offsets` throughout its malformed-resource cases.
+- [x] Restore offset capture during serialization of the general PDF resource fixture, preserving the existing mutation helpers and their offset adjustments.
+- [x] Re-fetch and inspect the complete target test to confirm the offset table is declared and populated before all subsequent references.
+- **Validation:** the user reported a compile-stage failure before this repair. Go tests have not been executed after the repair in this session; run `go test ./render -run '^TestValidatePDFResourceObjectTypes' -count=1` and the full suite.
+- **Commit:** `06cd02f283720542f71009c903d09205d3259a23`.
+- **Next:** confirm the render test package compiles, then validate the nested-image-clipping regression from Increment 4131 and proceed with non-axis-aligned image transform coverage.
