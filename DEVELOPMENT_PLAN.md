@@ -30920,3 +30920,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt on `document/document_test.go`.
 - [ ] Run focused DOS EPS tests, document package tests, full Go suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision (`c3ca7c1`), before these cases were added.
+
+
+## Increment 4714 — DOS EPS checksum and entrypoint consistency (2026-12-27)
+
+- [x] Added byte-by-byte corruption coverage for all DOS EPS header fields after the magic signature, including checksum bytes; require `ErrInvalidEPSHeader` from extraction, Parse, and LoadProgram.
+- [x] Confirmed classification remains `FormatEPS` for damaged fields while validation rejects the container.
+- [x] Added ignored-checksum (`0xFFFF`) cases proving the sentinel skips only checksum verification, not required PostScript and preview section validation.
+- [ ] Run gofmt, focused DOS EPS tests, document package tests, full suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision (`a5147b3`).
