@@ -10715,7 +10715,138 @@ func TestResizePageRegionMatchesCropThenResize(t *testing.T) {
 	}
 }
 
-func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
+func TestResizePageRegionAcceptsSinglePixelRegion(t *testing.T) {
+	source, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().SetRGBA(1, 1, color.RGBA{R: 40, G: 80, B: 120, A: 255})
+
+	got, err := resizePageRegion(source, image.Rect(1, 1, 2, 2), image.Pt(1, 1), 1)
+	if err != nil {
+		t.Fatalf("resizePageRegion single-pixel region: %v", err)
+	}
+	if size := got.Bounds().Size(); size != (image.Point{X: 1, Y: 1}) {
+		t.Fatalf("single-pixel output size = %v; want 1x1", size)
+	}
+	if pixel := got.RGBA().RGBAAt(0, 0); pixel != (color.RGBA{R: 40, G: 80, B: 120, A: 255}) {
+		t.Fatalf("single-pixel output = %+v; want source pixel", pixel)
+	}
+}
+
+
+	source, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	for _, region := range []image.Rectangle{
+		image.Rectangle{},
+		image.Rect(-1, 0, 2, 2),
+		image.Rect(1, 0, 4, 2),
+		image.Rect(2, 1, 1, 2),
+	} {
+		if _, err := resizePageRegion(source, region, image.Pt(2, 2), 4); !errors.Is(err, ErrInvalidOptions) {
+			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
+		}
+	}
+	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 5); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Errorf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
+func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
+	source, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().SetRGBA(0, 0, color.RGBA{R: 200, G: 40, B: 20, A: 255})
+	// A transparent pixel must contain zero premultiplied color channels.
+	source.RGBA().SetRGBA(1, 0, color.RGBA{})
+
+	resized, err := resizePageSurface(source, image.Pt(4, 1), 4)
+	if err != nil {
+		t.Fatalf("resizePageSurface: %v", err)
+	}
+	if got := resized.Bounds().Size(); got != (image.Point{X: 4, Y: 1}) {
+		t.Fatalf("resized dimensions = %v; want 4x1", got)
+	}
+
+	for _, x := range []int{1, 2} {
+		got := resized.RGBA().RGBAAt(x, 0)
+		if got.A == 0 {
+			t.Fatalf("pixel %d unexpectedly became fully transparent", x)
+		}
+		if got.R == 0 || got.G == 0 || got.B == 0 {
+			t.Errorf("pixel %d lost premultiplied source color: %+v", x, got)
+		}
+		if got.R != uint8(math.Round(float64(got.A)*200/255)) ||
+			got.G != uint8(math.Round(float64(got.A)*40/255)) ||
+			got.B != uint8(math.Round(float64(got.A)*20/255)) {
+			t.Errorf("pixel %d channels = %+v; want color proportional to alpha (no dark/colored fringe)", x, got)
+		}
+	}
+	if got := resized.RGBA().RGBAAt(3, 0); got != (color.RGBA{}) {
+		t.Fatalf("last pixel = %+v; want transparent black", got)
+	}
+}
+
+func TestResizePageSurfaceEnforcesMaxPixels(t *testing.T) {
+	source, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 4); err != nil {
+		t.Fatalf("resize at exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 3); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 8); err != nil {
+		t.Fatalf("resize at larger exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 7); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("larger resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
+
+func TestRenderPagesEnforcesMaxPixelsOnSharedCanvas(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 100 100\n" +
+		"%%EndComments\n" +
+		"%%Page: portrait 1\n" +
+		"%%PageBoundingBox: 0 0 20 40\n" +
+		"newpath 0 0 moveto 20 0 lineto 20 40 lineto 0 40 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: landscape 2\n" +
+		"%%PageBoundingBox: 0 0 40 20\n" +
+		"newpath 0 0 moveto 40 0 lineto 40 20 lineto 0 20 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	// Each delivered page is 20x20, but the shared interpreter canvas must
+	// cover the 100x100 document bounding box at the maximum page-local scale.
+	options := Options{Width: 20, Height: 20, MaxPixels: 10000}
+	pages, _, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages at exact shared-canvas pixel limit: %v", err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("RenderPages returned %d pages; want 2", len(pages))
+	}
+	for index, page := range pages {
+		if got := page.Bounds().Size(); got != image.Pt(20, 20) {
+			t.Errorf("page %d dimensions = %v; want 20x20", index+1, got)
+		}
+	}
+
+	options.MaxPixels = 9999
+	if _, _, err := RenderPages(source, options); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("RenderPages below shared-canvas pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
 	source, err := raster.NewSurface(3, 2)
 	if err != nil {
 		t.Fatalf("NewSurface: %v", err)
