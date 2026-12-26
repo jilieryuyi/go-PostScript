@@ -1461,3 +1461,78 @@ func TestDOSBinaryEPSPreviewPayloadsAreIsolatedFromPostScript(t *testing.T) {
 		t.Fatalf("PostScript section metadata = offset %d, length %d", info.PSOffset, info.PSLength)
 	}
 }
+
+
+func TestExtractPostScriptAcceptsPreviewBeforePostScript(t *testing.T) {
+	preview := []byte("WMF preview bytes")
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%Title: after preview\nshowpage\n")
+	psOffset := uint32(dosEPSHeaderSize + len(preview))
+	data := make([]byte, int(psOffset)+len(postScript))
+	binary.LittleEndian.PutUint32(data[0:4], dosEPSMagic)
+	binary.LittleEndian.PutUint32(data[4:8], psOffset)
+	binary.LittleEndian.PutUint32(data[8:12], uint32(len(postScript)))
+	binary.LittleEndian.PutUint32(data[12:16], dosEPSHeaderSize)
+	binary.LittleEndian.PutUint32(data[16:20], uint32(len(preview)))
+	copy(data[dosEPSHeaderSize:psOffset], preview)
+	copy(data[psOffset:], postScript)
+	setDOSChecksum(data)
+
+	got, err := ExtractPostScript(data)
+	if err != nil {
+		t.Fatalf("ExtractPostScript() error = %v", err)
+	}
+	if string(got) != string(postScript) {
+		t.Fatalf("extracted PostScript = %q, want %q", got, postScript)
+	}
+	info, err := Parse(data)
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if info.Title != "after preview" || info.PSOffset != psOffset || info.PSLength != uint32(len(postScript)) {
+		t.Fatalf("parsed DOS EPS info = %+v", info)
+	}
+}
+
+func TestExtractPostScriptRejectsDOSSectionIntegerBoundaries(t *testing.T) {
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\n")
+	base := makeDOSHeader(30, uint32(len(postScript)), postScript)
+	maxUint32 := ^uint32(0)
+	tests := []struct {
+		name string
+		fieldOffset int
+		offset uint32
+		length uint32
+	}{
+		{"WMF offset at uint32 max", 12, maxUint32, 1},
+		{"WMF end exceeds uint32 range", 12, maxUint32 - 3, 8},
+		{"WMF length at uint32 max", 12, 31, maxUint32},
+		{"TIFF offset at uint32 max", 20, maxUint32, 1},
+		{"TIFF end exceeds uint32 range", 20, maxUint32 - 3, 8},
+		{"TIFF length at uint32 max", 20, 31, maxUint32},
+		{"PostScript offset at uint32 max", 4, maxUint32, 1},
+		{"PostScript length at uint32 max", 4, 30, maxUint32},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			bad := append([]byte(nil), base...)
+			binary.LittleEndian.PutUint32(bad[tc.fieldOffset:tc.fieldOffset+4], tc.offset)
+			binary.LittleEndian.PutUint32(bad[tc.fieldOffset+4:tc.fieldOffset+8], tc.length)
+			setDOSChecksum(bad)
+			if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Fatalf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
+			}
+		})
+	}
+}
+
+func TestExtractPostScriptRejectsEveryTruncatedDOSHeaderLength(t *testing.T) {
+	for length := 4; length < dosEPSHeaderSize; length++ {
+		t.Run(strconv.Itoa(length), func(t *testing.T) {
+			data := make([]byte, length)
+			binary.LittleEndian.PutUint32(data[:4], dosEPSMagic)
+			if _, err := ExtractPostScript(data); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Fatalf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
+			}
+		})
+	}
+}
