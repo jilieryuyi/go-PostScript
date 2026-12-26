@@ -1201,3 +1201,13 @@
 - User reports the complete `go test ./... -json -timeout=300s` suite passed after the VM failure-atomicity regressions were committed.
 - This is a user-reported result for the preceding main revision; it does not validate subsequent commits.
 
+
+
+## Increment 4496 — negative dimensions and rotated CTM
+
+- Verify equivalent positive and negative width/height rectangle specifications produce identical filled geometry in raster, SVG, and PDF.
+- Verify a 90-degree CTM rotation changes output in all three backends.
+- Keep SVG and PDF vector output and fill color intact.
+- Acceptance: gofmt render/render_test.go; focused TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends and TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
+- Validation pending local execution.
+
