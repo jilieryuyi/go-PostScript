@@ -231,8 +231,8 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 }
 
 // TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends
-// verifies that a zero-device-length segment does not reset or consume the
-// active dash phase before the following visible segment.
+// compares the collapsed path with an explicit zero-device-length
+// reference while the initial dash phase lies inside an off interval.
 func TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends(t *testing.T) {
 	for _, cap := range []struct {
 		name  string
