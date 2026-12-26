@@ -3588,3 +3588,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - **Validated HEAD:** `a7a82b44453dedb536dec8698c27a976c2d01068`.
 - This confirms repeated image paints reuse one image resource while retaining both independent placement matrices and paint invocations.
+
+
+## Increment 4410 — cross-page PDF image indirect-object reuse (2026-12-26)
+
+- **Status:** regression committed; validation pending.
+- Add `TestBuildVectorPagesPDFSharesIdenticalImageObjectsAcrossPages`.
+- Serialize two pages with identical RGBA image samples but distinct page-local XObject names and different MediaBox dimensions.
+- Parse the final page dictionaries to verify both resource names resolve to the same image indirect object; verify that object references its SoftMask and that exactly one image plus one soft-mask object is serialized.
+- Verify each page retains its own `/ImA Do` or `/ImB Do` invocation and page dimensions.
+- **Commit:** `7693a0388daf8ab0daa05712a8d692c6f941f218`.
+- No production code changed.
+- **Validation:** pending focused and full Go tests on the resulting HEAD.
