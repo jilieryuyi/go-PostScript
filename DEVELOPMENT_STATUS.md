@@ -2498,3 +2498,12 @@
 - Corrected the 4-bit RGB SVG regression too: assert 3×2 embedded PNG dimensions and sample source pixels at x=0..2, y=0..1.
 - Commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
 - No Go test execution is claimed here. Re-run focused tests and the full suite from latest main.
+
+
+## Increment 4267 — one-bit interleaved DeviceRGB row alignment
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Coverage:** 2×2 RGB, 1 bit per component, six meaningful bits per row, byte-aligned independent scanlines, independent component Decode intervals, and reversed blue Decode.
+- **Assertions:** four exact RGBA pixels.
+- **Commit:** `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
+- **Validation:** not run in the GitHub editing environment. Run `go test ./graphics -run '^TestImageDecodeReadsOneBitInterleavedRGBRows$' -count=1 -v`, then the full suite.
