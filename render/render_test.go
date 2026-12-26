@@ -19217,7 +19217,10 @@ showpage
 
 	fullOptions := Options{Width: 44, Height: 44}
 	selectedOptions := fullOptions
-	selectedOptions.MaxPixels = 1024
+	// The outward-rounded compact device rectangle is 45x45 (2,025 pixels),
+	// even though the final page-local output is resampled to 44x44.
+	// The complete document canvas remains far larger and must be compacted.
+	selectedOptions.MaxPixels = 45 * 45
 
 	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, selectedOptions, "2")
 	if err != nil {
