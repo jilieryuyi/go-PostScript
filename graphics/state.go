@@ -2017,6 +2017,40 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 // drawJoinAffine constructs the join in user space, where line width and
 // miter limits are defined, then transforms the resulting geometry to device
 // space. Round joins are evaluated by inverse-mapping device pixel centers.
+// affineMiterVector returns the outer miter offset in half-width units.
+// Keeping the calculation shared makes the inclusive miter-limit comparison
+// testable at the exact floating-point value used by the rasterizer.
+func affineMiterVector(a, vertex, b Point) (mx, my, ratio float64, ok bool) {
+	d1x, d1y := vertex.X-a.X, vertex.Y-a.Y
+	d2x, d2y := b.X-vertex.X, b.Y-vertex.Y
+	l1, l2 := math.Hypot(d1x, d1y), math.Hypot(d2x, d2y)
+	if !finite(l1, l2) || l1 == 0 || l2 == 0 {
+		return 0, 0, 0, false
+	}
+	d1x, d1y = d1x/l1, d1y/l1
+	d2x, d2y = d2x/l2, d2y/l2
+	cross := d1x*d2y - d1y*d2x
+	if !finite(cross) || math.Abs(cross) < 1e-12 {
+		return 0, 0, 0, false
+	}
+	sign := 1.0
+	if cross > 0 {
+		sign = -1
+	}
+	n1x, n1y := sign*-d1y, sign*d1x
+	n2x, n2y := sign*-d2y, sign*d2x
+	denom := 1 + n1x*n2x + n1y*n2y
+	if !finite(denom) || denom <= 1e-12 {
+		return 0, 0, 0, false
+	}
+	mx, my = (n1x+n2x)/denom, (n1y+n2y)/denom
+	ratio = math.Hypot(mx, my)
+	if !finite(mx, my, ratio) {
+		return 0, 0, 0, false
+	}
+	return mx, my, ratio, true
+}
+
 func (s *State) drawJoinAffine(bounds image.Rectangle, deviceA, deviceVertex, deviceB Point, matrix, inverse Matrix) {
 	a, vertex, b := inverse.Transform(deviceA), inverse.Transform(deviceVertex), inverse.Transform(deviceB)
 	if !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
@@ -2042,13 +2076,8 @@ func (s *State) drawJoinAffine(bounds image.Rectangle, deviceA, deviceVertex, de
 	p2:=matrix.Transform(Point{vertex.X+n2x*r,vertex.Y+n2y*r})
 	p3:=matrix.Transform(vertex)
 	if s.lineJoin==0 {
-		dot:=n1x*n2x+n1y*n2y
-		denom:=1+dot
-		if denom>1e-12 {
-			mx,my:=(n1x+n2x)/denom,(n1y+n2y)/denom
-			if math.Hypot(mx,my)<=s.MiterLimit() {
-				p3=matrix.Transform(Point{vertex.X+mx*r,vertex.Y+my*r})
-			}
+		if mx, my, ratio, ok := affineMiterVector(a, vertex, b); ok && ratio <= s.MiterLimit() {
+			p3 = matrix.Transform(Point{vertex.X + mx*r, vertex.Y + my*r})
 		}
 	}
 	if finite(p1.X,p1.Y,p2.X,p2.Y,p3.X,p3.Y) { s.fillJoinTriangle(bounds,p1,p2,p3) }
