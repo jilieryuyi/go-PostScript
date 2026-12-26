@@ -728,3 +728,10 @@
 - Reuse the same direct-length parser for stream validation and FlateDecode extraction, keeping both paths aligned.
 - Add table-driven tests for space, tab, LF, CR, form-feed, comments before/after values, and malformed values in the existing PDF resource-sharing test module.
 - The user reports the full Go suite passed immediately before this increment. The new focused tests and full suite must be run on the resulting main revision; coverage remains a quality target, not a feature gate.
+
+
+## Increment 4423 — fix PDF image sample validation compile regression
+
+- Resolve the reported render package build failure in validatePDFResourceObjectTypes: select the expected RGB or Gray sample slice before passing its length to decodeFlateStream.
+- Keep the sample selection adjacent to the image color-space decision, so the decoder receives the correct expected decoded length for both supported image spaces.
+- The user reported the full Go suite stopped at compile time with undefined expectedSamples at render/pdf.go:1619. This is a declaration-order fix; the full test suite must be rerun after this commit. No test pass is claimed for the new revision until verified.
