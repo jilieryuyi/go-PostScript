@@ -13614,7 +13614,7 @@ func BenchmarkResizePageRegionDirectVsCrop(b *testing.B) {
 		b.SetBytes(int64(target.X * target.Y * 4))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if _, err := resizePageRegion(source, region, target, 0); err != nil {
+			if _, err := resizePageRegion(source, region, target, raster.DefaultMaxPixels); err != nil {
 				b.Fatal(err)
 			}
 		}
@@ -13634,7 +13634,7 @@ func BenchmarkResizePageRegionDirectVsCrop(b *testing.B) {
 					cropped.RGBA().SetRGBA(x-region.Min.X, y-region.Min.Y, source.RGBA().RGBAAt(x, y))
 				}
 			}
-			if _, err := resizePageSurface(cropped, target, 0); err != nil {
+			if _, err := resizePageSurface(cropped, target, raster.DefaultMaxPixels); err != nil {
 				b.Fatal(err)
 			}
 		}
