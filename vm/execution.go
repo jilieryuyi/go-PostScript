@@ -1252,6 +1252,14 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
 				if err := validateExecutionMarker(marker); err != nil {
+					// A typed nil marker is malformed input, not a runtime object
+					// that can be attributed or recovered at the object boundary.
+					// Clear the current-object attribution before returning so the
+					// deferred language-error wrapper never inspects its nil payload.
+					if marker == nil {
+						currentObject = object.Object{}
+						hasCurrentObject = false
+					}
 					return err
 				}
 				if err := context.Tick(); err != nil {
