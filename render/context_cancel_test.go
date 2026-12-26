@@ -164,3 +164,17 @@ func TestPDFCompressedStreamStopsAfterCancellation(t *testing.T) {
 		t.Fatal("PDF stream should retain the partial object header for the canceled serialization")
 	}
 }
+
+func TestRenderPDFReportsCancellationDuringFinalWrite(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	output := &cancelOnWriteWriter{cancel: cancel}
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0 0 moveto 10 10 lineto stroke\n")
+	_, err := RenderPDF(source, output, Options{Context: ctx})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("RenderPDF error = %v; want context.Canceled", err)
+	}
+	if output.writes != 1 {
+		t.Fatalf("PDF destination writes = %d; want exactly one completed write", output.writes)
+	}
+}
