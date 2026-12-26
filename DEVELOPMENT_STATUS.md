@@ -3399,3 +3399,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** user confirmed `go test ./... -json -timeout=300s` passed on this revision.
 - This closes Increment 4382 validation.
 - Increment 4381 full-suite validation was user-confirmed on `b2b7b94805f039d5c4cc0ef1e8dd3d7b169fcdcb`.
+
+
+## Increment 4383 — DOS EPS section offsets are authoritative (2026-12-26)
+
+- **Status:** regression test committed; runtime validation pending.
+- Add `TestExtractPostScriptSupportsOutOfOrderDOSSections` with a valid DOS EPS container whose WMF and TIFF preview sections physically precede the embedded PostScript section.
+- Populate all three offset/length pairs and a valid XOR checksum; assert extraction returns exactly the PostScript section and excludes both preview payloads.
+- This verifies extraction follows the DOS EPS header's section offsets instead of assuming PostScript begins immediately after the 30-byte header or that sections appear in a fixed physical order.
+- Commits: `7328f645d3bd55367609acef9f94511173bf53e6` (test), `7c8f7e269df7399c8b5849ae68283be7abab2775` (fixture line endings).
+- **Validation:** pending focused and full-suite runs on this revision.
+- Increment 4382 full-suite validation was user-confirmed on `1a4a053db8e2084e90e222aede6578665342f0c6`.
