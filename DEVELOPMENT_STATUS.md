@@ -1,3 +1,11 @@
+## Increment 4203 — PDF page-local image XObject verification (2026-12-26)
+
+- **Status:** TEST ADDED; runtime validation pending.
+- Added an end-to-end two-page PDF regression with different grayscale image payloads. It resolves each page's `/Im1` indirect reference and decompresses the actual PDF image stream to assert exact page-specific samples.
+- This complements the existing SVG regression, which decodes each page's embedded PNG, and the existing PDF mixed-content test, which checks page-local XObject dictionary bindings.
+- No claim of test success is made; Go formatting and tests were not executable through the GitHub editing API.
+- **Next:** run the focused PDF image-resource test and full suite; then cover page-local image soft masks/alpha.
+
 ## Increment 4184 — robust SVG image-resource regression parsing (2026-12-26)
 - The previous test-only correction still failed in the user's environment. Replaced the nested struct projection with `xml.Decoder.Token()` traversal, counting all `image` start elements at any depth and matching `href` by `Name.Local`. This explicitly handles SVG default namespaces and transformed `<g>` containers.
 - Renderer output in the reported failure already contained a valid embedded PNG under the page-local group; this change corrects the test's XML traversal rather than changing SVG serialization.
