@@ -31346,3 +31346,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the focused invalid-bounds regression, selected-page raster regressions, and full `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Note:** The user's repeated failure report is recorded as evidence that the previous fixture-only correction was insufficient in their tested checkout. The current code change addresses the production sizing path directly; no test pass is claimed.
+
+
+## 2026-12-27 — Increment 4749 raster sizing allocation reduction
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on revision `29687ac`. This report does not validate subsequent commits.
+- [x] Remove the per-page full `PageDetails` slice copy introduced by the effective-bounds sizing helper.
+- [x] Size using a shallow `document.Info` copy with `PageDetails` cleared and the already validated effective page bounds installed as the temporary document `BoundingBox`; this preserves the document sizing API's explicit-size and aspect-ratio behavior without revisiting invalid page-local metadata.
+- [ ] Run sparse 100,000-page benchmarks, invalid-page-bounds regression, selected-page raster regressions, and the full Go test suite on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
