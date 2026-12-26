@@ -204,3 +204,10 @@
 - Cover both fill and stroke under translation, rotation, shear, and reflection.
 - Acceptance: focused render tests and `go test ./... -json -timeout=300s`.
 - Follow-up: validate compound-path winding and stroke joins under reflected transforms; make production changes only for demonstrated mismatches.
+
+
+## Increment 4354 — affine matrix fixture correction
+
+- Correct invalid CTM fixture syntax: PostScript `concat` consumes a single six-element matrix array, not six bare numeric operands.
+- Retain translation, rotation, shear, and reflection coverage using `[a b c d e f] concat`.
+- Acceptance: rerun the focused affine rectangle test and full `go test ./... -json -timeout=300s`; investigate any further parser/backend failures before extending coverage.
