@@ -3094,3 +3094,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestRectFillAndStrokeRejectTransformedOverflowWithoutMutatingPath`, covering both operators, retained path, unchanged paint-operation count, and no raster paint on failure.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been run here; do not treat the earlier result as validation of this commit.
 - **Next:** review VM `rectfill`/`rectstroke` operand-stack behavior on graphics range errors, then extend overflow tests to negative dimensions and translated/sheared CTMs without duplicating existing coverage.
+
+
+## Increment 4348 — verify VM rectangle overflow atomicity (2026-12-26)
+
+- **Status:** VM regression tests and documentation committed; new tests not executed in this session.
+- Added VM operator coverage for `rectfill` and `rectstroke` endpoint overflow and CTM-transformed-corner overflow. Each case requires PostScript `rangecheck`, all four operands retained, the caller path and CTM unchanged, no paint operation recorded, and no raster pixels painted.
+- Added an optional-matrix `rectstroke` overflow regression. It verifies the temporary concatenated CTM is restored when rectangle validation fails and all five operands (including the matrix) remain on the stack.
+- Confirmed the existing VM implementations defer operand removal until graphics operations succeed. The optional-matrix path explicitly restores the original CTM after the attempted stroke.
+- No production VM change was justified by this inspection; this increment locks down the existing error/rollback contract.
+- **Validation:** user previously reported `go test ./... -json -timeout=300s` passed before these tests were added. This report does not validate the new tests. The repository integration in this session supports GitHub file edits and commit verification, but not local Go test execution.
+- **Next:** inspect and cover negative rectangle dimensions under translated, rotated, and sheared CTMs at the graphics and conversion layers; also verify failed rectangle operations inside nested `gsave` scopes preserve subsequent `grestore` behavior.
