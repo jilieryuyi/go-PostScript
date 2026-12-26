@@ -31476,3 +31476,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Correct the line splitting in the stroke-path assertion so it processes actual PDF content-stream lines.
 - [ ] Run the four reported failing tests (including the omitted fourth failure once its name/output is available), adjacent affine-stroke/image/multi-page regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
 - **Status: TEST ASSERTIONS UPDATED / VALIDATION PENDING.** The visible PDF streams show valid compact numeric output (`0`, `0.0000004`-precision values, etc.), while the affected tests relied on padded decimal strings. The sub-micro image matrix parser is now field-based rather than using `fmt.Sscanf`; no test pass is claimed because remote GitHub editing does not provide a Go execution environment.
+
+
+## Increment 4755 — make PDF dashed-path geometry assertions format-independent (2026-12-27)
+
+- [x] Compare the PDF fixture's complete phase-expanded dash path token-by-token, parsing numeric operands and checking them with a tight tolerance while requiring exact `m`/`l` operators.
+- [x] Preserve exact token count and every dash-run endpoint, so the regression still detects phase, spacing, clipping, or path-topology changes.
+- [x] Reconfirm the inverse-mapped stroke regression in current `main` uses numeric path-coordinate assertions rather than the fixed-decimal fragment shown in the user's stale failure log.
+- [ ] Run the affine dashed EPS fixture and affine stroke tests, adjacent PDF dash/clip regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
+- **Status: ASSERTION UPDATE COMMITTED / VALIDATION PENDING.** The reported PDF path has the expected coordinates and operators; its only shown difference is the valid serialization of zero as `0` instead of `0.000000`. The current-main affine-stroke test no longer contains the obsolete fixed-decimal path fragment, so that reported failure indicates the test checkout predates the earlier assertion fix.
