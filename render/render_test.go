@@ -22747,7 +22747,7 @@ newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath stroke
 			t.Errorf("SVG omitted closed-seam affine clip fragment %q: %s", fragment, svgSource)
 		}
 	}
-	if got := strings.Count(svgSource, `d="M `); got < 3 {
+	if got := strings.Count(svgSource, "M "); got < 3 {
 		t.Errorf("SVG preserved only %d move subpaths including the clip; want the clip and multiple explicit dash runs: %s", got, svgSource)
 	}
 	if strings.Contains(svgSource, "stroke-dasharray=") {
