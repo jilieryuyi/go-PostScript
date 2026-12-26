@@ -930,3 +930,14 @@
 - Commits: `ab86f7d08a6512ba86a0ccfc20dd10fab0756cfd` (implementation), `cc0d82a1d3f44989fc56066b6bbd4e08aa122518` (tests).
 - Validation: the user's full-suite pass covers the parent revision before this increment. New image/soft-mask equality tests and full suite are pending execution.
 - Next: run focused equality tests and existing multi-page image/soft-mask sharing regressions, then the full suite. If green, measure resource-heavy PDF serialization allocations before considering further changes.
+
+
+## Increment 4447 — reuse image alpha fingerprints during PDF resource indexing
+
+- User confirmed `go test ./... -json -timeout=300s` passes after Increment 4446, including the collision-safe image and soft-mask resource comparisons.
+- Removed redundant hashing in multi-page PDF image indexing: sample and alpha SHA-256 digests are now computed once per image. The image-object fingerprint and the soft-mask fingerprint both consume the same alpha digest.
+- Kept the existing payload-based digest helper as a wrapper around a new digest-parts helper, preserving the fingerprint format and RGB/Gray behavior.
+- Added parity tests for RGB/Gray resources with and without alpha, comparing precomputed-digest fingerprints against the original payload helper.
+- Commits: `5e6282b9c60b41a0b712688b5ed4b3a12c92fa1c` (implementation), `474efd925f358ca95c88591ea93dd14e478cb143` (tests).
+- Validation: the user's full-suite pass applies to the parent revision before this increment. New parity test and full suite await execution.
+- Next: run the digest parity test and PDF image-sharing regressions, then the full suite. For measurable performance claims, compare relevant benchmark results before and after rather than assuming the saved hash is material.
