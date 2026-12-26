@@ -155,6 +155,7 @@ func TestSelectPageIndices(t *testing.T) {
 	cases := []struct { name, spec string; total int; want []int; wantErr bool }{
 		{"all", "", 3, []int{0,1,2}, false}, {"single", "2", 3, []int{1}, false}, {"list-range", "1,3-4", 4, []int{0,2,3}, false},
 		{"out-of-range", "4", 3, nil, true}, {"descending", "3-1", 3, nil, true}, {"duplicate", "1,1", 3, nil, true}, {"empty", "1,,2", 3, nil, true}, {"invalid", "x", 3, nil, true},
+		{"defer upper bound to renderer", "3", 0, []int{2}, false}, {"defer all pages to renderer", "", 0, nil, false},
 	}
 	for _, tt := range cases { t.Run(tt.name, func(t *testing.T) { got, err := selectPageIndices(tt.spec, tt.total); if (err != nil) != tt.wantErr { t.Fatalf("error = %v, wantErr %t", err, tt.wantErr) }; if !tt.wantErr && !reflect.DeepEqual(got, tt.want) { t.Fatalf("got %v, want %v", got, tt.want) } }) }
 }
@@ -349,6 +350,85 @@ showpage
 					if strings.Contains(string(encoded), ">A</text>") {
 						t.Errorf("SVG page %d contains unselected first-page text: %s", index+2, encoded)
 					}
+				}
+			}
+		})
+	}
+}
+
+
+func TestRunSelectsUndeclaredTrailingExecutionPageAcrossFormats(t *testing.T) {
+	input := `%!PS-Adobe-3.0
+%%Pages: 1
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: declared-one 1
+1 0 0 setrgbcolor 0 0 20 20 rectfill
+/Helvetica findfont 10 scalefont setfont 2 10 moveto (A) show
+showpage
+%%Page: declared-two 2
+0 0 1 setrgbcolor 0 0 20 20 rectfill
+/Courier findfont 10 scalefont setfont 2 10 moveto (B) show
+showpage
+0 1 0 setrgbcolor 0 0 20 20 rectfill
+/Times-Roman findfont 10 scalefont setfont 2 10 moveto (C) show
+%%EOF
+`
+
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			dir := t.TempDir()
+			output := filepath.Join(dir, "selected."+format)
+			var stdout, stderr bytes.Buffer
+			args := []string{"-o", output, "-pages", "3", "-width", "20", "-height", "20", "-"}
+			if err := run(args, strings.NewReader(input), &stdout, &stderr); err != nil {
+				t.Fatalf("run() rejected execution-delivered page 3: %v; stderr = %q", err, stderr.String())
+			}
+			encoded, err := os.ReadFile(output)
+			if err != nil {
+				t.Fatalf("read selected output: %v", err)
+			}
+
+			switch format {
+			case "png":
+				img, err := png.Decode(bytes.NewReader(encoded))
+				if err != nil {
+					t.Fatalf("decode PNG: %v", err)
+				}
+				green, red, blue := 0, 0, 0
+				for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+					for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+						got := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+						if got.G > got.R && got.G > got.B { green++ }
+						if got.R > got.G && got.R > got.B { red++ }
+						if got.B > got.R && got.B > got.G { blue++ }
+					}
+				}
+				if green == 0 || red != 0 || blue != 0 {
+					t.Fatalf("selected trailing PNG colors: green=%d red=%d blue=%d; want green only", green, red, blue)
+				}
+			case "jpg":
+				img, err := jpeg.Decode(bytes.NewReader(encoded))
+				if err != nil {
+					t.Fatalf("decode JPEG: %v", err)
+				}
+				got := color.RGBAModel.Convert(img.At(10, 10)).(color.RGBA)
+				if got.G < 180 || got.R > 80 || got.B > 80 {
+					t.Fatalf("selected trailing JPEG center = %+v; want green", got)
+				}
+			case "svg":
+				svg := string(encoded)
+				if !strings.Contains(svg, ">C</text>") || strings.Contains(svg, ">A</text>") || strings.Contains(svg, ">B</text>") {
+					t.Fatalf("selected trailing SVG does not isolate page C: %s", svg)
+				}
+			case "pdf":
+				pdf := string(encoded)
+				if strings.Count(pdf, "/Type /Page /Parent") != 1 ||
+					!strings.Contains(pdf, "0.000000 1.000000 0.000000 rg") ||
+					!strings.Contains(pdf, "<43> Tj") && !strings.Contains(pdf, "(C) Tj") ||
+					strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") ||
+					strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") {
+					t.Fatalf("selected trailing PDF does not isolate green page C: %s", pdf)
 				}
 			}
 		})
