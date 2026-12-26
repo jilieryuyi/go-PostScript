@@ -1,9 +1,16 @@
+## Increment 4682 — verify collapsed stroke segments under singular CTMs (2026-12-27)
+
+- Add a rank-one affine transform that collapses a nonzero user-space segment to one device-space point while preserving the following segment.
+- Compare raster output with an equivalent explicitly degenerate device-space segment followed by the same visible segment.
+- Cover butt, round, and square caps to exercise zero-length segment behavior and ensure subsequent geometry remains intact.
+- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+
 ## Increment 4681 — verify singular-CTM collinear joins and device-space clipping (2026-12-27)
 
 - Add a rank-one affine transform that maps a multi-segment source path to a collinear device-space polyline.
 - Compare miter, round, and bevel join output pixel-for-pixel with the equivalent device-space path.
 - Establish the clip in device space before applying the singular CTM and assert no painted pixel escapes it.
-- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+- **Validation: COMPLETED (user-reported full suite)** — user confirms `go test ./... -json -timeout=300s` passes with this increment present on main. Focused tests were not independently executed in this session.
 
 ## Increment 4680 — verify positive-width stroke caps under singular CTMs (2026-12-27)
 
