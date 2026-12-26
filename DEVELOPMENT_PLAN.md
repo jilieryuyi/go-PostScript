@@ -31036,3 +31036,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused Dore tree test, render package tests, full Go suite, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision; the localized-error guard is new.
 - **Scope:** Adds a coarse localized-regression guard to the existing internal raster comparison. It is not a reference-image golden or a substitute for external visual validation.
+
+
+## Increment 4727 — append PDF pages in delivery order
+
+- [x] Replace the selected-page index map with a single ordered page slice populated by the sequential page-delivery callback.
+- [x] Append the final unterminated page through the same path, preserving document order and page-local resources.
+- [x] Remove the post-interpretation map lookup and second page-slice construction.
+- [x] Retain page-selection validation before PDF serialization and reject an unexpectedly empty selected-page collection.
+- [ ] Run PDF page-selection regressions, render package tests, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session cannot execute Go commands; no test pass is claimed.
+- **Expected benefit:** Removes per-document page-index map entries and a second slice-building pass. This is an allocation/lifetime simplification, not a change to PDF page semantics.
