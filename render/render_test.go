@@ -12789,6 +12789,29 @@ func TestSVGXMLAttributeReplacesInvalidUTF8(t *testing.T) {
 	}
 }
 
+func TestWriteSVGPNGDataURIRejectsShortWrites(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	if err := writeSVGPNGDataURI(shortSVGWriter{}, pixels); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short prefix write error = %v; want %v", err, io.ErrShortWrite)
+	}
+
+	writer := &shortFinalSVGQuoteWriter{}
+	if err := writeSVGPNGDataURI(writer, pixels); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short closing-quote write error = %v; want %v", err, io.ErrShortWrite)
+	}
+}
+
+type shortFinalSVGQuoteWriter struct {
+	target bytes.Buffer
+}
+
+func (w *shortFinalSVGQuoteWriter) Write(data []byte) (int, error) {
+	if string(data) == `"` {
+		return 0, nil
+	}
+	return w.target.Write(data)
+}
+
 func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
 	family, weight, style := svgFontStyle("CustomPSFont-Regular")
 	if family != "CustomPSFont-Regular" || weight != "" || style != "" {
