@@ -1,3 +1,13 @@
+## Increment 4517 — repair stale vector-render assertions (2026-12-26)
+
+- **Status:** IMPLEMENTED; TEST EXECUTION PENDING.
+- Updated `TestRenderPDFPagesUsePageLocalBoundingBoxes`: checks the page translation matrix and preserved document-space path coordinates, which are now transformed by PDF graphics state rather than rewritten in the path stream.
+- Updated `TestRenderSVGPagesUsePageLocalBoundingBoxes`: checks user-space path data, the stroke affine matrix, and page-local group translation.
+- Updated `TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix`: checks the original user-space stroke width and optional scale matrix instead of expecting the scale to be folded into `stroke-width`.
+- Restored PDF combined `B`/`B*` painting for undashed fill+stroke operations with identity stroke transform and matching fill/stroke alpha. This avoids unnecessarily splitting ordinary combined paints while preserving separate scopes for affine strokes, dashed strokes, or differing alpha.
+- **Validation:** source changes are committed, but tests have not been executed in this environment. The user's latest report showed 12 failures, including the three stale assertions above; remaining failures must be checked against the next full test output. Earlier local test execution was also blocked by insufficient space in `E:\\go-build`.
+- **Next:** inspect the next test report, resolve any remaining genuine regressions, then run `go test ./... -json -timeout=300s` and `go vet ./...` once the Go cache has adequate disk space.
+
 ## Increment 4516 — affine dash and singular fallback regressions (2026-12-26)
 
 - **Status:** TESTS ADDED; EXECUTION PENDING.
