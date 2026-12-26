@@ -65,6 +65,11 @@ func parsePageSelection(spec string) (pageSelection, error) {
 // contains uses a separately sorted range index so page delivery remains O(log n)
 // even when the caller supplies many disjoint ranges in an arbitrary order.
 func (s pageSelection) contains(index int) bool {
+	// Page indexes are zero-based and non-negative. MaxInt cannot be
+	// converted to a one-based page number without overflowing.
+	if index < 0 || index == int(^uint(0)>>1) {
+		return false
+	}
 	if s.all {
 		return true
 	}
