@@ -2084,3 +2084,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Corrected both transformed RGB fixtures to the exact 12-byte sequence `ff0000 00ff00 0000ff ffff00` (`ff000000ff000000ffffff00`). Expected samples and renderer code are unchanged.
 - Latest correction is committed; the user should rerun the full suite on the latest main to verify both tests.
 - Next: confirm these fixture corrections, then continue reflected/non-uniform RGB transform coverage.
+
+
+### Increment 4613 follow-up — exact rotated fixture length
+
+- A post-commit readback caught that the rotated fixture retained two trailing hex digits because the replacement matched only a prefix of its original payload. Removed that trailing byte pair; the rotated and sheared fixtures now both use exactly `ff000000ff000000ffffff00` (12 bytes).
+- Follow-up code commit: `75a7923b0c31bac7d977ab95394554efe0cdfdef`. Full-suite validation remains pending.
