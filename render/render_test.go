@@ -24555,3 +24555,73 @@ func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
 		t.Fatalf("DOS EPS PDF output: format=%v, header=%q", pdfInfo.Format, pdfOutput.Bytes()[:min(len(pdfOutput.Bytes()), 8)])
 	}
 }
+
+
+func TestMalformedDOSEPSIsRejectedBeforeAnyBackendOutput(t *testing.T) {
+	// DOS EPS magic followed by a structurally plausible PostScript section
+	// descriptor but an intentionally incorrect checksum.
+	malformed := []byte{
+		0xC5, 0xD0, 0xD3, 0xC6,
+		0x1E, 0x00, 0x00, 0x00,
+		0x04, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00,
+		0x00, 0x00,
+	}
+	if got := document.Detect(malformed); got != document.FormatEPS {
+		t.Fatalf("Detect(malformed DOS EPS) = %v, want EPS", got)
+	}
+
+	t.Run("Render", func(t *testing.T) {
+		surface, info, err := Render(malformed, Options{})
+		if !errors.Is(err, document.ErrInvalidEPSHeader) {
+			t.Fatalf("Render() error = %v, want ErrInvalidEPSHeader", err)
+		}
+		if surface != nil {
+			t.Fatalf("Render() surface = %v, want nil", surface)
+		}
+		if info.Format != document.FormatEPS {
+			t.Fatalf("Render() format = %v, want EPS", info.Format)
+		}
+	})
+
+	writerBackends := []struct {
+		name string
+		render func(io.Writer) error
+	}{
+		{"PNG", func(w io.Writer) error { _, err := RenderPNG(malformed, w, Options{}); return err }},
+		{"JPEG", func(w io.Writer) error { _, err := RenderJPEG(malformed, w, 85, nil, Options{}); return err }},
+		{"SVG", func(w io.Writer) error { _, err := RenderSVG(malformed, w, Options{}); return err }},
+		{"PDF", func(w io.Writer) error { _, err := RenderPDF(malformed, w, Options{}); return err }},
+		{"PDF page selection", func(w io.Writer) error { _, err := RenderPDFPageSelection(malformed, w, Options{}, "1"); return err }},
+	}
+	for _, backend := range writerBackends {
+		t.Run(backend.name, func(t *testing.T) {
+			var output bytes.Buffer
+			if err := backend.render(&output); !errors.Is(err, document.ErrInvalidEPSHeader) {
+				t.Fatalf("backend error = %v, want ErrInvalidEPSHeader", err)
+			}
+			if output.Len() != 0 {
+				t.Fatalf("backend wrote %d bytes before rejecting malformed input", output.Len())
+			}
+		})
+	}
+
+	pageBackends := []struct {
+		name string
+		render func() error
+	}{
+		{"PNG pages", func() error { pages, _, err := RenderPNGPages(malformed, Options{}); if pages != nil { return fmt.Errorf("returned %d PNG pages", len(pages)) }; return err }},
+		{"JPEG pages", func() error { pages, _, err := RenderJPEGPages(malformed, 85, nil, Options{}); if pages != nil { return fmt.Errorf("returned %d JPEG pages", len(pages)) }; return err }},
+		{"SVG pages", func() error { pages, _, err := RenderSVGPages(malformed, Options{}); if pages != nil { return fmt.Errorf("returned %d SVG pages", len(pages)) }; return err }},
+	}
+	for _, backend := range pageBackends {
+		t.Run(backend.name, func(t *testing.T) {
+			if err := backend.render(); !errors.Is(err, document.ErrInvalidEPSHeader) {
+				t.Fatalf("backend error = %v, want ErrInvalidEPSHeader", err)
+			}
+		})
+	}
+}
