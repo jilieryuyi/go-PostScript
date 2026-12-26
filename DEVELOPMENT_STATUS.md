@@ -4211,3 +4211,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Uses color.NRGBAModel to compare RGB and alpha; existing explicit row samples and PDF DeviceRGB stream assertions remain.
 - Latest test change is committed but has not been executed locally; validation of the new HEAD is pending.
 - Next: strengthen transformed RGB colorimage comparisons, then investigate production behavior only where a reproducible difference is found.
+
+
+## Increment 4610 — rotated chunky RGB sample-order parity (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed on main revision `d89064cdea75982bd96a302c5a552563da526cbd`, validating Increment 4609's chunky RGB SVG/PNG row-order comparison.
+- Added `TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends` with a 2x2 red/green/blue/yellow chunky RGB image under a quarter-turn image matrix.
+- The regression checks exact rotated PNG device pixels, SVG embedded PNG source-order pixels including alpha, and PDF DeviceRGB source-order samples.
+- Latest test change is committed but has not been executed locally; full-suite validation of the new HEAD remains pending.
+- Next: add equivalent sample-level parity for sheared/nonuniform RGB matrices and verify vector transform composition.
