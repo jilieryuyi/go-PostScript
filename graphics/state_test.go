@@ -48,9 +48,19 @@ func TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence(t *testing.
 		t.Fatal(err)
 	}
 
-	before := orderedOperationSequences(state)
-	if len(before) != 3 {
-		t.Fatalf("recorded paint sequence = %v; want image, text, and path", before)
+	var previousMax uint64
+	recorded := len(state.Operations()) + len(state.TextOperations()) + len(state.ImageOperations())
+	if recorded != 3 {
+		t.Fatalf("recorded paint operations = %d; want image, text, and path", recorded)
+	}
+	for _, operation := range state.Operations() {
+		if operation.Sequence > previousMax { previousMax = operation.Sequence }
+	}
+	for _, operation := range state.TextOperations() {
+		if operation.Sequence > previousMax { previousMax = operation.Sequence }
+	}
+	for _, operation := range state.ImageOperations() {
+		if operation.Sequence > previousMax { previousMax = operation.Sequence }
 	}
 	if !state.HasImages() {
 		t.Fatal("image operation missing before reset")
@@ -77,24 +87,9 @@ func TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence(t *testing.
 	if len(after) != 1 {
 		t.Fatalf("next-page paint operations = %d; want 1", len(after))
 	}
-	if after[0].Sequence <= before[len(before)-1] {
-		t.Fatalf("operation sequence restarted after reset: previous=%v next=%d", before, after[0].Sequence)
+	if after[0].Sequence <= previousMax {
+		t.Fatalf("operation sequence restarted after reset: previous max=%d next=%d", previousMax, after[0].Sequence)
 	}
-}
-
-func orderedOperationSequences(state *State) []uint64 {
-	var sequences []uint64
-	for _, operation := range state.Operations() {
-		sequences = append(sequences, operation.Sequence)
-	}
-	for _, operation := range state.TextOperations() {
-		sequences = append(sequences, operation.Sequence)
-	}
-	for _, operation := range state.ImageOperations() {
-		sequences = append(sequences, operation.Sequence)
-	}
-	sort.Slice(sequences, func(i, j int) bool { return sequences[i] < sequences[j] })
-	return sequences
 }
 
 func TestTextAndImageOperationsReturnDeepCopiedSnapshots(t *testing.T) {
