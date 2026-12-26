@@ -1165,3 +1165,13 @@
 - Extended the affine-geometry acceptance matrix to the array form of `rectstroke` combined with its optional six-element matrix. The regression compares negative-width/height rectangles with equivalent normalized positive rectangles under both shear and rotation CTMs.
 - Assert equivalent raster pixels, SVG path coordinates, and PDF path coordinates, covering the interaction between rectangle-array parsing, temporary rectstroke matrix application, and vector serialization.
 - The user-reported full suite passed at the preceding HEAD; this regression still requires a fresh local run.
+
+
+## Increment 4493 — atomic rectangle-array fill staging
+
+- Stage all RectFillMany contours in device coordinates and validate every transformed corner before replacing the current path.
+- Preserve the original path and paint-operation history if any rectangle overflows under the active CTM; normalize negative dimensions before transformation so contour winding remains consistent.
+- Regression coverage checks a valid first rectangle followed by a CTM-overflowing rectangle.
+- Acceptance: focused graphics tests, complete go test ./... -json -timeout=300s, and go vet ./....
+- Local execution remains pending; do not mark verified until the updated main revision passes.
+
