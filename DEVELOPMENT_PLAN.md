@@ -1,3 +1,11 @@
+## Increment 4758 — verify soft-mask sharing across distinct PDF images (2026-12-27)
+
+- Record validation reported by the user: `go test ./... -json -timeout=300s` passed on Increment 4757 (HEAD `026e8d8` before this increment).
+- Extend multi-page vector-PDF regression coverage for the case where two images have different RGB samples but identical dimensions and alpha samples. The images must remain distinct while both reference one canonical DeviceGray soft-mask object.
+- Assert both image-to-mask references, two distinct RGB image objects, exactly one DeviceGray soft-mask object, and byte-identical decoded alpha samples. This specifically guards against accidental coupling of image identity to mask identity and verifies safe mask deduplication across pages.
+- **Validation: pending.** Run the focused regression, then the full suite and `go vet ./...` on this revision.
+- **Status: TEST ADDED / VALIDATION PENDING.** Regression commit: `4d55cb0`.
+
 ## Increment 4757 — bound PDF decimal normalization by float precision (2026-12-27)
 
 - A formatter audit found that the relative tolerance from Increment 4756 could become larger than meaningful fractional geometry at large magnitudes. It could accept a six-decimal value even when the difference represented several float64 ULPs.
