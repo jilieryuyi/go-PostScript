@@ -4030,3 +4030,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This closes the gap between checking only nonempty/color-correct raster output and checking actual dash/clip geometry.
 - No production rendering code changed in this increment.
 - Validation is pending; the GitHub editing environment did not execute Go tests or vet. The user's earlier full-suite pass applies to its reported revision, not automatically to this new commit.
+
+
+## 2026-12-26 — real EPS vector dash geometry checks
+
+- The affine dashed EPS integration test parses SVG XML and inspects the actual red stroke path for multiple independent dash subpaths.
+- It also inspects PDF content operators after clipping and before stroke paint, requiring paired move/line dash runs and matching the SVG segment count.
+- This checks serialized vector geometry for the source fixture's non-zero dash phase, not just presence of clip, transform, or stroke operators.
+- No production rendering code changed in this increment. Go test and vet execution remain pending in the GitHub editing environment.
