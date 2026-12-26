@@ -11361,5 +11361,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 ## Increment 4557 — page-trailer DSC line endings
 - [x] Added LF, CR, and CRLF variants for deferred page BoundingBox and HiResBoundingBox trailer values.
-- [ ] Run gofmt, focused parser regression, and full Go suite.
-- **Status: TEST ADDED / VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passed with this regression.
+- **Status: COMPLETED (user-reported full-suite validation).**
