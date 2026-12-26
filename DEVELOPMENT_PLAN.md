@@ -1,3 +1,10 @@
+## Increment 4200 — remove duplicated package-scope test body
+
+- Investigated the new compiler location at line 10854 and found a second, orphaned copy of the invalid-region test body after `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas`. The earlier copy is already correctly wrapped in `TestResizePageRegionRejectsInvalidRegionsAndLimits`; the duplicate body had no function declaration and caused `expected declaration, found source`.
+- Removed only the orphaned duplicate block. Kept the properly declared invalid-region test and all production code unchanged.
+- User reported another package-level compile failure on the previous main. This GitHub editing session cannot run `gofmt` or Go tests. Verify with `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` after syncing.
+- Next: inspect the entire tail of `render/render_test.go` for any other orphaned test fragments, then resume PDF/SVG page-local resource tests and benchmark measurement once compilation is clean.
+
 ## Increment 4199 — restore invalid-region test declaration
 
 - Fixed the package-level syntax error in `render/render_test.go`: the `TestResizePageRegionRejectsInvalidRegionsAndLimits` function declaration was accidentally omitted while inserting the single-pixel acceptance regression, leaving its body at package scope.
