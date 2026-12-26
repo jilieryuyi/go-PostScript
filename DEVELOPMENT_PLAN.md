@@ -953,3 +953,13 @@
 - Next: run existing multi-page PDF image/soft-mask sharing tests and the new benchmark with `-benchmem`, then the full suite. Review allocations/op for repeated and unique workloads before further tuning.
 
 - Follow-up correction: the benchmark now supplies page dimensions as PDF point values (`float64`), matching the `pdfVectorPage` model. Commit: `e8839c18bdb6a0360c2cef664187ee2dc408d7fb`.
+
+
+## Increment 4449 — use dense object-number bitmaps during PDF serialization
+
+- User confirmed `go test ./... -json -timeout=300s` passes after Increment 4448, covering the lazy collision-bucket indexes and the new image-index benchmark code.
+- Replaced four `map[int]bool` sets used to suppress duplicate writes of shared image, soft-mask, font, and alpha objects with `[]bool` indexed by PDF object number. Object numbers are already validated as dense positive integers bounded by `objectCount`, so direct indexing preserves the same write-once behavior without hash-map lookup/storage.
+- Existing multi-page sharing and object-reference tests exercise shared-resource serialization; the 4/64/256-page image-index benchmark remains available for allocation comparisons.
+- Commit: `089640a8a0483683918689ddb54efd32edc1f90c`.
+- Validation: the user's full-suite pass covers the parent revision before this bitmap change. The relevant existing tests and full suite await execution. No benchmark improvement is claimed without measured results.
+- Next: run focused vector PDF shared-resource/object-reference tests, then the full suite; compare `BenchmarkBuildVectorPagesPDFImageResourceIndex -benchmem` results if available.
