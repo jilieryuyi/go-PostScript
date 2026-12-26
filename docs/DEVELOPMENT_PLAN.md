@@ -12252,9 +12252,9 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Confirm the reported package build failure was caused by an unused `bytes` import in `render/render.go`.
 - [x] Remove only the unused import; no rendering behavior or API changes.
-- [ ] Run `gofmt -w render/render.go`.
-- [ ] Run `go test ./render` and `go test ./... -json -timeout=300s`.
-- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands; no local test pass is claimed.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the current main revision.
+- [ ] Run `gofmt -w render/render.go` and `go test ./render`.
+- **Status: FULL SUITE PASSED (user-reported); focused package test and formatting status not independently verified.** The GitHub editing connection cannot execute Go commands.
 
 
 ## Increment 4712 — SVG font attributes reject XML 1.0 control characters (2026-12-27)
@@ -12262,6 +12262,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend the existing malformed-UTF-8 font-name regression with forbidden XML 1.0 C0 controls (U+0001, U+000B, U+001F).
 - [x] Verify the sanitizer substitutes each forbidden control with U+FFFD and keeps valid tab, LF, and CR characters round-trippable through numeric XML character references.
 - [x] Parse the generated attribute with Go's XML decoder and assert the complete decoded value, including supplementary-plane Unicode.
-- [ ] Run gofmt on `render/render_test.go`.
-- [ ] Run the focused SVG XML attribute test, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
-- **Status: TEST EXTENDED / VALIDATION PENDING.** The existing production sanitizer already performs the XML 1.0 filtering; this increment closes a regression gap. GitHub source editing does not execute Go commands, so no test pass is claimed.
+- [x] Run `go test ./... -json -timeout=300s` (user-reported all tests passed on the resulting main revision).
+- [ ] Run `gofmt -w render/render_test.go`, the focused SVG XML attribute test, and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.** The existing production sanitizer already performs the XML 1.0 filtering; this increment closes a regression gap.
