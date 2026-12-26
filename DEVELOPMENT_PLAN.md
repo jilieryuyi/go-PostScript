@@ -1857,3 +1857,12 @@ Increment 4573 adds zero-length dash-entry geometry coverage for both flattened 
 - This adds an end-to-end EPS-level cross-backend regression on top of the graphics-level flattened/native phase tests.
 - Validation: the user-reported full Go test pass preceded this increment. The new renderer test has not been independently executed here; raster scanline placement and serialized run-count assertions must be confirmed by rerunning `go test ./... -json -timeout=300s`.
 - Next: broaden EPS fixture parity from zero-entry phase boundaries to mixed joins/caps and transformed paths, then add pixel/vector golden comparisons where stable.
+
+
+## Increment 4583 — dashed EPS caps, joins, and affine CTM
+
+- Added `TestRenderEPSDashedCornerPreservesCapJoinAndAffineCTMAcrossBackends`, an EPS fixture whose first dash crosses a polyline corner under a sheared/translated CTM.
+- Raster output is compared against a butt-cap/miter-join variant to ensure cap/join changes affect painted pixels. SVG assertions cover square caps, bevel joins, the affine transform, and explicit dash geometry. PDF assertions cover cap/join operators, the formatted affine CTM, and absence of a native dash operator.
+- Tightened PDF operator assertions to compare the serializer's six-decimal numeric representation rather than unformatted numeric tokens.
+- Validation: user-reported `go test ./... -json -timeout=300s` passed before these additions. The new renderer test has not been independently executed here; rerun the full suite and address any output-format or pixel expectation mismatches.
+- Next: extend this EPS fixture family to round caps/joins and reflected/non-uniform transforms, then compare stable raster bounds and vector path geometry across backends.
