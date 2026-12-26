@@ -17762,3 +17762,12 @@ The initial inventory note overstated the object package production-file count. 
 - The user reports the full `go test ./... -json -timeout=300s` suite passed with the nested-clip assertions before this whitespace-only follow-up.
 - Formatting-only follow-up commit requires CI confirmation; no local Go command was executed in this GitHub connector session.
 - The nested-clip test still asserts two EPS clip regions, chained SVG clipPath references, two PDF W n operators, and raster pixel containment.
+
+## 2026-12-27 — Increment 4595: affine mixed-rule three-level clipping
+
+- Extended `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends` with a third active clip after its nonzero `clip` and even-odd `eoclip`.
+- The added `rectclip` intersects the sheared dashed stroke while preserving a nonempty portion of the path.
+- SVG now must emit three clipPath definitions and two chaining references.
+- PDF now must emit exactly two nonzero `W n` and one even-odd `W* n` clip operators.
+- Raster still checks that the rendered stroke is nonempty and bounded by the active clips.
+- The user's reported full-suite pass was before this new regression extension; this increment is pending fresh validation.
