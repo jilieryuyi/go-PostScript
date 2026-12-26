@@ -12211,3 +12211,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Updated mixed-precision expectations in dash, combined fill/stroke, repository EPS fixture, and page-local SVG tests; PDF numeric expectations remain unchanged.
 - [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: TEST EXPECTATIONS SYNCHRONIZED / VALIDATION PENDING.** The latest user-reported suite had eight failures; no post-edit test pass is claimed.
+
+
+## Increment 4708 — synchronize SVG showpage dash coordinate precision (2026-12-27)
+
+- [x] Updated `TestVectorBackendsPreserveStrokeDashAcrossShowPage` to expect nine fractional digits for SVG path Y coordinates, matching the SVG path serializer.
+- [x] Kept PDF dash coordinate expectations at six fractional digits; PDF serialization is unchanged.
+- [ ] Run focused showpage dash test, full Go test suite, and go vet.
+- **Status: VALIDATION PENDING.** The latest user-reported failure is an SVG test expectation mismatch, not evidence of lost dash phase: the emitted first dash segment is present with the correct geometry.
