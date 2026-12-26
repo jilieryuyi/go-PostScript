@@ -31090,3 +31090,5 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run selector tests, PDF and raster page-selection regressions, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to Increment 4730; this parser optimization needs a fresh run.
 - **Expected benefit:** Avoids quadratic CPU growth when parsing selectors containing many disjoint page ranges without changing the public selection syntax or output order.
+
+- Follow-up hardening: overlap detection tracks the maximum end of all preceding sorted ranges, so a long enclosing interval cannot hide overlap with later nested ranges; covered by `1-10,2-3,4-5`.
