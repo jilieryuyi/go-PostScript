@@ -1,3 +1,12 @@
+## Increment 4778 — define unknown custom glyph behavior across PDF and SVG (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
+- Add an end-to-end EPS regression that assigns a legal custom glyph name absent from the renderer's Unicode glyph list to an encoded character and renders the same source through both vector backends.
+- For PDF, assert the font Differences array retains the glyph name and the original encoded text byte remains intact, while no fabricated ToUnicode mapping or CMap is emitted.
+- For SVG, assert conversion fails with `ErrInvalidOptions` rather than silently substituting or emitting incorrect Unicode text. This documents the intentional backend distinction: PDF can preserve a font glyph name without extraction metadata, while SVG text output requires a Unicode decoding.
+- Existing tests covered helper-level SVG rejection and PDF lower-level handling; this increment connects both policies to the full PostScript conversion path. Production code is unchanged.
+- **Validation:** regression committed on `main`; this GitHub editing session cannot execute Go. The user's full-suite pass is a baseline for the parent revision only. Run `go test ./render -run TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: END-TO-END CROSS-BACKEND REGRESSION ADDED / EXECUTION PENDING.**
 ## Increment 4777 — preserve explicit .notdef through end-to-end PDF conversion (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
