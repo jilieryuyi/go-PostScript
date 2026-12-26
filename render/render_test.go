@@ -6264,6 +6264,37 @@ func TestBuildPDFWithFontResourcesSupportsConcurrentCallerResourceReuse(t *testi
 	}
 }
 
+func TestBuildPDFWithFontResourcesErrRejectsInvalidPageDimensions(t *testing.T) {
+	invalid := []struct {
+		name   string
+		width  float64
+		height float64
+	}{
+		{name: "zero width", width: 0, height: 10},
+		{name: "zero height", width: 10, height: 0},
+		{name: "negative width", width: -1, height: 10},
+		{name: "negative height", width: 10, height: -1},
+		{name: "NaN width", width: math.NaN(), height: 10},
+		{name: "NaN height", width: 10, height: math.NaN()},
+		{name: "positive infinite width", width: math.Inf(1), height: 10},
+		{name: "negative infinite height", width: 10, height: math.Inf(-1)},
+	}
+	for _, test := range invalid {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, err := buildPDFWithFontResourcesErr(nil, test.width, test.height, nil, nil)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("error = %v; want ErrInvalidOptions", err)
+			}
+			if len(pdf) != 0 {
+				t.Fatalf("invalid page dimensions produced %d PDF bytes", len(pdf))
+			}
+			if got := buildPDFWithFontResources(nil, test.width, test.height, nil, nil); len(got) != 0 {
+				t.Fatalf("compatibility wrapper produced %d PDF bytes for invalid page dimensions", len(got))
+			}
+		})
+	}
+}
+
 func TestBuildPDFWithFontResourcesErrPreservesValidationErrors(t *testing.T) {
 	tests := []struct {
 		name    string
