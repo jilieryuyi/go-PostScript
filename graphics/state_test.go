@@ -2568,6 +2568,75 @@ func TestImageOperationsReturnDetachedPixelsAndPreserveSequence(t *testing.T) {
 }
 
 
+func TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance(t *testing.T) {
+	newState := func(t *testing.T, font Font) (*State, *raster.Surface) {
+		t.Helper()
+		surface, err := raster.NewSurface(64, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := state.SetFont(font); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(10, 20); err != nil {
+			t.Fatal(err)
+		}
+		return state, surface
+	}
+
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	encoding['B'] = "notARealGlyph"
+	font = font.WithEncoding(encoding)
+	state, surface := newState(t, font)
+	displacements := []Point{{X: 1}, {X: 2}, {X: 3}}
+	if err := state.ShowWithDisplacements([]byte("ABC"), displacements); err != nil {
+		t.Fatalf("ShowWithDisplacements with an unknown middle glyph: %v", err)
+	}
+
+	operations := state.TextOperations()
+	if len(operations) != 3 {
+		t.Fatalf("xshow operations = %+v; want three source-preserving glyph events", operations)
+	}
+	wantOrigins := []Point{{X: 10, Y: 20}, {X: 17.67, Y: 20}, {X: 19.67, Y: 20}}
+	for index, want := range wantOrigins {
+		if math.Abs(operations[index].Origin.X-want.X) > 1e-9 || math.Abs(operations[index].Origin.Y-want.Y) > 1e-9 {
+			t.Errorf("xshow glyph %d origin = %+v; want %+v", index, operations[index].Origin, want)
+		}
+	}
+	if got := []string{operations[0].Text, operations[1].Text, operations[2].Text}; !reflect.DeepEqual(got, []string{"A", "B", "C"}) {
+		t.Fatalf("xshow source text events = %q; want [A B C]", got)
+	}
+	position, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(position.X-29.34) > 1e-9 || math.Abs(position.Y-20) > 1e-9 {
+		t.Fatalf("xshow final position = %+v; want (29.34,20)", position)
+	}
+
+	baseline, baselineSurface := newState(t, font.WithEncoding(standardEncodingGlyphNames))
+	if err := baseline.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+	if err := baseline.MoveTo(19.67, 20); err != nil {
+		t.Fatal(err)
+	}
+	if err := baseline.Show([]byte("C")); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+		t.Fatal("unknown xshow glyph changed raster output")
+	}
+}
+
 func TestAShowAppliesCharacterDisplacementBetweenGlyphs(t *testing.T) {
 	surface, err := raster.NewSurface(64, 32)
 	if err != nil { t.Fatal(err) }
