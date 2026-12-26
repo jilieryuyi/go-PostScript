@@ -2,11 +2,14 @@ package render
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"fmt"
+	"image/color"
 	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 func TestSharePDFPageImageSamplesReusesOnlyIdenticalResources(t *testing.T) {
@@ -212,6 +215,107 @@ func TestBuildVectorPagesPDFSharesOnlyIdenticalAlphaStates(t *testing.T) {
 	}
 }
 
+
+func TestValidatePDFRasterPageStructureAllowsIdenticalSharedSoftMasks(t *testing.T) {
+	maskDigest := sha256.Sum256([]byte{32, 96})
+	first := pdfRasterPage{
+		width: 2, height: 1, imageObject: 5, maskObject: 6,
+		pageObject: 3, contentObject: 4, maskDigest: maskDigest,
+	}
+	second := pdfRasterPage{
+		width: 2, height: 1, imageObject: 9, maskObject: 6,
+		pageObject: 7, contentObject: 8, maskDigest: maskDigest,
+	}
+	if err := validatePDFRasterPageStructure([]pdfRasterPage{first, second}, 9); err != nil {
+		t.Fatalf("identical raster soft masks should be shareable: %v", err)
+	}
+	t.Run("different alpha samples", func(t *testing.T) {
+		mismatch := second
+		mismatch.maskDigest = sha256.Sum256([]byte{32, 128})
+		if err := validatePDFRasterPageStructure([]pdfRasterPage{first, mismatch}, 9); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFRasterPageStructure error = %v; want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("different dimensions", func(t *testing.T) {
+		mismatch := second
+		mismatch.width, mismatch.height = 1, 2
+		if err := validatePDFRasterPageStructure([]pdfRasterPage{first, mismatch}, 9); err != ErrInvalidOptions {
+			t.Fatalf("validatePDFRasterPageStructure error = %v; want ErrInvalidOptions", err)
+		}
+	})
+}
+
+func TestBuildRasterPagesPDFSharesSoftMasksAcrossDifferentImages(t *testing.T) {
+	first, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.RGBA().Set(0, 0, color.NRGBA{R: 220, G: 30, B: 40, A: 128})
+	first.RGBA().Set(1, 0, color.NRGBA{R: 180, G: 70, B: 90, A: 200})
+	second.RGBA().Set(0, 0, color.NRGBA{R: 20, G: 210, B: 80, A: 128})
+	second.RGBA().Set(1, 0, color.NRGBA{R: 60, G: 140, B: 230, A: 200})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 1)
+	if err != nil {
+		t.Fatalf("buildRasterPagesPDF: %v", err)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 3 {
+		t.Fatalf("serialized raster image and soft-mask objects = %d; want 3", got)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("endobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageObject := func(pageObject int, resourceName string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		needle := "/" + resourceName + " "
+		at := strings.Index(body, needle)
+		if at < 0 {
+			t.Fatalf("page object %d has no image resource %s", pageObject, needle)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len(needle):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image reference: %v", err)
+		}
+		return object
+	}
+	softMaskObject := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		at := strings.Index(body, "/SMask ")
+		if at < 0 {
+			t.Fatalf("image object %d has no soft mask", imageObject)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at+len("/SMask "):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse soft-mask reference: %v", err)
+		}
+		return object
+	}
+	imageA := pageImageObject(3, "Im1")
+	imageB := pageImageObject(5, "Im2")
+	if imageA == imageB {
+		t.Fatalf("different raster image samples unexpectedly share image object %d", imageA)
+	}
+	if maskA, maskB := softMaskObject(imageA), softMaskObject(imageB); maskA != maskB {
+		t.Fatalf("identical raster alpha planes use soft masks %d and %d; want sharing", maskA, maskB)
+	}
+}
 
 func TestValidatePDFObjectAllocationsChecksSharedSoftMaskIdentity(t *testing.T) {
 	page := func(pageObject, contentObject, imageObject int, width, height int, alpha []byte) pdfVectorPageResources {

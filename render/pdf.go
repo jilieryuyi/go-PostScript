@@ -2210,6 +2210,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 type pdfRasterPage struct {
 	width, height int
 	rgb, alpha []byte
+	maskDigest [32]byte
 	imageObject, maskObject, pageObject, contentObject int
 }
 
@@ -2231,50 +2232,78 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 	if objectCount < 2 || objectCount > maxObjectCount {
 		return ErrInvalidOptions
 	}
-	seen := make([]bool, objectCount+1)
-	mark := func(number int) error {
-		if number < 3 || number > objectCount || seen[number] {
+	const (
+		rasterObjectExclusive byte = iota + 1
+		rasterObjectImage
+		rasterObjectSoftMask
+	)
+	owners := make([]byte, objectCount+1)
+	markExclusive := func(number int) error {
+		if number < 3 || number > objectCount || owners[number] != 0 {
 			return ErrInvalidOptions
 		}
-		seen[number] = true
+		owners[number] = rasterObjectExclusive
+		return nil
+	}
+	markShared := func(number int, kind byte) error {
+		if number < 3 || number > objectCount {
+			return ErrInvalidOptions
+		}
+		if owners[number] == 0 {
+			owners[number] = kind
+			return nil
+		}
+		if owners[number] != kind || kind == rasterObjectExclusive {
+			return ErrInvalidOptions
+		}
 		return nil
 	}
 	type rasterResource struct {
 		width, height int
 		maskObject int
 	}
+	type rasterSoftMask struct {
+		width, height int
+		digest [32]byte
+	}
 	resources := make(map[int]rasterResource, len(pages))
+	softMasks := make(map[int]rasterSoftMask, len(pages))
 	for _, page := range pages {
 		if page.width <= 0 || page.height <= 0 {
 			return ErrInvalidOptions
 		}
-		if err := mark(page.pageObject); err != nil {
+		if err := markExclusive(page.pageObject); err != nil {
 			return err
 		}
-		if err := mark(page.contentObject); err != nil {
+		if err := markExclusive(page.contentObject); err != nil {
 			return err
 		}
-		if page.imageObject < 3 || page.imageObject > objectCount {
-			return ErrInvalidOptions
+		if err := markShared(page.imageObject, rasterObjectImage); err != nil {
+			return err
 		}
 		if existing, ok := resources[page.imageObject]; ok {
 			if existing.width != page.width || existing.height != page.height || existing.maskObject != page.maskObject {
 				return ErrInvalidOptions
 			}
-			continue
-		}
-		resources[page.imageObject] = rasterResource{width: page.width, height: page.height, maskObject: page.maskObject}
-		if err := mark(page.imageObject); err != nil {
-			return err
+		} else {
+			resources[page.imageObject] = rasterResource{width: page.width, height: page.height, maskObject: page.maskObject}
 		}
 		if page.maskObject != 0 {
-			if err := mark(page.maskObject); err != nil {
+			if err := markShared(page.maskObject, rasterObjectSoftMask); err != nil {
 				return err
+			}
+			candidate := rasterSoftMask{width: page.width, height: page.height, digest: page.maskDigest}
+			if existing, ok := softMasks[page.maskObject]; ok {
+				if existing != candidate {
+					return ErrInvalidOptions
+				}
+			} else {
+				softMasks[page.maskObject] = candidate
 			}
 		}
 	}
 	for number := 3; number <= objectCount; number++ {
-		if !seen[number] {
+		if owners[number] == 0 {
 			return ErrInvalidOptions
 		}
 	}
@@ -2412,6 +2441,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	pages := make([]pdfRasterPage, len(surfaces))
 	nextObject := 3
 	resourceObjects := make(map[[32]byte]pdfRasterPage, len(surfaces))
+	sharedSoftMasks := make(map[[32]byte]int, len(surfaces))
 	for i, surface := range surfaces {
 		if surface == nil || surface.RGBA() == nil || surface.Bounds().Empty() {
 			return nil, ErrInvalidOptions
@@ -2431,13 +2461,25 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		if resource, ok := resourceObjects[digest]; ok {
 			pages[i].imageObject = resource.imageObject
 			pages[i].maskObject = resource.maskObject
+			pages[i].maskDigest = resource.maskDigest
 			continue
 		}
 		pages[i].imageObject = nextObject
 		nextObject++
 		if hasTransparency {
-			pages[i].maskObject = nextObject
-			nextObject++
+			alphaDigest, ok := pdfImagePixelsAlphaDigest(surface.RGBA())
+			if !ok {
+				return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, ErrInvalidOptions)
+			}
+			pages[i].maskDigest = alphaDigest
+			maskKey := pdfImageResourceDigestParts(pages[i].width, pages[i].height, true, sha256.Sum256(nil), alphaDigest)
+			if maskObject, exists := sharedSoftMasks[maskKey]; exists {
+				pages[i].maskObject = maskObject
+			} else {
+				pages[i].maskObject = nextObject
+				nextObject++
+				sharedSoftMasks[maskKey] = pages[i].maskObject
+			}
 		}
 		resourceObjects[digest] = pages[i]
 	}
@@ -2491,6 +2533,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	kids.WriteString(" ]")
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
 	writtenImageObjects := make(map[int]struct{}, len(resourceObjects))
+	writtenSoftMaskObjects := make(map[int]struct{}, len(sharedSoftMasks))
 	for index, page := range pages {
 		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
@@ -2498,11 +2541,11 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		writeObjectString(page.pageObject, pageObject)
 		writeContentStream(page.contentObject, content)
 
+		pixels := surfaces[index].RGBA()
+		if !validPDFRGBAPixelBuffer(pixels) {
+			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, ErrInvalidOptions)
+		}
 		if _, alreadyWritten := writtenImageObjects[page.imageObject]; !alreadyWritten {
-			pixels := surfaces[index].RGBA()
-			if !validPDFRGBAPixelBuffer(pixels) {
-				return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, ErrInvalidOptions)
-			}
 			maskEntry := ""
 			if page.maskObject != 0 {
 				maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
@@ -2511,13 +2554,16 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			if err := writeCompressedPDFRasterImageObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", pixels); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page image: %w", err)
 			}
-			if page.maskObject != 0 {
+			writtenImageObjects[page.imageObject] = struct{}{}
+		}
+		if page.maskObject != 0 {
+			if _, alreadyWritten := writtenSoftMaskObjects[page.maskObject]; !alreadyWritten {
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
 				if err := writeCompressedPDFRasterAlphaObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", pixels); err != nil {
 					return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 				}
+				writtenSoftMaskObjects[page.maskObject] = struct{}{}
 			}
-			writtenImageObjects[page.imageObject] = struct{}{}
 		}
 	}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
@@ -2617,6 +2663,38 @@ func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, al
 	var digest [32]byte
 	copy(digest[:], hash.Sum(nil))
 	return digest
+}
+
+func pdfImagePixelsAlphaDigest(pixels *image.RGBA) ([32]byte, bool) {
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return [32]byte{}, false
+	}
+	bounds := pixels.Bounds()
+	hasAlpha := false
+	for y := bounds.Min.Y; y < bounds.Max.Y && !hasAlpha; y++ {
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for x := 0; x < bounds.Dx(); x++ {
+			if pixels.Pix[rowOffset+x*4+3] != 255 {
+				hasAlpha = true
+				break
+			}
+		}
+	}
+	if !hasAlpha {
+		return [32]byte{}, false
+	}
+	hash := sha256.New()
+	row := make([]byte, bounds.Dx())
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for x := 0; x < bounds.Dx(); x++ {
+			row[x] = pixels.Pix[rowOffset+x*4+3]
+		}
+		_, _ = hash.Write(row)
+	}
+	var digest [32]byte
+	copy(digest[:], hash.Sum(nil))
+	return digest, true
 }
 
 func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
