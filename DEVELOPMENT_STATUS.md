@@ -3744,3 +3744,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Forces selected page 2 through the compact absolute-origin canvas with explicit 44×44 output sizing and `MaxPixels: 1024`, while comparing PNG/JPEG bytes against full rendering at identical dimensions.
 - Commit: `7d0473b55a961aa94bfbbb073597c49308db56bb`.
 - The user's full-suite pass applies to the parent revision (Increment 4533), not this new regression. Focused/full tests and `go vet ./...` remain pending.
+
+## Validation update — Increment 4534
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4534 was committed, including compact selected-page rendering with explicit output dimensions.
+- This is user-reported and was not independently executed in this GitHub-only session. `go vet ./...` and independent visual checks remain outstanding.
+
+## Increment 4535 — device-space page bounds rounding and validation
+
+- **Status: REGRESSION TESTS COMMITTED; VALIDATION PENDING.**
+- Added `TestPageBoundsToDeviceRectRoundsOutwardAtPixelEdges` and `TestPageBoundsToDeviceRectRejectsInvalidAndOverflowingGeometry` in `render/render_test.go`.
+- Covers exact pixel edges, fractional expansion, negative absolute origins, invalid geometry, and integer-coordinate overflow rejection.
+- Test commit: `a96ff14757968c46f9f908e4657b2c9c319bf52f`; corrected fractional expectation commit: `32b394ed2ead57be45f62815233f8eee68dfba12`.
+- The user's full-suite pass applies to Increment 4534, not these new regressions. Focused/full tests and `go vet ./...` remain pending.
