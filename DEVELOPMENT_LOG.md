@@ -17131,3 +17131,12 @@ The initial inventory note overstated the object package production-file count. 
 - Strengthened `TestRenderAffineDashedEPSFixtureAcrossBackends` to classify every non-transparent PNG pixel and require the actual rasterized stroke to be pure red, matching the fixture's `1 0 0 setrgbcolor` command. The prior assertion only established that some pixels were painted and could not detect a wrong-color raster regression.
 - User reports the full Go test suite passed on parent commit db4a093. This stricter pixel assertion has not yet been executed; validate the focused integration test and full suite on this revision.
 - Next: extend pixel-level assertions to dash gaps and clip boundaries using observed fixture geometry, then compare equivalent SVG/PDF paint semantics.
+
+
+## Increment 4565 — affine EPS dash-gap and clip-boundary raster assertions
+
+- Extended the checked-in affine dashed EPS cross-backend integration test with interior PNG samples for two expected red dash runs, the intervening transparent dash gap, and the stroke continuation removed by the transformed clipping path.
+- These pixel assertions complement the existing whole-image color classification: they distinguish actual dash/clip geometry from a merely nonempty, uniformly colored raster.
+- The fixture and conversion implementation are unchanged; this increment tightens externally observable raster fidelity checks.
+- **Validation pending:** GitHub-only editing cannot execute Go tests. Run `go test ./render -run '^TestRenderAffineDashedEPSFixtureAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`. If a sample falls on a backend-specific rasterization boundary, inspect the decoded fixture and move only that sample to a stable interior pixel.
+- Next: assert SVG and PDF dash phase/segment geometry for the same EPS source rather than checking only the presence of stroke and clipping operators.
