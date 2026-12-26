@@ -31092,3 +31092,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Expected benefit:** Avoids quadratic CPU growth when parsing selectors containing many disjoint page ranges without changing the public selection syntax or output order.
 
 - Follow-up hardening: overlap detection tracks the maximum end of all preceding sorted ranges, so a long enclosing interval cannot hide overlap with later nested ranges; covered by `1-10,2-3,4-5`.
+
+
+## Increment 4733 — avoid sparse page-selection index over-allocation
+
+- [x] Size PNG/JPEG explicit-selection index slices from the number of pages actually encoded, not the highest requested page number.
+- [x] Preserve caller-specified range ordering and the existing all-pages sorting behavior.
+- [ ] Run focused page-selection tests, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass applies to the preceding revision; this change requires a fresh run.
+- **Expected benefit:** A sparse selection such as a single high-numbered page no longer reserves an index slice proportional to that page number.
