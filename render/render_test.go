@@ -11386,9 +11386,6 @@ func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) 
 	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
 		t.Fatalf("font object definitions = %d; want 1", got)
 	}
-	if !strings.Contains(string(pdf), "/Aacute") {
-		t.Fatal("shared font object lost its canonical encoding differences")
-	}
 	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 2 {
 		t.Fatalf("image plus soft-mask XObject definitions = %d; want 2", got)
 	}
@@ -11443,6 +11440,9 @@ func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T
 	}
 	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
 		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if !strings.Contains(string(pdf), "/Differences [ 65 /Aacute ]") {
+		t.Fatal("shared font object lost its canonical encoding differences")
 	}
 	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
 		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
