@@ -4958,3 +4958,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended the existing page-selection containment test to cover both invalid boundaries.
 - The user reports `go test ./... -json -timeout=300s` passed on the prior revision, including Increment 4734. That result does not validate this new guard and its regression assertions.
 - Go tests, gofmt, and vet remain pending on the exact latest revision because this GitHub editing session has no Go execution environment.
+
+
+## 2026-12-27 — page-selection validation and fuzz coverage
+
+- The user reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4735's invalid-index guard and regression tests. Recorded as user-reported full-suite validation for Increment 4735.
+- Added `FuzzParsePageSelectionMaintainsRangeIndexInvariants` with seeds covering empty/all selection, ordinary and reordered ranges, sparse high pages, malformed selectors, overlap, whitespace, and MaxInt.
+- The fuzz target checks parser invariants, sorted non-overlapping range indexes, binary-search membership against a reference scan, and invalid-index rejection.
+- The fuzz target is a new change after the reported test run. It has **not** been executed in this GitHub-only session; focused fuzzing, full tests, gofmt, and vet remain pending on the exact revision.
