@@ -4333,3 +4333,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `f366baf7c140d0ca43122ac14e1810c8ca488ead`, confirming Increment 4621.
 - **Status: COMMITTED; VALIDATION PENDING** for the new regression on current HEAD.
 - Next: run focused and full tests, then extend reflected image-mask polarity/sample parity.
+
+
+## Increment 4623 — inverse-polarity reflected imagemask clipping (2026-12-27)
+
+- Added the false-polarity companion test for the reflected/sheared clipped EPS imagemask scenario from Increment 4622.
+- Keeps geometry, transform, clipping, and source mask bits identical; only the PostScript imagemask polarity changes. This makes polarity-specific backend regressions independently observable.
+- User-reported full-suite pass applies to parent HEAD `7b1648a61434a81d89a5a7d5c9103c008f887ba1`, confirming Increment 4622.
+- **Status: COMMITTED; VALIDATION PENDING** for the new false-polarity regression.
+- Next: run focused true/false polarity tests and full suite; then assert exact decoded soft-mask alpha samples.
