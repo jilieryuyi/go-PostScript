@@ -1,3 +1,13 @@
+## Increment 4478 — store canonical PDF font serialization data once
+
+- **Status:** IMPLEMENTATION AND SHARED-ENCODING REGRESSION TEST COMMITTED; USER-REPORTED PREVIOUS FULL SUITE PASSED; THIS INCREMENT REQUIRES VALIDATION.
+- Removed the per-page `serializedFonts` maps from `buildVectorPagesPDF`. Previously each page copied a map of full `pdfFontResource` values, including the fixed 256-entry encoding vector, even when identical font resources were deduplicated to one PDF font object.
+- Added a document-scoped `fontObjects` table keyed by the allocated PDF font object number. Each unique serialized font dictionary now stores its BaseFont, encoding vector/flag, ToUnicode bytes, and ToUnicode object number once. Per-page `pdfFontReference` entries continue to carry only the page-local resource name and object references.
+- Preserved collision-safe cross-page sharing: serialization keys still include BaseFont and encoding semantics, and ToUnicode digest matches are confirmed against complete CMap bytes.
+- Extended `TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages` to share a font with a custom Encoding Differences vector and assert that the canonical font dictionary retains it. Existing tests continue to cover distinct page-local font semantics, CMaps, deterministic allocation, caller ownership, and concurrent reuse.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. The GitHub editing environment cannot run Go tests, gofmt, or benchmarks; the new code has not been locally validated. No benchmark result is claimed.
+- **Next:** run the full suite, then run `BenchmarkBuildVectorPagesPDFFontResources -benchmem` at 4/64/256 pages for repeated and unique fonts. If validated, inspect remaining per-page alpha/resource bookkeeping for similarly avoidable retained metadata.
+
 ## Increment 4477 — compact canonical PDF image sample index
 
 - **Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; USER-REPORTED FULL TEST BASELINE PASSED BEFORE THIS CHANGE; NEW CHANGE REQUIRES VALIDATION.
