@@ -17140,3 +17140,12 @@ The initial inventory note overstated the object package production-file count. 
 - The fixture and conversion implementation are unchanged; this increment tightens externally observable raster fidelity checks.
 - **Validation pending:** GitHub-only editing cannot execute Go tests. Run `go test ./render -run '^TestRenderAffineDashedEPSFixtureAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`. If a sample falls on a backend-specific rasterization boundary, inspect the decoded fixture and move only that sample to a stable interior pixel.
 - Next: assert SVG and PDF dash phase/segment geometry for the same EPS source rather than checking only the presence of stroke and clipping operators.
+
+
+## Increment 4566 — compare real EPS dash geometry in SVG and PDF
+
+- Extended the affine dashed EPS integration test to parse emitted SVG XML, locate the red stroke path, and require at least three independent dash subpaths with paired move/line commands.
+- The PDF content stream is inspected after its clipping operator and before stroke paint; the test requires the same minimum number of independent dash segments and compares its count with SVG.
+- This verifies that both vector serializers preserve expanded dash geometry from the EPS source, including its non-zero dash phase, rather than merely emitting a generic stroke operation.
+- **Validation pending:** this GitHub-only session cannot execute Go tests. Run the focused affine EPS integration test, the full test suite, and vet on this revision.
+- Next: compare rendered vector output visually/reference-wise and fix production behavior only if a concrete mismatch is reproduced.
