@@ -3461,8 +3461,10 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 			if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
 				return nil, nil, nil, ErrInvalidOptions
 			}
-			fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\n/%s Do\nQ\n",
-				imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY, name)
+			fmt.Fprintf(&content, "%s %s %s %s %s %s cm\n/%s Do\nQ\n",
+				pdfFormatMatrixNumber(imageMatrix.A), pdfFormatMatrixNumber(imageMatrix.B),
+				pdfFormatMatrixNumber(imageMatrix.C), pdfFormatMatrixNumber(imageMatrix.D),
+				pdfFormatMatrixNumber(imageMatrix.TX), pdfFormatMatrixNumber(imageMatrix.TY), name)
 			continue
 		}
 		if event.text != nil {
