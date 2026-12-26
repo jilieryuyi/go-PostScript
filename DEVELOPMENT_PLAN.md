@@ -6490,3 +6490,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Asserts six exact pixels in PNG and SVG embedded PNG, JPEG with lossy tolerance, and exact PDF DeviceRGB image-stream samples.
 - Test commit: `8292e6aed32c6ffe611419e119bde877389638b7`.
 - Validation: user-reported full-suite run reported only the packed 2-bit RGB regression as failing; this 4-bit odd-width regression was not listed among failures. Treat as passing in that run, while awaiting rerun after the shared Decode rounding change.
+
+
+## Increment 4266 — packed RGB SVG source-coordinate coverage (2026-12-26)
+
+- The user's latest reported run still shows the pre-fix 2-bit RGB SVG sampling coordinates and pre-fix half-step output (the reported labels remain canvas coordinates such as 16,16 and 48,16). Current `main` already contains the Decode quantization and 2×2 source-coordinate fixes from `b991f5c3f00fd04ea76e2786b76d000a1644d86e` and `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61`; therefore that result does not validate those commits.
+- The same run exposed that the 4-bit RGB SVG regression still used canvas coordinates. Updated it to assert the embedded PNG is 3×2 and sample source coordinates (0..2, 0..1).
+- Fix commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
+- Validation: pending. Run tests against latest `main`, not an earlier checkout.
