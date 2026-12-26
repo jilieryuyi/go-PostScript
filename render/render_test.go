@@ -20327,7 +20327,10 @@ func TestDocumentRasterGeometryMatchesSeparateBoundsAndScaleCalculations(t *test
 func TestDocumentRasterGeometryFallsBackForInvalidPageBounds(t *testing.T) {
 	documentBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
 	invalid := document.Box{LLX: math.NaN(), LLY: 0, URX: 10, URY: 10}
-	info := document.Info{PageDetails: []document.Page{{BoundingBox: &invalid}}}
+	info := document.Info{
+		BoundingBox: &documentBounds,
+		PageDetails: []document.Page{{BoundingBox: &invalid}},
+	}
 	bounds, scaleX, scaleY, err := documentRasterGeometry(info, documentBounds, Options{})
 	if err != nil {
 		t.Fatalf("documentRasterGeometry with invalid page-local bounds: %v", err)
