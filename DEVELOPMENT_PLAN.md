@@ -6305,3 +6305,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Next implementation task: add a non-orthogonal (shear plus nonuniform scale) image-matrix fixture and compare the composed image-to-page transform numerically across SVG and PDF, while checking the decoded image samples remain unchanged. Extend the existing asymmetric-image test area in `render/render_test.go` rather than creating a new test file.
 - Validation: full-suite pass is user-reported for the current local checkout; no Go runtime is available through this GitHub editing session, so no new focused or full test execution is claimed here.
 - Status: SVG regression validation confirmed by user; all four conversion backends remain PARTIAL. This increment is a planning/validation record, not a new renderer implementation.
+
+
+## Increment 4250 — add sheared, nonuniform EPS image-matrix regression (2026-12-26)
+
+- [x] Added `TestRenderEPSShearedNonUniformImageMatrixAcrossBackends` in `render/render_test.go` using an invertible matrix with both shear and unequal axis scales: `[2 0.5 1 3 0 0]`.
+- [x] Assert the six SVG image-transform components numerically, including the page Y-axis conversion; assert the PDF image matrix numerically after source-pixel width/height scaling and cross-check it against the SVG transform.
+- [x] Verify embedded SVG PNG samples and the decoded PDF DeviceGray stream retain the original four source samples; also exercise PNG rendering and decode its output.
+- Validation: code and expected affine components were reviewed against `graphics.State.drawImageChannels`, SVG image serialization, and PDF image XObject serialization. Go tests have not been run in this GitHub-only session; do not treat this increment as test-passing until the focused test and `go test ./... -json -timeout=300s` are run in the local Go workspace.
+- Commits: test `0cfe903d71cae094516eddb5d0598d7f7f64d9eb`; fixture newline correction `8463124294f668edf18ba102daf0381773e6c2fc`.
+- Status: this is a regression-test addition, not a renderer behavior change. PNG/JPG/SVG/PDF conversion capabilities remain PARTIAL.
+- Next: run the focused test and full suite; fix any failing matrix expectation or backend defect before adding further geometry cases.
