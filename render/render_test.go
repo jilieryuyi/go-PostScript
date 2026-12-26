@@ -15906,6 +15906,55 @@ showpage
 	}
 }
 
+func TestRenderPDFPageSelectionPreservesLigatureToUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 60
+%%EndComments
+%%Page: ffi 1
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+%%Page: ffl 2
+/Helvetica findfont dup /Encoding get dup 65 /f_f_l put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+%%EOF
+`)
+	for _, selection := range []struct {
+		page, glyphName, mapping, otherGlyphName, otherMapping string
+	}{
+		{page: "1", glyphName: "/f_f_i", mapping: "<41> <006600660069>", otherGlyphName: "/f_f_l", otherMapping: "<41> <00660066006C>"},
+		{page: "2", glyphName: "/f_f_l", mapping: "<41> <00660066006C>", otherGlyphName: "/f_f_i", otherMapping: "<41> <006600660069>"},
+	} {
+		t.Run("page_"+selection.page, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, selection.page)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%s): %v", selection.page, err)
+			}
+			if info.Pages != 1 {
+				t.Fatalf("selected PDF pages = %d; want 1", info.Pages)
+			}
+			pdf := output.String()
+			if got := strings.Count(pdf, "/Type /Font"); got != 1 {
+				t.Fatalf("selected PDF font objects = %d; want 1", got)
+			}
+			if got := strings.Count(pdf, "/ToUnicode "); got != 1 {
+				t.Fatalf("selected PDF ToUnicode references = %d; want 1", got)
+			}
+			if !strings.Contains(pdf, selection.glyphName) || !strings.Contains(pdf, selection.mapping) {
+				t.Errorf("selected page %s is missing ligature glyph/Unicode mapping %q / %q", selection.page, selection.glyphName, selection.mapping)
+			}
+			if strings.Contains(pdf, selection.otherGlyphName) || strings.Contains(pdf, selection.otherMapping) {
+				t.Errorf("selected page %s contains the other page's ligature mapping %q / %q", selection.page, selection.otherGlyphName, selection.otherMapping)
+			}
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionPreservesSelectedPageBounds(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
