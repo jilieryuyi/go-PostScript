@@ -17430,3 +17430,11 @@ The initial inventory note overstated the object package production-file count. 
 - The combined reflected/sheared test also rendered only one visible PNG color. Matrix analysis showed the image footprint extended partly outside the EPS page bounds. Updated the matrix translation from `[-2 0.5 1 3 4 0]` to `[-2 0.5 1 3 4 -3]`, retaining the affine linear transform (including reflection, shear, and non-uniform scale) while moving the image into the page.
 - Production renderer code unchanged. Commit: `4494240e246bb7c99efc55882a3c822da61aeb90`.
 - **Validation: PENDING.** No claim that focused or full tests pass until results are returned from the updated HEAD.
+
+## 2026-12-27 — Increment 4619: enlarge reflected/sheared image footprint
+
+- User reported that Increment 4618 still failed because the combined reflected/sheared RGB PNG contained only one distinct color. The translation-only change did not sufficiently enlarge the inverse-mapped 2×2 image footprint for raster pixel-center sampling.
+- Updated the fixture matrix to `[-0.5 0.125 0.25 0.75 2 -2.5]`. The linear coefficients preserve a negative determinant, shear, and unequal axis scaling; the image footprint spans multiple device pixels and remains within the 8×8 EPS page.
+- Kept source samples and the meaningful multi-color assertion unchanged. Production renderer untouched.
+- Commit: `ab439146bfe058da342c688f733ca5ece6072c07`.
+- **Validation: PENDING.** The new focused test and full suite have not yet been run.
