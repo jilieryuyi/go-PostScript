@@ -32,6 +32,18 @@ func (writer svgContextWriter) Write(data []byte) (int, error) {
 	return writer.writer.Write(data)
 }
 
+func (writer svgContextWriter) WriteString(value string) (int, error) {
+	if writer.ctx != nil {
+		if err := writer.ctx.Err(); err != nil {
+			return 0, err
+		}
+	}
+	if stringWriter, ok := writer.writer.(io.StringWriter); ok {
+		return stringWriter.WriteString(value)
+	}
+	return writer.writer.Write([]byte(value))
+}
+
 // RenderSVG writes one page of supported vector and image operations as SVG.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
