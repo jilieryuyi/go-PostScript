@@ -219,6 +219,54 @@ func TestRenderEPSRectClipWithShearedCTMAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSRectClipWithRotatedCTMAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+[0 1 -1 0 12 0] concat
+2 2 4 4 rectclip
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	inside := color.RGBAModel.Convert(decoded.At(8, 11)).(color.RGBA)
+	if inside != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("pixel inside rotated rectclip = %+v; want opaque red", inside)
+	}
+	outside := color.RGBAModel.Convert(decoded.At(3, 11)).(color.RGBA)
+	if outside.A != 0 {
+		t.Fatalf("pixel outside rotated rectclip = %+v; want transparent", outside)
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if !strings.Contains(svg.String(), "<clipPath id=") {
+		t.Fatalf("SVG omitted rotated rectangle clip: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsString(operators, "W") {
+		t.Fatalf("PDF omitted nonzero rotated rectangle clipping operator: %v", operators)
+	}
+}
+
 func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
