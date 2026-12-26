@@ -2345,6 +2345,75 @@ func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
     if position != (Point{X:1, Y:1}) { t.Fatalf("nonpainting glyph advanced text position: %+v", position) }
 }
 
+func TestShowUnknownGlyphBetweenKnownGlyphsDoesNotPaintOrAdvance(t *testing.T) {
+	newState := func(t *testing.T, font Font) (*State, *raster.Surface) {
+		t.Helper()
+		surface, err := raster.NewSurface(32, 24)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := state.SetFont(font); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(2, 18); err != nil {
+			t.Fatal(err)
+		}
+		return state, surface
+	}
+
+	font, err := NewFont("Helvetica", Matrix{A: 0.012, D: -0.012})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := standardEncodingGlyphNames
+	encoding['B'] = "notARealGlyph"
+	unknownState, unknownSurface := newState(t, font.WithEncoding(encoding))
+	if err := unknownState.Show([]byte("ABC")); err != nil {
+		t.Fatalf("Show with an unknown middle glyph: %v", err)
+	}
+
+	baselineState, baselineSurface := newState(t, font)
+	if err := baselineState.Show([]byte("AC")); err != nil {
+		t.Fatalf("Show known glyphs without the unknown middle glyph: %v", err)
+	}
+	if !bytes.Equal(unknownSurface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+		t.Fatal("unknown middle glyph changed raster output")
+	}
+
+	unknownOperations := unknownState.TextOperations()
+	if len(unknownOperations) != 3 {
+		t.Fatalf("unknown-glyph text operations = %+v; want three source-preserving events", unknownOperations)
+	}
+	if got := []string{unknownOperations[0].Text, unknownOperations[1].Text, unknownOperations[2].Text}; !reflect.DeepEqual(got, []string{"A", "B", "C"}) {
+		t.Fatalf("source text events = %q; want [A B C]", got)
+	}
+	advanceA, err := font.StringWidth([]byte("A"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantMiddleOrigin := Point{X: 2 + advanceA.X, Y: 18 + advanceA.Y}
+	for index, operation := range unknownOperations {
+		if index > 0 && (math.Abs(operation.Origin.X-wantMiddleOrigin.X) > 1e-9 || math.Abs(operation.Origin.Y-wantMiddleOrigin.Y) > 1e-9) {
+			t.Fatalf("operation %d origin = %+v; want zero-advance origin %+v", index, operation.Origin, wantMiddleOrigin)
+		}
+	}
+	unknownPosition, err := unknownState.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	baselinePosition, err := baselineState.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unknownPosition != baselinePosition {
+		t.Fatalf("text position with unknown glyph = %+v; known-only position = %+v", unknownPosition, baselinePosition)
+	}
+}
+
 func TestTextAndPathOperationsShareExecutionOrder(t *testing.T) {
     surface, err := raster.NewSurface(16, 16)
     if err != nil { t.Fatal(err) }
