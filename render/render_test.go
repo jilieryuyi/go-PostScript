@@ -13887,16 +13887,16 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 		output := string(page)
 		if !strings.Contains(output, "data:image/png;base64,") ||
 			!strings.Contains(output, "image-clip-0-0") ||
-			!strings.Contains(output, `clip-path="url(#image-clip-0-0)"`) {
+			!strings.Contains(output, "clip-path=\"url(#image-clip-0-0)\"") {
 			t.Errorf("SVG page %d lost its clipped image resource: %s", index+1, output)
 		}
 	}
 	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
-	if !strings.Contains(firstSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
+	if !strings.Contains(firstSVG, "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"") ||
 		!strings.Contains(firstSVG, "transform=\"translate(0.000000000 -40.750000000)\"") {
 		t.Errorf("negative-origin SVG page has incorrect viewport or offset: %s", firstSVG)
 	}
-	if !strings.Contains(secondSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
+	if !strings.Contains(secondSVG, "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"") ||
 		!strings.Contains(secondSVG, "transform=\"translate(-50.750000000 0.000000000)\"") {
 		t.Errorf("positive-origin SVG page has incorrect viewport or offset: %s", secondSVG)
 	}
