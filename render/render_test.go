@@ -21810,6 +21810,78 @@ func TestRenderEPSAffineDashedCornerClipAcrossBackends(t *testing.T) {
 	}
 }
 
+// TestRenderEPSAffineDashBoundaryAdjacentToCornerAcrossBackends distinguishes
+// a dash ending just before a corner from one continuing just beyond it.
+// This makes the cap-versus-join transition observable in all three backends.
+func TestRenderEPSAffineDashBoundaryAdjacentToCornerAcrossBackends(t *testing.T) {
+	makeSource := func(onLength float64) []byte {
+		return []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 24 20
+[1 0.25 0.5 1 1 0] concat
+2 setlinewidth
+0 setlinecap
+0 setlinejoin
+[%.1f 4] 0 setdash
+newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
+%%%%EOF
+`, onLength))
+	}
+	beforeCorner, acrossCorner := makeSource(7.5), makeSource(8.5)
+	beforeRaster, _, err := Render(beforeCorner, Options{})
+	if err != nil {
+		t.Fatalf("Render dash ending before affine corner: %v", err)
+	}
+	acrossRaster, _, err := Render(acrossCorner, Options{})
+	if err != nil {
+		t.Fatalf("Render dash continuing across affine corner: %v", err)
+	}
+	if bytes.Equal(beforeRaster.RGBA().Pix, acrossRaster.RGBA().Pix) {
+		t.Fatal("raster output did not distinguish a dash cap before the corner from a continuous corner join")
+	}
+
+	var beforeSVG, acrossSVG bytes.Buffer
+	if _, err := RenderSVG(beforeCorner, &beforeSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG dash ending before affine corner: %v", err)
+	}
+	if _, err := RenderSVG(acrossCorner, &acrossSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG dash continuing across affine corner: %v", err)
+	}
+	if beforeSVG.String() == acrossSVG.String() {
+		t.Fatal("SVG output did not preserve the changed dash endpoint around the affine corner")
+	}
+	for name, output := range map[string]string{"before": beforeSVG.String(), "across": acrossSVG.String()} {
+		if strings.Contains(output, "stroke-dasharray=") {
+			t.Errorf("%s SVG delegated the dash to native styling: %s", name, output)
+		}
+		if !strings.Contains(output, "matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)") {
+			t.Errorf("%s SVG omitted the affine transform: %s", name, output)
+		}
+	}
+
+	var beforePDF, acrossPDF bytes.Buffer
+	if _, err := RenderPDF(beforeCorner, &beforePDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF dash ending before affine corner: %v", err)
+	}
+	if _, err := RenderPDF(acrossCorner, &acrossPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF dash continuing across affine corner: %v", err)
+	}
+	if beforePDF.String() == acrossPDF.String() {
+		t.Fatal("PDF output did not preserve the changed dash endpoint around the affine corner")
+	}
+	for name, output := range map[string]string{"before": beforePDF.String(), "across": acrossPDF.String()} {
+		if strings.Contains(output, "] 0.000000 d") {
+			t.Errorf("%s PDF delegated the dash to a native dash operator: %s", name, output)
+		}
+		operators, err := pdfContentOperators(output)
+		if err != nil {
+			t.Fatalf("read %s PDF content operators: %v", name, err)
+		}
+		if !containsString(operators, "cm") || !containsString(operators, "S") {
+			t.Errorf("%s PDF omitted affine stroke operators: %v", name, operators)
+		}
+	}
+}
+
 func TestRenderEPSZeroDashEntriesAtExactPhaseBoundaryAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12

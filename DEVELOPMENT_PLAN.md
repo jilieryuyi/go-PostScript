@@ -1,3 +1,10 @@
+## Increment 4670 — dash endpoint topology immediately around affine corners (2026-12-27)
+
+- Add a cross-backend EPS regression comparing a dash that ends just before a corner with a dash that continues just beyond it under the same affine transform.
+- Require raster masks, SVG geometry, and PDF content to reflect the changed endpoint; reject native dash delegation and require the affine transform to remain present.
+- This isolates the cap-to-join topology transition from the broader clipped continuous-dash case in Increment 4669.
+- **Validation pending:** focused render test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+
 ## Increment 4668 — enforce device-space clipping for affine stroke joins (2026-12-27)
 
 - Add a raster regression that places the affine corner inside a device-space clip but lets the transformed join footprint cross the clip edge, then applies a non-uniform shear CTM and strokes a connected two-segment path.
@@ -12,7 +19,7 @@
 - Cross-check the same EPS cases in SVG and PDF: expanded dash geometry, clip scope, and affine stroke geometry must agree with the raster reference rather than merely matching operator or attribute counts.
 - Keep production conversion compatibility as the primary objective; add any renderer fix only when the regression demonstrates a real output mismatch.
 - Add `TestRenderEPSAffineDashedCornerClipAcrossBackends`: establish a clip before the affine CTM, keep one explicit dash continuous across a corner, and compare clipped versus unclipped raster coverage while checking SVG clip references and PDF clip-before-stroke ordering.
-- **Validation pending:** focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing the new cases.
+- **Validation: PARTIAL** — user reports `go test ./... -json -timeout=300s` passes on main commit `eefd9c643c26b91f1db8780b44ec7755811ede65`, which contains the affine dashed-corner clipping regression. Focused test execution and `go vet ./...` have not been independently confirmed.
 
 ## Increment 4667 — decode SVG clips with or without a page transform group (2026-12-27)
 
