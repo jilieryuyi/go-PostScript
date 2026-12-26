@@ -1,3 +1,13 @@
+## Increment 4509 — classify local Go test failure as build-cache disk exhaustion (2026-12-26)
+
+- **Status:** ENVIRONMENT BLOCKED; NO CODE REGRESSION ESTABLISHED.
+- The user reported `go test ./... -json -timeout=300s` exited during package compilation because the Go build cache could not create a temporary artifact under `E:\\go-build`: `There is not enough space on the disk.`
+- The report contains **zero failed test cases**. Errors attributed to `render/render.go` in dependent packages are compiler artifact-write failures, not evidence that the source line itself is defective.
+- Do not change production code or weaken tests to mask this failure. Do not mark the latest rectstroke work verified from this run.
+- The latest source/test increment (4508) remains pending local validation. After restoring sufficient free space, rerun gofmt on touched files, the focused rectstroke graphics/render regressions, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- If the system drive remains constrained, point `GOCACHE` at a volume with sufficient free space before rebuilding; merely deleting the cache without reserving rebuild space is not a durable fix.
+- **Next:** resume cross-backend rectstroke fidelity only after the focused tests can execute; then continue the highest-value PDF/SVG vector-fidelity gap. No CI wait is required.
+
 ## Increment 4508 — correct rectstroke vector regression expectations
 
 - **Status:** TEST FIXES COMMITTED; LOCAL VALIDATION PENDING.
