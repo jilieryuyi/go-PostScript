@@ -597,6 +597,23 @@ func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
 	}
 }
 
+func TestRenderPagesUsesDeliveredCountInsteadOfDSCPageHint(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 8 8
+%%Pages: 100000
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`) 
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 1 {
+		t.Fatalf("rendered pages = %d; want 1", len(pages))
+	}
+	if info.Pages != 1 {
+		t.Fatalf("Info.Pages = %d; want actual delivered count 1", info.Pages)
+	}
+}
 func TestRenderPagesIncludesFinalUndeliveredPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
