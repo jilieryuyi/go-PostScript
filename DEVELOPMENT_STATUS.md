@@ -2711,3 +2711,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This adds output-format parity coverage without changing renderer execution, page selection, or image handling.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the current base revision. This new test has not yet been executed in a Go environment; no pass is claimed for Increment 4306. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - **Next:** use the test result to decide whether to extend selected-page parity to negative/fractional page origins and inherited CTM/clipping; do not change stable renderer semantics without a reproduced mismatch.
+
+
+## Increment 4307 — selected-page parity for negative fractional HiRes bounds (2026-12-26)
+
+- Added a two-page PostScript regression with one negative-origin fractional `%%PageHiResBoundingBox` and one distant positive fractional page box.
+- For both pages, compare selected-page PNG, JPEG, and SVG bytes against the corresponding full-render page. This checks outward-rounded crop geometry and page-local coordinate mapping without changing renderer behavior.
+- The user reports the full Go suite passed on the base revision `ae3d2336e8036089eba00f3ca8a9ac8b026e0f0d`. This newly added regression has not been run in this editing session; no pass is claimed for this increment.
+- Run `gofmt -w render/render_test.go`, the focused test `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- If the focused test exposes a mismatch, inspect `clonePageSurface` outward-rounded crop offsets and per-page raster scale before modifying shared CTM or clipping semantics.
