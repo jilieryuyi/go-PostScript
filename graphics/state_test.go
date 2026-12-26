@@ -3808,3 +3808,54 @@ func TestPaintOperationAccessorsDetachNestedClipSnapshots(t *testing.T) {
 	images := state.ImageOperations()
 	mutate("image", images[0].ClipPaths, func() []ClipRegion { return state.ImageOperations()[0].ClipPaths })
 }
+
+func TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 2, TY: 3}); err != nil {
+		t.Fatal(err)
+	}
+	state.nextOperationSequence = 17
+	state.operations = []PaintOperation{{Sequence: 14}}
+	state.textOperations = []TextOperation{{Sequence: 15, Text: "stale"}}
+	state.imageOperations = []ImageOperation{{Sequence: 16, Pixels: image.NewRGBA(image.Rect(0, 0, 1, 1))}}
+
+	state.ResetPaintOperations()
+
+	if got := state.Operations(); len(got) != 0 {
+		t.Fatalf("vector operations after reset = %d; want 0", len(got))
+	}
+	if got := state.TextOperations(); len(got) != 0 {
+		t.Fatalf("text operations after reset = %d; want 0", len(got))
+	}
+	if got := state.ImageOperations(); len(got) != 0 {
+		t.Fatalf("image operations after reset = %d; want 0", len(got))
+	}
+	if got, want := state.CTM(), (Matrix{A: 1, D: 1, TX: 2, TY: 3}); got != want {
+		t.Fatalf("CTM after reset = %+v; want %+v", got, want)
+	}
+
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(8, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 {
+		t.Fatalf("vector operations after next paint = %d; want 1", len(operations))
+	}
+	if got := operations[0].Sequence; got != 17 {
+		t.Fatalf("next operation sequence = %d; want 17 after reset", got)
+	}
+}
+
