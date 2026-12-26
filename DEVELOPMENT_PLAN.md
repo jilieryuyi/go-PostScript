@@ -5708,3 +5708,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `655c6b07089e28adf580ad55858281796e4ba4c5` (stronger assertions); the original fixture is in `5b67ae5e832dfd516d39a717d2dbb9cde53281f3`.
 - Validation status: the strengthened regression has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: extend the paired PDF/SVG page-local image fixture to alpha-bearing image data and verify the PDF soft-mask XObject is page-local, correctly referenced, and preserves decoded alpha samples across `showpage`.
+
+
+## Increment 4192 — PDF soft-mask isolation across showpage
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed before this new regression was added.
+- Added a two-page `imagemask` PDF integration test with distinct foreground colors and opposite mask polarity. Each page must reference its own RGB image XObject and its own DeviceGray `/SMask` XObject.
+- The test decodes both FlateDecode RGB streams and both grayscale alpha streams, checking the exact per-pixel color and transparency samples. This verifies actual mask payload isolation in addition to object-reference isolation.
+- Renderer implementation was not changed; the increment extends existing PDF soft-mask coverage from raster-page assembly and single-page EPS rendering to multi-page PostScript vector output.
+- Test commit: `d3c72462f6e93d95907a9b48f253ad8cd299df1c`.
+- Validation status: the new integration test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: compare the same two-page transparency fixture across PDF, SVG, and raster output at decoded pixel level, including both mask polarities and per-page color state, and fix any demonstrated backend divergence.
