@@ -1535,3 +1535,14 @@ Keep integration assertions tied to documented output contracts rather than inci
 - At the exact compact-canvas pixel budget, require one valid encoded page with the expected dimensions for each encoder; one pixel below the budget must return `raster.ErrImageTooLarge` for both.
 - This closes an encoder-coverage gap in the end-to-end resource-limit regression without changing renderer allocation semantics.
 - **Validation pending:** this GitHub-only editing session cannot execute Go tests or `go vet`. Run the focused test and full suite locally before treating the increment as validated.
+
+## Validation update — Increment 4538
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the PNG/JPEG compact selected-page pixel-budget boundary regression was committed.
+- This result is attributed to the user's local execution; it was not independently run in this GitHub-only editing session. `go vet ./...` and independent PDF/SVG visual checks remain unverified.
+
+## Increment 4539 — selected raster page pixel-content assertions
+
+- Extend `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` beyond encoded dimensions and budget errors: decode the selected PNG and assert its center pixel is opaque blue; decode the selected JPEG and assert its center pixel is blue within a lossy-compression tolerance.
+- This guards against valid-but-empty or incorrectly painted output passing the compact-canvas resource regression.
+- **Validation pending:** the user's reported full-suite pass applies to Increment 4538, not this new pixel-content assertion. Run the focused test and full suite on this exact revision; run `go vet ./...` as a separate static check.
