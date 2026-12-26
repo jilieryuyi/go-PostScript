@@ -221,3 +221,13 @@
 - Do not change renderer production code: the reported failure is in the test's SVG coordinate extraction helper, not evidence of incorrect rendered geometry.
 - Acceptance: focused TestSVGPathCoordinateValues, TestRenderNegativeDimensionRectanglesUnderAffineCTMs, and full go test ./... -json -timeout=300s.
 - Validation note: GitHub source updates succeeded; local Go execution is unavailable in this environment, so test results remain unverified until run in a Go-capable checkout.
+
+
+## Increment 4356 — preserve PostScript stroke miter limits in vector output
+
+- Serialize the active PostScript miter limit as SVG `stroke-miterlimit` and PDF `M` graphics-state operator.
+- Preserve the PostScript default of 10 explicitly; SVG's native default of 4 is not equivalent and must not silently change joins when no `setmiterlimit` appears in the source.
+- Validate nonzero miter limits as finite and positive before vector serialization, while treating a zero-valued legacy snapshot as the PostScript default.
+- Add SVG/PDF integration coverage for default and custom miter limits under identity, reflected, and sheared CTMs.
+- Acceptance: focused TestVectorBackendsPreserveMiterLimitUnderAffineCTMs, existing line-join/dash tests, and full go test ./... -json -timeout=300s.
+- Validation note: source updates were committed to main; Go tests have not been executed in this environment and must be run in a Go-capable checkout.
