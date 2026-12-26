@@ -10638,6 +10638,62 @@ func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
 }
 
 
+func TestResizePageRegionMatchesCropThenResize(t *testing.T) {
+	source, err := raster.NewSurface(5, 4)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 5; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(20 + x*31), G: uint8(10 + y*47),
+				B: uint8(5 + x*13 + y*17), A: uint8(80 + x*20 + y*9),
+			})
+		}
+	}
+	region := image.Rect(1, 1, 5, 4)
+	cropped, err := raster.NewSurface(region.Dx(), region.Dy())
+	if err != nil {
+		t.Fatalf("NewSurface crop: %v", err)
+	}
+	for y := region.Min.Y; y < region.Max.Y; y++ {
+		for x := region.Min.X; x < region.Max.X; x++ {
+			cropped.RGBA().SetRGBA(x-region.Min.X, y-region.Min.Y, source.RGBA().RGBAAt(x, y))
+		}
+	}
+	want, err := resizePageSurface(cropped, image.Pt(7, 6), 42)
+	if err != nil {
+		t.Fatalf("resizePageSurface reference: %v", err)
+	}
+	got, err := resizePageRegion(source, region, image.Pt(7, 6), 42)
+	if err != nil {
+		t.Fatalf("resizePageRegion: %v", err)
+	}
+	if !bytes.Equal(got.RGBA().Pix, want.RGBA().Pix) {
+		t.Fatalf("direct region resampling differs from crop-then-resize")
+	}
+}
+
+func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
+	source, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	for _, region := range []image.Rectangle{
+		image.Rectangle{},
+		image.Rect(-1, 0, 2, 2),
+		image.Rect(1, 0, 4, 2),
+		image.Rect(2, 1, 1, 2),
+	} {
+		if _, err := resizePageRegion(source, region, image.Pt(2, 2), 4); !errors.Is(err, ErrInvalidOptions) {
+			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
+		}
+	}
+	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 5); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Errorf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
 func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
 	source, err := raster.NewSurface(2, 1)
 	if err != nil {
