@@ -2,7 +2,7 @@
 
 - **Status:** SOURCE-DRIVEN CROSS-BACKEND TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
 - User reports the full Go suite passed on Increment 4217.
-- Added an EPS regression with blue vector paint, red image paint, then green vector paint over the same region. PNG checks final compositing; SVG checks path/image/path document order; PDF checks vector/image/vector content order.
+- Added an EPS regression with blue vector paint, red image paint, then green vector paint over the same region. PNG scans for final green pixels and ensures no exposed red image pixels without assuming raster row orientation; SVG checks path/image/path document order; PDF checks vector/image/vector content order.
 - Existing PDF repeated-image resource deduplication coverage was reviewed and found to verify identical pixels reuse one resource across distinct transforms, while different alpha data gets a separate resource.
 - No production change was indicated by the reviewed implementation or existing deduplication test.
 - **Next:** run `go test ./... -json -timeout=300s` on this commit; then continue source-driven page-local resource and mixed-paint-order validation.
