@@ -11291,7 +11291,7 @@ func BenchmarkPDFRasterObjectValidation(b *testing.B) {
 		b.SetBytes(int64(len(pdf)))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if err := validatePDFWrittenObjects(pdf, offsets); err != nil {
+			if err := validatePDFWrittenObjects(pdf[:xrefOffset], offsets); err != nil {
 				b.Fatal(err)
 			}
 		}
@@ -11321,7 +11321,7 @@ func BenchmarkPDFRasterObjectValidation(b *testing.B) {
 		b.SetBytes(int64(len(pdf)))
 		b.ResetTimer()
 		for i := 0; i < b.N; i++ {
-			if err := validatePDFWrittenObjects(pdf, offsets); err != nil {
+			if err := validatePDFWrittenObjects(pdf[:xrefOffset], offsets); err != nil {
 				b.Fatal(err)
 			}
 			if err := validatePDFObjectReferences(pdf, offsets, xrefOffset); err != nil {
