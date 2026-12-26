@@ -15447,59 +15447,79 @@ func TestRenderPDFPageSelectionRejectsInvalidSelectionWithoutWriting(t *testing.
 // with repeated versus page-unique RGB image payloads. The repeated case should
 // benefit from cross-page XObject deduplication; the unique case provides a
 // baseline for the cost of retaining and compressing independent page images.
+// BenchmarkRenderPDFMultipageImageResources measures end-to-end PDF conversion
+// with repeated versus page-unique image payloads at multiple document sizes.
+// The selected-page cases also quantify the benefit of not retaining paint
+// events and source image buffers for pages that are not emitted.
 func BenchmarkRenderPDFMultipageImageResources(b *testing.B) {
-	const (
-		pageCount = 4
-		width     = 64
-		height    = 64
-	)
-	pixels := make([]byte, width*height*3)
-	for index := range pixels {
-		pixels[index] = byte((index*37 + index/width*11) % 256)
-	}
-
-	buildSource := func(uniqueImages bool) []byte {
-		var source strings.Builder
-		source.WriteString("%!PS-Adobe-3.0\n%%Pages: 4\n%%BoundingBox: 0 0 64 64\n")
-		for page := 0; page < pageCount; page++ {
-			samples := pixels
-			if uniqueImages {
-				samples = append([]byte(nil), pixels...)
-				samples[page] ^= byte(page + 1)
-			}
-			source.WriteString("%%Page: ")
-			fmt.Fprintf(&source, "%d %d\n", page+1, page+1)
-			fmt.Fprintf(&source, "%d %d 8 [%d 0 0 -%d 0 %d] <", width, height, width, height, height)
-			for _, sample := range samples {
-				fmt.Fprintf(&source, "%02x", sample)
-			}
-			source.WriteString("> false 3 colorimage\nshowpage\n")
-		}
-		source.WriteString("%%EOF\n")
-		return []byte(source.String())
-	}
-
-	for _, test := range []struct {
-		name         string
-		uniqueImages bool
+	for _, size := range []struct {
+		name      string
+		pageCount int
+		width     int
+		height    int
 	}{
-		{name: "repeated-image-resources"},
-		{name: "unique-image-resources", uniqueImages: true},
+		{name: "small", pageCount: 4, width: 64, height: 64},
+		{name: "large-images", pageCount: 4, width: 512, height: 512},
+		{name: "many-pages", pageCount: 16, width: 256, height: 256},
 	} {
-		b.Run(test.name, func(b *testing.B) {
-			source := buildSource(test.uniqueImages)
-			b.SetBytes(int64(len(source)))
-			b.ReportAllocs()
-			b.ResetTimer()
-			var output bytes.Buffer
-			for iteration := 0; iteration < b.N; iteration++ {
-				output.Reset()
-				if _, err := RenderPDF(source, &output, Options{}); err != nil {
-					b.Fatalf("RenderPDF: %v", err)
-				}
+		pixels := make([]byte, size.width*size.height*3)
+		for index := range pixels {
+			pixels[index] = byte((index*37 + index/size.width*11) % 256)
+		}
+		for _, uniqueImages := range []bool{false, true} {
+			resourceName := "repeated-image-resources"
+			if uniqueImages {
+				resourceName = "unique-image-resources"
 			}
-			b.ReportMetric(float64(output.Len()), "pdf-bytes/op")
-		})
+			buildSource := func() []byte {
+				var source strings.Builder
+				source.Grow(size.pageCount*(size.width*size.height*6+160) + 128)
+				fmt.Fprintf(&source, "%%!PS-Adobe-3.0\n%%%%Pages: %d\n%%%%BoundingBox: 0 0 %d %d\n", size.pageCount, size.width, size.height)
+				for page := 0; page < size.pageCount; page++ {
+					samples := pixels
+					if uniqueImages {
+						samples = append([]byte(nil), pixels...)
+						samples[page] ^= byte(page + 1)
+					}
+					fmt.Fprintf(&source, "%%%%Page: %d %d\n%d %d 8 [%d 0 0 -%d 0 %d] <", page+1, page+1, size.width, size.height, size.width, size.height, size.height)
+					for _, sample := range samples {
+						fmt.Fprintf(&source, "%02x", sample)
+					}
+					source.WriteString("> false 3 colorimage\nshowpage\n")
+				}
+				source.WriteString("%%EOF\n")
+				return []byte(source.String())
+			}
+			source := buildSource()
+			for _, selection := range []struct {
+				name  string
+				pages string
+			}{
+				{name: "all-pages"},
+				{name: "first-page-only", pages: "1"},
+			} {
+				name := strings.Join([]string{size.name, resourceName, selection.name}, "/")
+				b.Run(name, func(b *testing.B) {
+					b.SetBytes(int64(len(source)))
+					b.ReportAllocs()
+					b.ResetTimer()
+					var output bytes.Buffer
+					for iteration := 0; iteration < b.N; iteration++ {
+						output.Reset()
+						var err error
+						if selection.pages == "" {
+							_, err = RenderPDF(source, &output, Options{})
+						} else {
+							_, err = RenderPDFPageSelection(source, &output, Options{}, selection.pages)
+						}
+						if err != nil {
+							b.Fatalf("render PDF: %v", err)
+						}
+					}
+					b.ReportMetric(float64(output.Len()), "pdf-bytes/op")
+				})
+			}
+		}
 	}
 }
 
