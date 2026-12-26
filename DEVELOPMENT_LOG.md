@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4268: one-bit chunky DeviceRGB Decode across backends
+
+- User reports the full Go test suite passed on baseline commit `34807a8f9d601ee610b3afffc4afdfd20160566b`.
+- Added an end-to-end EPS Level 2 ImageType 1 fixture for 2×2 chunky DeviceRGB with one bit per component and independent fractional Decode ranges. The six samples in each scanline leave two pad bits, so the fixture verifies row alignment and Decode mapping together.
+- Asserted exact raster PNG pixels, exact SVG embedded source-space PNG pixels, and exact decoded PDF DeviceRGB stream bytes.
+- Test commit: `29056bc9cb37add63e0b7fbae8e390bd3e6c30fc`.
+- The new test and formatting have not been run in a Go runtime; focused and full-suite validation remain pending.
+
 ## 2026-12-26 — Increment 4212: cover region-copy pixel-limit boundary
 
 - Reviewed the resize fast paths against `MaxPixels` validation. The full-surface test already asserted exact-limit acceptance and over-limit rejection, while the region test only asserted rejection.
