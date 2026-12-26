@@ -693,3 +693,11 @@
 - Apply the same decoded-byte check to each soft-mask stream against the source alpha samples.
 - Stream boundaries are derived from the declared payload length rather than searching binary data for endstream, so embedded terminator-like bytes cannot truncate validation.
 - This verifies actual serialized image content, not only dictionary metadata, dimensions, and indirect references. The user reports the full Go test suite passed before this increment; new code has not been executed locally in the available GitHub editing environment.
+
+
+## Increment 4419 — repair PDF resource-validation regression fixtures
+
+- Address the reported TestValidatePDFResourceObjectTypes failure: its ExtGState fixture declared opaque fill/stroke values (1.0) while the corresponding resource metadata specified alpha 128 (0.501961).
+- Update the fixture to serialize the exact expected opacity and use real zlib-compressed RGB and alpha sample payloads with matching /Length values. The prior placeholder payloads were not valid Flate streams and could not satisfy decoded-sample validation.
+- No production validation was weakened; fixtures now model the serialized resource contract enforced by the validator.
+- The user reported one failing test before this repair. The corrected test has not yet been executed in this environment.
