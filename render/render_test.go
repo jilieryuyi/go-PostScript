@@ -581,6 +581,47 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestPDFStrokeRoundTripsShearAndRotation(t *testing.T) {
+	tests := []struct {
+		name   string
+		matrix graphics.Matrix
+	}{
+		{name: "shear", matrix: graphics.Matrix{A: 1, B: 0.5, C: 0.25, D: 1, TX: 2, TY: 1}},
+		{name: "rotation with translation", matrix: graphics.Matrix{A: 0, B: 1, C: -1, D: 0, TX: 20, TY: 0}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			path := []graphics.Subpath{{Points: []graphics.Point{
+				test.matrix.Transform(graphics.Point{X: 1, Y: 2}),
+				test.matrix.Transform(graphics.Point{X: 5, Y: 2}),
+			}}}
+			operation := graphics.PaintOperation{
+				Path: path, Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 3, VectorLineWidth: 2, StrokeCTM: test.matrix,
+			}
+			content, err := pdfContent([]graphics.PaintOperation{operation}, 32, 32, 32, 32)
+			if err != nil {
+				t.Fatalf("pdfContent: %v", err)
+			}
+			pdf := string(content)
+			localPath := "1.000000 2.000000 m\n5.000000 2.000000 l"
+			if !strings.Contains(pdf, localPath) {
+				t.Fatalf("PDF did not restore local stroke coordinates %q: %s", localPath, pdf)
+			}
+			matrixCommand := fmt.Sprintf("%s %s %s %s %s %s cm",
+				pdfFormatMatrixNumber(test.matrix.A), pdfFormatMatrixNumber(test.matrix.B),
+				pdfFormatMatrixNumber(test.matrix.C), pdfFormatMatrixNumber(test.matrix.D),
+				pdfFormatMatrixNumber(test.matrix.TX), pdfFormatMatrixNumber(test.matrix.TY))
+			if !strings.Contains(pdf, matrixCommand) {
+				t.Fatalf("PDF omitted stroke CTM %q: %s", matrixCommand, pdf)
+			}
+			if !strings.Contains(pdf, "2.000000 w") {
+				t.Fatalf("PDF did not preserve vector user-space width: %s", pdf)
+			}
+		})
+	}
+}
+
 func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
