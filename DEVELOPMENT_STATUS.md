@@ -4564,3 +4564,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `1fd8e506321821d646c93f10f093d654fc395f45`.
 - **Status: COMMITTED; VALIDATION PENDING.**
 - Next: run the focused `TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal`, then the full Go test suite.
+
+
+## Increment 4641 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with multi-page PDF mixed paint-order assertions included.
+- **Increment 4641: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent execution is claimed.
+
+## Increment 4642 — exact selected-page PDF paint operator matching
+
+- Replaced substring-based paint-order checks in the selected-page PDF regression with complete content-stream token matching.
+- Require `re f` for vector fill and `/Im1 Do` for image invocation; assert vector → image → text order using token positions.
+- Commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57`.
+- **Status: COMMITTED; VALIDATION PENDING.**
+- Next: run the focused `TestSelectedVectorBackendsKeepMixedPaintOrderAndExcludeUnselectedPages`, then `go test ./... -json -timeout=300s` and `go vet ./...`.

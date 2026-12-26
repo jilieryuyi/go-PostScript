@@ -17673,3 +17673,12 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the existing multi-page vector-backend mixed-content regression with strict PDF operator ordering checks: page one image → text → vector fill; page two vector fill → image → text. The test verifies adjacent image invocation and rectangle-fill operators as well as the relative order of paint categories.
 - Commit: `1fd8e506321821d646c93f10f093d654fc395f45` (`test(render): assert multi-page PDF mixed paint order`).
 - **Increment 4641 validation: PENDING** focused and full test runs against this commit.
+
+
+## 2026-12-27 — Increment 4641 validation and Increment 4642
+
+- User reports `go test ./... -json -timeout=300s` passes with Increment 4641's multi-page PDF operator-order assertions. Increment 4641 is validated by user report; no independent execution is claimed.
+- Hardened the existing selected-page PDF regression by tokenizing the content stream with `strings.Fields`, matching exact `re`, `f`, `/Im1`, `Do`, and `BT` operators, requiring the rectangle-fill and image-invocation pairs, and asserting vector → image → text order.
+- This removes substring-based false positives such as a search for `"f"` matching unrelated content.
+- Commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57` (`test(render): match selected PDF paint operators exactly`).
+- **Increment 4642 validation: PENDING** focused and full test runs against this commit.

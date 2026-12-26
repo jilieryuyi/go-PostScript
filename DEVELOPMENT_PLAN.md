@@ -2402,3 +2402,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Increment 4641 strengthens `TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal`: PDF content streams must preserve the intended interleaved image/text/vector order on page one and vector/image/text order on page two, checking actual operator-token positions rather than mere operator presence.
 - Test commit: `1fd8e506321821d646c93f10f093d654fc395f45`.
 - **Increment 4641: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4641 validation and Increment 4642 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with Increment 4641's multi-page PDF operator-order regression included.
+- **Increment 4641: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent Go test execution is claimed.
+- Increment 4642 hardens the existing selected-page PDF paint-order assertion: compare complete whitespace-delimited content-stream operators, require the rectangle `re f` pair and image `/Im1 Do` pair, then assert vector → image → text order. This avoids false positives from substring matching (notably searching for the single character `f`).
+- Test commit: `ae0811ab2310714bef159d714c972a8bfcfc9f57`.
+- **Increment 4642: COMMITTED; VALIDATION PENDING.**
