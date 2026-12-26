@@ -27,7 +27,8 @@
         "JPEG decodes to 612x612 and sampled pixels contain at least eight colors with substantial paint outside the dominant background",
         "SVG contains at least 100 vector paths",
         "PDF contains a page, vector fill operation, and at least 100 path-construction operators",
-        "sampled decoded PNG/JPEG pixels have mean absolute RGB channel error no greater than 20 at JPEG quality 85"
+        "sampled decoded PNG/JPEG pixels have mean absolute RGB channel error no greater than 20 at JPEG quality 85",
+        "at most 5 percent of matching PNG/JPEG samples have mean RGB channel error greater than 64"
       ],
       "render_tests": [
         "render.TestRenderPublicDomainDoreTreeAcrossBackends"
