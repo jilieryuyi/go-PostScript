@@ -4290,3 +4290,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated both the simple reflected test and combined reflected/sheared test. Production renderer code is unchanged.
 - **Status: COMMITTED; VALIDATION PENDING.** Awaiting focused and full-suite results for the corrected HEAD.
 - Next: validate the two reflected tests, then add reflected affine image clipping coverage.
+
+## Increment 4618 — reflected/sheared fixture bounds correction (2026-12-27)
+
+- Latest user output still contains the old `want negative orientation` messages. Verified current remote `main` contains the positive determinant assertions committed in `45cf91f`; this indicates the test run used an older checkout.
+- Fixed the independent raster issue: the combined reflected/sheared/non-uniform image matrix placed much of the image outside the EPS bounding box, producing only one visible color. Changed its Y translation from `0` to `3` so the transformed image footprint lies within the page bounds.
+- Preserved the negative-determinant linear transform and all four source RGB samples; no production code changed.
+- Commit: `4494240e246bb7c99efc55882a3c822da61aeb90`.
+- **Status: COMMITTED; VALIDATION PENDING.** Focused and full-suite tests are still required on the updated HEAD.
+- Next: synchronize local `main`, rerun the reflected tests and full suite, then add reflected affine image clipping coverage.
