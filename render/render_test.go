@@ -1504,7 +1504,7 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 				// intersection retains a visible segment but excludes its tail.
 				clipLeft, clipTop = "25", "20"
 			}
-			clip = "newpath " + clipLeft + " 0 moveto " + clipRight + " 0 lineto " + clipRight + " " + clipTop + " lineto " + clipLeft + " " + clipTop + " lineto closepath clip\\n"
+			clip = "newpath " + clipLeft + " 0 moveto " + clipRight + " 0 lineto " + clipRight + " " + clipTop + " lineto " + clipLeft + " " + clipTop + " lineto closepath clip\n"
 		}
 		dash := ""
 		if dashed {
