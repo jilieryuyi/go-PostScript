@@ -1,3 +1,11 @@
+## Increment 4777 — preserve explicit .notdef through end-to-end PDF conversion (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
+- Add an end-to-end EPS-to-PDF regression that explicitly changes Helvetica encoding slot 65 to `/.notdef`, then paints the corresponding input byte through the normal `show` operator.
+- Assert the emitted PDF retains `/Differences [ 65 /.notdef ]`, preserves the original encoded text byte `<41> Tj`, and does not invent a ToUnicode mapping or emit an unnecessary ToUnicode CMap when the page contains only .notdef text.
+- Existing coverage exercised .notdef at the lower-level PDF content/resource builder; this increment covers the full interpreter-to-PDF conversion path. Production code is unchanged.
+- **Validation:** test committed on `main`; this GitHub editing session cannot execute Go. The user's full-suite pass is a baseline for the parent revision only. Run `go test ./render -run TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: END-TO-END REGRESSION ADDED / EXECUTION PENDING.**
 ## Increment 4776 — isolate used-character ToUnicode maps across pages sharing one encoding (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
