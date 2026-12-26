@@ -7481,6 +7481,46 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		copy(mutated[start:end], updated)
 		return mutated
 	}
+	mutateObjectDictionary := func(objectNumber int, oldDictionary, newDictionary string) ([]byte, []int) {
+		t.Helper()
+		mutated := append([]byte(nil), output.Bytes()...)
+		start := objectOffsets[objectNumber]
+		end := len(mutated)
+		if objectNumber+1 < len(objectOffsets) {
+			end = objectOffsets[objectNumber+1]
+		}
+		object := mutated[start:end]
+		if !bytes.Contains(object, []byte(oldDictionary)) {
+			t.Fatalf("object %d does not contain expected dictionary %q", objectNumber, oldDictionary)
+		}
+		updated := bytes.Replace(object, []byte(oldDictionary), []byte(newDictionary), 1)
+		result := make([]byte, 0, len(mutated)+len(updated)-len(object))
+		result = append(result, mutated[:start]...)
+		result = append(result, updated...)
+		result = append(result, mutated[end:]...)
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(updated) - len(object)
+		for number := objectNumber+1; number < len(updatedOffsets); number++ {
+			if updatedOffsets[number] > 0 {
+				updatedOffsets[number] += delta
+			}
+		}
+		return result, updatedOffsets
+	}
+	// The EOL-inclusive compatibility form is valid for unfiltered streams.
+	// A nested /Filter key must not be mistaken for a stream dictionary key.
+	nestedFilterContent, nestedFilterOffsets := mutateObjectDictionary(
+		4, "<< /Length 7 >>", "<< /Length 8 /Metadata << /Filter /FlateDecode >> >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedFilterContent, nestedFilterOffsets, resources, len(nestedFilterContent)); err != nil {
+		t.Fatalf("unfiltered content stream with a nested /Filter key and EOL-inclusive length was rejected: %v", err)
+	}
+	topLevelFilterContent, topLevelFilterOffsets := mutateObjectDictionary(
+		4, "<< /Length 7 >>", "<< /Length 8 /Filter /FlateDecode >>",
+	)
+	if err := validatePDFResourceObjectTypes(topLevelFilterContent, topLevelFilterOffsets, resources, len(topLevelFilterContent)); err == nil {
+		t.Fatal("filtered content stream with an EOL-inclusive /Length was accepted")
+	}
 	badContentStreamLength := mutateObjectLength(4, "7", "6")
 	if err := validatePDFResourceObjectTypes(badContentStreamLength, objectOffsets, resources, len(badContentStreamLength)); err == nil {
 		t.Fatal("page content stream with a mismatched /Length was accepted")
