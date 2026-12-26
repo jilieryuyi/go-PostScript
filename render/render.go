@@ -253,6 +253,28 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	if err != nil {
 		return nil, metadata, err
 	}
+	// Explicit output dimensions are applied after cropping a shared device
+	// surface. Full-document rendering chooses one device scale large enough
+	// for every page, so use that same scale for a selected page whenever its
+	// selected-only canvas still fits the caller's pixel budget. The canvas
+	// remains bounded to selected page boxes; unselected page extents are never
+	// allocated. If the reference scale would exceed MaxPixels, retain the
+	// selected-only scale to preserve resource isolation.
+	if !selection.all && (options.Width > 0 || options.Height > 0) {
+		fullScaleX, fullScaleY, scaleErr := pageRasterScale(metadata, documentBounds, options)
+		if scaleErr != nil {
+			return nil, metadata, scaleErr
+		}
+		maxPixels := options.MaxPixels
+		if maxPixels <= 0 {
+			maxPixels = raster.DefaultMaxPixels
+		}
+		width, widthErr := scaledRasterDimension(surfaceBounds.Width() * fullScaleX)
+		height, heightErr := scaledRasterDimension(surfaceBounds.Height() * fullScaleY)
+		if widthErr == nil && heightErr == nil && int64(width)*int64(height) <= maxPixels {
+			scaleX, scaleY = fullScaleX, fullScaleY
+		}
+	}
 	if !selection.all {
 		fullRasterBounds := expandedPageBounds(metadata, documentBounds)
 		surfaceBounds, err = alignBoundsToRasterGrid(fullRasterBounds, surfaceBounds, scaleX, scaleY)
@@ -477,6 +499,28 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 	return scaleX, scaleY, nil
 }
 
+// rasterPixelFloor and rasterPixelCeil snap values that differ from an
+// integer only by floating-point reconstruction noise. Selected canvases are
+// reconstructed from integer device-pixel offsets; multiplying their origins
+// back by the scale can otherwise turn an exact edge (for example 10) into
+// 10.000000000000002 and spuriously include an extra crop pixel.
+func rasterPixelEdge(value float64) float64 {
+	nearest := math.Round(value)
+	tolerance := 1e-9 * math.Max(1, math.Abs(value))
+	if math.Abs(value-nearest) <= tolerance {
+		return nearest
+	}
+	return value
+}
+
+func rasterPixelFloor(value float64) int {
+	return int(math.Floor(rasterPixelEdge(value)))
+}
+
+func rasterPixelCeil(value float64) int {
+	return int(math.Ceil(rasterPixelEdge(value)))
+}
+
 // clonePageSurface crops one page's effective DSC box from the shared device
 // surface and returns the page-local requested raster dimensions. Pixel edges
 // are rounded outward before resampling so fractional bounds are not clipped.
@@ -498,10 +542,10 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	left := int(math.Floor((pageBounds.LLX - surfaceBounds.LLX) * scaleX))
-	top := int(math.Floor((surfaceBounds.URY - pageBounds.URY) * scaleY))
-	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
-	bottom := int(math.Ceil((surfaceBounds.URY - pageBounds.LLY) * scaleY))
+	left := rasterPixelFloor((pageBounds.LLX - surfaceBounds.LLX) * scaleX)
+	top := rasterPixelFloor((surfaceBounds.URY - pageBounds.URY) * scaleY)
+	right := rasterPixelCeil((pageBounds.URX - surfaceBounds.LLX) * scaleX)
+	bottom := rasterPixelCeil((surfaceBounds.URY - pageBounds.LLY) * scaleY)
 	sourceBounds := source.RGBA().Bounds()
 	left = maxRenderInt(left, 0)
 	top = maxRenderInt(top, 0)
