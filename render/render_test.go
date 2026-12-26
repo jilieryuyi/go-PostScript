@@ -1959,11 +1959,40 @@ showpage
 		}
 		return body[stream : stream+streamEnd]
 	}
-	if strings.Contains(contentStream(4), "S\n") {
-		t.Fatalf("first PDF page unexpectedly painted the unfinished path: %s", contentStream(4))
+	pageContentObjects := make([]int, 0, 2)
+	pageSearchOffset := 0
+	for {
+		pageOffset := strings.Index(pdf[pageSearchOffset:], "/Type /Page /Parent ")
+		if pageOffset < 0 {
+			break
+		}
+		pageOffset += pageSearchOffset
+		pageEnd := strings.Index(pdf[pageOffset:], "endobj")
+		if pageEnd < 0 {
+			t.Fatalf("PDF page dictionary at byte %d is unterminated", pageOffset)
+		}
+		pageDictionary := pdf[pageOffset : pageOffset+pageEnd]
+		contentsOffset := strings.Index(pageDictionary, "/Contents ")
+		if contentsOffset < 0 {
+			t.Fatalf("PDF page dictionary has no /Contents reference: %s", pageDictionary)
+		}
+		var contentObject int
+		if _, err := fmt.Sscanf(pageDictionary[contentsOffset:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page /Contents reference: %v", err)
+		}
+		pageContentObjects = append(pageContentObjects, contentObject)
+		pageSearchOffset = pageOffset + pageEnd + len("endobj")
 	}
-	if !strings.Contains(contentStream(6), "S\n") {
-		t.Fatalf("second PDF page lost the path stroke after showpage: %s", contentStream(6))
+	if len(pageContentObjects) != 2 {
+		t.Fatalf("PDF page content objects = %v; want exactly two page streams", pageContentObjects)
+	}
+	firstPageContent := contentStream(pageContentObjects[0])
+	secondPageContent := contentStream(pageContentObjects[1])
+	if strings.Contains(firstPageContent, "S\n") {
+		t.Fatalf("first PDF page unexpectedly painted the unfinished path: %s", firstPageContent)
+	}
+	if !strings.Contains(secondPageContent, "S\n") {
+		t.Fatalf("second PDF page lost the path stroke after showpage: %s", secondPageContent)
 	}
 }
 
