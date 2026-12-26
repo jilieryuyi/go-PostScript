@@ -1,3 +1,11 @@
+## Increment 4195 — resample page regions without intermediate crops
+
+- Updated explicitly sized multi-page raster snapshots to bilinearly sample the requested page rectangle directly from the shared interpreter surface. This removes the intermediate cropped RGBA allocation before the resized output allocation.
+- Natural-DPI snapshots still allocate and preserve the outward-rounded crop dimensions. Explicit output dimensions and MaxPixels enforcement retain their existing contracts.
+- Added equivalence coverage comparing direct region resampling byte-for-byte with the established crop-then-resize path, plus invalid-region and output-pixel-limit checks.
+- User reports `go test ./... -json -timeout=300s` passed before this increment. The current GitHub editing workflow cannot execute Go tests; run gofmt and the focused region/page sizing tests, then the full suite.
+- Next: benchmark multi-page explicitly sized renders and inspect PDF/SVG page-local image memory/resource lifetimes; continue only with measured improvements.
+
 ## Increment 4194 — cover fractional page crops with explicit sizing
 
 - Extended the render integration tests with fractional negative page origins under explicit 144-DPI rendering, width-only sizing, and height-only sizing.
