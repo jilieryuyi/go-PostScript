@@ -17477,3 +17477,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `2a35b28e804b47ae417b7c0d1e3e18a1f5fd7334`.
 - **Validation: PENDING** on current HEAD.
 - Next: run both reflected imagemask polarity regressions and the full suite, then add exact alpha sample assertions.
+
+
+## 2026-12-27 — Increment 4624: exact reflected imagemask alpha parity
+
+- Added `decodePDFSoftMaskSamples` to locate the image's referenced `/SMask` object, validate its stream length, inflate the Flate payload, and return the exact grayscale alpha bytes.
+- Strengthened both positive- and inverse-polarity reflected/sheared clipped EPS imagemask tests with a byte-for-byte comparison between PDF soft-mask samples and SVG embedded PNG alpha at every source pixel.
+- The user-reported full-suite pass validates parent revision `351915f74a736678c10474dcb0dcbd25d0aa82e6` (Increment 4623); the new assertions were added afterward and remain unvalidated.
+- Commit: `3fb864acb80d328915d4cbc23abe20442f9090a7`.
+- **Validation: PENDING** on current HEAD.
+- Next: run focused reflected polarity tests and the complete test suite, then cover partially transparent reflected RGB images.
