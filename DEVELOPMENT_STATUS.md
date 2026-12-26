@@ -4351,3 +4351,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user's reported full-suite pass applies to parent HEAD `351915f74a736678c10474dcb0dcbd25d0aa82e6` (Increment 4623).
 - **Status: COMMITTED; VALIDATION PENDING** for Increment 4624.
 - Next: validate both focused polarity cases and run the full Go test suite; then extend exact sample checks to reflected chunky RGB images with partial alpha.
+
+
+## Increment 4625 — reflected/sheared partial-alpha RGB sample parity (2026-12-27)
+
+- Added a vector-backend regression using four distinct RGBA samples with partial alpha under a reflected/sheared affine transform.
+- SVG embedded PNG samples and PDF RGB/soft-mask resource samples are compared byte-for-byte with the source's unassociated RGB and alpha values.
+- User-reported full-suite pass applies to parent HEAD `274aa2b22de38617c4d02cdaee4eff69d533b4e2` (Increment 4624).
+- **Status: COMMITTED; VALIDATION PENDING** for the new test.
+- Next: run the focused test and full suite; then verify raster PNG output and decoded PDF image/soft-mask streams for the same fixture.
