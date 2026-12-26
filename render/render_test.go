@@ -16914,8 +16914,11 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 	if n, err := fmt.Sscanf(matrixText, "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != 6 {
 		t.Fatalf("parse reflected SVG image matrix (%d values, %v): %q", n, err, matrixText)
 	}
-	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant >= -1e-9 {
-		t.Fatalf("SVG image matrix determinant = %v; want reflected (negative)", determinant)
+	// SVG page coordinates increase downward, while PDF page coordinates
+	// increase upward. Compare reflection after converting the SVG matrix.
+	svgPDFMatrix := svgImageMatrixInPDFCoordinates(svgMatrix, 30)
+	if determinant := svgPDFMatrix[0]*svgPDFMatrix[3] - svgPDFMatrix[1]*svgPDFMatrix[2]; determinant >= -1e-9 {
+		t.Fatalf("SVG image matrix in PDF coordinates has determinant %v; want reflected (negative)", determinant)
 	}
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
@@ -16932,7 +16935,7 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 		t.Fatalf("PDF image matrix determinant = %v; want reflected (negative)", determinant)
 	}
 	for i := 0; i < 6; i++ {
-		want := svgMatrix[i]
+		want := svgPDFMatrix[i]
 		if i < 4 { want *= 2 }
 		if math.Abs(pdfMatrix[i]-want) > 1e-6 {
 			t.Errorf("PDF/SVG reflected image matrix differs at component %d: PDF=%v SVG-derived=%v", i, pdfMatrix, want)
@@ -16971,6 +16974,13 @@ func lastPDFImageMatrixBeforePaint(t *testing.T, content string) [6]float64 {
 		t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", count)
 	}
 	return result
+}
+
+// svgImageMatrixInPDFCoordinates converts SVG's downward-positive page
+// coordinates into PDF's upward-positive page coordinates. The source image
+// remains in the same pixel coordinate system in both backends.
+func svgImageMatrixInPDFCoordinates(matrix [6]float64, pageHeight float64) [6]float64 {
+	return [6]float64{matrix[0], -matrix[1], matrix[2], -matrix[3], matrix[4], pageHeight - matrix[5]}
 }
 
 func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
@@ -17048,11 +17058,13 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 		t.Errorf("PDF has %d clipping operations before image paint; want both nested clips", got)
 	}
 	pdfMatrix := lastPDFImageMatrixBeforePaint(t, pdf[:paint])
+	// Convert SVG's downward-positive page coordinates to PDF's upward-
+	// positive coordinates before comparing the image-space transforms.
 	// PDF stores image-space basis vectors in sample-pixel units, whereas SVG
-	// keeps the normalized image-space basis. Their device-space transforms
-	// must therefore agree after scaling each basis vector by image size.
+	// uses the same pixel coordinates with the opposite page Y direction.
+	svgPDFMatrix := svgImageMatrixInPDFCoordinates(svgMatrix, 30)
 	for i := 0; i < 6; i++ {
-		want := svgMatrix[i]
+		want := svgPDFMatrix[i]
 		if i < 4 {
 			want *= 2 // the source image is 2x2 samples
 		}
@@ -17070,14 +17082,15 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; math.Abs(determinant) < 1e-9 {
 		t.Fatalf("PDF affine image matrix is singular: %v", pdfMatrix)
 	}
-	// Compare all four image corners in device space. PDF basis vectors use
-	// sample-pixel units, so its unit-square corners are expressed over 2x2.
+	// Compare all four image corners in PDF page coordinates. Both
+	// transforms map the PDF unit-square corners; the PDF basis already
+	// includes the 2x2 sample dimensions.
 	mapPoint := func(matrix [6]float64, x, y float64) (float64, float64) {
 		return matrix[0]*x + matrix[2]*y + matrix[4], matrix[1]*x + matrix[3]*y + matrix[5]
 	}
 	corners := [][2]float64{{0, 0}, {1, 0}, {0, 1}, {1, 1}}
 	for index, corner := range corners {
-		sx, sy := mapPoint(svgMatrix, corner[0]*2, corner[1]*2)
+		sx, sy := mapPoint(svgPDFMatrix, corner[0]*2, corner[1]*2)
 		px, py := mapPoint(pdfMatrix, corner[0], corner[1])
 		if math.Abs(px-sx) > 1e-6 || math.Abs(py-sy) > 1e-6 {
 			t.Errorf("PDF/SVG device-space image corner %d differs: PDF=(%v,%v) SVG=(%v,%v)", index, px, py, sx, sy)
