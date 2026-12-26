@@ -96,3 +96,14 @@ The user reported the full test suite passed after Increment 4286. This incremen
     go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4288 — rolling PDF reference token window
+
+Replaced the per-object `[][]byte` token collection and its subsequent triple scan with a fixed three-token sliding window. Each newly scanned token advances the window; when the newest token is the standalone `R` marker, the preceding two spans are parsed as the object number and generation. This preserves the existing lexical skipping rules while removing the token-slice allocation and the second token traversal. Added a regression case in which the reference follows more than three ordinary tokens to exercise window advancement.
+
+The user reported the full test suite passed after Increment 4287. This increment has not been run locally. Suggested verification:
+
+    gofmt -w render/pdf.go render/render_test.go
+    go test ./render -run '^TestValidatePDFObjectReferences$' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
+    go test ./... -json -timeout=300s
