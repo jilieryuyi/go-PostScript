@@ -67,6 +67,63 @@ func TestRenderEPSRectClipToPNG(t *testing.T) {
 	}
 }
 
+func TestRenderEPSIntersectingRectClipsAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+1 1 10 10 rectclip
+3 3 4 4 rectclip
+1 0 0 setrgbcolor
+0 0 12 12 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	inside := color.RGBAModel.Convert(decoded.At(5, 8)).(color.RGBA)
+	if inside != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("pixel in intersected clip = %+v; want opaque red", inside)
+	}
+	outside := color.RGBAModel.Convert(decoded.At(2, 8)).(color.RGBA)
+	if outside.A != 0 {
+		t.Fatalf("pixel outside intersected clip = %+v; want transparent", outside)
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if got := strings.Count(svg.String(), "<clipPath id="); got != 2 {
+		t.Fatalf("SVG clip path count = %d; want two intersecting clip regions: %s", got, svg.String())
+	}
+	if !strings.Contains(svg.String(), `clip-path="url(#clip-`) {
+		t.Fatalf("SVG does not chain the second clip region to the first: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	clipOperators := 0
+	for _, operator := range operators {
+		if operator == "W" {
+			clipOperators++
+		}
+	}
+	if clipOperators != 2 {
+		t.Fatalf("PDF nonzero clip operator count = %d; want two intersecting regions: %v", clipOperators, operators)
+	}
+}
+
 func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
