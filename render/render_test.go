@@ -24417,6 +24417,66 @@ func (w partialSVGWriter) Write(data []byte) (int, error) {
 	return w.target.Write(data)
 }
 
+func TestSVGOutputWriterRejectsInvalidWriteCounts(t *testing.T) {
+	for _, count := range []int{-1, 2} {
+		t.Run(fmt.Sprintf("Write/count_%d", count), func(t *testing.T) {
+			underlying := &invalidCountSVGWriter{count: count}
+			writer := &svgOutputWriter{writer: underlying}
+			if n, err := writer.Write([]byte("x")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("Write() = (%d, %v); want (0, %v)", n, err, io.ErrShortWrite)
+			}
+			if n, err := writer.Write([]byte("y")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("subsequent Write() = (%d, %v); want sticky (0, %v)", n, err, io.ErrShortWrite)
+			}
+			if underlying.calls != 1 {
+				t.Fatalf("underlying Write called %d times; want 1 after sticky error", underlying.calls)
+			}
+		})
+	}
+}
+
+type invalidCountSVGWriter struct {
+	count int
+	calls int
+}
+
+func (w *invalidCountSVGWriter) Write([]byte) (int, error) {
+	w.calls++
+	return w.count, nil
+}
+
+func TestSVGOutputWriterRejectsInvalidStringWriteCounts(t *testing.T) {
+	for _, count := range []int{-1, 2} {
+		t.Run(fmt.Sprintf("WriteString/count_%d", count), func(t *testing.T) {
+			underlying := &invalidCountSVGStringWriter{count: count}
+			writer := &svgOutputWriter{writer: underlying}
+			if n, err := writer.WriteString("x"); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("WriteString() = (%d, %v); want (0, %v)", n, err, io.ErrShortWrite)
+			}
+			if n, err := writer.WriteString("y"); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("subsequent WriteString() = (%d, %v); want sticky (0, %v)", n, err, io.ErrShortWrite)
+			}
+			if underlying.calls != 1 {
+				t.Fatalf("underlying WriteString called %d times; want 1 after sticky error", underlying.calls)
+			}
+		})
+	}
+}
+
+type invalidCountSVGStringWriter struct {
+	count int
+	calls int
+}
+
+func (w *invalidCountSVGStringWriter) Write([]byte) (int, error) {
+	panic("Write should not be used when WriteString is available")
+}
+
+func (w *invalidCountSVGStringWriter) WriteString(string) (int, error) {
+	w.calls++
+	return w.count, nil
+}
+
 func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 	var output strings.Builder
 	if err := writeSVGPNGDataURI(&output, nil); !errors.Is(err, ErrInvalidOptions) {
