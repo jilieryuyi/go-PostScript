@@ -20398,8 +20398,9 @@ showpage
 			t.Fatalf("SVG page %d is not well-formed XML: %v", index+1, err)
 		}
 	}
-	if !strings.Contains(string(svgPages[0]), "translate(0.000000000 -29.500000000)") {
-		t.Fatalf("page without local DSC bounds did not retain document HiRes origin: %s", svgPages[0])
+	if !strings.Contains(string(svgPages[0]), `width="10.5" height="10" viewBox="0 0 10.5 10"`) ||
+		!strings.Contains(string(svgPages[0]), "translate(0.000000000 -29.500000000) scale(0.954545455 1.000000000)") {
+		t.Fatalf("page without local DSC bounds did not retain document HiRes geometry: %s", svgPages[0])
 	}
 	if !strings.Contains(string(svgPages[1]), "<g transform=") || !strings.Contains(string(svgPages[1]), "translate(-") {
 		t.Fatalf("page-local integer BoundingBox did not override document HiRes bounds: %s", svgPages[1])
@@ -20501,8 +20502,9 @@ showpage
 	if !bytes.Equal(selectedSVG[0], fullSVG[1]) {
 		t.Fatal("selected SVG page 2 differs from full-render page 2")
 	}
-	if !strings.Contains(string(selectedSVG[0]), `width="9.5" height="10" viewBox="0 0 9.5 10"`) {
-		t.Fatalf("selected SVG lost fractional page viewport: %s", selectedSVG[0])
+	if !strings.Contains(string(selectedSVG[0]), `width="9.5" height="10" viewBox="0 0 9.5 10"`) ||
+		!strings.Contains(string(selectedSVG[0]), "scale(0.950000000 1.000000000)") {
+		t.Fatalf("selected SVG lost fractional page viewport or device-scale compensation: %s", selectedSVG[0])
 	}
 
 	var fullPDF, selectedPDF bytes.Buffer
