@@ -1,3 +1,11 @@
+## Increment 4776 — isolate used-character ToUnicode maps across pages sharing one encoding (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
+- Add an end-to-end two-page PostScript-to-PDF regression where both pages use the same Helvetica font and identical StandardEncoding, but page one paints only `A` and page two paints only `B`.
+- Resolve each page's font and ToUnicode objects from the emitted PDF. Assert the first page's CMap contains `<41> <0041>` but not the B mapping, and the second contains `<42> <0042>` but not the A mapping; also assert the two page font objects are not incorrectly shared when their used-character CMaps differ.
+- This complements existing page-local tests that vary the font or encoding itself: it specifically covers identical font dictionaries with different per-page used-character subsets. Production code is unchanged.
+- **Validation:** regression committed on `main`; this GitHub editing session cannot execute Go. The user's full-suite pass is a baseline for the parent revision only. Run `go test ./render -run TestRenderPDFKeepsUsedCharacterMappingsPageLocalForSharedEncoding -count=1` and `go test ./... -json -timeout=300s` on this commit.
+- **Status: END-TO-END REGRESSION ADDED / EXECUTION PENDING.**
 ## Increment 4775 — verify end-to-end multi-scalar glyph extraction in PDF (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
