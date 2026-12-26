@@ -1497,9 +1497,17 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		validationStage = fmt.Sprintf("page %d ExtGState object validation", page.pageObject)
 		for _, alpha := range page.alphas {
 			body, err := objectBody(alpha.object)
-			if err != nil || countPDFDictionaryKeys(body, "Type") != 1 ||
-				!containsPDFTokens(body, []byte("/Type /ExtGState")) {
-				return ErrInvalidOptions
+			value := float64(alpha.value) / 255
+			expectedOpacity := fmt.Sprintf("%.6f", value)
+			if err != nil ||
+				countPDFDictionaryKeys(body, "Type") != 1 ||
+				countPDFDictionaryKeys(body, "ca") != 1 ||
+				countPDFDictionaryKeys(body, "CA") != 1 ||
+				!containsPDFTokens(body, []byte("/Type /ExtGState")) ||
+				!containsPDFTokens(body, []byte("/ca "+expectedOpacity)) ||
+				!containsPDFTokens(body, []byte("/CA "+expectedOpacity)) {
+				return fmt.Errorf("ExtGState object %d does not encode expected fill/stroke opacity %s: %w",
+					alpha.object, expectedOpacity, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
