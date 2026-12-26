@@ -1937,32 +1937,32 @@ showpage
 	pdf := pdfOutput.String()
 	contentStream := func(objectNumber int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", objectNumber))
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
 		start := strings.Index(pdf, string(header))
 		if start < 0 {
 			t.Fatalf("PDF content object %d is missing", objectNumber)
 		}
 		start += len(header)
-		end := strings.Index(pdf[start:], "\\nendobj")
+		end := strings.Index(pdf[start:], "\nendobj")
 		if end < 0 {
 			t.Fatalf("PDF content object %d is unterminated", objectNumber)
 		}
 		body := pdf[start : start+end]
-		stream := strings.Index(body, "stream\\n")
+		stream := strings.Index(body, "stream\n")
 		if stream < 0 {
 			t.Fatalf("PDF content object %d has no stream: %s", objectNumber, body)
 		}
-		stream += len("stream\\n")
+		stream += len("stream\n")
 		streamEnd := strings.Index(body[stream:], "endstream")
 		if streamEnd < 0 {
 			t.Fatalf("PDF content object %d has no endstream marker", objectNumber)
 		}
 		return body[stream : stream+streamEnd]
 	}
-	if strings.Contains(contentStream(4), "S\\n") {
+	if strings.Contains(contentStream(4), "S\n") {
 		t.Fatalf("first PDF page unexpectedly painted the unfinished path: %s", contentStream(4))
 	}
-	if !strings.Contains(contentStream(6), "S\\n") {
+	if !strings.Contains(contentStream(6), "S\n") {
 		t.Fatalf("second PDF page lost the path stroke after showpage: %s", contentStream(6))
 	}
 }
