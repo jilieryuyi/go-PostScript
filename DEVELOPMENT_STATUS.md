@@ -2831,3 +2831,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** not run locally. GitHub Actions for the prior increment remained queued at last check; the new commit has its own CI run pending.
 - **Next:** verify the sheared imagemask and fractional-origin parity tests; verify the distant-page selected-bounds / `MaxPixels` tests still exercise the compact fallback and remain within budget.
 
+
+## Increment 4318 — keep page-delivery snapshots selection-independent (2026-12-26)
+
+- **Status:** SOURCE COMMITTED; LOCAL/CI VALIDATION PENDING.
+- The sheared-image-mask parity test still failed after switching normal-sized selected renders to the full zero-origin device surface. The shared interpreter canvas and CTM were already identical; the remaining observable selection-dependent behavior was in the `showpage` callback: unselected pages skipped the page-snapshot operation entirely.
+- For documents whose complete shared surface fits `MaxPixels`, the callback now performs the same `clonePageSurface` operation at every page boundary as an unrestricted render, but retains only snapshots requested by the selection. The final undelivered page follows the same rule.
+- When the full union exceeds the pixel budget, the compact absolute-origin path continues to snapshot only selected pages to avoid allocating page-local outputs for distant unselected pages.
+- This removes selection-dependent work from the normal-sized interpreter delivery path while preserving bounded memory for compact fallback cases.
+- **Validation:** not run locally; the user-reported sheared-mask PNG/JPEG parity failures remain the gating tests. This change is a hypothesis-driven consistency fix, not a claimed resolution.
+- **Commit:** `d1a3a4ae`.
+- **Next:** run the sheared-mask test first. If it still fails, add a byte-level diagnostic comparing the selected and unrestricted raw `*raster.Surface` snapshots before PNG/JPEG encoding, then trace the first differing pixel and the exact source bounds/CTM used at the second `showpage`.
+
