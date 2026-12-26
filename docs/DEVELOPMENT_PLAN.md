@@ -11513,6 +11513,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Verify PDF retains both clip operations, a negative-determinant image matrix, and the same sample-scaled device-space matrix as SVG.
 - [x] Decode PDF DeviceGray image samples and compare them with the SVG PNG samples and source bytes.
 - [ ] Run the focused reflected-affine regression and `go test ./... -json -timeout=300s` after these additions.
-- **Validation:** Increment 4389 full-suite pass is user-reported and predates this new reflected-transform test. This increment has been committed but not independently executed in this environment.
+- **Validation:** pending user execution; the earlier 4389 pass predates this reflected-transform test.
 - **Commit:** `55df41deafc7c85afad860ecc6180a9ad3a5f41a`.
 - **Next:** validate reflected matrix sign, nested clip order, and pixel preservation, then expand coverage to rotated/reflected combinations if stable.
+
+### Increment 4391 — compare composed PDF and SVG image transforms (2026-12-26)
+
+- [x] Diagnose the reported corner mismatch: the test compared the final local PDF image `cm` operand with the fully composed SVG image transform.
+- [x] Add a test helper that composes all PDF `cm` operands in content-stream order before the image paint operation.
+- [x] Reuse the composed device-space matrix in both nested-clip regressions, including the reflected-transform determinant check.
+- [ ] Run the focused affine nested-clip tests and `go test ./... -json -timeout=300s`.
+- **Validation:** code correction committed; execution is pending user confirmation.
+- **Commit:** `bb96f5c027ac5c63c96dbb1edfe4254deb52bf0e`.
+- **Next:** confirm PDF matrix multiplication order against the renderer output and address any remaining device-space discrepancy without weakening the geometric assertions.
