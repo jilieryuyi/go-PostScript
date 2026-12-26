@@ -899,14 +899,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				continue
 			}
 			// PDF stream data may begin after CR, LF, or CRLF.
-			if end < len(body) && body[end] == '\\r' {
+			if end < len(body) && body[end] == '\r' {
 				end++
-				if end < len(body) && body[end] == '\\n' {
+				if end < len(body) && body[end] == '\n' {
 					end++
 				}
 				return end, true
 			}
-			if end < len(body) && body[end] == '\\n' {
+			if end < len(body) && body[end] == '\n' {
 				return end + 1, true
 			}
 			searchFrom = candidate + 1
