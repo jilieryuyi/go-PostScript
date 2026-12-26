@@ -6379,8 +6379,8 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 ## Regression follow-up — clipped sheared imagemask fixture orientation (2026-12-26)
 
 - User-reported failure: `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` found zero opaque and zero transparent pixels in both PNG pages (all 400 pixels were transparent).
-- Root cause in the new test fixture: its imagemask image matrix used positive D (positive image Y direction), unlike the renderer's established PostScript imagemask fixtures, which use a negative-Y image matrix. The guessed translations therefore did not place the rasterized mask in the visible page region even though the affine corner estimates appeared inside the clip.
-- Corrected both fixtures to use a negative-Y sheared matrix: page 1 `[2 0.5 1 -3 6 14]`, page 2 `[2 0.5 1 -3 -4 5]`. Their transformed image corners now lie inside their respective page-local clipping rectangles, and their opposite imagemask polarity expectations remain unchanged.
+- Initial diagnosis that negative image-Y orientation alone caused the failure was incorrect. The decisive issue was matrix direction: PostScript's imagemask matrix maps user space to image space, while the intended fixture geometry had been reasoned about as image-to-user. Inverting the matrix coefficients is required to place the image where the fixture expects.
+- Increment 4256 replaces both matrices with the affine inverses of explicit sheared image-to-user transforms. Their four transformed image corners now lie inside each page's clip rectangle; polarity and color assertions remain unchanged.
 - Commit: `4a25e20cb4fcbda9ef008fda267cb70155c528ba`.
 - Validation: not run in this GitHub-only session. Re-run the focused test first, then `go test ./... -json -timeout=300s`. This is a test-fixture correction, not a production renderer change.
 
