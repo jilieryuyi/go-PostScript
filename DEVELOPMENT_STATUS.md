@@ -3311,3 +3311,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commits: `9293495fb9085e8c8e727062ca56d18e1c1fffab` (coverage), `62a8477ec6521165c11bde407eef2aeb5a3c5dea` (explicit SVG text assertion).
 - **Validation:** pending focused regression and full-suite run on this revision.
 - Increment 4376 validation was confirmed by the user: `go test ./... -json -timeout=300s` passed on revision `cca1650d5597cb3709aa7dae47256c7924d0b169`.
+
+
+## Validation update — Increment 4377 (2026-12-26)
+
+- **Status:** full-suite validation passed on main revision `80d70e3b9234dc3b6309d4eeb5b8e7d002e8bf53`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- Result: all tests passed, including non-leading descending DSC selections (pages 2 and 3) across PNG, JPEG, SVG, and PDF.
+- This closes Increment 4377 validation.
