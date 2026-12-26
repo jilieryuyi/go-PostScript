@@ -19197,6 +19197,54 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestOrderedPDFPagesForSelectionPreservesRequestedRangeOrder(t *testing.T) {
+	captured := map[int]pdfVectorPage{
+		0: {content: []byte("source-page-1")},
+		1: {content: []byte("source-page-2")},
+		2: {content: []byte("source-page-3")},
+	}
+	for _, test := range []struct {
+		selection string
+		want      []string
+	}{
+		{selection: "2,1", want: []string{"source-page-2", "source-page-1"}},
+		{selection: "3,2,1", want: []string{"source-page-3", "source-page-2", "source-page-1"}},
+		{selection: "1-2,3", want: []string{"source-page-1", "source-page-2", "source-page-3"}},
+		{selection: "", want: []string{"source-page-1", "source-page-2", "source-page-3"}},
+	} {
+		t.Run(test.selection, func(t *testing.T) {
+			selection, err := parsePageSelection(test.selection)
+			if err != nil {
+				t.Fatalf("parsePageSelection(%q): %v", test.selection, err)
+			}
+			pages, err := orderedPDFPagesForSelection(captured, selection, 3)
+			if err != nil {
+				t.Fatalf("orderedPDFPagesForSelection(%q): %v", test.selection, err)
+			}
+			if len(pages) != len(test.want) {
+				t.Fatalf("selected page count = %d; want %d", len(pages), len(test.want))
+			}
+			for index, page := range pages {
+				if got := string(page.content); got != test.want[index] {
+					t.Errorf("selected output page %d = %q; want %q", index+1, got, test.want[index])
+				}
+			}
+		})
+	}
+}
+
+func TestOrderedPDFPagesForSelectionRejectsMissingCapturedPage(t *testing.T) {
+	selection, err := parsePageSelection("2,1")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	captured := map[int]pdfVectorPage{0: {content: []byte("page-1")}}
+	if _, err := orderedPDFPagesForSelection(captured, selection, 2); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("missing selected page error = %v; want ErrInvalidOptions", err)
+	}
+}
+
+
 func TestRenderPDFPageSelectionStreamLengthsMatchPayload(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 3
