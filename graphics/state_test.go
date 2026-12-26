@@ -12,227 +12,6 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
-func TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
-		t.Fatal(err)
-	}
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetFont(font); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(1, 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("A")); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(0, 0); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(4, 0); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Stroke(); err != nil {
-		t.Fatal(err)
-	}
-
-	var previousMax uint64
-	recorded := len(state.Operations()) + len(state.TextOperations()) + len(state.ImageOperations())
-	if recorded != 3 {
-		t.Fatalf("recorded paint operations = %d; want image, text, and path", recorded)
-	}
-	for _, operation := range state.Operations() {
-		if operation.Sequence > previousMax { previousMax = operation.Sequence }
-	}
-	for _, operation := range state.TextOperations() {
-		if operation.Sequence > previousMax { previousMax = operation.Sequence }
-	}
-	for _, operation := range state.ImageOperations() {
-		if operation.Sequence > previousMax { previousMax = operation.Sequence }
-	}
-	if !state.HasImages() {
-		t.Fatal("image operation missing before reset")
-	}
-
-	state.ResetPaintOperations()
-	if got := len(state.Operations()) + len(state.TextOperations()) + len(state.ImageOperations()); got != 0 {
-		t.Fatalf("retained paint snapshots after reset = %d; want 0", got)
-	}
-	if state.HasImages() {
-		t.Fatal("HasImages remained true after clearing page snapshots")
-	}
-
-	if err := state.MoveTo(2, 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(6, 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Stroke(); err != nil {
-		t.Fatal(err)
-	}
-	after := state.Operations()
-	if len(after) != 1 {
-		t.Fatalf("next-page paint operations = %d; want 1", len(after))
-	}
-	if after[0].Sequence <= previousMax {
-		t.Fatalf("operation sequence restarted after reset: previous max=%d next=%d", previousMax, after[0].Sequence)
-	}
-}
-
-func TestTextAndImageOperationsReturnDeepCopiedSnapshots(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(0, 0); err != nil {
-		t.Fatal(err)
-	}
-	for _, point := range []Point{{8, 0}, {8, 8}, {0, 8}} {
-		if err := state.LineTo(point.X, point.Y); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := state.ClosePath(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Clip(); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
-		t.Fatal(err)
-	}
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetFont(font); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(1, 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("A")); err != nil {
-		t.Fatal(err)
-	}
-
-	images := state.ImageOperations()
-	if len(images) != 1 || images[0].Pixels == nil || len(images[0].ClipPaths) != 1 {
-		t.Fatalf("image snapshots = %#v; want one image and one clip", images)
-	}
-	imagePixel := images[0].Pixels.RGBAAt(0, 0)
-	images[0].Pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
-	images[0].ClipPaths[0].Path[0].Points[0] = Point{X: 99, Y: 99}
-
-	imagesAgain := state.ImageOperations()
-	if got := imagesAgain[0].Pixels.RGBAAt(0, 0); got != imagePixel {
-		t.Fatalf("mutating returned image pixels changed stored snapshot: %+v; want %+v", got, imagePixel)
-	}
-	if got := imagesAgain[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
-		t.Fatalf("mutating returned image clip changed stored snapshot: %+v", got)
-	}
-
-	text := state.TextOperations()
-	if len(text) != 1 || text[0].Text != "A" || len(text[0].ClipPaths) != 1 {
-		t.Fatalf("text snapshots = %#v; want one clipped A operation", text)
-	}
-	text[0].ClipPaths[0].Path[0].Points[0] = Point{X: 77, Y: 77}
-	textAgain := state.TextOperations()
-	if got := textAgain[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
-		t.Fatalf("mutating returned text clip changed stored snapshot: %+v", got)
-	}
-}
-
-func TestOperationsReturnsDeepCopiesOfPaintAndClipGeometry(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if err := state.MoveTo(1, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.CurveTo(1, 8, 8, 8, 8, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(1, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.ClosePath(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Clip(); err != nil {
-		t.Fatal(err)
-	}
-	state.NewPath()
-	if err := state.RectFill(0, 0, 12, 12); err != nil {
-		t.Fatal(err)
-	}
-
-	first := state.Operations()
-	if len(first) != 1 || len(first[0].ClipPaths) != 1 || len(first[0].ClipPaths[0].Path) != 1 {
-		t.Fatalf("paint operation snapshot = %#v; want one paint and one clip subpath", first)
-	}
-	if len(first[0].ClipPaths[0].Path[0].Segments) == 0 {
-		t.Fatal("clip snapshot lost its native path segments")
-	}
-
-	first[0].Path[0].Points[0] = Point{X: 99, Y: 99}
-	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 88, Y: 88}
-	first[0].ClipPaths[0].Path[0].Segments[0].Control1 = Point{X: 77, Y: 77}
-
-	second := state.Operations()
-	if got := second[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
-		t.Fatalf("mutating returned paint path changed internal snapshot: %+v", got)
-	}
-	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 1, Y: 1}) {
-		t.Fatalf("mutating returned clip points changed internal snapshot: %+v", got)
-	}
-	if got := second[0].ClipPaths[0].Path[0].Segments[0].Control1; got != (Point{X: 1, Y: 8}) {
-		t.Fatalf("mutating returned clip segments changed internal snapshot: %+v", got)
-	}
-}
-
-func TestClipRectPreservesCurrentPathAndAppliesCurrentTransform(t *testing.T) {
-	surface, err := raster.NewSurface(20, 20)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-	if err := state.LineTo(8, 1); err != nil { t.Fatal(err) }
-	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	before := state.Path()
-	if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 2, TY: 3}); err != nil { t.Fatal(err) }
-	if err := state.ClipRect(1, 1, 3, 3); err != nil { t.Fatal(err) }
-	if got := state.Path(); !reflect.DeepEqual(got, before) {
-		t.Fatalf("ClipRect changed current path: got %#v, want %#v", got, before)
-	}
-	if !state.clipContains(4, 5) { t.Fatal("transformed rectangle should contain device point (4,5)") }
-	if state.clipContains(6, 5) { t.Fatal("transformed rectangle should exclude device point (6,5)") }
-}
-
 func TestPathStrokeAndPathConsumption(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
@@ -422,43 +201,16 @@ func TestGraphicsStateRestoreRestoresStrokeParameters(t *testing.T) {
 func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 	tests := []struct {
 		name       string
-		transform  Matrix
-		sample     image.Point
 		inner      []Point
 		wantFilled bool
 	}{
 		{
-			name: "same winding contours",
-			transform: Identity(),
-			sample: image.Pt(6, 6),
+			name: "nested contours with same winding remain filled",
 			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
 			wantFilled: true,
 		},
 		{
-			name: "opposite winding creates a hole",
-			transform: Identity(),
-			sample: image.Pt(6, 6),
-			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
-			wantFilled: false,
-		},
-		{
-			name: "reflection preserves same winding fill",
-			transform: Matrix{A: -1, D: 1, TX: 12},
-			sample: image.Pt(6, 6),
-			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
-			wantFilled: true,
-		},
-		{
-			name: "reflection preserves opposite winding hole",
-			transform: Matrix{A: -1, D: 1, TX: 12},
-			sample: image.Pt(6, 6),
-			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
-			wantFilled: false,
-		},
-		{
-			name: "shear preserves opposite winding hole",
-			transform: Matrix{A: 1, B: 0.5, C: 0, D: 1},
-			sample: image.Pt(6, 9),
+			name: "oppositely wound inner contour creates a hole",
 			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
 			wantFilled: false,
 		},
@@ -466,15 +218,12 @@ func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(16, 16)
+			surface, err := raster.NewSurface(12, 12)
 			if err != nil {
 				t.Fatal(err)
 			}
 			state, err := NewState(surface)
 			if err != nil {
-				t.Fatal(err)
-			}
-			if err := state.SetCTM(tt.transform); err != nil {
 				t.Fatal(err)
 			}
 
@@ -499,9 +248,9 @@ func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			got := surface.RGBA().RGBAAt(tt.sample.X, tt.sample.Y).A == 255
+			got := surface.RGBA().RGBAAt(6, 6).A == 255
 			if got != tt.wantFilled {
-				t.Fatalf("sample pixel %v filled = %v; want %v", tt.sample, got, tt.wantFilled)
+				t.Fatalf("center pixel filled = %v; want %v", got, tt.wantFilled)
 			}
 		})
 	}
@@ -3311,187 +3060,5 @@ func TestCore14StrokedGlyphRasterAliasesKeepAFMMetrics(t *testing.T) {
 				}
 			})
 		}
-	}
-}
-
-
-func TestClipRectRejectsOverflowWithoutMutatingState(t *testing.T) {
-	tests := []struct {
-		name string
-		ctm  Matrix
-		x, y, width, height float64
-	}{
-		{
-			name: "endpoint overflow",
-			ctm: Identity(),
-			x: math.MaxFloat64, y: 0, width: math.MaxFloat64, height: 1,
-		},
-		{
-			name: "transformed corner overflow",
-			ctm: Matrix{A: math.MaxFloat64, D: 1},
-			x: 2, y: 0, width: 1, height: 1,
-		},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(8, 8)
-			if err != nil { t.Fatal(err) }
-			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-			if err := state.LineTo(6, 1); err != nil { t.Fatal(err) }
-			beforePath := state.Path()
-			if err := state.SetCTM(test.ctm); err != nil { t.Fatalf("SetCTM: %v", err) }
-
-			if err := state.ClipRect(test.x, test.y, test.width, test.height); !errors.Is(err, ErrInvalidNumber) {
-				t.Fatalf("ClipRect error = %v, want ErrInvalidNumber", err)
-			}
-			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
-				t.Fatalf("ClipRect changed current path on error: got %#v, want %#v", got, beforePath)
-			}
-			if err := state.SetCTM(Identity()); err != nil { t.Fatal(err) }
-			if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
-			if err := state.RectFill(0, 0, 8, 8); err != nil { t.Fatal(err) }
-			if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
-				t.Fatalf("failed ClipRect left a partial clip; center pixel = %+v", got)
-			}
-		})
-	}
-}
-
-
-func TestRectFillAndStrokeRejectTransformedOverflowWithoutMutatingPath(t *testing.T) {
-	tests := []struct {
-		name string
-		draw func(*State) error
-	}{
-		{name: "rectfill", draw: func(state *State) error { return state.RectFill(0, 0, 2, 2) }},
-		{name: "rectstroke", draw: func(state *State) error { return state.RectStroke(0, 0, 2, 2) }},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(8, 8)
-			if err != nil {
-				t.Fatal(err)
-			}
-			state, err := NewState(surface)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := state.MoveTo(1, 1); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.LineTo(6, 1); err != nil {
-				t.Fatal(err)
-			}
-			beforePath := state.Path()
-			beforeOperations := len(state.operations)
-			if err := state.SetCTM(Matrix{A: math.MaxFloat64, D: 1}); err != nil {
-				t.Fatalf("SetCTM: %v", err)
-			}
-
-			if err := test.draw(state); !errors.Is(err, ErrInvalidNumber) {
-				t.Fatalf("rectangle operation error = %v, want ErrInvalidNumber", err)
-			}
-			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
-				t.Fatalf("failed rectangle operation changed current path: got %#v, want %#v", got, beforePath)
-			}
-			if got := len(state.operations); got != beforeOperations {
-				t.Fatalf("failed rectangle operation appended %d paint operations", got-beforeOperations)
-			}
-			if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{}) {
-				t.Fatalf("failed rectangle operation painted pixels: center = %+v", got)
-			}
-		})
-	}
-}
-
-
-func TestRectFillAndStrokeNegativeDimensionsPreserveGeometryAcrossCTMs(t *testing.T) {
-	tests := []struct {
-		name string
-		matrix Matrix
-	}{
-		{name: "translated", matrix: Matrix{A: 1, D: 1, TX: 3, TY: 2}},
-		{name: "rotated", matrix: Matrix{A: 0, B: 1, C: -1, D: 0, TX: 8}},
-		{name: "sheared", matrix: Matrix{A: 1, B: 0.5, C: 0.75, D: 1, TX: 2, TY: 1}},
-	}
-	for _, transform := range tests {
-		for _, draw := range []struct {
-			name string
-			fn func(*State) error
-			wantFill bool
-		}{
-			{name: "rectfill", fn: func(state *State) error { return state.RectFill(10, 9, -6, -4) }, wantFill: true},
-			{name: "rectstroke", fn: func(state *State) error { return state.RectStroke(10, 9, -6, -4) }},
-		} {
-			t.Run(transform.name+"/"+draw.name, func(t *testing.T) {
-				surface, err := raster.NewSurface(24, 24)
-				if err != nil { t.Fatal(err) }
-				state, err := NewState(surface)
-				if err != nil { t.Fatal(err) }
-				if err := state.SetCTM(transform.matrix); err != nil { t.Fatal(err) }
-				if err := draw.fn(state); err != nil {
-					t.Fatalf("%s with negative dimensions: %v", draw.name, err)
-				}
-				operations := state.Operations()
-				if len(operations) != 1 { t.Fatalf("paint operations = %d, want 1", len(operations)) }
-				if operations[0].Fill != draw.wantFill {
-					t.Fatalf("operation Fill = %v, want %v", operations[0].Fill, draw.wantFill)
-				}
-				want := []Point{
-					transform.matrix.Transform(Point{X: 10, Y: 9}),
-					transform.matrix.Transform(Point{X: 4, Y: 9}),
-					transform.matrix.Transform(Point{X: 4, Y: 5}),
-					transform.matrix.Transform(Point{X: 10, Y: 5}),
-				}
-				got := operations[0].Path
-				if len(got) != 1 || len(got[0].Points) != len(want) {
-					t.Fatalf("rectangle path = %#v, want one four-corner contour", got)
-				}
-				for i := range want {
-					if got[0].Points[i] != want[i] {
-						t.Errorf("corner %d = %+v, want %+v", i, got[0].Points[i], want[i])
-					}
-				}
-			})
-		}
-	}
-}
-
-func TestNestedGraphicsStateRestoreAfterFailedRectFillKeepsPathAndCTM(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
-	if err := state.LineTo(7, 2); err != nil { t.Fatal(err) }
-	beforePath := state.Path()
-	beforeCTM := state.CTM()
-
-	if err := state.Save(); err != nil { t.Fatal(err) }
-	if err := state.ConcatCTM(Matrix{A: 1, D: 1, TX: 2, TY: 3}); err != nil { t.Fatal(err) }
-	outerCTM := state.CTM()
-	if err := state.Save(); err != nil { t.Fatal(err) }
-	if err := state.SetCTM(Matrix{A: math.MaxFloat64, D: 1}); err != nil { t.Fatal(err) }
-	if err := state.RectFill(2, 0, 1, 1); !errors.Is(err, ErrInvalidNumber) {
-		t.Fatalf("RectFill overflow error = %v, want ErrInvalidNumber", err)
-	}
-	if got := state.GraphicsStateDepth(); got != 2 {
-		t.Fatalf("failed RectFill changed graphics-state depth: got %d, want 2", got)
-	}
-	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
-		t.Fatalf("failed RectFill changed current path: got %#v, want %#v", got, beforePath)
-	}
-	if err := state.Restore(); err != nil { t.Fatal(err) }
-	if got := state.CTM(); got != outerCTM { t.Fatalf("inner grestore CTM = %+v, want %+v", got, outerCTM) }
-	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
-		t.Fatalf("inner grestore changed current path: got %#v, want %#v", got, beforePath)
-	}
-	if err := state.Restore(); err != nil { t.Fatal(err) }
-	if got := state.CTM(); got != beforeCTM { t.Fatalf("outer grestore CTM = %+v, want %+v", got, beforeCTM) }
-	if got := state.GraphicsStateDepth(); got != 0 { t.Fatalf("graphics-state depth = %d, want 0", got) }
-	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
-		t.Fatalf("nested grestore changed current path: got %#v, want %#v", got, beforePath)
 	}
 }

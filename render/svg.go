@@ -320,9 +320,6 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		lineJoins := [...]string{"miter", "round", "bevel"}
 		if operation.LineJoin < 0 || operation.LineJoin >= len(lineJoins) { return ErrInvalidOptions }
 		if operation.LineCap < 0 || operation.LineCap >= len(lineCaps) { return ErrInvalidOptions }
-		miterLimit := operation.MiterLimit
-		if miterLimit == 0 { miterLimit = 10 }
-		if !finite(miterLimit) || miterLimit <= 0 { return ErrInvalidOptions }
 		if !finite(operation.DashPhase) { return ErrInvalidOptions }
 		var dashTotal float64
 		for _, dashLength := range operation.DashArray {
@@ -336,7 +333,7 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		strokeColor, strokeOpacity := svgPaintColor(operation.StrokeColor)
 		opacityAttribute := ""
 		if strokeOpacity < 1 { opacityAttribute = fmt.Sprintf(" stroke-opacity=\"%.6f\"", strokeOpacity) }
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%.6f\"/>\n", strokePathData, clipAttribute, strokeColor, opacityAttribute, width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], miterLimit)
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", strokePathData, clipAttribute, strokeColor, opacityAttribute, width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 	}
 	return nil
 }

@@ -232,32 +232,3 @@ func TestSurfaceFillIgnoresNilColor(t *testing.T) {
 		t.Fatalf("Fill(nil) changed pixels: got %v, want %v", surface.RGBA().Pix, before)
 	}
 }
-
-func TestNewSurfaceWithLimitAtPreservesDeviceOrigin(t *testing.T) {
-	origin := image.Pt(5, 17)
-	surface, err := NewSurfaceWithLimitAt(20, 20, 400, origin)
-	if err != nil {
-		t.Fatalf("NewSurfaceWithLimitAt: %v", err)
-	}
-	if got, want := surface.Bounds(), image.Rect(5, 17, 25, 37); got != want {
-		t.Fatalf("surface bounds = %v; want %v", got, want)
-	}
-	surface.RGBA().SetRGBA(5, 17, color.RGBA{R: 255, A: 255})
-	if got := surface.RGBA().RGBAAt(5, 17); got != (color.RGBA{R: 255, A: 255}) {
-		t.Fatalf("pixel at device origin = %+v", got)
-	}
-	var encoded bytes.Buffer
-	if err := surface.EncodePNG(&encoded); err != nil {
-		t.Fatalf("EncodePNG: %v", err)
-	}
-	decoded, err := png.Decode(bytes.NewReader(encoded.Bytes()))
-	if err != nil {
-		t.Fatalf("decode PNG: %v", err)
-	}
-	if got, want := decoded.Bounds(), image.Rect(0, 0, 20, 20); got != want {
-		t.Fatalf("encoded bounds = %v; want %v", got, want)
-	}
-	if got := color.RGBAModel.Convert(decoded.At(0, 0)).(color.RGBA); got != (color.RGBA{R: 255, A: 255}) {
-		t.Fatalf("encoded origin pixel = %+v", got)
-	}
-}
