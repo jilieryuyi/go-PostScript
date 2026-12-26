@@ -1,3 +1,12 @@
+## Increment 4770 — reject PDF page-bound arithmetic overflow (2026-12-27)
+
+- Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4769 revision.
+- Audit `pdfContentOrderedWithImagesForPageAtScale`: finite box endpoints do not guarantee finite derived dimensions or translations. Subtracting opposite-sign extreme finite coordinates can overflow to infinity and then reach the PDF page transform.
+- Compute device/page extents once, validate all four derived values are finite and positive, and validate horizontal/vertical translation results before constructing content.
+- Add regression coverage for device width/height overflow, page width overflow, and horizontal/vertical translation overflow. Assert invalid geometry returns `ErrInvalidOptions` and no content or resources.
+- **Validation:** full suite reported passing by the user on the parent revision. This increment's new guard and tests have not been executed in this editing session; run focused and full Go tests.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4769 — reject non-finite affine stroke matrices before PDF path conversion (2026-12-27)
 
 - Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4768 revision.
