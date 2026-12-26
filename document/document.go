@@ -548,7 +548,15 @@ func parseDSC(source []byte, info *Info) error {
 				pagesDeclared = true
 			}
 		case "PageOrder":
-			if info.PageOrder == "" { info.PageOrder = value }
+			switch value {
+			case "Ascend", "Descend", "Special":
+			default:
+				return fmt.Errorf("%w: PageOrder: unsupported value %q", ErrInvalidDSC, value)
+			}
+			if info.PageOrder != "" && info.PageOrder != value {
+				return fmt.Errorf("%w: conflicting PageOrder declarations: %q and %q", ErrInvalidDSC, info.PageOrder, value)
+			}
+			info.PageOrder = value
 		case "Title":
 			if info.Title == "" { info.Title = value }
 		case "Creator":
