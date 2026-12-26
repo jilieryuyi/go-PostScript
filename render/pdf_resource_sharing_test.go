@@ -368,6 +368,15 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	if !bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")) {
 		t.Fatalf("image object %d is not DeviceRGB: %s", imageObject, imageBody)
 	}
+	for _, entry := range [][]byte{
+		[]byte("/Width 2"),
+		[]byte("/Height 2"),
+		[]byte("/BitsPerComponent 8"),
+	} {
+		if !bytes.Contains(imageBody, entry) {
+			t.Fatalf("image object %d is missing %q: %s", imageObject, entry, imageBody)
+		}
+	}
 	wantRGB := []byte{127, 63, 31, 7, 11, 13, 127, 63, 31, 17, 19, 23}
 	if got := decodedStream(imageObject); !bytes.Equal(got, wantRGB) {
 		t.Fatalf("decoded PDF RGB samples = %v, want %v", got, wantRGB)
@@ -376,6 +385,15 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	maskBody := objectBody(maskObject)
 	if !bytes.Contains(maskBody, []byte("/ColorSpace /DeviceGray")) {
 		t.Fatalf("soft-mask object %d is not DeviceGray: %s", maskObject, maskBody)
+	}
+	for _, entry := range [][]byte{
+		[]byte("/Width 2"),
+		[]byte("/Height 2"),
+		[]byte("/BitsPerComponent 8"),
+	} {
+		if !bytes.Contains(maskBody, entry) {
+			t.Fatalf("soft-mask object %d is missing %q: %s", maskObject, entry, maskBody)
+		}
 	}
 	wantAlpha := []byte{128, 255, 64, 255}
 	if got := decodedStream(maskObject); !bytes.Equal(got, wantAlpha) {
