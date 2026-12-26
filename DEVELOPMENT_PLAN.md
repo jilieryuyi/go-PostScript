@@ -548,3 +548,12 @@
 - Record the normalized raster image digest alongside each allocated image XObject.
 - Require every page that references a shared raster image object to agree on dimensions, image digest, and soft-mask object identity.
 - Add a negative object-graph regression proving different RGB payload identities cannot alias one image object.
+
+
+## Increment 4401 — raster PDF shared image-object integration coverage
+
+- Add a multi-page serializer regression with two identical translucent raster pages and a third page with the same dimensions/color samples but a different alpha plane.
+- Assert identical full image payloads reuse both the image XObject and its soft-mask XObject across page-local resource dictionaries.
+- Assert a changed alpha plane receives distinct image and soft-mask objects, and that only the expected two image/mask pairs are serialized.
+- Keep the test in the existing PDF resource-sharing test module; no production behavior change.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision (`9bd6f41d2eec56cee68ed28431d1fcc465abc0dd`). The new integration regression is committed afterward and still requires a focused and full-suite run.
