@@ -1253,14 +1253,16 @@ func (s *State) Clip() error { return s.clip(ClipNonZero) }
 func (s *State) ClipEvenOdd() error { return s.clip(ClipEvenOdd) }
 
 // RectClip intersects the clipping region with a rectangle in user space.
-// It preserves the current path, as required by PostScript rectclip.
+// It clears the current path after successfully updating the clip, as required
+// by PostScript rectclip.
 func (s *State) RectClip(x, y, width, height float64) error {
 	return s.RectClipMany([][4]float64{{x, y, width, height}})
 }
 
 // RectClipMany intersects the clipping region with the union of rectangles.
 // All rectangles are validated and transformed before the clipping state is
-// changed, so invalid input cannot leave a partially applied clip.
+// changed, so invalid input cannot leave a partially applied clip. On success
+// it clears the current path, matching the rectclip operator semantics.
 func (s *State) RectClipMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
