@@ -2892,3 +2892,34 @@ func TestShowRasterizesCore14Ligatures(t *testing.T) {
 		})
 	}
 }
+
+
+func TestShowRasterizesStandardEncodingLigatureSlots(t *testing.T) {
+	render := func(t *testing.T, code byte) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		if err := state.SetFont(font); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{code}); err != nil { t.Fatalf("Show(StandardEncoding byte %d): %v", code, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	question, _ := render(t, '?')
+	for _, test := range []struct{ code byte; name string }{{174, "fi"}, {175, "fl"}} {
+		t.Run(test.name, func(t *testing.T) {
+			got, position := render(t, test.code)
+			if bytes.Equal(got, question) {
+				t.Fatalf("StandardEncoding %q raster is identical to question-mark fallback", test.name)
+			}
+			if math.Abs(position.X-12) > 1e-9 || math.Abs(position.Y-26) > 1e-9 {
+				t.Fatalf("text position after StandardEncoding %q = %+v; want (12,26)", test.name, position)
+			}
+		})
+	}
+}
