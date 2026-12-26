@@ -1,3 +1,12 @@
+## Increment 4768 — validate single-page PDF MediaBox dimensions at serialization boundary (2026-12-27)
+
+- Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4767 revision.
+- Audit the single-page PDF serializer `buildPDFWithFontResourcesErr`. Unlike the multi-page vector serializer, it previously wrote `/MediaBox` dimensions without validating them locally, relying on upstream render paths.
+- Reject non-finite, zero, and negative width/height values with `ErrInvalidOptions` before writing any PDF bytes. This protects direct internal callers and keeps the legacy wrapper behavior consistent (empty output on invalid input).
+- Add regression cases for zero and negative dimensions, NaN in either axis, positive-infinite width, and negative-infinite height; assert both the error-returning serializer and compatibility wrapper produce no PDF output.
+- **Validation:** full suite reported passing by the user on the parent revision. New tests and guard are committed but not run in this GitHub editing session; run focused test and full suite.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4767 — record passing suite and finish formatter documentation (2026-12-27)
 
 - Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the Increment 4766 revision.
