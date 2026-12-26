@@ -491,7 +491,7 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 // effective bounds. Treat those bounds as the temporary document box so the
 // invalid page-local DSC metadata is not re-read and the page table is not
 // copied for every page in large documents.
-func rasterDimensionsForPage(info document.Info, pageIndex int, bounds document.Box, options Options) (document.RasterSize, error) {
+func rasterDimensionsForPage(info document.Info, bounds document.Box, options Options) (document.RasterSize, error) {
 	pageInfo := info
 	pageInfo.PageDetails = nil
 	pageInfo.BoundingBox = &bounds
@@ -520,7 +520,7 @@ func documentRasterGeometry(info document.Info, documentBounds document.Box, opt
 		bounds.URX = math.Max(bounds.URX, pageBounds.URX)
 		bounds.URY = math.Max(bounds.URY, pageBounds.URY)
 
-		size, err := rasterDimensionsForPage(info, index, pageBounds, options)
+		size, err := rasterDimensionsForPage(info, pageBounds, options)
 		if err != nil {
 			return document.Box{}, 0, 0, err
 		}
@@ -545,7 +545,7 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 			bounds.Width() <= 0 || bounds.Height() <= 0 {
 			bounds = documentBounds
 		}
-		size, err := rasterDimensionsForPage(info, index, bounds, options)
+		size, err := rasterDimensionsForPage(info, bounds, options)
 		if err != nil {
 			return err
 		}
@@ -608,7 +608,7 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, ErrMissingPageBounds
 	}
-	targetSize, err := rasterDimensionsForPage(info, pageIndex, pageBounds, options)
+	targetSize, err := rasterDimensionsForPage(info, pageBounds, options)
 	if err != nil {
 		return nil, err
 	}
