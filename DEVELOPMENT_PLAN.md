@@ -6363,3 +6363,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - Fixture correction: the inverse image-matrix translations are now positioned inside each page's clipping rectangle (`[2 0.5 1 3 -30 -51]` maps the first image origin to `(7,16)`; `[2 0.5 1 3 -1 -19.5]` maps the second to `(-3,7)`). This ensures the raster transparency assertions exercise visible image pixels rather than an entirely clipped image.
 - Additional fixture commit: `be6300f86f9efd51d2f93657f582f6aac2f1053f`.
+
+ 
+## Increment 4255 — verify overlapping partial-alpha image paint order per page (2026-12-26)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4254.
+- [x] Add `TestVectorBackendsPreserveOverlappingPartialAlphaImagePaintOrderPerPage`: construct two independently overlapping partially transparent image operations on each of two page-local event sets, with distinct RGB and alpha samples.
+- [x] Decode SVG-embedded PNGs and verify image sample order and alpha; verify PDF image paint operators retain the same order and each page's RGB/soft-mask samples match its own inputs.
+- Validation: this GitHub-only session cannot execute Go. The user-reported full-suite pass predates this new test; run the focused test and full suite locally. This increment validates vector-backend resource preservation and paint ordering; it does not claim to measure final rasterized blend colors.
+- Commit: test `48ffd72a36364500b6bbcd675b5fcaeb8b2d8e8c`; helper arity correction `7dc0818d7e797ae5151afb0813adcdfb3973dbac`.
+- Status: regression-test coverage only; production code unchanged. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
+- Next: extend end-to-end PostScript fixtures for overlapping transparency masks and compare final raster composition with SVG/PDF paint order, including page-local reset behavior.
