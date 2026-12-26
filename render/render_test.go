@@ -25527,3 +25527,70 @@ func BenchmarkParsePageSelectionDescendingRanges(b *testing.B) {
 		})
 	}
 }
+
+
+func TestExpandedPageBoundsForSelectionVisitsRequestedRangesOnly(t *testing.T) {
+	info := document.Info{
+		PageDetails: []document.Page{
+			{BoundingBox: &document.Box{LLX:100, LLY:100, URX:110, URY:110}},
+			{BoundingBox: &document.Box{LLX:20, LLY:20, URX:30, URY:30}},
+			{BoundingBox: &document.Box{LLX:200, LLY:200, URX:210, URY:210}},
+			{BoundingBox: &document.Box{LLX:400, LLY:400, URX:410, URY:410}},
+			{BoundingBox: &document.Box{LLX:-20, LLY:-20, URX:-10, URY:-10}},
+		},
+	}
+	documentBounds := document.Box{LLX:0, LLY:0, URX:10, URY:10}
+	selection, err := parsePageSelection("5,2")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	got := expandedPageBoundsForSelection(info, documentBounds, selection)
+	want := document.Box{LLX:-20, LLY:-20, URX:30, URY:30}
+	if got != want {
+		t.Fatalf("selected page bounds = %+v, want %+v", got, want)
+	}
+
+	outOfRange, err := parsePageSelection("2,8")
+	if err != nil {
+		t.Fatalf("parse out-of-range selection: %v", err)
+	}
+	got = expandedPageBoundsForSelection(info, documentBounds, outOfRange)
+	want = document.Box{LLX:0, LLY:0, URX:30, URY:30}
+	if got != want {
+		t.Fatalf("bounds with missing selected page = %+v, want document fallback union %+v", got, want)
+	}
+}
+
+func BenchmarkExpandedPageBoundsSparseSelection(b *testing.B) {
+	const pageCount = 100_000
+	info := document.Info{PageDetails: make([]document.Page, pageCount)}
+	for index := range info.PageDetails {
+		box := document.Box{LLX:float64(index), LLY:0, URX:float64(index + 1), URY:1}
+		info.PageDetails[index].BoundingBox = &box
+	}
+	documentBounds := document.Box{LLX:0, LLY:0, URX:float64(pageCount), URY:1}
+	sparse, err := parsePageSelection("1,50000,100000")
+	if err != nil {
+		b.Fatal(err)
+	}
+	all, err := parsePageSelection("")
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Run("sparse-3-of-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageBoundsBenchmarkSink = expandedPageBoundsForSelection(info, documentBounds, sparse)
+		}
+	})
+	b.Run("all-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageBoundsBenchmarkSink = expandedPageBoundsForSelection(info, documentBounds, all)
+		}
+	})
+}
+
+var pageBoundsBenchmarkSink document.Box
