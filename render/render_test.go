@@ -6617,8 +6617,11 @@ func TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
 		t.Fatalf("parse reflected RGB SVG matrix (%d values, %v): %q", n, err, document.Images[0].Transform)
 	}
-	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant >= 0 {
-		t.Errorf("reflected RGB SVG matrix determinant = %g; want negative orientation", determinant)
+	// ImageOperation.Matrix is already expressed in device coordinates.
+	// The device's Y-axis inversion contributes one negative determinant, so
+	// a reflected PostScript image matrix produces a positive SVG determinant.
+	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant <= 0 {
+		t.Errorf("reflected RGB SVG matrix determinant = %g; want positive device-space orientation", determinant)
 	}
 	const prefix = "data:image/png;base64,"
 	if !strings.HasPrefix(document.Images[0].Href, prefix) {
@@ -6670,8 +6673,10 @@ func TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 		t.Fatalf("reflected RGB PDF has %d matrices; want page and image matrices: %s", len(pdfMatrices), pdfText)
 	}
 	pdfImageMatrix := pdfMatrices[len(pdfMatrices)-1]
-	if determinant := pdfImageMatrix[0]*pdfImageMatrix[3] - pdfImageMatrix[1]*pdfImageMatrix[2]; determinant >= 0 {
-		t.Errorf("reflected RGB PDF image matrix determinant = %g; want negative orientation", determinant)
+	// PDF receives the same device-space matrix, with image dimensions
+	// applied to its basis vectors; the determinant therefore stays positive.
+	if determinant := pdfImageMatrix[0]*pdfImageMatrix[3] - pdfImageMatrix[1]*pdfImageMatrix[2]; determinant <= 0 {
+		t.Errorf("reflected RGB PDF image matrix determinant = %g; want positive device-space orientation", determinant)
 	}
 	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
 	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
@@ -6727,8 +6732,11 @@ func TestRenderEPSReflectedShearedNonUniformChunkyRGBImageSamplesAcrossBackends(
 		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
 		t.Fatalf("parse reflected sheared RGB SVG matrix (%d values, %v): %q", n, err, document.Images[0].Transform)
 	}
-	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant >= 0 {
-		t.Errorf("reflected sheared RGB SVG matrix determinant = %g; want negative orientation", determinant)
+	// The PostScript-to-device Y-axis inversion contributes one negative
+	// determinant. Combined with the source reflection, device-space output
+	// has a positive determinant.
+	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant <= 0 {
+		t.Errorf("reflected sheared RGB SVG matrix determinant = %g; want positive device-space orientation", determinant)
 	}
 	const prefix = "data:image/png;base64,"
 	if !strings.HasPrefix(document.Images[0].Href, prefix) {
@@ -6780,8 +6788,8 @@ func TestRenderEPSReflectedShearedNonUniformChunkyRGBImageSamplesAcrossBackends(
 		t.Fatalf("reflected sheared RGB PDF has %d matrices; want page and image matrices: %s", len(pdfMatrices), pdfText)
 	}
 	pdfImageMatrix := pdfMatrices[len(pdfMatrices)-1]
-	if determinant := pdfImageMatrix[0]*pdfImageMatrix[3] - pdfImageMatrix[1]*pdfImageMatrix[2]; determinant >= 0 {
-		t.Errorf("reflected sheared RGB PDF image matrix determinant = %g; want negative orientation", determinant)
+	if determinant := pdfImageMatrix[0]*pdfImageMatrix[3] - pdfImageMatrix[1]*pdfImageMatrix[2]; determinant <= 0 {
+		t.Errorf("reflected sheared RGB PDF image matrix determinant = %g; want positive device-space orientation", determinant)
 	}
 	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
 	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
