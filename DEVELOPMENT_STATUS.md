@@ -3439,3 +3439,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The test checks rangecheck, both original operands retained, original CTM restored, pre-existing path preserved, and no paint operation appended.
 - This specifically exercises the failure after temporary CTM concatenation, rather than only malformed operand parsing.
 - No local Go test execution was available during this increment. The last user-reported full-suite pass applies to the Increment 4502 revision; Increment 4503 and 4504 remain pending validation.
+
+
+## Increment 4505 — correct rectstroke optional-matrix and current-path semantics
+
+- **Status:** IMPLEMENTATION AND REGRESSION UPDATES COMMITTED; VALIDATION PENDING.
+- Commits:
+  - `a952ee33ba8936c410f9a3a20e36542228717e1b` — add graphics operation that constructs rectangle geometry under the original CTM, applies the optional matrix only for stroking, and restores the caller's path and CTM.
+  - `35275cfbec66ab8f4a12ceb9bc4059423c923e5b` — route the VM rectstroke operator through the corrected graphics operation.
+  - `f85ccd246da83629bf9c25868a88a523937dbaf2` — update VM expectations, including current-path preservation and combined-matrix overflow atomicity.
+  - `4e83dcb6465fb1e24fbd290336c9172f8105dca4`, `db09cbc0c74d49c19e8db921f7181f2d30701b50`, `058c4e69360fda66465e269fa726aa06463e92f8` — update and repair render regressions for matrix-only stroke semantics.
+- Specification basis: Adobe PLRM states that the optional matrix is concatenated after path definition and before stroke; it affects line width and dash pattern, not the path. It also states rectstroke neither reads nor alters the current path.
+- Earlier Increment 4501/4503 tests asserted that the optional matrix moved rectangle geometry. Those expectations were incorrect and are superseded by the corrected regressions in this increment.
+- No local Go test execution was available during this increment. The last user-reported full-suite pass still predates the rectstroke semantics changes. Run gofmt, focused rectstroke tests, full Go tests, and go vet on the new HEAD before treating this increment as verified.
