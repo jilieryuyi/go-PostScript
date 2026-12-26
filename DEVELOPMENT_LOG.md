@@ -16658,18 +16658,28 @@ The initial inventory note overstated the object package production-file count. 
 - New test awaits user execution; prior full-suite pass does not include this commit.
 
 
+
 ## 2026-12-26 — Increment 4263: packed DeviceGray Decode across output backends
 
-- User reported the full Go suite passes after Increment 4262, validating the inverted DeviceGray Decode integration regression.
-- Added a two-row, three-pixel, 2-bit DeviceGray ImageType 1 EPS fixture. Each scanline is byte-aligned independently; the packed bytes are `18 e4`.
-- Applied fractional Decode mapping `[0.25 0.75]` and asserted all six expected decoded gray samples in PNG, SVG's embedded PNG, and PDF. JPEG uses a lossy-encoding tolerance.
+- Added a two-row, three-pixel, 2-bit DeviceGray ImageType 1 EPS fixture with independently byte-aligned scanlines (`18 e4`) and fractional Decode mapping `[0.25 0.75]`.
+- PNG/SVG pixels, JPEG tolerance, and PDF DeviceGray samples are checked.
 - Test commit: `27f83bf754cbbc73cb33cf60602101b409e9235c`.
-- The new test has not been executed in a Go runtime; the user's pass predates this test commit.
-
 
 ## 2026-12-26 — Increment 4264: packed DeviceRGB Decode across backends
 
-- Added a 2×2, 2-bit packed DeviceRGB ImageType 1 EPS fixture with independently byte-aligned rows (`1b 90 c6 c0`) and per-channel fractional Decode ranges.
-- Added PNG/SVG embedded PNG pixel assertions, JPEG tolerance checks, and exact PDF DeviceRGB stream validation.
-- Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88` (follow-up commit corrects escaped EPS fixture newlines).
-- Increment 4263 packed DeviceGray and Increment 4264 packed DeviceRGB tests are both pending execution; no Go test result is claimed for either new test.
+- Added a 2×2, 2-bit packed DeviceRGB ImageType 1 EPS fixture (`1b 90 c6 c0`) with independent scanline alignment and per-channel fractional Decode.
+- PNG/SVG pixels, JPEG tolerance, and PDF DeviceRGB samples are checked.
+- Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
+
+## 2026-12-26 — Increment 4263–4264 validation
+
+- User reported `go test ./... -json -timeout=300s` passes after both packed DeviceGray and packed DeviceRGB regressions were committed.
+- Increments 4263 and 4264 are now recorded as validated by that user-reported full-suite result.
+- No production image decoder change was required by these regressions.
+
+## 2026-12-26 — Increment 4265: 4-bit DeviceRGB odd-width row padding
+
+- Added a 3×2, 4-bit interleaved DeviceRGB EPS regression. Each scanline contains nine sample nibbles plus a pad nibble; row two must restart on a byte boundary.
+- Uses distinct per-channel Decode intervals, including reversed blue Decode, and checks PNG/SVG embedded PNG pixels, JPEG tolerance, and PDF decoded RGB stream bytes.
+- Test commit: `8292e6aed32c6ffe611419e119bde877389638b7`.
+- The new regression has not been executed; validation is pending.
