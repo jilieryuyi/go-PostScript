@@ -1853,18 +1853,34 @@ func clipLine(a,b *Point,xmin,ymin,xmax,ymax float64)bool{
 
 // RectFill fills an axis-aligned rectangle in user space and consumes the current path.
 func (s *State) RectFill(x, y, width, height float64) error {
+	return s.RectFillMany([][4]float64{{x, y, width, height}})
+}
+
+// RectFillMany fills one or more rectangles as a single nonzero-winding path.
+// All user-space rectangle coordinates are validated before the current path
+// is replaced, so malformed input cannot partially construct a new path.
+func (s *State) RectFillMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if !finite(x, y, width, height) || !finite(x+width, y+height) {
-		return ErrInvalidNumber
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		if !finite(x, y, width, height) || !finite(x+width, y+height) {
+			return ErrInvalidNumber
+		}
 	}
 	s.NewPath()
-	if err := s.MoveTo(x, y); err != nil { return err }
-	if err := s.LineTo(x+width, y); err != nil { return err }
-	if err := s.LineTo(x+width, y+height); err != nil { return err }
-	if err := s.LineTo(x, y+height); err != nil { return err }
-	if err := s.ClosePath(); err != nil { return err }
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		// Normalize negative dimensions so every contour has the same winding.
+		left, right := math.Min(x, x+width), math.Max(x, x+width)
+		bottom, top := math.Min(y, y+height), math.Max(y, y+height)
+		if err := s.MoveTo(left, bottom); err != nil { return err }
+		if err := s.LineTo(right, bottom); err != nil { return err }
+		if err := s.LineTo(right, top); err != nil { return err }
+		if err := s.LineTo(left, top); err != nil { return err }
+		if err := s.ClosePath(); err != nil { return err }
+	}
 	return s.Fill()
 }
 
