@@ -890,6 +890,43 @@ func TestDashedClosedPathAndOddPattern(t *testing.T) {
 	if len(runs)<2{t.Fatalf("odd dash pattern produced %d runs; want alternating on runs",len(runs))}
 }
 
+// TestDashPathUsesCompensatedMetricForNearlySingularCTM verifies that
+// flattened and native line paths measure dashes in the same user-space metric
+// even when the CTM determinant is smaller than the old absolute cutoff.
+func TestDashPathUsesCompensatedMetricForNearlySingularCTM(t *testing.T) {
+	ctm := Matrix{A: 1, B: 1, C: 1, D: math.Nextafter(1, 2)}
+	devicePath := Subpath{Points: []Point{{X: 0, Y: 0}, {X: 1, Y: 1}}}
+	nativePath := Subpath{
+		Points:   []Point{{X: 0, Y: 0}, {X: 1, Y: 1}},
+		Segments: []PathSegment{{Command: PathSegmentLine, End: Point{X: 1, Y: 1}}},
+	}
+	pattern := []float64{0.25, 0.25}
+	flattened := DashPath([]Subpath{devicePath}, pattern, 0, ctm)
+	native := DashPath([]Subpath{nativePath}, pattern, 0, ctm)
+	want := []Subpath{
+		{Points: []Point{{X: 0, Y: 0}, {X: 0.25, Y: 0.25}}},
+		{Points: []Point{{X: 0.5, Y: 0.5}, {X: 0.75, Y: 0.75}}},
+	}
+	for name, got := range map[string][]Subpath{"flattened": flattened, "native": native} {
+		t.Run(name, func(t *testing.T) {
+			if len(got) != len(want) {
+				t.Fatalf("dash run count = %d; want %d: %#v", len(got), len(want), got)
+			}
+			for i := range want {
+				if len(got[i].Points) != len(want[i].Points) {
+					t.Fatalf("run %d point count = %d; want %d: %#v", i, len(got[i].Points), len(want[i].Points), got[i])
+				}
+				for j := range want[i].Points {
+					if math.Abs(got[i].Points[j].X-want[i].Points[j].X) > 1e-12 ||
+						math.Abs(got[i].Points[j].Y-want[i].Points[j].Y) > 1e-12 {
+						t.Fatalf("run %d point %d = %+v; want %+v", i, j, got[i].Points[j], want[i].Points[j])
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestDashPathExpandsOddLengthPatternAsRepeatedAlternation(t *testing.T) {
 	path := []Subpath{{Points: []Point{{X: 0, Y: 2}, {X: 24, Y: 2}}}}
 	got := DashPath(path, []float64{2, 1, 3}, 0, Identity())
