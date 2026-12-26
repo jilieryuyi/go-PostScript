@@ -2314,7 +2314,7 @@ showpage
 			t.Fatalf("PDF page object %d has no endobj", objectNumber)
 		}
 		body := pdf[start : start+end]
-		reference := bytes.Index(body, []byte(resourceName+" "))
+		reference := strings.Index(body, resourceName+" ")
 		if reference < 0 {
 			t.Fatalf("PDF page object %d has no %s resource: %s", objectNumber, resourceName, body)
 		}
@@ -2406,7 +2406,7 @@ showpage
 			t.Fatalf("PDF page object %d has no endobj", objectNumber)
 		}
 		body := pdf[start : start+end]
-		reference := bytes.Index(body, []byte("/Im1 "))
+		reference := strings.Index(body, "/Im1 ")
 		if reference < 0 {
 			t.Fatalf("PDF page object %d has no /Im1 resource: %s", objectNumber, body)
 		}
