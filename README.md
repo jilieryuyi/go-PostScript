@@ -538,6 +538,7 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - [x] Replace the fixed per-command SVG path capacity estimate with command-aware sizing: move/line segments and cubic Bézier segments receive separate estimates.
 - [x] Preserve the 64 KiB initial-allocation ceiling and guard the line-count estimate before multiplication to avoid integer overflow.
 - [x] Add an allocation-reporting benchmark for cubic-heavy paths, comparing the append-based serializer with the existing fmt reference implementation.
+- [x] Add a cubic-heavy correctness regression that compares append-based output byte-for-byte with the fmt reference serializer.
 - [ ] Run `gofmt -w render/svg.go render/render_test.go`.
 - [ ] Run `go test ./render -run '^(TestSVGPathData|TestSVGPathDataPreserves|TestSVGPathDataRejects|TestSVGPathDataSkips)' -count=1`.
 - [ ] Run `go test ./render -run '^$' -bench 'BenchmarkSVGPathData(CubicHeavy)?$' -benchmem`.
