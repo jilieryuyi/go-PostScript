@@ -5686,3 +5686,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `363944ccd3a0431618987f7fe0fc7bea657d27ea` (integration test) and `223286b677fcea2616c35dc410019003743fb1d9` (content-agnostic pixel isolation assertion).
 - Validation status: new test not yet run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: once this passes, apply the same two-page offset-bounds fixture to PDF output and inspect page-specific image XObjects, clipping operators, and MediaBox dimensions; fix any genuine backend divergence rather than weakening assertions.
+
+
+## Increment 4190 — PDF clipped-image isolation across offset page bounds
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed before this incremental regression was added.
+- Added a two-page PostScript integration case parallel to Increment 4189, using a negative/nonzero document BoundingBox, two independently offset PageBoundingBox values, different image samples, and separate clip paths.
+- The PDF regression checks two-page delivery, page-local 20×20 MediaBoxes, distinct per-page image XObject references, image drawing in each page content stream, clipping operators, and distinct page content streams.
+- Renderer implementation was not changed; this increment extends cross-backend regression coverage to PDF page resources and clipping.
+- Commit: `5b67ae5e832dfd516d39a717d2dbb9cde53281f3`.
+- Validation status: the new PDF test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: inspect the focused test output. If PDF page resource references or clip operators differ from the assumed serialization, refine the test against the actual valid PDF object graph; if it exposes a real backend mismatch, fix the serializer and add a structural regression without relaxing page isolation checks.
