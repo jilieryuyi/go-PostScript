@@ -16755,3 +16755,5 @@ The initial inventory note overstated the object package production-file count. 
 - PDF selected output must contain one page, one image XObject, only the selected glyph, and vector/image/text operators in source order.
 - No production changes were made because this increment targets regression coverage for existing page selection behavior.
 - Validation is pending on this exact commit; the user's preceding full-suite pass predates this test.
+
+- Refined PDF order validation to inspect page 2's `/Contents` stream directly; this avoids confusing image XObject data streams with the page's drawing operators.
