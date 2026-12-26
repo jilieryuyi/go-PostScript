@@ -10314,3 +10314,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Canonical resource payload sharing and PDF object numbering semantics are unchanged.
 - Commit: `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
 - Tests and benchmark measurements after this new change remain pending; the earlier full-suite pass does not validate this commit.
+
+
+## 2026-12-26 — Increment 4327 reduce per-page PDF resource discovery allocations
+
+- The user reports `go test ./... -json -timeout=300s` passes for the revision containing Increment 4326; that result does not validate this subsequent change.
+- Replaced `pdfAlphaKeys`' temporary hash map plus key sort with a fixed `[256]bool` bitmap and ascending scan. This is bounded by the `GS000`–`GS255` resource-name domain and retains deterministic sorted results.
+- Reused one scratch `fontNames` slice across pages in `buildVectorPagesPDF`; it is cleared and refilled per page, and only page-local reference records are retained.
+- Existing tests already cover comments/strings, malformed names, duplicate keys, and sort order; no redundant test was added.
+- Commit: `89b77cae724bd756444ed332f0aea47b2fa43bdd`.
+- Focused/full Go tests and fresh benchmark results remain pending.
