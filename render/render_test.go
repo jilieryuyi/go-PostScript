@@ -14928,3 +14928,145 @@ func TestRenderPagesFullSelectionUsesNonRecursivePageBounds(t *testing.T) {
 	}
 	if pages[0] == pages[1] { t.Fatal("RenderPages reused the same surface for both pages") }
 }
+
+
+// Explicit showpage calls must deliver blank pages even when they contain no
+// visible pixels. State-only operators on a blank page must not cause it to be
+// merged with its neighbors or omitted by any selected-page backend.
+func TestSelectedBackendsPreserveConsecutiveExplicitBlankPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 40 30
+%%EndComments
+%%Page: blank-one 1
+showpage
+%%Page: blank-two 2
+0 0 1 setrgbcolor
+2 setlinewidth
+3 4 translate
+showpage
+%%Page: painted 3
+1 0 0 setrgbcolor
+newpath 8 6 moveto 32 6 lineto 32 24 lineto 8 24 lineto closepath fill
+showpage
+%%EOF
+`)
+	options := Options{Width: 80, Height: 60}
+
+	fullPNG, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	fullJPEG, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(fullPNG) != 3 || pngInfo.Pages != 3 || len(fullJPEG) != 3 || jpegInfo.Pages != 3 {
+		t.Fatalf("full raster pages PNG=%d/%d JPEG=%d/%d; want 3 each", len(fullPNG), pngInfo.Pages, len(fullJPEG), jpegInfo.Pages)
+	}
+	for index := 0; index < 2; index++ {
+		decoded, decodeErr := png.Decode(bytes.NewReader(fullPNG[index]))
+		if decodeErr != nil {
+			t.Fatalf("decode blank PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := color.RGBAModel.Convert(decoded.At(40, 30)).(color.RGBA).A; got != 0 {
+			t.Errorf("blank PNG page %d center alpha = %d; want transparent", index+1, got)
+		}
+		jpegPage, decodeErr := jpeg.Decode(bytes.NewReader(fullJPEG[index]))
+		if decodeErr != nil {
+			t.Fatalf("decode blank JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := color.RGBAModel.Convert(jpegPage.At(40, 30)).(color.RGBA); got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+			t.Errorf("blank JPEG page %d center = %+v; want opaque white", index+1, got)
+		}
+	}
+
+	fullSVG, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(fullSVG) != 3 || svgInfo.Pages != 3 {
+		t.Fatalf("full SVG pages = %d, info.Pages = %d; want 3", len(fullSVG), svgInfo.Pages)
+	}
+	for index := 0; index < 2; index++ {
+		var document struct{}
+		if err := xml.Unmarshal(fullSVG[index], &document); err != nil {
+			t.Fatalf("blank SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+		if bytes.Contains(fullSVG[index], []byte("<path")) || bytes.Contains(fullSVG[index], []byte("<image")) {
+			t.Errorf("blank SVG page %d unexpectedly contains painted content: %s", index+1, fullSVG[index])
+		}
+	}
+
+	var fullPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if fullPDFInfo.Pages != 3 || strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 {
+		t.Fatalf("full PDF pages = %d, page objects = %d; want 3", fullPDFInfo.Pages, strings.Count(fullPDF.String(), "/Type /Page /Parent"))
+	}
+
+	for _, selection := range []string{"1", "2", "1-2", "3,2,1"} {
+		t.Run(selection, func(t *testing.T) {
+			indices := []int{0}
+			switch selection {
+			case "2":
+				indices = []int{1}
+			case "1-2":
+				indices = []int{0, 1}
+			case "3,2,1":
+				indices = []int{2, 1, 0}
+			}
+			selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, options, selection)
+			if err != nil {
+				t.Fatalf("RenderPNGPageSelection: %v", err)
+			}
+			selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 95, color.White, options, selection)
+			if err != nil {
+				t.Fatalf("RenderJPEGPageSelection: %v", err)
+			}
+			if len(selectedPNG) != len(indices) || selectedPNGInfo.Pages != len(indices) ||
+				len(selectedJPEG) != len(indices) || selectedJPEGInfo.Pages != len(indices) {
+				t.Fatalf("selected raster pages PNG=%d/%d JPEG=%d/%d; want %d",
+					len(selectedPNG), selectedPNGInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages, len(indices))
+			}
+
+			selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, selection)
+			if err != nil {
+				t.Fatalf("RenderSVGPageSelection: %v", err)
+			}
+			if len(selectedSVG) != len(indices) || selectedSVGInfo.Pages != len(indices) {
+				t.Fatalf("selected SVG pages = %d, info.Pages = %d; want %d", len(selectedSVG), selectedSVGInfo.Pages, len(indices))
+			}
+
+			var selectedPDF bytes.Buffer
+			selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, selection)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection: %v", err)
+			}
+			if selectedPDFInfo.Pages != len(indices) || strings.Count(selectedPDF.String(), "/Type /Page /Parent") != len(indices) {
+				t.Fatalf("selected PDF pages = %d, page objects = %d; want %d",
+					selectedPDFInfo.Pages, strings.Count(selectedPDF.String(), "/Type /Page /Parent"), len(indices))
+			}
+
+			for outputIndex, sourceIndex := range indices {
+				if !bytes.Equal(selectedPNG[outputIndex], fullPNG[sourceIndex]) {
+					t.Errorf("selected PNG output page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(selectedJPEG[outputIndex], fullJPEG[sourceIndex]) {
+					t.Errorf("selected JPEG output page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(selectedSVG[outputIndex], fullSVG[sourceIndex]) {
+					t.Errorf("selected SVG output page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(
+					pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3+2*outputIndex),
+					pdfPageContentForSelectionTest(t, fullPDF.Bytes(), 3+2*sourceIndex),
+				) {
+					t.Errorf("selected PDF output page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+			}
+		})
+	}
+}
