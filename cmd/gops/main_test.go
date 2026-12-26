@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/xml"
+	"image"
 	"image/jpeg"
 	"image/png"
 	"image/color"
@@ -217,4 +218,44 @@ func TestRunSelectsRequestedPDFPage(t *testing.T) {
 	pdf := string(encoded)
 	if !strings.Contains(pdf, "/Count 1") || !strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") { t.Fatalf("PDF does not contain selected page: %s", pdf) }
 	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("PDF contains unselected page-one content") }
+}
+
+
+func TestRunSelectedRasterPageAvoidsAllocatingUnselectedPageCanvas(t *testing.T) {
+	dir := t.TempDir()
+	output := filepath.Join(dir, "selected.png")
+	input := `%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 10 10
+%%EndComments
+%%Page: oversized 1
+%%PageBoundingBox: 0 0 12000 12000
+1 0 0 setrgbcolor 0 0 12000 12000 rectfill showpage
+%%Page: distant 2
+%%PageBoundingBox: 1000 1000 1010 1010
+0 0 1 setrgbcolor 1000 1000 1010 1010 rectfill showpage
+%%EOF
+`
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"-o", output, "-format", "png", "-pages", "2", input}, strings.NewReader(""), &stdout, &stderr); err != nil {
+		t.Fatalf("run() selected page: %v; stderr=%q", err, stderr.String())
+	}
+	encoded, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img, err := png.Decode(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := img.Bounds().Size(); got != (image.Point{X: 10, Y: 10}) {
+		t.Fatalf("selected page size=%v, want 10x10", got)
+	}
+	r, g, b, a := img.At(5, 5).RGBA()
+	if a == 0 || b <= r || b <= g {
+		t.Fatalf("selected page center is not opaque blue: rgba(%d,%d,%d,%d)", r, g, b, a)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "selected-002.png")); !os.IsNotExist(err) {
+		t.Fatalf("unexpected numbered output for one selected page: %v", err)
+	}
 }

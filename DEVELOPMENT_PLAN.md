@@ -13,3 +13,11 @@
 - A selected render's shared canvas scale must be based on selected pages, so an unselected page with a much larger requested raster does not cause a selected small page to exceed MaxPixels.
 - Keep selected canvas bounds snapped outward to the selected raster grid relative to the document origin.
 - Validate both distant-page MaxPixels behavior and selected/full fractional-origin parity; if the latter diverges, introduce a bounded high-resolution strategy rather than reverting to an unbounded all-page canvas.
+
+
+## Increment 4313 — CLI uses selective page rendering
+
+- Route CLI `-pages` through PNG/JPEG/SVG page-selection APIs rather than rendering every page and filtering encoded buffers afterward.
+- Keep original page numbers when naming multi-output files, and validate selected count against DSC page metadata before rendering.
+- Regression: selecting a small remote page must succeed when an unselected page would exceed the default raster pixel limit.
+- Acceptance: focused CLI tests and full Go test suite.

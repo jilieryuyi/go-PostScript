@@ -78,29 +78,50 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return writeOutputs([]string{*output}, [][]byte{encoded.Bytes()})
 	}
 
+	metadata, err := document.Parse(input)
+	if err != nil {
+		return err
+	}
+	totalPages := metadata.Pages
+	if len(metadata.PageDetails) > totalPages {
+		totalPages = len(metadata.PageDetails)
+	}
+	if totalPages < 1 {
+		totalPages = 1
+	}
+	selected, err := selectPageIndices(*pageSelection, totalPages)
+	if err != nil {
+		return err
+	}
+
+	// Use the renderer's page-selection entry points instead of rendering and
+	// encoding every page before discarding unrequested output. This keeps
+	// distant or high-resolution unselected pages out of the raster budget.
 	var pages [][]byte
 	switch format {
 	case "png":
-		pages, _, err = render.RenderPNGPages(input, options)
+		pages, _, err = render.RenderPNGPageSelection(input, options, *pageSelection)
 	case "jpg":
-		pages, _, err = render.RenderJPEGPages(input, *quality, bg, options)
+		pages, _, err = render.RenderJPEGPageSelection(input, *quality, bg, options, *pageSelection)
 	case "svg":
-		pages, _, err = render.RenderSVGPages(input, options)
+		pages, _, err = render.RenderSVGPageSelection(input, options, *pageSelection)
 	default:
 		return fmt.Errorf("unsupported output format %q", format)
 	}
 	if err != nil {
 		return err
 	}
-	if len(pages) == 0 { return fmt.Errorf("renderer produced no pages") }
-	selected, err := selectPageIndices(*pageSelection, len(pages))
-	if err != nil { return err }
+	if len(pages) != len(selected) {
+		return fmt.Errorf("renderer returned %d selected pages; expected %d", len(pages), len(selected))
+	}
 	outputs := make([][]byte, 0, len(selected))
 	paths := make([]string, 0, len(selected))
-	for _, index := range selected {
-		outputs = append(outputs, pages[index])
+	for pageIndex, index := range selected {
+		outputs = append(outputs, pages[pageIndex])
 		path := *output
-		if len(selected) > 1 { path = pageOutputPath(*output, index+1) }
+		if len(selected) > 1 {
+			path = pageOutputPath(*output, index+1)
+		}
 		paths = append(paths, path)
 	}
 	return writeOutputs(paths, outputs)
