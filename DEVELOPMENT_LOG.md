@@ -17602,3 +17602,11 @@ The initial inventory note overstated the object package production-file count. 
 - Moved the dash coverage into a dedicated `TestPaintOperationsPreserveVectorDashSnapshots` that performs `Stroke`, then checks the recorded pattern/phase and returned-slice isolation.
 - Corrective commit: `cf6873a864f1827f76803681a75f36f79291030c`.
 - The earlier pass report is superseded by the subsequent failure. **Validation remains pending** until the corrected focused test and full suite pass.
+
+
+## 2026-12-27 — validation and Increment 4634
+
+- The user reports `go test ./... -json -timeout=300s` passes after the dash-snapshot corrective commit and reset-lifecycle test commit. Increment 4632 and Increment 4633 are now marked completed based on that user-reported full-suite result.
+- Extended `TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence` to seed an unfinished path before `ResetPaintOperations`, assert the path is unchanged afterward, then continue and stroke it. This guards the distinction between discarding completed paint snapshots and preserving live interpreter path state.
+- Increment 4634 test commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
+- **Increment 4634 validation: PENDING**; the newly extended regression has not yet been run in this session.
