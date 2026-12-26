@@ -16796,3 +16796,10 @@ The initial inventory note overstated the object package production-file count. 
 - User confirmed full-suite success after Increment 4448.
 - Replaced per-resource `map[int]bool` write-once sets with object-number-indexed boolean slices for images, soft masks, fonts, and alpha graphics states. The PDF allocator validates the dense object-number range before serialization.
 - Commit: 089640a8a0483683918689ddb54efd32edc1f90c. Existing shared-resource/object-reference tests and the full suite await execution on this revision.
+
+
+## 2026-12-26 — Increment 4450: compact PDF object write-state table
+
+- User confirmed full-suite success after Increment 4449.
+- Combined four dense boolean write-tracking slices into one byte-per-object state table with independent image, soft-mask, font, and alpha flags. This reduces auxiliary tracking storage while retaining each resource kind's write-once check.
+- Commits: 5788ec97953371837f510cfa403a28126a688ee1 and 95b05fb5ff074723394c8bd0410ef3b456bdff8b. Focused and full tests await execution on this revision.
