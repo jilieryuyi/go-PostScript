@@ -620,7 +620,7 @@ func TestPDFAffineStrokeComposesWithPageTransform(t *testing.T) {
 		t.Fatalf("pdfContentOrderedWithImagesForPage: %v", err)
 	}
 	pdf := string(content)
-	pageIndex := strings.Index(pdf, "2.000000 0 -2.000000 10.000000 60.000000 cm")
+	pageIndex := strings.Index(pdf, "2.000000 0 0 -2.000000 10.000000 60.000000 cm")
 	strokeIndex := strings.Index(pdf, "2.000000 0 0 1.000000 0 0 cm")
 	if pageIndex < 0 || strokeIndex < 0 || pageIndex >= strokeIndex {
 		t.Fatalf("PDF did not apply page transform before stroke CTM: %s", pdf)
@@ -745,10 +745,10 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
 	}
 	if !strings.Contains(matrixSVG.String(), `stroke-width="1.000000"`) ||
-		!strings.Contains(matrixSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 2.000000000 0.000000000 0.000000000)"`) {
+		!strings.Contains(matrixSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 -2.000000000 0.000000000 20.000000000)"`) {
 		t.Fatalf("SVG did not preserve the rectstroke user-space width and optional affine matrix: %s", matrixSVG.String())
 	}
-	if strings.Contains(plainSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 2.000000000 0.000000000 0.000000000)"`) {
+	if strings.Contains(plainSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 -2.000000000 0.000000000 20.000000000)"`) {
 		t.Fatalf("plain SVG unexpectedly used the optional rectstroke matrix: %s", plainSVG.String())
 	}
 
@@ -1297,9 +1297,11 @@ showpage
 		}
 		// SVG's viewBox uses a downward-positive Y axis, so the
 		// PostScript user-space Y coordinate is inverted in serialized paths.
-		y := "4.000000"
+		// The path remains in PostScript user space; the SVG matrix
+		// performs the page-local Y inversion (12 - y).
+		y := "8.000000"
 		if index == 1 {
-			y = "8.000000"
+			y = "4.000000"
 		}
 		expected := fmt.Sprintf("M 2.000000 %s L 4.000000 %s", y, y)
 		if !bytes.Contains(page, []byte(expected)) {
