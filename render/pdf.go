@@ -2404,10 +2404,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			return nil, fmt.Errorf("render: write PDF page content: %w", err)
 		}
 	}
-	writtenImages := make(map[int]bool)
-	writtenSoftMasks := make(map[int]bool)
-	writtenFonts := make(map[int]bool)
-	writtenAlphas := make(map[int]bool)
+	// Object numbers are dense and bounded by objectCount. A direct
+	// bitmap avoids four hash maps while tracking which shared resources
+	// have already been serialized.
+	writtenImages := make([]bool, objectCount+1)
+	writtenSoftMasks := make([]bool, objectCount+1)
+	writtenFonts := make([]bool, objectCount+1)
+	writtenAlphas := make([]bool, objectCount+1)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
 			if writtenFonts[fontRef.object] {
