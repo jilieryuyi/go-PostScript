@@ -6397,7 +6397,7 @@ func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 			content: []byte("/Im1 Do\n"),
 			images: []pdfImageResource{{
 				Name: "Im1", Width: 2, Height: 2,
-				RGB: []byte{255, 0, 0, 0, 255, 0}, Alpha: alpha,
+				RGB: []byte{255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255}, Alpha: alpha,
 				ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
@@ -6405,7 +6405,7 @@ func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 			content: []byte("/Im2 Do\n"),
 			images: []pdfImageResource{{
 				Name: "Im2", Width: 2, Height: 2,
-				RGB: []byte{0, 0, 255, 255, 255, 0}, Alpha: append([]byte(nil), alpha...),
+				RGB: []byte{0, 255, 255, 255, 0, 255, 255, 255, 0, 0, 0, 0}, Alpha: append([]byte(nil), alpha...),
 				ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
