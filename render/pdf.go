@@ -1806,17 +1806,46 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 	if len(offsets) < 4 || xrefOffset < 0 || xrefOffset >= len(output) {
 		return ErrInvalidOptions
 	}
-	var expected bytes.Buffer
-	fmt.Fprintf(&expected, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+
+	// Compare the canonical xref representation in place. Building an expected
+	// bytes.Buffer here duplicated the entire table and allocated formatting
+	// strings for every object, even though the serialized table is already
+	// contiguous in output.
+	remaining := output[xrefOffset:]
+	match := func(expected []byte) bool {
+		if len(remaining) < len(expected) || !bytes.Equal(remaining[:len(expected)], expected) {
+			return false
+		}
+		remaining = remaining[len(expected):]
+		return true
+	}
+	var numberBuffer [20]byte
+	appendNumber := func(value int64) []byte {
+		return strconv.AppendInt(numberBuffer[:0], value, 10)
+	}
+	if !match([]byte("xref\n0 ")) || !match(appendNumber(int64(len(offsets)))) || !match([]byte("\n0000000000 65535 f \n")) {
+		return ErrInvalidOptions
+	}
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
 		if offset < 0 || int64(offset) > 9999999999 {
 			return ErrInvalidOptions
 		}
-		fmt.Fprintf(&expected, "%010d 00000 n \n", offset)
+		digits := appendNumber(int64(offset))
+		for padding := 10 - len(digits); padding > 0; padding-- {
+			if !match([]byte("0")) {
+				return ErrInvalidOptions
+			}
+		}
+		if !match(digits) || !match([]byte(" 00000 n \n")) {
+			return ErrInvalidOptions
+		}
 	}
-	fmt.Fprintf(&expected, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
-	if !bytes.Equal(output[xrefOffset:], expected.Bytes()) {
+	if !match([]byte("trailer\n<< /Size ")) ||
+		!match(appendNumber(int64(len(offsets)))) ||
+		!match([]byte(" /Root 1 0 R >>\nstartxref\n")) ||
+		!match(appendNumber(int64(xrefOffset))) ||
+		!match([]byte("\n%%EOF\n")) || len(remaining) != 0 {
 		return ErrInvalidOptions
 	}
 	return nil
