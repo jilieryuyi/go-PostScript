@@ -2049,6 +2049,37 @@ func TestPDFAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	}
 }
 
+func TestPDFRejectsNonFiniteAffineStrokeMatrices(t *testing.T) {
+	invalid := []struct {
+		name   string
+		matrix graphics.Matrix
+	}{
+		{name: "NaN A", matrix: graphics.Matrix{A: math.NaN(), D: 1}},
+		{name: "positive infinite B", matrix: graphics.Matrix{A: 1, B: math.Inf(1), D: 1}},
+		{name: "negative infinite C", matrix: graphics.Matrix{A: 1, C: math.Inf(-1), D: 1}},
+		{name: "NaN D", matrix: graphics.Matrix{A: 1, D: math.NaN()}},
+		{name: "positive infinite TX", matrix: graphics.Matrix{A: 1, D: 1, TX: math.Inf(1)}},
+		{name: "negative infinite TY", matrix: graphics.Matrix{A: 1, D: 1, TY: math.Inf(-1)}},
+	}
+	for _, test := range invalid {
+		t.Run(test.name, func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+				Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 1.5, VectorLineWidth: 1,
+				StrokeCTM: test.matrix,
+			}
+			content, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContent error = %v; want ErrInvalidOptions", err)
+			}
+			if len(content) != 0 {
+				t.Fatalf("invalid stroke matrix produced %d content bytes", len(content))
+			}
+		})
+	}
+}
+
 func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
