@@ -3,8 +3,8 @@
 - For selected raster renders, first calculate the full-document sampling scale and use it when the selected-page device rectangle fits the configured pixel budget. This restores the same sampling grid as full-document rendering for explicit height and width/height requests, avoiding byte-level PNG/JPEG differences caused by independently selecting a lower shared scale.
 - If an unselected page would force the selected-page device rectangle beyond `MaxPixels`, or its dimensions cannot be resolved, retain the selected-page-local scale and compact device bounds. This keeps extreme unselected-page resolution from forcing an oversized selected render.
 - Correct the high-resolution-unselected-page regression's pixel budget from 500 to 10,000: the asserted selected output is 100×100 (10,000 pixels), so a 500-pixel limit contradicted the expected output dimensions and necessarily rejected its allocation.
-- **Validation: pending.** The user reported five failures in the previous full-suite run, including explicit-height parity, explicit width/height parity, and the contradictory 500-pixel budget fixture. This GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`; rerun focused tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The two additional failures from the user's report were not included in the supplied excerpt and remain to be checked by the next full test run.
+- **Validation: passed (user-reported, 2026-12-27).** The user reports `go test ./... -json -timeout=300s` completed with all tests passing after this increment's selected-page raster parity and pixel-budget corrections. This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+- **Status: IMPLEMENTED / FULL SUITE PASS REPORTED.** The user's successful run clears the previously reported five failures for the tested revision. Independent visual/reference validation and `go vet ./...` remain outstanding.
 
 ## Increment 4725 — convert PDF page paint events at delivery boundaries (2026-12-27)
 
