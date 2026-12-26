@@ -14686,7 +14686,7 @@ func TestRenderEncodedPagesPreservePageLocalDimensions(t *testing.T) {
 	}
 }
 
-func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
+func TestRenderPagesCropNegativeAndFractionalPageOriginsToExactDimensions(t *testing.T) {
 	tests := []struct {
 		name string
 		documentBounds string
@@ -14706,7 +14706,7 @@ func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
 			documentBounds: "%%HiResBoundingBox: 0 0 10 10\n",
 			pageBounds: "%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5\n",
 			path: "newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill\n",
-			wantSize: image.Point{X: 10, Y: 11},
+			wantSize: image.Point{X: 10, Y: 10},
 		},
 	}
 
@@ -14728,7 +14728,7 @@ func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
 				t.Fatalf("pages = %d, info.Pages = %d; want one page", len(pages), info.Pages)
 			}
 			if got := pages[0].Bounds().Size(); got != tt.wantSize {
-				t.Fatalf("page size = %v; want outward-rounded %v", got, tt.wantSize)
+				t.Fatalf("page size = %v; want page-local raster dimensions %v", got, tt.wantSize)
 			}
 			if got := pages[0].RGBA().RGBAAt(tt.wantSize.X/2, tt.wantSize.Y/2).A; got != 255 {
 				t.Fatalf("page center alpha = %d; want fully covered pixel", got)
