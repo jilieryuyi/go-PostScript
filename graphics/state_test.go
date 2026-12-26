@@ -4405,6 +4405,44 @@ func TestDashPathAffineCornerEndpointTopology(t *testing.T) {
 	}
 }
 
+func TestDashPathExactPatternBoundaryAtAffineCorner(t *testing.T) {
+	path := Subpath{Points: []Point{{X: 2, Y: 8}, {X: 10, Y: 8}, {X: 10, Y: 2}}}
+	transforms := []struct {
+		name string
+		ctm  Matrix
+	}{
+		{name: "sheared", ctm: Matrix{A: 1, B: 0.25, C: 0.5, D: 1, TX: 1}},
+		{name: "reflected", ctm: Matrix{A: -1, B: 0.25, C: 0.5, D: 1, TX: 24}},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			devicePath, ok := TransformSubpaths([]Subpath{path}, transform.ctm)
+			if !ok {
+				t.Fatal("failed to transform source path into device space")
+			}
+			runs := DashPath(devicePath, []float64{8, 4}, 0, transform.ctm)
+			if len(runs) != 2 {
+				t.Fatalf("exact corner boundary produced %d runs; want the pre-corner on-run and the post-gap on-run: %+v", len(runs), runs)
+			}
+			if len(runs[0].Points) != 2 {
+				t.Fatalf("first exact-boundary run has %d points; want one segment ending at the corner: %+v", len(runs[0].Points), runs[0])
+			}
+			if len(runs[1].Points) != 2 {
+				t.Fatalf("second exact-boundary run has %d points; want one segment after the off interval: %+v", len(runs[1].Points), runs[1])
+			}
+			assertPoint := func(label string, got, want Point) {
+				t.Helper()
+				if math.Abs(got.X-want.X) > 1e-9 || math.Abs(got.Y-want.Y) > 1e-9 {
+					t.Errorf("%s = %+v; want %+v", label, got, want)
+				}
+			}
+			assertPoint("first run endpoint", runs[0].Points[1], transform.ctm.Transform(Point{X: 10, Y: 8}))
+			assertPoint("second run start after exact 4-unit gap", runs[1].Points[0], transform.ctm.Transform(Point{X: 10, Y: 4}))
+			assertPoint("second run endpoint", runs[1].Points[1], transform.ctm.Transform(Point{X: 10, Y: 2}))
+		})
+	}
+}
+
 func TestRasterAffineDashedClosedSeamPreservesJoinGeometry(t *testing.T) {
 	path := Subpath{
 		Points: []Point{{X: 10, Y: 10}, {X: 21, Y: 10}, {X: 21, Y: 20}, {X: 10, Y: 20}},

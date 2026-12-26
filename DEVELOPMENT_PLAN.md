@@ -1,3 +1,10 @@
+## Increment 4672 — exact dash transition at an affine corner (2026-12-27)
+
+- Add a direct geometry test where the on-interval ends exactly at a polyline corner under sheared and reflected CTMs.
+- Require the first run to terminate at the corner, the off interval to advance along the next segment without emitting a zero-length run, and the following on-run to begin at its independently transformed expected point.
+- This covers the exact-boundary case between the immediately-before and immediately-after endpoint cases in Increments 4670–4671.
+- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+
 ## Increment 4671 — assert affine dash split coordinates at the corner (2026-12-27)
 
 - Add a direct `DashPath` geometry regression for dash lengths that terminate just before, and continue just beyond, a polyline corner.
