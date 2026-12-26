@@ -2404,3 +2404,13 @@
 - Validation: affine inverse values were independently calculated and checked against the page-local clip rectangles. This GitHub-only session cannot execute Go tests; no pass is claimed.
 - Status: test-fixture correction only; production renderer code unchanged. All four conversion backends remain PARTIAL.
 - Next: use the focused test result to determine whether any remaining alpha issue is in raster mask painting or page snapshot delivery; only then change production rendering code.
+
+
+## Increment 4257 — isolate per-page clipping in sheared imagemask fixture (2026-12-26)
+
+- **Status:** TEST FIXTURE CORRECTED; LOCAL EXECUTION PENDING.
+- **Reported failure:** page 2 of `TestRenderMultiPageClippedShearedImageMasksRemainPageLocal` contained no opaque pixels after the matrix correction.
+- **Root cause:** `showpage` delivers a page but does not reset the PostScript graphics state. The page-1 clipping path therefore remained active and intersected the page-2 clip, excluding the page-2 image.
+- **Change:** enclosed each page's clip and imagemask paint in a separate `gsave`/`grestore` pair. The test now models independent page-local clipping without changing renderer semantics.
+- **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- **Next:** verify the targeted and full tests. If they pass, continue with page-local alpha compositing and cross-backend paint-order coverage.

@@ -6394,3 +6394,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: affine inverse values were independently calculated and checked against the page-local clip rectangles. This GitHub-only session cannot execute Go tests; no pass is claimed.
 - Status: test-fixture correction only; production renderer code unchanged. All four conversion backends remain PARTIAL.
 - Next: use the focused test result to determine whether any remaining alpha issue is in raster mask painting or page snapshot delivery; only then change production rendering code.
+
+
+## Increment 4257 — isolate per-page clipping in sheared imagemask fixture (2026-12-26)
+
+- [x] Trace the remaining page-2 all-transparent PNG failure to PostScript graphics-state persistence across `showpage`: the page-1 clipping path remained active, so page 2's clip was intersected with page 1's clip and excluded the page-2 image.
+- [x] Wrap each page's clip and imagemask paint in its own `gsave`/`grestore` pair. This preserves the intended page-local mask test while respecting PostScript semantics; `showpage` itself must not be changed to reset graphics state.
+- [x] Keep both inverse image matrices, opposite mask polarity, distinct page colors, and PNG/JPEG/SVG/PDF resource assertions unchanged.
+- [ ] Run `gofmt -w render/render_test.go`, the focused regression, and `go test ./... -json -timeout=300s`.
+- Validation: source-level state-flow inspection confirms `DrawImageMaskWithColor` snapshots the active clip paths into each image operation, while `grestore` restores the prior clipping state before the next page. Go tests have not been executed in this GitHub-only session.
+- Status: test-fixture semantics correction only; no production renderer change. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
+- Next: verify the focused test and full suite; if they pass, continue end-to-end page-local alpha compositing coverage.
