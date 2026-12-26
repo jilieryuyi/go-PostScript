@@ -230,6 +230,103 @@ newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
 	}
 }
 
+// TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends
+// verifies that a zero-device-length segment does not reset or consume the
+// active dash phase before the following visible segment.
+func TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends(t *testing.T) {
+	for _, cap := range []struct {
+		name  string
+		value int
+	}{{"butt", 0}, {"round", 1}, {"square", 2}} {
+		t.Run(cap.name, func(t *testing.T) {
+			const header = `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 8
+1 0 0 setrgbcolor
+2 setlinewidth
+[3 2] 4 setdash
+`
+			collapsed := []byte(header + fmt.Sprintf(`%d setlinecap
+[1 0 0 0 2 3] concat
+newpath 0 0 moveto 0 4 lineto 10 4 lineto stroke
+%%EOF
+`, cap.value))
+			deviceReference := []byte(header + fmt.Sprintf(`%d setlinecap
+newpath 2 3 moveto 2 3 lineto 12 3 lineto stroke
+%%EOF
+`, cap.value))
+
+			var gotPNG, wantPNG bytes.Buffer
+			if _, err := RenderPNG(collapsed, &gotPNG, Options{}); err != nil {
+				t.Fatalf("RenderPNG singular-CTM dashed EPS: %v", err)
+			}
+			if _, err := RenderPNG(deviceReference, &wantPNG, Options{}); err != nil {
+				t.Fatalf("RenderPNG device-space dashed reference: %v", err)
+			}
+			gotImage, err := png.Decode(bytes.NewReader(gotPNG.Bytes()))
+			if err != nil {
+				t.Fatalf("decode singular-CTM dashed PNG: %v", err)
+			}
+			wantImage, err := png.Decode(bytes.NewReader(wantPNG.Bytes()))
+			if err != nil {
+				t.Fatalf("decode device-space dashed PNG: %v", err)
+			}
+			if !reflect.DeepEqual(gotImage.Bounds(), wantImage.Bounds()) {
+				t.Fatalf("dashed PNG bounds differ: got %v, want %v", gotImage.Bounds(), wantImage.Bounds())
+			}
+			painted := 0
+			for y := gotImage.Bounds().Min.Y; y < gotImage.Bounds().Max.Y; y++ {
+				for x := gotImage.Bounds().Min.X; x < gotImage.Bounds().Max.X; x++ {
+					got := color.RGBAModel.Convert(gotImage.At(x, y)).(color.RGBA)
+					want := color.RGBAModel.Convert(wantImage.At(x, y)).(color.RGBA)
+					if got != want {
+						t.Fatalf("dashed PNG pixel (%d,%d) differs for %s cap: got %+v, want %+v",
+							x, y, cap.name, got, want)
+					}
+					if got.A != 0 {
+						painted++
+					}
+				}
+			}
+			if painted == 0 {
+				t.Fatalf("singular-CTM dashed stroke painted no pixels for %s cap", cap.name)
+			}
+
+			var gotSVG bytes.Buffer
+			if _, err := RenderSVG(collapsed, &gotSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG singular-CTM dashed EPS: %v", err)
+			}
+			svg := gotSVG.String()
+			if strings.Contains(svg, "stroke-dasharray=") {
+				t.Fatalf("SVG delegated singular-CTM dash styling instead of expanding runs: %s", svg)
+			}
+			for _, fragment := range []string{
+				"M 3.000000 5.000000 L 6.000000 5.000000",
+				"M 8.000000 5.000000 L 11.000000 5.000000",
+				`stroke-linecap="` + cap.name + `"`,
+			} {
+				if !strings.Contains(svg, fragment) {
+					t.Fatalf("SVG omitted expected phase-expanded dash geometry %q for %s cap: %s",
+						fragment, cap.name, svg)
+				}
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(collapsed, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF singular-CTM dashed EPS: %v", err)
+			}
+			if !bytes.HasPrefix(pdf.Bytes(), []byte("%PDF-")) {
+				t.Fatalf("singular-CTM dashed PDF has no PDF header for %s cap", cap.name)
+			}
+			serialized := strings.ToLower(string(pdf.Bytes()))
+			for _, invalid := range []string{"nan", "infinity", " inf", "-inf", "+inf"} {
+				if strings.Contains(serialized, invalid) {
+					t.Fatalf("PDF serialized non-finite data for %s cap (%q)", cap.name, invalid)
+				}
+			}
+		})
+	}
+}
+
 // TestRenderPDFEPSSingularCTMCollapsedStrokeWithPoppler compares the
 // independent Poppler rasterization of singular-CTM output with an equivalent
 // explicitly device-space EPS reference.
