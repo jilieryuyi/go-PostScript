@@ -22660,7 +22660,7 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	if got := strings.Count(svgSource, "<clipPath"); got != 2 {
 		t.Errorf("SVG emitted %d clip paths; want two intersecting clip levels: %s", got, svgSource)
 	}
-	if got := strings.Count(svgSource, "clip-path=\\"url(#"); got < 1 {
+		if got := strings.Count(svgSource, `clip-path="url(#`); got < 1 {
 		t.Errorf("SVG did not chain the second clip to the first: %s", svgSource)
 	}
 	if strings.Contains(svgSource, "stroke-dasharray=") {
