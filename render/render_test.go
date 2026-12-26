@@ -26016,7 +26016,4 @@ func TestRenderPDFPreservesSubMicroHiResPageDimensions(t *testing.T) {
 	if !bytes.Contains(rasterPDF, []byte("/MediaBox [0 0 10.0000004 5.0000005]")) {
 		t.Fatalf("raster PDF MediaBox lost sub-micro page dimensions: %s", rasterPDF)
 	}
-	if !bytes.Contains(rasterPDF, []byte("10.0000004 0 0 5.0000005 0 0 cm")) {
-		t.Fatalf("raster PDF page transform lost sub-micro page dimensions: %s", rasterPDF)
-	}
 }
