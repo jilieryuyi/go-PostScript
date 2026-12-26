@@ -131,3 +131,12 @@
 - Keep the regression in the existing render integration test file.
 - Acceptance: focused zero-area rectclip test and `go test ./... -json -timeout=300s`.
 - Follow-up: validate finite operand, endpoint-overflow, and CTM-overflow handling for `rectclip` across VM and graphics layers.
+
+
+## Increment 4346 — reject overflowing rectclip coordinates atomically
+
+- Cover endpoint addition overflow from finite rectangle operands at the graphics-state layer.
+- Cover finite CTM coefficients that produce non-finite transformed rectangle corners.
+- Verify the VM maps graphics validation failures to PostScript `rangecheck`, retains operands on failure, and does not partially mutate clipping state.
+- Acceptance: focused graphics and VM rectclip overflow tests, followed by `go test ./... -json -timeout=300s`.
+- Follow-up: verify graphics-state stack/current-path preservation across failed clipping within `gsave` scopes.
