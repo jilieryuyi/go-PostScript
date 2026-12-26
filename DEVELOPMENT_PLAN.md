@@ -35,3 +35,10 @@
 - Extend selected PNG/JPEG regression coverage to include the final PostScript page delivered at interpreter exit without a trailing `showpage`.
 - Compare individual and reversed multi-page selections against the corresponding full-render encoded pages, including explicit raster dimensions.
 - Acceptance: focused final-page selection test and the complete Go test suite.
+
+
+## Increment 4323 — selected SVG/PDF parity for final undelivered pages
+
+- Extend final-page-without-`showpage` selection coverage from PNG/JPEG to SVG and PDF.
+- Compare selections `1`, `2`, and `2,1` against full-render page outputs, including final-page content, page counts, and requested order.
+- Acceptance: focused SVG/PDF final-page selection tests and the complete Go test suite.
