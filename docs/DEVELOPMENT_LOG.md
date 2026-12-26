@@ -10409,3 +10409,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - PNG data URI encoding now accepts an `io.Writer`, allowing image payloads to flow into the destination writer.
 - Added regression coverage for valid document output and destination-writer error propagation.
 - Formatting and Go tests are pending execution; no local test result is claimed.
+
+## 2026-12-27 — Increment 4695 writer-interface correction
+- Corrected clip-definition writes in the SVG paint emitter to use the generic `io.Writer` contract.
+- Full test execution remains pending; the user's reported full-suite pass applies to the preceding main revision, not this unvalidated change.

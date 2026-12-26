@@ -11299,3 +11299,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added writer error propagation tests.
 - [ ] Run gofmt, focused SVG tests, and full test suite.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+### Increment 4695 follow-up
+- Paint-operation serialization now writes clip definitions through the generic writer interface.
+- Validation remains pending.

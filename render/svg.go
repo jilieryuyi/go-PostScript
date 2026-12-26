@@ -577,13 +577,13 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 				id = fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex)
 				previous = fmt.Sprintf("clip-%d-%s-%d", operationIndex, suffix, clipIndex-1)
 			}
-			output.WriteString("<defs>\n")
+			io.WriteString(output, "<defs>\n")
 			if clipIndex == 0 {
 				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
 			} else {
 				fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
 			}
-			output.WriteString("</defs>\n")
+			io.WriteString(output, "</defs>\n")
 			clipID = id
 		}
 		return clipID, nil

@@ -12000,3 +12000,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add coverage for complete SVG output and propagation of destination-writer errors.
 - [ ] Run gofmt, focused SVG tests, and the full Go test suite.
 - **Purpose:** remove the complete-document byte-slice copy from the streaming API; individual path/text geometry strings and retained paint events remain materialized.
+
+### Increment 4695 follow-up
+- Adapted paint-operation clip-definition writes to the generic writer interface; the writer-backed emitter retains sticky error propagation.
