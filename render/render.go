@@ -267,26 +267,24 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return metadata, ErrMissingPageBounds
 	}
-	fullBounds := expandedPageBounds(metadata, documentBounds)
-	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+	fullBounds, fullScaleX, fullScaleY, err := documentRasterGeometry(metadata, documentBounds, options)
 	if err != nil { return metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
 	maxPixels := options.MaxPixels
 	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
 
-	// Match full-document rendering's sampling grid whenever that grid can
-	// represent the requested selection within its pixel budget. This keeps
-	// selected-page output byte-identical to the corresponding full-render
-	// page for ordinary documents and explicit output sizing. If an unselected
-	// page would force an impractically large selected canvas, retain the
-	// selection-local scale instead of allowing that page to exhaust memory.
+	scaleX, scaleY := fullScaleX, fullScaleY
 	if !selection.all {
-		fullScaleX, fullScaleY, scaleErr := pageRasterScale(metadata, documentBounds, options)
-		if scaleErr == nil {
-			fullSelectionBounds, boundsErr := pageBoundsToDeviceRect(selectedBounds, fullBounds, fullScaleX, fullScaleY)
-			if boundsErr == nil && int64(fullSelectionBounds.Dx()) <= maxPixels/int64(fullSelectionBounds.Dy()) {
-				scaleX, scaleY = fullScaleX, fullScaleY
-			}
+		scaleX, scaleY, err = pageRasterScaleForSelection(metadata, documentBounds, options, selection)
+		if err != nil { return metadata, err }
+		// Match full-document rendering's sampling grid whenever that grid can
+		// represent the requested selection within its pixel budget. Computing
+		// full bounds and scale together avoids two separate document-wide
+		// metadata traversals. If an unselected page would force an
+		// impractically large selected canvas, retain the selection-local scale.
+		fullSelectionBounds, boundsErr := pageBoundsToDeviceRect(selectedBounds, fullBounds, fullScaleX, fullScaleY)
+		if boundsErr == nil && int64(fullSelectionBounds.Dx()) <= maxPixels/int64(fullSelectionBounds.Dy()) {
+			scaleX, scaleY = fullScaleX, fullScaleY
 		}
 	}
 
@@ -478,6 +476,46 @@ func alignPageBoundsToRasterGrid(bounds, grid document.Box, scaleX, scaleY float
 // then downsampled to their exact page-local RasterDimensionsAt size.
 func pageRasterScale(info document.Info, documentBounds document.Box, options Options) (float64, float64, error) {
 	return pageRasterScaleForSelection(info, documentBounds, options, pageSelection{all: true})
+}
+
+// documentRasterGeometry computes the full-document raster grid in one pass.
+// Bounds and scale both depend on every page, so keeping them together avoids
+// repeating the same metadata traversal for selected-page rendering.
+func documentRasterGeometry(info document.Info, documentBounds document.Box, options Options) (document.Box, float64, float64, error) {
+	bounds := documentBounds
+	pageCount := len(info.PageDetails)
+	if pageCount == 0 {
+		pageCount = 1
+	}
+	var scaleX, scaleY float64
+	for index := 0; index < pageCount; index++ {
+		pageBounds, ok := info.PageBoundsAt(index)
+		if !ok {
+			pageBounds = documentBounds
+		}
+		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+			return document.Box{}, 0, 0, ErrMissingPageBounds
+		}
+		bounds.LLX = math.Min(bounds.LLX, pageBounds.LLX)
+		bounds.LLY = math.Min(bounds.LLY, pageBounds.LLY)
+		bounds.URX = math.Max(bounds.URX, pageBounds.URX)
+		bounds.URY = math.Max(bounds.URY, pageBounds.URY)
+
+		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
+		if err != nil {
+			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+			if err != nil {
+				return document.Box{}, 0, 0, err
+			}
+		}
+		scaleX = math.Max(scaleX, float64(size.Width)/pageBounds.Width())
+		scaleY = math.Max(scaleY, float64(size.Height)/pageBounds.Height())
+	}
+	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
+		return document.Box{}, 0, 0, ErrInvalidOptions
+	}
+	return bounds, scaleX, scaleY, nil
 }
 
 func pageRasterScaleForSelection(info document.Info, documentBounds document.Box, options Options, selection pageSelection) (float64, float64, error) {
