@@ -6327,3 +6327,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: test `2d319097439c8a326b8d4c8a3a88e1e849ed044f`.
 - Status: this increment strengthens cross-backend regression coverage; it does not change production rendering behavior. PNG/JPEG/SVG/PDF conversion capabilities remain PARTIAL.
 - Next: verify the new JPEG comparison locally, then add a multi-page affine-image case that checks page-local transforms and resource isolation across all four outputs.
+
+ 
+## Increment 4252 — verify multi-page sheared image transforms and resource locality (2026-12-26)
+
+- [x] Record the user's report that the full `go test ./... -json -timeout=300s` suite passed after Increment 4251.
+- [x] Add `TestRenderMultiPageShearedImageMatricesRemainPageLocal` with two pages using the same sheared, nonuniform image basis but different image translations and different grayscale source samples.
+- [x] Exercise PNG/JPEG page encoders and decoders; assert SVG page-local six-component transforms and embedded source samples; assert PDF page-local image XObject/paint counts, per-page image matrices, and decoded grayscale streams.
+- Validation: affine expectations were derived from the inverse image matrices and SVG page Y-axis conversion, then PDF's source-dimension basis scaling. This GitHub-only session cannot execute Go; the user-reported full-suite pass predates this new test. Run the focused test and full suite locally before treating Increment 4252 as verified.
+- Commit: test `55d03ee74ecad84badec861bc78d88f6e8e1db10`.
+- Status: adds cross-page regression coverage only; no production rendering behavior changed. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
+- Next: use the focused/full test result to correct any page matrix or resource-order assumption; then target multi-page image clipping combined with shear and offset page bounds.
