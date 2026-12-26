@@ -25468,3 +25468,32 @@ func BenchmarkPageSelectionContainsManyDisjointRanges(b *testing.B) {
 		})
 	}
 }
+
+
+func BenchmarkPageSelectionIndicesSparseVsAll(b *testing.B) {
+	const totalPages = 100_000
+	sparseSelection, err := parsePageSelection("1,50001,100000")
+	if err != nil {
+		b.Fatal(err)
+	}
+	allSelection, err := parsePageSelection("")
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Run("sparse-3-of-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageSelectionIndicesBenchmarkSink = sparseSelection.indices(totalPages)
+		}
+	})
+	b.Run("all-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageSelectionIndicesBenchmarkSink = allSelection.indices(totalPages)
+		}
+	})
+}
+
+var pageSelectionIndicesBenchmarkSink []int
