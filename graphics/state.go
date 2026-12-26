@@ -1252,27 +1252,43 @@ func (s *State) Clip() error { return s.clip(ClipNonZero) }
 // ClipEvenOdd intersects the current clipping region using the even-odd rule.
 func (s *State) ClipEvenOdd() error { return s.clip(ClipEvenOdd) }
 
-// RectClip intersects the clipping region with an axis-aligned rectangle in
-// user space. It preserves the current path, as required by PostScript rectclip.
+// RectClip intersects the clipping region with a rectangle in user space.
+// It preserves the current path, as required by PostScript rectclip.
 func (s *State) RectClip(x, y, width, height float64) error {
+	return s.RectClipMany([][4]float64{{x, y, width, height}})
+}
+
+// RectClipMany intersects the clipping region with the union of rectangles.
+// All rectangles are validated and transformed before the clipping state is
+// changed, so invalid input cannot leave a partially applied clip.
+func (s *State) RectClipMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if !finite(x, y, width, height) || !finite(x+width, y+height) {
-		return ErrInvalidNumber
-	}
-	points := []Point{
-		s.ctm.Transform(Point{X: x, Y: y}),
-		s.ctm.Transform(Point{X: x + width, Y: y}),
-		s.ctm.Transform(Point{X: x + width, Y: y + height}),
-		s.ctm.Transform(Point{X: x, Y: y + height}),
-	}
-	for _, point := range points {
-		if !finite(point.X, point.Y) {
+	path := make([]Subpath, 0, len(rectangles))
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		if !finite(x, y, width, height) || !finite(x+width, y+height) {
 			return ErrInvalidNumber
 		}
+		// Normalize negative dimensions so overlapping rectangles contribute
+		// the same winding direction to the nonzero-winding union.
+		left, right := math.Min(x, x+width), math.Max(x, x+width)
+		bottom, top := math.Min(y, y+height), math.Max(y, y+height)
+		points := []Point{
+			s.ctm.Transform(Point{X: left, Y: bottom}),
+			s.ctm.Transform(Point{X: right, Y: bottom}),
+			s.ctm.Transform(Point{X: right, Y: top}),
+			s.ctm.Transform(Point{X: left, Y: top}),
+		}
+		for _, point := range points {
+			if !finite(point.X, point.Y) {
+				return ErrInvalidNumber
+			}
+		}
+		path = append(path, Subpath{Points: points, Closed: true})
 	}
-	path := []Subpath{{Points: points, Closed: true}}
+	// An empty rectangle array is an empty clipping region, not a no-op.
 	s.clipPaths = append(s.clipPaths, ClipRegion{Path: path, Rule: ClipNonZero})
 	return nil
 }
