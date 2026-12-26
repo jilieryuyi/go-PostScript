@@ -11399,3 +11399,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed before these regression additions. This session cannot execute Go tests; the new fixtures require a fresh local run.
 - **Commits:** `205b98d14b63861149928aa1bdda9c38b2b7443b` (initial tests), `46299c63622b031a26b24b1a0a483c26f15e1f2d` (fixture line endings), `5f5791311a985a0792e502ef72e02cbe876cc797` (XObject regression).
 - **Next:** run focused validator tests and the full suite; then add PDF/SVG geometry transform comparisons and exercise nested clipping plus image transforms using decoded output semantics.
+
+### Increment 4128 — extend image-transform regression coverage across vector backends (2026-12-26)
+- [x] Extend the PDF image clip/transform regression to render the identical EPS input through SVG.
+- [x] Parse the SVG as XML and require exactly one image element with a finite, nonzero six-component transform.
+- [x] Assert that the SVG image references its generated clip path and that the corresponding clip-path definition is present.
+- [x] Keep the PDF page-CTM and image-matrix numeric assertions, so the same fixture exercises PDF's explicit matrix composition alongside SVG's image transform serialization.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed before these changes. This session did not execute Go tests; the new cross-backend assertions still require a fresh run.
+- **Commits:** `320e079548253c71890d84ae7617c19d421dd173` (initial SVG assertions), `bb7e8a46faf5b1d8cb1d0d7cf12b2c60ef2984b0` (avoid assuming a backend-specific coordinate convention).
+- **Next:** run focused image/clip tests and the full suite; then strengthen SVG/PDF geometry comparison by composing each backend's viewport and image transforms into a shared device-space matrix, and cover nested image clipping and rotated image samples.
