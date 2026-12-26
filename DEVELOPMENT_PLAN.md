@@ -6884,3 +6884,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: b5693ebe384b3054694e92936ec50a64014b1b35.
 - Validation: user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 4298 has not been executed in this GitHub editing environment; run gofmt -w render/selection.go render/pdf.go render/render_test.go, go test ./render -run 'PageSelection' -count=1, and the full suite.
 - Next: consider pushing page selection into page-delivery callbacks so unselected pages need not be cloned or encoded, then add end-to-end CLI page selection if the command interface supports it.
+
+
+## Increment 4299 — filter selected pages before snapshot and encoding (2026-12-26)
+
+- Reworked the PNG/JPEG page-selection APIs to use an internal selected-page delivery path. The interpreter still executes every page to preserve PostScript execution and graphics state, but only selected pages are cloned into independent raster snapshots and passed to the image encoders.
+- Reworked SVG page selection to serialize paint events only for selected pages. Unselected page paint-event snapshots are reset at showpage without producing SVG strings or embedded image base64 payloads.
+- Replaced the selector implementation with parsed page ranges that can filter during execution and validate the requested maximum against the actual delivered page count. Selection order remains the caller's requested order (for example 3,1-2), and overlapping/duplicate ranges remain errors.
+- Added a regression asserting requested page order. Existing multi-page PNG/JPEG/SVG selection tests continue to cover selected output decoding and invalid ranges.
+- Implementation commits: 639cf51b557f73e1ca441790eed2b9f29df31fe3, 8e9b491f5961d79c43856b63acf22c120cf84d73, 7abe09629e7c3bed76c00e181e519af62a5d8ee0, 50c3f67fa97713e3c39d941e1f3c817471f4311f, f6e30d2e7572eb8c8aef638eb46582260c558b07, 08e3efd5791e6b54aa268c491a7c162c1a9eb327, 58c717002e4958d8171948622c569518141371ea, b0ccd926d61f7d13c49e3ca0ae777f704d465dff, 81a9e28314f1f148387a21744afc75b858cbb529, 67a51a43cebe19c2824dc5ee2c8259eb9bee0149.
+- Test commit: 4a4e92680e47277346e44d6cf48447e8fd5ac6cd; import correction: 4d79cf34727504e060e22f0e7f75c6ca078859d9.
+- Validation: user reports go test ./... -json -timeout=300s passed on the preceding revision. Increment 4299 has not been run here. Run gofmt -w render/selection.go render/render.go render/svg.go render/render_test.go, go test ./render -run 'PageSelection' -count=1, then the full suite.
+- Scope note: unselected pages are still interpreted on the shared canvas; this increment avoids per-page raster snapshots and output encoding/serialization, not the cost of executing PostScript operators.
+- Next: add memory/benchmark coverage for large multi-page inputs and inspect page-local graphics/resource reset semantics across skipped showpage boundaries.
