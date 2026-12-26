@@ -1670,20 +1670,21 @@ func TestBuildRasterPagesPDFSharesIdenticalImageAndSoftMaskAcrossPages(t *testin
 		}
 		return string(pdf[start : start+end])
 	}
-	imageReference := func(pageObject int) int {
+	imageReference := func(pageObject int, imageName string) int {
 		t.Helper()
 		body := objectBody(pageObject)
-		at := strings.Index(body, "/Im")
+		prefix := "/" + imageName + " "
+		at := strings.Index(body, prefix)
 		if at < 0 {
-			t.Fatalf("page object %d has no image resource: %s", pageObject, body)
+			t.Fatalf("page object %d has no %s image resource: %s", pageObject, imageName, body)
 		}
 		var object int
-		if _, err := fmt.Sscanf(body[at:], "/Im1 %d 0 R", &object); err != nil {
-			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		if _, err := fmt.Sscanf(body[at:], "/"+imageName+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d image reference %s: %v", pageObject, imageName, err)
 		}
 		return object
 	}
-	firstImage, secondImage := imageReference(3), imageReference(5)
+	firstImage, secondImage := imageReference(3, "Im1"), imageReference(5, "Im2")
 	if firstImage != secondImage {
 		t.Fatalf("identical raster pages reference image objects %d and %d; want shared object", firstImage, secondImage)
 	}
@@ -1764,7 +1765,7 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 	}
 
 	firstImage, firstContent := pageResources(3, "Im1")
-	secondImage, secondContent := pageResources(7, "Im2")
+	secondImage, secondContent := pageResources(5, "Im2")
 	if firstImage != 5 || firstContent != 4 || secondImage != 9 || secondContent != 8 {
 		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 5/4 and 9/8", firstImage, firstContent, secondImage, secondContent)
 	}
