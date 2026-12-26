@@ -2201,8 +2201,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
-	serializedPages := make([]pdfVectorPage, len(pages))
-	copy(serializedPages, pages)
+	serializedFonts := make([]map[string]pdfFontResource, len(pages))
 	sharedImages := make(map[[32]byte]pdfImageResource)
 	imageCollisions := make(map[[32]byte][]pdfImageResource)
 	sharedSoftMasks := make(map[[32]byte]pdfSoftMaskReference)
@@ -2230,7 +2229,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			fontNames = append(fontNames, name)
 			pageFonts[name] = page.fonts[name]
 		}
-		serializedPages[pageIndex].fonts = pageFonts
+		serializedFonts[pageIndex] = pageFonts
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
 			font := pageFonts[name]
@@ -2421,13 +2420,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		writtenAlpha
 	)
 	writtenObjects := make([]uint8, objectCount+1)
-	for index, page := range serializedPages {
+	for index, pageFonts := range serializedFonts {
 		for _, fontRef := range resources[index].fonts {
 			if writtenObjects[fontRef.object]&writtenFont != 0 {
 				continue
 			}
 			writtenObjects[fontRef.object] |= writtenFont
-			font := page.fonts[fontRef.name]
+			font := pageFonts[fontRef.name]
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
 				encoding = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferences(font.Encoding))
