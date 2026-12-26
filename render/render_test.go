@@ -7938,7 +7938,7 @@ func BenchmarkSharePDFPageImageSamples(b *testing.B) {
 				name = fmt.Sprintf("pages-%d/unique", pageCount)
 			}
 			b.Run(name, func(b *testing.B) {
-				const sampleBytes = 1024
+				const sampleBytes = 1023
 				pages := make([]pdfVectorPage, pageCount)
 				originals := make([][]byte, pageCount)
 				for pageIndex := range pages {
@@ -7951,7 +7951,7 @@ func BenchmarkSharePDFPageImageSamples(b *testing.B) {
 					}
 					originals[pageIndex] = samples
 					pages[pageIndex].images = []pdfImageResource{{
-						Name: fmt.Sprintf("Im%d", pageIndex+1), Width: sampleBytes, Height: 1,
+						Name: fmt.Sprintf("Im%d", pageIndex+1), Width: sampleBytes / 3, Height: 1,
 						RGB: samples, ColorSpace: graphics.ImageColorSpaceRGB,
 					}}
 				}
@@ -8000,6 +8000,28 @@ func TestSharePDFPageImageSamples(t *testing.T) {
 	}
 	if &pages[0].images[0].RGB[0] == &pages[2].images[0].Gray[0] {
 		t.Fatal("different color spaces unexpectedly share a buffer")
+	}
+}
+
+func TestSharePDFPageImageSamplesSharesManyRepeatedPages(t *testing.T) {
+	const pageCount = 128
+	pages := make([]pdfVectorPage, pageCount)
+	for pageIndex := range pages {
+		samples := []byte{17, 34, 51, 68, 85, 102}
+		if pageIndex > 0 {
+			samples = append([]byte(nil), samples...)
+		}
+		pages[pageIndex].images = []pdfImageResource{{
+			Name: fmt.Sprintf("Im%d", pageIndex+1), Width: 2, Height: 1,
+			RGB: samples, ColorSpace: graphics.ImageColorSpaceRGB,
+		}}
+	}
+	sharePDFPageImageSamples(pages)
+	canonical := &pages[0].images[0].RGB[0]
+	for pageIndex := 1; pageIndex < len(pages); pageIndex++ {
+		if &pages[pageIndex].images[0].RGB[0] != canonical {
+			t.Fatalf("page %d did not reuse the canonical RGB sample buffer", pageIndex+1)
+		}
 	}
 }
 
