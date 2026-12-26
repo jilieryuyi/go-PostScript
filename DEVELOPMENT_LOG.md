@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4657: affine miter threshold through vector backends
+
+- Expanded the existing EPS vector-backend regression from only default/custom-high miter-limit metadata to include a low 1.2 limit that must force bevel fallback and a 2.0 limit that permits the fixture's miter.
+- Retained identity, reflected, and sheared CTM variants. SVG output must preserve the exact `stroke-miterlimit`; PDF output must preserve the corresponding `M` graphics-state operator.
+- Complements Increment 4656's direct raster coverage assertion, which samples the miter-only wedge under non-uniform and reflected shear.
+- Commit: `e46d61896fe0b955d830fa51eca33fb4da2e5138`.
+- Validation pending: the user-reported full-suite pass predates both new regressions; GitHub Actions for the prior test commit was still pending with zero jobs, and this session cannot run Go locally.
+
 
 ## 2026-12-27 — Increment 4656: affine miter-limit bevel regression
 
