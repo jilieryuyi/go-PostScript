@@ -1,3 +1,16 @@
+## Increment 4539 — selected raster page pixel-content assertions (2026-12-26)
+
+- Extended `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` to decode the selected PNG and assert an opaque-blue center pixel, and to decode the selected JPEG and assert a blue center pixel within JPEG compression tolerance.
+- Existing exact-budget success, encoded dimensions, and one-pixel-under-budget `raster.ErrImageTooLarge` assertions remain in place for both encoders.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass applies to Increment 4538, before these new pixel assertions.
+- **Next:** run the focused test, then `go test ./... -json -timeout=300s` and `go vet ./...` on this revision.
+
+## Increment 4538 — JPEG compact selected-page pixel-budget boundary (2026-12-26)
+
+- Extended `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` to check JPEG alongside PNG.
+- JPEG succeeds at the exact compact-canvas budget, decodes to the expected dimensions, and returns `raster.ErrImageTooLarge` one pixel below the threshold.
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after this increment was committed. `go vet ./...` remains unverified.
+
 ## Increment 4531 — selected vector page HiRes geometry parity (2026-12-26)
 
 - Added `TestSelectedVectorPagesPreserveFractionalNegativeHiResGeometry`.
