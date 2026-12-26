@@ -65,20 +65,18 @@ func NewSurfaceWithBounds(bounds image.Rectangle, maxPixels int64) (*Surface, er
 		return nil, ErrInvalidDimensions
 	}
 	maxInt := int64(^uint(0) >> 1)
-	minInt := -maxInt - 1
-	width64 := int64(bounds.Max.X) - int64(bounds.Min.X)
-	height64 := int64(bounds.Max.Y) - int64(bounds.Min.Y)
-	if width64 <= 0 || height64 <= 0 || width64 > maxInt || height64 > maxInt {
+	minX, maxX := int64(bounds.Min.X), int64(bounds.Max.X)
+	minY, maxY := int64(bounds.Min.Y), int64(bounds.Max.Y)
+	if maxX <= minX || maxY <= minY {
+		return nil, ErrInvalidDimensions
+	}
+	if (minX < 0 && maxX > maxInt+minX) ||
+		(minY < 0 && maxY > maxInt+minY) {
 		return nil, ErrImageTooLarge
 	}
-	width, height := int(width64), int(height64)
+	width64, height64 := maxX-minX, maxY-minY
 	if width64 > maxInt/height64 || width64*height64 > maxPixels ||
 		width64 > maxInt/4 || height64 > maxInt/(width64*4) {
-		return nil, ErrImageTooLarge
-	}
-	// Ensure image.Rectangle's coordinate arithmetic remains representable.
-	if int64(bounds.Min.X) < minInt || int64(bounds.Min.Y) < minInt ||
-		int64(bounds.Max.X) > maxInt || int64(bounds.Max.Y) > maxInt {
 		return nil, ErrImageTooLarge
 	}
 	return &Surface{image: image.NewRGBA(bounds)}, nil
