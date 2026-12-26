@@ -1176,7 +1176,18 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			}
 			handlingError = false
 		}
-		if executeErr == nil || !hasCurrentObject || currentObject.Kind == object.InvalidKind {
+		if executeErr == nil || !hasCurrentObject {
+			return
+		}
+		if currentObject.Kind == object.InvalidKind {
+			// An image-source procedure leaves its returned string on the
+			// operand stack until the continuation consumes it. If the budget
+			// expires while charging the continuation itself, discard that
+			// internal chunk so an aborted image does not leak it to the caller.
+			if marker, ok := currentObject.Value.(*executionMarker); ok &&
+				marker.kind == markerImageSource && errors.Is(executeErr, ErrExecutionLimit) {
+				_, _ = operandStack.Pop()
+			}
 			return
 		}
 		executeErr = withRuntimeObject(currentObject, executeErr)
