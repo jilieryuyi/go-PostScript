@@ -19344,3 +19344,72 @@ func TestPageBoundsToDeviceRectRejectsInvalidAndOverflowingGeometry(t *testing.T
 		})
 	}
 }
+
+func TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 110 10
+%%EndComments
+%%Page: distant 1
+%%PageBoundingBox: 0 0 10 10
+1 0 0 setrgbcolor newpath 0 0 moveto 10 0 lineto 10 10 lineto 0 10 lineto closepath fill showpage
+%%Page: selected 2
+%%PageBoundingBox: 100 0 110 10
+0 0 1 setrgbcolor newpath 100 0 moveto 110 0 lineto 110 10 lineto 100 10 lineto closepath fill showpage
+%%EOF
+`)
+	metadata, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("document.Parse: %v", err)
+	}
+	documentBounds, ok := metadata.PageBounds()
+	if !ok {
+		t.Fatal("document has no page bounds")
+	}
+	selection, err := parsePageSelection("2")
+	if err != nil {
+		t.Fatalf("parsePageSelection: %v", err)
+	}
+	fullBounds := expandedPageBounds(metadata, documentBounds)
+	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, Options{})
+	if err != nil {
+		t.Fatalf("pageRasterScale: %v", err)
+	}
+	deviceBounds, err := pageBoundsToDeviceRect(selectedBounds, fullBounds, scaleX, scaleY)
+	if err != nil {
+		t.Fatalf("pageBoundsToDeviceRect: %v", err)
+	}
+	exactPixelBudget := int64(deviceBounds.Dx()) * int64(deviceBounds.Dy())
+	if exactPixelBudget <= 1 {
+		t.Fatalf("derived compact canvas pixel budget = %d; want > 1", exactPixelBudget)
+	}
+	fullWidth, err := scaledRasterDimension(fullBounds.Width() * scaleX)
+	if err != nil {
+		t.Fatalf("full canvas width: %v", err)
+	}
+	fullHeight, err := scaledRasterDimension(fullBounds.Height() * scaleY)
+	if err != nil {
+		t.Fatalf("full canvas height: %v", err)
+	}
+	if int64(fullWidth) <= exactPixelBudget/int64(fullHeight) {
+		t.Fatalf("fixture full canvas %dx%d does not exceed compact budget %d",
+			fullWidth, fullHeight, exactPixelBudget)
+	}
+
+	pages, info, err := RenderPNGPageSelection(source, Options{MaxPixels: exactPixelBudget}, "2")
+	if err != nil {
+		t.Fatalf("selected page at exact compact pixel budget %d: %v", exactPixelBudget, err)
+	}
+	if len(pages) != 1 || info.Pages != 1 {
+		t.Fatalf("selected page count = %d, info.Pages = %d; want 1", len(pages), info.Pages)
+	}
+	if got := pages[0].Bounds().Size(); got != image.Pt(deviceBounds.Dx(), deviceBounds.Dy()) {
+		t.Fatalf("selected raster size = %v, want compact canvas size %v",
+			got, deviceBounds.Size())
+	}
+
+	if _, _, err := RenderPNGPageSelection(source, Options{MaxPixels: exactPixelBudget - 1}, "2"); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("selected page below compact pixel budget error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
