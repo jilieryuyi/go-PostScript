@@ -1,3 +1,10 @@
+## Increment 4211 — resize fast-path benchmarks added (2026-12-26)
+
+- **Status:** BENCHMARK COVERAGE COMMITTED; execution pending.
+- Added benchmarks for full-surface same-size copy, half-size downsampling, fractional-ratio upscaling, and same-size offset-region copying.
+- Source initialization is excluded from timed sections; all benchmarks report allocations and output throughput.
+- The user's full-suite pass applies to Increment 4210, before these benchmark-only changes. Run focused tests, `-benchmem`, and the full suite after syncing `main`.
+
 ## Increment 4210 — same-size resize copy fast paths committed (2026-12-26)
 
 - **Status:** PRODUCTION AND TEST CHANGES COMMITTED; validation pending.
