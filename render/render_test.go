@@ -16942,6 +16942,20 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 		t.Fatalf("PDF has no affine image matrix before paint: %s", pdf)
 	}
 	pdfMatrix := pdfMatrices[len(pdfMatrices)-1]
+	// PDF stores image-space basis vectors in sample-pixel units, whereas SVG
+	// keeps the normalized image-space basis. Their device-space transforms
+	// must therefore agree after scaling each basis vector by image size.
+	for i := 0; i < 6; i++ {
+		want := svgMatrix[i]
+		if i < 4 {
+			want *= 2 // the source image is 2x2 samples
+		}
+		if math.Abs(pdfMatrix[i]-want) > 1e-6 {
+			t.Errorf("PDF/SVG device-space image matrix differs at component %d: PDF=%v SVG-derived=%v",
+				i, pdfMatrix, want)
+			break
+		}
+	}
 	for i, value := range pdfMatrix {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			t.Fatalf("PDF affine image matrix component %d is not finite: %v", i, value)
