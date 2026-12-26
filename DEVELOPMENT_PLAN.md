@@ -14,7 +14,7 @@
 - **Validation: COMPLETED (user-reported full suite, 2026-12-27)** — user confirms `go test ./... -json -timeout=300s` passes with this regression test present on `main`. Focused test execution, `go vet ./...`, and Poppler-based PDF raster comparison were not independently reported; those remain separate validation opportunities.
 - Where Poppler is available, rasterize the generated PDF and compare its visible geometry with the PNG reference using bounded edge tolerance rather than requiring byte identity across different rasterizers.
 - Keep unsupported singular vector transforms explicit; do not claim cross-backend visual parity from structural checks alone.
-- **Status: COMPLETED (user-reported full-suite validation).**
+- **Status: IN_PROGRESS.** The next full-suite run exposed an over-strict SVG byte-identity assertion: singular fallback folds the page Y-flip into path coordinates, while the explicit reference retains it as a path transform. The regression now checks equivalent page-coordinate path geometry and cap semantics instead of requiring identical SVG serialization; rerun the suite to validate the correction.
 
 ## Increment 4682 — verify collapsed stroke segments under singular CTMs (2026-12-27)
 
