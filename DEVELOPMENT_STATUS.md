@@ -3059,8 +3059,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 ## Increment 4344 — define zero-height rectclip behavior across backends (2026-12-26)
 
-- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- **Status:** IMPLEMENTED, COMMITTED, AND VALIDATED; user reported the full `go test ./... -json -timeout=300s` suite passed.
 - Recorded the user's report that `go test ./... -json -timeout=300s` passed, validating the zero-width rectangle regression in increment 4343.
 - Added `TestRenderEPSRectClipWithZeroHeightAcrossBackends`: a zero-height rectangle clips a subsequent full-page fill; PNG pixels must remain transparent, and SVG/PDF must retain clipping serialization.
 - **Validation required:** `gofmt -w render/render_test.go`; `go test ./render -run 'TestRenderEPSRectClipWithZeroHeightAcrossBackends' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** cover zero-area rectangles with both dimensions zero and review invalid/overflowing coordinate handling.
+
+
+## Increment 4345 — verify zero-area rectclip across output backends (2026-12-26)
+
+- **Status:** TEST AND DOCUMENTATION COMMITTED; NEW REGRESSION NOT YET RUN IN THIS SESSION.
+- Added `TestRenderEPSRectClipWithZeroAreaAcrossBackends` for a rectangle whose width and height are both zero. The test paints the full EPS page after clipping and requires representative PNG pixels to remain transparent; SVG and PDF must retain their clipping operations.
+- This complements the independent zero-width and zero-height cases and checks the fully degenerate path through the shared conversion pipeline.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment; that report validates the preceding zero-height regression, not the newly added test. Run the focused test and full suite after syncing this commit.
+- **Next:** add finite-coordinate overflow regressions for `rectclip` (including finite operands whose endpoint or CTM-transformed coordinates overflow), then verify consistent VM range-check behavior and backend error propagation.
