@@ -2497,7 +2497,10 @@ func TestImageDictionaryProcedureDataSourceReadsExactByteCount(t *testing.T) {
 			operations := state.ImageOperations()
 			if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
 			pixels := operations[0].Pixels
-			if pixels == nil || pixels.Bounds().Dx() != 2 || pixels.Bounds().Dy() != 1 {
+			if pixels == nil {
+				t.Fatal("decoded image pixels are nil")
+			}
+			if pixels.Bounds().Dx() != 2 || pixels.Bounds().Dy() != 1 {
 				t.Fatalf("decoded image bounds = %v; want 2x1", pixels.Bounds())
 			}
 			for x, want := range test.want {
