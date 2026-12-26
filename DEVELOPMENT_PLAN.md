@@ -417,3 +417,11 @@
 ## Validation update — Increment 4378
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `c853fea191f42e7293feb0f11a3f8a566c33b829`, including CLI selection of non-leading pages in a Descend DSC document across all four formats.
+
+
+## Increment 4379 — CLI selection must follow execution-delivered pages
+
+- Correct CLI page-selection validation so DSC-declared counts do not hide pages delivered by PostScript execution, including implicit trailing pages beyond the final `%%Page` section.
+- Let renderer APIs validate explicit selections, then derive output numbering from the validated selector; derive all-page indices from the renderer result when no selector is supplied.
+- Add CLI integration coverage for selecting an undeclared trailing page across PNG, JPEG, SVG, and PDF.
+- Run focused CLI tests and the complete Go suite before closing this production fix.
