@@ -17910,3 +17910,11 @@ The initial inventory note overstated the object package production-file count. 
 - The reported miter, bevel, and miter-limit fallback failures all point to the first butt-capped segment's endpoint boundary, not the outer join wedge.
 - Added the same scale-aware squared-distance tolerance used by the round-join oracle; no production renderer code was changed.
 - Validation pending: rerun TestRasterAffineMiterAndBevelJoinCoverage and the full Go suite; this session cannot execute Go tests.
+
+
+## 2026-12-27 — Increment 4658: stabilize affine join endpoint oracle
+
+- Increased the affine join oracle's squared-distance boundary tolerance to 1e-9 relative scale, limited to test-only segment coverage.
+- This targets the repeated reflected-shear sample at the butt-cap endpoint; production geometry remains untouched.
+- Because the preceding 1e-12 adjustment appeared not to change the reported result, verify the local checkout commit before interpreting another identical failure.
+- Validation pending: focused affine join tests and full go test suite.

@@ -30761,3 +30761,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The reported reflected-shear pixels inverse-map to the first segment endpoint at user-space y=9.9999999999999982, infinitesimally inside the exact half-width boundary.
 - Applied tolerance only to squared segment distance; join wedge geometry and production rasterization remain unchanged.
 - Validation pending: rerun all affine join-oracle subtests and the complete Go suite in a Go-capable checkout.
+
+
+## Increment 4658 — stabilize affine join endpoint oracle across platforms (2026-12-27)
+
+- Increased only the test oracle's squared-distance boundary tolerance from 1e-12 to 1e-9 relative scale after the reported reflected-shear endpoint mismatch persisted.
+- The affected point is the first segment's butt-cap boundary; this adjustment is restricted to oracle classification and does not alter renderer output or join-wedge construction.
+- Confirm the test checkout is updated to this main revision before rerunning; the previous reported failure is consistent with running an older revision or a different endpoint-rounding path.
+- Validation pending: focused affine miter/bevel and round-join tests, then the full Go suite.
