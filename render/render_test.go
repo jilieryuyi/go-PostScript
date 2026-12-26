@@ -15476,6 +15476,31 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	if paintedSamples := jpegSampledPixels - jpegBackgroundSamples; paintedSamples < 100 {
 		t.Fatalf("Dore tree JPEG has only %d samples outside its dominant background color; want at least 100", paintedSamples)
 	}
+	// Both raster backends consume the same rendered page. Compare their
+	// decoded samples with a generous per-channel error budget so JPEG's
+	// quantization is tolerated while large paint/order or page-content
+	// differences between the encoders are caught.
+	var totalChannelError uint64
+	comparedSamples := 0
+	for y := 0; y < 612; y += 4 {
+		for x := 0; x < 612; x += 4 {
+			pr, pg, pb, _ := pngImage.At(x, y).RGBA()
+			jr, jg, jb, _ := jpegImage.At(x, y).RGBA()
+			for _, pair := range [][2]uint32{{pr >> 8, jr >> 8}, {pg >> 8, jg >> 8}, {pb >> 8, jb >> 8}} {
+				a, b := int64(pair[0]), int64(pair[1])
+				if a > b {
+					totalChannelError += uint64(a - b)
+				} else {
+					totalChannelError += uint64(b - a)
+				}
+			}
+			comparedSamples++
+		}
+	}
+	meanChannelError := float64(totalChannelError) / float64(comparedSamples*3)
+	if meanChannelError > 20 {
+		t.Fatalf("Dore tree PNG/JPEG sampled mean channel error = %.2f; want <= 20", meanChannelError)
+	}
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
