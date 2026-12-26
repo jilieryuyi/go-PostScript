@@ -7308,6 +7308,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(crFlateStream, crFlateOffsets, resources, len(crFlateStream)); err != nil {
 		t.Fatalf("Flate image stream using CR delimiters was rejected: %v", err)
 	}
+	commentedLengthFlateStream, commentedLengthFlateOffsets := mutateObject(
+		7,
+		"7 0 obj\n",
+		"7 0 obj\n% /Length 1 is a comment, not a stream dictionary key\n",
+	)
+	if err := validatePDFResourceObjectTypes(commentedLengthFlateStream, commentedLengthFlateOffsets, resources, len(commentedLengthFlateStream)); err != nil {
+		t.Fatalf("Flate image stream with a commented-out decoy /Length was rejected: %v", err)
+	}
 	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
 		t.Fatal("font object with duplicate /Type keys was accepted")
