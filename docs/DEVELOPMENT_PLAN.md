@@ -11422,5 +11422,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Replace the shared offsets with a fixture validator that rescans every indirect-object header for each mutated byte slice and reconstructs the complete offset table before invoking resource validation.
 - [x] Route all malformed-reference, color-space, stream-length, and page-XObject cases through the same fresh-offset validation helper; remove the now-unneeded initial offset table.
 - **Validation:** source changes are committed, but Go tests have not been run in this session. Re-run the focused SoftMask diagnostic test and full `go test ./... -json -timeout=300s` suite.
-- **Commits:** `56a00c7580241c1e76a03f0ba313e693201df1d9` (fresh offsets per mutated fixture), `444461b0ce848aaa4e998da735b34b2c5ea84c7d` (remove stale initial offset table).
+- **Commits:** `56a00c7580241c1e76a03f0ba313e693201df1d9` (fresh offsets per mutated fixture), `444461b0ce848aaa4e998da735b34b2c5ea84c7d` (remove stale initial offset table), `e18461561d1588b3c4ab79934ff46115b09f74f6` (scanner fixture cleanup), `0422dc7e157318e5ce03f5726f7d2147cc3da1c5` (correct newline literals and simplify header scanning).
 - **Next:** verify the corrected diagnostic test, then inspect the SVG/PDF transform regression added in Increment 4128 and continue cross-backend device-space comparisons.
