@@ -87,6 +87,12 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		if contentErr != nil { return info, contentErr }
 		page.content, page.fonts, page.images = content, fonts, images
 		page.width, page.height = pageBounds.Width(), pageBounds.Height()
+		// The content stream and resource tables now own the serialized page
+		// data. Drop the original paint-event graph before retaining the page
+		// alongside every other page's PDF output; image events can otherwise
+		// keep full source RGBA buffers alive throughout PDF serialization.
+		page.events = nil
+		pagesByIndex[pageIndex] = pdfVectorPage{}
 		pages = append(pages, page)
 	}
 	sharePDFPageImageSamples(pages)
