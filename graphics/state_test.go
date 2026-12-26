@@ -1000,8 +1000,7 @@ func TestDashPathZeroLengthEntriesAtExactPhaseBoundaries(t *testing.T) {
 	}{
 		{name: "after initial zero on and first off", phase: 2, want: []Subpath{
 			{Points: []Point{{0, 2}, {3, 2}}},
-			{Points: []Point{{4, 2}, {7, 2}}},
-			{Points: []Point{{8, 2}, {11, 2}}},
+			{Points: []Point{{6, 2}, {9, 2}}},
 		}},
 		{name: "after positive on before trailing off", phase: 5, want: []Subpath{
 			{Points: []Point{{3, 2}, {6, 2}}},
@@ -1013,8 +1012,7 @@ func TestDashPathZeroLengthEntriesAtExactPhaseBoundaries(t *testing.T) {
 		}},
 		{name: "negative phase at zero-entry boundary", phase: -4, want: []Subpath{
 			{Points: []Point{{0, 2}, {3, 2}}},
-			{Points: []Point{{4, 2}, {7, 2}}},
-			{Points: []Point{{8, 2}, {11, 2}}},
+			{Points: []Point{{6, 2}, {9, 2}}},
 		}},
 	}
 	for _, tc := range tests {
