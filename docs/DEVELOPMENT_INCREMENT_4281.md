@@ -107,3 +107,14 @@ The user reported the full test suite passed after Increment 4287. This incremen
     go test ./render -run '^TestValidatePDFObjectReferences$' -count=1
     go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
     go test ./... -json -timeout=300s
+
+## Increment 4289 — compact PDF object reference graph
+
+Replaced the map-of-slices reference graph with a flat `[]int` containing all outgoing references and per-object start/end indices. Replaced the reachability map with a `[]bool` indexed by object number. The traversal remains iterative and marks an object before following its outgoing edges, preserving support for shared references and cycles. Added a regression fixture where the catalog reaches two objects that share an edge and form a cycle.
+
+The user reported the full suite passed after Increment 4288. This increment has not been run locally. Suggested verification:
+
+    gofmt -w render/pdf.go render/render_test.go
+    go test ./render -run '^TestValidatePDFObjectReferences$' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
+    go test ./... -json -timeout=300s
