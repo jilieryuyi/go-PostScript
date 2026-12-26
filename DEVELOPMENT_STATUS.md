@@ -4247,3 +4247,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected both fixtures to the exact 12-byte RGB payload `ff000000ff000000ffffff00` (red, green, blue, yellow); retained all existing pixel, transform, and PDF/SVG assertions.
 - The latest correction has not been executed locally; full-suite validation on the new HEAD is pending.
 - Next: confirm both tests pass, then add reflected/non-uniform RGB transform coverage.
+
+
+### Increment 4613 follow-up — exact rotated fixture length
+
+- Readback after the initial correction found two trailing hex digits still present in the rotated fixture. Removed the trailing byte pair so both rotated and sheared/non-uniform fixtures now encode exactly 12 bytes: `ff000000ff000000ffffff00`.
+- Follow-up code commit: `75a7923b0c31bac7d977ab95394554efe0cdfdef`. The corrected tests have not yet been executed; full-suite validation is pending.
