@@ -1,3 +1,10 @@
+## Increment 4208 — resize benchmark names made explicit (2026-12-26)
+
+- **Status:** REMOTE FIX COMMITTED; validation pending.
+- Renamed the original direct-vs-crop benchmark to `BenchmarkResizePageRegionDirectVsCrop`; the scenario benchmark is `BenchmarkResizePageRegionScenarios`.
+- There are now two distinct benchmark names and no generic `BenchmarkResizePageRegion` declaration in `render/render_test.go`.
+- The repeated user error indicates their tested source still contained the old duplicate name; ensure the test checkout has pulled the latest `main` commit before rerunning.
+
 ## Increment 4207 — duplicate resize benchmark declaration fixed (2026-12-26)
 
 - **Status:** FIX COMMITTED; post-fix validation pending.
