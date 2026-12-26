@@ -4359,6 +4359,52 @@ func TestRasterAffineClosedPathMiterJoinsAtSubpathSeam(t *testing.T) {
 	}
 }
 
+func TestDashPathAffineCornerEndpointTopology(t *testing.T) {
+	path := Subpath{Points: []Point{{X: 2, Y: 8}, {X: 10, Y: 8}, {X: 10, Y: 2}}}
+	transforms := []struct {
+		name string
+		ctm  Matrix
+	}{
+		{name: "non_uniform_shear", ctm: Matrix{A: 1, B: 0.25, C: 0.5, D: 1, TX: 1}},
+		{name: "reflected_shear", ctm: Matrix{A: -1, B: 0.25, C: 0.5, D: 1, TX: 24}},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			devicePath, ok := TransformSubpaths([]Subpath{path}, transform.ctm)
+			if !ok {
+				t.Fatal("failed to transform source path into device space")
+			}
+			beforeCorner := DashPath(devicePath, []float64{7.5, 4}, 0, transform.ctm)
+			acrossCorner := DashPath(devicePath, []float64{8.5, 4}, 0, transform.ctm)
+			if len(beforeCorner) == 0 || len(acrossCorner) == 0 {
+				t.Fatalf("dash splitting returned no visible runs: before=%+v across=%+v", beforeCorner, acrossCorner)
+			}
+			before := beforeCorner[0].Points
+			across := acrossCorner[0].Points
+			if len(before) != 2 {
+				t.Fatalf("dash ending before corner has %d points; want a single capped segment: %+v", len(before), before)
+			}
+			if len(across) != 3 {
+				t.Fatalf("dash continuing through corner has %d points; want both corner segments in one joined run: %+v", len(across), across)
+			}
+			wantBefore := transform.ctm.Transform(Point{X: 9.5, Y: 8})
+			wantAcross := []Point{
+				transform.ctm.Transform(Point{X: 10, Y: 8}),
+				transform.ctm.Transform(Point{X: 10, Y: 7.5}),
+			}
+			assertPoint := func(label string, got, want Point) {
+				t.Helper()
+				if math.Abs(got.X-want.X) > 1e-9 || math.Abs(got.Y-want.Y) > 1e-9 {
+					t.Errorf("%s = %+v; want %+v", label, got, want)
+				}
+			}
+			assertPoint("pre-corner dash endpoint", before[len(before)-1], wantBefore)
+			assertPoint("continuous dash corner", across[1], wantAcross[0])
+			assertPoint("post-corner dash endpoint", across[2], wantAcross[1])
+		})
+	}
+}
+
 func TestRasterAffineDashedClosedSeamPreservesJoinGeometry(t *testing.T) {
 	path := Subpath{
 		Points: []Point{{X: 10, Y: 10}, {X: 21, Y: 10}, {X: 21, Y: 20}, {X: 10, Y: 20}},

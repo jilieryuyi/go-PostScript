@@ -1,9 +1,16 @@
+## Increment 4671 — assert affine dash split coordinates at the corner (2026-12-27)
+
+- Add a direct `DashPath` geometry regression for dash lengths that terminate just before, and continue just beyond, a polyline corner.
+- Assert the first run ends at the exact pre-corner interpolation for the capped case, while the continuous case retains the corner vertex and the correct post-corner endpoint in one run.
+- Exercise both non-uniform shear and reflected shear CTMs, comparing device-space coordinates against independently transformed source points.
+- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+
 ## Increment 4670 — dash endpoint topology immediately around affine corners (2026-12-27)
 
 - Add a cross-backend EPS regression comparing a dash that ends just before a corner with a dash that continues just beyond it under the same affine transform.
 - Require raster masks, SVG geometry, and PDF content to reflect the changed endpoint; reject native dash delegation and require the affine transform to remain present.
 - This isolates the cap-to-join topology transition from the broader clipped continuous-dash case in Increment 4669.
-- **Validation pending:** focused render test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+- **Validation: PARTIAL** — user reports `go test ./... -json -timeout=300s` passes on commit `c3cb372d5162ecbbb16bd0b3f83186b5ea5e89e3`, including the cross-backend endpoint-topology case. Focused test execution and `go vet ./...` have not been independently confirmed.
 
 ## Increment 4668 — enforce device-space clipping for affine stroke joins (2026-12-27)
 
