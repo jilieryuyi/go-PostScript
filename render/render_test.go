@@ -20148,12 +20148,30 @@ showpage
 		t.Fatal("selected PDF content stream is unterminated")
 	}
 	contentStream := string(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
-	// Match the PDF operator tokens without depending on line-ending style.
-	vectorIndex := strings.Index(contentStream, "f")
-	imageIndex := strings.Index(contentStream, "/Im1 Do")
-	textIndex := strings.Index(contentStream, "BT")
-	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 || !(vectorIndex < imageIndex && imageIndex < textIndex) {
-		t.Fatalf("selected PDF paint order byte offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q", vectorIndex, imageIndex, textIndex, contentStream)
+	// Match complete PDF content-stream tokens, not substrings: searching
+	// for "f" can accidentally match unrelated text or font operands.
+	contentTokens := strings.Fields(contentStream)
+	tokenIndex := func(want string) int {
+		for index, token := range contentTokens {
+			if token == want {
+				return index
+			}
+		}
+		return -1
+	}
+	vectorIndex := tokenIndex("re")
+	fillIndex := tokenIndex("f")
+	imageIndex := tokenIndex("/Im1")
+	imageDoIndex := tokenIndex("Do")
+	textIndex := tokenIndex("BT")
+	if vectorIndex < 0 || fillIndex != vectorIndex+1 ||
+		imageIndex < 0 || imageDoIndex != imageIndex+1 || textIndex < 0 {
+		t.Fatalf("selected PDF is missing complete vector/image/text operators: vector=%d fill=%d image=%d Do=%d text=%d; stream=%q",
+			vectorIndex, fillIndex, imageIndex, imageDoIndex, textIndex, contentStream)
+	}
+	if !(vectorIndex < imageIndex && imageIndex < textIndex) {
+		t.Fatalf("selected PDF paint order token offsets vector=%d image=%d text=%d; want vector → image → text; stream=%q",
+			vectorIndex, imageIndex, textIndex, contentStream)
 	}
 }
 
