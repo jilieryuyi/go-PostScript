@@ -17294,3 +17294,13 @@ The initial inventory note overstated the object package production-file count. 
 - This extends the prior square/bevel + shear coverage to round styling and reflection/nonuniform scaling without changing rendering implementation absent a demonstrated defect.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new test has not been independently executed here; rerun the full suite to validate raster differences and backend serialization expectations.
 - Next: add stable geometric bounds assertions for dash endpoints under reflection/nonuniform scaling, then move to EPS fixture-level raster/vector comparisons.
+
+
+## Increment 4585 — correct zero-entry phase and reflected-CTM regression expectations
+
+- Corrected the [0 2 3 1] phase-2 and phase-minus-4 expectations. After the first visible 3-unit on interval, the trailing 1-unit off interval, zero-length on entry, and following 2-unit off interval form one continuous 3-unit gap. The correct visible intervals on a 12-unit path are therefore [0,3) and [6,9), not three runs.
+- Updated the EPS raster/SVG/PDF assertions to require two explicit dash runs and the matching pixel intervals.
+- Corrected the expected SVG/PDF affine matrix coefficient for the EPS fixture. The renderer's page-space Y reflection composes with the source shear, so the serialized coefficient is -0.25; the previous +0.25 expectation contradicted the emitted coordinate transform and existing EPS page-coordinate convention.
+- No production rendering code changed: the reported output matches dash alternation and the page-coordinate transform. These regressions were asserting different geometry.
+- Validation: not run in this environment. The GitHub repository can be read/written through the connected GitHub integration, but this runtime cannot resolve github.com to clone the checkout. Do not treat the user-reported failing run as a pass. Run go test ./graphics ./render and then go test ./... -json -timeout=300s on the updated main.
+- Next: verify these corrected regressions on updated main; then continue the highest-priority real EPS affine/dash fidelity issue exposed by any remaining failures.
