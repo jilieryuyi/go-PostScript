@@ -1756,3 +1756,8 @@ Increment 4563 introduces a real EPS integration fixture for translated shear, t
 ## Latest P0 increment — 2026-12-26
 
 Increment 4564 strengthens the real EPS raster integration test with per-pixel color validation against the source `setrgbcolor` operation. Next derive stable pixel-level assertions for dash gaps and transformed clipping, then compare the vector backends against the same geometry.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4565 strengthens the real affine EPS raster integration test with pixel-level checks for painted dash segments, a dash gap, and stroke geometry removed by the transformed clip. This is validation coverage, not a production behavior change. Focused/full Go tests and vet are pending on the new revision. Next compare serialized SVG/PDF dash geometry and phase against the same source fixture.
