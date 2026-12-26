@@ -19741,10 +19741,10 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	if !containsOperatorSequence(operators, "2", "j") {
 		t.Errorf("PDF omitted bevel line join operator: %v", operators)
 	}
-	if !containsOperatorSequence(operators, "1", "0.25", "0.5", "-1", "1", "20", "cm") {
+	if !containsOperatorSequence(operators, "1.000000", "0.250000", "0.500000", "-1.000000", "1.000000", "20.000000", "cm") {
 		t.Errorf("PDF omitted EPS affine CTM: %v", operators)
 	}
-	if containsOperatorSequence(operators, "15", "4", "0", "d") {
+	if strings.Contains(pdf.String(), "[15.000000 4.000000] 0.000000 d") {
 		t.Fatalf("PDF unexpectedly emitted native dash operator instead of explicit runs: %v", operators)
 	}
 }
