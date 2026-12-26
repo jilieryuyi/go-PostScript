@@ -47,9 +47,25 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return metadata, ErrMissingPageBounds
 	}
-	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, parsedSelection)
+	// Keep the full-document device grid and CTM for selected pages. Only
+	// allocate the selected absolute device window when the full union exceeds
+	// the pixel budget; page-local PDF matrices then remain byte-identical.
+	surfaceBounds := expandedPageBounds(metadata, documentBounds)
+	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, parsedSelection)
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return metadata, err }
+	fullWidth, err := scaledRasterDimension(surfaceBounds.Width() * scaleX)
+	if err != nil { return metadata, err }
+	fullHeight, err := scaledRasterDimension(surfaceBounds.Height() * scaleY)
+	if err != nil { return metadata, err }
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
+	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
+	deviceBounds := image.Rect(0, 0, fullWidth, fullHeight)
+	if !fullFitsBudget {
+		deviceBounds, err = pageBoundsToDeviceRect(selectedBounds, surfaceBounds, scaleX, scaleY)
+		if err != nil { return metadata, err }
+	}
 	requestedScale := [2]float64{scaleX, scaleY}
 	pagesByIndex := make(map[int]pdfVectorPage)
 	deliveredPages := 0
@@ -66,7 +82,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		state.ResetPaintOperations()
 		state.Surface().Fill(color.Transparent)
 		return nil
-	}, true, &surfaceBounds, &requestedScale, nil)
+	}, true, &surfaceBounds, &requestedScale, &deviceBounds)
 	if err != nil { return info, err }
 	if surface == nil || surface.RGBA() == nil || state == nil { return info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
