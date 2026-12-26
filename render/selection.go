@@ -111,7 +111,7 @@ func RenderPNGPageSelection(data []byte, options Options, spec string) ([][]byte
 		for index := range encoded { indices = append(indices, index) }
 		sort.Ints(indices)
 	} else {
-		indices = selection.indices(selection.max)
+		indices = selection.indices(len(encoded))
 	}
 	pages := make([][]byte, 0, len(indices))
 	for _, index := range indices {
@@ -142,7 +142,7 @@ func RenderJPEGPageSelection(data []byte, quality int, background color.Color, o
 		for index := range encoded { indices = append(indices, index) }
 		sort.Ints(indices)
 	} else {
-		indices = selection.indices(selection.max)
+		indices = selection.indices(len(encoded))
 	}
 	pages := make([][]byte, 0, len(indices))
 	for _, index := range indices {
