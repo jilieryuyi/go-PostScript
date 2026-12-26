@@ -11373,3 +11373,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added coverage for identical and conflicting duplicate deferred bounds in page trailers.
 - [x] User reports `go test ./... -json -timeout=300s` passed with this regression.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4560 — descending page order
+- [x] Added a descending-order three-page regression with unique per-page bounds.
+- [ ] Run gofmt, focused parser regression, and full Go suite.
+- **Status: TEST ADDED / VALIDATION PENDING.**
