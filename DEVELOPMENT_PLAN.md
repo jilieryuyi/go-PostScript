@@ -405,3 +405,10 @@
 ## Validation update — Increment 4377
 
 - User confirmed `go test ./... -json -timeout=300s` passed on main revision `80d70e3b9234dc3b6309d4eeb5b8e7d002e8bf53`, including the new non-leading DSC selection assertions across all four output backends.
+
+
+## Increment 4378 — CLI descending DSC integration coverage
+
+- Exercise `gops -pages 2,3` against a three-page Descend DSC fixture through all four output formats.
+- Assert numbered raster/SVG outputs preserve execution order and page-local colors/text; assert the combined PDF contains only the selected two pages.
+- Test-only integration coverage; run the focused CLI test and full Go suite before closing.
