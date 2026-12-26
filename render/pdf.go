@@ -2368,15 +2368,6 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
 	writtenImageObjects := make(map[int]struct{}, len(resourceObjects))
 	for index, page := range pages {
-		rgb, alpha, err := pdfRasterPixelSamples(surfaces[index].RGBA())
-		if err != nil {
-			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, err)
-		}
-		page.rgb, page.alpha = rgb, alpha
-		if err := validatePDFRasterPageSamples(page); err != nil {
-			return nil, fmt.Errorf("render: invalid PDF raster page %d samples: %w", index+1, err)
-		}
-
 		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, pageResourceDictionary, page.contentObject)
@@ -2384,28 +2375,31 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		writeContentStream(page.contentObject, content)
 
 		if _, alreadyWritten := writtenImageObjects[page.imageObject]; !alreadyWritten {
+			rgb, alpha, err := pdfRasterPixelSamples(surfaces[index].RGBA())
+			if err != nil {
+				return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, err)
+			}
+			resourcePage := page
+			resourcePage.rgb, resourcePage.alpha = rgb, alpha
+			if err := validatePDFRasterPageSamples(resourcePage); err != nil {
+				return nil, fmt.Errorf("render: invalid PDF raster page %d samples: %w", index+1, err)
+			}
 			maskEntry := ""
 			if page.maskObject != 0 {
 				maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 			}
 			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-			if err := writeCompressedPDFStreamObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", page.rgb); err != nil {
+			if err := writeCompressedPDFStreamObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", rgb); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page image: %w", err)
 			}
 			if page.maskObject != 0 {
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-				if err := writeCompressedPDFStreamObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", page.alpha); err != nil {
+				if err := writeCompressedPDFStreamObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 				}
 			}
 			writtenImageObjects[page.imageObject] = struct{}{}
 		}
-		// No page or resource metadata retains these sample slices after this
-		// iteration; the next page is not converted until this one is written.
-		rgb = nil
-		alpha = nil
-		page.rgb = nil
-		page.alpha = nil
 	}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
