@@ -25339,3 +25339,63 @@ func TestOrderedPDFPagesForSelectionSizesSparseResultsToCapturedPages(t *testing
 		t.Errorf("second selected page = %q; want page-3", got)
 	}
 }
+
+
+func FuzzParsePageSelectionMaintainsRangeIndexInvariants(f *testing.F) {
+	maxInt := int(^uint(0) >> 1)
+	for _, seed := range []string{
+		"", "1", "3,1-2", "900001,3-4", "1-10,2-3",
+		"1,,2", "-1", "1-", "2-1", "1-2-3",
+		strconv.Itoa(maxInt), " 2 - 4 , 7 ",
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, spec string) {
+		selection, err := parsePageSelection(spec)
+		if err != nil {
+			return
+		}
+		if selection.all {
+			if len(selection.ranges) != 0 || len(selection.sortedRanges) != 0 || selection.max != 0 {
+				t.Fatalf("all-pages selection has explicit state: %+v", selection)
+			}
+			for _, index := range []int{-1, 0, 1, maxInt} {
+				want := index >= 0 && index < maxInt
+				if got := selection.contains(index); got != want {
+					t.Fatalf("all-pages contains(%d) = %v, want %v", index, got, want)
+				}
+			}
+			return
+		}
+		if len(selection.ranges) == 0 || len(selection.ranges) != len(selection.sortedRanges) {
+			t.Fatalf("successful explicit selection has inconsistent range counts: %+v", selection)
+		}
+		if selection.max < 1 {
+			t.Fatalf("explicit selection maximum = %d, want positive", selection.max)
+		}
+		for index, current := range selection.sortedRanges {
+			if current.first < 1 || current.last < current.first {
+				t.Fatalf("invalid sorted range at %d: %+v", index, current)
+			}
+			if index > 0 && current.first <= selection.sortedRanges[index-1].last {
+				t.Fatalf("sorted ranges overlap or are unordered: %+v", selection.sortedRanges)
+			}
+		}
+		for index := 0; index < 64; index++ {
+			page := index + 1
+			want := false
+			for _, selectedRange := range selection.ranges {
+				if page >= selectedRange.first && page <= selectedRange.last {
+					want = true
+					break
+				}
+			}
+			if got := selection.contains(index); got != want {
+				t.Fatalf("contains(%d) = %v, want %v for %q", index, got, want, spec)
+			}
+		}
+		if selection.contains(-1) || selection.contains(maxInt) {
+			t.Fatalf("explicit selection accepted an invalid index for %q", spec)
+		}
+	})
+}
