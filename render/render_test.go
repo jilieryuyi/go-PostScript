@@ -4877,6 +4877,7 @@ func TestPDFPreciseNumberNormalizesFloatNoise(t *testing.T) {
 		{value: 0.0000000004, want: "0.0000000004"},
 		{value: 0.0000000000004, want: "0.0000000000004"},
 		{value: -0.0000000000004, want: "-0.0000000000004"},
+		{value: 1000000000000.0004, want: "1000000000000.0004"},
 	} {
 		if got := pdfFormatPreciseNumber(test.value); got != test.want {
 			t.Errorf("pdfFormatPreciseNumber(%.17g) = %q, want %q", test.value, got, test.want)
