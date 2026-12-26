@@ -17970,3 +17970,10 @@ The initial inventory note overstated the object package production-file count. 
 - The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`a5147b3`), before this increment.
 - Added byte-level corruption coverage for DOS EPS header fields and checksum bytes, checking extraction, Parse, and LoadProgram reject consistently. Added malformed-section checks with the `0xFFFF` checksum-ignore sentinel.
 - No production code changed. The added tests and documentation are committed, but this session cannot run gofmt, Go tests, or go vet; the new tests remain unvalidated.
+
+
+## 2026-12-27 — Increment 4715: malformed DOS EPS backend failure atomicity
+
+- The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`f7cbf13`), before this regression was added.
+- Added render-level regression coverage for an invalid DOS EPS checksum across the raster surface API, PNG/JPEG/SVG/PDF writer APIs, PDF page selection, and multi-page PNG/JPEG/SVG APIs. Writer APIs are checked for zero bytes written on parse failure.
+- No production code changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new test remains pending.
