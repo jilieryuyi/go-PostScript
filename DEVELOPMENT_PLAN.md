@@ -1,3 +1,12 @@
+## Increment 4217 — verify EPS image paint order across output backends (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on Increment 4216, including the SVG partial-alpha PNG-baseline correction.
+- Added `TestRenderEPSImagePaintOrderAgreesAcrossBackends` using a real EPS source that paints a red planar `colorimage` and then a blue planar `colorimage` over the same pixel.
+- The regression checks the final raster PNG pixel is blue, SVG embeds the red and blue image resources in source paint order, PDF emits `/Im1 Do` before `/Im2 Do`, and the corresponding PDF RGB streams contain red then blue samples.
+- This exercises the source interpreter and the three serialization/rendering backends without claiming unsupported partial-alpha behavior in PostScript.
+- **Validation:** the new test has not been run in this environment; rerun `go test ./... -json -timeout=300s` on current `main`.
+- Next: test interleaved vector/image paint order and repeated identical image resources, preserving source order while checking backend-appropriate resource reuse.
+
 ## Increment 4216 — align SVG partial-alpha expectation with PNG quantization (2026-12-26)
 
 - Investigated the user-reported failure in `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments`: the embedded PNG produced channel values 219/89/29 and 19/167/227, while the test expected 220/90/30 and 20/170/230 from an NRGBA conversion. This is a PNG 8-bit quantization difference, not evidence of page-resource leakage or an SVG alpha-rendering defect.
