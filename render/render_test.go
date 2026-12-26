@@ -6982,6 +6982,33 @@ func TestPDFAlphaResourceDiscoveryIgnoresCommentsAndStrings(t *testing.T) {
 	}
 }
 
+func TestParsePDFAlphaResourceName(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		want uint8
+		valid bool
+	}{
+		{name: "/GS000", want: 0, valid: true},
+		{name: "/GS064", want: 64, valid: true},
+		{name: "/GS255", want: 255, valid: true},
+		{name: "/GS256"},
+		{name: "/GS12"},
+		{name: "/GSabc"},
+		{name: "/GS-01"},
+		{name: "/GS 01"},
+		{name: "GS128"},
+		{name: "/gs128"},
+		{name: "/GS128x"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got, ok := parsePDFAlphaResourceName(test.name)
+			if ok != test.valid || (ok && got != test.want) {
+				t.Fatalf("parsePDFAlphaResourceName(%q) = (%d, %t), want (%d, %t)", test.name, got, ok, test.want, test.valid)
+			}
+		})
+	}
+}
+
 func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
 	want := []uint8{0, 255}
