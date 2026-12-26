@@ -11433,3 +11433,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] This test specifically distinguishes nine-decimal serialization from the previous six-decimal implementation.
 - [ ] gofmt, focused tests, full test suite, and `go vet ./...` pending.
 - **Validation: pending; no post-change test result claimed.**
+
+
+## Increment 4707 — fix stale SVG path assertions (2026-12-27)
+
+- [x] Updated SVG path test fragments with nine-decimal final coordinates to match `appendSVGPathFloat`.
+- [x] Covered combined fill/dashed stroke, non-square EPS geometry, page-local SVG paths, and other legacy mixed-precision path assertions found during inspection.
+- [ ] gofmt and focused/full tests plus `go vet ./...` pending.
+- **Validation: pending; latest test failure count reported by user was eight before this test-only correction.**
