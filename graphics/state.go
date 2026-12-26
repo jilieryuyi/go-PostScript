@@ -1857,6 +1857,26 @@ func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 	}
 }
 
+// withinSquaredRadius includes only a small floating-point neighborhood of
+// the mathematical circle boundary. Inverse affine transforms can perturb an
+// exact boundary sample by a handful of ULPs; a fixed absolute epsilon would
+// disproportionately enlarge very small strokes.
+func withinSquaredRadius(dx, dy, radius float64) bool {
+	if !finite(dx, dy, radius) || radius < 0 {
+		return false
+	}
+	distanceSquared := dx*dx + dy*dy
+	radiusSquared := radius * radius
+	if !finite(distanceSquared, radiusSquared) {
+		return false
+	}
+	limit := radiusSquared
+	for i := 0; i < 32 && distanceSquared > limit; i++ {
+		limit = math.Nextafter(limit, math.Inf(1))
+	}
+	return distanceSquared <= limit
+}
+
 // drawSegmentAffine evaluates stroke coverage in user space and maps the
 // conservative stroke bounds through the active CTM. This preserves the
 // direction-dependent width produced by non-uniform scales and shears.
@@ -1987,10 +2007,7 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 			ox, oy := p.X-nx, p.Y-ny
 			// Inverse-mapping a device pixel center can move an exact
 			// user-space stroke boundary a few ULPs outside its radius.
-			// Keep the raster inclusion test stable at that boundary.
-			radiusSquared := coverageRadius * coverageRadius
-			radiusTolerance := 1e-12 * math.Max(1, radiusSquared)
-			if ox*ox+oy*oy <= radiusSquared+radiusTolerance {
+			if withinSquaredRadius(ox, oy, coverageRadius) {
 				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
 			}
 		}
@@ -2061,11 +2078,9 @@ func (s *State) drawJoinDiskAffine(bounds image.Rectangle, center Point, radius 
 		if !s.clipContains(px,py) { continue }
 		p:=inverse.Transform(Point{px,py})
 		dx,dy:=p.X-center.X,p.Y-center.Y
-		// The inverse transform can introduce a few ULPs of error at
-		// the circular boundary; use a scale-aware inclusive comparison.
-		radiusSquared := radius * radius
-		radiusTolerance := 1e-12 * math.Max(1, radiusSquared)
-		if finite(dx,dy)&&dx*dx+dy*dy<=radiusSquared+radiusTolerance { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
+		// Keep the circular boundary inclusive without applying a fixed
+		// absolute epsilon to small user-space radii.
+		if withinSquaredRadius(dx, dy, radius) { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
 	} }
 }
 
