@@ -863,7 +863,7 @@
 ## Increment 4440 — keep repeated PDF image digest buckets compact
 
 - Changed `sharePDFPageImageSamples` to retain only distinct payload candidates for each SHA-256 digest. Once a page image matches an existing resource by dimensions, color space, and complete RGB/Gray/Alpha byte equality, it reuses the canonical sample slices without appending another copy of the same resource to the collision bucket.
-- This preserves collision-safe equality checks while preventing the repeated-image case from scanning a growing list of identical resources (quadratic candidate comparisons across pages).
+- This preserves collision-safe equality checks while preventing the digest bucket from retaining every duplicate resource and repeatedly growing/copying its backing slice. Repeated-image lookup already exits on the first canonical match; the improvement targets avoidable index memory and allocation churn, not a quadratic lookup claim.
 - Added a 128-page repeated-image sharing regression and `BenchmarkSharePDFPageImageSamples` covering 4, 64, and 256 pages with repeated and unique payloads. The existing end-to-end `BenchmarkRenderPDFMultipageImageResources` remains available for full conversion comparisons.
 - Commits: `7167fb80f0bb6e5671508bff09358945284afb2f` (implementation), `5a7de190b613a3bf8d1f95d084c0b2c25fed831e` (benchmark), `a3d8d2fb64c608d9c8c9224ab1b15db0d64044ea` (multi-page regression).
 - Validation: source-level review only. This editing environment cannot run Go; run `go test ./render -run 'TestSharePDFPageImageSamples' -count=1`, `go test ./render -run '^$' -bench '^BenchmarkSharePDFPageImageSamples$' -benchmem`, then `go test ./... -json -timeout=300s`.
