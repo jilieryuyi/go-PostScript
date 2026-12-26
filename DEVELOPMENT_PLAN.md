@@ -1,3 +1,10 @@
+## Increment 4686 — stabilize affine round-join boundary coverage (2026-12-27)
+
+- Fix inverse-mapped affine stroke coverage at exact radius boundaries by applying a scale-aware floating-point tolerance to the squared-distance inclusion test. Apply the same inclusive boundary policy to affine round-join disks.
+- Correct the independent round-join oracle to account for the renderer's existing 32-ULP butt-endpoint tolerance; this prevents a transformed endpoint that is mathematically on the boundary from being misclassified as outside solely due to inverse-transform round-off.
+- Preserve strict geometric checks away from floating-point boundary noise; do not widen stroke geometry by a device-pixel-scale amount.
+- **Validation: pending.** The reported shear and reflected-shear regressions are the acceptance cases; run focused graphics tests and the full suite before marking complete.
+
 ## Increment 4685 — preserve dashed strokes after singular-CTM path collapse (2026-12-27)
 
 - Add an EPS integration fixture with a rank-one CTM, a collapsed device-space segment, and a following visible segment. **Implemented** as `TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends`.
