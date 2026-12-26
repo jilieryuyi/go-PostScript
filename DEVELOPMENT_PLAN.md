@@ -1,3 +1,11 @@
+## Increment 4192 — public multi-page shared-canvas pixel budget
+
+- Added `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas` through the public `RenderPages` API. The fixture has two small, differently oriented page boxes inside a 100×100 document box; explicit 20×20 page outputs still require a 100×100 shared interpreter surface because both page-local scale axes must be preserved.
+- The test asserts that the render succeeds at exactly 10,000 shared-canvas pixels, returns two 20×20 page snapshots, and fails one pixel below that budget with an error matching `raster.ErrImageTooLarge`. This documents that `MaxPixels` bounds the shared execution canvas as well as per-page allocations.
+- Test committed as `a3a00698`. No production behavior changed.
+- Go formatting and tests have not been executed in this GitHub editing environment. Run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` on the latest `main`.
+- Next: assess peak memory in page snapshot creation. In particular, evaluate whether cropping into an intermediate surface before bilinear resampling can be replaced by direct region resampling without changing outward-rounded page bounds or pixel output.
+
 ## Increment 4191 — page resampling alpha and allocation boundaries
 
 - Added focused tests for bilinear page resampling between opaque colored and transparent pixels. The assertions verify interpolated RGB remains proportional to alpha in premultiplied RGBA, preventing dark or colored fringes, and that fully transparent output remains transparent black.
