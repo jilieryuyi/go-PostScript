@@ -11972,5 +11972,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Replace the temporary PNG buffer plus separately allocated base64 string with direct PNG-to-base64 streaming into the SVG builder.
 - [x] Preserve the existing data URI, PNG encoding, image dimensions, alpha samples, transform, and clip attributes.
 - [x] Add focused regressions that decode the generated data URI and compare opaque and partial-alpha pixels; reject nil inputs.
-- [ ] Run gofmt, focused SVG image-resource tests, and the full Go test suite on this increment.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Expected impact:** removes the full intermediate PNG buffer and base64 payload string; final SVG output remains buffered as before.
+
+## Increment 4693 — measure SVG image-resource allocations (2026-12-27)
+
+- [x] Add a focused benchmark for streaming PNG-to-base64 serialization.
+- [x] Include a buffered reference implementation matching the previous intermediate PNG buffer plus Base64 string path.
+- [x] Report allocations and throughput for both paths on the same deterministic semi-transparent image.
+- [ ] Run `go test ./render -run '^$' -bench '^BenchmarkWriteSVGPNGDataURI$' -benchmem` and compare results.
+- **Purpose:** quantify the memory/allocation benefit before making further SVG serialization changes.

@@ -23598,3 +23598,46 @@ func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 		t.Fatalf("nil writer error = %v; want ErrInvalidOptions", err)
 	}
 }
+
+// BenchmarkWriteSVGPNGDataURI compares the streaming implementation with the
+// former PNG-buffer-plus-base64-string approach. Both paths include the final
+// SVG attribute value so allocation counts reflect the full serialization step.
+func BenchmarkWriteSVGPNGDataURI(b *testing.B) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 768, 512))
+	for y := 0; y < pixels.Bounds().Dy(); y++ {
+		for x := 0; x < pixels.Bounds().Dx(); x++ {
+			pixels.SetNRGBA(x, y, color.NRGBA{
+				R: uint8(x*31 + y*17),
+				G: uint8(x*13 + y*29),
+				B: uint8(x*7 + y*43),
+				A: uint8(96 + (x+y)%160),
+			})
+		}
+	}
+
+	b.Run("streamed", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(pixels.Bounds().Dx() * pixels.Bounds().Dy() * 4))
+		for i := 0; i < b.N; i++ {
+			var output strings.Builder
+			if err := writeSVGPNGDataURI(&output, pixels); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	b.Run("buffered_reference", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(pixels.Bounds().Dx() * pixels.Bounds().Dy() * 4))
+		for i := 0; i < b.N; i++ {
+			var encoded bytes.Buffer
+			if err := png.Encode(&encoded, pixels); err != nil {
+				b.Fatal(err)
+			}
+			payload := base64.StdEncoding.EncodeToString(encoded.Bytes())
+			var output strings.Builder
+			output.WriteString(`href="data:image/png;base64,`)
+			output.WriteString(payload)
+			output.WriteByte('"')
+		}
+	})
+}

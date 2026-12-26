@@ -11263,3 +11263,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt and focused SVG tests.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session does not execute Go locally.
+
+## Increment 4692 — COMPLETED / USER-VALIDATED
+
+- [x] SVG embedded PNG resources stream directly through the base64 encoder into the SVG document builder.
+- [x] Data URI round-trip tests verify dimensions, opaque pixels, and partial alpha; nil-input tests cover validation.
+- [x] User reports `go test ./... -json -timeout=300s` passed.
+- **Status: COMPLETED.** Benchmark measurement is tracked separately in Increment 4693.
+
+## Increment 4693 — IMPLEMENTED / BENCHMARK PENDING
+
+- [x] Added streamed and buffered-reference SVG image serialization benchmarks.
+- [x] Both benchmark variants report allocations and throughput against the same deterministic semi-transparent source image.
+- [ ] Run focused benchmark with `-benchmem`; record measured results before claiming a quantified improvement.
+- **Status: IMPLEMENTED / BENCHMARK PENDING.**

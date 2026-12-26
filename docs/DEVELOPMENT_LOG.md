@@ -10384,3 +10384,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added tests that decode the generated data URI and compare both opaque and partial-alpha samples, plus nil-input validation.
 - This avoids two image-sized intermediate allocations; the final SVG document is still accumulated in memory.
 - Validation of Increment 4692 is pending user/local Go test execution.
+
+## 2026-12-27 — Increment 4692 validation
+
+- User reports `go test ./... -json -timeout=300s` passed after SVG PNG data-URI streaming and its round-trip tests.
+- Increment 4692 validation is now recorded as passed.
+
+## 2026-12-27 — Increment 4693 SVG serialization benchmark
+
+- Added a focused benchmark comparing streamed PNG-to-base64 writing against the previous buffered PNG plus Base64 string approach.
+- Both paths serialize the same deterministic semi-transparent image and include the final SVG attribute value.
+- Benchmark reports allocations and throughput; numeric results are pending local execution.
