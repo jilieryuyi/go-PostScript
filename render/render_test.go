@@ -11569,6 +11569,51 @@ func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
 	}
 }
 
+func TestRenderSVGRejectsInvalidImagePixelBuffers(t *testing.T) {
+	tests := []struct {
+		name   string
+		pixels *image.RGBA
+	}{
+		{
+			name: "stride shorter than row",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 8),
+				Stride: 4,
+				Rect:   image.Rect(0, 0, 2, 1),
+			},
+		},
+		{
+			name: "pixel storage truncated",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 12),
+				Stride: 8,
+				Rect:   image.Rect(0, 0, 2, 2),
+			},
+		},
+		{
+			name: "negative stride",
+			pixels: &image.RGBA{
+				Pix:    make([]byte, 8),
+				Stride: -8,
+				Rect:   image.Rect(0, 0, 2, 1),
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			operation := graphics.ImageOperation{
+				Pixels: tt.pixels,
+				Matrix: graphics.Matrix{A: 1, D: 1},
+			}
+			if _, err := renderSVGDocumentWithViewport(
+				[]paintEvent{{image: &operation}}, 2, 2, "", 2,
+			); err != ErrInvalidOptions {
+				t.Fatalf("renderSVGDocumentWithViewport error = %v; want %v", err, ErrInvalidOptions)
+			}
+		})
+	}
+}
+
 func TestSVGImageClipPathDataRejectsInvalidGeometry(t *testing.T) {
 	for _, height := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		if _, err := svgImageClipPathData(nil, height); err == nil {
