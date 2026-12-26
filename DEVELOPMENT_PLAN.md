@@ -31355,3 +31355,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Size using a shallow `document.Info` copy with `PageDetails` cleared and the already validated effective page bounds installed as the temporary document `BoundingBox`; this preserves the document sizing API's explicit-size and aspect-ratio behavior without revisiting invalid page-local metadata.
 - [ ] Run sparse 100,000-page benchmarks, invalid-page-bounds regression, selected-page raster regressions, and the full Go test suite on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## 2026-12-27 — Increment 4750 raster sizing regression correction
+
+- [x] Record the user's report of 11 failures after Increment 4749, including page-state preservation and final-page delivery tests returning `document: page bounds are required to infer raster dimensions`.
+- [x] Replace the empty-PageDetails/document-level sizing shortcut with a minimal one-page `document.Info` and call `RasterDimensionsAt(0, ...)`. The temporary metadata contains only the already validated effective bounds, avoids copying the original potentially large page table, and retains the page-specific raster-dimension API path.
+- [ ] Run the previously failing state-preservation tests, `TestRenderFinalUndeliveredPageAcrossBackends`, invalid-bounds regression, selected-page raster tests, and full Go suite on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Regression attribution:** The 11 failures were reported after the Increment 4749 sizing optimization. This revision changes only the temporary metadata used by the shared sizing helper; the reported test result on `29687ac` remains scoped to that earlier revision.
