@@ -1,3 +1,10 @@
+## Increment 4654 — affine square-cap geometry and endpoint stability (2026-12-27)
+
+- Production change: affine square caps now use a longitudinal extension plus perpendicular-distance width test, preventing rounded-corner coverage.
+- Regression oracle: square-cap expected coverage now uses the same geometric definition (infinite-line perpendicular distance within half-width, bounded by the square-cap longitudinal extension).
+- Production change: affine butt-cap projection accepts only a 32-ULP-scale endpoint round-trip tolerance, then clamps to the closed segment interval.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** No Go tests, gofmt, or vet were executed in this GitHub-only session. All nine cap/matrix combinations and the full suite remain to be verified.
+
 ## Increment 4653 — affine butt-cap oracle endpoint precision (2026-12-27)
 
 - Fixed the false-negative geometry oracle at exact affine segment endpoints: inverse-transform round-trip error could produce a tiny negative projection for a pixel center mathematically on the butt-cap boundary.
