@@ -1899,6 +1899,74 @@ showpage
 	}
 }
 
+// TestVectorBackendsPreserveCurrentPathAcrossShowPage verifies that page
+// delivery clears completed paint snapshots without discarding the live
+// PostScript current path. A path started on one side of showpage and painted
+// on the other must belong entirely to the page where stroke executes.
+func TestVectorBackendsPreserveCurrentPathAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+newpath 1 1 moveto 4 1 lineto
+showpage
+8 1 lineto 8 8 lineto closepath stroke
+showpage
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving current path: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	if strings.Contains(string(svgPages[0]), "<path ") {
+		t.Fatalf("first SVG page unexpectedly contains the unpainted current path: %s", svgPages[0])
+	}
+	if !strings.Contains(string(svgPages[1]), "<path ") {
+		t.Fatalf("second SVG page lost the current path continued across showpage: %s", svgPages[1])
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving current path: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	contentStream := func(objectNumber int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", objectNumber))
+		start := strings.Index(pdf, string(header))
+		if start < 0 {
+			t.Fatalf("PDF content object %d is missing", objectNumber)
+		}
+		start += len(header)
+		end := strings.Index(pdf[start:], "\\nendobj")
+		if end < 0 {
+			t.Fatalf("PDF content object %d is unterminated", objectNumber)
+		}
+		body := pdf[start : start+end]
+		stream := strings.Index(body, "stream\\n")
+		if stream < 0 {
+			t.Fatalf("PDF content object %d has no stream: %s", objectNumber, body)
+		}
+		stream += len("stream\\n")
+		streamEnd := strings.Index(body[stream:], "endstream")
+		if streamEnd < 0 {
+			t.Fatalf("PDF content object %d has no endstream marker", objectNumber)
+		}
+		return body[stream : stream+streamEnd]
+	}
+	if strings.Contains(contentStream(4), "S\\n") {
+		t.Fatalf("first PDF page unexpectedly painted the unfinished path: %s", contentStream(4))
+	}
+	if !strings.Contains(contentStream(6), "S\\n") {
+		t.Fatalf("second PDF page lost the path stroke after showpage: %s", contentStream(6))
+	}
+}
+
 // showpage must preserve the current clipping path as part of the
 // PostScript graphics state, even though each vector output page is isolated.
 func TestVectorBackendsPreserveClipAcrossShowPage(t *testing.T) {
