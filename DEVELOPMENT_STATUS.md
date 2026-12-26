@@ -3925,3 +3925,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added negative tests for parent/mask dimension mismatch, cross-role soft-mask references, and alpha-stream sample corruption while preserving all xref offsets.
 - **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 57e2a893. Focused and full tests plus `go vet ./...` remain pending on this commit.
+
+
+
+## Increment 4550 — distinct alpha resource regression
+
+- Added sample-sharing and end-to-end PDF serialization tests for same RGB bytes paired with different alpha bytes. The tests require distinct image/mask object pairs and preserve exact decoded streams.
+- **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 2fd13924; focused tests, full suite, and `go vet ./...` remain pending for this commit.

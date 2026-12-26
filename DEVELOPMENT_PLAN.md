@@ -1662,3 +1662,13 @@ Keep integration assertions tied to documented output contracts rather than inci
 - These cases exercise the existing production checks for mask dimensions, indirect-object role/type, and decoded alpha equality without weakening PDF acceptance.
 - **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 57e2a893. Run `go test ./render -run '^TestValidatePDFResourceObjectTypes$' -count=1`, then the full suite and `go vet ./...` on this revision. GitHub-only editing did not execute Go tests.
 - Next: test soft-mask reuse and image-object reuse when RGB data is identical but alpha data differs, including page-local references.
+
+
+
+## Increment 4550 — identical RGB with distinct alpha planes
+
+- Added a direct incremental-sharing regression proving that equal RGB samples paired with different alpha samples are not treated as the same complete image resource, and that neither alpha plane is overwritten or aliased.
+- Added a PDF serialization regression using two pages with identical RGB and distinct partial alpha values. It asserts two RGB image objects, two independent DeviceGray soft masks, and the exact decoded RGB/alpha stream contents.
+- The inspected digest already includes dimensions, color space, RGB/Gray sample digest, alpha digest, and alpha presence; this increment protects that correctness boundary without changing production logic.
+- **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 2fd13924. Run both new focused tests and the full suite plus `go vet ./...` on this revision. GitHub-only editing did not execute Go tests.
+- Next: evaluate safe independent RGB-plane sharing across distinct alpha masks, and validate PDF output with external readers where available.

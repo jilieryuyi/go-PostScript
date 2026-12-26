@@ -19929,3 +19929,74 @@ func TestValidatePDFImageResourcesRejectsInvalidSampleLayouts(t *testing.T) {
 		})
 	}
 }
+
+func TestPDFImageSampleSharingKeepsDistinctAlphaPlanesSeparate(t *testing.T) {
+	rgb := []byte{20, 40, 60}
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+		Alpha: []byte{64}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Im2", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+		Alpha: []byte{192}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+
+	set := newPDFPageImageSampleSet()
+	set.sharePage(&first)
+	set.sharePage(&second)
+	if &first.images[0].RGB[0] == &second.images[0].RGB[0] {
+		t.Fatal("images with different alpha planes unexpectedly shared the complete RGB image resource")
+	}
+	if &first.images[0].Alpha[0] == &second.images[0].Alpha[0] {
+		t.Fatal("images with different alpha planes unexpectedly shared alpha samples")
+	}
+	if first.images[0].Alpha[0] != 64 || second.images[0].Alpha[0] != 192 {
+		t.Fatalf("alpha samples changed during sharing: %d and %d", first.images[0].Alpha[0], second.images[0].Alpha[0])
+	}
+	if len(set.shared) != 2 {
+		t.Fatalf("distinct RGB/alpha image resources = %d; want 2", len(set.shared))
+	}
+}
+
+func TestBuildVectorPagesPDFKeepsIdenticalRGBWithDifferentAlphaDistinct(t *testing.T) {
+	rgb := []byte{20, 40, 60}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{64}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/Im2 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im2", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{192}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask objects = %d; want two RGB images and two independent soft masks", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB streams = %d; want 2", len(rgbStreams))
+	}
+	for index, samples := range rgbStreams {
+		if !bytes.Equal(samples, rgb) {
+			t.Fatalf("RGB stream %d = %v; want %v", index, samples, rgb)
+		}
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	if !bytes.Equal(alphaStreams[0], []byte{64}) || !bytes.Equal(alphaStreams[1], []byte{192}) {
+		t.Fatalf("soft-mask streams = %v; want [[64] [192]]", alphaStreams)
+	}
+}
