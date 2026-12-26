@@ -11513,3 +11513,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Caller range order is preserved; the all-pages case remains ascending by source page index.
 - Added focused helper coverage for reordered, all-pages, and incomplete encoded-page maps.
 - Status: implementation committed; formatting and Go test/vet validation pending.
+
+
+## Increment 4740 — selected-range integer-boundary safety
+
+- Explicit encoded-page result assembly now breaks after processing the inclusive range endpoint, avoiding a post-endpoint increment overflow at the largest representable page index.
+- Added a MaxInt boundary regression and corrected helper documentation placement.
+- Validation pending; no Go commands were executed in this GitHub-only session.

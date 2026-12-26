@@ -12397,3 +12397,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add focused helper coverage for reordered ranges, all-pages ordering, defensive missing-entry behavior, and result capacity.
 - [ ] Run gofmt, focused raster selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The reported full-suite pass applies to the parent revision only; no test result is claimed for this increment.
+
+
+## Increment 4740 — guard selected-range result iteration at the integer limit (2026-12-27)
+
+- [x] Correct the helper comment placement introduced with Increment 4739.
+- [x] Stop explicit range traversal immediately after processing its inclusive final page, avoiding integer overflow when a valid range ends at the largest representable `int`.
+- [x] Add a regression for a single selected page at `MaxInt`.
+- [ ] Run gofmt, focused raster selection tests, the full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

@@ -19826,6 +19826,18 @@ func TestOrderedEncodedPageResultsPreservesSelectionOrderWithoutIndexSlice(t *te
 		t.Fatalf("all-pages output = %q, want ascending source order %q", got, want)
 	}
 
+	// A single page at the largest representable page number must not
+	// overflow the range iterator after processing its final page.
+	maxInt := int(^uint(0) >> 1)
+	maxSelection, err := parsePageSelection(strconv.Itoa(maxInt))
+	if err != nil {
+		t.Fatalf("parse maximum page selection: %v", err)
+	}
+	got = orderedEncodedPageResults(maxSelection, map[int][]byte{maxInt - 1: third})
+	if !reflect.DeepEqual(got, [][]byte{third}) {
+		t.Fatalf("maximum-page result = %q, want [%q]", got, third)
+	}
+
 	// Missing entries are ignored defensively; normal render callbacks deliver
 	// every validated selected page before the result is assembled.
 	got = orderedEncodedPageResults(selection, map[int][]byte{0: first, 2: third})

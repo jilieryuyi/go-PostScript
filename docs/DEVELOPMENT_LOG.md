@@ -10529,3 +10529,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `orderedEncodedPageResults` and routed both PNG and JPEG page-selection APIs through it. Explicit selections now walk the caller-ordered ranges directly, eliminating the intermediate `[]int` returned by `selection.indices`; all-pages output remains sorted by source page index.
 - Added focused helper tests for out-of-order ranges, all-pages order, exact result capacity, and defensive handling of missing encoded entries.
 - Validation of this increment remains pending; no local Go toolchain is available in this GitHub editing session.
+
+
+## 2026-12-27 — Increment 4740: guard selected-range endpoint overflow
+
+- Hardened `orderedEncodedPageResults` so its inclusive range loop exits before incrementing the final page number. This prevents integer wraparound for a one-page selection at MaxInt.
+- Added a focused MaxInt regression and corrected the helper's documentation placement.
+- Validation pending; this GitHub-only session cannot execute Go commands.

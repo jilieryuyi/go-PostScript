@@ -110,8 +110,6 @@ func selectPageIndices(spec string,total int)([]int,error){
 	return selection.indices(total),nil
 }
 
-// RenderPNGPageSelection renders and encodes only selected pages. Unselected
-// page snapshots and PNG encodings are skipped.
 // orderedEncodedPageResults restores caller range order without allocating a
 // second page-index slice. The all-pages case uses ascending source-page order.
 func orderedEncodedPageResults(selection pageSelection, encoded map[int][]byte) [][]byte {
@@ -128,9 +126,12 @@ func orderedEncodedPageResults(selection pageSelection, encoded map[int][]byte) 
 		return pages
 	}
 	for _, selectedRange := range selection.ranges {
-		for page := selectedRange.first; page <= selectedRange.last; page++ {
+		for page := selectedRange.first; ; page++ {
 			if encodedPage, ok := encoded[page-1]; ok {
 				pages = append(pages, encodedPage)
+			}
+			if page == selectedRange.last {
+				break
 			}
 		}
 	}
