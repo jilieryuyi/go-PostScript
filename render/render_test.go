@@ -18329,3 +18329,100 @@ func TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends(t *testing.T) {
 		t.Fatal("PDF output did not apply the sheared current transformation matrix")
 	}
 }
+
+
+// TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends verifies
+// negative rectangle dimensions normalize to the same geometry and that a
+// rotated current transformation matrix is honored by every output backend.
+func TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends(t *testing.T) {
+	positive := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 0 0 setrgbcolor
+2 2 5 4 rectfill
+%%EOF
+`)
+	negative := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 0 0 setrgbcolor
+7 6 -5 -4 rectfill
+%%EOF
+`)
+	rotated := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 1 -1 0 16 0 concat
+1 0 0 setrgbcolor
+2 2 5 4 rectfill
+%%EOF
+`)
+
+	positiveRaster, _, err := Render(positive, Options{})
+	if err != nil {
+		t.Fatalf("Render positive rectfill: %v", err)
+	}
+	negativeRaster, _, err := Render(negative, Options{})
+	if err != nil {
+		t.Fatalf("Render negative-dimension rectfill: %v", err)
+	}
+	rotatedRaster, _, err := Render(rotated, Options{})
+	if err != nil {
+		t.Fatalf("Render rotated rectfill: %v", err)
+	}
+	if !bytes.Equal(positiveRaster.RGBA().Pix, negativeRaster.RGBA().Pix) {
+		t.Fatal("negative rectangle dimensions changed rasterized fill geometry")
+	}
+	if bytes.Equal(positiveRaster.RGBA().Pix, rotatedRaster.RGBA().Pix) {
+		t.Fatal("raster backend ignored the rotated current transformation matrix")
+	}
+
+	var positiveSVG, negativeSVG, rotatedSVG bytes.Buffer
+	for _, item := range []struct {
+		name string
+		source []byte
+		output *bytes.Buffer
+	}{
+		{"positive", positive, &positiveSVG},
+		{"negative", negative, &negativeSVG},
+		{"rotated", rotated, &rotatedSVG},
+	} {
+		if _, err := RenderSVG(item.source, item.output, Options{}); err != nil {
+			t.Fatalf("RenderSVG %s rectfill: %v", item.name, err)
+		}
+		if !strings.Contains(item.output.String(), "<path ") || !strings.Contains(item.output.String(), "#ff0000") {
+			t.Errorf("SVG %s rectfill lost vector path or red fill: %s", item.name, item.output.String())
+		}
+	}
+	if !bytes.Equal(positiveSVG.Bytes(), negativeSVG.Bytes()) {
+		t.Fatal("SVG backend did not normalize negative rectangle dimensions")
+	}
+	if bytes.Equal(positiveSVG.Bytes(), rotatedSVG.Bytes()) {
+		t.Fatal("SVG backend ignored the rotated current transformation matrix")
+	}
+
+	var positivePDF, negativePDF, rotatedPDF bytes.Buffer
+	for _, item := range []struct {
+		name string
+		source []byte
+		output *bytes.Buffer
+	}{
+		{"positive", positive, &positivePDF},
+		{"negative", negative, &negativePDF},
+		{"rotated", rotated, &rotatedPDF},
+	} {
+		if _, err := RenderPDF(item.source, item.output, Options{}); err != nil {
+			t.Fatalf("RenderPDF %s rectfill: %v", item.name, err)
+		}
+		operators, err := pdfContentOperators(item.output.String())
+		if err != nil {
+			t.Fatalf("read PDF %s rectfill operators: %v", item.name, err)
+		}
+		if !containsString(operators, "f") || !containsOperatorSequence(operators, "1.000000", "0.000000", "0.000000", "rg") {
+			t.Errorf("PDF %s rectfill lost fill operator or red color: %v", item.name, operators)
+		}
+	}
+	if !bytes.Equal(positivePDF.Bytes(), negativePDF.Bytes()) {
+		t.Fatal("PDF backend did not normalize negative rectangle dimensions")
+	}
+	if bytes.Equal(positivePDF.Bytes(), rotatedPDF.Bytes()) {
+		t.Fatal("PDF backend ignored the rotated current transformation matrix")
+	}
+}
