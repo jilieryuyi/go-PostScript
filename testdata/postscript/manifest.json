@@ -146,7 +146,10 @@
         "PDF retains clip and affine stroke CTM",
         "PNG interior samples match two expected red dash runs",
         "PNG sample inside the dash gap remains transparent",
-        "PNG stroke continuation beyond the transformed clipping edge remains transparent"
+        "PNG stroke continuation beyond the transformed clipping edge remains transparent",
+        "SVG red stroke path contains at least three independent dash subpaths",
+        "PDF clipped stroke contains paired move/line dash subpaths",
+        "SVG and PDF emit matching dash-run counts for the non-zero dash phase"
       ]
     }
   ],
