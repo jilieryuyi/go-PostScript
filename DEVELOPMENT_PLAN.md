@@ -981,3 +981,10 @@
 - Measure cross-page serialization with fonts, ToUnicode streams, RGB images, soft masks, and alpha states together for repeated and unique resource payloads at 4/64/256 pages.
 - Acceptance: benchmark compiles and runs with `-benchmem`; record allocs/op, bytes/op, and PDF bytes/op. Do not claim optimization from source inspection alone.
 - After measurement, prioritize remaining real PS/EPS conversion compatibility gaps over further speculative serializer micro-optimization.
+
+
+## Increment 4452 — unique ExtGState benchmark fixture
+
+- **Status:** FIXTURE CORRECTED; EXECUTION PENDING.
+- The 256-page unique-resource benchmark now assigns all 256 distinct 8-bit alpha keys; the shared case retains one common key.
+- Validate using the focused combined-resource benchmark with `-benchmem`, then the complete Go test suite.
