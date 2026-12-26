@@ -2797,3 +2797,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** 7b6c780f7d3d11432b27aa1548ea5015157d9951 (initial selected-canvas bound), 339e0f78079507a21f6fe6a233d7d168c08dc49d (retain full-render scale for byte parity), a550bdb640c1155e7df97358ee114fa24424d28c (pixel-budget regression assertion).
 - **Next:** verify exact pixel parity for fractional page origins and sheared image masks, then handle any remaining full-suite failures.
 
+
+
+## Increment 4315 — derive selected-page raster resolution only from requested pages (2026-12-26)
+
+- **Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING.
+- Replaced the all-pages shared raster scale in `renderPagesSelected` with `pageRasterScaleForSelection`. Unselected pages must not increase the execution scale of a selected-page request: a high-resolution or very large unselected page could otherwise push the selected canvas over `MaxPixels` despite its compact bounds.
+- The selected canvas remains aligned to the document-wide pixel grid; selected page output is expected to match a full render when both paths use the same effective raster scale. If unselected pages require a higher scale, selected rendering now prioritizes the selected page's own requested dimensions rather than allocating for that unselected requirement.
+- Improved allocation errors to include computed raster dimensions, world bounds, and scale. This turns future pixel-budget failures into actionable diagnostics rather than reporting only the limit error.
+- **Validation:** not run locally. The reported failure has not yet been confirmed fixed. Run gofmt and the focused selected-page bounds, fractional-origin, and sheared-mask tests, then the full suite.
+- **Commit:** 0851e60b309f8a1da938c9fefc0014b08c9a602c.
+- **Next:** use the new allocation diagnostics if the reported 10×10 page still exceeds the limit; then preserve cross-page byte parity without allowing unselected pages to dictate selected-page allocation.
+
