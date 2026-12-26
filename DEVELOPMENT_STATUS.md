@@ -2794,3 +2794,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Rechecked current `main`: `TestRunSelectedRasterPageAvoidsAllocatingUnselectedPageCanvas` now passes `"-"` as the positional input and supplies the PostScript program with `strings.NewReader(input)`. The CLI implementation explicitly reads stdin when the positional input is `-`.
 - Commit `5702e096e14846d25aaef45f567e75822998170d` contains this exact test correction. The reported failing invocation therefore corresponds to a test checkout/build predating that commit, or to a test runner that has not refreshed its source; it is not a remaining defect in the current `main` version of this test.
 - Verified the current `main` source and commit diff through GitHub. No Go test execution result is available in this environment, so this is not marked as test-passed. Re-run the focused test and full suite against the latest `main` HEAD.
+
+
+## Increment 4317 — exercise selected raster parity under explicit resampling (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the current main revision, including the earlier CLI stdin fixture correction and selected-page CTM fix.
+- Added `render/page_selection_test.go` with fractional-origin, differently sized page boxes and narrow multi-color geometry. It compares selected PNG and JPEG bytes against the corresponding full-render page for higher DPI, width-only, height-only, and fixed width+height output options.
+- This extends the earlier natural-DPI parity coverage: explicit dimensions exercise the page-local crop and bilinear resampling path, where a crop-edge or sampling-phase mismatch can be hidden by solid-fill fixtures.
+- The new test has been committed to main but has not yet been executed in this environment. Run the focused test first, then `go test ./... -json -timeout=300s`; resolve any fixture or parity failure before treating this increment as accepted.
