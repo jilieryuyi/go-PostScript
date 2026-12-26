@@ -3225,3 +3225,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The previous assertion found `/Im1 Do` in the remaining token suffix but stored the current loop index, which could be zero and did not represent the image's actual position.
 - The corrected assertion records the index only at the `/Im1` token immediately followed by `Do`.
 - **Validation:** the user reported one failing test before this fix. No post-fix test result has been reported or independently executed.
+
+## Increment 4369 — direct PDF stream offset assertions (2026-12-26)
+
+- **Status:** test assertion hardening committed; awaiting execution.
+- The user reported that both tests still failed with `imageIndex=0` after the prior exact-token check had been committed. The failure's printed stream visibly places `/Im1 Do` after the vector fill.
+- Replaced token-index calculations in both tests with direct byte offsets into the extracted PDF content stream using `strings.Index`; this avoids depending on tokenization or suffix-scan index semantics.
+- **Validation:** no post-change test result is available yet.
