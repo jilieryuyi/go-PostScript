@@ -10514,3 +10514,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - `renderPagesSelected` retains its string API and parses once before calling the shared callback helper.
 - Avoids a second sort, range-copy allocation, and parse pass for selectors with many disjoint ranges without changing selection semantics.
 - User reports `go test ./... -json -timeout=300s` passed on the preceding HEAD f2e5379e9cc9bf31ac0c377228fe8c807dd3f1a5. Increment 4737 validation pending.
+
+
+## 2026-12-27 — Increment 4738: correct page-selection order assertion
+
+- Addressed the reported `TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder` failure by correcting its expected indices to follow the test selector's literal range order (`...100-102,20-21`).
+- The actual indices were correct; the test expectation had inadvertently placed the final range before the preceding range. No runtime code changed.
+- User-reported failure was on HEAD 9f840a0db82f5714e42a711ac487192a143d4810. Retest pending.

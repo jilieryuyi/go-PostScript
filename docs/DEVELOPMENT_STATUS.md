@@ -11498,3 +11498,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - PNG/JPEG selection paths now reuse the parsed selector for both page membership and output ordering rather than sorting/copying the range list a second time in the shared renderer.
 - The surface-returning wrapper parses its string selector once and passes the parsed value to the callback renderer.
 - Increment 4736: user-reported full-suite test pass. Increment 4737: validation pending.
+
+
+## Increment 4738 — page-selection order test correction
+
+- Fixed the expected slice in TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder. It now reflects caller range order rather than ascending page order.
+- Production page-selection code is unchanged; the reported implementation output was consistent with the API's order-preservation contract.
+- Status: test assertion corrected; validation pending.

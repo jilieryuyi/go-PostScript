@@ -19814,7 +19814,7 @@ func TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder(t *test
 			t.Errorf("contains(%d) = true; want false", page)
 		}
 	}
-	wantOrder := []int{900000, 900001, 900002, 2, 19, 20, 99, 100, 101}
+	wantOrder := []int{900000, 900001, 900002, 2, 99, 100, 101, 19, 20}
 	if got := selection.indices(1_000_000); !reflect.DeepEqual(got, wantOrder) {
 		t.Fatalf("selection indices = %v, want caller order %v", got, wantOrder)
 	}

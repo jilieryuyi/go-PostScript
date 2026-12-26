@@ -12380,3 +12380,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Move parsing to the renderPagesSelected wrapper for callers that still provide a selector string. The shared callback now accepts parsed selection state and preserves existing option validation, page validation, and output order.
 - This removes a redundant O(r log r) sort plus allocation/copy for raster selection calls with r ranges.
 - User reports `go test ./... -json -timeout=300s` passed on HEAD f2e5379e9cc9bf31ac0c377228fe8c807dd3f1a5, covering Increment 4736. Increment 4737 validation pending.
+
+
+## Increment 4738 — correct sparse page-selection order regression (2026-12-27)
+
+- Corrected the expected indices in TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder to match the selector `900001-900003,3,100-102,20-21`: ranges are emitted in caller-specified order, so the 100-102 range precedes 20-21.
+- The implementation output `[900000,900001,900002,2,99,100,101,19,20]` was correct; the previous assertion incorrectly expected numerical sorting of the ranges. No production behavior changed.
+- User-reported test failure on HEAD 9f840a0db82f5714e42a711ac487192a143d4810 was limited to this stale expected-order assertion. Validation of this correction pending.
