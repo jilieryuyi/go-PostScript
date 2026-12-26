@@ -1,2693 +1,12330 @@
-package graphics
+package render
 
 import (
 	"bytes"
+	"compress/zlib"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/xml"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
+	"image/jpeg"
+	"image/png"
+	"io"
 	"math"
-	"reflect"
+	"os"
+	"strings"
+	"sync"
 	"testing"
 
+	"github.com/jilieryuyi/go-PostScript/document"
+	"github.com/jilieryuyi/go-PostScript/graphics"
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
-func TestPathStrokeAndPathConsumption(t *testing.T) {
-	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(2,2);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(9,2);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	if got:=surface.RGBA().RGBAAt(5,2);got!=(color.RGBA{R:0,G:0,B:0,A:255}){t.Fatalf("stroke pixel = %+v",got)}
-	if len(state.Path())!=0{t.Fatal("stroke did not consume path")}
+func TestRenderEPSFilledRectangle(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 15 25 moveto 25 25 lineto 25 35 lineto 15 35 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
+	surface,info,err:=Render(source,Options{})
+	if err!=nil{t.Fatal(err)}
+	if info.Format.String()!="EPS"{t.Fatalf("format = %v; want EPS",info.Format)}
+	if got:=surface.Bounds().Size();got!=(image.Point{X:20,Y:20}){t.Fatalf("surface size = %v; want 20x20",got)}
+	if got:=surface.RGBA().RGBAAt(10,10);got!=(color.RGBA{R:255,A:255}){t.Fatalf("center pixel = %+v; want opaque red",got)}
+	for _,point:=range []image.Point{{X:0,Y:0},{X:19,Y:19}} { if got:=surface.RGBA().RGBAAt(point.X,point.Y);got.A!=0{t.Fatalf("outside pixel at %v = %+v; want transparent",point,got)} }
 }
 
-func TestFillClosedRectangle(t *testing.T) {
-	surface,err:=raster.NewSurface(10,10);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetFillRGB(1,0,0);err!=nil{t.Fatal(err)}
-	for i,p:=range []Point{{2,2},{7,2},{7,7},{2,7}} { if i==0{err=state.MoveTo(p.X,p.Y)}else{err=state.LineTo(p.X,p.Y)};if err!=nil{t.Fatal(err)} }
-	if err:=state.ClosePath();err!=nil{t.Fatal(err)}
-	if err:=state.Fill();err!=nil{t.Fatal(err)}
-	if got:=surface.RGBA().RGBAAt(4,4);got.R!=255||got.G!=0||got.B!=0{t.Fatalf("interior pixel = %+v",got)}
-	if got:=surface.RGBA().RGBAAt(0,0);got.R!=0||got.G!=0||got.B!=0{t.Fatalf("exterior pixel = %+v",got)}
+func TestRenderPNGAndJPEG(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\nnewpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath 0 0 1 setrgbcolor fill\n")
+	var pngBytes bytes.Buffer
+	if _,err:=RenderPNG(source,&pngBytes,Options{});err!=nil{t.Fatal(err)}
+	decoded,err:=png.Decode(&pngBytes);if err!=nil{t.Fatal(err)}
+	r,g,b,a:=decoded.At(4,4).RGBA()
+	if r!=0||g!=0||b!=65535||a!=65535{t.Fatalf("PNG center pixel channels = %d,%d,%d,%d; want opaque blue",r,g,b,a)}
+	var jpegBytes bytes.Buffer
+	if _,err:=RenderJPEG(source,&jpegBytes,85,nil,Options{});err!=nil{t.Fatal(err)}
+	if len(jpegBytes.Bytes())<2||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:2])}
 }
 
-func TestGraphicsTransformAndErrors(t *testing.T) {
-	surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(1,1);!errors.Is(err,ErrNoCurrentPoint){t.Fatalf("LineTo error = %v",err)}
-	if err:=state.ConcatCTM(Matrix{A:2,D:2,TX:1,TY:1});err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1,2);err!=nil{t.Fatal(err)}
-	p:=state.Path()[0].Points[0]
-	if p!=(Point{3,5}){t.Fatalf("transformed point = %+v",p)}
-	if err:=state.SetLineWidth(-1);!errors.Is(err,ErrInvalidLineWidth){t.Fatalf("negative line width error = %v",err)}
-	if err:=state.SetLineWidth(0);err!=nil{t.Fatalf("zero-width hairline was rejected: %v",err)}
-	if err:=state.SetRGB(2,0,0);!errors.Is(err,ErrInvalidNumber){t.Fatalf("color error = %v",err)}
+func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
+	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
+	if _,_,err:=Render(source,Options{Width:-1});err!=ErrInvalidOptions{t.Fatalf("invalid options error = %v",err)}
+	if _,err:=RenderPNG(source,nil,Options{});err==nil{t.Fatal("RenderPNG accepted nil writer")}
+	if _,err:=RenderJPEG(source,nil,80,nil,Options{});err==nil{t.Fatal("RenderJPEG accepted nil writer")}
 }
 
-func TestGraphicsStateNilAndClosePath(t *testing.T) {
-	var state *State
-	if err:=state.MoveTo(0,0);!errors.Is(err,ErrNilSurface){t.Fatalf("nil state error = %v",err)}
-	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
-	state,err=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.ClosePath();!errors.Is(err,ErrNoCurrentPoint){t.Fatalf("ClosePath error = %v",err)}
-	if err:=state.SetCTM(Matrix{A:1,D:1,TX:math.NaN()});!errors.Is(err,ErrInvalidNumber){t.Fatalf("matrix error = %v",err)}
-}
-
-
-func TestGrayAndRectFill(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.SetGray(0.5); err != nil { t.Fatal(err) }
-	if err := state.RectFill(2, 3, 6, 5); err != nil { t.Fatal(err) }
-	got := surface.RGBA().RGBAAt(4, 5)
-	if got.R != 128 || got.G != 128 || got.B != 128 || got.A != 255 {
-		t.Fatalf("gray rectangle pixel = %+v; want opaque 128 gray", got)
+func TestRenderValidatesOptionsBeforeParsingInput(t *testing.T) {
+	// Invalid options take precedence over malformed input and are rejected
+	// consistently by every backend that shares the render pipeline.
+	invalid := Options{Width: -1}
+	malformed := []byte("not a PostScript document")
+	if _, _, err := Render(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("Render error = %v; want ErrInvalidOptions before parsing", err)
 	}
-	if got := surface.RGBA().RGBAAt(0, 0); got.A != 0 {
-		t.Fatalf("outside rectangle pixel = %+v; want transparent", got)
+	var output bytes.Buffer
+	if _, err := RenderPNG(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderPNG error = %v; want ErrInvalidOptions before parsing", err)
 	}
-	if len(state.Path()) != 0 { t.Fatal("rectfill did not consume path") }
-	if err := state.SetGray(1.1); !errors.Is(err, ErrInvalidNumber) {
-		t.Fatalf("out-of-range gray error = %v", err)
+	output.Reset()
+	if _, err := RenderJPEG(malformed, &output, 80, nil, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderJPEG error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	output.Reset()
+	if _, err := RenderSVG(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderSVG error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	output.Reset()
+	if _, err := RenderPDF(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderPDF error = %v; want ErrInvalidOptions before parsing", err)
 	}
 }
 
-
-func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.SetStrokeRGB(1, 0, 0); err != nil { t.Fatal(err) }
-	if err := state.SetFillRGB(0, 1, 0); err != nil { t.Fatal(err) }
-	if err := state.SetLineWidth(3); err != nil { t.Fatal(err) }
-	if err := state.ConcatCTM(Matrix{A: 2, D: 2, TX: 1, TY: 2}); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-	pathBefore := state.Path()
-	if err := state.Save(); err != nil { t.Fatal(err) }
-	if err := state.SetStrokeRGB(0, 0, 1); err != nil { t.Fatal(err) }
-	if err := state.SetFillRGB(0, 0, 1); err != nil { t.Fatal(err) }
-	if err := state.SetLineWidth(7); err != nil { t.Fatal(err) }
-	if err := state.SetCTM(Identity()); err != nil { t.Fatal(err) }
-	if err := state.LineTo(4, 5); err != nil { t.Fatal(err) }
-	pathAtRestore := state.Path()
-	if err := state.Restore(); err != nil { t.Fatal(err) }
-	if got := state.CTM(); got != (Matrix{A: 2, D: 2, TX: 1, TY: 2}) { t.Fatalf("restored CTM = %+v", got) }
-	if got := state.GraphicsStateDepth(); got != 0 { t.Fatalf("graphics state depth = %d; want 0", got) }
-	if got := state.Path(); !reflect.DeepEqual(got, pathAtRestore) { t.Fatalf("Restore changed current path: got %#v, want %#v", got, pathAtRestore) }
-	if !reflect.DeepEqual(pathBefore[0].Points[0], state.Path()[0].Points[0]) { t.Fatal("path's pre-save point changed") }
-	if err := state.Restore(); !errors.Is(err, ErrGraphicsStateStackUnderflow) { t.Fatalf("Restore underflow = %v", err) }
-	// Verify restored paint and line width through observable rendering.
-	state.NewPath()
-	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
-	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
-	if err := state.Stroke(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(5, 6); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("restored stroke color = %+v; want opaque red", got) }
-	if got := surface.RGBA().RGBAAt(5, 8); got.A != 0 { t.Fatalf("restored line width painted distant pixel: %+v", got) }
-	state.NewPath()
-	for i, point := range []Point{{3, 3}, {4, 3}, {4, 4}, {3, 4}} {
-		if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
-		if err != nil { t.Fatal(err) }
+func TestRenderPageAPIsValidateOptionsBeforeParsingInput(t *testing.T) {
+	malformed := []byte("not a PostScript document")
+	invalid := Options{Height: -1}
+	if _, _, err := RenderPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPages error = %v; want ErrInvalidOptions before parsing", err)
 	}
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Fill(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{G: 255, A: 255}) { t.Fatalf("restored fill color = %+v; want opaque green", got) }
+	if _, _, err := RenderPNGPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPNGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	if _, _, err := RenderJPEGPages(malformed, 80, nil, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderJPEGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	if _, _, err := RenderSVGPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderSVGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
 }
 
-func TestGraphicsStateRestoreRestoresStrokeParameters(t *testing.T) {
-	surface, err := raster.NewSurface(24, 16)
+func TestRenderJPEGPagesQualityValidationPrecedesRenderOptions(t *testing.T) {
+	_, _, err := RenderJPEGPages([]byte("not a PostScript document"), 0, nil, Options{Width: -1})
+	if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+		t.Fatalf("RenderJPEGPages error = %v; want ErrInvalidJPEGQuality before option validation and parsing", err)
+	}
+}
+
+func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+newpath 1 1 moveto 9 1 lineto 9 5 lineto 1 5 lineto closepath 0 1 0 setrgbcolor fill
+`)
+	surface, _, err := Render(source, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
+	if got := surface.RGBA().RGBAAt(5, 7); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("lower-page pixel = %+v; want opaque green", got)
 	}
-
-	if err := state.SetLineWidth(3); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineCap(2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineJoin(1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetDash([]float64{3, 2}, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Save(); err != nil {
-		t.Fatal(err)
-	}
-
-	if err := state.SetLineWidth(7); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineCap(0); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineJoin(2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetDash([]float64{1, 4}, 2); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Restore(); err != nil {
-		t.Fatal(err)
-	}
-
-	if got := state.LineCap(); got != 2 {
-		t.Fatalf("restored line cap = %d; want 2", got)
-	}
-	if got := state.LineJoin(); got != 1 {
-		t.Fatalf("restored line join = %d; want 1", got)
-	}
-	if got, phase := state.Dash(); !reflect.DeepEqual(got, []float64{3, 2}) || phase != 1 {
-		t.Fatalf("restored dash = %v, phase %v; want [3 2], phase 1", got, phase)
-	}
-
-	if err := state.MoveTo(2, 8); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(20, 8); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Stroke(); err != nil {
-		t.Fatal(err)
-	}
-	operations := state.Operations()
-	if len(operations) != 1 {
-		t.Fatalf("paint operations = %d; want 1", len(operations))
-	}
-	operation := operations[0]
-	if operation.LineWidth != 3 {
-		t.Errorf("restored line width = %v; want 3", operation.LineWidth)
-	}
-	if operation.LineCap != 2 {
-		t.Errorf("operation line cap = %d; want 2", operation.LineCap)
-	}
-	if operation.LineJoin != 1 {
-		t.Errorf("operation line join = %d; want 1", operation.LineJoin)
-	}
-	if !reflect.DeepEqual(operation.DashArray, []float64{3, 2}) || operation.DashPhase != 1 {
-		t.Errorf("operation dash = %v, phase %v; want [3 2], phase 1", operation.DashArray, operation.DashPhase)
+	if got := surface.RGBA().RGBAAt(5, 2); got.A != 0 {
+		t.Fatalf("upper-page pixel = %+v; want transparent", got)
 	}
 }
 
-func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
+
+func TestRenderEPSSetGrayRectFill(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0.25 setgray 2 2 6 6 rectfill\n")
+	surface, _, err := Render(source, Options{})
+	if err != nil { t.Fatal(err) }
+	got := surface.RGBA().RGBAAt(5, 5)
+	if got != (color.RGBA{R:64, G:64, B:64, A:255}) {
+		t.Fatalf("gray rectfill pixel = %+v; want opaque 64 gray", got)
+	}
+}
+
+
+func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 [0 1 -1 0 12 0] rectstroke
+1 10 2 2 rectfill
+`)
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The matrix rotates the rectangle around its own coordinate origin and
+	// translates it to x=9..11, y=1..5. Its left edge is therefore blue.
+	if got := surface.RGBA().RGBAAt(9, 17); got.B != 255 || got.A != 255 {
+		t.Fatalf("transformed rectstroke edge = %+v; want opaque blue", got)
+	}
+	// rectstroke's optional matrix is temporary and must not leak into the CTM.
+	if got := surface.RGBA().RGBAAt(2, 9); got.B != 255 || got.A != 255 {
+		t.Fatalf("subsequent rectfill = %+v; want opaque blue at untransformed coordinates", got)
+	}
+}
+
+func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
+	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 [0 1 -1 0 12 0] rectstroke
+`)
+	plainSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 rectstroke
+`)
+
+	var matrixSVG, plainSVG bytes.Buffer
+	if _, err := RenderSVG(matrixSource, &matrixSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG matrix rectstroke: %v", err)
+	}
+	if _, err := RenderSVG(plainSource, &plainSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG plain rectstroke: %v", err)
+	}
+	if !strings.Contains(matrixSVG.String(), "<path ") ||
+		!strings.Contains(matrixSVG.String(), "stroke=\"#0000ff\"") {
+		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
+	}
+	if bytes.Equal(matrixSVG.Bytes(), plainSVG.Bytes()) {
+		t.Fatal("SVG output did not reflect the optional rectstroke matrix")
+	}
+
+	var matrixPDF, plainPDF bytes.Buffer
+	if _, err := RenderPDF(matrixSource, &matrixPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF matrix rectstroke: %v", err)
+	}
+	if _, err := RenderPDF(plainSource, &plainPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF plain rectstroke: %v", err)
+	}
+	pdfTokens := strings.Fields(matrixPDF.String())
+	containsPDFSequence := func(want ...string) bool {
+		for start := 0; start+len(want) <= len(pdfTokens); start++ {
+			matched := true
+			for offset := range want {
+				if pdfTokens[start+offset] != want[offset] {
+					matched = false
+					break
+				}
+			}
+			if matched {
+				return true
+			}
+		}
+		return false
+	}
+	if !containsPDFSequence("0.000000", "0.000000", "1.000000", "RG") ||
+		!containsPDFSequence("m") || !containsPDFSequence("l") ||
+		!containsPDFSequence("h") || !containsPDFSequence("S") {
+		t.Fatalf("PDF matrix rectstroke lost stroke color, path, or paint tokens: %s", matrixPDF.String())
+	}
+	if bytes.Equal(matrixPDF.Bytes(), plainPDF.Bytes()) {
+		t.Fatal("PDF output did not reflect the optional rectstroke matrix")
+	}
+}
+
+func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("rendered pages = %d; want 2", len(pages))
+	}
+	if got := pages[0].RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("first page center = %+v; want red", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(4, 4); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("second page center = %+v; want blue", got)
+	}
+	if pages[0].RGBA().RGBAAt(4, 4) == pages[1].RGBA().RGBAAt(4, 4) {
+		t.Fatal("page snapshots alias or contain identical pixels")
+	}
+}
+
+func TestRenderPagesIncludesFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("rendered pages = %d; want 2", len(pages))
+	}
+	if got := pages[1].RGBA().RGBAAt(4, 4); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("final page center = %+v; want green", got)
+	}
+}
+
+func TestRenderPagesWithoutShowPageReturnsOnePage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 8 8
+0 0 1 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 1 {
+		t.Fatalf("rendered pages = %d; want 1", len(pages))
+	}
+	if got := pages[0].RGBA().RGBAAt(4, 4); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("page center = %+v; want blue", got)
+	}
+}
+
+func TestRenderEPSShowPageKeepsCompletedRasterPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 2 2 6 6 rectfill showpage
+`)
+	surface, _, err := Render(source, Options{})
+	if err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(5, 5); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("pixel after showpage = %+v; want retained opaque red page", got) }
+}
+
+func TestRenderSVGPreservesVectorPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath fill
+0 0 1 setrgbcolor newpath 1 5 moveto 9 5 lineto stroke
+`)
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+	for _, fragment := range []string{`<svg`, `<path`, `fill="#ff0000"`, `stroke="#0000ff"`, `viewBox="0 0 10 10"`} {
+		if !bytes.Contains(output.Bytes(), []byte(fragment)) { t.Errorf("SVG output missing %q: %s", fragment, output.String()) }
+	}
+	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
+}
+
+func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 3 || info.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3", len(pages), info.Pages)
+	}
+	want := []string{`fill="#ff0000"`, `fill="#0000ff"`, `fill="#00ff00"`}
+	unwanted := [][]string{
+		{`fill="#0000ff"`, `fill="#00ff00"`},
+		{`fill="#ff0000"`, `fill="#00ff00"`},
+		{`fill="#ff0000"`, `fill="#0000ff"`},
+	}
+	for index, page := range pages {
+		if !bytes.Contains(page, []byte(`<svg`)) || !bytes.Contains(page, []byte(want[index])) {
+			t.Errorf("SVG page %d does not contain its expected vector paint %q: %s", index, want[index], page)
+		}
+		for _, fragment := range unwanted[index] {
+			if bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d leaked paint from another page (%q): %s", index, fragment, page)
+			}
+		}
+		if bytes.Contains(page, []byte("data:image/")) {
+			t.Errorf("SVG page %d unexpectedly rasterized vector paths", index)
+		}
+	}
+}
+
+// showpage delivers the current page but does not reset the PostScript
+// graphics state or text cursor. Both vector backends must preserve the CTM,
+// selected font, and current text position for the next page.
+func TestVectorBackendsPreserveGraphicsStateAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+[1 0.25 0.5 1 10 5] concat
+5 30 moveto
+(A) show
+showpage
+(B) show
+showpage
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving graphics state: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	readSVGTextMatrix := func(page []byte, glyph string) [6]float64 {
+		t.Helper()
+		document := string(page)
+		marker := `transform="matrix(`
+		glyphIndex := strings.Index(document, ">"+glyph+"</text>")
+		if glyphIndex < 0 {
+			t.Fatalf("SVG page is missing glyph %q: %s", glyph, document)
+		}
+		start := strings.LastIndex(document[:glyphIndex], marker)
+		if start < 0 {
+			t.Fatalf("SVG page has no text matrix for glyph %q: %s", glyph, document)
+		}
+		start += len(marker)
+		end := strings.Index(document[start:], `)"`)
+		if end < 0 {
+			t.Fatalf("SVG text matrix for glyph %q is unterminated: %s", glyph, document)
+		}
+		var matrix [6]float64
+		if count, scanErr := fmt.Sscanf(document[start:start+end], "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); scanErr != nil || count != len(matrix) {
+			t.Fatalf("parse SVG text matrix for %q: read %d values, %v", glyph, count, scanErr)
+		}
+		return matrix
+	}
+	firstMatrix := readSVGTextMatrix(svgPages[0], "A")
+	secondMatrix := readSVGTextMatrix(svgPages[1], "B")
+	for index := 0; index < 4; index++ {
+		if math.Abs(firstMatrix[index]-secondMatrix[index]) > 1e-6 {
+			t.Errorf("SVG page 2 text basis component %d = %.6f; page 1 = %.6f", index, secondMatrix[index], firstMatrix[index])
+		}
+	}
+	if math.Abs(firstMatrix[4]-secondMatrix[4])+math.Abs(firstMatrix[5]-secondMatrix[5]) < 1e-6 {
+		t.Errorf("SVG text cursor did not advance across showpage: page 1 origin=(%.6f,%.6f), page 2 origin=(%.6f,%.6f)",
+			firstMatrix[4], firstMatrix[5], secondMatrix[4], secondMatrix[5])
+	}
+	if !bytes.Contains(svgPages[1], []byte(`font-family="Helvetica"`)) {
+		t.Errorf("SVG page 2 lost the selected Helvetica font: %s", svgPages[1])
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving graphics state: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	pdfObject := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	if !strings.Contains(pdfObject(4), "<41> Tj") {
+		t.Errorf("PDF first-page content lost glyph A: %s", pdfObject(4))
+	}
+	if !strings.Contains(pdfObject(6), "<42> Tj") {
+		t.Errorf("PDF second-page content lost glyph B: %s", pdfObject(6))
+	}
+	if got := strings.Count(string(pdf), "/BaseFont /Helvetica"); got != 2 {
+		t.Errorf("PDF Helvetica font dictionaries = %d; want one page-local resource per page", got)
+	}
+}
+
+// showpage must preserve the current clipping path as part of the
+// PostScript graphics state, even though each vector output page is isolated.
+func TestVectorBackendsPreserveClipAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
+newpath
+showpage
+0 0 10 10 rectfill
+showpage
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving clipping path: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	if strings.Contains(firstSVG, "<clipPath ") || strings.Contains(firstSVG, "<path ") {
+		t.Errorf("empty first SVG page unexpectedly contains clipping or paint elements: %s", firstSVG)
+	}
+	if !strings.Contains(secondSVG, "<clipPath ") ||
+		!strings.Contains(secondSVG, `clip-path="url(#clip-0-0)"`) ||
+		!strings.Contains(secondSVG, "<path ") {
+		t.Errorf("second SVG page did not retain and apply the first-page clipping path: %s", secondSVG)
+	}
+	if err := xml.Unmarshal(svgPages[1], new(struct{})); err != nil {
+		t.Errorf("second SVG page is not well-formed XML: %v", err)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving clipping path: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	contentObject := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF content object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF content object %d is unterminated", number)
+		}
+		body := string(pdf[start : start+end])
+		stream := strings.Index(body, "stream\n")
+		if stream < 0 {
+			t.Fatalf("PDF object %d has no content stream: %s", number, body)
+		}
+		stream += len("stream\n")
+		streamEnd := strings.Index(body[stream:], "endstream")
+		if streamEnd < 0 {
+			t.Fatalf("PDF object %d has no endstream marker: %s", number, body)
+		}
+		return body[stream : stream+streamEnd]
+	}
+	if strings.Contains(contentObject(4), "W\n") {
+		t.Errorf("first PDF page unexpectedly contains a clipping operator: %s", contentObject(4))
+	}
+	secondContent := contentObject(6)
+	if !strings.Contains(secondContent, "W\nn\n") || !strings.Contains(secondContent, "f\n") {
+		t.Errorf("second PDF page did not retain and apply the clipping path: %s", secondContent)
+	}
+}
+
+// showpage delivers pixels but does not reset the PostScript fill color.
+func TestVectorBackendsPreserveFillColorAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor
+1 1 8 8 rectfill
+showpage
+1 1 8 8 rectfill
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving fill color: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if !bytes.Contains(page, []byte(`fill="#ff0000"`)) {
+			t.Errorf("SVG page %d did not retain red fill color: %s", index+1, page)
+		}
+	}
+
+	var output bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving fill color: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := output.Bytes()
+	for index, objectNumber := range []int{4, 6} {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF page %d content object %d is missing", index+1, objectNumber)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page %d content object is unterminated", index+1)
+		}
+		body := string(pdf[start : start+end])
+		stream := strings.Index(body, "stream\n")
+		if stream < 0 {
+			t.Fatalf("PDF page %d has no content stream: %s", index+1, body)
+		}
+		stream += len("stream\n")
+		streamEnd := strings.Index(body[stream:], "endstream")
+		if streamEnd < 0 {
+			t.Fatalf("PDF page %d content stream is unterminated: %s", index+1, body)
+		}
+		content := body[stream : stream+streamEnd]
+		if !strings.Contains(content, "1.000000 0.000000 0.000000 rg") ||
+			!strings.Contains(content, "f\n") {
+			t.Errorf("PDF page %d did not retain and paint with red fill color: %s", index+1, content)
+		}
+	}
+}
+
+func TestVectorBackendsPreserveStrokeStyleAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 20 12
+4 setlinewidth
+2 setlinecap
+2 setlinejoin
+newpath 2 8 moveto 8 8 lineto stroke
+showpage
+newpath 2 4 moveto 8 4 lineto stroke
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving stroke style: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		for _, fragment := range []string{
+			`stroke-width="4.000000"`,
+			`stroke-linecap="square"`,
+			`stroke-linejoin="bevel"`,
+		} {
+			if !bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d omitted retained stroke style %q: %s", index+1, fragment, page)
+			}
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving stroke style: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdfSource := pdf.String()
+	for _, fragment := range []string{"4.000000 w\n", "2 J\n", "2 j\n"} {
+		if count := strings.Count(pdfSource, fragment); count != 2 {
+			t.Errorf("PDF stroke operator %q count = %d; want one on each of two pages", strings.TrimSpace(fragment), count)
+		}
+	}
+}
+
+func TestVectorBackendsPreserveStrokeDashAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 20 12
+4 setlinewidth
+[3 2] 1 setdash
+newpath 2 8 moveto 18 8 lineto stroke
+showpage
+newpath 2 4 moveto 18 4 lineto stroke
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving dash pattern: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if bytes.Contains(page, []byte(`stroke-dasharray=`)) {
+			t.Errorf("SVG page %d unexpectedly serialized a native dash array instead of explicit runs: %s", index+1, page)
+		}
+		// SVG's viewBox uses a downward-positive Y axis, so the
+		// PostScript user-space Y coordinate is inverted in serialized paths.
+		y := "4.000000"
+		if index == 1 {
+			y = "8.000000"
+		}
+		expected := fmt.Sprintf("M 2.000000 %s L 4.000000 %s", y, y)
+		if !bytes.Contains(page, []byte(expected)) {
+			t.Errorf("SVG page %d did not retain the dash pattern and phase (%q): %s", index+1, expected, page)
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving dash pattern: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdfSource := pdf.String()
+	for _, y := range []string{"8.000000", "4.000000"} {
+		expected := fmt.Sprintf("2.000000 %s m\n4.000000 %s l", y, y)
+		if !strings.Contains(pdfSource, expected) {
+			t.Errorf("PDF did not retain dash pattern and phase on page at y=%s: missing %q", y, expected)
+		}
+	}
+	if strings.Contains(pdfSource, "[3.000000 2.000000] 1.000000 d") {
+		t.Fatalf("PDF unexpectedly emitted an unexpanded dash operator: %s", pdfSource)
+	}
+}
+
+func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+/Courier findfont 12 scalefont setfont
+5 20 moveto (B) show
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with text: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	first, second := string(pages[0]), string(pages[1])
+	if !strings.Contains(first, "<text") || !strings.Contains(first, ">A</text>") {
+		t.Errorf("first SVG page is missing its Helvetica text: %s", first)
+	}
+	if strings.Contains(first, ">B</text>") || strings.Contains(second, ">A</text>") {
+		t.Errorf("SVG text leaked across page boundary: first=%s second=%s", first, second)
+	}
+	if !strings.Contains(second, ">B</text>") || !strings.Contains(second, `font-family="Courier"`) {
+		t.Errorf("second SVG page is missing its Courier text: %s", second)
+	}
+}
+
+func TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with images: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	const prefix = "data:image/png;base64,"
+	decoded := make([]image.Image, len(pages))
+	for index, page := range pages {
+		decoder := xml.NewDecoder(bytes.NewReader(page))
+		var imageHrefs []string
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", index, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			for _, attribute := range element.Attr {
+				if attribute.Name.Local == "href" {
+					imageHrefs = append(imageHrefs, attribute.Value)
+					break
+				}
+			}
+		}
+		if len(imageHrefs) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(imageHrefs), page)
+		}
+		href := imageHrefs[0]
+		if !strings.HasPrefix(href, prefix) {
+			t.Fatalf("SVG page %d image href = %q; want embedded PNG", index, href)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image data: %v", index, err)
+		}
+		decoded[index], err = png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d embedded PNG: %v", index, err)
+		}
+		if got := decoded[index].Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Errorf("SVG page %d image size = %v; want 2x2", index, got)
+		}
+	}
+
+	wantPixels := [][]color.RGBA{
+		{{R: 255, G: 255, B: 255, A: 255}, {A: 255}, {A: 255}, {R: 128, G: 128, B: 128, A: 255}},
+		{{A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
+	}
+	for pageIndex, want := range wantPixels {
+		for pixelIndex, expected := range want {
+			x, y := pixelIndex%2, pixelIndex/2
+			got := color.RGBAModel.Convert(decoded[pageIndex].At(x, y)).(color.RGBA)
+			if got != expected {
+				t.Errorf("SVG page %d embedded pixel (%d,%d) = %+v; want %+v", pageIndex, x, y, got, expected)
+			}
+		}
+	}
+}
+
+func TestRenderSVGPagesKeepsMixedContentPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 12 scalefont setfont
+2 8 moveto (A) show
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Courier findfont 12 scalefont setfont
+2 8 moveto (B) show
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with mixed content: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	required := [][]string{
+		{`fill="#ff0000"`, `font-family="Helvetica"`, `>A</text>`, "<path", "<text", "<image"},
+		{`fill="#0000ff"`, `font-family="Courier"`, `>B</text>`, "<path", "<text", "<image"},
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		for _, fragment := range required[index] {
+			if !bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d is missing mixed-content element %q: %s", index, fragment, page)
+			}
+		}
+	}
+	first, second := string(pages[0]), string(pages[1])
+	if strings.Contains(first, `fill="#0000ff"`) || strings.Contains(first, `font-family="Courier"`) || strings.Contains(first, ">B</text>") {
+		t.Errorf("second-page content leaked into first SVG: %s", first)
+	}
+	if strings.Contains(second, `fill="#ff0000"`) || strings.Contains(second, `font-family="Helvetica"`) || strings.Contains(second, ">A</text>") {
+		t.Errorf("first-page content leaked into second SVG: %s", second)
+	}
+	if strings.Count(first, "<image ") != 1 || strings.Count(second, "<image ") != 1 {
+		t.Errorf("each SVG page must contain exactly one image: first=%s second=%s", first, second)
+	}
+}
+
+func TestRenderMixedContentAcrossAllBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 12 scalefont setfont
+2 8 moveto (A) show
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Courier findfont 12 scalefont setfont
+2 8 moveto (B) show
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages mixed content: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 10, Y: 10}) {
+			t.Errorf("PNG page %d dimensions = %v; want 10x10", index+1, got)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages mixed content: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 10, Y: 10}) {
+			t.Errorf("JPEG page %d dimensions = %v; want 10x10", index+1, got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages mixed content: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for index, page := range svgPages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	for _, fragment := range []string{`fill="#ff0000"`, `font-family="Helvetica"`, `>A</text>`, "<path", "<text", "<image"} {
+		if !strings.Contains(firstSVG, fragment) {
+			t.Errorf("first SVG page missing %q: %s", fragment, firstSVG)
+		}
+	}
+	for _, fragment := range []string{`fill="#0000ff"`, `font-family="Courier"`, `>B</text>`, "<path", "<text", "<image"} {
+		if !strings.Contains(secondSVG, fragment) {
+			t.Errorf("second SVG page missing %q: %s", fragment, secondSVG)
+		}
+	}
+	if strings.Contains(firstSVG, `fill="#0000ff"`) || strings.Contains(firstSVG, `font-family="Courier"`) || strings.Contains(firstSVG, ">B</text>") {
+		t.Errorf("second-page content leaked into first SVG: %s", firstSVG)
+	}
+	if strings.Contains(secondSVG, `fill="#ff0000"`) || strings.Contains(secondSVG, `font-family="Helvetica"`) || strings.Contains(secondSVG, ">A</text>") {
+		t.Errorf("first-page content leaked into second SVG: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF mixed content: %v", err)
+	}
+	if pdfInfo.Pages != 2 || strings.Count(pdfOutput.String(), "/Type /Page /Parent 2 0 R") != 2 {
+		t.Fatalf("PDF page count = %d; want exactly 2 page objects", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	firstPage, secondPage := objectBody(4), objectBody(6)
+	for _, fragment := range []string{"1.000000 0.000000 0.000000 rg", "<41> Tj", "/Im1 Do"} {
+		if !strings.Contains(firstPage, fragment) {
+			t.Errorf("first PDF page content missing %q: %s", fragment, firstPage)
+		}
+	}
+	for _, fragment := range []string{"0.000000 0.000000 1.000000 rg", "<42> Tj", "/Im1 Do"} {
+		if !strings.Contains(secondPage, fragment) {
+			t.Errorf("second PDF page content missing %q: %s", fragment, secondPage)
+		}
+	}
+	if strings.Contains(firstPage, "0.000000 0.000000 1.000000 rg") || strings.Contains(firstPage, "<42> Tj") {
+		t.Errorf("second-page content leaked into first PDF page: %s", firstPage)
+	}
+	if strings.Contains(secondPage, "1.000000 0.000000 0.000000 rg") || strings.Contains(secondPage, "<41> Tj") {
+		t.Errorf("first-page content leaked into second PDF page: %s", secondPage)
+	}
+	for pageNumber, pageObject := range []int{3, 5} {
+		body := objectBody(pageObject)
+		if !strings.Contains(body, "/Font << /F1 ") || !strings.Contains(body, "/XObject << /Im1 ") {
+			t.Errorf("PDF page %d does not bind its own font and image resources: %s", pageNumber+1, body)
+		}
+	}
+}
+
+func pdfContentOperators(source string) ([]string, error) {
+	start := strings.Index(source, "stream\n")
+	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
+	start += len("stream\n")
+	end := strings.Index(source[start:], "endstream")
+	if end < 0 { return nil, fmt.Errorf("PDF content stream terminator not found") }
+	return strings.Fields(source[start:start+end]), nil
+}
+
+func containsString(values []string, expected string) bool {
+	for _, value := range values { if value == expected { return true } }
+	return false
+}
+
+func containsOperatorSequence(values []string, sequence ...string) bool {
+	if len(sequence) == 0 || len(sequence) > len(values) { return false }
+	for i := 0; i <= len(values)-len(sequence); i++ {
+		match := true
+		for j := range sequence { if values[i+j] != sequence[j] { match = false; break } }
+		if match { return true }
+	}
+	return false
+}
+
+func TestVectorBackendsUsePostScriptNonzeroWindingFill(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+newpath
+1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath
+3 3 moveto 7 3 lineto 7 7 lineto 3 7 lineto closepath
+fill
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG(nonzero fill): %v", err)
+	}
+	if !strings.Contains(svg.String(), `fill-rule="nonzero"`) {
+		t.Fatalf("SVG does not declare PostScript's nonzero winding rule: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF(nonzero fill): %v", err)
+	}
+	pdfOperators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatalf("read PDF content operators: %v", err) }
+	if !containsString(pdfOperators, "f") {
+		t.Fatalf("PDF does not use the nonzero winding fill operator: %s", pdf.String())
+	}
+	if containsString(pdfOperators, "f*") {
+		t.Fatalf("PDF unexpectedly uses the even-odd fill operator: %s", pdf.String())
+	}
+}
+
+func TestVectorBackendsSerializeEvenOddClipping(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+gsave
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath eoclip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(eoclip): %v", err) }
+	if !strings.Contains(svg.String(), `clip-rule="evenodd"`) { t.Fatalf("SVG does not preserve even-odd clip rule: %s", svg.String()) }
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(eoclip): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatal(err) }
+	if !containsString(operators, "W*") { t.Fatalf("PDF does not use W* for even-odd clipping: %s", pdf.String()) }
+}
+
+func TestVectorBackendsPreserveBezierClippingPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 32 32
+newpath 2 8 moveto 2 2 10 2 10 8 curveto 10 10 lineto 2 10 lineto closepath clip
+newpath 0 0 moveto 32 0 lineto 32 32 lineto 0 32 lineto closepath fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(cubic clip): %v", err) }
+	if !strings.Contains(svg.String(), "<clipPath") || !strings.Contains(svg.String(), " C ") {
+		t.Fatalf("SVG did not preserve cubic clipping geometry: %s", svg.String())
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(cubic clip): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatal(err) }
+	if !containsString(operators, "c") || !containsOperatorSequence(operators, "W", "n") {
+		t.Fatalf("PDF did not preserve cubic clipping geometry and nonzero clip operator: %s", pdf.String())
+	}
+}
+
+func TestVectorBackendsSerializeNestedClippingPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath clip
+newpath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath clip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath 1 0 0 setrgbcolor fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(clipping): %v", err) }
+	if got := strings.Count(svg.String(), "<clipPath "); got != 2 { t.Fatalf("SVG clipPath count = %d; want 2: %s", got, svg.String()) }
+	if !strings.Contains(svg.String(), "clip-path=\"url(#clip-") { t.Fatalf("SVG paint does not reference its clipping path: %s", svg.String()) }
+	if !strings.Contains(svg.String(), "clip-rule=\"nonzero\"") { t.Fatalf("SVG clipping path does not use nonzero winding: %s", svg.String()) }
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(clipping): %v", err) }
+	nestedClipOperators, parseErr := pdfContentOperators(pdf.String())
+	if parseErr != nil { t.Fatalf("read PDF content operators: %v", parseErr) }
+	if !containsOperatorSequence(nestedClipOperators, "W", "n") { t.Fatalf("PDF nonzero clip operators missing: %s", pdf.String()) }
+	if !containsString(nestedClipOperators, "f") { t.Fatalf("PDF clipped paint missing nonzero fill operator: %s", pdf.String()) }
+}
+
+func TestVectorBackendsPreserveEvenOddClippingRule(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath
+1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath
+3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
+eoclip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
+1 0 0 setrgbcolor fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG(even-odd clipping): %v", err)
+	}
+	if !strings.Contains(svg.String(), `clip-rule="evenodd"`) {
+		t.Fatalf("SVG did not preserve even-odd clipping rule: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF(even-odd clipping): %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "W*", "n") {
+		t.Fatalf("PDF did not preserve even-odd clipping operators: %s", pdf.String())
+	}
+
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render(even-odd clipping): %v", err)
+	}
+	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("pixel inside even-odd clip = %+v; want opaque red", got)
+	}
+	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 {
+		t.Fatalf("pixel in even-odd hole = %+v; want transparent", got)
+	}
+}
+
+func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"newpath 10 10 moveto 20 80 80 80 90 10 curveto stroke\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+	if !strings.Contains(output.String(), " C ") { t.Fatalf("SVG did not preserve cubic command: %s", output.String()) }
+	if strings.Contains(output.String(), " L ") { t.Fatalf("SVG flattened native cubic into lines: %s", output.String()) }
+}
+
+func TestRenderSVGRejectsNilWriter(t *testing.T) {
+	if _, err := RenderSVG([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n"), nil, Options{}); err == nil { t.Fatal("nil SVG writer accepted") }
+}
+
+func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 10 20 30 40
+1 0 0 setrgbcolor newpath 12 22 moveto 28 22 lineto 28 38 lineto 12 38 lineto closepath fill
+0 0 1 setrgbcolor newpath 12 30 moveto 28 30 lineto stroke
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil { t.Fatal(err) }
+	if info.Format.String() != "EPS" { t.Fatalf("format = %v; want EPS", info.Format) }
+	pdf := output.String()
+	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f", "\nS\n", "xref", "startxref", "%%EOF"} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
+	}
+	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
+	if strings.Contains(pdf, "/Subtype /Image") { t.Fatal("PDF unexpectedly embeds a raster image") }
+}
+func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("rendered PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.String()
+	for _, fragment := range []string{
+		"/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2",
+		"/Type /Page /Parent 2 0 R",
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 rg",
+		"f\n", // PDF path operators are newline-delimited, not space-prefixed.
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("multi-page PDF missing %q", fragment)
+		}
+	}
+	if strings.Contains(pdf, "/Subtype /Image") {
+		t.Fatal("vector-only multi-page PDF unexpectedly contains raster image XObjects")
+	}
+	if got := strings.Count(pdf, "1.000000 0.000000 0.000000 rg"); got != 1 {
+		t.Fatalf("red vector paint commands = %d; want 1 (page events must not leak across showpage)", got)
+	}
+	if got := strings.Count(pdf, "0.000000 0.000000 1.000000 rg"); got != 1 {
+		t.Fatalf("blue vector paint commands = %d; want 1 (page events must not leak across showpage)", got)
+	}
+	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
+		t.Fatalf("PDF page objects = %d; want 2", got)
+	}
+	if !strings.Contains(pdf, "startxref") || !strings.HasSuffix(strings.TrimSpace(pdf), "%%EOF") {
+		t.Fatal("multi-page PDF has incomplete cross-reference/trailer")
+	}
+}
+
+func TestRenderPDFKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] { <ff000000> } { <0000ff00> } { <000000ff> } true 3 colorimage
+showpage
+2 2 8 [1 0 0 -1 0 2] { <00ff0000> } { <ff000000> } { <0000ffff> } true 3 colorimage
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multi-page color images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	imageReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		start := strings.Index(body, "/XObject <<")
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject resources: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/XObject << /Im1 %d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		return number
+	}
+	firstImage, secondImage := imageReference(3), imageReference(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want independent XObjects", firstImage)
+	}
+	firstBody, secondBody := objectBody(firstImage), objectBody(secondImage)
+	if !strings.Contains(firstBody, "/ColorSpace /DeviceRGB") ||
+		!strings.Contains(secondBody, "/ColorSpace /DeviceRGB") {
+		t.Fatalf("page image objects are not DeviceRGB: first=%s second=%s", firstBody, secondBody)
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(streams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want 2", len(streams))
+	}
+	if !bytes.Equal(streams[0], []byte{255, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255}) {
+		t.Fatalf("first page RGB samples = %v; want red/black/green/blue", streams[0])
+	}
+	if !bytes.Equal(streams[1], []byte{0, 255, 0, 255, 0, 0, 0, 0, 255, 0, 0, 255}) {
+		t.Fatalf("second page RGB samples = %v; want green/red/blue/blue", streams[1])
+	}
+	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im1 Do") {
+		t.Fatal("both page content streams must draw their own image resource")
+	}
+}
+
+func TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 30 moveto (A) show
+showpage
+/Courier findfont dup /Encoding get dup 65 /C put pop
+12 scalefont setfont 5 20 moveto (A) show
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page custom encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	pageFont := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const marker = "/Font << /F1 "
+		start := strings.Index(body, marker)
+		if start < 0 {
+			t.Fatalf("page object %d has no F1 resource: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(marker):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font reference: %v", pageObject, err)
+		}
+		return number
+	}
+	toUnicode := func(fontObject int) string {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return objectBody(number)
+	}
+
+	firstFont, secondFont := pageFont(3), pageFont(5)
+	if firstFont == secondFont {
+		t.Fatalf("both pages share font object %d; want independent page-local resources", firstFont)
+	}
+	firstFontBody, secondFontBody := objectBody(firstFont), objectBody(secondFont)
+	for index, check := range []struct {
+		name, body, baseFont, difference, unicode string
+	}{
+		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /B ]", "<41> <0042>"},
+		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /C ]", "<41> <0043>"},
+	} {
+		if !strings.Contains(check.body, check.baseFont) || !strings.Contains(check.body, check.difference) {
+			t.Errorf("%s font dictionary lost its base font or encoding: %s", check.name, check.body)
+		}
+		fontObject := firstFont
+		if index == 1 {
+			fontObject = secondFont
+		}
+		cmap := toUnicode(fontObject)
+		if !strings.Contains(cmap, check.unicode) {
+			t.Errorf("%s ToUnicode stream is missing %q: %s", check.name, check.unicode, cmap)
+		}
+	}
+	if firstCMap, secondCMap := toUnicode(firstFont), toUnicode(secondFont); firstCMap == secondCMap {
+		t.Fatal("both pages share identical ToUnicode streams; expected page-specific character mappings")
+	}
+	if !strings.Contains(objectBody(4), "<41> Tj") || !strings.Contains(objectBody(6), "<41> Tj") {
+		t.Fatal("both page content streams must retain their own text-show operation")
+	}
+}
+
+
+func TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 30 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /C put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with same-page encoding changes: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	page := objectBody(3)
+	fontDictionaryStart := strings.Index(page, "/Font <<")
+	if fontDictionaryStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontDictionaryEnd := strings.Index(page[fontDictionaryStart:], ">>")
+	if fontDictionaryEnd < 0 {
+		t.Fatalf("page has an unterminated font resource dictionary: %s", page)
+	}
+	fontDictionary := page[fontDictionaryStart : fontDictionaryStart+fontDictionaryEnd+2]
+	fontRefs := make(map[string]int)
+	fields := strings.Fields(strings.NewReplacer("<<", " ", ">>", " ").Replace(fontDictionary))
+	for index := 0; index+2 < len(fields); index++ {
+		if !strings.HasPrefix(fields[index], "/F") || fields[index+1] == "" {
+			continue
+		}
+		var objectNumber int
+		if _, err := fmt.Sscanf(fields[index+1], "%d", &objectNumber); err == nil && fields[index+2] == "0" {
+			fontRefs[strings.TrimPrefix(fields[index], "/")] = objectNumber
+		}
+	}
+	if len(fontRefs) != 2 {
+		t.Fatalf("page font resources = %v; want two distinct encoding resources: %s", fontRefs, page)
+	}
+	firstFont, firstOK := fontRefs["F1"]
+	secondFont, secondOK := fontRefs["F2"]
+	if !firstOK || !secondOK || firstFont == secondFont {
+		t.Fatalf("expected distinct F1/F2 font objects, got %v", fontRefs)
+	}
+	fontAndCMap := func(fontObject int) (string, string) {
+		t.Helper()
+		fontBody := objectBody(fontObject)
+		start := strings.Index(fontBody, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, fontBody)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(fontBody[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return fontBody, objectBody(cmapObject)
+	}
+	firstDictionary, firstCMap := fontAndCMap(firstFont)
+	secondDictionary, secondCMap := fontAndCMap(secondFont)
+	if !strings.Contains(firstDictionary, "/BaseFont /Helvetica") ||
+		!strings.Contains(firstDictionary, "/Differences [ 65 /B ]") {
+		t.Errorf("F1 does not retain the first encoding: %s", firstDictionary)
+	}
+	if !strings.Contains(secondDictionary, "/BaseFont /Helvetica") ||
+		!strings.Contains(secondDictionary, "/Differences [ 65 /C ]") {
+		t.Errorf("F2 does not retain the second encoding: %s", secondDictionary)
+	}
+	if !strings.Contains(firstCMap, "<41> <0042>") {
+		t.Errorf("F1 ToUnicode mapping is incorrect: %s", firstCMap)
+	}
+	if !strings.Contains(secondCMap, "<41> <0043>") {
+		t.Errorf("F2 ToUnicode mapping is incorrect: %s", secondCMap)
+	}
+	if firstCMap == secondCMap {
+		t.Fatal("same-page font encodings unexpectedly share a ToUnicode stream")
+	}
+	content := objectBody(4)
+	if strings.Count(content, "BT\n") != 2 ||
+		!strings.Contains(content, "/F1 1000 Tf") ||
+		!strings.Contains(content, "/F2 1000 Tf") ||
+		strings.Count(content, "<41> Tj") != 2 {
+		t.Fatalf("page content does not select both encoded fonts for their respective text: %s", content)
+	}
+}
+
+func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 6 6
+1 0 0 setrgbcolor 0 0 6 6 rectfill showpage
+0 0 1 setrgbcolor 0 0 6 6 rectfill showpage
+`)
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := output.Bytes()
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+		t.Fatalf("startxref offset %d does not point to xref", xrefOffset)
+	}
+	lines := strings.Split(string(pdf[xrefOffset:]), "\n")
+	if len(lines) < 4 || lines[0] != "xref" {
+		t.Fatalf("malformed xref section: %q", lines[:min(len(lines), 4)])
+	}
+	var firstObject, objectCount int
+	if _, err := fmt.Sscanf(lines[1], "%d %d", &firstObject, &objectCount); err != nil {
+		t.Fatalf("parse xref subsection: %v", err)
+	}
+	if firstObject != 0 || objectCount < 7 {
+		t.Fatalf("xref subsection = %d %d; want object zero and all page/resource objects", firstObject, objectCount)
+	}
+	if len(lines) < objectCount+2 {
+		t.Fatalf("xref has %d entries; want %d", len(lines)-2, objectCount)
+	}
+	for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
+		var offset, generation int
+		var status byte
+		if _, err := fmt.Sscanf(lines[2+objectNumber], "%d %d %c", &offset, &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d: %v", objectNumber, err)
+		}
+		if status != 'n' || generation != 0 {
+			t.Fatalf("xref entry %d = offset %d generation %d status %q", objectNumber, offset, generation, status)
+		}
+		expected := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], expected) {
+			t.Fatalf("xref entry %d offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
+
+func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][]byte {
+	t.Helper()
+	marker := []byte("/ColorSpace " + colorSpace)
+	var decoded [][]byte
+	for searchFrom := 0; ; {
+		relative := bytes.Index(pdf[searchFrom:], marker)
+		if relative < 0 {
+			break
+		}
+		dictAt := searchFrom + relative
+		streamMarker := []byte("stream\n")
+		streamRelative := bytes.Index(pdf[dictAt:], streamMarker)
+		if streamRelative < 0 {
+			t.Fatalf("%s image object has no stream", colorSpace)
+		}
+		streamAt := dictAt + streamRelative + len(streamMarker)
+		dictionary := string(pdf[dictAt:streamAt])
+		lengthAt := strings.Index(dictionary, "/Length ")
+		if lengthAt < 0 {
+			t.Fatalf("%s image object has no /Length", colorSpace)
+		}
+		var compressedLength int
+		if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &compressedLength); err != nil {
+			t.Fatalf("parse %s image stream length: %v", colorSpace, err)
+		}
+		if compressedLength < 0 || streamAt+compressedLength > len(pdf) {
+			t.Fatalf("%s image stream length %d exceeds PDF bounds", colorSpace, compressedLength)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(pdf[streamAt : streamAt+compressedLength]))
+		if err != nil {
+			t.Fatalf("open %s image FlateDecode stream: %v", colorSpace, err)
+		}
+		data, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode %s image stream: %v", colorSpace, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close %s image stream: %v", colorSpace, closeErr)
+		}
+		decoded = append(decoded, data)
+		searchFrom = streamAt + compressedLength
+	}
+	return decoded
+}
+
+func TestBuildRasterPagesPDFContentStreamLengthMatchesPayload(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface.Fill(color.RGBA{R: 255, A: 255})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF: %v", err)
+	}
+	header := []byte("4 0 obj\n")
+	objectStart := bytes.Index(pdf, header)
+	if objectStart < 0 {
+		t.Fatal("content stream object 4 is missing")
+	}
+	objectStart += len(header)
+	streamMarker := []byte("\nstream\n")
+	streamStart := bytes.Index(pdf[objectStart:], streamMarker)
+	if streamStart < 0 {
+		t.Fatal("content stream has no stream marker")
+	}
+	dictionary := string(pdf[objectStart : objectStart+streamStart])
+	var declaredLength int
+	if _, err := fmt.Sscanf(dictionary, "<< /Length %d >>", &declaredLength); err != nil {
+		t.Fatalf("parse content stream length from %q: %v", dictionary, err)
+	}
+	payloadStart := objectStart + streamStart + len(streamMarker)
+	endMarker := []byte("endstream\nendobj\n")
+	endOffset := payloadStart + declaredLength
+	if endOffset > len(pdf) || !bytes.HasPrefix(pdf[endOffset:], endMarker) {
+		t.Fatal("content stream /Length does not lead to its endstream/object markers")
+	}
+	want := "q\n2.000000 0 0 1.000000 0 0 cm\n/Im1 Do\nQ\n"
+	if got := string(pdf[payloadStart:endOffset]); got != want {
+		t.Fatalf("content stream payload = %q; want %q", got, want)
+	}
+}
+
+func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
+	first, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// image.RGBA stores premultiplied channels. Set the canonical 50%-alpha
+	// red sample directly so the fixture is independent of color-model rounding.
+	copy(first.RGBA().Pix[:4], []byte{128, 0, 0, 128})
+	if got := color.NRGBAModel.Convert(first.RGBA().At(0, 0)).(color.NRGBA); got != (color.NRGBA{R: 255, A: 128}) {
+		t.Fatalf("source alpha pixel = %+v; want full red at alpha 128", got)
+	}
+	second, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second.Fill(color.RGBA{B: 255, A: 255})
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := color.NRGBAModel.Convert(second.RGBA().At(x, y)).(color.NRGBA).A; got != 255 {
+				t.Fatalf("opaque fixture pixel (%d,%d) alpha = %d; want 255", x, y, got)
+			}
+		}
+	}
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
+		t.Fatalf("soft masks = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceRGB"); got != 2 {
+		t.Fatalf("color image objects = %d; want 2", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 1 {
+		t.Fatalf("soft-mask image objects = %d; want 1", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if got, want := rgbStreams[0], []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("first RGB image pixels = %v; want %v", got, want)
+	}
+	if got, want := rgbStreams[1], []byte{0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 255}; !bytes.Equal(got, want) {
+		t.Fatalf("second RGB image pixels = %v; want %v", got, want)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 {
+		t.Fatalf("decoded soft-mask streams = %d; want 1", len(maskStreams))
+	}
+	if got, want := maskStreams[0], []byte{128, 0, 0, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("decoded alpha mask = %v; want %v", got, want)
+	}
+}
+
+func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
+	transparent, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(transparent.RGBA().Pix[:4], []byte{128, 0, 0, 128})
+
+	opaque, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opaque.Fill(color.RGBA{G: 255, A: 255})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{transparent, opaque}, 1, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageResources := func(pageObject int, imageName string) (imageObject, contentObject int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourcePattern := fmt.Sprintf("/XObject << /%s ", imageName)
+		resourceAt := strings.Index(page, resourcePattern)
+		if resourceAt < 0 {
+			t.Fatalf("page %d has no %s resource: %s", pageObject, imageName, page)
+		}
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /%s %d 0 R", &imageName, &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		contentAt := strings.Index(page, "/Contents ")
+		if contentAt < 0 {
+			t.Fatalf("page %d has no content reference: %s", pageObject, page)
+		}
+		if _, err := fmt.Sscanf(page[contentAt:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page %d content reference: %v", pageObject, err)
+		}
+		return imageObject, contentObject
+	}
+
+	firstImage, firstContent := pageResources(3, "Im1")
+	secondImage, secondContent := pageResources(7, "Im2")
+	if firstImage != 5 || firstContent != 4 || secondImage != 9 || secondContent != 8 {
+		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 5/4 and 9/8", firstImage, firstContent, secondImage, secondContent)
+	}
+	if firstImage == secondImage {
+		t.Fatalf("pages unexpectedly share image object %d", firstImage)
+	}
+	if !strings.Contains(objectBody(firstImage), "/ColorSpace /DeviceRGB") ||
+		!strings.Contains(objectBody(firstImage), "/SMask 6 0 R") {
+		t.Fatalf("first page image does not reference its soft mask: %s", objectBody(firstImage))
+	}
+	if !strings.Contains(objectBody(6), "/ColorSpace /DeviceGray") {
+		t.Fatalf("first page soft mask is not DeviceGray: %s", objectBody(6))
+	}
+	if !strings.Contains(objectBody(secondImage), "/ColorSpace /DeviceRGB") ||
+		strings.Contains(objectBody(secondImage), "/SMask ") {
+		t.Fatalf("opaque second-page image has unexpected soft mask: %s", objectBody(secondImage))
+	}
+	if !strings.Contains(objectBody(firstContent), "/Im1 Do") ||
+		!strings.Contains(objectBody(secondContent), "/Im2 Do") {
+		t.Fatal("each page content stream must paint its own image resource")
+	}
+
+	startxrefAt := strings.LastIndex(string(pdf), "startxref\n")
+	if startxrefAt < 0 {
+		t.Fatal("PDF has no startxref marker")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[startxrefAt:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref offset: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+		t.Fatalf("startxref offset %d does not point to xref table", xrefOffset)
+	}
+	xrefLines := strings.Split(string(pdf[xrefOffset:]), "\n")
+	if len(xrefLines) < 12 || xrefLines[0] != "xref" || xrefLines[1] != "0 10" {
+		t.Fatalf("unexpected raster PDF xref header: first=%q second=%q", xrefLines[0], xrefLines[1])
+	}
+	for number := 1; number <= 9; number++ {
+		var offset, generation int
+		if _, err := fmt.Sscanf(xrefLines[number+2], "%d %d n", &offset, &generation); err != nil {
+			t.Fatalf("parse xref entry for object %d: %v", number, err)
+		}
+		if generation != 0 || offset < 0 || offset > len(pdf)-len(fmt.Sprintf("%d 0 obj\n", number)) {
+			t.Fatalf("invalid xref entry for object %d: offset=%d generation=%d", number, offset, generation)
+		}
+		wantHeader := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		if !bytes.Equal(pdf[offset:offset+len(wantHeader)], wantHeader) {
+			t.Fatalf("xref entry for object %d points to %q, want %q", number, pdf[offset:offset+len(wantHeader)], wantHeader)
+		}
+	}
+}
+
+func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
+	makePage := func(samples []byte) pdfVectorPage {
+		t.Helper()
+		pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+		// These are premultiplied RGBA bytes: a half-alpha primary color
+		// followed by an opaque secondary color.
+		copy(pixels.Pix, samples)
+		operation := graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1},
+		}
+		content, fonts, images, err := pdfContentOrderedWithImages(
+			[]paintEvent{{sequence: 1, image: &operation}},
+			2, 1, 2, 1,
+		)
+		if err != nil {
+			t.Fatalf("encode vector image samples: %v", err)
+		}
+		return pdfVectorPage{content: content, fonts: fonts, images: images}
+	}
+
+	pages := []pdfVectorPage{
+		makePage([]byte{128, 0, 0, 128, 0, 255, 0, 255}),
+		makePage([]byte{0, 0, 64, 64, 255, 255, 0, 255}),
+	}
+	pdf, err := buildVectorPagesPDF(pages, 2, 1)
+	if err != nil {
+		t.Fatalf("build vector PDF with transparent images: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := strings.Index(page, "/XObject << /Im1 ")
+		if resourceAt < 0 {
+			t.Fatalf("page %d has no Im1 XObject resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image object: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft mask: %v", imageObject, err)
+		}
+		if !strings.Contains(image, "/Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB") {
+			t.Fatalf("image object %d has invalid RGB image dictionary: %s", imageObject, image)
+		}
+		mask := objectBody(maskObject)
+		if !strings.Contains(mask, "/Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceGray") {
+			t.Fatalf("soft-mask object %d has invalid grayscale dictionary: %s", maskObject, mask)
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := pageImageAndMask(3)
+	secondImage, secondMask := pageImageAndMask(5)
+	if firstImage == secondImage || firstMask == secondMask {
+		t.Fatalf("page image resources are shared: images %d/%d, masks %d/%d", firstImage, secondImage, firstMask, secondMask)
+	}
+	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im1 Do") {
+		t.Fatal("both page content streams must paint their own image XObject")
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if got, want := rgbStreams[0], []byte{255, 0, 0, 0, 255, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("first page RGB samples = %v; want %v", got, want)
+	}
+	if got, want := rgbStreams[1], []byte{0, 0, 255, 255, 255, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("second page RGB samples = %v; want %v", got, want)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	wantAlphaStreams := [][]byte{
+		{128, 255},
+		{64, 255},
+	}
+	for page, got := range alphaStreams {
+		if want := wantAlphaStreams[page]; !bytes.Equal(got, want) {
+			t.Fatalf("page %d alpha samples = %v; want %v", page+1, got, want)
+		}
+	}
+}
+
+func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
+	if !strings.Contains(output.String(), " c\n") { t.Fatalf("PDF did not preserve cubic command: %s", output.String()) }
+	if strings.Contains(output.String(), " l\n") { t.Fatalf("PDF flattened native cubic into lines: %s", output.String()) }
+}
+
+func TestRenderPDFRejectsNilWriter(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	if _, err := RenderPDF(source, nil, Options{}); err == nil { t.Fatal("nil PDF writer accepted") }
+}
+func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
+	pdf := buildPDF([]byte("0 0 m\nf\n"), 10, 20)
+	for objectNumber := 1; objectNumber <= 4; objectNumber++ {
+		marker := []byte(fmt.Sprintf("%d 0 obj", objectNumber))
+		if !bytes.Contains(pdf, marker) { t.Fatalf("missing object %d", objectNumber) }
+	}
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 { t.Fatal("missing startxref") }
+	var offset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &offset); err != nil { t.Fatal(err) }
+	if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], []byte("xref\n")) { t.Fatalf("startxref offset %d does not point to xref", offset) }
+}
+
+func TestPDFFormatMatrixNumberCanonicalizesZero(t *testing.T) {
+	for _, value := range []float64{0, math.Copysign(0, -1)} {
+		if got := pdfFormatMatrixNumber(value); got != "0" {
+			t.Errorf("pdfFormatMatrixNumber(%v) = %q; want canonical zero", value, got)
+		}
+	}
+	if got := pdfFormatMatrixNumber(0.5); got != "0.500000" {
+		t.Errorf("pdfFormatMatrixNumber(0.5) = %q; want 0.500000", got)
+	}
+}
+
+func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 10 20 30 40
+2 setlinewidth 0 0 1 setrgbcolor newpath 12 30 moveto 28 30 lineto stroke
+`)
+	var output bytes.Buffer
+	_, err := RenderPDF(source, &output, Options{Width: 40, Height: 10})
+	if err != nil { t.Fatal(err) }
+	pdf := output.String()
+	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "4.000000 5.000000 m", "36.000000 5.000000 l"} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
+	}
+}
+
+type shortWriteWriter struct{}
+
+func (shortWriteWriter) Write(data []byte) (int, error) {
+	if len(data) == 0 {
+		return 0, nil
+	}
+	return len(data) / 2, nil
+}
+
+type failingWriter struct {
+	err error
+}
+
+func (writer failingWriter) Write([]byte) (int, error) {
+	return 0, writer.err
+}
+
+func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	writeErr := errors.New("destination unavailable")
 	tests := []struct {
-		name       string
-		inner      []Point
-		wantFilled bool
+		name string
+		run  func(io.Writer) error
+	}{
+		{name: "PNG", run: func(writer io.Writer) error {
+			_, err := RenderPNG(source, writer, Options{})
+			return err
+		}},
+		{name: "JPEG", run: func(writer io.Writer) error {
+			_, err := RenderJPEG(source, writer, 80, color.White, Options{})
+			return err
+		}},
+		{name: "SVG", run: func(writer io.Writer) error {
+			_, err := RenderSVG(source, writer, Options{})
+			return err
+		}},
+		{name: "PDF", run: func(writer io.Writer) error {
+			_, err := RenderPDF(source, writer, Options{})
+			return err
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := test.run(failingWriter{err: writeErr}); !errors.Is(err, writeErr) {
+				t.Fatalf("render error = %v; want wrapped writer error %v", err, writeErr)
+			}
+		})
+	}
+}
+
+func TestRenderRasterBackendsReportShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	if _, err := RenderPNG(source, shortWriteWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
+		t.Errorf("RenderPNG short-write error = %v; want io.ErrShortWrite", err)
+	}
+	if _, err := RenderJPEG(source, shortWriteWriter{}, 80, color.White, Options{}); !errors.Is(err, io.ErrShortWrite) {
+		t.Errorf("RenderJPEG short-write error = %v; want io.ErrShortWrite", err)
+	}
+}
+
+func TestRenderSVGReportsShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	_, err := RenderSVG(source, shortWriteWriter{}, Options{})
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
+	}
+}
+
+func TestRenderPDFReportsShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	_, err := RenderPDF(source, shortWriteWriter{}, Options{})
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
+	}
+}
+
+func TestRenderVectorBackendsAcceptBezierCurves(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 32\nnewpath 2 20 moveto 2 2 20 2 20 20 curveto stroke\n")
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(curveto): %v", err) }
+	if !strings.Contains(svg.String(), " C ") { t.Fatalf("SVG curve was not preserved as a native cubic path command: %s", svg.String()) }
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(curveto): %v", err) }
+	if !strings.Contains(pdf.String(), " c\n") { t.Fatalf("PDF curve was not preserved as a native cubic path command: %s", pdf.String()) }
+}
+
+func TestRenderEvenOddFillAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath
+1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath
+3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
+1 0 0 setrgbcolor eofill
+`)
+	surface, _, err := Render(source, Options{})
+	if err != nil { t.Fatalf("Render(eofill): %v", err) }
+	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("raster ring pixel = %+v; want opaque red", got) }
+	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 { t.Fatalf("raster hole pixel = %+v; want transparent", got) }
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(eofill): %v", err) }
+	if !strings.Contains(svg.String(), `fill-rule="evenodd"`) { t.Fatalf("SVG did not preserve even-odd fill rule: %s", svg.String()) }
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(eofill): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatalf("read PDF content operators: %v", err) }
+	if !containsString(operators, "f*") { t.Fatalf("PDF did not emit even-odd fill operator: %s", pdf.String()) }
+	if containsString(operators, "f") { t.Fatalf("PDF unexpectedly emitted nonzero fill operator: %v", operators) }
+}
+
+func TestVectorBackendsPreserveStrokeLineCap(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 10\n4 setlinewidth 2 setlinecap newpath 3 5 moveto 8 5 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{}); err!=nil { t.Fatal(err) }
+	if !strings.Contains(svg.String(),`stroke-linecap="square"`) { t.Fatalf("SVG omitted square line cap: %s",svg.String()) }
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{}); err!=nil { t.Fatal(err) }
+	operators,err:=pdfContentOperators(pdf.String()); if err!=nil { t.Fatal(err) }
+	if !containsOperatorSequence(operators,"2","J") { t.Fatalf("PDF omitted square line cap operator: %v",operators) }
+}
+
+
+func TestVectorBackendsPreserveStrokeLineJoin(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 16 12\n4 setlinewidth 2 setlinejoin newpath 3 8 moveto 8 3 lineto 13 8 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String(),`stroke-linejoin="bevel"`){t.Fatalf("SVG omitted bevel line join: %s",svg.String())}
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	operators,err:=pdfContentOperators(pdf.String());if err!=nil{t.Fatal(err)}
+	if !containsOperatorSequence(operators,"2","j"){t.Fatalf("PDF omitted bevel line join operator: %v",operators)}
+}
+
+func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if strings.Contains(svg.String(),`stroke-dasharray=`) || !strings.Contains(svg.String(),`M 2.000000 6.000000 L 4.000000 6.000000 M 6.000000 6.000000 L 9.000000 6.000000`) { t.Fatalf("SVG did not preserve explicit dash runs: %s",svg.String()) }
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`) || !strings.Contains(pdf.String(),"2.000000 6.000000 m\n4.000000 6.000000 l\n6.000000 6.000000 m\n9.000000 6.000000 l") { t.Fatalf("PDF did not preserve explicit dash runs: %s",pdf.String()) }
+}
+
+func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 24 10\n2 1 scale [2 2] 0 setdash newpath 1 4 moveto 11 4 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String(),`M 2.000000 6.000000 L 6.000000 6.000000 M 10.000000 6.000000 L 14.000000 6.000000`) { t.Fatalf("SVG dash runs ignored nonuniform CTM: %s",svg.String()) }
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(pdf.String(),"2.000000 6.000000 m\n6.000000 6.000000 l\n10.000000 6.000000 m\n14.000000 6.000000 l") { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
+}
+
+func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 24\n2 setlinewidth [5 3] 0 setdash newpath 2 18 moveto 2 0 28 0 28 18 curveto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String()," C "){t.Fatalf("SVG dashed curve was flattened to line segments: %s",svg.String())}
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(pdf.String()," c\n"){t.Fatalf("PDF dashed curve was flattened to line segments: %s",pdf.String())}
+}
+
+func TestVectorDashRunsPreserveOddPatternAndNegativePhaseAcrossCurves(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 32 24\n2 setlinewidth [5 3 2] -1.5 setdash newpath 2 18 moveto 2 0 28 0 28 18 curveto 2 12 moveto 2 6 28 6 28 12 curveto stroke\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG with odd dash pattern and negative phase: %v", err)
+	}
+	svgSource := svg.String()
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted a native dash array instead of explicit user-space runs: %s", svgSource)
+	}
+	svgCurves := strings.Count(svgSource, " C ")
+	if svgCurves < 2 {
+		t.Fatalf("SVG retained only %d cubic dash runs; want multiple runs across both subpaths: %s", svgCurves, svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF with odd dash pattern and negative phase: %v", err)
+	}
+	pdfSource := pdf.String()
+	pdfCurves := strings.Count(pdfSource, " c\n")
+	if pdfCurves < 2 {
+		t.Fatalf("PDF retained only %d cubic dash runs; want multiple runs across both subpaths: %s", pdfCurves, pdfSource)
+	}
+	if pdfCurves != svgCurves {
+		t.Fatalf("SVG/PDF cubic dash-run counts differ: SVG=%d PDF=%d", svgCurves, pdfCurves)
+	}
+	if strings.Contains(pdfSource, "[5.000000 3.000000 2.000000] -1.500000 d") {
+		t.Fatalf("PDF emitted an unexpanded native dash operator: %s", pdfSource)
+	}
+}
+
+
+func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
+    source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A&<) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+    var output bytes.Buffer
+    if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+    svg := output.String()
+    firstPath := strings.Index(svg, "<path")
+    textIndex := strings.Index(svg, "<text")
+    escapedText := strings.Index(svg, "A&amp;&lt;")
+    secondPath := strings.LastIndex(svg, "<path")
+    if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex || escapedText < textIndex {
+        t.Fatalf("SVG paint order or XML escaping is incorrect: %s", svg)
+    }
+    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000 0.000000 -0.000000 0.012000 10.000000 80.000000)`} {
+        if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
+    }
+}
+
+
+func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A<&) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil { t.Fatal(err) }
+	pdf := output.String()
+	firstPath := strings.Index(pdf, " m\n")
+	textIndex := strings.Index(pdf, "BT\n/F1 1000 Tf")
+	secondPath := strings.LastIndex(pdf, " m\n")
+	if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex { t.Fatalf("PDF path/text paint order is incorrect: %s", pdf) }
+	for _, fragment := range []string{"/Font << /F1 5 0 R >>", "/Subtype /Type1 /BaseFont /Helvetica /Encoding /StandardEncoding", "BT\n/F1 1000 Tf", "<413c26> Tj", "10.000000 80.000000 Tm"} {
+		if !strings.Contains(strings.ToLower(pdf), strings.ToLower(fragment)) { t.Errorf("PDF missing %q (hex text comparison is case-insensitive): %s", fragment, pdf) }
+	}
+}
+
+func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
+	for _, name := range []string{"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique", "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"} {
+		if got, ok := pdfBaseFont(name); !ok || got != name { t.Errorf("pdfBaseFont(%q) = %q, %v", name, got, ok) }
+	}
+	if _, ok := pdfBaseFont("UnknownFont"); ok { t.Fatal("unknown font unexpectedly mapped to a PDF base font") }
+	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "UnknownFont"}}}, 10, 10, 10, 10); err == nil { t.Fatal("unsupported PDF font was accepted") }
+	if _, _, err := pdfContentOrdered([]paintEvent{{text: &graphics.TextOperation{FontName: "Helvetica", Origin: graphics.Point{X: math.NaN()}}}}, 10, 10, 10, 10); err == nil { t.Fatal("non-finite text origin was accepted") }
+}
+
+
+func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 30\n/Helvetica findfont 12 scalefont setfont\n1 0 0 setrgbcolor 4 18 moveto (A) show\n%%EOF\n")
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG: %v", err) }
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	pngPixels := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			_, _, _, alpha := pngImage.At(x,y).RGBA()
+			if alpha != 0 { pngPixels++ }
+		}
+	}
+	if pngPixels == 0 { t.Fatal("PNG contains no rendered text pixels") }
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil { t.Fatalf("RenderJPEG: %v", err) }
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil { t.Fatalf("decode JPEG: %v", err) }
+	jpegPixels := 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			r, g, b, _ := jpegImage.At(x,y).RGBA()
+			if r < 0xf000 || g < 0xf000 || b < 0xf000 { jpegPixels++ }
+		}
+	}
+	if jpegPixels == 0 { t.Fatal("JPEG contains no rendered text pixels") }
+}
+
+
+func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
+ source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\nnewpath 3 3 moveto 4 3 lineto stroke\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\nnewpath 3 4 moveto 4 4 lineto stroke\n%%EOF\n")
+ var pngOutput bytes.Buffer;if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
+ decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
+ if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("top-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(1,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("top-right=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(0,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("bottom-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("bottom-right=%+v",got)}
+ var jpegOutput bytes.Buffer
+ if _,err:=RenderJPEG(source,&jpegOutput,90,color.White,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
+ if decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));err!=nil||decodedJPEG.Bounds().Dx()!=2||decodedJPEG.Bounds().Dy()!=2{t.Fatalf("JPEG image decode: bounds=%v err=%v",func() image.Rectangle {if decodedJPEG==nil{return image.Rectangle{}};return decodedJPEG.Bounds()}(),err)}
+ var svgOutput,pdfOutput bytes.Buffer
+ if _,err:=RenderSVG(source,&svgOutput,Options{});err!=nil{t.Fatalf("RenderSVG: %v",err)}
+ var svgDocument struct {
+  Images []struct {
+   Href string `xml:"href,attr"`
+   Transform string `xml:"transform,attr"`
+   Width int `xml:"width,attr"`
+   Height int `xml:"height,attr"`
+  } `xml:"image"`
+ }
+ if err:=xml.Unmarshal(svgOutput.Bytes(),&svgDocument);err!=nil{t.Fatalf("SVG XML is invalid: %v",err)}
+ if len(svgDocument.Images)!=1{t.Fatalf("SVG image count=%d; want 1: %s",len(svgDocument.Images),svgOutput.String())}
+ imageElement:=svgDocument.Images[0]
+ if imageElement.Width!=2||imageElement.Height!=2||imageElement.Transform==""{t.Fatalf("SVG image geometry=%+v",imageElement)}
+ const dataPrefix="data:image/png;base64,"
+ if !strings.HasPrefix(imageElement.Href,dataPrefix){t.Fatalf("SVG image href=%q; want embedded PNG data URI",imageElement.Href)}
+ imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
+ embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
+ // The embedded PNG retains decoded image samples. Its affine matrix
+ // controls placement and does not rewrite the resource's pixel rows.
+ if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left source pixel=%+v; want white",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG bottom-left source pixel=%+v; want black",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v; want gray 128",got)}
+ if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
+ pdfBytes:=pdfOutput.Bytes()
+ for _,fragment:=range []string{"/XObject << /Im1 ","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode"} {
+  if !bytes.Contains(pdfBytes,[]byte(fragment)){t.Fatalf("PDF missing %q: %s",fragment,pdfBytes)}
+ }
+ imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
+ if imageMarker<0{t.Fatalf("PDF image object missing: %s",pdfBytes)}
+ // Resolve the /Im1 resource reference instead of assuming an indirect
+ // object number. ExtGState, font, and image resources share the same
+ // document-wide object-number allocator.
+ const imageReference="/XObject << /Im1 "
+ referenceStart:=bytes.Index(pdfBytes,[]byte(imageReference))
+ if referenceStart<0{t.Fatalf("PDF image resource reference missing: %s",pdfBytes)}
+ var referencedImageObject int
+ if _,err:=fmt.Sscanf(string(pdfBytes[referenceStart+len(imageReference):]),"%d 0 R",&referencedImageObject);err!=nil||referencedImageObject<=0{t.Fatalf("invalid PDF image resource reference: %v",err)}
+ objectHeader:=[]byte(fmt.Sprintf("\n%d 0 obj\n",referencedImageObject))
+ if !bytes.Contains(pdfBytes,objectHeader){t.Fatalf("PDF /Im1 references missing object %d",referencedImageObject)}
+ imageObjectHeader:=bytes.LastIndex(pdfBytes[:imageMarker],objectHeader)
+ if imageObjectHeader<0{t.Fatalf("PDF /Im1 object %d is not the image object",referencedImageObject)}
+
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\n"))
+ if streamMarker<0{t.Fatalf("PDF image stream missing: %s",pdfBytes)}
+ streamStart:=imageMarker+streamMarker+len("stream\n")
+ streamEndRelative:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
+ if streamEndRelative<0{t.Fatalf("PDF image stream terminator missing")}
+ reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEndRelative]));if err!=nil{t.Fatalf("open PDF image zlib stream: %v",err)}
+ decodedGray,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
+ wantGray:=[]byte{255,0,0,128}
+ if !bytes.Equal(decodedGray,wantGray){t.Fatalf("PDF grayscale image samples=%v; want %v",decodedGray,wantGray)}
+ firstPath:=bytes.Index(pdfBytes,[]byte(" m\n"))
+ imagePaint:=bytes.Index(pdfBytes,[]byte("/Im1 Do"))
+ lastPath:=bytes.LastIndex(pdfBytes,[]byte(" m\n"))
+ if firstPath<0||imagePaint<=firstPath||lastPath<=imagePaint{t.Fatalf("PDF image/vector paint order is wrong: %s",pdfBytes)}
+}
+
+
+func TestRenderEPSDifferentImageResourcesAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 1 1
+%%Page: 1 1
+1 1 8 [1 0 0 -1 0 1] <80> image
+showpage
+%%Page: 2 2
+1 1 8 [1 0 0 -1 0 1] <40> image
+showpage
+%%EOF
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	const prefix = "data:image/png;base64,"
+	wantSamples := []uint8{128, 64}
+	for pageIndex, page := range svgPages {
+		var document struct {
+			Images []struct {
+				Href string `xml:"href,attr"`
+			} `xml:"g>image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
+		}
+		if len(document.Images) != 1 || !strings.HasPrefix(document.Images[0].Href, prefix) {
+			t.Fatalf("SVG page %d image resources = %+v; want one embedded PNG: %s",
+				pageIndex+1, document.Images, page)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image: %v", pageIndex+1, err)
+		}
+		embedded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d PNG: %v", pageIndex+1, err)
+		}
+		if got := color.GrayModel.Convert(embedded.At(0, 0)).(color.Gray).Y; got != wantSamples[pageIndex] {
+			t.Errorf("SVG page %d image sample = %d; want %d", pageIndex+1, got, wantSamples[pageIndex])
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want separate resources for different samples", got)
+	}
+	// XObject resource names are page-local. Both pages legitimately call
+	// their sole image /Im1 even though the referenced image objects differ.
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF /Im1 paint command count = %d; want one placement on each page", got)
+	}
+	if strings.Contains(pdf, "/Im2 Do") {
+		t.Fatalf("PDF unexpectedly uses a document-global /Im2 resource name: %s", pdf)
+	}
+	readObjectBody := func(objectNumber int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", objectNumber)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj", objectNumber)
+		}
+		return pdf[start : start+end]
+	}
+	readImageReference := func(pageObject int) int {
+		t.Helper()
+		body := readObjectBody(pageObject)
+		reference := strings.Index(body, "/Im1 ")
+		if reference < 0 {
+			t.Fatalf("PDF page object %d has no page-local /Im1 resource: %s", pageObject, body)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(body[reference:], "/Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse PDF page %d /Im1 reference: %v", pageObject, err)
+		}
+		return imageObject
+	}
+	firstImageObject := readImageReference(3)
+	secondImageObject := readImageReference(5)
+	if firstImageObject == secondImageObject {
+		t.Fatalf("different image samples on separate pages share image object %d", firstImageObject)
+	}
+	for _, contentObject := range []int{4, 6} {
+		if got := strings.Count(readObjectBody(contentObject), "/Im1 Do"); got != 1 {
+			t.Fatalf("PDF content object %d /Im1 paint count = %d; want 1", contentObject, got)
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 2 || !bytes.Equal(grayStreams[0], []byte{128}) || !bytes.Equal(grayStreams[1], []byte{64}) {
+		t.Fatalf("PDF grayscale image samples = %v; want separate [128] and [64] streams", grayStreams)
+	}
+}
+
+func TestRenderEPSIdenticalImageResourcesAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 1 1
+%%Page: 1 1
+1 1 8 [1 0 0 -1 0 1] <80> image
+showpage
+%%Page: 2 2
+1 1 8 [1 0 0 -1 0 1] <80> image
+showpage
+%%EOF
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	const prefix = "data:image/png;base64,"
+	for pageIndex, page := range svgPages {
+		var document struct {
+			Images []struct {
+				Href string `xml:"href,attr"`
+			} `xml:"g>image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
+		}
+		if len(document.Images) != 1 || !strings.HasPrefix(document.Images[0].Href, prefix) {
+			t.Fatalf("SVG page %d image resources = %+v; want one embedded PNG: %s",
+				pageIndex+1, document.Images, page)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image: %v", pageIndex+1, err)
+		}
+		embedded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d PNG: %v", pageIndex+1, err)
+		}
+		if got := color.GrayModel.Convert(embedded.At(0, 0)).(color.Gray).Y; got != 128 {
+			t.Errorf("SVG page %d image sample = %d; want 128", pageIndex+1, got)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 1 {
+		t.Fatalf("PDF image XObject count = %d; want one shared resource for identical page samples", got)
+	}
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF image paint count = %d; want one placement on each page", got)
+	}
+	readImageReference := func(objectNumber int) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF page object %d is missing", objectNumber)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page object %d has no endobj", objectNumber)
+		}
+		body := pdf[start : start+end]
+		reference := strings.Index(body, "/Im1 ")
+		if reference < 0 {
+			t.Fatalf("PDF page object %d has no /Im1 resource: %s", objectNumber, body)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(string(body[reference:]), "/Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse PDF page %d image reference: %v", objectNumber, err)
+		}
+		return imageObject
+	}
+	firstImageObject := readImageReference(3)
+	secondImageObject := readImageReference(5)
+	if firstImageObject != secondImageObject {
+		t.Fatalf("identical image on separate pages references objects %d and %d; want shared object",
+			firstImageObject, secondImageObject)
+	}
+}
+
+func TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 4 4
+0 0 1 setrgbcolor 0 0 4 4 rectfill
+1 1 8 [1 0 0 1 1 1] <ff0000> false 3 colorimage
+0 1 0 setrgbcolor 1 1 1 1 rectfill
+%%EOF
+`)
+
+	var rasterOutput bytes.Buffer
+	if _, err := RenderPNG(source, &rasterOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(rasterOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	greenPixels, redPixels := 0, 0
+	for y := raster.Bounds().Min.Y; y < raster.Bounds().Max.Y; y++ {
+		for x := raster.Bounds().Min.X; x < raster.Bounds().Max.X; x++ {
+			got := color.RGBAModel.Convert(raster.At(x, y)).(color.RGBA)
+			if got == (color.RGBA{G: 255, A: 255}) {
+				greenPixels++
+			}
+			if got == (color.RGBA{R: 255, A: 255}) {
+				redPixels++
+			}
+		}
+	}
+	if greenPixels == 0 || redPixels != 0 {
+		t.Fatalf("raster compositing found %d final green pixels and %d exposed red image pixels; want green vector to cover the red image", greenPixels, redPixels)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var paintOrder []string
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG paint order: %v", tokenErr)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		switch start.Name.Local {
+		case "path", "image":
+			paintOrder = append(paintOrder, start.Name.Local)
+		}
+	}
+	if len(paintOrder) != 3 || paintOrder[0] != "path" || paintOrder[1] != "image" || paintOrder[2] != "path" {
+		t.Fatalf("SVG vector/image paint order = %v; want [path image path]: %s", paintOrder, svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	blueFill := strings.Index(pdf, "0.000000 0.000000 1.000000 rg")
+	imagePaint := strings.Index(pdf, "/Im1 Do")
+	greenFill := strings.Index(pdf, "0.000000 1.000000 0.000000 rg")
+	if blueFill < 0 || imagePaint <= blueFill || greenFill <= imagePaint {
+		t.Fatalf("PDF vector/image/vector paint order is wrong: blue=%d image=%d green=%d; %s",
+			blueFill, imagePaint, greenFill, pdf)
+	}
+}
+
+func TestRenderEPSImagePaintOrderAgreesAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 1
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+1 1 8 [1 0 0 1 0 0] { <00> } { <00> } { <ff> } true 3 colorimage
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(rasterImage.At(0, 0)).(color.RGBA); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("raster final pixel = %+v; want blue from the second image paint", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Href string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 2 {
+		t.Fatalf("SVG image count = %d; want 2: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	const prefix = "data:image/png;base64,"
+	wantSVG := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+	for index, element := range svgDocument.Images {
+		if !strings.HasPrefix(element.Href, prefix) {
+			t.Fatalf("SVG image %d href = %q; want embedded PNG", index, element.Href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(element.Href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG image %d: %v", index, decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG image %d PNG: %v", index, decodeErr)
+		}
+		if got := color.RGBAModel.Convert(embedded.At(0, 0)).(color.RGBA); got != wantSVG[index] {
+			t.Errorf("SVG image %d pixel = %+v; want %+v in paint order", index, got, wantSVG[index])
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	firstPaint := strings.Index(pdf, "/Im1 Do")
+	secondPaint := strings.Index(pdf, "/Im2 Do")
+	if firstPaint < 0 || secondPaint <= firstPaint {
+		t.Fatalf("PDF image paint order is not red then blue: Im1 at %d, Im2 at %d", firstPaint, secondPaint)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 2 {
+		t.Fatalf("PDF RGB image resource count = %d; want 2", len(pdfSamples))
+	}
+	wantPDF := [][]byte{{255, 0, 0}, {0, 0, 255}}
+	for index, want := range wantPDF {
+		if !bytes.Equal(pdfSamples[index], want) {
+			t.Errorf("PDF image resource %d RGB = %v; want %v", index, pdfSamples[index], want)
+		}
+	}
+}
+
+func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
+		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(planar colorimage): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	wantPixels := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}}
+	for x, want := range wantPixels {
+		if got := color.RGBAModel.Convert(decodedPNG.At(x, 0)).(color.RGBA); got != want {
+			t.Fatalf("PNG pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.Black, Options{}); err != nil {
+		t.Fatalf("RenderJPEG(planar colorimage): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if decodedJPEG.Bounds().Dx() != 3 || decodedJPEG.Bounds().Dy() != 1 {
+		t.Fatalf("JPEG bounds = %v; want 3x1", decodedJPEG.Bounds())
+	}
+	var channelTotals [3]int
+	for x := 0; x < 3; x++ {
+		r, g, b, _ := decodedJPEG.At(x, 0).RGBA()
+		channelTotals[0] += int(r >> 8)
+		channelTotals[1] += int(g >> 8)
+		channelTotals[2] += int(b >> 8)
+	}
+	for channel, total := range channelTotals {
+		if total < 150 || total > 360 {
+			t.Fatalf("JPEG channel %d total = %d; want preserved RGB color content", channel, total)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(planar colorimage): %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Href string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode embedded SVG PNG: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("parse embedded SVG PNG: %v", err)
+	}
+	for x, want := range wantPixels {
+		if got := color.RGBAModel.Convert(embeddedPNG.At(x, 0)).(color.RGBA); got != want {
+			t.Fatalf("embedded SVG PNG pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(planar colorimage): %v", err)
+	}
+	pdfBytes := pdfOutput.Bytes()
+	pdfText := pdfOutput.String()
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 3 /Height 1 /ColorSpace /DeviceRGB") ||
+		!strings.Contains(pdfText, "/Im1 Do") {
+		t.Fatalf("PDF planar RGB image resource is missing: %s", pdfText)
+	}
+	imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
+	if imageMarker < 0 {
+		t.Fatal("PDF image object is missing")
+	}
+	streamMarker := bytes.Index(pdfBytes[imageMarker:], []byte("stream\n"))
+	if streamMarker < 0 {
+		t.Fatalf("PDF image stream is missing: %s", pdfText)
+	}
+	streamStart := imageMarker + streamMarker + len("stream\n")
+	streamEnd := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+	if streamEnd < 0 {
+		t.Fatalf("PDF image stream terminator is missing: %s", pdfText)
+	}
+	reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart : streamStart+streamEnd]))
+	if err != nil {
+		t.Fatalf("open PDF RGB image stream: %v", err)
+	}
+	pdfRGB, err := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if err != nil {
+		t.Fatalf("decode PDF RGB image stream: %v", err)
+	}
+	if closeErr != nil {
+		t.Fatalf("close PDF RGB image stream: %v", closeErr)
+	}
+	wantRGB := []byte{255, 0, 0, 0, 255, 0, 0, 0, 255}
+	if !bytes.Equal(pdfRGB, wantRGB) {
+		t.Fatalf("PDF RGB samples = %v; want %v", pdfRGB, wantRGB)
+	}
+}
+
+func TestRenderEPSChunkyColorImageRowsAcrossBackends(t *testing.T) {
+	// The source samples are stored in PostScript image-space row order.
+	// Raster delivery flips the image-space Y axis; SVG/PDF retain the source
+	// sample order and express that orientation in their image transforms.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 3 2\n" +
+		"3 2 8 [1 0 0 1 0 0] <ff000000ff000000ffffff0000ffffff00ff> false 3 colorimage\n" +
+		"%%EOF\n")
+
+	sourceRows := [][]color.RGBA{
+		{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}},
+		{{R: 255, G: 255, A: 255}, {G: 255, B: 255, A: 255}, {R: 255, B: 255, A: 255}},
+	}
+	rasterRows := [][]color.RGBA{sourceRows[1], sourceRows[0]}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(chunky colorimage): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decodedPNG.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range rasterRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(chunky colorimage): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if got := svgImage.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range sourceRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(chunky colorimage): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
+	}
+	var wantPDF []byte
+	for _, row := range sourceRows {
+		for _, pixel := range row {
+			wantPDF = append(wantPDF, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(pdfSamples[0], wantPDF) {
+		t.Fatalf("PDF RGB samples = %v; want source image-space samples %v", pdfSamples[0], wantPDF)
+	}
+}
+
+func TestRenderEPSChunkyColorImageRowPaddingAcrossBackends(t *testing.T) {
+	// Three RGB pixels at one bit per component occupy nine bits per row.
+	// Each PostScript image row is padded independently to two bytes.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 3 2\n" +
+		"3 2 1 [1 0 0 1 0 0] <88807700> false 3 colorimage\n" +
+		"%%EOF\n")
+	sourceRows := [][]color.RGBA{
+		{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}},
+		{{G: 255, B: 255, A: 255}, {R: 255, B: 255, A: 255}, {R: 255, G: 255, A: 255}},
+	}
+	rasterRows := [][]color.RGBA{sourceRows[1], sourceRows[0]}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(padded chunky colorimage): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decodedPNG.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range rasterRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(padded chunky colorimage): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if got := svgImage.Bounds().Size(); got != image.Pt(3, 2) {
+		t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", got)
+	}
+	for y, row := range sourceRows {
+		for x, want := range row {
+			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(padded chunky colorimage): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
+	}
+	var wantPDF []byte
+	for _, row := range sourceRows {
+		for _, pixel := range row {
+			wantPDF = append(wantPDF, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(pdfSamples[0], wantPDF) {
+		t.Fatalf("PDF RGB samples = %v; want decoded source samples %v", pdfSamples[0], wantPDF)
+	}
+}
+
+func TestRenderEPSPlanarColorImageProcedureChunksAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name string
+		blueSource string
+	}{
+		{name: "three procedure sources", blueSource: "{ <0000> }"},
+		{name: "mixed procedure and string sources", blueSource: "<00000000>"},
+	}
+	wantPixels := []color.RGBA{
+		{R:255,A:255}, {G:255,A:255},
+		{R:255,A:255}, {G:255,A:255},
+	}
+	wantRGB := []byte{255,0,0, 0,255,0, 255,0,0, 0,255,0}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 2 2\n2 2 8 [1 0 0 1 0 0] { <ff00> } { <00ff> } %s true 3 colorimage\n%%%%EOF\n", test.blueSource))
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if decodedPNG.Bounds().Dx() != 2 || decodedPNG.Bounds().Dy() != 2 {
+				t.Fatalf("PNG bounds = %v; want 2x2", decodedPNG.Bounds())
+			}
+			for i, want := range wantPixels {
+				got := color.RGBAModel.Convert(decodedPNG.At(i%2, i/2)).(color.RGBA)
+				if got != want {
+					t.Fatalf("PNG pixel (%d,%d) = %+v; want %+v", i%2, i/2, got, want)
+				}
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.Black, Options{}); err != nil {
+				t.Fatalf("RenderJPEG: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			if decodedJPEG.Bounds().Dx() != 2 || decodedJPEG.Bounds().Dy() != 2 {
+				t.Fatalf("JPEG bounds = %v; want 2x2", decodedJPEG.Bounds())
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument struct {
+				Images []struct {
+					Href string `xml:"href,attr"`
+				} `xml:"image"`
+			}
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+			}
+			const dataPrefix = "data:image/png;base64,"
+			if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+				t.Fatalf("SVG href = %q; want embedded PNG", svgDocument.Images[0].Href)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+			if err != nil {
+				t.Fatalf("decode SVG PNG: %v", err)
+			}
+			embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode embedded PNG: %v", err)
+			}
+			for i, want := range wantPixels {
+				got := color.RGBAModel.Convert(embeddedPNG.At(i%2, i/2)).(color.RGBA)
+				if got != want {
+					t.Fatalf("SVG pixel (%d,%d) = %+v; want %+v", i%2, i/2, got, want)
+				}
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdfBytes := pdfOutput.Bytes()
+			if !strings.Contains(pdfOutput.String(), "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") {
+				t.Fatalf("PDF image dictionary does not describe a 2x2 DeviceRGB image: %s", pdfOutput.String())
+			}
+			imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
+			if imageMarker < 0 {
+				t.Fatalf("PDF image object missing: %s", pdfOutput.String())
+			}
+			streamMarker := bytes.Index(pdfBytes[imageMarker:], []byte("stream\n"))
+			if streamMarker < 0 {
+				t.Fatalf("PDF image stream missing: %s", pdfOutput.String())
+			}
+			streamStart := imageMarker + streamMarker + len("stream\n")
+			streamEnd := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+			if streamEnd < 0 {
+				t.Fatalf("PDF image stream terminator missing: %s", pdfOutput.String())
+			}
+			reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart : streamStart+streamEnd]))
+			if err != nil {
+				t.Fatalf("open PDF RGB stream: %v", err)
+			}
+			pdfRGB, err := io.ReadAll(reader)
+			closeErr := reader.Close()
+			if err != nil {
+				t.Fatalf("decode PDF RGB stream: %v", err)
+			}
+			if closeErr != nil {
+				t.Fatalf("close PDF RGB stream: %v", closeErr)
+			}
+			if !bytes.Equal(pdfRGB, wantRGB) {
+				t.Fatalf("PDF RGB samples = %v; want %v", pdfRGB, wantRGB)
+			}
+		})
+	}
+}
+
+func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name string
+		bits int
+		red, green, blue string
+		want [][]color.RGBA
 	}{
 		{
-			name: "nested contours with same winding remain filled",
-			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
-			wantFilled: true,
+			name: "one-bit two-row component alignment", bits: 1,
+			red: "a040", green: "40a0", blue: "c020",
+			// PostScript image sample rows advance in image-space Y (upward),
+			// so the second source row appears first in the top-down raster.
+			want: [][]color.RGBA{
+				{{G:255,A:255},{R:255,A:255},{G:255,B:255,A:255}},
+				{{R:255,B:255,A:255},{G:255,B:255,A:255},{R:255,A:255}},
+			},
 		},
 		{
-			name: "oppositely wound inner contour creates a hole",
-			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
-			wantFilled: false,
+			name: "two-bit two-row component alignment", bits: 2,
+			red: "18e4", green: "e418", blue: "708c",
+			want: [][]color.RGBA{
+				{{R:255,B:170,A:255},{R:170,G:85,A:255},{R:85,G:170,B:255,A:255}},
+				{{G:255,B:85,A:255},{R:85,G:170,B:255,A:255},{R:170,G:85,A:255}},
+			},
+		},
+		{
+			name: "four-bit two-row component alignment", bits: 4,
+			red: "f0801230", green: "0480cde0", blue: "1230f800",
+			want: [][]color.RGBA{
+				{{R:17,G:204,B:255,A:255},{R:34,G:221,B:136,A:255},{R:51,G:238,A:255}},
+				{{R:255,B:17,A:255},{G:68,B:34,A:255},{R:136,G:136,B:51,A:255}},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 3 2\n3 2 %d [1 0 0 1 0 0] <%s> <%s> <%s> true 3 colorimage\n%%%%EOF\n",
+				test.bits, test.red, test.green, test.blue))
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if decodedPNG.Bounds().Dx() != 3 || decodedPNG.Bounds().Dy() != 2 {
+				t.Fatalf("PNG bounds = %v; want 3x2", decodedPNG.Bounds())
+			}
+			for y, row := range test.want {
+				for x, want := range row {
+					got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
+					if got != want {
+						t.Fatalf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+					}
+				}
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.Black, Options{}); err != nil {
+				t.Fatalf("RenderJPEG: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			if decodedJPEG.Bounds().Dx() != 3 || decodedJPEG.Bounds().Dy() != 2 {
+				t.Fatalf("JPEG bounds = %v; want 3x2", decodedJPEG.Bounds())
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			svgText := svgOutput.String()
+			hrefMarker := "href=\"data:image/png;base64,"
+			hrefStart := strings.Index(svgText, hrefMarker)
+			if hrefStart < 0 {
+				t.Fatalf("SVG has no embedded PNG data URI: %s", svgText)
+			}
+			hrefStart += len(hrefMarker)
+			hrefEnd := strings.IndexByte(svgText[hrefStart:], '"')
+			if hrefEnd < 0 {
+				t.Fatalf("SVG embedded PNG data URI is unterminated: %s", svgText)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(svgText[hrefStart : hrefStart+hrefEnd])
+			if err != nil {
+				t.Fatalf("decode embedded SVG PNG: %v", err)
+			}
+			embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode SVG PNG: %v", err)
+			}
+			if embeddedPNG.Bounds().Dx() != 3 || embeddedPNG.Bounds().Dy() != 2 {
+				t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", embeddedPNG.Bounds())
+			}
+			if !strings.Contains(svgText, "<image ") || !strings.Contains(svgText, " -1.000000000 ") {
+				t.Fatalf("SVG image transform does not preserve the PostScript Y-up to device Y-down mapping: %s", svgText)
+			}
+			// The embedded PNG remains in PostScript image-space row order.
+			// The SVG image transform has a negative Y scale, which maps the
+			// last source row to the top of the rendered page.
+			for y, row := range test.want {
+				sourceY := len(test.want) - 1 - y
+				for x, want := range row {
+					if got := color.RGBAModel.Convert(embeddedPNG.At(x, sourceY)).(color.RGBA); got != want {
+						t.Fatalf("SVG embedded source pixel (%d,%d) = %+v; want raster pixel (%d,%d) %+v", x, sourceY, got, x, y, want)
+					}
+				}
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdfBytes := pdfOutput.Bytes()
+			if !strings.Contains(pdfOutput.String(), "/Subtype /Image /Width 3 /Height 2 /ColorSpace /DeviceRGB") {
+				t.Fatalf("PDF image dictionary does not describe a 3x2 DeviceRGB image: %s", pdfOutput.String())
+			}
+			imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
+			if imageMarker < 0 {
+				t.Fatalf("PDF image object is missing: %s", pdfOutput.String())
+			}
+			streamMarker := bytes.Index(pdfBytes[imageMarker:], []byte("stream\n"))
+			if streamMarker < 0 {
+				t.Fatalf("PDF image stream is missing: %s", pdfOutput.String())
+			}
+			streamStart := imageMarker + streamMarker + len("stream\n")
+			streamEnd := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+			if streamEnd < 0 {
+				t.Fatalf("PDF image stream terminator is missing: %s", pdfOutput.String())
+			}
+			reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart : streamStart+streamEnd]))
+			if err != nil {
+				t.Fatalf("open PDF RGB stream: %v", err)
+			}
+			pdfRGB, err := io.ReadAll(reader)
+			closeErr := reader.Close()
+			if err != nil {
+				t.Fatalf("decode PDF RGB stream: %v", err)
+			}
+			if closeErr != nil {
+				t.Fatalf("close PDF RGB stream: %v", closeErr)
+			}
+            // PDF image XObject samples retain PostScript image-space row
+            // order. The page content matrix performs the Y-axis conversion,
+            // so compare the stream against rows in reverse raster order.
+            var wantPDFRGB []byte
+            for y := len(test.want) - 1; y >= 0; y-- {
+                for _, want := range test.want[y] {
+                    wantPDFRGB = append(wantPDFRGB, want.R, want.G, want.B)
+                }
+            }
+            if !bytes.Equal(pdfRGB, wantPDFRGB) {
+                t.Fatalf("PDF RGB samples = %v; want image-space samples %v", pdfRGB, wantPDFRGB)
+            }
+		})
+	}
+}
+
+func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
+ source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage\n%%EOF\n")
+ var pngOutput bytes.Buffer
+ if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
+ decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
+ for x,want:=range []color.RGBA{{R:255,A:255},{G:255,A:255},{B:255,A:255}}{if got:=color.RGBAModel.Convert(decoded.At(x,0)).(color.RGBA);got!=want{t.Fatalf("PNG pixel %d=%+v want %+v",x,got,want)}}
+ var jpegOutput bytes.Buffer
+ if _,err:=RenderJPEG(source,&jpegOutput,100,color.Black,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
+ decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));if err!=nil{t.Fatal(err)}
+ if decodedJPEG.Bounds().Dx()!=3||decodedJPEG.Bounds().Dy()!=1{t.Fatalf("JPEG bounds=%v",decodedJPEG.Bounds())}
+ var svgOutput bytes.Buffer
+ if _,err:=RenderSVG(source,&svgOutput,Options{});err!=nil{t.Fatalf("RenderSVG(colorimage): %v",err)}
+ if !strings.Contains(svgOutput.String(), "<image ") || !strings.Contains(svgOutput.String(), "data:image/png;base64,") {
+  t.Fatalf("RGB colorimage was not embedded in SVG: %s",svgOutput.String())
+ }
+ var pdfOutput bytes.Buffer
+ if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF(colorimage): %v",err)}
+ pdfText:=pdfOutput.String()
+ if !strings.Contains(pdfText,"/XObject << /Im1 5 0 R >>")||!strings.Contains(pdfText,"/Subtype /Image /Width 3 /Height 1 /ColorSpace /DeviceRGB")||!strings.Contains(pdfText,"/Im1 Do") {
+  t.Fatalf("RGB colorimage PDF XObject missing: %s",pdfText)
+ }
+ pdfBytes:=pdfOutput.Bytes()
+ imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
+ if imageMarker<0{t.Fatalf("RGB PDF image object missing")}
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream"))
+ if streamMarker<0{t.Fatalf("RGB PDF image stream missing: %s",pdfText)}
+ streamStart:=imageMarker+streamMarker+len("stream")
+ if streamStart<len(pdfBytes)&&pdfBytes[streamStart]=='\r'{streamStart++}
+ if streamStart>=len(pdfBytes)||pdfBytes[streamStart]!='\n'{t.Fatalf("RGB PDF image stream has no line ending: %s",pdfText)}
+ streamStart++
+ streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
+ if streamEnd<0{t.Fatalf("RGB PDF image stream terminator missing")}
+ reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEnd]));if err!=nil{t.Fatalf("open RGB PDF image stream: %v",err)}
+ rgb,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode RGB PDF image stream: %v",err)};if closeErr!=nil{t.Fatal(closeErr)}
+ want:=[]byte{255,0,0,0,255,0,0,0,255}
+ if !bytes.Equal(rgb,want){t.Fatalf("RGB PDF image samples=%v; want %v",rgb,want)}
+}
+
+
+func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x12, 0x34, 0x56}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}
+	pdf := buildPDFWithResources([]byte("/F1 1000 Tf\n/Im1 Do\n"), 10, 20,
+		map[string]string{"F1": "Helvetica"}, images)
+
+	for _, fragment := range []string{
+		"/Font << /F1 5 0 R >>",
+		"/XObject << /Im1 6 0 R >>",
+		"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica",
+		"6 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1",
+	} {
+		if !bytes.Contains(pdf, []byte(fragment)) {
+			t.Fatalf("PDF missing %q: %s", fragment, pdf)
+		}
+	}
+
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("PDF missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\n")) {
+		t.Fatalf("startxref %d does not point to xref", xrefOffset)
+	}
+
+	xref := pdf[xrefOffset:]
+	var firstObject, objectCount int
+	if _, err := fmt.Sscanf(string(xref), "xref\n%d %d", &firstObject, &objectCount); err != nil {
+		t.Fatalf("parse xref subsection: %v", err)
+	}
+	if firstObject != 0 || objectCount != 7 {
+		t.Fatalf("xref subsection = (%d, %d); want (0, 7)", firstObject, objectCount)
+	}
+	lines := strings.Split(string(xref), "\n")
+	if len(lines) < objectCount+2 {
+		t.Fatalf("xref has %d lines; need at least %d", len(lines), objectCount+2)
+	}
+	for objectNumber := 1; objectNumber < objectCount; objectNumber++ {
+		var offset int
+		if _, err := fmt.Sscanf(lines[objectNumber+2], "%d", &offset); err != nil {
+			t.Fatalf("parse object %d xref offset: %v", objectNumber, err)
+		}
+		marker := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], marker) {
+			t.Fatalf("object %d xref offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
+
+
+func TestBuildPDFWithFontResourcesDoesNotMutateCallerResources(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 77,
+		},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{10, 20, 30}, Alpha: []byte{40},
+		ObjectNumber: 91, SoftMaskObjectNumber: 92,
+	}}
+	content := []byte("/Im1 Do\n")
+
+	first := buildPDFWithFontResources(content, 10, 10, fonts, images)
+	second := buildPDFWithFontResources(content, 10, 10, fonts, images)
+	if len(first) == 0 || len(second) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("reusing identical caller resources produced different PDF output")
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 77 {
+		t.Fatalf("caller font ToUnicode object number = %d; want unchanged value 77", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller font ToUnicode bytes were modified")
+	}
+	if got := images[0].ObjectNumber; got != 91 {
+		t.Fatalf("caller image object number = %d; want unchanged value 91", got)
+	}
+	if got := images[0].SoftMaskObjectNumber; got != 92 {
+		t.Fatalf("caller image soft-mask object number = %d; want unchanged value 92", got)
+	}
+}
+
+func TestBuildPDFWithFontResourcesSupportsConcurrentCallerResourceReuse(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 77,
+		},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{10, 20, 30}, Alpha: []byte{40},
+		ObjectNumber: 91, SoftMaskObjectNumber: 92,
+	}}
+	content := []byte("/Im1 Do\n")
+	const workers = 16
+	outputs := make([][]byte, workers)
+	var wait sync.WaitGroup
+	wait.Add(workers)
+	for index := range outputs {
+		go func(index int) {
+			defer wait.Done()
+			outputs[index] = buildPDFWithFontResources(content, 10, 10, fonts, images)
+		}(index)
+	}
+	wait.Wait()
+
+	if len(outputs[0]) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	for index, output := range outputs {
+		if len(output) == 0 {
+			t.Fatalf("worker %d returned no PDF output", index)
+		}
+		if !bytes.Equal(output, outputs[0]) {
+			t.Fatalf("worker %d produced non-deterministic PDF output", index)
+		}
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 77 {
+		t.Fatalf("caller font ToUnicode object number = %d; want unchanged value 77", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller font ToUnicode bytes were modified")
+	}
+	if got := images[0].ObjectNumber; got != 91 {
+		t.Fatalf("caller image object number = %d; want unchanged value 91", got)
+	}
+	if got := images[0].SoftMaskObjectNumber; got != 92 {
+		t.Fatalf("caller image soft-mask object number = %d; want unchanged value 92", got)
+	}
+}
+
+func TestBuildPDFWithFontResourcesErrPreservesValidationErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		content []byte
+		fonts   map[string]pdfFontResource
+		images  []pdfImageResource
+	}{
+		{
+			name:  "unsafe font resource",
+			fonts: map[string]pdfFontResource{"F/1": {BaseFont: "Helvetica"}},
+		},
+		{
+			name: "invalid image sample lengths",
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2},
+			}},
+		},
+		{
+			name:    "unresolved image reference",
+			content: []byte("/Missing Do\n"),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, err := buildPDFWithFontResourcesErr(test.content, 10, 10, test.fonts, test.images)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("error = %v; want ErrInvalidOptions", err)
+			}
+			if len(pdf) != 0 {
+				t.Fatalf("invalid input produced %d PDF bytes", len(pdf))
+			}
+			if got := buildPDFWithFontResources(test.content, 10, 10, test.fonts, test.images); len(got) != 0 {
+				t.Fatalf("compatibility wrapper produced %d PDF bytes for invalid input", len(got))
+			}
+		})
+	}
+}
+
+func TestBuildPDFWithFontResourcesRejectsUnsafeFontNames(t *testing.T) {
+	tests := []struct {
+		name  string
+		fonts map[string]pdfFontResource
+	}{
+		{name: "font resource name contains delimiter", fonts: map[string]pdfFontResource{"F/1": {BaseFont: "Helvetica"}}},
+		{name: "font resource name contains whitespace", fonts: map[string]pdfFontResource{"F 1": {BaseFont: "Helvetica"}}},
+		{name: "font resource name is empty", fonts: map[string]pdfFontResource{"": {BaseFont: "Helvetica"}}},
+		{name: "base font name contains delimiter", fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica/Bad"}}},
+		{name: "base font name contains whitespace", fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica Bad"}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if pdf := buildPDFWithFontResources(nil, 10, 10, test.fonts, nil); len(pdf) != 0 {
+				t.Fatal("unsafe font resource name produced a PDF")
+			}
+		})
+	}
+}
+
+func TestBuildPDFWithFontResourcesWritesStreamsDirectly(t *testing.T) {
+	content := []byte("/Im1 Do\n")
+	cmap := []byte("/CIDInit /ProcSet findresource begin\n% legacy serializer CMap\nend\n")
+	fonts := map[string]pdfFontResource{
+		"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 2, Height: 1,
+		RGB: []byte{255, 0, 0, 0, 255, 0},
+		Alpha: []byte{128, 255},
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}
+	pdf := buildPDFWithFontResources(content, 20, 30, fonts, images)
+	if len(pdf) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	assertStream := func(objectNumber int, payload []byte) {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n<< /Length %d >>\nstream\n", objectNumber, len(payload)))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing exact stream length", objectNumber)
+		}
+		start += len(header)
+		end := start + len(payload)
+		if end > len(pdf) || !bytes.Equal(pdf[start:end], payload) || !bytes.HasPrefix(pdf[end:], []byte("\nendstream\nendobj\n")) {
+			t.Fatalf("PDF object %d does not preserve its exact stream payload and terminator", objectNumber)
+		}
+	}
+	assertStream(4, content)
+	assertStream(6, cmap)
+	if got := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB"); len(got) != 1 || !bytes.Equal(got[0], images[0].RGB) {
+		t.Fatalf("legacy RGB image streams = %v; want %v", got, images[0].RGB)
+	}
+	if got := decodePDFFlateImageStreams(t, pdf, "/DeviceGray"); len(got) != 1 || !bytes.Equal(got[0], images[0].Alpha) {
+		t.Fatalf("legacy soft-mask streams = %v; want %v", got, images[0].Alpha)
+	}
+	if !bytes.Contains(pdf, []byte("/SMask 8 0 R")) || !bytes.Contains(pdf, []byte("startxref\n")) {
+		t.Fatal("legacy PDF lost its soft-mask reference or xref trailer")
+	}
+}
+
+func TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly(t *testing.T) {
+	content := []byte("q\n0.25 0 0 0.25 3 4 cm\nQ\n")
+	cmap := []byte("/CIDInit /ProcSet findresource begin\n% test CMap payload\nend\n")
+	page := pdfVectorPage{
+		content: content,
+		fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+		},
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{page}, 20, 30)
+	if err != nil {
+		t.Fatalf("build vector PDF: %v", err)
+	}
+	assertStream := func(objectNumber int, payload []byte) {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n<< /Length %d >>\nstream\n", objectNumber, len(payload)))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing its exact stream dictionary", objectNumber)
+		}
+		start += len(header)
+		end := start + len(payload)
+		if end > len(pdf) || !bytes.Equal(pdf[start:end], payload) {
+			t.Fatalf("PDF object %d stream payload = %q; want %q", objectNumber, pdf[start:end], payload)
+		}
+		if !bytes.HasPrefix(pdf[end:], []byte("\nendstream\nendobj\n")) {
+			t.Fatalf("PDF object %d stream terminator is malformed", objectNumber)
+		}
+	}
+	assertStream(4, content)
+	assertStream(6, cmap)
+	if !bytes.Contains(pdf, []byte("startxref\n")) || !bytes.Contains(pdf, []byte("xref\n")) {
+		t.Fatal("vector PDF is missing its cross-reference table")
+	}
+}
+
+func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("/ImRGB Do\n/ImGray Do\n"),
+		images: []pdfImageResource{
+			{
+				Name: "ImRGB", Width: 2, Height: 1,
+				RGB: []byte{255, 0, 0, 0, 255, 0},
+				Alpha: []byte{128, 255},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			},
+			{
+				Name: "ImGray", Width: 2, Height: 1,
+				Gray: []byte{32, 224},
+				ColorSpace: graphics.ImageColorSpaceGray,
+			},
+		},
+	}}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build vector PDF: %v", err)
+	}
+	rgb := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgb) != 1 || !bytes.Equal(rgb[0], []byte{255, 0, 0, 0, 255, 0}) {
+		t.Fatalf("vector PDF RGB streams = %v; want original RGB samples", rgb)
+	}
+	gray := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(gray) != 2 {
+		t.Fatalf("vector PDF DeviceGray streams = %d; want image and soft-mask streams", len(gray))
+	}
+	wantGray := [][]byte{{128, 255}, {32, 224}}
+	for index := range wantGray {
+		if !bytes.Equal(gray[index], wantGray[index]) {
+			t.Fatalf("vector PDF DeviceGray stream %d = %v; want %v", index, gray[index], wantGray[index])
+		}
+	}
+	if !bytes.Contains(pdf, []byte("/SMask ")) {
+		t.Fatal("vector PDF RGB image is missing its soft-mask reference")
+	}
+	if !bytes.Contains(pdf, []byte("xref\n")) || !bytes.Contains(pdf, []byte("startxref\n")) {
+		t.Fatal("vector PDF is missing its cross-reference structure")
+	}
+}
+
+func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
+	operation := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	_, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &operation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build PDF image resources: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("image resource count = %d; want 1", len(resources))
+	}
+	resource := resources[0]
+	wantPixel := color.NRGBAModel.Convert(color.RGBA{R: 100, G: 50, B: 25, A: 128}).(color.NRGBA)
+	if !bytes.Equal(resource.RGB, []byte{wantPixel.R, wantPixel.G, wantPixel.B}) {
+		t.Fatalf("unassociated RGB samples = %v; want %v", resource.RGB, []byte{wantPixel.R, wantPixel.G, wantPixel.B})
+	}
+	if !bytes.Equal(resource.Alpha, []byte{128}) {
+		t.Fatalf("soft-mask alpha samples = %v; want [128]", resource.Alpha)
+	}
+
+	pdf := buildPDFWithResources([]byte("q Q"), 1, 1, nil, resources)
+	var softMaskObject int
+	smaskIndex := strings.Index(string(pdf), "/SMask ")
+	if smaskIndex < 0 {
+		t.Fatalf("PDF image does not reference its partial-alpha soft mask: %s", pdf)
+	}
+	if _, err := fmt.Sscanf(string(pdf)[smaskIndex:], "/SMask %d 0 R", &softMaskObject); err != nil || softMaskObject <= 0 {
+		t.Fatalf("PDF image has an invalid partial-alpha soft-mask reference: %v\n%s", err, pdf)
+	}
+}
+
+func TestBuildPDFMixedImageResourcesAllocateSoftMaskObjects(t *testing.T) {
+	images := []pdfImageResource{
+		{Name: "Im1", Width: 1, Height: 1, RGB: []byte{255, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB},
+		{Name: "Im2", Width: 1, Height: 1, RGB: []byte{0, 255, 0}, ColorSpace: graphics.ImageColorSpaceRGB},
+	}
+	pdf := buildPDFWithResources([]byte("/Im1 Do\n/Im2 Do\n"), 10, 10, nil, images)
+	for _, fragment := range []string{
+		"/XObject << /Im1 5 0 R /Im2 7 0 R >>",
+		"/SMask 6 0 R",
+		"5 0 obj\n<< /Type /XObject /Subtype /Image",
+		"6 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray",
+		"7 0 obj\n<< /Type /XObject /Subtype /Image",
+		"xref\n0 8\n",
+	} {
+		if !bytes.Contains(pdf, []byte(fragment)) {
+			t.Fatalf("PDF missing %q: %s", fragment, pdf)
+		}
+	}
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("PDF missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	xref := pdf[xrefOffset:]
+	lines := strings.Split(string(xref), "\n")
+	if len(lines) < 10 {
+		t.Fatalf("PDF xref has too few entries: %s", xref)
+	}
+	for objectNumber := 1; objectNumber <= 7; objectNumber++ {
+		var offset int
+		if _, err := fmt.Sscanf(lines[objectNumber+2], "%d", &offset); err != nil {
+			t.Fatalf("parse object %d xref offset: %v", objectNumber, err)
+		}
+		marker := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], marker) {
+			t.Fatalf("object %d xref offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
+
+func TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 4 4
+gsave
+newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+grestore
+showpage
+gsave
+newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
+2 2 8 [2 0 0 -1 1 3] <008080ff> image
+grestore
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local image clipping: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj", number) + string(byte(10)))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte(string(byte(10))+"endobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	// PDF streams may use CRLF line endings. Normalize them before making
+	// token-boundary assertions so the test checks PDF semantics rather than
+	// the serializer's platform-specific newline convention.
+	firstPage := strings.ReplaceAll(objectBody(4), "\r\n", "\n")
+	secondPage := strings.ReplaceAll(objectBody(6), "\r\n", "\n")
+	for index, content := range []string{firstPage, secondPage} {
+		if !strings.Contains(content, "W\nn\n") || !strings.Contains(content, "/Im1 Do") {
+			t.Errorf("PDF page %d content is missing its image clip or paint: %s", index, content)
+		}
+	}
+	// The page CTM flips the PostScript Y axis and translates the page
+	// origin, so clip coordinates in the PDF stream are expressed in page
+	// coordinates rather than the original PostScript coordinates.
+	if !strings.Contains(firstPage, "1.000000 4.000000 l\n") ||
+		strings.Contains(firstPage, "2.000000 4.000000 l\n") {
+		t.Errorf("first PDF page does not retain only its narrow image clip: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, "2.000000 4.000000 l\n") ||
+		strings.Contains(secondPage, "1.000000 4.000000 l\n") {
+		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
+	}
+	firstImageMatrix := "2.000000 -0.000000 -0.000000 2.000000 -0.000000 2.000000 cm"
+	secondImageMatrix := "1.000000 -0.000000 -0.000000 2.000000 -0.500000 1.000000 cm"
+	if !strings.Contains(firstPage, firstImageMatrix) || strings.Contains(firstPage, secondImageMatrix) {
+		t.Errorf("first PDF page has an incorrect or leaked image transform: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, secondImageMatrix) || strings.Contains(secondPage, firstImageMatrix) {
+		t.Errorf("second PDF page has an incorrect or leaked image transform: %s", secondPage)
+	}
+}
+ 
+func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
+		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := output.String()
+	clip := strings.Index(pdf, "W\nn\n")
+	paint := strings.Index(pdf, "/Im1 Do")
+	if clip < 0 || paint <= clip {
+		t.Fatalf("PDF image clip must be emitted before its paint: %s", pdf)
+	}
+	var matrices [][6]float64
+	for _, line := range strings.Split(pdf, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if _, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil {
+			matrices = append(matrices, matrix)
+		}
+	}
+	if len(matrices) < 2 {
+		t.Fatalf("PDF contains %d transformation matrices; want page and image matrices: %s", len(matrices), pdf)
+	}
+	assertMatrix := func(got [6]float64, want [6]float64, description string) {
+		t.Helper()
+		for i := range want {
+			if math.Abs(got[i]-want[i]) > 1e-6 {
+				t.Fatalf("%s matrix = %v; want %v: %s", description, got, want, pdf)
+			}
+		}
+	}
+	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 10}, "page")
+	assertMatrix(matrices[1], [6]float64{2, 0, 0, 2, -3, 3}, "image")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG image clip and transform: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Transform string `xml:"transform,attr"`
+			ClipPath  string `xml:"clip-path,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("parse SVG image geometry: %v; SVG: %s", err, svgOutput.String())
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if count, err := fmt.Sscanf(svgDocument.Images[0].Transform, "matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || count != len(svgMatrix) {
+		t.Fatalf("parse SVG image transform %q: read %d values, %v", svgDocument.Images[0].Transform, count, err)
+	}
+	for index, value := range svgMatrix {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			t.Fatalf("SVG image transform component %d is not finite: %v", index, svgMatrix)
+		}
+	}
+	if svgMatrix == ([6]float64{}) || svgDocument.Images[0].ClipPath != "url(#image-clip-0-0)" ||
+		!strings.Contains(svgOutput.String(), "<clipPath id=\"image-clip-0-0\"") {
+		t.Fatalf("SVG image transform or clipping reference/definition is missing: %s", svgOutput.String())
+	}
+}
+
+
+// TestRenderEPSAsymmetricImageMatrixAcrossBackends verifies that a rotated
+// image matrix is applied to raster pixels and retained by both vector backends.
+// Distinct samples make row/column swaps and accidental flips observable.
+
+
+func TestRenderTransparencyPixelsAgreeAcrossPageBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+0 0 1 setrgbcolor
+2 2 false [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if len(pngPages) != 2 || len(svgPages) != 2 || pngInfo.Pages != 2 || svgInfo.Pages != 2 || pdfInfo.Pages != 2 {
+		t.Fatalf("backend page counts: PNG=%d/%d SVG=%d/%d PDF=%d; want two pages each",
+			len(pngPages), pngInfo.Pages, len(svgPages), svgInfo.Pages, pdfInfo.Pages)
+	}
+
+	decodePNG := func(label string, data []byte) image.Image {
+		t.Helper()
+		decoded, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatalf("decode %s PNG: %v", label, err)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Fatalf("%s image size = %v; want 2x2", label, got)
+		}
+		return decoded
+	}
+	pngImages := []image.Image{
+		decodePNG("raster page 1", pngPages[0]),
+		decodePNG("raster page 2", pngPages[1]),
+	}
+	svgImages := make([]image.Image, 2)
+	const dataPrefix = "data:image/png;base64,"
+	for pageIndex, page := range svgPages {
+		decoder := xml.NewDecoder(bytes.NewReader(page))
+		var href string
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", pageIndex+1, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			if href != "" {
+				t.Fatalf("SVG page %d contains multiple embedded images", pageIndex+1)
+			}
+			for _, attribute := range element.Attr {
+				if attribute.Name.Local == "href" {
+					href = attribute.Value
+					break
+				}
+			}
+		}
+		if !strings.HasPrefix(href, dataPrefix) {
+			t.Fatalf("SVG page %d image href = %q; want embedded PNG", pageIndex+1, href)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image data: %v", pageIndex+1, err)
+		}
+		svgImages[pageIndex] = decodePNG(fmt.Sprintf("SVG page %d", pageIndex+1), payload)
+	}
+
+	pdf := pdfOutput.Bytes()
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(rgbStreams) != 2 || len(alphaStreams) != 2 {
+		t.Fatalf("PDF image streams: RGB=%d alpha=%d; want two of each", len(rgbStreams), len(alphaStreams))
+	}
+	for pageIndex := 0; pageIndex < 2; pageIndex++ {
+		if len(rgbStreams[pageIndex]) != 12 || len(alphaStreams[pageIndex]) != 4 {
+			t.Fatalf("PDF page %d decoded stream sizes: RGB=%d alpha=%d; want 12 and 4",
+				pageIndex+1, len(rgbStreams[pageIndex]), len(alphaStreams[pageIndex]))
+		}
+		for pixelIndex := 0; pixelIndex < 4; pixelIndex++ {
+			x, y := pixelIndex%2, pixelIndex/2
+			want := color.RGBAModel.Convert(pngImages[pageIndex].At(x, y)).(color.RGBA)
+			gotSVG := color.RGBAModel.Convert(svgImages[pageIndex].At(x, y)).(color.RGBA)
+			if gotSVG != want {
+				t.Errorf("SVG page %d pixel (%d,%d) = %+v; PNG = %+v", pageIndex+1, x, y, gotSVG, want)
+			}
+			offset := pixelIndex * 3
+			gotPDF := color.RGBA{
+				R: rgbStreams[pageIndex][offset],
+				G: rgbStreams[pageIndex][offset+1],
+				B: rgbStreams[pageIndex][offset+2],
+				A: alphaStreams[pageIndex][pixelIndex],
+			}
+			if gotPDF != want {
+				t.Errorf("PDF page %d pixel (%d,%d) = %+v; PNG = %+v", pageIndex+1, x, y, gotPDF, want)
+			}
+		}
+	}
+}
+
+func TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 4 4
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+0 0 1 setrgbcolor
+2 2 false [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local imagemask transparency: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImage := func(pageObject int) (imageObject, maskObject int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		const resourceMarker = "/XObject << /Im1 "
+		resourceAt := strings.Index(page, resourceMarker)
+		if resourceAt < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("page %d image object %d has no soft mask: %s", pageObject, imageObject, image)
+		}
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
+		}
+		if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+			t.Fatalf("page %d soft-mask object %d is not DeviceGray: %s", pageObject, maskObject, objectBody(maskObject))
+		}
+		return imageObject, maskObject
+	}
+	firstImage, firstMask := pageImage(3)
+	secondImage, secondMask := pageImage(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages share image XObject %d", firstImage)
+	}
+	if firstMask == secondMask {
+		t.Fatalf("both pages share soft-mask XObject %d; want page-local masks", firstMask)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if !bytes.Equal(rgbStreams[0], []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0}) {
+		t.Fatalf("first page RGB samples = %v; want red on masked pixels", rgbStreams[0])
+	}
+	if !bytes.Equal(rgbStreams[1], []byte{0, 0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0}) {
+		t.Fatalf("second page RGB samples = %v; want blue on inverse masked pixels", rgbStreams[1])
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 2 {
+		t.Fatalf("PDF soft-mask streams = %d; want 2", len(maskStreams))
+	}
+	if !bytes.Equal(maskStreams[0], []byte{255, 0, 0, 255}) {
+		t.Fatalf("first page alpha samples = %v; want [255 0 0 255]", maskStreams[0])
+	}
+	if !bytes.Equal(maskStreams[1], []byte{0, 255, 255, 0}) {
+		t.Fatalf("second page alpha samples = %v; want [0 255 255 0]", maskStreams[1])
+	}
+}
+
+// TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage
+// exercises image-resource deduplication through the PostScript interpreter.
+func TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with repeated transparent images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		const marker = "/XObject << /Im1 "
+		start := strings.Index(page, marker)
+		if start < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[start:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("page %d image object %d has no soft mask: %s", pageObject, imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
+		}
+		if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+			t.Fatalf("page %d soft-mask object %d is not DeviceGray: %s",
+				pageObject, maskObject, objectBody(maskObject))
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := pageImageAndMask(3)
+	secondImage, secondMask := pageImageAndMask(5)
+	if firstImage != secondImage {
+		t.Fatalf("identical images use objects %d and %d; want one shared image XObject", firstImage, secondImage)
+	}
+	if firstMask != secondMask {
+		t.Fatalf("identical images use soft masks %d and %d; want one shared soft-mask XObject", firstMask, secondMask)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image and soft-mask XObject definitions = %d; want 2", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{
+		255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0,
+	}) {
+		t.Fatalf("shared RGB image streams = %v; want one identical red image", rgbStreams)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{255, 0, 0, 255}) {
+		t.Fatalf("shared soft-mask streams = %v; want one alpha stream [255 0 0 255]", maskStreams)
+	}
+}
+
+func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
+	for _, polarity := range []bool{true, false} {
+		t.Run(fmt.Sprintf("polarity_%t", polarity), func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 2 2\n"+
+				"1 0 0 setrgbcolor 2 2 %t [1 0 0 -1 0 2] <8040> imagemask\n%%%%EOF\n", polarity))
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					painted := (x == y) == polarity
+					got := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+					if painted {
+						if got != (color.RGBA{R: 255, A: 255}) {
+							t.Errorf("PNG pixel (%d,%d) = %+v; want opaque red", x, y, got)
+						}
+					} else if got.A != 0 {
+						t.Errorf("PNG pixel (%d,%d) = %+v; want transparent", x, y, got)
+					}
+				}
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument struct {
+				Images []struct { Href string `xml:"href,attr"` } `xml:"image"`
+			}
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(svgDocument.Images[0].Href, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", svgDocument.Images[0].Href)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, prefix))
+			if err != nil {
+				t.Fatalf("decode embedded PNG: %v", err)
+			}
+			embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode embedded SVG PNG: %v", err)
+			}
+			// This fixture's explicit negative-Y image matrix composes with
+			// the page's negative-Y CTM. The resulting orientation matches the
+			// decoded embedded resource, so compare identical pixel coordinates.
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					pagePixel := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+					got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+					if got != pagePixel {
+						t.Errorf("embedded SVG source pixel (%d,%d) = %+v; corresponding PNG raster pixel (%d,%d) = %+v", x, y, got, x, y, pagePixel)
+					}
+				}
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdfBytes := pdfOutput.Bytes()
+			pdfText := pdfOutput.String()
+			if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") ||
+				!strings.Contains(pdfText, "/Im1 Do") {
+				t.Fatalf("PDF imagemask RGB image is missing or not painted: %s", pdfText)
+			}
+			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+			if len(rgbStreams) != 1 {
+				t.Fatalf("PDF imagemask RGB streams = %d; want 1", len(rgbStreams))
+			}
+			// The image color samples are meaningful only where the soft mask
+			// is opaque. Transparent pixels are normalized to black by the
+			// RGBA-to-RGB conversion; the soft mask carries their visibility.
+			wantRGB := []byte{
+				255, 0, 0, 0, 0, 0,
+				0, 0, 0, 255, 0, 0,
+			}
+			if !polarity {
+				wantRGB = []byte{
+					0, 0, 0, 255, 0, 0,
+					255, 0, 0, 0, 0, 0,
+				}
+			}
+			if !bytes.Equal(rgbStreams[0], wantRGB) {
+				t.Fatalf("PDF imagemask RGB samples = %v; want %v", rgbStreams[0], wantRGB)
+			}
+			var softMaskObject int
+			smaskIndex := strings.Index(pdfOutput.String(), "/SMask ")
+			if smaskIndex < 0 {
+				t.Fatalf("PDF image has no SMask reference: %s", pdfOutput.String())
+			}
+			if _, err := fmt.Sscanf(pdfOutput.String()[smaskIndex:], "/SMask %d 0 R", &softMaskObject); err != nil || softMaskObject <= 0 {
+				t.Fatalf("PDF image has no valid SMask reference: %v\n%s", err, pdfOutput.String())
+			}
+			if !bytes.Contains(pdfBytes, []byte("/ColorSpace /DeviceGray /BitsPerComponent 8")) {
+				t.Fatalf("PDF soft mask is not an 8-bit DeviceGray image: %s", pdfOutput.String())
+			}
+			objectMarker := []byte(fmt.Sprintf("%d 0 obj", softMaskObject))
+			objectStart := bytes.Index(pdfBytes, objectMarker)
+			if objectStart < 0 {
+				t.Fatalf("PDF soft-mask object %d is missing", softMaskObject)
+			}
+			streamMarker := []byte("stream\n")
+			streamStartRelative := bytes.Index(pdfBytes[objectStart:], streamMarker)
+			if streamStartRelative < 0 {
+				t.Fatalf("PDF soft-mask stream is missing")
+			}
+			streamStart := objectStart + streamStartRelative + len(streamMarker)
+			streamEndRelative := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+			if streamEndRelative < 0 {
+				t.Fatalf("PDF soft-mask stream terminator is missing")
+			}
+			reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEndRelative]))
+			if err != nil {
+				t.Fatalf("open PDF soft-mask stream: %v", err)
+			}
+			alpha, err := io.ReadAll(reader)
+			closeErr := reader.Close()
+			if err != nil {
+				t.Fatalf("decode PDF soft-mask samples: %v", err)
+			}
+			if closeErr != nil {
+				t.Fatalf("close PDF soft-mask stream: %v", closeErr)
+			}
+			wantAlpha := []byte{255, 0, 0, 255}
+			if !polarity {
+				wantAlpha = []byte{0, 255, 255, 0}
+			}
+			if !bytes.Equal(alpha, wantAlpha) {
+				t.Fatalf("PDF soft-mask alpha = %v; want %v", alpha, wantAlpha)
+			}
+		})
+	}
+}
+
+func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	want := [][]uint8{{240, 80}, {160, 10}}
+	for y := range want {
+		for x, sample := range want[y] {
+			got := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+			if got.R != sample || got.G != sample || got.B != sample || got.A != 255 {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want opaque gray %d", x, y, got, sample)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Transform string `xml:"transform,attr"`
+			Href      string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	// Compare affine components numerically: IEEE-754 positive and negative zero are equivalent.
+	var svgMatrix [6]float64
+	if _, err := fmt.Sscanf(svgDocument.Images[0].Transform,
+		"matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+		&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil {
+		t.Fatalf("parse SVG image transform %q: %v", svgDocument.Images[0].Transform, err)
+	}
+	wantSVGMatrix := [6]float64{0, -1, -1, 0, 2, 2}
+	for i, want := range wantSVGMatrix {
+		if math.Abs(svgMatrix[i]-want) > 1e-9 {
+			t.Fatalf("SVG image transform = %v; want %v (component %d)", svgMatrix, wantSVGMatrix, i)
+		}
+	}
+	const dataPrefix = "data:image/png;base64,"
+	href := svgDocument.Images[0].Href
+	if !strings.HasPrefix(href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded PNG image: %v", err)
+	}
+	// The embedded PNG is the untransformed image resource. The affine
+	// matrix above rotates it on the SVG page, so its samples retain source order.
+	for y, row := range [][]uint8{{10, 80}, {160, 240}} {
+		for x, sample := range row {
+			got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+			if got.R != sample || got.A != 255 {
+				t.Errorf("embedded SVG source pixel (%d,%d) = %+v; want %d", x, y, got, sample)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdfText := pdfOutput.String()
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray") ||
+		!strings.Contains(pdfText, "/Im1 Do") {
+		t.Fatalf("PDF grayscale image is missing its painted DeviceGray XObject: %s", pdfText)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 1 {
+		t.Fatalf("PDF DeviceGray image streams = %d; want 1", len(grayStreams))
+	}
+	wantGray := []byte{10, 80, 160, 240}
+	if !bytes.Equal(grayStreams[0], wantGray) {
+		t.Fatalf("PDF DeviceGray samples = %v; want %v", grayStreams[0], wantGray)
+	}
+	if strings.Contains(pdfText, "/SMask ") {
+		t.Fatalf("opaque PostScript image unexpectedly emitted a soft-mask resource: %s", pdfText)
+	}
+	var matrices [][6]float64
+	for _, line := range strings.Split(pdfOutput.String(), "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if _, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil {
+			matrices = append(matrices, matrix)
+		}
+	}
+	if len(matrices) < 2 {
+		t.Fatalf("PDF has %d transformation matrices; want page and image matrices: %s", len(matrices), pdfOutput.String())
+	}
+	assertMatrix := func(got, expected [6]float64, label string) {
+		t.Helper()
+		for i := range expected {
+			if math.Abs(got[i]-expected[i]) > 1e-6 {
+				t.Errorf("PDF %s matrix = %v; want %v", label, got, expected)
+				return
+			}
+		}
+	}
+	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 2}, "page")
+	assertMatrix(matrices[1], [6]float64{0, -2, -2, 0, 2, 2}, "image")
+}
+
+// Spaced text is recorded per glyph by the graphics state. Both vector
+// backends must serialize those origins rather than collapsing the run and
+// losing the PostScript character displacement.
+// FontMatrix translation is part of the glyph origin, not the text advance.
+// Verify that the VM font dictionary carries it through both vector backends.
+func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0 0 0.001 0.002 0.003] put 10 scalefont setfont 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with translated FontMatrix: %v", err)
+	}
+	svg := svgOutput.String()
+	transformStart := strings.Index(svg, `transform="matrix(`)
+	if transformStart < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	matrixText := svg[transformStart+len(`transform="matrix(`):]
+	matrixEnd := strings.Index(matrixText, `)"`)
+	if matrixEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(matrixText[:matrixEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG text transform (%d values, %v): %s", n, err, svg)
+	}
+	wantSVGMatrix := [6]float64{0.01, 0, 0, 0.01, 10.02, 79.97}
+	for i := range wantSVGMatrix {
+		if math.Abs(svgMatrix[i]-wantSVGMatrix[i]) > 1e-6 {
+			t.Fatalf("SVG text transform = %v; want %v: %s", svgMatrix, wantSVGMatrix, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with translated FontMatrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "10.020000 79.970000 Tm") {
+		t.Fatalf("PDF did not preserve FontMatrix translation in text matrix: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Fatalf("PDF text bytes missing after translated FontMatrix: %s", pdf)
+	}
+}
+
+// A non-uniform, sheared CTM must compose with the font matrix in both
+// vector backends without dropping either off-diagonal component.
+// FontMatrix shear, non-uniform scale, translation, and the user CTM must
+// compose into one consistent text basis and glyph origin in both backends.
+func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with composed FontMatrix and CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	svgStart := strings.Index(svg, `transform="matrix(`)
+	if svgStart < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	svgValues := svg[svgStart+len(`transform="matrix(`):]
+	svgEnd := strings.Index(svgValues, `)"`)
+	if svgEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgValues[:svgEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG text matrix (%d values, %v): %s", n, err, svg)
+	}
+	wantSVG := [6]float64{0.0205, -0.011, -0.0085, 0.0315, 29.0475, 28.9}
+	for i := range wantSVG {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
+			t.Errorf("SVG composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with composed FontMatrix and CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	marker := strings.Index(pdf, " Tm\n")
+	if marker < 0 {
+		t.Fatalf("PDF text matrix missing: %s", pdf)
+	}
+	lineStart := strings.LastIndex(pdf[:marker], "\n")
+	if lineStart < 0 {
+		lineStart = 0
+	}
+	line := strings.TrimSpace(pdf[lineStart:marker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f",
+		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
+		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
+	}
+	wantPDF := [6]float64{0.0205, -0.011, 0.0085, -0.0315, 29.0475, 28.9}
+	for i := range wantPDF {
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
+			t.Errorf("PDF composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
+		}
+	}
+}
+
+// Reflections in the user CTM must preserve the sign of each glyph-basis
+// axis and apply the page Y inversion only in the backend coordinate mapping.
+func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
+	tests := []struct {
+		name      string
+		ctm       string
+		svg, pdf  [6]float64
+	}{
+		{
+			name: "reflect_x",
+			ctm:  "[-2 0 0 3 40 5] concat",
+			svg:  [6]float64{-0.02, 0, 0, 0.03, 20, 35},
+			pdf:  [6]float64{-0.02, 0, 0, -0.03, 20, 35},
+		},
+		{
+			name: "reflect_y",
+			ctm:  "[2 0 0 -3 0 95] concat",
+			svg:  [6]float64{0.02, 0, 0, -0.03, 20, 65},
+			pdf:  [6]float64{0.02, 0, 0, 0.03, 20, 65},
+		},
+	}
+	assertMatrix := func(t *testing.T, backend, output string, want [6]float64) {
+		t.Helper()
+		var marker, values string
+		if backend == "SVG" {
+			marker = "transform=\"matrix("
+			index := strings.Index(output, marker)
+			if index < 0 {
+				t.Fatalf("SVG text transform missing: %s", output)
+			}
+			values = output[index+len(marker):]
+		} else {
+			index := strings.LastIndex(output, " Tm")
+			if index < 0 {
+				t.Fatalf("PDF text matrix missing: %s", output)
+			}
+			lineStart := strings.LastIndex(output[:index], "\n") + 1
+			values = output[lineStart:index]
+		}
+		var got [6]float64
+		if n, err := fmt.Sscanf(values, "%f %f %f %f %f %f", &got[0], &got[1], &got[2], &got[3], &got[4], &got[5]); err != nil || n != len(got) {
+			t.Fatalf("%s text matrix parse failed (%d values, %v): %q", backend, n, err, values)
+		}
+		for i := range want {
+			if math.Abs(got[i]-want[i]) > 1e-9 {
+				t.Errorf("%s text matrix component %d = %.9f, want %.9f", backend, i, got[i], want[i])
+			}
+		}
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\n%%%%EOF\n", tt.ctm))
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			assertMatrix(t, "SVG", svgOutput.String(), tt.svg)
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			assertMatrix(t, "PDF", pdfOutput.String(), tt.pdf)
+			if !strings.Contains(pdfOutput.String(), "<41> Tj") {
+				t.Errorf("PDF reflected text glyph missing: %s", pdfOutput.String())
+			}
+		})
+	}
+}
+
+// A reflected, sheared user CTM must compose with a translated,
+// non-orthogonal FontMatrix identically in the SVG and PDF backends.
+func TestRenderVectorBackendsComposeReflectedShearedFontMatrix(t *testing.T) {
+	fontSetup := "/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont "
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		fontSetup + "[-2 0.5 0.25 3 40 5] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with reflected sheared FontMatrix: %v", err)
+	}
+	svg := svgOutput.String()
+	svgMarker := strings.Index(svg, "transform=\"matrix(")
+	if svgMarker < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	svgValues := svg[svgMarker+len("transform=\"matrix("):]
+	svgEnd := strings.Index(svgValues, ")")
+	if svgEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgValues[:svgEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG reflected text matrix (%d values, %v): %s", n, err, svg)
+	}
+	wantSVG := [6]float64{-0.0195, -0.011, 0.0035, 0.0315, 24.9675, 29.9}
+	for i := range wantSVG {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
+			t.Errorf("SVG reflected FontMatrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with reflected sheared FontMatrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfMarker := strings.Index(pdf, " Tm\n")
+	if pdfMarker < 0 {
+		t.Fatalf("PDF text matrix missing: %s", pdf)
+	}
+	lineStart := strings.LastIndex(pdf[:pdfMarker], "\n")
+	if lineStart < 0 {
+		lineStart = 0
+	}
+	line := strings.TrimSpace(pdf[lineStart:pdfMarker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f",
+		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
+		t.Fatalf("could not parse PDF reflected text matrix (%d values, %v): %s", n, err, pdf)
+	}
+	wantPDF := [6]float64{-0.0195, -0.011, -0.0035, -0.0315, 24.9675, 29.9}
+	for i := range wantPDF {
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
+			t.Errorf("PDF reflected FontMatrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
+		}
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Errorf("PDF reflected FontMatrix glyph missing: %s", pdf)
+	}
+}
+
+// ashow must retain each glyph's independent origin when a translated,
+// reflected and sheared FontMatrix is composed with the user CTM.
+func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected FontMatrix ashow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve both ashow glyphs: %s", svg)
+	}
+	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)") {
+		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
+	}
+
+	// The second origin includes the transformed Helvetica A advance and the
+	// ashow displacement (1,2) under the reflected/sheared user CTM.
+	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)") {
+		t.Errorf("SVG ashow second glyph origin is incorrect: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected FontMatrix ashow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve both ashow glyphs and origins: %s", pdf)
+	}
+	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm") {
+		t.Errorf("PDF ashow first glyph origin or basis is incorrect: %s", pdf)
+	}
+
+	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm") {
+		t.Errorf("PDF ashow second glyph origin is incorrect: %s", pdf)
+	}
+}
+
+func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sheared non-uniform CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	transformStart := strings.Index(svg, `transform="matrix(`)
+	if transformStart < 0 { t.Fatalf("SVG text transform missing: %s", svg) }
+	matrixText := svg[transformStart+len(`transform="matrix(`):]
+	matrixEnd := strings.Index(matrixText, `)"`)
+	if matrixEnd < 0 { t.Fatalf("SVG text transform is unterminated: %s", svg) }
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(matrixText[:matrixEnd], "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG text transform (%d values, %v): %s", n, err, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sheared non-uniform CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	marker := strings.Index(pdf, " Tm\n")
+	if marker < 0 { t.Fatalf("PDF text matrix missing: %s", pdf) }
+	lineStart := strings.LastIndex(pdf[:marker], "\n")
+	if lineStart < 0 { lineStart = 0 }
+	line := strings.TrimSpace(pdf[lineStart:marker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
+		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
+	}
+
+	// The parser stores the CTM in device coordinates, so its second
+	// matrix row (B and D) is negated. SVG additionally negates C and D
+	// when mapping the glyph basis to SVG's Y-down text coordinate system.
+	wantPDF := [4]float64{0.02, -0.005, 0.0025, -0.03}
+	wantSVG := [4]float64{0.02, -0.005, -0.0025, 0.03}
+	for i := range wantPDF {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG text matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
+	}
+}
+// Nested gsave/grestore must preserve the matrix and device-space origin of
+// each text run when serialized by both vector backends.
+func TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont 10 scalefont setfont
+5 20 moveto
+gsave
+2 2 scale
+gsave
+[1 0.5 0.25 3 10 -4] setmatrix
+(A) show
+grestore
+/Helvetica findfont 10 scalefont setfont
+(B) show
+grestore
+/Helvetica findfont 10 scalefont setfont
+(C) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with nested graphics-state restores: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<text "); got != 3 {
+		t.Fatalf("SVG text element count = %d; want 3: %s", got, svg)
+	}
+	for _, glyph := range []string{">A</text>", ">B</text>", ">C</text>"} {
+		if !strings.Contains(svg, glyph) {
+			t.Errorf("SVG output is missing text run %q: %s", glyph, svg)
+		}
+	}
+	if got := strings.Count(svg, `transform="matrix(`); got != 3 {
+		t.Fatalf("SVG text matrix count = %d; want 3: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with nested graphics-state restores: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, " Tm\n"); got != 3 {
+		t.Fatalf("PDF text matrix count = %d; want 3: %s", got, pdf)
+	}
+	for _, glyph := range []string{"<41> Tj", "<42> Tj", "<43> Tj"} {
+		if !strings.Contains(pdf, glyph) {
+			t.Errorf("PDF output is missing text run %q: %s", glyph, pdf)
+		}
+	}
+}
+
+// A quarter-turn CTM must rotate the text basis in both vector backends.
+func TestRenderVectorBackendsPreserveRotatedTextBasis(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [0 1 -1 0 40 0] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG with rotated CTM: %v", err) }
+	svg := svgOutput.String()
+	start := strings.Index(svg, `transform="matrix(`)
+	if start < 0 { t.Fatalf("SVG text transform missing: %s", svg) }
+	values := svg[start+len(`transform="matrix(`):]
+	end := strings.Index(values, `)"`)
+	if end < 0 { t.Fatalf("SVG text transform is unterminated: %s", svg) }
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(values[:end], "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) { t.Fatalf("could not parse SVG text matrix (%d values, %v): %s", n, err, svg) }
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF with rotated CTM: %v", err) }
+	pdf := pdfOutput.String()
+	marker := strings.Index(pdf, " Tm\n")
+	if marker < 0 { t.Fatalf("PDF text matrix missing: %s", pdf) }
+	lineStart := strings.LastIndex(pdf[:marker], "\n")
+	if lineStart < 0 { lineStart = 0 }
+	line := strings.TrimSpace(pdf[lineStart:marker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) { t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf) }
+
+	wantPDF := [4]float64{0, -0.01, -0.01, 0}
+	wantSVG := [4]float64{0, -0.01, 0.01, 0}
+	for i := range wantPDF {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG rotated matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF rotated matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
+	}
+	if math.Abs(svgMatrix[4]-pdfMatrix[4]) > 1e-6 || math.Abs(svgMatrix[5]-pdfMatrix[5]) > 1e-6 {
+		t.Errorf("SVG/PDF rotated text origins differ: SVG (%f, %f), PDF (%f, %f)", svgMatrix[4], svgMatrix[5], pdfMatrix[4], pdfMatrix[5])
+	}
+}
+func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 {
+		t.Fatalf("SVG text element count = %d; want one per glyph: %s", strings.Count(svg, "<text "), svg)
+	}
+	for _, fragment := range []string{
+		">A</text>",
+		">B</text>",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 78.000000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG spaced text missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, "BT\n/F1 1000 Tf") != 2 {
+		t.Fatalf("PDF text object count = %d; want one per glyph: %s", strings.Count(pdf, "BT\n/F1 1000 Tf"), pdf)
+	}
+	for _, fragment := range []string{
+		"<41> Tj",
+		"<42> Tj",
+		"10.000000 80.000000 Tm",
+		"18.670000 78.000000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF spaced text missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+// Widthshow applies its extra displacement only after matching character
+// codes. The vector backends must retain the resulting per-glyph origins.
+func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n[2 3 4 5 10 20] concat\n/Helvetica findfont 10 scalefont setfont\n1 2 moveto 1 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sheared CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{
+		"matrix(0.020000 -0.030000 -0.040000 0.050000 20.000000 67.000000)",
+		"matrix(0.020000 -0.030000 -0.040000 0.050000 43.340000 33.990000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sheared CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, fragment := range []string{
+		"0.020000 -0.030000 0.040000 -0.050000 20.000000 67.000000 Tm",
+		"0.020000 -0.030000 0.040000 -0.050000 43.340000 33.990000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF sheared ashow output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+
+func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"/Helvetica findfont 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat " +
+		"10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	svgTransforms := make([][6]float64, 0, 3)
+	for remaining := svg; ; {
+		const marker = "transform=\"matrix("
+		index := strings.Index(remaining, marker)
+		if index < 0 {
+			break
+		}
+		values := remaining[index+len(marker):]
+		end := strings.IndexByte(values, ')')
+		if end < 0 {
+			t.Fatalf("unterminated SVG text matrix: %s", remaining)
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(values[:end], "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != len(matrix) {
+			t.Fatalf("parse SVG text matrix (%d values, %v): %q", n, err, values[:end])
+		}
+		svgTransforms = append(svgTransforms, matrix)
+		remaining = values[end+1:]
+	}
+	wantSVG := [][6]float64{
+		{-0.02, -0.005, -0.0025, 0.03, 25, 30},
+		{-0.02, -0.005, -0.0025, 0.03, 6.16, 19.165},
+		{-0.02, -0.005, -0.0025, 0.03, -7.18, 15.83},
+	}
+	if len(svgTransforms) != len(wantSVG) {
+		t.Fatalf("SVG text matrix count = %d, want %d: %s", len(svgTransforms), len(wantSVG), svg)
+	}
+	for i := range wantSVG {
+		for j := range wantSVG[i] {
+			if math.Abs(svgTransforms[i][j]-wantSVG[i][j]) > 1e-6 {
+				t.Errorf("SVG glyph %d matrix component %d = %.9f, want %.9f",
+					i, j, svgTransforms[i][j], wantSVG[i][j])
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfMatrices := make([][6]float64, 0, 3)
+	for remaining := pdf; ; {
+		index := strings.Index(remaining, " Tm")
+		if index < 0 {
+			break
+		}
+		lineStart := strings.LastIndex(remaining[:index], "\n") + 1
+		values := remaining[lineStart:index]
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(values, "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != len(matrix) {
+			t.Fatalf("parse PDF text matrix (%d values, %v): %q", n, err, values)
+		}
+		pdfMatrices = append(pdfMatrices, matrix)
+		remaining = remaining[index+len(" Tm"):]
+	}
+	wantPDF := [][6]float64{
+		{-0.02, -0.005, 0.0025, -0.03, 25, 30},
+		{-0.02, -0.005, 0.0025, -0.03, 6.16, 19.165},
+		{-0.02, -0.005, 0.0025, -0.03, -7.18, 15.83},
+	}
+	if len(pdfMatrices) != len(wantPDF) {
+		t.Fatalf("PDF text matrix count = %d, want %d: %s", len(pdfMatrices), len(wantPDF), pdf)
+	}
+	for i := range wantPDF {
+		for j := range wantPDF[i] {
+			if math.Abs(pdfMatrices[i][j]-wantPDF[i][j]) > 1e-6 {
+				t.Errorf("PDF glyph %d matrix component %d = %.9f, want %.9f",
+					i, j, pdfMatrices[i][j], wantPDF[i][j])
+			}
+		}
+	}
+	if strings.Count(svg, "<text ") != 3 || strings.Count(pdf, " Tj") != 3 {
+		t.Errorf("widthshow should emit three glyphs (SVG=%d, PDF=%d)", strings.Count(svg, "<text "), strings.Count(pdf, " Tj"))
+	}
+	if !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Errorf("PDF widthshow glyphs missing: %s", pdf)
+	}
+}
+
+// widthshow's matching-character displacement must be composed through
+// a translated, non-orthogonal FontMatrix and a reflected/sheared user CTM.
+// Only matching glyphs receive widthshow's extra displacement. In ABA,
+// the first A advances with the displacement, B advances normally, and the
+// final A begins at the accumulated position.
+func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG mixed reflected FontMatrix widthshow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 3 || strings.Count(svg, ">A</text>") != 2 || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve mixed widthshow glyph sequence: %s", svg)
+	}
+	for _, matrix := range []string{
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 -2.545500 8.726000)",
+	} {
+		if !strings.Contains(svg, matrix) {
+			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF mixed reflected FontMatrix widthshow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\n") != 3 || strings.Count(pdf, "<41> Tj") != 2 || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve mixed widthshow glyph sequence: %s", pdf)
+	}
+	for _, matrix := range []string{
+		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 -2.545500 8.726000 Tm",
+	} {
+		if !strings.Contains(pdf, matrix) {
+			t.Errorf("PDF mixed widthshow missing glyph matrix %q: %s", matrix, pdf)
+		}
+	}
+}
+
+func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (AB) widthshow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected FontMatrix widthshow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve both widthshow glyphs: %s", svg)
+	}
+	for _, matrix := range []string{
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
+	} {
+		if !strings.Contains(svg, matrix) {
+			t.Errorf("SVG reflected FontMatrix widthshow missing matrix %q: %s", matrix, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected FontMatrix widthshow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve both widthshow glyphs: %s", pdf)
+	}
+	for _, matrix := range []string{
+		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
+	} {
+		if !strings.Contains(pdf, matrix) {
+			t.Errorf("PDF reflected FontMatrix widthshow missing matrix %q: %s", matrix, pdf)
+		}
+	}
+}
+
+// A non-matching widthshow character must not add the requested
+// displacement, even when the font and user transforms are non-orthogonal.
+func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFontMatrix(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 67 (AB) widthshow
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG non-matching widthshow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve both non-matching widthshow glyphs: %s", svg)
+	}
+	wantSVG := "matrix(-0.019500 -0.011000 0.003500 0.031500 11.961000 22.563000)"
+	if !strings.Contains(svg, wantSVG) {
+		t.Errorf("SVG applied widthshow displacement to a non-matching character; missing %q: %s", wantSVG, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF non-matching widthshow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve both non-matching widthshow glyphs: %s", pdf)
+	}
+	wantPDF := "-0.019500 -0.011000 -0.003500 -0.031500 11.961000 22.563000 Tm"
+	if !strings.Contains(pdf, wantPDF) {
+		t.Errorf("PDF applied widthshow displacement to a non-matching character; missing %q: %s", wantPDF, pdf)
+	}
+}
+
+func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 3 {
+		t.Fatalf("SVG text element count = %d; want one per glyph: %s", strings.Count(svg, "<text "), svg)
+	}
+	for _, fragment := range []string{
+		">A</text>",
+		">B</text>",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 19.670000 78.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 26.340000 78.000000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG widthshow output missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, "BT\n/F1 1000 Tf") != 3 {
+		t.Fatalf("PDF text object count = %d; want one per glyph: %s", strings.Count(pdf, "BT\n/F1 1000 Tf"), pdf)
+	}
+	for _, fragment := range []string{
+		"<41> Tj",
+		"<42> Tj",
+		"10.000000 80.000000 Tm",
+		"19.670000 78.000000 Tm",
+		"26.340000 78.000000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF widthshow output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+
+func TestRenderPDFSubstitutesCommonPostScriptFontAliases(t *testing.T) {
+	tests := []struct {
+		name, base string
+	}{
+		{"ArialMT", "Helvetica"},
+		{"Arial-BoldMT", "Helvetica-Bold"},
+		{"Arial-ItalicMT", "Helvetica-Oblique"},
+		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
+		{"TimesNewRomanPSMT", "Times-Roman"},
+		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
+		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
+		{"CourierNewPSMT", "Courier"},
+		{"CourierNewPS-BoldMT", "Courier-Bold"},
+		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/%s 10 selectfont 10 20 moveto (AV) show\n%%%%EOF\n", tt.name))
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderPDF with %s: %v", tt.name, err)
+			}
+			pdf := output.String()
+			if !strings.Contains(pdf, "/BaseFont /"+tt.base+" /Encoding /StandardEncoding") {
+				t.Fatalf("PDF did not substitute %s with %s base font: %s", tt.name, tt.base, pdf)
+			}
+			if !strings.Contains(pdf, "<4156> Tj") {
+				t.Fatalf("PDF text bytes missing for %s: %s", tt.name, pdf)
+			}
+		})
+	}
+}
+
+
+
+func TestRenderSVGSubstitutesCommonPostScriptFontAliases(t *testing.T) {
+	tests := []struct {
+		name, family, weight, style string
+	}{
+		{"ArialMT", "Helvetica", "", ""},
+		{"Arial-BoldMT", "Helvetica", "bold", ""},
+		{"Arial-ItalicMT", "Helvetica", "", "oblique"},
+		{"Arial-BoldItalicMT", "Helvetica", "bold", "oblique"},
+		{"TimesNewRomanPSMT", "Times", "", ""},
+		{"TimesNewRomanPS-BoldMT", "Times", "bold", ""},
+		{"TimesNewRomanPS-ItalicMT", "Times", "", "italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times", "bold", "italic"},
+		{"CourierNewPSMT", "Courier", "", ""},
+		{"CourierNewPS-BoldMT", "Courier", "bold", ""},
+		{"CourierNewPS-ItalicMT", "Courier", "", "oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier", "bold", "oblique"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 40\n/%s findfont 12 scalefont setfont 5 20 moveto (A) show\n%%%%EOF\n", tt.name))
+			var output bytes.Buffer
+			if _, err := RenderSVG(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderSVG with %s: %v", tt.name, err)
+			}
+			svg := output.String()
+			for _, fragment := range []string{`font-family="` + tt.family + `"`} {
+				if !strings.Contains(svg, fragment) {
+					t.Errorf("SVG for %s missing %q: %s", tt.name, fragment, svg)
+				}
+			}
+			if tt.weight != "" && !strings.Contains(svg, `font-weight="`+tt.weight+`"`) {
+				t.Errorf("SVG for %s missing font-weight %q: %s", tt.name, tt.weight, svg)
+			}
+			if tt.style != "" && !strings.Contains(svg, `font-style="`+tt.style+`"`) {
+				t.Errorf("SVG for %s missing font-style %q: %s", tt.name, tt.style, svg)
+			}
+		})
+	}
+}
+
+func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica 12 selectfont 5 20 moveto (\\047\\140) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with StandardEncoding quotes: %v", err)
+	}
+	if !strings.Contains(output.String(), "’‘") {
+		t.Fatalf("SVG did not map StandardEncoding quoteright/quoteleft to Unicode punctuation: %s", output.String())
+	}
+}
+
+func TestRenderSVGUsesCustomGlyphNameEncoding(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with custom Encoding: %v", err)
+	}
+	if !strings.Contains(output.String(), "’") {
+		t.Fatalf("SVG did not use custom glyph name for code A: %s", output.String())
+	}
+}
+
+func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop 12 scalefont setfont 5 20 moveto (A) show 5 10 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF custom Encoding: %v", err)
+	}
+	pdf := output.String()
+	for _, fragment := range []string{"/Differences [ 65 /quoteright ]", "/ToUnicode", "<41> <2019>", "<42> <0042>", "<41> Tj", "<42> Tj"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF custom Encoding output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+
+func TestPDFContentPreservesMultiScalarGlyphNameFromPostScriptEncoding(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "f_f_i"
+	operation := graphics.TextOperation{
+		Text:        "A",
+		Encoding:    encoding,
+		EncodingSet: true,
+		FontName:    "Helvetica",
+		Origin:      graphics.Point{X: 5, Y: 20},
+		Matrix:      graphics.Identity(),
+		Color:       color.RGBA{A: 255},
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 100, 40, 100, 40,
+	)
+	if err != nil {
+		t.Fatalf("build PDF content with multi-scalar custom glyph name: %v", err)
+	}
+	pdf := string(buildPDFWithFontResources(content, 100, 40, fonts, images))
+	for _, fragment := range []string{
+		"/Differences [ 65 /f_f_i ]",
+		"/ToUnicode",
+		"<41> <006600660069>",
+		"<41> Tj",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+
+func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
+	operation := graphics.TextOperation{
+		FontName: "Helvetica",
+		Text:     string([]byte{0x00, 0x41}),
+		Color:    color.RGBA{A: 255},
+		Matrix:   graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text containing a .notdef byte was rejected: %v", err)
+	}
+	if !strings.Contains(string(content), "<0041> Tj") {
+		t.Fatalf("PDF text stream did not preserve the original input bytes: %s", content)
+	}
+	if len(fonts) != 1 {
+		t.Fatalf("font resources = %d; want 1", len(fonts))
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	if len(font.ToUnicodeMap) != 1 || font.ToUnicodeMap[0x41] != 'A' {
+		t.Fatalf("ToUnicode mappings = %v; want only 0x41 -> A", font.ToUnicodeMap)
+	}
+	if _, exists := font.ToUnicodeMap[0x00]; exists {
+		t.Fatal("PDF assigned a Unicode mapping to a .notdef byte")
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	cmapStart := strings.Index(pdf, "begincmap")
+	cmapEnd := strings.Index(pdf, "endcmap")
+	if cmapStart < 0 || cmapEnd <= cmapStart {
+		t.Fatalf("PDF ToUnicode CMap is missing or malformed: %s", pdf)
+	}
+	cmap := pdf[cmapStart:cmapEnd]
+	if !strings.Contains(cmap, "<41> <0041>") {
+		t.Fatalf("PDF ToUnicode CMap is missing the A mapping: %s", cmap)
+	}
+	inMappings := false
+	for _, line := range strings.Split(cmap, "\n") {
+		if strings.Contains(line, "beginbfchar") {
+			inMappings = true
+			continue
+		}
+		if strings.Contains(line, "endbfchar") {
+			inMappings = false
+		}
+		if inMappings && strings.HasPrefix(strings.TrimSpace(line), "<00> ") {
+			t.Fatalf("PDF ToUnicode CMap contains an invented NUL mapping: %s", cmap)
+		}
+	}
+}
+
+func TestPDFTextAllowsGlyphNamesWithoutUnicodeMappings(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "ornament"
+	encoding[0x42] = "B"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "AB",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with a glyph name lacking Unicode mapping was rejected: %v", err)
+	}
+	if !strings.Contains(string(content), "<4142> Tj") {
+		t.Fatalf("PDF text stream did not preserve both encoded bytes: %s", content)
+	}
+	if len(fonts) != 1 {
+		t.Fatalf("font resources = %d; want 1", len(fonts))
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	if len(font.ToUnicodeMap) != 1 || font.ToUnicodeMap[0x42] != 'B' {
+		t.Fatalf("ToUnicode mappings = %v; want only 0x42 -> B", font.ToUnicodeMap)
+	}
+	if _, exists := font.ToUnicodeMap[0x41]; exists {
+		t.Fatal("PDF assigned an invented Unicode mapping to ornament")
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"/ornament", "/ToUnicode", "<42> <0042>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF output missing %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Contains(pdf, "<41> <") {
+		t.Fatalf("PDF ToUnicode CMap contains an invented mapping for ornament: %s", pdf)
+	}
+}
+
+func TestPDFToUnicodeMapsSuffixedAndAlgorithmicGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "A.swash"
+	encoding[0x42] = "uni03A9"
+	encoding[0x43] = "u1F600"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "ABC",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with Unicode glyph naming conventions: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]rune{0x41: 'A', 0x42: '\u03A9', 0x43: '\U0001F600'}
+	if len(font.ToUnicodeMap) != len(want) {
+		t.Fatalf("ToUnicode mappings = %v; want %v", font.ToUnicodeMap, want)
+	}
+	for code, value := range want {
+		if font.ToUnicodeMap[code] != value {
+			t.Errorf("ToUnicode mapping[%02X] = %U; want %U", code, font.ToUnicodeMap[code], value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <0041>", "<42> <03A9>", "<43> <D83DDE00>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+func TestPDFToUnicodeMapsExtendedAdobeGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "Eacute"
+	encoding[0x42] = "Euro"
+	encoding[0x43] = "alpha"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "ABC",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with extended Adobe glyph names: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]rune{0x41: '\u00c9', 0x42: '\u20ac', 0x43: '\u03b1'}
+	if len(font.ToUnicodeMap) != len(want) {
+		t.Fatalf("ToUnicode mappings = %v; want %v", font.ToUnicodeMap, want)
+	}
+	for code, value := range want {
+		if font.ToUnicodeMap[code] != value {
+			t.Errorf("ToUnicode mapping[%02X] = %U; want %U", code, font.ToUnicodeMap[code], value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <00C9>", "<42> <20AC>", "<43> <03B1>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
+func TestPDFToUnicodeMapsMultiScalarGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "f_f_i"
+	encoding[0x42] = "uni00660069"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "AB",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with multi-scalar glyph names: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]string{0x41: "ffi", 0x42: "fi"}
+	if len(font.ToUnicodeSequences) != len(want) {
+		t.Fatalf("ToUnicode sequences = %v; want %v", font.ToUnicodeSequences, want)
+	}
+	for code, value := range want {
+		if got := string(font.ToUnicodeSequences[code]); got != value {
+			t.Errorf("ToUnicode sequence[%02X] = %q; want %q", code, got, value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <006600660069>", "<42> <00660069>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing multi-scalar mapping %q: %s", fragment, pdf)
+		}
+	}
+}
+
+func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
+	var first, second, third [256]string
+	first[0] = "A:B"
+	second[0], second[1] = "A", "B"
+	third = first
+
+	key := pdfFontResourceKey("Helvetica", first)
+	if key != pdfFontResourceKey("Helvetica", third) {
+		t.Fatal("identical font encodings produced different resource keys")
+	}
+	if key == pdfFontResourceKey("Helvetica", second) {
+		t.Fatal("different glyph-name vectors produced the same resource key")
+	}
+	if key == pdfFontResourceKey("Times-Roman", first) {
+		t.Fatal("different base fonts produced the same resource key")
+	}
+
+	var nulEncoding [256]string
+	nulEncoding[0] = "B\x00C"
+	if pdfFontResourceKey("A\x00B", [256]string{}) == pdfFontResourceKey("A", nulEncoding) {
+		t.Fatal("embedded NUL caused ambiguous base-font and encoding boundaries")
+	}
+
+	var quotedEncoding [256]string
+	quotedEncoding[0] = "A\"B"
+	if pdfFontResourceKey("Helvetica", quotedEncoding) == pdfFontResourceKey("Helvetica", [256]string{}) {
+		t.Fatal("quoted glyph name collided with an empty encoding")
+	}
+}
+
+func TestPDFToUnicodeCMapEncodesSupplementaryRunes(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(map[byte]rune{0x41: 'A', 0x42: '\U0001F600'}))
+	for _, fragment := range []string{"2 beginbfchar", "<41> <0041>", "<42> <D83DDE00>"} {
+		if !strings.Contains(cmap, fragment) {
+			t.Errorf("ToUnicode CMap missing %q: %s", fragment, cmap)
+		}
+	}
+}
+
+func TestPDFToUnicodeCMapCountsOnlyValidUnicodeScalars(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(map[byte]rune{0x41: 'A', 0x42: 0xD800, 0x43: 0x110000}))
+	if !strings.Contains(cmap, "1 beginbfchar") || !strings.Contains(cmap, "<41> <0041>") {
+		t.Fatalf("ToUnicode CMap should contain exactly the valid mapping: %s", cmap)
+	}
+	if strings.Contains(cmap, "<42>") || strings.Contains(cmap, "<43>") {
+		t.Fatalf("ToUnicode CMap contains invalid Unicode scalar values: %s", cmap)
+	}
+}
+
+func TestPDFToUnicodeCMapHandlesEmptyMappings(t *testing.T) {
+	cmap := string(pdfToUnicodeCMap(nil))
+	if strings.Contains(cmap, "beginbfchar") {
+		t.Fatalf("empty ToUnicode CMap must not declare an empty bfchar section: %s", cmap)
+	}
+}
+
+
+func TestPDFDifferencesSeparatesNoncontiguousEncodingChanges(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < 256; code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "quoteright"
+	encoding[67] = "bullet"
+	got := pdfDifferences(encoding)
+	if got != "[ 65 /quoteright 67 /bullet ]" {
+		t.Fatalf("pdfDifferences() = %q, want separated runs", got)
+	}
+}
+
+func TestPDFDifferencesSerializesNotdefOverride(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = ""
+	if got, want := pdfDifferences(encoding), "[ 65 /.notdef ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want explicit .notdef override %q", got, want)
+	}
+}
+
+func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < 256; code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "A/B"
+	if got := pdfDifferences(encoding); got != "[ 65 /A#2FB ]" {
+		t.Fatalf("pdfDifferences() = %q, want escaped glyph name", got)
+	}
+}
+
+func TestPDFDifferencesEscapesAllPDFNameDelimiterBytes(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "A B#C(D)<E>[F]{G}/H%I"
+	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D#7BG#7D#2FH#25I ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want escaped PDF name %q", got, want)
+	}
+	encoding[65] = "	Aé"
+	if got, want := pdfDifferences(encoding), "[ 65 /#09A#C3#A9 ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want byte-wise escaped PDF name %q", got, want)
+	}
+}
+
+func TestPDFToUnicodeCMapSplitsLargeMappingsIntoHundredEntryBlocks(t *testing.T) {
+	mapping := make(map[byte]rune, 256)
+	for code := 0; code < 256; code++ {
+		mapping[byte(code)] = rune(code)
+	}
+	cmap := string(pdfToUnicodeCMap(mapping))
+	if !strings.Contains(cmap, "100 beginbfchar") || !strings.Contains(cmap, "56 beginbfchar") {
+		t.Fatalf("ToUnicode CMap did not split 256 mappings into 100-entry blocks: %s", cmap)
+	}
+}
+
+
+func TestPDFCombinedFillAndStrokeUsesIndependentColorsAndRules(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}}
+	for _, test := range []struct {
+		name string
+		rule graphics.ClipRule
+		operator string
+	}{
+		{name: "nonzero", rule: graphics.ClipNonZero, operator: "B\n"},
+		{name: "even-odd", rule: graphics.ClipEvenOdd, operator: "B*\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: path, Fill: true, Stroke: true, FillRule: test.rule,
+				FillColor: color.RGBA{R: 255, A: 255},
+				StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 2, LineCap: 1, LineJoin: 2,
+			}
+			content, _, _, err := pdfContentOrderedWithImages(
+				[]paintEvent{{paint: &operation}}, 10, 10, 10, 10,
+			)
+			if err != nil { t.Fatal(err) }
+			got := string(content)
+			for _, fragment := range []string{
+				"1.000000 0.000000 0.000000 rg",
+				"0.000000 0.000000 1.000000 RG",
+				"2.000000 w", "1 J", "2 j", test.operator,
+			} {
+				if !strings.Contains(got, fragment) {
+					t.Errorf("combined PDF paint content missing %q: %s", fragment, got)
+				}
+			}
+		})
+	}
+}
+
+func TestPDFCombinedFillAndDashedStrokePaintsBothPaths(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}}}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1, DashArray: []float64{2, 1}, StrokeCTM: graphics.Identity(),
+	}
+	content, _, _, err := pdfContentOrderedWithImages([]paintEvent{{paint: &operation}}, 10, 10, 10, 10)
+	if err != nil { t.Fatal(err) }
+	got := string(content)
+	fillIndex, strokeIndex := strings.Index(got, "f\n"), strings.Index(got, "S\n")
+	if fillIndex < 0 || strokeIndex <= fillIndex {
+		t.Fatalf("dashed combined paint must fill the original path before stroking dashed geometry: %s", got)
+	}
+	if strings.Contains(got, "B\n") {
+		t.Fatalf("dashed stroke must not use a combined PDF paint operator: %s", got)
+	}
+}
+
+
+func TestSVGCombinedFillAndStrokeUsesIndependentColorsAndFillRule(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipEvenOdd,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 2, LineCap: 1, LineJoin: 2,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 3); err != nil { t.Fatal(err) }
+	got := output.String()
+	if strings.Count(got, "<path ") != 2 {
+		t.Fatalf("combined SVG paint should emit separate fill and stroke paths: %s", got)
+	}
+	for _, fragment := range []string{
+		"fill=\"#ff0000\"", "fill-rule=\"evenodd\"",
+		"stroke=\"none\"", "fill=\"none\"",
+		"stroke=\"#0000ff\"", "stroke-width=\"2.000000\"",
+		"stroke-linecap=\"round\"", "stroke-linejoin=\"bevel\"",
+	} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("combined SVG paint missing %q: %s", fragment, got)
+		}
+	}
+}
+
+func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
+	original := []graphics.Point{{X: 1, Y: 1}, {X: 9, Y: 1}}
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: original}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1, DashArray: []float64{2, 1}, StrokeCTM: graphics.Identity(),
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 4); err != nil { t.Fatal(err) }
+	got := output.String()
+	fillPath := "<path d=\"M 1.000000 1.000000 L 9.000000 1.000000\""
+	if !strings.Contains(got, fillPath) {
+		t.Fatalf("dashed stroke changed the original fill geometry: %s", got)
+	}
+	if strings.Count(got, "<path ") != 2 || !strings.Contains(got, "stroke=\"#0000ff\"") {
+		t.Fatalf("combined dashed SVG paint did not emit a separate stroke path: %s", got)
+	}
+	strokeStart := strings.LastIndex(got, "<path d=\"")
+	if strokeStart < 0 { t.Fatalf("missing SVG stroke path: %s", got) }
+	strokeDataStart := strokeStart + len("<path d=\"")
+	strokeDataEnd := strings.Index(got[strokeDataStart:], "\"")
+	if strokeDataEnd < 0 { t.Fatalf("malformed SVG stroke path: %s", got) }
+	strokeData := got[strokeDataStart:strokeDataStart+strokeDataEnd]
+	if strokeData == "M 1.000000 1.000000 L 9.000000 1.000000" {
+		t.Fatalf("dashed stroke unexpectedly reused the unbroken fill geometry: %s", got)
+	}
+}
+
+
+func TestSVGCombinedFillAndStrokePreservesPremultipliedAlpha(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		// color.RGBA channels are premultiplied: these represent 50%-alpha red
+		// and 25%-alpha blue, respectively.
+		FillColor: color.RGBA{R: 128, A: 128},
+		StrokeColor: color.RGBA{B: 64, A: 64},
+		LineWidth: 1,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 5); err != nil { t.Fatal(err) }
+	got := output.String()
+	for _, fragment := range []string{
+		"fill=\"#ff0000\"", "fill-opacity=\"0.501961\"",
+		"stroke=\"#0000ff\"", "stroke-opacity=\"0.250980\"",
+	} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("SVG alpha serialization missing %q: %s", fragment, got)
+		}
+	}
+}
+
+func TestSVGOpaqueVectorPaintOmitsOpacityAttributes(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{G: 255, A: 255},
+		LineWidth: 1,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 6); err != nil { t.Fatal(err) }
+	got := output.String()
+	if strings.Contains(got, "opacity=") {
+		t.Fatalf("opaque SVG paints should not add redundant opacity attributes: %s", got)
+	}
+}
+
+
+func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}}
+	events := []paintEvent{
+		{paint: &graphics.PaintOperation{
+			Path: path, Fill: true, Stroke: true,
+			FillColor: color.RGBA{R: 128, A: 128},
+			StrokeColor: color.RGBA{B: 64, A: 64},
+			LineWidth: 1,
+		}},
+		{text: &graphics.TextOperation{
+			FontName: "Helvetica", Text: "A",
+			Color: color.RGBA{G: 128, A: 128},
+			Matrix: graphics.Identity(),
+		}},
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(events, 10, 10, 10, 10)
+	if err != nil { t.Fatal(err) }
+	stream := string(content)
+	for _, fragment := range []string{
+		"/GS128 gs", "/GS064 gs",
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 RG",
+		"0.000000 1.000000 0.000000 rg",
+		"f\n", "S\n",
+	} {
+		if !strings.Contains(stream, fragment) {
+			t.Errorf("PDF alpha content missing %q: %s", fragment, stream)
+		}
+	}
+	fillAlpha, fillOperator := strings.Index(stream, "/GS128 gs"), strings.Index(stream, "f\n")
+	strokeAlpha, strokeOperator := strings.LastIndex(stream, "/GS064 gs"), strings.Index(stream, "S\n")
+	if fillAlpha < 0 || fillOperator <= fillAlpha || strokeAlpha < 0 || strokeOperator <= strokeAlpha {
+		t.Fatalf("PDF must apply independent fill/stroke alpha immediately before each paint: %s", stream)
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{
+		"/ExtGState <<", "/GS128 ", "/GS064 ",
+		"/ca 0.501961 /CA 0.501961", "/ca 0.250980 /CA 0.250980",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF alpha resource missing %q", fragment)
+		}
+	}
+}
+
+func TestPDFAlphaResourceDiscoveryIgnoresCommentsAndStrings(t *testing.T) {
+	content := []byte("% /GS001 gs\n(Note /GS002 gs (nested /GS003 gs)) Tj <2F4753303034206773> /GS128 gs")
+	got := pdfAlphaKeys(content)
+	want := []uint8{128}
+	if len(got) != len(want) || got[0] != want[0] {
+		t.Fatalf("pdfAlphaKeys() = %v, want %v; content %q", got, want, content)
+	}
+}
+
+func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
+	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
+	want := []uint8{0, 255}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("pdfAlphaKeys() = %v, want %v", got, want)
+	}
+}
+
+
+func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
+	content := []byte("/Im1 Do % /Comment Do\n(Note /Literal Do (nested) and \\(escaped\\)) Tj <2F486578446F> << /Fake /GS001 gs /Image /ImGhost Do /Font /F1 12 Tf /Nested << /Alpha /GS002 gs >> >> /F1 12 Tf /GS128 gs")
+	want := []string{"/Im1", "Do", "Tj", "/F1", "12", "Tf", "/GS128", "gs"}
+	got := pdfContentTokens(content)
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
+func TestValidatePDFAlphaReferences(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		wantErr bool
+	}{
+		{name: "no alpha state", content: "q Q"},
+		{name: "canonical minimum", content: "/GS000 gs"},
+		{name: "canonical maximum", content: "/GS255 gs"},
+		{name: "multiple states", content: "/GS001 gs /GS128 gs /GS255 gs"},
+		{name: "missing operand", content: "gs", wantErr: true},
+		{name: "non-name operand", content: "128 gs", wantErr: true},
+		{name: "noncanonical short name", content: "/GS1 gs", wantErr: true},
+		{name: "out of range", content: "/GS256 gs", wantErr: true},
+		{name: "nonnumeric name", content: "/GSabc gs", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFAlphaReferences([]byte(test.content))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFAlphaReferences(%q) error = %v, wantErr %v", test.content, err, test.wantErr)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsInvalidPageLocalAlphaReferences(t *testing.T) {
+	for _, content := range []string{"gs", "/GS256 gs", "/GSabc gs", "128 gs"} {
+		t.Run(content, func(t *testing.T) {
+			if _, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte(content)}}, 10, 10); err == nil {
+				t.Fatalf("buildVectorPagesPDF accepted invalid ExtGState reference %q", content)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/GS128 gs\n0.000000 0.000000 1.000000 rg\nf\n")},
+		{content: []byte("/GS064 gs\n0.000000 1.000000 0.000000 rg\nf\n")},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil { t.Fatal(err) }
+	for _, fragment := range []string{
+		"/ExtGState << /GS128 ",
+		"/ExtGState << /GS064 ",
+		"/Type /ExtGState /ca 0.501961 /CA 0.501961",
+		"/Type /ExtGState /ca 0.250980 /CA 0.250980",
+	} {
+		if !strings.Contains(string(pdf), fragment) {
+			t.Errorf("multi-page PDF is missing alpha resource %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Count(string(pdf), "/ExtGState <<") != 2 {
+		t.Fatalf("expected page-local ExtGState dictionaries, got %d", strings.Count(string(pdf), "/ExtGState <<"))
+	}
+}
+
+
+func TestValidatePDFCrossReference(t *testing.T) {
+	offsets := []int{0, 9, 29, 49}
+	var valid bytes.Buffer
+	fmt.Fprintf(&valid, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&valid, "%010d 00000 n \n", offsets[number])
+	}
+	xrefOffset := 128
+	fmt.Fprintf(&valid, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
+	output := append(make([]byte, xrefOffset), valid.Bytes()...)
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		xref    int
+		wantErr bool
+	}{
+		{name: "valid cross-reference", output: output, offsets: offsets, xref: xrefOffset},
+		{name: "wrong startxref offset", output: output, offsets: offsets, xref: xrefOffset - 1, wantErr: true},
+		{name: "wrong object offset entry", output: output, offsets: []int{0, 9, 30, 49}, xref: xrefOffset, wantErr: true},
+		{name: "truncated xref table", output: output[:len(output)-8], offsets: offsets, xref: xrefOffset, wantErr: true},
+		{name: "xref outside output", output: output, offsets: offsets, xref: len(output), wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFCrossReference(test.output, test.offsets, test.xref)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFCrossReference() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+func TestValidatePDFResourceObjectTypes(t *testing.T) {
+	var output bytes.Buffer
+	objects := []string{
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
+		"<< /Length 7 >>\nstream\ncontent\nendstream",
+
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
+		"<< /Type /ExtGState /ca 1 /CA 1 >>",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
+		"<< /Length 4 >>\nstream\ncmap\nendstream",
+	}
+	objectOffsets := make([]int, len(objects)+1)
+	for index, body := range objects {
+		number := index + 1
+		objectOffsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
+	}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, resources, output.Len()); err != nil {
+		t.Fatalf("valid resource object types rejected: %v", err)
+	}
+
+	mutatePageTree := func(oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("page-tree mutation %q did not apply", oldValue)
+		}
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(mutated) - output.Len()
+		for number := 3; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	commentedKids, commentedKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 % page object\n 0\tR]")
+	if err := validatePDFResourceObjectTypes(commentedKids, commentedKidsOffsets, resources, len(commentedKids)); err != nil {
+		t.Fatalf("page tree /Kids with legal whitespace and comments was rejected: %v", err)
+	}
+	badKidsTail, badKidsTailOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R] unexpected")
+	if err := validatePDFResourceObjectTypes(badKidsTail, badKidsTailOffsets, resources, len(badKidsTail)); err == nil {
+		t.Fatal("page tree /Kids array followed by bare data was accepted")
+	}
+	badKids, badKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [4 0 R]")
+	if err := validatePDFResourceObjectTypes(badKids, badKidsOffsets, resources, len(badKids)); err == nil {
+		t.Fatal("page tree referencing a non-page object was accepted")
+	}
+	badKidsSyntax, badKidsSyntaxOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R /Unexpected]")
+	if err := validatePDFResourceObjectTypes(badKidsSyntax, badKidsSyntaxOffsets, resources, len(badKidsSyntax)); err == nil {
+		t.Fatal("page tree /Kids array containing a non-reference value was accepted")
+	}
+	badKidsGeneration, badKidsGenerationOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 1 R]")
+	if err := validatePDFResourceObjectTypes(badKidsGeneration, badKidsGenerationOffsets, resources, len(badKidsGeneration)); err == nil {
+		t.Fatal("page tree /Kids array with a nonzero generation was accepted")
+	}
+	duplicateKids, duplicateKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R 3 0 R]")
+	if err := validatePDFResourceObjectTypes(duplicateKids, duplicateKidsOffsets, resources, len(duplicateKids)); err == nil {
+		t.Fatal("page tree listing a page more than once was accepted")
+	}
+	badPageCount, badPageCountOffsets := mutatePageTree("/Count 1", "/Count 2")
+	if err := validatePDFResourceObjectTypes(badPageCount, badPageCountOffsets, resources, len(badPageCount)); err == nil {
+		t.Fatal("page tree with an incorrect /Count was accepted")
+	}
+	duplicatePageCount, duplicatePageCountOffsets := mutatePageTree("/Count 1", "/Count 1 /Count 1")
+	if err := validatePDFResourceObjectTypes(duplicatePageCount, duplicatePageCountOffsets, resources, len(duplicatePageCount)); err == nil {
+		t.Fatal("page tree with duplicate /Count keys was accepted")
+	}
+	mutatePageObject := func(oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("page dictionary mutation %q did not apply", oldValue)
+		}
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(mutated) - output.Len()
+		for number := 4; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+
+	commentedFontResource, commentedFontResourceOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 % font object\n 5\t0\fR >>",
+	)
+
+	commentedResourceCategory, commentedResourceCategoryOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font % font category follows after a comment\n\f<< /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(commentedResourceCategory, commentedResourceCategoryOffsets, resources, len(commentedResourceCategory)); err != nil {
+		t.Fatalf("resource category separated from its dictionary by a comment and PDF whitespace was rejected: %v", err)
+	}
+	if err := validatePDFResourceObjectTypes(commentedFontResource, commentedFontResourceOffsets, resources, len(commentedFontResource)); err != nil {
+		t.Fatalf("resource dictionary with legal comments and PDF whitespace was rejected: %v", err)
+	}
+
+	nestedPageType, nestedPageTypeOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom /Type /Nested << /Type /Custom >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedPageType, nestedPageTypeOffsets, resources, len(nestedPageType)); err != nil {
+		t.Fatalf("page dictionary with a nested dictionary /Type key was rejected: %v", err)
+	}
+
+	badParent, badParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 1 0 R")
+	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
+		t.Fatal("page with an incorrect /Parent reference was accepted")
+	}
+
+	// A valid two-page document must preserve the page-tree order and count.
+	multiPageOutput := bytes.NewBuffer(append([]byte(nil), output.Bytes()...))
+	multiPageOffsets := make([]int, 12)
+	copy(multiPageOffsets, objectOffsets)
+	multiPageOutput.WriteString("10 0 obj\n<< /Type /Page /Parent 2 0 R /Contents 11 0 R /Resources << >> >>\nendobj\n")
+	multiPageOffsets[10] = bytes.Index(multiPageOutput.Bytes(), []byte("10 0 obj\n"))
+	multiPageOutput.WriteString("11 0 obj\n<< /Length 1 >>\nstream\nx\nendstream\nendobj\n")
+	multiPageOffsets[11] = bytes.Index(multiPageOutput.Bytes(), []byte("11 0 obj\n"))
+	multiPageBytes := bytes.Replace(multiPageOutput.Bytes(), []byte("/Kids [3 0 R] /Count 1"), []byte("/Kids [3 0 R 10 0 R] /Count 2"), 1)
+	if bytes.Equal(multiPageBytes, multiPageOutput.Bytes()) {
+		t.Fatal("two-page page-tree mutation did not apply")
+	}
+	multiPageDelta := len(multiPageBytes) - multiPageOutput.Len()
+	for number := 3; number < len(multiPageOffsets); number++ {
+		if multiPageOffsets[number] > 0 {
+			multiPageOffsets[number] += multiPageDelta
+		}
+	}
+	multiPageResources := append(append([]pdfVectorPageResources(nil), resources...), pdfVectorPageResources{pageObject: 10, contentObject: 11})
+	if err := validatePDFResourceObjectTypes(multiPageBytes, multiPageOffsets, multiPageResources, len(multiPageBytes)); err != nil {
+		t.Fatalf("valid two-page page tree rejected: %v", err)
+	}
+
+	mutateObject := func(objectNumber int, oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("object %d mutation %q did not apply", objectNumber, oldValue)
+		}
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(mutated) - output.Len()
+		for number := objectNumber + 1; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
+		t.Fatal("font object with duplicate /Type keys was accepted")
+	}
+
+	fontWithNestedEncodingType, fontWithNestedEncodingTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Encoding << /Type /Encoding /BaseEncoding /StandardEncoding >>")
+	if err := validatePDFResourceObjectTypes(fontWithNestedEncodingType, fontWithNestedEncodingTypeOffsets, resources, len(fontWithNestedEncodingType)); err != nil {
+		t.Fatalf("font object with a nested Encoding /Type was rejected: %v", err)
+	}
+	duplicateExtGStateType, duplicateExtGStateTypeOffsets := mutateObject(6, "/Type /ExtGState", "/Type /ExtGState /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateExtGStateType, duplicateExtGStateTypeOffsets, resources, len(duplicateExtGStateType)); err == nil {
+		t.Fatal("ExtGState object with duplicate /Type keys was accepted")
+	}
+	duplicateImageSubtype, duplicateImageSubtypeOffsets := mutateObject(7, "/Subtype /Image", "/Subtype /Image /Subtype /Form")
+	if err := validatePDFResourceObjectTypes(duplicateImageSubtype, duplicateImageSubtypeOffsets, resources, len(duplicateImageSubtype)); err == nil {
+		t.Fatal("image object with duplicate /Subtype keys was accepted")
+	}
+	duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets := mutateObject(7, "/SMask 8 0 R", "/SMask 8 0 R /SMask 8 0 R")
+	if err := validatePDFResourceObjectTypes(duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets, resources, len(duplicateSoftMaskReference)); err == nil {
+		t.Fatal("image object with duplicate /SMask keys was accepted")
+	}
+
+	duplicateSoftMaskType, duplicateSoftMaskTypeOffsets := mutateObject(8, "/Type /XObject", "/Type /XObject /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateSoftMaskType, duplicateSoftMaskTypeOffsets, resources, len(duplicateSoftMaskType)); err == nil {
+		t.Fatal("soft-mask image object with duplicate /Type keys was accepted")
+	}
+	missingSoftMaskType, missingSoftMaskTypeOffsets := mutateObject(8, "/Type /XObject", "/Type /Other")
+	if err := validatePDFResourceObjectTypes(missingSoftMaskType, missingSoftMaskTypeOffsets, resources, len(missingSoftMaskType)); err == nil {
+		t.Fatal("soft-mask image object without /Type /XObject was accepted")
+	}
+
+	duplicateContents, duplicateContentsOffsets := mutatePageObject("/Contents 4 0 R", "/Contents 4 0 R /Contents 4 0 R")
+	if err := validatePDFResourceObjectTypes(duplicateContents, duplicateContentsOffsets, resources, len(duplicateContents)); err == nil {
+		t.Fatal("page dictionary with duplicate /Contents keys was accepted")
+	}
+	duplicateResources, duplicateResourcesOffsets := mutatePageObject("/Resources <<", "/Resources << /Resources <<")
+	if err := validatePDFResourceObjectTypes(duplicateResources, duplicateResourcesOffsets, resources, len(duplicateResources)); err == nil {
+		t.Fatal("page dictionary with duplicate /Resources keys was accepted")
+	}
+
+	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
+	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
+		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
+	}
+	wrongFontReference, wrongFontReferenceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 6 0 R >>")
+	if err := validatePDFResourceObjectTypes(wrongFontReference, wrongFontReferenceOffsets, resources, len(wrongFontReference)); err == nil {
+		t.Fatal("page dictionary with a font resource pointing to the wrong object was accepted")
+	}
+	fontResourceOutsideScope, fontResourceOutsideScopeOffsets := mutatePageObject("/Resources << /Font << /F1 5 0 R >>", "/Resources << >> /Font << /F1 5 0 R >>")
+	if err := validatePDFResourceObjectTypes(fontResourceOutsideScope, fontResourceOutsideScopeOffsets, resources, len(fontResourceOutsideScope)); err == nil {
+		t.Fatal("font resource dictionary outside /Resources was accepted")
+	}
+	fakeFontKeyInLiteral, fakeFontKeyInLiteralOffsets := mutatePageObject("/Resources <<", "/Note (/Font) /Resources <<")
+	if err := validatePDFResourceObjectTypes(fakeFontKeyInLiteral, fakeFontKeyInLiteralOffsets, resources, len(fakeFontKeyInLiteral)); err != nil {
+		t.Fatalf("valid page with a fake /Font key in a literal string was rejected: %v", err)
+	}
+	extraImageResource, extraImageResourceOffsets := mutatePageObject("/XObject << /Im1 7 0 R >>", "/XObject << /Im1 7 0 R /Im2 7 0 R >>")
+	if err := validatePDFResourceObjectTypes(extraImageResource, extraImageResourceOffsets, resources, len(extraImageResource)); err == nil {
+		t.Fatal("page dictionary with an undeclared extra image resource was accepted")
+	}
+
+	duplicateFontNameResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateFontNameResources[0].fonts = append(append([]pdfFontReference(nil), resources[0].fonts...), resources[0].fonts[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, duplicateFontNameResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate font resource names was accepted")
+	}
+	duplicateAlphaValueResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateAlphaValueResources[0].alphas = append(append([]pdfAlphaReference(nil), resources[0].alphas...), resources[0].alphas[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, duplicateAlphaValueResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate ExtGState resource names was accepted")
+	}
+	duplicateImageNameResources := append([]pdfVectorPageResources(nil), resources...)
+	duplicateImageNameResources[0].images = append(append([]pdfImageResource(nil), resources[0].images...), resources[0].images[0])
+	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, duplicateImageNameResources, output.Len()); err == nil {
+		t.Fatal("page with duplicate image resource names was accepted")
+	}
+
+	crossRoleCases := []struct {
+		name   string
+		mutate func([]pdfVectorPageResources)
+	}{
+		{
+			name: "font aliases ExtGState",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].fonts[0].object = items[0].alphas[0].object
+			},
+		},
+		{
+			name: "ToUnicode aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].fonts[0].toUnicodeObject = items[0].fonts[0].object
+			},
+		},
+		{
+			name: "image aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].ObjectNumber = items[0].fonts[0].object
+			},
+		},
+		{
+			name: "soft mask aliases image",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].SoftMaskObjectNumber = items[0].images[0].ObjectNumber
+			},
+		},
+		{
+			name: "content aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].contentObject = items[0].fonts[0].object
+			},
+		},
+	}
+	for _, testCase := range crossRoleCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			mutatedResources := append([]pdfVectorPageResources(nil), resources...)
+			mutatedResources[0].fonts = append([]pdfFontReference(nil), resources[0].fonts...)
+			mutatedResources[0].alphas = append([]pdfAlphaReference(nil), resources[0].alphas...)
+			mutatedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
+			testCase.mutate(mutatedResources)
+			if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, mutatedResources, output.Len()); err == nil {
+				t.Fatalf("cross-role object alias was accepted")
+			}
+		})
+	}
+	// Xref objectOffsets are indexed by object number, but PDF object definitions
+	// may appear in any physical order in the file.
+	outOfOrderOutput := new(bytes.Buffer)
+	outOfOrderOffsets := make([]int, len(objectOffsets))
+	for _, number := range []int{1, 2, 3, 4, 6, 5, 8, 7, 9} {
+		outOfOrderOffsets[number] = outOfOrderOutput.Len()
+		fmt.Fprintf(outOfOrderOutput, "%d 0 obj\n%s\nendobj\n", number, objects[number-1])
+	}
+	if err := validatePDFResourceObjectTypes(outOfOrderOutput.Bytes(), outOfOrderOffsets, resources, outOfOrderOutput.Len()); err != nil {
+		t.Fatalf("valid resource object types serialized out of object-number order rejected: %v", err)
+	}
+	fakeLengthInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>"), []byte("<< /Note (/Length 1) /Length 7 >>"), 1)
+	fakeLengthOffsets := append([]int(nil), objectOffsets...)
+	lengthMutationDelta := len(fakeLengthInLiteralString) - output.Len()
+	for number := 5; number < len(fakeLengthOffsets); number++ {
+		fakeLengthOffsets[number] += lengthMutationDelta
+	}
+	if err := validatePDFResourceObjectTypes(fakeLengthInLiteralString, fakeLengthOffsets, resources, len(fakeLengthInLiteralString)); err != nil {
+		t.Fatalf("valid stream with a fake /Length entry in a literal string was rejected: %v", err)
+	}
+
+	mutateContentObject := func(replacement string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>"), []byte(replacement), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatal("content stream dictionary mutation did not apply")
+		}
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(mutated) - output.Len()
+		for number := 5; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	duplicateLength, duplicateLengthOffsets := mutateContentObject("<< /Length 7 /Length 7 >>")
+	if err := validatePDFResourceObjectTypes(duplicateLength, duplicateLengthOffsets, resources, len(duplicateLength)); err == nil {
+		t.Fatal("stream dictionary with duplicate /Length keys was accepted")
+	}
+	indirectLength, indirectLengthOffsets := mutateContentObject("<< /Length 7 0 R >>")
+	if err := validatePDFResourceObjectTypes(indirectLength, indirectLengthOffsets, resources, len(indirectLength)); err == nil {
+		t.Fatal("stream dictionary with an indirect /Length value was accepted")
+	}
+	badObjectGeneration := append([]byte(nil), output.Bytes()...)
+	fontObjectHeader := []byte("5 0 obj\n")
+	fontHeaderIndex := bytes.Index(badObjectGeneration, fontObjectHeader)
+	if fontHeaderIndex < 0 {
+		t.Fatal("font object header not found")
+	}
+	copy(badObjectGeneration[fontHeaderIndex:fontHeaderIndex+len(fontObjectHeader)], []byte("5 1 obj\n"))
+	if err := validatePDFResourceObjectTypes(badObjectGeneration, objectOffsets, resources, len(badObjectGeneration)); err == nil {
+		t.Fatal("xref offset pointing to an object with a mismatched generation was accepted")
+	}
+	badOutput := bytes.Replace(output.Bytes(), []byte("/Type /Font"), []byte("/Type /Pages"), 1)
+	if err := validatePDFResourceObjectTypes(badOutput, objectOffsets, resources, len(badOutput)); err == nil {
+		t.Fatal("invalid font object type accepted")
+	}
+	fontTypePrefix := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /FontX"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypePrefix, objectOffsets, resources, len(fontTypePrefix)); err == nil {
+		t.Fatal("font type name with an invalid token suffix was accepted")
+	}
+	fontTypeInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note (/Type /Font) /Type /Pages /Subtype"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, objectOffsets, resources, len(fontTypeInLiteralString)); err == nil {
+		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
+	}
+	fontTypeInComment := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note % /Type /Font\n /Type /Pages /Subtype"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeInComment, objectOffsets, resources, len(fontTypeInComment)); err == nil {
+		t.Fatal("font type text inside a comment was accepted as a dictionary token")
+	}
+	imageTypeOnlyInStream := bytes.Replace(output.Bytes(), []byte("/Type /XObject /Subtype /Image"), []byte("/Type /Font /Subtype /Image"), 1)
+	imageTypeOnlyInStream = bytes.Replace(imageTypeOnlyInStream, []byte("compressed-rgb"), []byte("/Type /XObject"), 1)
+	if err := validatePDFResourceObjectTypes(imageTypeOnlyInStream, objectOffsets, resources, len(imageTypeOnlyInStream)); err == nil {
+		t.Fatal("image type text inside a stream payload was accepted as a dictionary token")
+	}
+	fontTypeOpeningBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeOpeningBrace, objectOffsets, resources, len(fontTypeOpeningBrace)); err != nil {
+		t.Fatalf("font type followed by an opening-brace delimiter was rejected: %v", err)
+	}
+	fontTypeClosingBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font}"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeClosingBrace, objectOffsets, resources, len(fontTypeClosingBrace)); err != nil {
+		t.Fatalf("font type followed by a closing-brace delimiter was rejected: %v", err)
+	}
+	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badFontReference, objectOffsets, resources, len(badFontReference)); err == nil {
+		t.Fatal("page font resource pointing to a non-font object was accepted")
+	}
+	mutateObjectLength := func(objectNumber int, oldLength, newLength string) []byte {
+		mutated := append([]byte(nil), output.Bytes()...)
+		start := objectOffsets[objectNumber]
+		end := len(mutated)
+		if objectNumber+1 < len(objectOffsets) {
+			end = objectOffsets[objectNumber+1]
+		}
+		object := mutated[start:end]
+		oldEntry := []byte("/Length " + oldLength)
+		if !bytes.Contains(object, oldEntry) {
+			t.Fatalf("object %d does not contain expected length entry %q", objectNumber, oldEntry)
+		}
+		updated := bytes.Replace(object, oldEntry, []byte("/Length "+newLength), 1)
+		if bytes.Equal(updated, object) || !bytes.Contains(updated, []byte("/Length "+newLength)) {
+			t.Fatalf("object %d length mutation from %s to %s did not apply", objectNumber, oldLength, newLength)
+		}
+		copy(mutated[start:end], updated)
+		return mutated
+	}
+	badContentStreamLength := mutateObjectLength(4, "7", "6")
+	if err := validatePDFResourceObjectTypes(badContentStreamLength, objectOffsets, resources, len(badContentStreamLength)); err == nil {
+		t.Fatal("page content stream with a mismatched /Length was accepted")
+	}
+	badToUnicodeStreamLength := mutateObjectLength(9, "4", "3")
+	if err := validatePDFResourceObjectTypes(badToUnicodeStreamLength, objectOffsets, resources, len(badToUnicodeStreamLength)); err == nil {
+		t.Fatal("ToUnicode CMap stream with a mismatched /Length was accepted")
+	}
+	badImageStreamLength := mutateObjectLength(7, "14", "13")
+	if err := validatePDFResourceObjectTypes(badImageStreamLength, objectOffsets, resources, len(badImageStreamLength)); err == nil {
+		t.Fatal("image stream with a mismatched /Length was accepted")
+	}
+	badMaskStreamLength := mutateObjectLength(8, "0", "1")
+	if err := validatePDFResourceObjectTypes(badMaskStreamLength, objectOffsets, resources, len(badMaskStreamLength)); err == nil {
+		t.Fatal("soft-mask stream with a mismatched /Length was accepted")
+	}
+	badImageDimensions := bytes.Replace(output.Bytes(), []byte("/Width 1 /Height 1 /ColorSpace /DeviceRGB"), []byte("/Width 2 /Height 1 /ColorSpace /DeviceRGB"), 1)
+	if err := validatePDFResourceObjectTypes(badImageDimensions, objectOffsets, resources, len(badImageDimensions)); err == nil {
+		t.Fatal("image dimensions that differ from the declared resource were accepted")
+	}
+	badImageColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceRGB /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), 1)
+	if err := validatePDFResourceObjectTypes(badImageColorSpace, objectOffsets, resources, len(badImageColorSpace)); err == nil {
+		t.Fatal("image color space that differs from the declared resource was accepted")
+	}
+	badImageBitDepth := bytes.Replace(output.Bytes(), []byte("/BitsPerComponent 8 /Filter /FlateDecode"), []byte("/BitsPerComponent 1 /Filter /FlateDecode"), 1)
+	if err := validatePDFResourceObjectTypes(badImageBitDepth, objectOffsets, resources, len(badImageBitDepth)); err == nil {
+		t.Fatal("image with a non-8-bit sample depth was accepted")
+	}
+	badImageFilter := bytes.Replace(output.Bytes(), []byte("/Filter /FlateDecode"), []byte("/Filter /DCTDecode"), 1)
+	if err := validatePDFResourceObjectTypes(badImageFilter, objectOffsets, resources, len(badImageFilter)); err == nil {
+		t.Fatal("image stream with an unexpected filter was accepted")
+	}
+	badImageType := bytes.Replace(output.Bytes(), []byte("/Type /XObject /Subtype /Image"), []byte("/Type /Font /Subtype /Image"), 1)
+	if err := validatePDFResourceObjectTypes(badImageType, objectOffsets, resources, len(badImageType)); err == nil {
+		t.Fatal("image resource without an XObject type was accepted")
+	}
+	badMaskReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 7 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskReference, objectOffsets, resources, len(badMaskReference)); err == nil {
+		t.Fatal("image soft-mask reference pointing to its RGB image object was accepted")
+	}
+	badMaskDimensions := bytes.Replace(output.Bytes(), []byte("/Width 1 /Height 1 /ColorSpace /DeviceGray"), []byte("/Width 2 /Height 1 /ColorSpace /DeviceGray"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskDimensions, objectOffsets, resources, len(badMaskDimensions)); err == nil {
+		t.Fatal("soft-mask dimensions that differ from the base image were accepted")
+	}
+	badMaskBitDepth := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 1"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskBitDepth, objectOffsets, resources, len(badMaskBitDepth)); err == nil {
+		t.Fatal("soft mask with a non-8-bit sample depth was accepted")
+	}
+	badUnicodeReference := bytes.Replace(output.Bytes(), []byte("/ToUnicode 9 0 R"), []byte("/ToUnicode 4 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badUnicodeReference, objectOffsets, resources, len(badUnicodeReference)); err == nil {
+		t.Fatal("font ToUnicode reference pointing to a page content stream was accepted")
+	}
+}
+func TestValidatePDFObjectReferences(t *testing.T) {
+	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
+	offsets := []int{0, 0, 34, 69}
+	nonzeroGeneration := []byte("1 0 obj\n<< /Pages 2 1 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	nonzeroGenerationOffsets := []int{
+		0,
+		bytes.Index(nonzeroGeneration, []byte("1 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("2 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("3 0 obj")),
+	}
+	outOfOrderObjects := []byte("2 0 obj\n<< /Next 3 0 R >>\nendobj\n1 0 obj\n<< /Pages 2 0 R >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
+	outOfOrderOffsets := []int{
+		0,
+		bytes.Index(outOfOrderObjects, []byte("1 0 obj")),
+		bytes.Index(outOfOrderObjects, []byte("2 0 obj")),
+		bytes.Index(outOfOrderObjects, []byte("3 0 obj")),
+	}
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "all references resolve", output: valid, offsets: offsets},
+		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 67}, wantErr: true},
+		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 67}, wantErr: true},
+		{name: "numeric glyph name is not an indirect reference", output: []byte("1 0 obj\n<< /Glyph0 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 46, 79}},
+		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 86}},
+		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
+		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
+		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectReferences(test.output, test.offsets, len(test.output))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectReferences() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+	streamFixture := func(dictionaryReference string, lineEnding string) ([]byte, []int) {
+		var output bytes.Buffer
+		offsets := []int{0, 0, 0, 0}
+		offsets[1] = output.Len()
+		fmt.Fprintf(&output, "1 0 obj\n<< /Note (stream\n999 0 R) /Pages %s /Length 7 >>\nstream%s999 0 R%sendstream\nendobj\n", dictionaryReference, lineEnding, lineEnding)
+		offsets[2] = output.Len()
+		output.WriteString("2 0 obj\n<< /Next 3 0 R >>\nendobj\n")
+		offsets[3] = output.Len()
+		output.WriteString("3 0 obj\n<<>>\nendobj\n")
+		return output.Bytes(), offsets
+	}
+	validCRLFStream, validCRLFOffsets := streamFixture("2 0 R", "\r\n")
+	badReferenceAfterLiteralStreamWord, badReferenceOffsets := streamFixture("9 0 R", "\n")
+	streamTests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "binary stream references are ignored with CRLF", output: validCRLFStream, offsets: validCRLFOffsets},
+		{name: "stream keyword inside literal string does not hide dictionary references", output: badReferenceAfterLiteralStreamWord, offsets: badReferenceOffsets, wantErr: true},
+	}
+	for _, test := range streamTests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectReferences(test.output, test.offsets, len(test.output))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectReferences() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+
+func TestValidatePDFWrittenObjects(t *testing.T) {
+	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "valid sequential objects", output: valid, offsets: []int{0, 9, 29, 49}},
+		{name: "valid objects serialized out of object-number order", output: []byte("%PDF-1.4\n2 0 obj\n<<>>\nendobj\n1 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 29, 9, 49}},
+		{name: "missing offset", output: valid, offsets: []int{0, 9, 0, 49}, wantErr: true},
+		{name: "duplicate offset", output: valid, offsets: []int{0, 9, 9, 49}, wantErr: true},
+		{name: "offset points outside output", output: valid, offsets: []int{0, 9, 29, len(valid)}, wantErr: true},
+		{name: "offset points to wrong object", output: valid, offsets: []int{0, 9, 29, 9}, wantErr: true},
+		{name: "truncated object header", output: []byte("1 0"), offsets: []int{0, 0, 0, 1}, wantErr: true},
+		{name: "missing final object terminator", output: []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\n"), offsets: []int{0, 9, 29, 49}, wantErr: true},
+		{name: "trailing bytes after final object terminator", output: append(append([]byte(nil), valid...), []byte("unexpected")...), offsets: []int{0, 9, 29, 49}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFWrittenObjects(test.output, test.offsets)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFWrittenObjects() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+func TestValidatePDFObjectAllocations(t *testing.T) {
+	tests := []struct {
+		name      string
+		resources []pdfVectorPageResources
+		count     int
+		wantErr   bool
+	}{
+		{name: "complete allocation", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5, toUnicodeObject: 6}}, alphas: []pdfAlphaReference{{object: 7}}, images: []pdfImageResource{{ObjectNumber: 8, SoftMaskObjectNumber: 9}}}}, count: 9},
+		{name: "duplicate object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 4}}}}, count: 4, wantErr: true},
+		{name: "image and soft mask object collision", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 5, SoftMaskObjectNumber: 5}}}}, count: 5, wantErr: true},
+		{name: "object number below reserved range", resources: []pdfVectorPageResources{{pageObject: 1, contentObject: 4}}, count: 4, wantErr: true},
+		{name: "object number beyond xref size", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 4, wantErr: true},
+		{name: "unallocated object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 5, wantErr: true},
+		{name: "shared font changes ToUnicode object", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 9}}},
+		}, count: 9, wantErr: true},
+		{name: "shared font changes from no ToUnicode to ToUnicode", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+		}, count: 8, wantErr: true},
+		{name: "shared font retains same ToUnicode object", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+		}, count: 8},
+		{name: "shared font object changes serialization semantics", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingA"}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingB"}}},
+		}, count: 7, wantErr: true},
+		{name: "shared ToUnicode object changes stream bytes", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-a"))}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b"))}}},
+		}, count: 9, wantErr: true},
+		{name: "shared ToUnicode object retains stream bytes", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
+		}, count: 9},
+		{name: "shared alpha object changes value", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+			{pageObject: 5, contentObject: 6, alphas: []pdfAlphaReference{{value: 64, object: 7}}},
+		}, count: 7, wantErr: true},
+		{name: "shared alpha object retains same value", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+			{pageObject: 5, contentObject: 6, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+		}, count: 7},
+		{name: "shared image object changes samples", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+		}, count: 7, wantErr: true},
+		{name: "shared image object retains identical samples", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+		}, count: 7},
+		{name: "shared soft mask changes alpha samples", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, Alpha: []byte{64}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
+		}, count: 9, wantErr: true},
+		{name: "shared soft mask retains identical alpha samples", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
+		}, count: 9},
+		{name: "missing page object", resources: []pdfVectorPageResources{{contentObject: 3}}, count: 3, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectAllocations(test.resources, test.count)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectAllocations() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+func TestBuildVectorPagesPDFRejectsUnresolvedImageReferences(t *testing.T) {
+	validImage := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}, ColorSpace: graphics.ImageColorSpaceRGB}
+	tests := []struct {
+		name    string
+		content []byte
+		images  []pdfImageResource
+	}{
+		{name: "missing image resource", content: []byte("q\n/Im2 Do\nQ\n"), images: []pdfImageResource{validImage}},
+		{name: "missing resource operand", content: []byte("q\nDo\nQ\n"), images: []pdfImageResource{validImage}},
+		{name: "unsafe image resource operand", content: []byte("q\n/Im/1 Do\nQ\n"), images: []pdfImageResource{validImage}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{content: test.content, images: test.images}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFAcceptsResolvedImageReferences(t *testing.T) {
+	image := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}, ColorSpace: graphics.ImageColorSpaceRGB}
+	content := []byte("q\n/Im1 Do\nQ\n")
+	if _, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: []pdfImageResource{image}}}, 10, 10); err != nil {
+		t.Fatalf("buildVectorPagesPDF returned error for a resolved image reference: %v", err)
+	}
+}
+func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
+	valid := pdfImageResource{Name: "Im1", Width: 2, Height: 1, RGB: []byte{255, 0, 0, 0, 255, 0}, ColorSpace: graphics.ImageColorSpaceRGB}
+	tests := []struct {
+		name   string
+		images []pdfImageResource
+	}{
+		{name: "empty resource name", images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with delimiter", images: []pdfImageResource{{Name: "Im/1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with whitespace", images: []pdfImageResource{{Name: "Im 1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "resource name with non-ASCII byte", images: []pdfImageResource{{Name: "Imé", Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "zero width", images: []pdfImageResource{{Name: "Im1", Width: 0, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "negative height", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: -1}}},
+		{name: "short RGB data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0}}}},
+		{name: "long RGB data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0, 0}}}},
+		{name: "short alpha data", images: []pdfImageResource{{Name: "Im1", Width: 2, Height: 1, RGB: []byte{0, 0, 0, 0, 0, 0}, Alpha: []byte{255}}}},
+		{name: "long alpha data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{255, 0}}}},
+		{name: "duplicate resource names", images: []pdfImageResource{valid, valid}},
+		{name: "dimension overflow", images: []pdfImageResource{{Name: "Im1", Width: int(^uint(0) >> 1), Height: int(^uint(0) >> 1)}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{images: test.images}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.T) {
+	pixels := []byte{12, 34, 56}
+	alpha := []byte{128}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/ImA Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImA", Width: 1, Height: 1, RGB: append([]byte(nil), pixels...),
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/ImB Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImB", Width: 1, Height: 1, RGB: append([]byte(nil), pixels...),
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(output, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(output[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(output[start : start+end])
+	}
+	imageReference := func(pageNumber int, name string) int {
+		t.Helper()
+		body := objectBody(pageNumber)
+		prefix := []byte("/" + name + " ")
+		start := bytes.Index([]byte(body), prefix)
+		if start < 0 {
+			t.Fatalf("page %d does not reference %s: %s", pageNumber, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image reference on page %d: %v", pageNumber, err)
+		}
+		return object
+	}
+	firstImage := imageReference(3, "ImA")
+	secondImage := imageReference(5, "ImB")
+	if firstImage != secondImage {
+		t.Fatalf("identical cross-page image objects = %d and %d; want shared object", firstImage, secondImage)
+	}
+	imageBody := objectBody(firstImage)
+	maskIndex := strings.Index(imageBody, "/SMask ")
+	if maskIndex < 0 {
+		t.Fatalf("shared image has no soft mask: %s", imageBody)
+	}
+	var softMask int
+	if _, err := fmt.Sscanf(imageBody[maskIndex+len("/SMask "):], "%d 0 R", &softMask); err != nil {
+		t.Fatalf("parse shared image soft mask: %v", err)
+	}
+	if softMask <= 0 {
+		t.Fatalf("shared image soft mask object = %d; want positive object number", softMask)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
+		t.Fatalf("shared image object definition count = %d; want 1", got)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", softMask))); got != 1 {
+		t.Fatalf("shared soft-mask object definition count = %d; want 1", got)
+	}
+}
+
+func TestBuildVectorPagesPDFReusesOpaqueGrayAndRGBImagesAcrossPages(t *testing.T) {
+	tests := []struct {
+		name      string
+		color     graphics.ImageColorSpace
+		rgb       []byte
+		gray      []byte
+	}{
+		{name: "gray", color: graphics.ImageColorSpaceGray, gray: []byte{42}},
+		{name: "rgb", color: graphics.ImageColorSpaceRGB, rgb: []byte{12, 34, 56}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pages := []pdfVectorPage{
+				{content: []byte("/First Do\n"), images: []pdfImageResource{{
+					Name: "First", Width: 1, Height: 1, ColorSpace: tt.color,
+					RGB: append([]byte(nil), tt.rgb...), Gray: append([]byte(nil), tt.gray...),
+				}}},
+				{content: []byte("/Second Do\n"), images: []pdfImageResource{{
+					Name: "Second", Width: 1, Height: 1, ColorSpace: tt.color,
+					RGB: append([]byte(nil), tt.rgb...), Gray: append([]byte(nil), tt.gray...),
+				}}},
+			}
+			output, err := buildVectorPagesPDF(pages, 10, 10)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pageImageObject := func(pageObject int, name string) int {
+				t.Helper()
+				header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+				start := bytes.Index(output, header)
+				if start < 0 {
+					t.Fatalf("page object %d missing", pageObject)
+				}
+				start += len(header)
+				end := bytes.Index(output[start:], []byte("\nendobj"))
+				if end < 0 {
+					t.Fatalf("page object %d has no endobj", pageObject)
+				}
+				body := output[start : start+end]
+				prefix := []byte("/" + name + " ")
+				ref := bytes.Index(body, prefix)
+				if ref < 0 {
+					t.Fatalf("page object %d does not reference %s: %s", pageObject, name, body)
+				}
+				var object int
+				if _, err := fmt.Sscanf(string(body[ref+len(prefix):]), "%d 0 R", &object); err != nil {
+					t.Fatalf("parse image reference: %v", err)
+				}
+				return object
+			}
+			first := pageImageObject(3, "First")
+			second := pageImageObject(5, "Second")
+			if first != second {
+				t.Fatalf("identical opaque %s images use objects %d and %d", tt.name, first, second)
+			}
+			if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", first))); got != 1 {
+				t.Fatalf("shared image object definition count = %d; want 1", got)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFDoesNotReuseImagesAcrossColorSpaces(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/Gray Do\n"), images: []pdfImageResource{{
+			Name: "Gray", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceGray,
+			Gray: []byte{42},
+		}}},
+		{content: []byte("/RGB Do\n"), images: []pdfImageResource{{
+			Name: "RGB", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{42, 0, 0},
+		}}},
+	}
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imageObject := func(pageObject int, name string) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(output, header)
+		if start < 0 {
+			t.Fatalf("page object %d missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(output[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("page object %d has no endobj", pageObject)
+		}
+		body := output[start : start+end]
+		ref := bytes.Index(body, []byte("/"+name+" "))
+		if ref < 0 {
+			t.Fatalf("page object %d does not reference %s", pageObject, name)
+		}
+		var object int
+		if _, err := fmt.Sscanf(string(body[ref+len(name)+2:]), "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image object: %v", err)
+		}
+		return object
+	}
+	grayObject := imageObject(3, "Gray")
+	rgbObject := imageObject(5, "RGB")
+	if grayObject == rgbObject {
+		t.Fatalf("DeviceGray and DeviceRGB images incorrectly share object %d", grayObject)
+	}
+}
+
+func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/GS128 gs\n/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				RGB: []byte{255, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				RGB: []byte{0, 0, 255}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	imageReference := func(pageNumber int) int {
+		t.Helper()
+		body := objectBody(pageNumber)
+		const resource = "/XObject << /Im1 "
+		start := strings.Index(body, resource)
+		if start < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageNumber, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(resource):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageNumber, err)
+		}
+		return number
+	}
+
+	firstImage := imageReference(3)
+	secondImage := imageReference(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want independent page-local XObjects", firstImage)
+	}
+	firstImageBody := objectBody(firstImage)
+	secondImageBody := objectBody(secondImage)
+	if !strings.Contains(firstImageBody, "/SMask ") {
+		t.Fatalf("transparent page image has no soft-mask reference: %s", firstImageBody)
+	}
+	if strings.Contains(secondImageBody, "/SMask ") {
+		t.Fatalf("opaque page image unexpectedly references a soft mask: %s", secondImageBody)
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(firstImageBody[strings.Index(firstImageBody, "/SMask "):], "/SMask %d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse first page soft-mask reference: %v", err)
+	}
+	if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+		t.Fatalf("first page soft-mask reference %d is not a grayscale image object", maskObject)
+	}
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if !bytes.Equal(rgbStreams[0], []byte{255, 0, 0}) {
+		t.Fatalf("first page RGB data = %v; want red", rgbStreams[0])
+	}
+	if !bytes.Equal(rgbStreams[1], []byte{0, 0, 255}) {
+		t.Fatalf("second page RGB data = %v; want blue", rgbStreams[1])
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{128}) {
+		t.Fatalf("page-local soft-mask streams = %v; want one alpha sample [128]", maskStreams)
+	}
+	if got := strings.Count(objectBody(3), "/ExtGState <<"); got != 1 {
+		t.Fatalf("first page ExtGState dictionaries = %d; want 1", got)
+	}
+	if got := strings.Count(objectBody(5), "/ExtGState <<"); got != 0 {
+		t.Fatalf("second page unexpectedly has %d ExtGState dictionaries", got)
+	}
+}
+
+
+func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 71,
+		},
+	}
+	pages := []pdfVectorPage{{
+		content: []byte("/F1 12 Tf\n"),
+		fonts: fonts,
+	}}
+	first, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("first PDF build: %v", err)
+	}
+	second, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("second PDF build: %v", err)
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("reusing the same page resources produced different PDF output")
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
+		t.Fatalf("caller ToUnicode object number = %d; want unchanged value 71", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller ToUnicode bytes were modified")
+	}
+
+	const workers = 12
+	outputs := make([][]byte, workers)
+	errs := make([]error, workers)
+	var wait sync.WaitGroup
+	wait.Add(workers)
+	for index := range outputs {
+		go func(index int) {
+			defer wait.Done()
+			outputs[index], errs[index] = buildVectorPagesPDF(pages, 10, 10)
+		}(index)
+	}
+	wait.Wait()
+	for index, output := range outputs {
+		if errs[index] != nil {
+			t.Fatalf("concurrent worker %d: %v", index, errs[index])
+		}
+		if !bytes.Equal(output, first) {
+			t.Fatalf("concurrent worker %d produced different PDF output", index)
+		}
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
+		t.Fatalf("caller ToUnicode object number after concurrent builds = %d; want 71", got)
+	}
+}
+
+func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T) {
+	firstCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Á'})
+	secondCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Å'})
+	firstEncoding, secondEncoding := [256]string{}, [256]string{}
+	for code := 0; code < 256; code++ {
+		name, ok := graphics.StandardEncodingGlyphName(byte(code))
+		if !ok {
+			name = ""
+		}
+		firstEncoding[code], secondEncoding[code] = name, name
+	}
+	firstEncoding[65] = "Aacute"
+	secondEncoding[65] = "Aring"
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/F1 12 Tf\n"),
+			fonts: map[string]pdfFontResource{
+				"F1": {BaseFont: "Helvetica", Encoding: firstEncoding, EncodingSet: true, ToUnicode: firstCMap},
+			},
+		},
+		{
+			content: []byte("/F1 12 Tf\n"),
+			fonts: map[string]pdfFontResource{
+				"F1": {BaseFont: "Courier", Encoding: secondEncoding, EncodingSet: true, ToUnicode: secondCMap},
+			},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	pageFontReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const resource = "/Font << /F1 "
+		start := strings.Index(body, resource)
+		if start < 0 {
+			t.Fatalf("page object %d has no F1 font resource: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(resource):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font reference: %v", pageObject, err)
+		}
+		return number
+	}
+	toUnicodeReference := func(fontObject int) int {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return number
+	}
+
+	firstFont := pageFontReference(3)
+	secondFont := pageFontReference(5)
+	if firstFont == secondFont {
+		t.Fatalf("both pages reference font object %d; want independent page-local fonts", firstFont)
+	}
+	firstFontBody, secondFontBody := objectBody(firstFont), objectBody(secondFont)
+	if !strings.Contains(firstFontBody, "/BaseFont /Helvetica") {
+		t.Fatalf("first page font object %d is not Helvetica: %s", firstFont, firstFontBody)
+	}
+	if !strings.Contains(secondFontBody, "/BaseFont /Courier") {
+		t.Fatalf("second page font object %d is not Courier: %s", secondFont, secondFontBody)
+	}
+	if !strings.Contains(firstFontBody, "/Differences [ 65 /Aacute ]") {
+		t.Fatalf("first page font encoding does not preserve Aacute difference: %s", firstFontBody)
+	}
+	if !strings.Contains(secondFontBody, "/Differences [ 65 /Aring ]") {
+		t.Fatalf("second page font encoding does not preserve Aring difference: %s", secondFontBody)
+	}
+	firstCMapObject := toUnicodeReference(firstFont)
+	secondCMapObject := toUnicodeReference(secondFont)
+	if firstCMapObject == secondCMapObject {
+		t.Fatalf("both page fonts reference ToUnicode object %d; want independent CMaps", firstCMapObject)
+	}
+	firstCMapBody, secondCMapBody := objectBody(firstCMapObject), objectBody(secondCMapObject)
+	if !strings.Contains(firstCMapBody, fmt.Sprintf("/Length %d", len(firstCMap))) ||
+		!strings.Contains(firstCMapBody, string(firstCMap)) {
+		t.Fatalf("first page ToUnicode stream does not preserve its CMap: %s", firstCMapBody)
+	}
+	if !strings.Contains(secondCMapBody, fmt.Sprintf("/Length %d", len(secondCMap))) ||
+		!strings.Contains(secondCMapBody, string(secondCMap)) {
+		t.Fatalf("second page ToUnicode stream does not preserve its CMap: %s", secondCMapBody)
+	}
+	if strings.Contains(firstCMapBody, string(secondCMap)) || strings.Contains(secondCMapBody, string(firstCMap)) {
+		t.Fatal("page-local ToUnicode streams contain the other page's CMap")
+	}
+	if !strings.Contains(firstCMapBody, "<41> <00C1>") {
+		t.Fatalf("first page CMap does not map code 0x41 to U+00C1: %s", firstCMapBody)
+	}
+	if !strings.Contains(secondCMapBody, "<41> <00C5>") {
+		t.Fatalf("second page CMap does not map code 0x41 to U+00C5: %s", secondCMapBody)
+	}
+}
+
+
+func TestRenderPDFKeepsCustomFontEncodingAndToUnicodePageLocal(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+/Helvetica findfont dup /Encoding get dup 65 /Aring put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local custom font encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		start := strings.Index(body, "/Font <<")
+		if start < 0 {
+			t.Fatalf("page object %d has no font resources: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/Font << /F1 %d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font reference: %v", pageObject, err)
+		}
+		return number
+	}
+	readFont := func(fontObject int) (string, string) {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return body, objectBody(cmapObject)
+	}
+
+	firstFont := fontReference(3)
+	secondFont := fontReference(5)
+	if firstFont == secondFont {
+		t.Fatalf("both pages reference font object %d; want page-local font resources", firstFont)
+	}
+	firstDictionary, firstCMap := readFont(firstFont)
+	secondDictionary, secondCMap := readFont(secondFont)
+	for _, check := range []struct {
+		name, dictionary, cmap, difference, mapping string
+	}{
+		{"first page", firstDictionary, firstCMap, "/Differences [ 65 /Aacute ]", "<41> <00C1>"},
+		{"second page", secondDictionary, secondCMap, "/Differences [ 65 /Aring ]", "<41> <00C5>"},
+	} {
+		if !strings.Contains(check.dictionary, check.difference) {
+			t.Errorf("%s font dictionary lacks %q: %s", check.name, check.difference, check.dictionary)
+		}
+		if !strings.Contains(check.cmap, check.mapping) {
+			t.Errorf("%s ToUnicode CMap lacks %q: %s", check.name, check.mapping, check.cmap)
+		}
+	}
+	if strings.Contains(firstCMap, "<41> <00C5>") || strings.Contains(secondCMap, "<41> <00C1>") {
+		t.Fatal("page-local ToUnicode CMaps contain mappings from the other page")
+	}
+}
+
+func TestRenderPDFReusesFontResourceWhenEncodingIsRestored(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 45 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /C put pop
+12 scalefont setfont 5 30 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with restored font encoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj"+string([]byte{10}), number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], append([]byte{10}, []byte("endobj")...))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+
+	page := objectBody(3)
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resource dictionary is unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	fields := strings.Fields(strings.NewReplacer("<<", " ", ">>", " ").Replace(fontResources))
+	fontRefs := make(map[string]int)
+	for index := 0; index+2 < len(fields); index++ {
+		if !strings.HasPrefix(fields[index], "/F") {
+			continue
+		}
+		var objectNumber int
+		if _, err := fmt.Sscanf(fields[index+1], "%d", &objectNumber); err == nil && fields[index+2] == "0" {
+			fontRefs[fields[index]] = objectNumber
+		}
+	}
+	if len(fontRefs) != 2 {
+		t.Fatalf("font resources = %v; want exactly two resources for B and C encodings: %s", fontRefs, page)
+	}
+	first, firstOK := fontRefs["/F1"]
+	second, secondOK := fontRefs["/F2"]
+	if !firstOK || !secondOK || first == second {
+		t.Fatalf("expected distinct F1/F2 resources, got %v", fontRefs)
+	}
+
+	fontEncoding := func(fontObject int, expectedDifference, expectedUnicode string) {
+		t.Helper()
+		body := objectBody(fontObject)
+		if !strings.Contains(body, "/BaseFont /Helvetica") ||
+			!strings.Contains(body, expectedDifference) {
+			t.Fatalf("font object %d does not retain expected encoding %q: %s", fontObject, expectedDifference, body)
+		}
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		cmap := objectBody(cmapObject)
+		if !strings.Contains(cmap, expectedUnicode) {
+			t.Fatalf("font object %d ToUnicode stream lacks %q: %s", fontObject, expectedUnicode, cmap)
+		}
+	}
+	fontEncoding(first, "/Differences [ 65 /B ]", "<41> <0042>")
+	fontEncoding(second, "/Differences [ 65 /C ]", "<41> <0043>")
+
+	content := objectBody(4)
+	if strings.Count(content, "BT"+string([]byte{10})) != 3 ||
+		strings.Count(content, "/F1 1000 Tf") != 2 ||
+		strings.Count(content, "/F2 1000 Tf") != 1 ||
+		strings.Count(content, "<41> Tj") != 3 {
+		t.Fatalf("content stream did not reuse F1 after restoring its encoding: %s", content)
+	}
+}
+
+
+func TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 45 moveto (A) show
+/Helvetica findfont dup /Encoding StandardEncoding put
+12 scalefont setfont 5 30 moveto (A) show
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF after restoring StandardEncoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj"+string([]byte{10}), number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], append([]byte{10}, []byte("endobj")...))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+
+	page := objectBody(3)
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resource dictionary is unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	fields := strings.Fields(strings.NewReplacer("<<", " ", ">>", " ").Replace(fontResources))
+	fontRefs := make(map[string]int)
+	for index := 0; index+2 < len(fields); index++ {
+		if !strings.HasPrefix(fields[index], "/F") {
+			continue
+		}
+		var objectNumber int
+		if _, err := fmt.Sscanf(fields[index+1], "%d", &objectNumber); err == nil && fields[index+2] == "0" {
+			fontRefs[fields[index]] = objectNumber
+		}
+	}
+	if len(fontRefs) != 2 {
+		t.Fatalf("font resources = %v; want custom and StandardEncoding resources only: %s", fontRefs, page)
+	}
+	customFont, customOK := fontRefs["/F1"]
+	standardFont, standardOK := fontRefs["/F2"]
+	if !customOK || !standardOK || customFont == standardFont {
+		t.Fatalf("expected separate custom/standard font resources, got %v", fontRefs)
+	}
+
+	readToUnicode := func(fontObject int) (string, string) {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var cmapObject int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return body, objectBody(cmapObject)
+	}
+	customDictionary, customCMap := readToUnicode(customFont)
+	if !strings.Contains(customDictionary, "/Differences [ 65 /B ]") ||
+		!strings.Contains(customCMap, "<41> <0042>") {
+		t.Fatalf("custom font resource lost its B mapping: dictionary=%s cmap=%s", customDictionary, customCMap)
+	}
+	standardDictionary, standardCMap := readToUnicode(standardFont)
+	if !strings.Contains(standardDictionary, "/Encoding /StandardEncoding") ||
+		strings.Contains(standardDictionary, "/Differences") ||
+		!strings.Contains(standardCMap, "<41> <0041>") {
+		t.Fatalf("StandardEncoding resource was not restored correctly: dictionary=%s cmap=%s", standardDictionary, standardCMap)
+	}
+
+	content := objectBody(4)
+	if strings.Count(content, "/F1 1000 Tf") != 2 ||
+		strings.Count(content, "/F2 1000 Tf") != 1 ||
+		strings.Count(content, "<41> Tj") != 3 {
+		t.Fatalf("content stream did not reuse custom F1 around StandardEncoding F2: %s", content)
+	}
+}
+
+
+func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont setfont
+5 45 moveto (A) show
+/Helvetica findfont 24 scalefont setfont
+5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multiple font sizes: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	pageHeader := []byte("3 0 obj" + string([]byte{10}))
+	pageStart := bytes.Index(pdf, pageHeader)
+	if pageStart < 0 {
+		t.Fatal("PDF page object 3 is missing")
+	}
+	pageStart += len(pageHeader)
+	pageEnd := bytes.Index(pdf[pageStart:], append([]byte{10}, []byte("endobj")...))
+	if pageEnd < 0 {
+		t.Fatal("PDF page object 3 has no endobj marker")
+	}
+	page := string(pdf[pageStart : pageStart+pageEnd])
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resources: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resources are unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	if strings.Count(fontResources, " 0 R") != 1 ||
+		!strings.Contains(fontResources, "/F1 ") {
+		t.Fatalf("different font sizes should share one font resource: %s", fontResources)
+	}
+
+	contentHeader := []byte("4 0 obj" + string([]byte{10}))
+	contentStart := bytes.Index(pdf, contentHeader)
+	if contentStart < 0 {
+		t.Fatal("PDF content object 4 is missing")
+	}
+	contentStart += len(contentHeader)
+	contentEnd := bytes.Index(pdf[contentStart:], append([]byte{10}, []byte("endobj")...))
+	if contentEnd < 0 {
+		t.Fatal("PDF content object 4 has no endobj marker")
+	}
+	content := string(pdf[contentStart : contentStart+contentEnd])
+	if strings.Count(content, "/F1 1000 Tf") != 2 ||
+		strings.Contains(content, "/F2 1000 Tf") ||
+		strings.Count(content, "<41> Tj") != 2 {
+		t.Fatalf("content stream should select the shared font resource for both text runs: %s", content)
+	}
+	if !strings.Contains(content, "0.012000 0.000000") ||
+		!strings.Contains(content, "0.024000 0.000000") {
+		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
+	}
+}
+
+
+func TestRenderPDFWritesSupplementaryGlyphNameToUnicodeCMap(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /uniD83DDE00 put dup 66 /eacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with supplementary glyph encoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uniD83DDE00 /eacute ]",
+		"<41> <D83DDE00>",
+		"<42> <00E9>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+	if strings.Count(pdf, "/Type /Font") != 1 {
+		t.Errorf("expected one shared font resource for both text runs; found %d", strings.Count(pdf, "/Type /Font"))
+	}
+}
+
+func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont setfont
+5 45 moveto (A) show
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with separate text runs: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj"+string([]byte{10}), number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], append([]byte{10}, []byte("endobj")...))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+
+	page := objectBody(3)
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resource dictionary: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resource dictionary is unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	if strings.Count(fontResources, " 0 R") != 1 ||
+		!strings.Contains(fontResources, "/F1 ") {
+		t.Fatalf("same font and encoding should use one resource: %s", fontResources)
+	}
+	fontObject := objectBody(5)
+	if !strings.Contains(fontObject, "/ToUnicode ") {
+		t.Fatalf("font resource has no ToUnicode reference: %s", fontObject)
+	}
+	var cmapObject int
+	if _, err := fmt.Sscanf(fontObject[strings.Index(fontObject, "/ToUnicode "):], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+		t.Fatalf("parse ToUnicode object reference: %v", err)
+	}
+	cmap := objectBody(cmapObject)
+	for _, mapping := range []string{"<41> <0041>", "<42> <0042>"} {
+		if !strings.Contains(cmap, mapping) {
+			t.Errorf("merged ToUnicode CMap is missing %s: %s", mapping, cmap)
+		}
+	}
+	if strings.Count(cmap, "beginbfchar") != 1 ||
+		!strings.Contains(cmap, "2 beginbfchar") {
+		t.Fatalf("expected one two-entry bfchar block after merging runs: %s", cmap)
+	}
+
+	content := objectBody(4)
+	if strings.Count(content, "/F1 1000 Tf") != 2 ||
+		!strings.Contains(content, "<41> Tj") ||
+		!strings.Contains(content, "<42> Tj") {
+		t.Fatalf("content stream did not use the shared font for both characters: %s", content)
+	}
+}
+
+
+// TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage verifies that
+// image clip paths are captured with the page that owns the image operation.
+
+// A font's Encoding is captured when each text operation is recorded.
+// Mutating the shared font dictionary between showpage calls must not rewrite
+// the glyph names already captured for an earlier SVG page.
+// A scaled font dictionary must retain its mutable Encoding array. Changes
+// made after scalefont but before setfont must be visible to both vector backends.
+// setfont captures the selected font's Encoding. Later mutation through
+// another reference to the font dictionary must not rewrite recorded text.
+// A PostScript dictionary copy is shallow: its Encoding array remains shared.
+// Each setfont must nevertheless snapshot the Encoding as it exists at selection.
+func TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup length dict exch copy
+dup /Encoding get dup 65 /Aacute put pop
+dup 12 scalefont setfont
+5 40 moveto (A) show
+dup /Encoding get dup 65 /Aring put pop
+dup 12 scalefont setfont
+5 20 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG across repeated setfont calls: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, ">Á</text>") || !strings.Contains(svg, ">Å</text>") {
+		t.Fatalf("SVG did not preserve distinct Encoding snapshots across setfont calls: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF across repeated setfont calls: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Type /Font"); got != 2 {
+		t.Fatalf("PDF font resource count = %d; want two distinct resources for different Encoding snapshots: %s", got, pdf)
+	}
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") || !strings.Contains(pdf, "/Differences [ 65 /Aring ]") {
+		t.Fatalf("PDF did not preserve both font Encoding snapshots: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> <00C1>") || !strings.Contains(pdf, "<41> <00C5>") {
+		t.Fatalf("PDF ToUnicode maps do not preserve both setfont snapshots: %s", pdf)
+	}
+	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
+		t.Fatalf("PDF ToUnicode resource count = %d; want one independent CMap per Encoding snapshot: %s", got, pdf)
+	}
+}
+
+func TestRenderVectorBackendsSnapshotEncodingAtSetFont(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont dup setfont
+dup /Encoding get dup 65 /Aring put pop
+5 30 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG after post-setfont Encoding mutation: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), ">Á</text>") || strings.Contains(svgOutput.String(), ">Å</text>") {
+		t.Fatalf("SVG text Encoding changed after setfont: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF after post-setfont Encoding mutation: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") || !strings.Contains(pdf, "<41> <00C1>") {
+		t.Fatalf("PDF font Encoding snapshot changed after setfont: %s", pdf)
+	}
+	if strings.Contains(pdf, "/Differences [ 65 /Aring ]") || strings.Contains(pdf, "<41> <00C5>") {
+		t.Fatalf("PDF output contains post-setfont Encoding mutation: %s", pdf)
+	}
+}
+
+func TestRenderVectorBackendsKeepCustomEncodingThroughScalefont(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont dup /Encoding get dup 65 /Aacute put pop setfont
+5 30 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with scaled custom font Encoding: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), ">Á</text>") {
+		t.Fatalf("SVG did not use the custom Encoding retained by scalefont: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with scaled custom font Encoding: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") {
+		t.Fatalf("PDF font resource lost the custom Encoding retained by scalefont: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> <00C1>") {
+		t.Fatalf("PDF ToUnicode map lost the custom Encoding retained by scalefont: %s", pdf)
+	}
+}
+
+func TestRenderSVGPagesKeepsCustomFontEncodingPageLocal(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+/Helvetica findfont dup /Encoding get dup 65 /Aring put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local custom font encodings: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	if !bytes.Contains(pages[0], []byte(">Á</text>")) {
+		t.Errorf("first SVG page lost its Aacute snapshot: %s", pages[0])
+	}
+	if !bytes.Contains(pages[1], []byte(">Å</text>")) {
+		t.Errorf("second SVG page lost its Aring snapshot: %s", pages[1])
+	}
+	if bytes.Contains(pages[0], []byte(">Å</text>")) || bytes.Contains(pages[1], []byte(">Á</text>")) {
+		t.Fatal("custom glyph encoding leaked across SVG pages")
+	}
+}
+
+func TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 12 12
+gsave
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath clip
+newpath
+3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
+5 5 moveto 7 5 lineto 7 7 lineto 5 7 lineto closepath
+eoclip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
+1 0 0 setrgbcolor fill
+grestore
+showpage
+gsave
+newpath 2 2 moveto 10 2 lineto 10 10 lineto 2 10 lineto closepath clip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
+0 0 1 setrgbcolor fill
+grestore
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with compound clipping: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	first, second := string(pages[0]), string(pages[1])
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	if got := strings.Count(first, "<clipPath "); got != 2 {
+		t.Fatalf("first SVG clipPath count = %d; want 2: %s", got, first)
+	}
+	for _, fragment := range []string{
+		`id="clip-0-0"`,
+		`id="clip-0-1"`,
+		`clip-rule="evenodd"`,
+		`clip-path="url(#clip-0-0)"`,
+		`clip-path="url(#clip-0-1)"`,
+		`fill="#ff0000"`,
+	} {
+		if !strings.Contains(first, fragment) {
+			t.Errorf("first SVG is missing compound clipping detail %q: %s", fragment, first)
+		}
+	}
+	if got := strings.Count(second, "<clipPath "); got != 1 {
+		t.Fatalf("second SVG clipPath count = %d; want 1: %s", got, second)
+	}
+	for _, fragment := range []string{`id="clip-0-0"`, `clip-rule="nonzero"`, `fill="#0000ff"`} {
+		if !strings.Contains(second, fragment) {
+			t.Errorf("second SVG is missing page-local clipping detail %q: %s", fragment, second)
+		}
+	}
+	if strings.Contains(second, "clip-0-1") || strings.Contains(second, "evenodd") || strings.Contains(second, "#ff0000") {
+		t.Errorf("first-page compound clip leaked into second SVG: %s", second)
+	}
+}
+
+
+// gsave/grestore isolates each page's clip; showpage alone preserves graphics state.
+func TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 4 4
+gsave
+newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+grestore
+showpage
+gsave
+newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+grestore
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local image clipping: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		if got := strings.Count(string(page), "<clipPath "); got != 1 {
+			t.Errorf("SVG page %d clipPath count = %d; want 1: %s", index, got, page)
+		}
+		if !bytes.Contains(page, []byte(`clip-path="url(#image-clip-0-0)"`)) {
+			t.Errorf("SVG page %d image is not associated with its page-local clip path: %s", index, page)
+		}
+		if !bytes.Contains(page, []byte("<image ")) || !bytes.Contains(page, []byte("data:image/png;base64,")) {
+			t.Errorf("SVG page %d is missing its embedded image: %s", index, page)
+		}
+	}
+	if bytes.Equal(pages[0], pages[1]) {
+		t.Fatal("SVG pages have identical clipping output; want their distinct clip geometries")
+	}
+}
+
+
+func TestPDFToUnicodeCMapSequencesHandlesSupplementaryAndChunkBoundaries(t *testing.T) {
+	mapping := make(map[byte][]rune, 103)
+	for code := 0; code <= 100; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code%26)}
+	}
+	mapping[0x41] = []rune{0x1F600}
+	mapping[0x64] = []rune{'e', 0x0301}
+	mapping[0x65] = []rune{0xD800}
+	mapping[0x66] = []rune{0x110000}
+
+	cmap := string(pdfToUnicodeCMapSequences(mapping))
+	if !strings.Contains(cmap, "<41> <D83DDE00>") {
+		t.Fatalf("supplementary-plane mapping was not encoded as a UTF-16 surrogate pair: %s", cmap)
+	}
+	if !strings.Contains(cmap, "<64> <00650301>") {
+		t.Fatalf("multi-scalar mapping was not encoded in sequence order: %s", cmap)
+	}
+	if strings.Contains(cmap, "<65>") || strings.Contains(cmap, "<66>") {
+		t.Fatalf("invalid Unicode scalar mappings must be omitted: %s", cmap)
+	}
+	if got := strings.Count(cmap, "beginbfchar"); got != 2 {
+		t.Fatalf("bfchar block count = %d; want 2 for 101 valid entries", got)
+	}
+	if !strings.Contains(cmap, "100 beginbfchar") || !strings.Contains(cmap, "1 beginbfchar") {
+		t.Fatalf("CMap entries were not split into bounded 100-entry blocks: %s", cmap)
+	}
+}
+
+func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T) {
+	first := map[byte][]rune{
+		0xFF: []rune{'Z'},
+		0x00: []rune{'A'},
+		0x80: []rune{0x1F642},
+	}
+	second := map[byte][]rune{
+		0x80: []rune{0x1F642},
+		0x00: []rune{'A'},
+		0xFF: []rune{'Z'},
+	}
+
+	firstCMap := pdfToUnicodeCMapSequences(first)
+	secondCMap := pdfToUnicodeCMapSequences(second)
+	if !bytes.Equal(firstCMap, secondCMap) {
+		t.Fatalf("equivalent Unicode mappings produced different CMaps:\nfirst: %s\nsecond: %s", firstCMap, secondCMap)
+	}
+
+	cmap := string(firstCMap)
+	for _, expected := range []string{
+		`1 begincodespacerange
+<00> <FF>
+endcodespacerange`,
+		"<00> <0041>",
+		"<80> <D83DDE42>",
+		"<FF> <005A>",
+	} {
+		if !strings.Contains(cmap, expected) {
+			t.Errorf("boundary CMap is missing %q: %s", expected, cmap)
+		}
+	}
+	if strings.Index(cmap, "<00> <0041>") > strings.Index(cmap, "<80> <D83DDE42>") ||
+		strings.Index(cmap, "<80> <D83DDE42>") > strings.Index(cmap, "<FF> <005A>") {
+		t.Fatalf("CMap source codes are not serialized in ascending order: %s", cmap)
+	}
+}
+
+func TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes(t *testing.T) {
+	mapping := make(map[byte][]rune, 102)
+	for code := 0; code <= 100; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code%26)}
+	}
+	// Invalid Unicode scalar values must not leak into UTF-16BE CMap output.
+	mapping[0xFF] = []rune{rune(0xD800)}
+
+	cmap := string(pdfToUnicodeCMapSequences(mapping))
+	if got := strings.Count(cmap, "beginbfchar"); got != 2 {
+		t.Fatalf("CMap bfchar block count = %d; want 2 (100 + 1 valid entries): %s", got, cmap)
+	}
+	if !strings.Contains(cmap, "100 beginbfchar\n") || !strings.Contains(cmap, "1 beginbfchar\n") {
+		t.Fatalf("CMap did not split entries into 100-entry blocks: %s", cmap)
+	}
+	if strings.Contains(cmap, "<FF> <") {
+		t.Fatalf("CMap serialized an invalid Unicode scalar for source code FF: %s", cmap)
+	}
+	if !strings.Contains(cmap, "<64> <0057>") {
+		t.Fatalf("CMap omitted the 101st valid mapping at source code 64: %s", cmap)
+	}
+}
+
+func TestRenderPNGAndJPEGPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+newpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+newpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath
+0 0 1 setrgbcolor fill
+showpage
+`)
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		got := color.RGBAModel.Convert(decoded.At(4, 4)).(color.RGBA)
+		want := color.RGBA{R: 255, A: 255}
+		if index == 1 {
+			want = color.RGBA{B: 255, A: 255}
+		}
+		if got != want {
+			t.Errorf("PNG page %d center = %+v; want %+v", index+1, got, want)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if decoded.Bounds().Dx() != 8 || decoded.Bounds().Dy() != 8 {
+			t.Errorf("JPEG page %d dimensions = %v; want 8x8", index+1, decoded.Bounds())
+		}
+	}
+}
+
+func TestRenderRasterPagesRejectInvalidJPEGQuality(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+showpage
+`)
+	if _, _, err := RenderJPEGPages(source, 0, nil, Options{}); err == nil {
+		t.Fatal("RenderJPEGPages accepted invalid quality")
+	}
+}
+
+func TestRenderJPEGValidatesQualityBeforeExecutingInput(t *testing.T) {
+	for _, quality := range []int{0, 101} {
+		var output bytes.Buffer
+		_, err := RenderJPEG([]byte("not a PostScript document"), &output, quality, nil, Options{})
+		if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+			t.Errorf("quality %d error = %v; want ErrInvalidJPEGQuality before input parsing", quality, err)
+		}
+		if output.Len() != 0 {
+			t.Errorf("quality %d wrote %d bytes before rejecting the options", quality, output.Len())
+		}
+	}
+}
+
+func TestRenderJPEGPagesValidatesQualityBeforeExecutingInput(t *testing.T) {
+	for _, quality := range []int{0, 101} {
+		_, _, err := RenderJPEGPages([]byte("not a PostScript document"), quality, nil, Options{})
+		if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+			t.Errorf("quality %d error = %v; want ErrInvalidJPEGQuality before input parsing", quality, err)
+		}
+	}
+}
+
+func TestSVGTextFromEncodingSupportsGlyphNameSequences(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "f_f_i"
+	encoding[0x42] = "eacute"
+	encoding[0x43] = "u1F600"
+
+	operation := graphics.TextOperation{
+		Text:        string([]byte{0x41, 0x42, 0x43}),
+		Encoding:    encoding,
+		EncodingSet: true,
+	}
+	got, ok := svgTextFromEncoding(operation)
+	if !ok {
+		t.Fatal("svgTextFromEncoding rejected valid multi-scalar and supplementary glyph names")
+	}
+	if want := "ffié😀"; got != want {
+		t.Fatalf("decoded SVG text = %q; want %q", got, want)
+	}
+}
+
+func TestSupplementaryUniGlyphNameFlowsThroughSVGAndPDFTextMappings(t *testing.T) {
+	const glyphName = "uniD83DDE00"
+	var encoding [256]string
+	encoding[0x41] = glyphName
+
+	operation := graphics.TextOperation{
+		Text:        "A",
+		Encoding:    encoding,
+		EncodingSet: true,
+	}
+	svgText, ok := svgTextFromEncoding(operation)
+	if !ok || svgText != "😀" {
+		t.Fatalf("SVG decoded text = %q, %v; want 😀, true", svgText, ok)
+	}
+
+	unicodeSequence, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+	if !ok {
+		t.Fatalf("GlyphNameUnicodeSequence(%q) failed", glyphName)
+	}
+	cmap := string(pdfToUnicodeCMapSequences(map[byte][]rune{0x41: unicodeSequence}))
+	if !strings.Contains(cmap, "<41> <D83DDE00>") {
+		t.Fatalf("PDF ToUnicode CMap did not preserve the supplementary scalar: %s", cmap)
+	}
+}
+
+func TestSVGTextFromEncodingRejectsUndefinedGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "notARealGlyphName"
+	operation := graphics.TextOperation{Text: "A", Encoding: encoding, EncodingSet: true}
+	if got, ok := svgTextFromEncoding(operation); ok {
+		t.Fatalf("undefined glyph unexpectedly decoded as %q", got)
+	}
+}
+
+func TestSVGTextFromEncodingUsesStandardEncodingByDefault(t *testing.T) {
+	operation := graphics.TextOperation{Text: "A"}
+	got, ok := svgTextFromEncoding(operation)
+	if !ok || got != "A" {
+		t.Fatalf("default StandardEncoding decoded as %q, %v; want A, true", got, ok)
+	}
+}
+
+func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
+	tests := []struct {
+		name, family, weight, style string
+	}{
+		{"Courier", "Courier", "", ""},
+		{"Courier-Bold", "Courier", "bold", ""},
+		{"Courier-Oblique", "Courier", "", "oblique"},
+		{"Courier-BoldOblique", "Courier", "bold", "oblique"},
+		{"Helvetica", "Helvetica", "", ""},
+		{"Helvetica-Bold", "Helvetica", "bold", ""},
+		{"Helvetica-Oblique", "Helvetica", "", "oblique"},
+		{"Helvetica-BoldOblique", "Helvetica", "bold", "oblique"},
+		{"Times-Roman", "Times", "", ""},
+		{"Times-Bold", "Times", "bold", ""},
+		{"Times-Italic", "Times", "", "italic"},
+		{"Times-BoldItalic", "Times", "bold", "italic"},
+		{"NimbusSans-BoldItalic", "Helvetica", "bold", "oblique"},
+		{"Arial-BoldMT", "Helvetica", "bold", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			family, weight, style := svgFontStyle(tt.name)
+			if family != tt.family || weight != tt.weight || style != tt.style {
+				t.Fatalf("svgFontStyle(%q) = (%q, %q, %q); want (%q, %q, %q)",
+					tt.name, family, weight, style, tt.family, tt.weight, tt.style)
+			}
+		})
+	}
+}
+
+func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
+	family, weight, style := svgFontStyle("CustomPSFont-Regular")
+	if family != "CustomPSFont-Regular" || weight != "" || style != "" {
+		t.Fatalf("unknown font style = (%q, %q, %q); want original family without synthetic style",
+			family, weight, style)
+	}
+}
+
+func TestRenderSVGPreservesCore14BoldItalicAttributes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 20\n/Helvetica-BoldOblique findfont 12 scalefont setfont 2 5 moveto (A) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	for _, fragment := range []string{`font-family="Helvetica"`, `font-weight="bold"`, `font-style="oblique"`} {
+		if !strings.Contains(output.String(), fragment) {
+			t.Errorf("SVG is missing %q: %s", fragment, output.String())
+		}
+	}
+}
+
+
+func TestRenderPDFAggregatesMultiScalarToUnicodeAcrossTextRuns(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /uni00650301 put dup 66 /uniD83DDE00 put pop
+12 scalefont setfont
+5 45 moveto (A) show
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multi-scalar glyphs across text runs: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uni00650301 /uniD83DDE00 ]",
+		"<41> <00650301>",
+		"<42> <D83DDE00>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Font"); got != 1 {
+		t.Errorf("expected one shared font resource for both text runs; found %d", got)
+	}
+}
+
+func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put dup 66 /f_f_l put pop
+12 scalefont setfont
+5 45 moveto (AB) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with ligature glyph names: %v", err)
+	}
+	for _, expected := range []string{">ffi</text>", ">ffl</text>"} {
+		if !strings.Contains(svgOutput.String(), expected) {
+			t.Errorf("SVG output is missing decoded ligature text %q: %s", expected, svgOutput.String())
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	info, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with ligature glyph names: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i /f_f_l ]",
+		"/Differences [ 65 /f_f_i /f_f_l ] >> /ToUnicode",
+		"<41> <006600660069>",
+		"<42> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q: %s", expected, pdf)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Font"); got != 1 {
+		t.Errorf("expected one font resource for both ligature glyphs; found %d", got)
+	}
+}
+
+func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
+	font, err := graphics.NewFont("Helvetica", graphics.Identity())
+	if err != nil {
+		t.Fatal(err)
+	}
+	font.Encoding[65] = "f_f_i"
+	font.Encoding[66] = "f_f_l"
+	operation := graphics.TextOperation{
+		Text: "ABCD",
+		FontName: "Helvetica",
+		Encoding: font.Encoding,
+		EncodingSet: true,
+		Origin: graphics.Point{X: 5, Y: 15},
+		Matrix: graphics.Matrix{A: 0.012, D: 0.012},
+	}
+	runs, ok := svgTextRuns(operation)
+	if !ok {
+		t.Fatal("svgTextRuns rejected valid ligature encoding")
+	}
+	if len(runs) != 3 {
+		t.Fatalf("SVG text run count = %d; want 3: %#v", len(runs), runs)
+	}
+	for i, want := range []string{"ffi", "ffl", "CD"} {
+		if runs[i].text != want {
+			t.Errorf("SVG text run %d = %q; want %q", i, runs[i].text, want)
+		}
+	}
+	firstWidth, err := font.StringWidth([]byte{65})
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondWidth, err := font.StringWidth([]byte{66})
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstAdvance := operation.Matrix.A*firstWidth.X + operation.Matrix.C*firstWidth.Y
+	secondAdvance := operation.Matrix.A*secondWidth.X + operation.Matrix.C*secondWidth.Y
+	for i, want := range []float64{5, 5 + firstAdvance, 5 + firstAdvance + secondAdvance} {
+		if math.Abs(runs[i].origin.X-want) > 1e-9 {
+			t.Errorf("SVG text run %d origin X = %.9f; want %.9f", i, runs[i].origin.X, want)
+		}
+	}
+
+	// Operations captured without an explicit Encoding must still use
+	// PostScript StandardEncoding rather than an all-zero encoding vector.
+	standardRuns, ok := svgTextRuns(graphics.TextOperation{
+		Text: "fi",
+		FontName: "Helvetica",
+		Origin: graphics.Point{X: 2, Y: 3},
+		Matrix: graphics.Matrix{A: 0.01, D: 0.01},
+	})
+	if !ok || len(standardRuns) != 1 || standardRuns[0].text != "fi" {
+		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want one \"fi\" run", standardRuns, ok)
+	}
+
+	invalid := operation
+	invalid.Encoding[65] = "notARealGlyph"
+	if runs, ok := svgTextRuns(invalid); ok {
+		t.Errorf("svgTextRuns accepted an unknown glyph name: %#v", runs)
+	}
+}
+
+// Spacing operators must preserve custom multi-scalar glyph mappings while
+// recording each glyph at its independently advanced text origin.
+func TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put dup 66 /f_f_l put pop
+12 scalefont setfont
+5 45 moveto 2 1 (AB) ashow
+5 20 moveto 3 2 65 (ABA) widthshow
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with spaced ligatures: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<text "); got != 5 {
+		t.Fatalf("SVG text element count = %d; want five independently positioned glyphs: %s", got, svg)
+	}
+	if got := strings.Count(svg, ">ffi</text>"); got != 3 {
+		t.Errorf("SVG ffi glyph count = %d; want three: %s", got, svg)
+	}
+	if got := strings.Count(svg, ">ffl</text>"); got != 2 {
+		t.Errorf("SVG ffl glyph count = %d; want two: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with spaced ligatures: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "BT\n/F1 1000 Tf"); got != 5 {
+		t.Fatalf("PDF text object count = %d; want five independently positioned glyphs: %s", got, pdf)
+	}
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i /f_f_l ]",
+		"<41> <006600660069>",
+		"<42> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF spaced ligature output is missing %q: %s", expected, pdf)
+		}
+	}
+	if got := strings.Count(pdf, "<41> Tj"); got != 3 {
+		t.Errorf("PDF ffi source-byte draw count = %d; want three", got)
+	}
+	if got := strings.Count(pdf, "<42> Tj"); got != 2 {
+		t.Errorf("PDF ffl source-byte draw count = %d; want two", got)
+	}
+}
+
+func TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+/Helvetica findfont dup /Encoding get dup 65 /f_f_l put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+`)
+
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local ligature encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i ]",
+		"/Differences [ 65 /f_f_i ] >> /ToUnicode",
+		"/Differences [ 65 /f_f_l ]",
+		"/Differences [ 65 /f_f_l ] >> /ToUnicode",
+		"<41> <006600660069>",
+		"<41> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing page-specific ligature mapping %q", expected)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Font"); got != 2 {
+		t.Errorf("PDF font resource count = %d; want two page-local font resources", got)
+	}
+	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
+		t.Errorf("PDF ToUnicode reference count = %d; want two page-local CMaps", got)
+	}
+}
+
+func TestVectorBackendsSerializeClosedCubicDashSeamAsNativeCurves(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n2 setlinewidth [4 2] 0 setdash newpath 16 12 moveto 16 0 0 0 16 12 curveto closepath stroke\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG closed dashed cubic seam: %v", err)
+	}
+	svgSource := svg.String()
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Fatalf("SVG emitted an unexpanded dash pattern: %s", svgSource)
+	}
+	svgCurves := strings.Count(svgSource, " C ")
+	if svgCurves < 2 {
+		t.Fatalf("SVG retained only %d native cubic dash pieces across the closed seam: %s", svgCurves, svgSource)
+	}
+	if strings.Contains(svgSource, " Z") {
+		t.Fatalf("SVG marked a partial seam-crossing dash as a closed subpath: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF closed dashed cubic seam: %v", err)
+	}
+	pdfSource := pdf.String()
+	pdfCurves := strings.Count(pdfSource, " c\n")
+	if pdfCurves < 2 {
+		t.Fatalf("PDF retained only %d native cubic dash pieces across the closed seam: %s", pdfCurves, pdfSource)
+	}
+	if pdfCurves != svgCurves {
+		t.Fatalf("SVG/PDF native cubic dash-piece counts differ: SVG=%d PDF=%d", svgCurves, pdfCurves)
+	}
+	if strings.Contains(pdfSource, " h\n") {
+		t.Fatalf("PDF marked a partial seam-crossing dash as a closed subpath: %s", pdfSource)
+	}
+	if strings.Contains(pdfSource, "[4.000000 2.000000] 0.000000 d") {
+		t.Fatalf("PDF emitted an unexpanded dash operator: %s", pdfSource)
+	}
+}
+
+func TestMultiPageRasterBackendsIncludeFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 1 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 0 1 setrgbcolor fill
+`)
+
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+		{B: 255, A: 255},
+	}
+	surfaces, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages: %v", err)
+	}
+	if len(surfaces) != len(want) {
+		t.Fatalf("RenderPages returned %d pages; want %d including final undelivered page", len(surfaces), len(want))
+	}
+	for index, surface := range surfaces {
+		got := color.RGBAModel.Convert(surface.RGBA().At(8, 8)).(color.RGBA)
+		if got != want[index] {
+			t.Errorf("raster page %d center = %+v; want %+v", index+1, got, want[index])
+		}
+	}
+
+	pngPages, _, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if len(pngPages) != len(want) {
+		t.Fatalf("RenderPNGPages returned %d pages; want %d", len(pngPages), len(want))
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+		if got != want[index] {
+			t.Errorf("PNG page %d center = %+v; want %+v", index+1, got, want[index])
+		}
+	}
+
+	jpegPages, _, err := RenderJPEGPages(source, 100, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(jpegPages) != len(want) {
+		t.Fatalf("RenderJPEGPages returned %d pages; want %d", len(jpegPages), len(want))
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+		channel := []uint8{got.R, got.G, got.B}
+		if channel[index] < 240 || channel[(index+1)%3] > 15 || channel[(index+2)%3] > 15 {
+			t.Errorf("JPEG page %d center = %+v; want dominant %v channel", index+1, got, []string{"red", "green", "blue"}[index])
+		}
+	}
+}
+
+func TestMultiPageVectorBackendsIncludeFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 1 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 0 1 setrgbcolor fill
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 3 || svgInfo.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3 including final undelivered page", len(svgPages), svgInfo.Pages)
+	}
+	for index, expected := range []string{"#ff0000", "#00ff00", "#0000ff"} {
+		if err := xml.Unmarshal(svgPages[index], new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+		if !bytes.Contains(svgPages[index], []byte(expected)) {
+			t.Errorf("SVG page %d does not contain its expected color %s: %s", index+1, expected, svgPages[index])
+		}
+		for otherIndex, otherColor := range []string{"#ff0000", "#00ff00", "#0000ff"} {
+			if otherIndex != index && bytes.Contains(svgPages[index], []byte(otherColor)) {
+				t.Errorf("SVG page %d leaked color from page %d: %s", index+1, otherIndex+1, svgPages[index])
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 3 {
+		t.Fatalf("PDF info.Pages = %d; want 3 including final undelivered page", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Type /Page /Parent"); got != 3 {
+		t.Fatalf("PDF page object count = %d; want 3", got)
+	}
+	for index, expected := range []string{
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 1.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 rg",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF is missing page %d's expected color operator %q", index+1, expected)
+		}
+	}
+}
+
+// showpage delivers pixels but must preserve the active PostScript clip for
+// subsequent raster painting. Clearing the delivered surface must not reset
+// the graphics-state clipping region.
+func TestRenderPagesPreservesClipAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
+newpath
+showpage
+0 0 10 10 rectfill
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving clipping path: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	first := pages[0].RGBA()
+	if got := first.RGBAAt(5, 5); got.A != 0 {
+		t.Errorf("first page center = %+v; want transparent", got)
+	}
+	second := pages[1].RGBA()
+	if got := second.RGBAAt(5, 5); got != (color.RGBA{R: 0, G: 0, B: 0, A: 255}) {
+		t.Errorf("second page clipped center = %+v; want opaque black", got)
+	}
+	for _, point := range []image.Point{{X: 0, Y: 0}, {X: 1, Y: 5}, {X: 8, Y: 5}, {X: 9, Y: 9}} {
+		if got := second.RGBAAt(point.X, point.Y); got.A != 0 {
+			t.Errorf("second page pixel outside retained clip at %v = %+v; want transparent", point, got)
+		}
+	}
+}
+
+// showpage must not behave like initgraphics: the current transformation
+// matrix and fill color remain active when the next raster page is painted.
+func TestRenderPagesPreservesCTMAndFillColorAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+2 2 translate
+1 0 0 setrgbcolor
+showpage
+0 0 2 2 rectfill
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving CTM and fill color: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	if got := pages[0].RGBA().RGBAAt(3, 6); got.A != 0 {
+		t.Errorf("first page pixel = %+v; want transparent", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(3, 6); got != (color.RGBA{R: 255, A: 255}) {
+		t.Errorf("second page translated fill pixel = %+v; want opaque red", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(1, 8); got.A != 0 {
+		t.Errorf("second page pixel outside translated rectangle = %+v; want transparent", got)
+	}
+}
+
+// showpage preserves stroke parameters as part of the graphics state. The
+// second page relies on the first page's width, round caps, and dash pattern.
+// The eight-unit gap is wider than the four-unit round-cap diameter, so the
+// dash-off assertions exercise a genuinely unpainted region.
+func TestRenderPagesPreservesStrokeStateAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 12 10
+4 setlinewidth
+1 setlinecap
+[2 6] 0 setdash
+showpage
+newpath 1 5 moveto 11 5 lineto stroke
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving stroke state: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	pixels := pages[1].RGBA()
+	for _, x := range []int{1, 2, 9, 10} {
+		if got := pixels.RGBAAt(x, 5); got.A == 0 {
+			t.Errorf("expected dash-on pixel at (%d,5), got transparent", x)
+		}
+	}
+	for _, x := range []int{5, 6} {
+		if got := pixels.RGBAAt(x, 5); got.A != 0 {
+			t.Errorf("expected dash-off pixel at (%d,5), got %+v", x, got)
+		}
+	}
+	if got := pixels.RGBAAt(2, 3); got.A == 0 {
+		t.Errorf("stroke width was not retained: outer stroke pixel (2,3) is transparent")
+	}
+	if got := pages[0].RGBA().RGBAAt(2, 5); got.A != 0 {
+		t.Errorf("first page unexpectedly contains stroke pixels: %+v", got)
+	}
+}
+
+// showpage must preserve line-join and miter-limit parameters. Compare the
+// second page against an equivalent uninterrupted render so the assertion
+// covers the complete rasterized corner, not a hand-picked edge pixel.
+func TestRenderPagesPreservesLineJoinAndMiterLimitAcrossShowPage(t *testing.T) {
+	const drawing = `newpath 3 3 moveto 8 8 lineto 13 3 lineto stroke
+`
+	const style = `4 setlinewidth
+0 setlinejoin
+2 setmiterlimit
+`
+	withPageBreak := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+` + style + `showpage
+` + drawing)
+	withoutPageBreak := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+` + style + drawing)
+	bevelJoin := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+4 setlinewidth
+2 setlinejoin
+2 setmiterlimit
+` + drawing)
+
+	pages, info, err := RenderPages(withPageBreak, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving line join and miter limit: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	reference, _, err := RenderPages(withoutPageBreak, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages uninterrupted miter reference: %v", err)
+	}
+	bevel, _, err := RenderPages(bevelJoin, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages bevel reference: %v", err)
+	}
+	if !bytes.Equal(pages[1].RGBA().Pix, reference[0].RGBA().Pix) {
+		t.Fatal("second page corner differs from uninterrupted render; line join or miter limit was not preserved")
+	}
+	if bytes.Equal(reference[0].RGBA().Pix, bevel[0].RGBA().Pix) {
+		t.Fatal("miter and bevel reference renders are identical; test geometry does not distinguish join styles")
+	}
+}
+
+
+
+// Explicit output dimensions must be applied consistently to every page and
+// every backend, including a final page that is not followed by showpage.
+func TestMultiPageBackendsPreserveExplicitRasterDimensions(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	options := Options{Width: 16, Height: 8}
+
+	rasterPages, rasterInfo, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages with explicit dimensions: %v", err)
+	}
+	if len(rasterPages) != 3 || rasterInfo.Pages != 3 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 3", len(rasterPages), rasterInfo.Pages)
+	}
+	for index, page := range rasterPages {
+		if got := page.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("raster page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages with explicit dimensions: %v", err)
+	}
+	if len(pngPages) != 3 || pngInfo.Pages != 3 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 3", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("PNG page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages with explicit dimensions: %v", err)
+	}
+	if len(jpegPages) != 3 || jpegInfo.Pages != 3 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 3", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("JPEG page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderSVGPages with explicit dimensions: %v", err)
+	}
+	if len(svgPages) != 3 || svgInfo.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3", len(svgPages), svgInfo.Pages)
+	}
+	for index, encoded := range svgPages {
+		if !bytes.Contains(encoded, []byte(`width="16" height="8" viewBox="0 0 16 8"`)) {
+			t.Errorf("SVG page %d does not retain 16x8 dimensions: %s", index+1, encoded)
+		}
+		if err := xml.Unmarshal(encoded, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, options)
+	if err != nil {
+		t.Fatalf("RenderPDF with explicit dimensions: %v", err)
+	}
+	if pdfInfo.Pages != 3 {
+		t.Fatalf("PDF pages = %d; want 3", pdfInfo.Pages)
+	}
+	pdfSource := pdf.String()
+	if !strings.Contains(pdfSource, "/Count 3") {
+		t.Fatalf("PDF page tree does not declare three pages: %s", pdfSource)
+	}
+	if got := strings.Count(pdfSource, "/Type /Page /Parent 2 0 R /MediaBox [0 0 8.000000 8.000000]"); got != 3 {
+		t.Fatalf("PDF pages with 8x8 PostScript media bounds = %d; want 3", got)
+	}
+}
+
+
+func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
+	firstPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	firstPixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
+	differentPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	differentPixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 64})
+
+	first := graphics.ImageOperation{Pixels: firstPixels, Matrix: graphics.Matrix{A: 1, D: 1, TX: 1}}
+	repeated := graphics.ImageOperation{Pixels: firstPixels, Matrix: graphics.Matrix{A: 2, D: 2, TX: 3}}
+	different := graphics.ImageOperation{Pixels: differentPixels, Matrix: graphics.Matrix{A: 1, D: 1, TX: 5}}
+	events := []paintEvent{{image: &first}, {image: &repeated}, {image: &different}}
+
+	content, _, resources, err := pdfContentOrderedWithImages(events, 10, 10, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF content with repeated images: %v", err)
+	}
+	if len(resources) != 2 {
+		t.Fatalf("PDF image resource count = %d; want 2 unique pixel payloads", len(resources))
+	}
+	if resources[0].Name != "Im1" || resources[1].Name != "Im2" {
+		t.Fatalf("PDF image resource names = %q, %q; want Im1, Im2", resources[0].Name, resources[1].Name)
+	}
+	if got := strings.Count(string(content), "/Im1 Do"); got != 2 {
+		t.Fatalf("Im1 paint count = %d; want 2 placements sharing the resource", got)
+	}
+	if got := strings.Count(string(content), "/Im2 Do"); got != 1 {
+		t.Fatalf("Im2 paint count = %d; want 1 placement for distinct alpha samples", got)
+	}
+	if !strings.Contains(string(content), "1.000000 0.000000 0.000000 1.000000 1.000000 0.000000 cm") ||
+		!strings.Contains(string(content), "2.000000 0.000000 0.000000 2.000000 3.000000 0.000000 cm") {
+		t.Fatalf("deduplicating image samples changed per-placement transforms: %s", content)
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with deduplicated image resources: %v", err)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 4 {
+		t.Fatalf("PDF image and soft-mask XObject count = %d; want 4", got)
+	}
+	if got := bytes.Count(pdf, []byte("/SMask ")); got != 2 {
+		t.Fatalf("PDF soft-mask references = %d; want 2 (one per unique partial-alpha image)", got)
+	}
+}
+
+
+func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T) {
+	rgb := []byte{0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc}
+	base := pdfImageResourceDigest(2, 1, rgb, nil)
+	cases := []struct {
+		name   string
+		width  int
+		height int
+		alpha  []byte
+	}{
+		{name: "different dimensions", width: 1, height: 2},
+		{name: "different width", width: 3, height: 1},
+		{name: "alpha present", width: 2, height: 1, alpha: []byte{255, 255}},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			if got := pdfImageResourceDigest(testCase.width, testCase.height, rgb, testCase.alpha); got == base {
+				t.Fatalf("image digest collided with 2x1 opaque resource for %+v", testCase)
+			}
+		})
+	}
+	if got := pdfImageResourceDigest(2, 1, rgb, nil); got != base {
+		t.Fatal("identical image payload produced a non-deterministic digest")
+	}
+	grayDigest := pdfImageResourceDigestWithColorSpace(2, 1, graphics.ImageColorSpaceGray, rgb, nil)
+	if grayDigest == base {
+		t.Fatal("identical sample bytes in DeviceGray and DeviceRGB collided")
+	}
+	if got := pdfImageResourceDigestWithColorSpace(2, 1, graphics.ImageColorSpaceGray, rgb, nil); got != grayDigest {
+		t.Fatal("identical DeviceGray payload produced a non-deterministic digest")
+	}
+}
+
+
+func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(2, 3, 4, 5))
+	pixels.SetRGBA(2, 3, color.RGBA{R: 120, G: 60, B: 30, A: 255})
+	pixels.SetRGBA(3, 3, color.RGBA{R: 10, G: 20, B: 30, A: 128})
+	pixels.SetRGBA(2, 4, color.RGBA{R: 200, G: 100, B: 50, A: 64})
+	pixels.SetRGBA(3, 4, color.RGBA{R: 1, G: 2, B: 3, A: 0})
+
+	rgb := make([]byte, 0, 12)
+	alpha := make([]byte, 0, 4)
+	for y := 3; y < 5; y++ {
+		for x := 2; x < 4; x++ {
+			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+			rgb = append(rgb, pixel.R, pixel.G, pixel.B)
+			alpha = append(alpha, pixel.A)
+		}
+	}
+	got, hasAlpha := pdfImagePixelsDigest(pixels)
+	if !hasAlpha {
+		t.Fatal("partially transparent pixels were not detected")
+	}
+	if want := pdfImageResourceDigest(2, 2, rgb, alpha); got != want {
+		t.Fatalf("streamed pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+}
+
+
+func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(3, 5, 6, 7))
+	pixels.Stride += 5
+	pixels.Pix = make([]byte, pixels.Stride*pixels.Rect.Dy())
+	values := [][]color.RGBA{
+		{{R: 12, G: 34, B: 56, A: 255}, {R: 90, G: 80, B: 70, A: 128}, {R: 1, G: 2, B: 3, A: 0}},
+		{{R: 200, G: 100, B: 50, A: 64}, {R: 10, G: 20, B: 30, A: 255}, {R: 255, G: 240, B: 220, A: 192}},
+	}
+	rgb := make([]byte, 0, 18)
+	alpha := make([]byte, 0, 6)
+	for row, y := range []int{5, 6} {
+		for column, x := range []int{3, 4, 5} {
+			value := values[row][column]
+			pixels.SetRGBA(x, y, value)
+			normalized := color.NRGBAModel.Convert(value).(color.NRGBA)
+			rgb = append(rgb, normalized.R, normalized.G, normalized.B)
+			alpha = append(alpha, normalized.A)
+		}
+	}
+	got, hasAlpha := pdfImagePixelsDigest(pixels)
+	if !hasAlpha {
+		t.Fatal("partially transparent pixels were not detected")
+	}
+	if want := pdfImageResourceDigest(3, 2, rgb, alpha); got != want {
+		t.Fatalf("padded-stride pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+}
+
+func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
+	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
+	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+	opaque.SetRGBA(4, 4, color.RGBA{R: 40, G: 50, B: 60, A: 255})
+	opaque.SetRGBA(3, 5, color.RGBA{R: 70, G: 80, B: 90, A: 255})
+	opaque.SetRGBA(4, 5, color.RGBA{R: 100, G: 110, B: 120, A: 255})
+	rgb, alpha, err := pdfRasterPixelSamples(opaque)
+	if err != nil {
+		t.Fatalf("encode opaque raster samples: %v", err)
+	}
+	if alpha != nil {
+		t.Fatalf("opaque raster allocated alpha samples: %v", alpha)
+	}
+	if got, want := rgb, []byte{10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120}; !bytes.Equal(got, want) {
+		t.Fatalf("opaque RGB samples = %v; want %v", got, want)
+	}
+
+	transparent := image.NewRGBA(image.Rect(2, 2, 4, 3))
+	transparent.SetRGBA(2, 2, color.RGBA{R: 255, A: 255})
+	transparent.SetRGBA(3, 2, color.RGBA{B: 255, A: 128})
+	_, alpha, err = pdfRasterPixelSamples(transparent)
+	if err != nil {
+		t.Fatalf("encode transparent raster samples: %v", err)
+	}
+	if got, want := alpha, []byte{255, 128}; !bytes.Equal(got, want) {
+		t.Fatalf("transparent alpha samples = %v; want %v", got, want)
+	}
+}
+
+
+ 
+func TestPDFRasterHasTransparency(t *testing.T) {
+	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
+	for y := 4; y < 6; y++ {
+		for x := 3; x < 5; x++ {
+			opaque.SetRGBA(x, y, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+		}
+	}
+	if got, err := pdfRasterHasTransparency(opaque); err != nil || got {
+		t.Fatalf("opaque transparency = %v, error = %v; want false, nil", got, err)
+	}
+
+	transparent := image.NewRGBA(image.Rect(-2, 7, 0, 8))
+	transparent.Stride = 12
+	transparent.Pix = make([]byte, 12)
+	transparent.Pix[transparent.PixOffset(-1, 7)+3] = 127
+	if got, err := pdfRasterHasTransparency(transparent); err != nil || !got {
+		t.Fatalf("transparent image detection = %v, error = %v; want true, nil", got, err)
+	}
+
+	if got, err := pdfRasterHasTransparency(nil); !errors.Is(err, ErrInvalidOptions) || got {
+		t.Fatalf("nil image transparency = %v, error = %v; want false, ErrInvalidOptions", got, err)
+	}
+}
+
+func TestPDFRasterPixelSamplesRejectsInvalidRGBAStorage(t *testing.T) {
+	tests := []struct {
+		name   string
+		pixels *image.RGBA
+	}{
+		{name: "nil pixels"},
+		{name: "empty bounds", pixels: &image.RGBA{Rect: image.Rectangle{}}},
+		{name: "missing backing bytes", pixels: &image.RGBA{Pix: nil, Stride: 4, Rect: image.Rect(0, 0, 1, 1)}},
+		{name: "short row stride", pixels: &image.RGBA{Pix: make([]byte, 4), Stride: 3, Rect: image.Rect(0, 0, 1, 1)}},
+		{name: "truncated final row", pixels: &image.RGBA{Pix: make([]byte, 7), Stride: 4, Rect: image.Rect(0, 0, 1, 2)}},
+		{name: "overflowing row size", pixels: &image.RGBA{Stride: int(^uint(0) >> 1), Rect: image.Rect(0, 0, int(^uint(0)>>1), 2)}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, _, err := pdfRasterPixelSamples(test.pixels); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfRasterPixelSamples error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+
+func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T) {
+	pixels := &image.RGBA{
+		Pix:    make([]byte, 12),
+		Stride: 8,
+		Rect:   image.Rect(-3, -2, -2, 0),
+	}
+	pixels.SetRGBA(-3, -2, color.RGBA{R: 11, G: 22, B: 33, A: 255})
+	// image.RGBA stores premultiplied channels. Conversion back to NRGBA
+	// quantizes 8-bit channels, so assert the standard library's exact result.
+	pixels.SetRGBA(-3, -1, color.RGBA{R: 20, G: 30, B: 40, A: 128})
+	// Poison the inter-row padding: it must never leak into serialized samples.
+	copy(pixels.Pix[4:8], []byte{250, 251, 252, 253})
+
+	rgb, alpha, err := pdfRasterPixelSamples(pixels)
+	if err != nil {
+		t.Fatalf("encode padded negative-origin RGBA: %v", err)
+	}
+	if got, want := rgb, []byte{11, 22, 33, 39, 59, 79}; !bytes.Equal(got, want) {
+		t.Fatalf("RGB samples = %v; want %v", got, want)
+	}
+	if got, want := alpha, []byte{255, 128}; !bytes.Equal(got, want) {
+		t.Fatalf("alpha samples = %v; want %v", got, want)
+	}
+}
+
+
+// TestPDFPreservesDeviceGrayImageSamples verifies that PostScript grayscale
+// image operations become one-channel PDF image XObjects, while neutral RGB
+// images remain DeviceRGB and cannot alias the grayscale resource.
+func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
+	grayPixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x22, G: 0x22, B: 0x22, A: 255})
+	grayPixels.SetRGBA(1, 0, color.RGBA{R: 0xCC, G: 0xCC, B: 0xCC, A: 255})
+	rgbPixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	rgbPixels.SetRGBA(0, 0, color.RGBA{R: 0x22, G: 0x22, B: 0x22, A: 255})
+	rgbPixels.SetRGBA(1, 0, color.RGBA{R: 0xCC, G: 0xCC, B: 0xCC, A: 255})
+
+	grayOperation := graphics.ImageOperation{
+		Pixels: grayPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	rgbOperation := graphics.ImageOperation{
+		Pixels: rgbPixels, ColorSpace: graphics.ImageColorSpaceRGB,
+		Matrix: graphics.Matrix{A: 1, D: 1, TX: 2},
+	}
+	repeatedGrayOperation := grayOperation
+	repeatedGrayOperation.Matrix.TX = 4
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &grayOperation}, {image: &rgbOperation}, {image: &repeatedGrayOperation}}, 6, 1, 6, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode grayscale and RGB image resources: %v", err)
+	}
+	if len(resources) != 2 {
+		t.Fatalf("image resources = %d; want distinct DeviceGray and DeviceRGB resources", len(resources))
+	}
+	if resources[0].ColorSpace != graphics.ImageColorSpaceGray ||
+		!bytes.Equal(resources[0].Gray, []byte{0x22, 0xCC}) || len(resources[0].RGB) != 0 {
+		t.Fatalf("grayscale resource = %#v; want two one-channel samples", resources[0])
+	}
+	if resources[1].ColorSpace != graphics.ImageColorSpaceRGB ||
+		!bytes.Equal(resources[1].RGB, []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
+		t.Fatalf("neutral RGB resource = %#v; want six RGB samples", resources[1])
+	}
+	if got := strings.Count(string(content), "/Im1 Do"); got != 2 {
+		t.Fatalf("DeviceGray image placements = %d; want 2 placements sharing one resource", got)
+	}
+	if got := strings.Count(string(content), "/Im2 Do"); got != 1 {
+		t.Fatalf("DeviceRGB image placements = %d; want 1", got)
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 6, 1)
+	if err != nil {
+		t.Fatalf("build PDF with grayscale image resources: %v", err)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], []byte{0x22, 0xCC}) {
+		t.Fatalf("decoded DeviceGray image streams = %v; want [[34 204]]", grayStreams)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
+		t.Fatalf("decoded DeviceRGB image streams = %v; want six RGB samples", rgbStreams)
+	}
+}
+
+
+// TestPDFGrayImageSoftMaskPreservesSingleChannelSamples verifies that a
+// partially transparent grayscale image keeps one color sample per pixel and
+// uses a separate one-channel DeviceGray soft mask.
+func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 0x33, G: 0x33, B: 0x33, A: 255})
+	// image.RGBA stores premultiplied samples; set the valid premultiplied
+	// value directly so conversion back to NRGBA recovers the intended gray.
+	pixels.SetRGBA(1, 0, color.RGBA{R: 0x4D, G: 0x4D, B: 0x4D, A: 128})
+	operation := graphics.ImageOperation{
+		Pixels: pixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &operation}}, 2, 1, 2, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode partially transparent DeviceGray image: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("grayscale image resources = %d; want 1", len(resources))
+	}
+	resource := resources[0]
+	wantTranslucentGray := color.NRGBAModel.Convert(pixels.At(1, 0)).(color.NRGBA).R
+	if resource.ColorSpace != graphics.ImageColorSpaceGray ||
+		!bytes.Equal(resource.Gray, []byte{0x33, wantTranslucentGray}) ||
+		len(resource.RGB) != 0 ||
+		!bytes.Equal(resource.Alpha, []byte{255, 128}) {
+		t.Fatalf("grayscale image resource = %#v; want two gray samples and separate alpha", resource)
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 2, 1)
+	if err != nil {
+		t.Fatalf("build PDF with transparent DeviceGray image: %v", err)
+	}
+	if !bytes.Contains(pdf, []byte("/ColorSpace /DeviceGray")) ||
+		!bytes.Contains(pdf, []byte("/SMask ")) {
+		t.Fatalf("PDF grayscale image does not reference a DeviceGray soft mask: %s", pdf)
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(streams) != 2 {
+		t.Fatalf("DeviceGray image and soft-mask streams = %d; want 2", len(streams))
+	}
+	want := [][]byte{{0x33, 0x99}, {255, 128}}
+	for _, expected := range want {
+		found := false
+		for _, stream := range streams {
+			if bytes.Equal(stream, expected) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("DeviceGray streams %v do not contain expected samples %v", streams, expected)
+		}
+	}
+}
+
+
+// TestPDFImageResourcesArePageLocal verifies that identical resource names on
+// different pages resolve to distinct image objects and retain each page's
+// own color space and samples.
+// TestValidatePDFImageResourcesRejectsUnknownColorSpace prevents invalid
+// internal color-space values from being silently serialized as DeviceRGB.
+// TestBuildPDFWithFontResourcesRejectsInvalidImageResources keeps the
+// single-page PDF serializer from bypassing the shared image validation rules.
+func TestBuildPDFWithFontResourcesRejectsInvalidImageResources(t *testing.T) {
+	valid := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x11, 0x22, 0x33},
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}
+	tests := []struct {
+		name    string
+		images  []pdfImageResource
+		content []byte
+	}{
+		{name: "unknown color space", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}}}, content: []byte("/Im1 Do")},
+		{name: "short RGB samples", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2}, ColorSpace: graphics.ImageColorSpaceRGB}}, content: []byte("/Im1 Do")},
+		{name: "unresolved image reference", images: []pdfImageResource{valid}, content: []byte("/Im2 Do")},
+		{name: "duplicate resource names", images: []pdfImageResource{valid, valid}, content: []byte("/Im1 Do")},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf := buildPDFWithFontResources(test.content, 10, 10, nil, test.images)
+			if len(pdf) != 0 {
+				t.Fatalf("invalid image resources produced %d PDF bytes", len(pdf))
+			}
+		})
+	}
+}
+
+func TestValidatePDFImageResourcesRejectsUnknownColorSpace(t *testing.T) {
+	resource := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x11, 0x22, 0x33},
+		ColorSpace: graphics.ImageColorSpaceUnknown,
+	}
+	if err := validatePDFImageResources([]pdfImageResource{resource}); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("validate unknown image color space error = %v; want %v", err, ErrInvalidOptions)
+	}
+}
+
+func TestBuildVectorPagesPDFSharesIdenticalImagesWithPageLocalNames(t *testing.T) {
+	imageA := pdfImageResource{
+		Name: "ImFirst", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x12, 0x34, 0x56},
+	}
+	imageB := imageA
+	imageB.Name = "ImSecond"
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("/ImFirst Do\n"), images: []pdfImageResource{imageA}},
+		{content: []byte("/ImSecond Do\n"), images: []pdfImageResource{imageB}},
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared image under page-local names: %v", err)
+	}
+
+	objectFor := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local XObject resource %q", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(needle):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid XObject reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	first, second := objectFor("ImFirst"), objectFor("ImSecond")
+	if first != second {
+		t.Fatalf("identical image resources use objects %s and %s; want one shared object", first, second)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 1 {
+		t.Fatalf("image object definitions = %d; want 1", got)
+	}
+	if !bytes.Contains(pdf, []byte("/ImFirst Do")) || !bytes.Contains(pdf, []byte("/ImSecond Do")) {
+		t.Fatal("page content streams did not retain their independent XObject names")
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsDuplicateOrUnboundImageNames(t *testing.T) {
+	valid := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2, 3},
+	}
+	tests := []struct {
+		name    string
+		content string
+		images  []pdfImageResource
+	}{
+		{name: "duplicate names", content: "/Im1 Do", images: []pdfImageResource{valid, valid}},
+		{name: "unbound content name", content: "/ImMissing Do", images: []pdfImageResource{valid}},
+		{name: "missing Do operand", content: "Do", images: []pdfImageResource{valid}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{
+				content: []byte(test.content), images: test.images,
+			}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+func TestPDFImageResourcesArePageLocal(t *testing.T) {
+	grayPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x44, G: 0x44, B: 0x44, A: 255})
+	rgbPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	rgbPixels.SetRGBA(0, 0, color.RGBA{R: 0x12, G: 0x34, B: 0x56, A: 255})
+	grayOperation := graphics.ImageOperation{
+		Pixels: grayPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	rgbOperation := graphics.ImageOperation{
+		Pixels: rgbPixels, ColorSpace: graphics.ImageColorSpaceRGB,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	grayContent, _, grayResources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &grayOperation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build first-page grayscale image: %v", err)
+	}
+	rgbContent, _, rgbResources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &rgbOperation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build second-page RGB image: %v", err)
+	}
+	if grayResources[0].Name != "Im1" || rgbResources[0].Name != "Im1" {
+		t.Fatalf("page-local image names = %q and %q; want Im1 on both pages", grayResources[0].Name, rgbResources[0].Name)
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: grayContent, images: grayResources},
+		{content: rgbContent, images: rgbResources},
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multipage PDF with page-local images: %v", err)
+	}
+	var imageObjectNumbers []string
+	for remaining := string(pdf); ; {
+		index := strings.Index(remaining, "/Im1 ")
+		if index < 0 {
+			break
+		}
+		fields := strings.Fields(remaining[index+len("/Im1 "):])
+		if len(fields) == 0 {
+			t.Fatalf("missing image object reference after /Im1 in PDF: %s", pdf)
+		}
+		if len(fields) >= 3 && fields[1] == "0" && fields[2] == "R" {
+			imageObjectNumbers = append(imageObjectNumbers, fields[0])
+		}
+		remaining = remaining[index+len("/Im1 "):]
+	}
+	if len(imageObjectNumbers) != 2 || imageObjectNumbers[0] == imageObjectNumbers[1] {
+		t.Fatalf("page-local /Im1 object references = %v; want two distinct objects", imageObjectNumbers)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], []byte{0x44}) {
+		t.Fatalf("first-page DeviceGray streams = %v; want [[68]]", grayStreams)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0x12, 0x34, 0x56}) {
+		t.Fatalf("second-page DeviceRGB streams = %v; want [[18 52 86]]", rgbStreams)
+	}
+	if !bytes.Contains(pdf, []byte("/Count 2")) {
+		t.Fatalf("PDF page tree does not retain both pages: %s", pdf)
+	}
+}
+
+func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T) {
+	rgb := pdfImageResource{
+		Name: "ImRGB", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x10, 0x20, 0x30},
+	}
+	gray := pdfImageResource{
+		Name: "ImGray", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceGray, Gray: []byte{0x44},
+	}
+	alpha := pdfImageResource{
+		Name: "ImAlphaA", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x12, 0x34, 0x56},
+		Alpha: []byte{0x80},
+	}
+	alphaAlias := alpha
+	alphaAlias.Name = "ImAlphaB"
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("/ImRGB Do\n"), images: []pdfImageResource{rgb}},
+		{content: []byte("/ImGray Do\n"), images: []pdfImageResource{gray}},
+		{content: []byte("/ImAlphaA Do\n"), images: []pdfImageResource{alpha}},
+		{content: []byte("/ImAlphaB Do\n"), images: []pdfImageResource{alphaAlias}},
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with RGB, Gray, and alpha images: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
+		t.Fatalf("soft-mask references = %d; want one shared alpha-bearing image", got)
+	}
+	if !bytes.Contains(pdf, []byte("/Count 4")) {
+		t.Fatal("PDF page tree does not retain all four image pages")
+	}
+	for _, name := range []string{"ImRGB", "ImGray", "ImAlphaA", "ImAlphaB"} {
+		if !bytes.Contains(pdf, []byte("/"+name+" Do")) {
+			t.Errorf("page content does not contain /%s Do", name)
+		}
+	}
+	resourceObject := func(name string) string {
+		t.Helper()
+		marker := []byte("/" + name + " ")
+		index := bytes.Index(pdf, marker)
+		if index < 0 {
+			t.Fatalf("missing page-local resource %q", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(marker):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid indirect reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	if first, second := resourceObject("ImAlphaA"), resourceObject("ImAlphaB"); first != second {
+		t.Fatalf("identical alpha-bearing image objects = %s and %s; want shared object", first, second)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 ||
+		!bytes.Equal(rgbStreams[0], rgb.RGB) ||
+		!bytes.Equal(rgbStreams[1], alpha.RGB) {
+		t.Fatalf("decoded RGB image streams = %v; want opaque and alpha-bearing samples", rgbStreams)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 2 ||
+		!bytes.Equal(grayStreams[0], gray.Gray) ||
+		!bytes.Equal(grayStreams[1], alpha.Alpha) {
+		t.Fatalf("decoded DeviceGray streams = %v; want grayscale image and alpha mask samples", grayStreams)
+	}
+}
+
+func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
+	validOpaque := pdfRasterPage{
+		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
+		pageObject: 3, contentObject: 4, imageObject: 5,
+	}
+	validAlpha := pdfRasterPage{
+		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
+		alpha: []byte{255, 128},
+		pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6,
+	}
+	tests := []struct {
+		name       string
+		pages      []pdfRasterPage
+		objectCount int
+		wantErr    bool
+	}{
+		{name: "opaque image", pages: []pdfRasterPage{validOpaque}, objectCount: 5},
+		{name: "image with soft mask", pages: []pdfRasterPage{validAlpha}, objectCount: 6},
+		{name: "no pages", objectCount: 2, wantErr: true},
+		{name: "non-positive dimensions", pages: []pdfRasterPage{{width: 0, height: 1, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "truncated RGB samples", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2}, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "truncated alpha samples", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, alpha: []byte{255, 128}, pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6}}, objectCount: 6, wantErr: true},
+		{name: "missing soft mask reference", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, alpha: []byte{128}, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "orphan soft mask reference", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6}}, objectCount: 6, wantErr: true},
+		{name: "aliased indirect objects", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 4}}, objectCount: 4, wantErr: true},
+		{name: "unallocated indirect object", pages: []pdfRasterPage{validOpaque}, objectCount: 6, wantErr: true},
+		{name: "untrusted oversized object count", pages: []pdfRasterPage{validOpaque}, objectCount: int(^uint(0) >> 1) - 1, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFRasterPages(test.pages, test.objectCount)
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("validatePDFRasterPages error = %v; want ErrInvalidOptions", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("validatePDFRasterPages returned unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+
+func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
+	const width, height, pageCount = 256, 256, 4
+	surfaces := make([]*raster.Surface, pageCount)
+	for pageIndex := range surfaces {
+		surface, err := raster.NewSurface(width, height)
+		if err != nil {
+			b.Fatal(err)
+		}
+		pixels := surface.RGBA().Pix
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				offset := y*surface.RGBA().Stride + x*4
+				alpha := byte(255)
+				if pageIndex%2 == 1 {
+					alpha = byte(160 + (x+y)%96)
+				}
+				pixels[offset] = byte((x*17 + pageIndex*13) % (int(alpha) + 1))
+				pixels[offset+1] = byte((y*29 + pageIndex*7) % (int(alpha) + 1))
+				pixels[offset+2] = byte((x+y*3 + pageIndex*19) % (int(alpha) + 1))
+				pixels[offset+3] = alpha
+			}
+		}
+		surfaces[pageIndex] = surface
+	}
+
+	b.ReportAllocs()
+	b.SetBytes(int64(pageCount * width * height * 4))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if len(pdf) == 0 {
+			b.Fatal("buildRasterPagesPDF returned an empty document")
+		}
+	}
+}
+
+func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) {
+	cmap := []byte("begincmap\nendcmap")
+	makePage := func(fontName, imageName string) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("q\nBT /" + fontName + " 12 Tf <0041> Tj ET\n/" + imageName + " Do\nQ\n"),
+			fonts: map[string]pdfFontResource{
+				fontName: {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)},
+			},
+			images: []pdfImageResource{{
+				Name: imageName, Width: 1, Height: 1,
+				RGB: []byte{200, 40, 20}, Alpha: []byte{128},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("F1", "Im1"),
+		makePage("F2", "Im2"),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared font, image, and soft mask: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	resourceObject := func(pageObject int, category, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + category + " << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no %s resource %s: %s", pageObject, category, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d %s resource %s reference: %v", pageObject, category, name, err)
+		}
+		return number
+	}
+	font1, font2 := resourceObject(3, "Font", "F1"), resourceObject(5, "Font", "F2")
+	image1, image2 := resourceObject(3, "XObject", "Im1"), resourceObject(5, "XObject", "Im2")
+	if font1 != font2 {
+		t.Fatalf("identical page fonts reference objects %d and %d; want one shared font object", font1, font2)
+	}
+	if image1 != image2 {
+		t.Fatalf("identical page images reference objects %d and %d; want one shared image object", image1, image2)
+	}
+	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 2 {
+		t.Fatalf("image plus soft-mask XObject definitions = %d; want 2", got)
+	}
+	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
+	}
+	imageBody := objectBody(image1)
+	softMaskIndex := strings.Index(imageBody, "/SMask ")
+	if softMaskIndex < 0 {
+		t.Fatalf("shared image object %d has no soft-mask reference: %s", image1, imageBody)
+	}
+	var softMask int
+	if _, err := fmt.Sscanf(imageBody[softMaskIndex:], "/SMask %d 0 R", &softMask); err != nil || softMask <= 0 {
+		t.Fatalf("shared image has invalid soft-mask reference: %v; object: %s", err, imageBody)
+	}
+	if got := objectBody(softMask); !strings.Contains(got, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft mask object %d is not a DeviceGray image: %s", softMask, got)
+	}
+	if !strings.Contains(objectBody(4), "/F1 ") || !strings.Contains(objectBody(4), "/Im1 Do") ||
+		!strings.Contains(objectBody(6), "/F2 ") || !strings.Contains(objectBody(6), "/Im2 Do") {
+		t.Fatal("page content streams do not retain their page-local resource names")
+	}
+}
+
+func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T) {
+	cmap := []byte("begincmap\nendcmap")
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}}},
+		{fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with repeated font resources: %v", err)
+	}
+	resourceObject := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local font resource %q in PDF", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(needle):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid object reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	first, second := resourceObject("F1"), resourceObject("F2")
+	if first != second {
+		t.Fatalf("identical fonts use objects %s and %s; want shared font object", first, second)
+	}
+	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/F1 "); got != 1 {
+		t.Fatalf("page-local F1 resource entries = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/F2 "); got != 1 {
+		t.Fatalf("page-local F2 resource entries = %d; want 1", got)
+	}
+}
+
+func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.T) {
+	cmap := []byte("begincmap\nendcmap")
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 1000 Tf 1 0 0 1 10 20 Tm <0041> Tj ET\n"),
+			fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}},
+		},
+		{
+			content: []byte("BT /F2 1000 Tf 1 0 0 1 30 40 Tm <0042> Tj ET\n"),
+			fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with shared font: %v", err)
+	}
+	output := string(pdf)
+	resourceObject := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local font resource %q", name)
+		}
+		fields := strings.Fields(output[index+len(needle):])
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid object reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	if first, second := resourceObject("F1"), resourceObject("F2"); first != second {
+		t.Fatalf("page-local font resources point to objects %s and %s; want one shared font", first, second)
+	}
+	if got := strings.Count(output, "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if !strings.Contains(output, "/F1 1000 Tf") || !strings.Contains(output, "/F2 1000 Tf") {
+		t.Fatal("page text operators did not retain their own font resource names")
+	}
+	if got := strings.Count(output, "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode stream definitions = %d; want 1", got)
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsInvalidFontSizeOperands(t *testing.T) {
+	// This operand must exceed float64's finite range; a 54-digit integer is
+	// large but still representable and is not a valid overflow regression.
+	overflowingNumber := strings.Repeat("9", 400)
+	tests := []struct {
+		name    string
+		content string
+	}{
+		{name: "missing font size", content: "BT /F1 Tf ET"},
+		{name: "non-numeric font size", content: "BT /F1 large Tf ET"},
+		{name: "NaN font size", content: "BT /F1 NaN Tf ET"},
+		{name: "infinite font size", content: "BT /F1 Inf Tf ET"},
+		{name: "exponent notation is not a PDF number", content: "BT /F1 1e3 Tf ET"},
+		{name: "trailing numeric characters", content: "BT /F1 12pt Tf ET"},
+		{name: "font size overflows float64 range", content: "BT /F1 " + overflowingNumber + " Tf ET"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{
+				content: []byte(test.content),
+				fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica"}},
+			}}, 100, 100)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("build PDF with font size operand %q: error = %v, want ErrInvalidOptions", test.content, err)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsUnboundTextFontResource(t *testing.T) {
+	_, err := buildVectorPagesPDF([]pdfVectorPage{{
+		content: []byte("BT /Fmissing 1000 Tf <0041> Tj ET\n"),
+		fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica"}},
+	}}, 100, 100)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("build PDF with unbound text font: error = %v, want ErrInvalidOptions", err)
+	}
+}
+
+func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
+	base := pdfFontResource{BaseFont: "Helvetica", ToUnicode: []byte("begincmap\nA\nendcmap")}
+	encodingA := base
+	encodingA.EncodingSet = true
+	encodingA.Encoding[65] = "A.alt"
+	encodingB := encodingA
+	encodingB.Encoding[65] = "B"
+	otherBase := base
+	otherBase.BaseFont = "Times-Roman"
+	otherCMap := base
+	otherCMap.ToUnicode = []byte("begincmap\nB\nendcmap")
+	ignoredEncodingA := base
+	ignoredEncodingA.Encoding[65] = "A"
+	ignoredEncodingB := base
+	ignoredEncodingB.Encoding[65] = "B"
+	mapOnlyA := base
+	mapOnlyA.ToUnicodeMap = map[byte]rune{65: 'A'}
+	mapOnlyB := base
+	mapOnlyB.ToUnicodeMap = map[byte]rune{65: 'B'}
+	staleObjectA := base
+	staleObjectA.ToUnicodeObjectNumber = 900
+	staleObjectB := base
+	staleObjectB.ToUnicodeObjectNumber = 901
+
+	tests := []struct {
+		name string
+		first, second pdfFontResource
+		wantShared bool
+	}{
+		{name: "different BaseFont", first: base, second: otherBase},
+		{name: "different Encoding Differences", first: encodingA, second: encodingB},
+		{name: "different ToUnicode bytes", first: base, second: otherCMap},
+		{name: "unused encoding array when EncodingSet is false", first: ignoredEncodingA, second: ignoredEncodingB, wantShared: true},
+		{name: "unserialized ToUnicode lookup maps", first: mapOnlyA, second: mapOnlyB, wantShared: true},
+		{name: "caller object numbers are serialization-local", first: staleObjectA, second: staleObjectB, wantShared: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+				{fonts: map[string]pdfFontResource{"F1": test.first}},
+				{fonts: map[string]pdfFontResource{"F2": test.second}},
+			}, 100, 100)
+			if err != nil {
+				t.Fatalf("build PDF: %v", err)
+			}
+			resourceObject := func(name string) string {
+				t.Helper()
+				needle := []byte("/" + name + " ")
+				index := bytes.Index(pdf, needle)
+				if index < 0 {
+					t.Fatalf("missing font resource %q", name)
+				}
+				fields := strings.Fields(string(pdf[index+len(needle):]))
+				if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+					t.Fatalf("invalid object reference for %s: %q", name, fields)
+				}
+				return fields[0]
+			}
+			shared := resourceObject("F1") == resourceObject("F2")
+			if shared != test.wantShared {
+				t.Fatalf("font sharing = %v; want %v", shared, test.wantShared)
+			}
+			wantDefinitions := 2
+			if test.wantShared {
+				wantDefinitions = 1
+			}
+			if got := strings.Count(string(pdf), "/Type /Font"); got != wantDefinitions {
+				t.Fatalf("font object definitions = %d; want %d", got, wantDefinitions)
+			}
+			if test.first.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /A.alt ]")) {
+				if !bytes.Contains(pdf, []byte("/Differences [ 65 /A.alt ] >> /ToUnicode")) {
+					t.Fatal("first font's /Encoding dictionary was not closed before its sibling /ToUnicode key")
+				}
+			}
+			if test.second.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /B ]")) {
+				if !bytes.Contains(pdf, []byte("/Differences [ 65 /B ] >> /ToUnicode")) {
+					t.Fatal("second font's /Encoding dictionary was not closed before its sibling /ToUnicode key")
+				}
+			}
+		})
+	}
+}
+
+
+func TestBuildVectorPagesPDFFontAllocationIsDeterministicAcrossMapOrder(t *testing.T) {
+	pagesA := []pdfVectorPage{{
+		fonts: map[string]pdfFontResource{
+			"FZ": {BaseFont: "Times-Roman", ToUnicode: []byte("cmap-z")},
+			"FA": {BaseFont: "Helvetica", ToUnicode: []byte("cmap-a")},
+			"FM": {BaseFont: "Courier", ToUnicode: []byte("cmap-m")},
+		}},
+	}
+	pagesB := []pdfVectorPage{{
+		fonts: map[string]pdfFontResource{
+			"FM": {BaseFont: "Courier", ToUnicode: []byte("cmap-m")},
+			"FA": {BaseFont: "Helvetica", ToUnicode: []byte("cmap-a")},
+			"FZ": {BaseFont: "Times-Roman", ToUnicode: []byte("cmap-z")},
+		}},
+	}
+	first, err := buildVectorPagesPDF(pagesA, 100, 100)
+	if err != nil {
+		t.Fatalf("build first PDF: %v", err)
+	}
+	second, err := buildVectorPagesPDF(pagesB, 100, 100)
+	if err != nil {
+		t.Fatalf("build second PDF: %v", err)
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("PDF output differs when equivalent font maps have different insertion order")
+	}
+}
+
+
+func TestBuildVectorPagesPDFReusesIdenticalAlphaStatesAcrossPages(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/GS128 gs\n0 0 m\n1 1 l\nf\n")},
+		{content: []byte("/GS128 gs\n2 2 m\n3 3 l\nf\n")},
+		{content: []byte("/GS064 gs\n4 4 m\n5 5 l\nf\n")},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared alpha states: %v", err)
+	}
+	output := string(pdf)
+	if got := strings.Count(output, "/Type /ExtGState /ca 0.501961 /CA 0.501961"); got != 1 {
+		t.Fatalf("opaque alpha=128 graphics-state definitions = %d; want 1", got)
+	}
+	if got := strings.Count(output, "/Type /ExtGState /ca 0.250980 /CA 0.250980"); got != 1 {
+		t.Fatalf("alpha=64 graphics-state definitions = %d; want 1", got)
+	}
+	if got := strings.Count(output, "/GS128 "); got != 4 {
+		t.Fatalf("GS128 references = %d; want 4 (two page resources and two content uses)", got)
+	}
+	if got := strings.Count(output, "/GS064 "); got != 2 {
+		t.Fatalf("GS064 references = %d; want 2 (one page resource and one content use)", got)
+	}
+}
+
+
+
+// TestValidatePDFResourceObjectTypesReportsValidationStage keeps the
+// diagnostic wrapper observable: callers must be able to distinguish the
+// validator's rejection phase from the outer PDF serialization error.
+func TestValidatePDFResourceObjectTypesReportsValidationStage(t *testing.T) {
+	err := validatePDFResourceObjectTypes(nil, nil, nil, 0)
+	if err == nil {
+		t.Fatal("expected invalid PDF object table to be rejected")
+	}
+	if !strings.Contains(err.Error(), `PDF resource validation stage "initial PDF object table validation"`) {
+		t.Fatalf("validation error lacks its stage context: %v", err)
+	}
+}
+
+
+func TestRenderVectorBackendsPreserveRectStroke(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 0 0 setrgbcolor 2 3 12 9 rectstroke
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG rectstroke: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "stroke=") || !strings.Contains(svg, "#ff0000") {
+		t.Fatalf("SVG did not preserve rectstroke path and color: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF rectstroke: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfTokens := strings.Fields(pdf)
+	hasPDFToken := func(want string) bool {
+		for _, token := range pdfTokens {
+			if token == want {
+				return true
+			}
+		}
+		return false
+	}
+	hasPDFTokenSequence := func(want ...string) bool {
+		for start := 0; start+len(want) <= len(pdfTokens); start++ {
+			matched := true
+			for offset, token := range want {
+				if pdfTokens[start+offset] != token {
+					matched = false
+					break
+				}
+			}
+			if matched {
+				return true
+			}
+		}
+		return false
+	}
+	if !hasPDFToken("re") && !hasPDFToken("l") {
+		t.Fatalf("PDF rectstroke path geometry missing: %s", pdf)
+	}
+	if !hasPDFTokenSequence("1.000000", "0.000000", "0.000000", "RG") || !hasPDFToken("S") {
+		t.Fatalf("PDF did not preserve red rectstroke color and stroke paint: %s", pdf)
+	}
+}
+
+
+// TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends verifies
+// that the more precise DSC box controls both output dimensions and the
+// translation from a non-zero, negative PostScript page origin.
+func TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: -11 -21 90 80\n" +
+		"%%HiResBoundingBox: -10.5 -20.25 89.5 79.75\n" +
+		"newpath -10.5 -20.25 moveto 89.5 79.75 lineto stroke\n%%EOF\n")
+	wantBounds := document.Box{LLX: -10.5, LLY: -20.25, URX: 89.5, URY: 79.75}
+
+	surface, info, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render EPS with negative HiResBoundingBox origin: %v", err)
+	}
+	if got, ok := info.PageBounds(); !ok || got != wantBounds {
+		t.Fatalf("PageBounds() = %+v, %v; want %+v, true", got, ok, wantBounds)
+	}
+	if got := surface.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("raster dimensions = %v; want 100x100 from HiResBoundingBox", got)
+	}
+	// The diagonal spans the complete page after the lower-left origin is
+	// translated to device coordinates. Both opposite corners must be painted.
+	for _, point := range []image.Point{{X: 0, Y: 99}, {X: 99, Y: 0}} {
+		if got := surface.RGBA().RGBAAt(point.X, point.Y); got.A == 0 {
+			t.Errorf("diagonal endpoint pixel at %v is transparent; origin translation lost", point)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{DPI: 144})
+	if err != nil {
+		t.Fatalf("RenderPNG EPS at 144 DPI: %v", err)
+	}
+	if got, ok := pngInfo.PageBounds(); !ok || got != wantBounds {
+		t.Fatalf("PNG PageBounds() = %+v, %v; want %+v, true", got, ok, wantBounds)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("PNG dimensions = %v; want 200x200 at 144 DPI", got)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG EPS: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("JPEG dimensions = %v; want 100x100", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, `width="100" height="100"`) ||
+		!strings.Contains(svg, "<path ") || !strings.Contains(svg, "stroke=") {
+		t.Fatalf("SVG does not preserve the HiRes page size and diagonal stroke: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF EPS: %v", err)
+	}
+	pdf := pdfOutput.String()
+	hasStrokeOperator := false
+	for _, token := range strings.Fields(pdf) {
+		if token == "S" {
+			hasStrokeOperator = true
+			break
+		}
+	}
+	if !strings.Contains(pdf, "/MediaBox [0 0 100.000000 100.000000]") ||
+		!hasStrokeOperator {
+		t.Fatalf("PDF does not preserve the HiRes page size and diagonal stroke: %s", pdf)
+	}
+}
+
+
+// TestRenderRepositoryEPSFixtureAcrossBackends exercises a provenance-tracked
+// real EPS file through each currently supported output backend.
+func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG repository EPS fixture: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG output: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("PNG dimensions = %v; want 100x100 from EPS BoundingBox", got)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG repository EPS fixture: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG output: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("JPEG dimensions = %v; want 100x100 from EPS BoundingBox", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG repository EPS fixture: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, "stroke=") {
+		t.Fatalf("SVG output is missing the EPS vector stroke: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF repository EPS fixture: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfTokens := strings.Fields(pdf)
+	hasStrokeOperator := false
+	for _, token := range pdfTokens {
+		if token == "S" {
+			hasStrokeOperator = true
+			break
+		}
+	}
+	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
+		!hasStrokeOperator {
+		t.Fatalf("PDF output is missing a page or vector stroke operator: %s", pdf)
+	}
+}
+
+
+// TestRenderPublicDomainDoreTreeAcrossBackends exercises a substantial
+// public-domain Level 1 PostScript document, not a hand-written test snippet.
+// TestRenderRepositoryEPSFixtureAtHighResolution verifies that the real
+// public-domain EPS fixture scales consistently when rasterized above its
+// native 72-DPI point dimensions.
+func TestRenderRepositoryEPSFixtureAtHighResolution(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{DPI: 144}); err != nil {
+		t.Fatalf("RenderPNG EPS fixture at 144 DPI: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 144-DPI EPS PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("144-DPI PNG dimensions = %v; want 200x200", got)
+	}
+	pngStroke := color.RGBAModel.Convert(pngImage.At(100, 99)).(color.RGBA)
+	if pngStroke.A == 0 || pngStroke.R > 32 || pngStroke.G > 32 || pngStroke.B > 32 {
+		t.Fatalf("144-DPI PNG diagonal sample = %+v; want opaque black stroke", pngStroke)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{DPI: 144}); err != nil {
+		t.Fatalf("RenderJPEG EPS fixture at 144 DPI: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 144-DPI EPS JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("144-DPI JPEG dimensions = %v; want 200x200", got)
+	}
+	jpegStroke := color.RGBAModel.Convert(jpegImage.At(100, 99)).(color.RGBA)
+	if jpegStroke.R > 160 || jpegStroke.G > 160 || jpegStroke.B > 160 {
+		t.Fatalf("144-DPI JPEG diagonal sample = %+v; want dark stroke", jpegStroke)
+	}
+}
+
+
+ // TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension checks
+ // that a non-square EPS retains its page aspect ratio when only one output
+ // dimension is supplied, including translation from a non-zero page origin.
+func TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	eps := strings.Replace(string(source),
+		"%%BoundingBox: 0 0 100 100",
+		"%%BoundingBox: 10 20 110 70", 1)
+	eps = strings.Replace(eps,
+		"0 0 moveto\n100 100 lineto",
+		"10 20 moveto\n110 70 lineto", 1)
+	if eps == string(source) || !strings.Contains(eps, "10 20 moveto\n110 70 lineto") {
+		t.Fatal("failed to construct non-square EPS variant from repository fixture")
+	}
+
+	tests := []struct {
+		name       string
+		options    Options
+		wantWidth  int
+		wantHeight int
+	}{
+		{name: "width only", options: Options{Width: 200}, wantWidth: 200, wantHeight: 100},
+		{name: "height only", options: Options{Height: 80}, wantWidth: 160, wantHeight: 80},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPNG([]byte(eps), &output, tt.options)
+			if err != nil {
+				t.Fatalf("RenderPNG with %s: %v", tt.name, err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok || bounds != (document.Box{LLX: 10, LLY: 20, URX: 110, URY: 70}) {
+				t.Fatalf("EPS page bounds = %+v, present=%v; want non-zero-origin 100x50 bounds", bounds, ok)
+			}
+			decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG with %s: %v", tt.name, err)
+			}
+			if got := decoded.Bounds().Size(); got != (image.Point{X: tt.wantWidth, Y: tt.wantHeight}) {
+				t.Fatalf("PNG dimensions with %s = %v; want %dx%d", tt.name, got, tt.wantWidth, tt.wantHeight)
+			}
+			// The diagonal crosses the geometric center, which can fall on a
+			// pixel boundary after non-uniform scaling. Inspect the immediate
+			// neighborhood so this regression checks rendered geometry rather
+			// than depending on one particular pixel-center convention.
+			centerX, centerY := tt.wantWidth/2, tt.wantHeight/2
+			foundStroke := false
+			for y := centerY - 1; y <= centerY+1 && !foundStroke; y++ {
+				for x := centerX - 1; x <= centerX+1; x++ {
+					stroke := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+					if stroke.A != 0 && stroke.R <= 32 && stroke.G <= 32 && stroke.B <= 32 {
+						foundStroke = true
+						break
+					}
+				}
+			}
+			if !foundStroke {
+				t.Fatalf("no opaque black diagonal stroke near center with %s", tt.name)
+			}
+		})
+	}
+}
+
+
+// TestRenderRepositoryEPSFixturePreservesVectorPageGeometry verifies that SVG
+// and PDF use page-local coordinates for an EPS with a non-zero origin.
+func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+	eps := strings.Replace(string(source),
+		"%%BoundingBox: 0 0 100 100",
+		"%%BoundingBox: 10 20 110 70", 1)
+	eps = strings.Replace(eps,
+		"0 0 moveto\n100 100 lineto",
+		"10 20 moveto\n110 70 lineto", 1)
+	if eps == string(source) || !strings.Contains(eps, "10 20 moveto\n110 70 lineto") {
+		t.Fatal("failed to construct non-square EPS variant from repository fixture")
+	}
+
+	wantBounds := document.Box{LLX: 10, LLY: 20, URX: 110, URY: 70}
+	var svgOutput bytes.Buffer
+	info, err := RenderSVG([]byte(eps), &svgOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVG non-zero-origin EPS: %v", err)
+	}
+	if bounds, ok := info.PageBounds(); !ok || bounds != wantBounds {
+		t.Fatalf("SVG page bounds = %+v, present=%v; want %+v", bounds, ok, wantBounds)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "viewBox=\"0 0 100 50\"") ||
+		!strings.Contains(svg, "d=\"M 0.000000 50.000000 L 100.000000 0.000000\"") ||
+		!strings.Contains(svg, "stroke=\"#000000\"") {
+		t.Fatalf("SVG does not preserve normalized non-square EPS geometry: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	info, err = RenderPDF([]byte(eps), &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF non-zero-origin EPS: %v", err)
+	}
+	if bounds, ok := info.PageBounds(); !ok || bounds != wantBounds {
+		t.Fatalf("PDF page bounds = %+v, present=%v; want %+v", bounds, ok, wantBounds)
+	}
+	pdf := pdfOutput.String()
+	for _, token := range []string{
+		"/MediaBox [0 0 100.000000 50.000000]",
+		"0.000000 50.000000 m",
+		"100.000000 0.000000 l",
+		"\nS\n",
+	} {
+		if !strings.Contains(pdf, token) {
+			t.Errorf("PDF does not contain expected page-local vector token %q", token)
+		}
+	}
+}
+
+func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
+	if err != nil {
+		t.Fatalf("read public-domain Dore tree fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG Dore tree fixture: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode Dore tree PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
+		t.Fatalf("Dore tree PNG dimensions = %v; want 612x612", got)
+	}
+	// The fixture paints an opaque full-page background, so alpha coverage
+	// alone cannot prove that its tree geometry rendered. Sample the raster and
+	// require both substantial color variation and pixels outside its dominant
+	// background color; this catches a blank-background-only regression.
+	colorFrequency := make(map[[3]uint8]int)
+	sampledPixels := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y += 4 {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x += 4 {
+			r, g, b, _ := pngImage.At(x, y).RGBA()
+			key := [3]uint8{uint8(r >> 8), uint8(g >> 8), uint8(b >> 8)}
+			colorFrequency[key]++
+			sampledPixels++
+		}
+	}
+	backgroundSamples := 0
+	for _, frequency := range colorFrequency {
+		if frequency > backgroundSamples {
+			backgroundSamples = frequency
+		}
+	}
+	if len(colorFrequency) < 8 {
+		t.Fatalf("Dore tree PNG contains only %d sampled colors; want at least 8", len(colorFrequency))
+	}
+	if paintedSamples := sampledPixels - backgroundSamples; paintedSamples < 100 {
+		t.Fatalf("Dore tree PNG has only %d samples outside its dominant background color; want at least 100", paintedSamples)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG Dore tree fixture: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode Dore tree JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
+		t.Fatalf("Dore tree JPEG dimensions = %v; want 612x612", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG Dore tree fixture: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, "fill=") {
+		t.Fatalf("Dore tree SVG is missing vector fill geometry")
+	}
+	if pathCount := strings.Count(svg, "<path "); pathCount < 100 {
+		t.Fatalf("Dore tree SVG contains %d vector paths; want at least 100", pathCount)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF Dore tree fixture: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
+		!strings.Contains(pdf, " f") {
+		t.Fatalf("Dore tree PDF is missing a page or vector fill content")
+	}
+	// PDF stores the page content stream uncompressed; many PostScript
+	// subpaths can correctly be painted by a single PDF fill operator. Count
+	// actual path-construction operators instead of assuming one fill per path.
+	fillCount := strings.Count(pdf, "\nf\n") + strings.Count(pdf, "\nf*\n") +
+		strings.Count(pdf, "\nB\n") + strings.Count(pdf, "\nB*\n")
+	if fillCount == 0 {
+		t.Fatalf("Dore tree PDF contains no vector fill operation")
+	}
+	pathSegmentCount := strings.Count(pdf, " m\n") +
+		strings.Count(pdf, " l\n") + strings.Count(pdf, " c\n")
+	if pathSegmentCount < 100 {
+		t.Fatalf("Dore tree PDF contains %d vector path construction operators; want at least 100", pathSegmentCount)
+	}
+}
+
+
+// TestRenderMultiPagePSAcrossBackends verifies that showpage-delivered pages
+// remain isolated and consistently ordered in every output format.
+func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/multipage.ps")
+	if err != nil {
+		t.Fatalf("read multi-page PostScript fixture: %v", err)
+	}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG page count = info:%d outputs:%d; want 2", pngInfo.Pages, len(pngPages))
+	}
+	decodePNG := func(data []byte) image.Image {
+		t.Helper()
+		decoded, decodeErr := png.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
+			t.Fatalf("PNG page size = %v; want 40x30", got)
+		}
+		return decoded
+	}
+	firstPNG, secondPNG := decodePNG(pngPages[0]), decodePNG(pngPages[1])
+	firstRed := color.RGBAModel.Convert(firstPNG.At(8, 20)).(color.RGBA)
+	secondBlue := color.RGBAModel.Convert(secondPNG.At(30, 14)).(color.RGBA)
+	if firstRed.R < 240 || firstRed.G > 10 || firstRed.B > 10 || firstRed.A < 240 {
+		t.Fatalf("first PNG page sample = %+v; want opaque red", firstRed)
+	}
+	if secondBlue.B < 240 || secondBlue.R > 10 || secondBlue.G > 10 || secondBlue.A < 240 {
+		t.Fatalf("second PNG page sample = %+v; want opaque blue", secondBlue)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(30, 14)).(color.RGBA); got.A != 0 {
+		t.Fatalf("second-page region leaked into first PNG page: %+v", got)
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG page count = info:%d outputs:%d; want 2", jpegInfo.Pages, len(jpegPages))
+	}
+	decodeJPEG := func(data []byte) image.Image {
+		t.Helper()
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
+			t.Fatalf("JPEG page size = %v; want 40x30", got)
+		}
+		return decoded
+	}
+	firstJPEG, secondJPEG := decodeJPEG(jpegPages[0]), decodeJPEG(jpegPages[1])
+	jpegRed := color.RGBAModel.Convert(firstJPEG.At(8, 20)).(color.RGBA)
+	jpegBlue := color.RGBAModel.Convert(secondJPEG.At(30, 14)).(color.RGBA)
+	if jpegRed.R <= jpegRed.G || jpegRed.R <= jpegRed.B {
+		t.Fatalf("first JPEG page sample = %+v; want red-dominant", jpegRed)
+	}
+	if jpegBlue.B <= jpegBlue.R || jpegBlue.B <= jpegBlue.G {
+		t.Fatalf("second JPEG page sample = %+v; want blue-dominant", jpegBlue)
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG page count = info:%d outputs:%d; want 2", svgInfo.Pages, len(svgPages))
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	if !strings.Contains(firstSVG, "width=\"40\"") || !strings.Contains(firstSVG, "height=\"30\"") ||
+		!strings.Contains(firstSVG, "fill=\"#ff0000\"") || strings.Contains(firstSVG, "#0000ff") {
+		t.Fatalf("first SVG page has incorrect geometry or paint isolation: %s", firstSVG)
+	}
+	if !strings.Contains(secondSVG, "width=\"40\"") || !strings.Contains(secondSVG, "height=\"30\"") ||
+		!strings.Contains(secondSVG, "fill=\"#0000ff\"") || strings.Contains(secondSVG, "#ff0000") {
+		t.Fatalf("second SVG page has incorrect geometry or paint isolation: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 || !strings.Contains(pdf, "/Count 2") {
+		t.Fatalf("PDF page tree does not contain exactly two pages (info=%d): %s", pdfInfo.Pages, pdf)
+	}
+	// Validate each page's own content stream, not merely the aggregate
+	// number of color operators in the complete PDF. This catches a broken
+	// page-to-content reference or paint leaking between page streams.
+	pdfObjectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdfOutput.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdfOutput.Bytes()[start : start+end])
+	}
+	pageContent := func(pageObject int) string {
+		t.Helper()
+		body := pdfObjectBody(pageObject)
+		if !strings.Contains(body, "/Type /Page ") {
+			t.Fatalf("PDF object %d is not a page: %s", pageObject, body)
+		}
+		contentIndex := strings.Index(body, "/Contents ")
+		if contentIndex < 0 {
+			t.Fatalf("PDF page object %d has no content reference: %s", pageObject, body)
+		}
+		var contentObject int
+		if _, scanErr := fmt.Sscanf(body[contentIndex:], "/Contents %d 0 R", &contentObject); scanErr != nil {
+			t.Fatalf("parse PDF page %d content reference: %v", pageObject, scanErr)
+		}
+		stream := pdfObjectBody(contentObject)
+		streamIndex := strings.Index(stream, "\nstream\n")
+		if streamIndex < 0 {
+			t.Fatalf("PDF content object %d has no stream", contentObject)
+		}
+		stream = stream[streamIndex+len("\nstream\n"):]
+		if end := strings.Index(stream, "\nendstream"); end >= 0 {
+			stream = stream[:end]
+		} else {
+			t.Fatalf("PDF content object %d has no endstream", contentObject)
+		}
+		return stream
+	}
+	firstPageContent := pageContent(3)
+	secondPageContent := pageContent(5)
+	redPDFColor := "1.000000 0.000000 0.000000 rg"
+	bluePDFColor := "0.000000 0.000000 1.000000 rg"
+	if !strings.Contains(firstPageContent, redPDFColor) || strings.Contains(firstPageContent, bluePDFColor) {
+		t.Fatalf("first PDF page content does not isolate red paint: %s", firstPageContent)
+	}
+	if !strings.Contains(secondPageContent, bluePDFColor) || strings.Contains(secondPageContent, redPDFColor) {
+		t.Fatalf("second PDF page content does not isolate blue paint: %s", secondPageContent)
+	}
+}
+
+
+
+func TestRenderPDFPagesUsePageLocalBoundingBoxes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 130 100\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 10 20 40 60\n" +
+		"newpath 10 20 moveto 40 20 lineto stroke\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: 50 10 130 30\n" +
+		"newpath 50 10 moveto 130 10 lineto stroke\n" +
+		"showpage\n" +
+		"%%EOF\n")
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.String()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(output.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(output.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(output.Bytes()[start : start+end])
+	}
+	firstPage, secondPage := objectBody(3), objectBody(5)
+	if !strings.Contains(firstPage, "/MediaBox [0 0 30.000000 40.000000]") {
+		t.Errorf("first page MediaBox does not use its local bounds: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, "/MediaBox [0 0 80.000000 20.000000]") {
+		t.Errorf("second page MediaBox does not use its local bounds: %s", secondPage)
+	}
+	contentForPage := func(page string) string {
+		t.Helper()
+		at := strings.Index(page, "/Contents ")
+		if at < 0 {
+			t.Fatal("page has no content reference")
+		}
+		var number int
+		if _, scanErr := fmt.Sscanf(page[at:], "/Contents %d 0 R", &number); scanErr != nil {
+			t.Fatalf("parse page content reference: %v", scanErr)
+		}
+		stream := objectBody(number)
+		at = strings.Index(stream, "\nstream\n")
+		if at < 0 {
+			t.Fatalf("content object %d has no stream", number)
+		}
+		stream = stream[at+len("\nstream\n"):]
+		if end := strings.Index(stream, "\nendstream"); end >= 0 {
+			stream = stream[:end]
+		}
+		return stream
+	}
+	firstContent, secondContent := contentForPage(firstPage), contentForPage(secondPage)
+	if !strings.Contains(firstContent, "-10.000000 80.000000 cm") ||
+		!strings.Contains(firstContent, "10.000000 80.000000 m") {
+		t.Errorf("first page content was not translated into page-local coordinates: %s", firstContent)
+	}
+	if !strings.Contains(secondContent, "-50.000000 90.000000 cm") ||
+		!strings.Contains(secondContent, "50.000000 90.000000 m") {
+		t.Errorf("second page content was not translated into page-local coordinates: %s", secondContent)
+	}
+	if !strings.Contains(pdf, "/Count 2") {
+		t.Fatal("PDF page tree does not report two pages")
+	}
+}
+
+func TestRenderResolvesSaveAndRestoreFromSystemDictionary(t *testing.T) {
+	// Match the Dore Tree fixture's dictionary lifetime: define the save token
+	// in systemdict, discard temporary dictionary scopes, then resolve it.
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+systemdict begin /doretreesave save def end
+1 0 0 setrgbcolor
+newpath 2 2 moveto 18 2 lineto 18 18 lineto 2 18 lineto closepath fill
+clear cleardictstack
+doretreesave type pop
+doretreesave restore
+%%EOF
+`)
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPNG with systemdict save/restore after cleardictstack: %v", err)
+	}
+	if output.Len() == 0 {
+		t.Fatal("RenderPNG with save/restore produced no output")
+	}
+	if _, err := png.Decode(bytes.NewReader(output.Bytes())); err != nil {
+		t.Fatalf("decode save/restore PNG: %v", err)
+	}
+}
+
+
+// TestRenderFinalUndeliveredPageAcrossBackends verifies that a final page
+// containing paint operations is delivered even when it has no showpage.
+func TestRenderFinalUndeliveredPageAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n%%Pages: 2\n%%BoundingBox: 0 0 40 30\n%%EndComments\n" +
+		"1 0 0 setrgbcolor\n" +
+		"newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill\n" +
+		"showpage\n" +
+		"0 0 1 setrgbcolor\n" +
+		"newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill\n" +
+		"%%EOF\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG page count = info:%d outputs:%d; want 2", pngInfo.Pages, len(pngPages))
+	}
+	firstPNG, err := png.Decode(bytes.NewReader(pngPages[0]))
+	if err != nil {
+		t.Fatalf("decode first PNG page: %v", err)
+	}
+	secondPNG, err := png.Decode(bytes.NewReader(pngPages[1]))
+	if err != nil {
+		t.Fatalf("decode final PNG page: %v", err)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(8, 20)).(color.RGBA); got.R < 240 || got.G > 10 || got.B > 10 || got.A < 240 {
+		t.Fatalf("first PNG page sample = %+v; want opaque red", got)
+	}
+	if got := color.RGBAModel.Convert(firstPNG.At(30, 14)).(color.RGBA); got.A != 0 {
+		t.Fatalf("final-page paint leaked into first PNG page: %+v", got)
+	}
+	if got := color.RGBAModel.Convert(secondPNG.At(30, 14)).(color.RGBA); got.B < 240 || got.R > 10 || got.G > 10 || got.A < 240 {
+		t.Fatalf("final PNG page sample = %+v; want opaque blue", got)
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 90, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG page count = info:%d outputs:%d; want 2", jpegInfo.Pages, len(jpegPages))
+	}
+	firstJPEG, err := jpeg.Decode(bytes.NewReader(jpegPages[0]))
+	if err != nil {
+		t.Fatalf("decode first JPEG page: %v", err)
+	}
+	finalJPEG, err := jpeg.Decode(bytes.NewReader(jpegPages[1]))
+	if err != nil {
+		t.Fatalf("decode final JPEG page: %v", err)
+	}
+	if got := color.RGBAModel.Convert(firstJPEG.At(8, 20)).(color.RGBA); got.R <= got.G || got.R <= got.B {
+		t.Fatalf("first JPEG page sample = %+v; want red-dominant", got)
+	}
+	if got := color.RGBAModel.Convert(finalJPEG.At(30, 14)).(color.RGBA); got.B <= got.R || got.B <= got.G {
+		t.Fatalf("final JPEG page sample = %+v; want blue-dominant", got)
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG page count = info:%d outputs:%d; want 2", svgInfo.Pages, len(svgPages))
+	}
+	firstSVG, finalSVG := string(svgPages[0]), string(svgPages[1])
+	if !strings.Contains(firstSVG, "fill=\"#ff0000\"") || strings.Contains(firstSVG, "#0000ff") {
+		t.Fatalf("first SVG page has incorrect paint isolation: %s", firstSVG)
+	}
+	if !strings.Contains(finalSVG, "fill=\"#0000ff\"") || strings.Contains(finalSVG, "#ff0000") {
+		t.Fatalf("final SVG page has incorrect paint isolation: %s", finalSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if pdfInfo.Pages != 2 || strings.Count(pdf, "/Type /Page ") != 2 || !strings.Contains(pdf, "/Count 2") {
+		t.Fatalf("PDF page tree does not contain exactly two pages (info=%d): %s", pdfInfo.Pages, pdf)
+	}
+	if strings.Count(pdf, " rg") < 2 {
+		t.Fatalf("PDF does not preserve both delivered and final-page colors: %s", pdf)
+	}
+}
+
+
+// TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate verifies that
+// image deduplication includes alpha samples, not only dimensions and color.
+func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
+	makePage := func(imageName string, alpha byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("q\n/" + imageName + " Do\nQ\n"),
+			images: []pdfImageResource{{
+				Name: imageName, Width: 1, Height: 1,
+				RGB: []byte{200, 40, 20}, Alpha: []byte{alpha},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("Im1", 64),
+		makePage("Im2", 192),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with distinct image alpha samples: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no image resource %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image resource %s: %v", pageObject, name, err)
+		}
+		return number
+	}
+	image1, image2 := imageReference(3, "Im1"), imageReference(5, "Im2")
+	if image1 == image2 {
+		t.Fatalf("images with different alpha samples share object %d", image1)
+	}
+	softMaskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no soft-mask reference: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil || number <= 0 {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return number
+	}
+	mask1, mask2 := softMaskReference(image1), softMaskReference(image2)
+	if mask1 == mask2 {
+		t.Fatalf("images with different alpha samples share soft-mask object %d", mask1)
+	}
+	for _, mask := range []int{mask1, mask2} {
+		if body := objectBody(mask); !strings.Contains(body, "/ColorSpace /DeviceGray") {
+			t.Fatalf("soft-mask object %d is not DeviceGray: %s", mask, body)
+		}
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	}
+}
+
+
+func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 130 100\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 10 20 40 60\n" +
+		"newpath 10 20 moveto 40 20 lineto stroke\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: 50 10 130 30\n" +
+		"newpath 50 10 moveto 130 10 lineto stroke\n" +
+		"showpage\n" +
+		"%%EOF\n")
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	want := []struct {
+		viewport string
+		transform string
+	}{
+		{viewport: `width="30" height="40" viewBox="0 0 30 40"`, transform: `translate(-10.000000000 -40.000000000)`},
+		{viewport: `width="80" height="20" viewBox="0 0 80 20"`, transform: `translate(-50.000000000 -70.000000000)`},
+	}
+	for index, page := range pages {
+		output := string(page)
+		if !strings.Contains(output, want[index].viewport) {
+			t.Errorf("SVG page %d does not use its local viewport %q: %s", index, want[index].viewport, output)
+		}
+		if !strings.Contains(output, `<g transform="`+want[index].transform+`">`) {
+			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
+		}
+		if !strings.Contains(output, "M 10.000000 80.000000") && index == 0 {
+			t.Errorf("first page is missing the expected document-space path before group translation: %s", output)
+		}
+		if !strings.Contains(output, "M 50.000000 90.000000") && index == 1 {
+			t.Errorf("second page is missing the expected document-space path before group translation: %s", output)
+		}
+	}
+}
+
+func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) {
+	var output bytes.Buffer
+	objects := []string{
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im1 7 0 R >> >> >>",
+		"<< /Length 7 >>\nstream\ncontent\nendstream",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /ExtGState /ca 1 /CA 1 >>",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
+		"<< /Length 4 >>\nstream\ncmap\nendstream",
+	}
+	for index, body := range objects {
+		number := index + 1
+		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
+	}
+	resources := []pdfVectorPageResources{{
+		pageObject: 3, contentObject: 4,
+		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, Alpha: []byte{128}, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
+	}}
+	validateFixture := func(pdf []byte) error {
+		// Mutations may change serialized object lengths. Rebuild the xref-like
+		// offset table from each fixture instead of reusing offsets from the
+		// original PDF, so diagnostics reach the intended object validation.
+		fixtureOffsets := make([]int, len(objects)+1)
+		for number := 1; number < len(fixtureOffsets); number++ {
+			header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+			position := -1
+			if number == 1 {
+				position = bytes.Index(pdf, header)
+			} else {
+				search := append([]byte{'\n'}, header...)
+				if index := bytes.Index(pdf, search); index >= 0 {
+					position = index + 1
+				}
+			}
+			if position < 0 {
+				return fmt.Errorf("fixture object %d header not found", number)
+			}
+			fixtureOffsets[number] = position
+		}
+		return validatePDFResourceObjectTypes(pdf, fixtureOffsets, resources, len(pdf))
+	}
+	assertDiagnostic := func(name string, pdf []byte, want string) {
+		t.Helper()
+		err := validateFixture(pdf)
+		if !errors.Is(err, ErrInvalidOptions) {
+			t.Fatalf("%s: error = %v; want ErrInvalidOptions", name, err)
+		}
+		if !strings.Contains(err.Error(), want) {
+			t.Fatalf("%s: error %q does not contain %q", name, err, want)
+		}
+	}
+	wrongReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 9 0 R"), 1)
+	assertDiagnostic("wrong soft-mask reference", wrongReference, "image object 7 has 1 top-level /SMask keys")
+	if err := validateFixture(wrongReference); err == nil || !strings.Contains(err.Error(), "expected reference to object 8 present=false") {
+		t.Fatalf("wrong soft-mask reference diagnostic = %v; want expected object and missing-reference context", err)
+	}
+	wrongColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceGray"), []byte("/ColorSpace /DeviceCMYK"), 1)
+	if bytes.Equal(wrongColorSpace, output.Bytes()) || len(wrongColorSpace) != len(output.Bytes()) {
+		t.Fatal("soft-mask color-space mutation must change the fixture without shifting object offsets")
+	}
+	assertDiagnostic("wrong soft-mask color space", wrongColorSpace, "image object 7 soft-mask object 8 is invalid")
+	if err := validateFixture(wrongColorSpace); err == nil || !strings.Contains(err.Error(), "DeviceGray=false") {
+		t.Fatalf("wrong soft-mask color-space diagnostic = %v; want DeviceGray=false", err)
+	}
+	wrongStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
+	if bytes.Equal(wrongStreamLength, output.Bytes()) {
+		t.Fatal("soft-mask stream-length mutation did not apply")
+	}
+	assertDiagnostic("wrong soft-mask stream length", wrongStreamLength, "image object 7 soft-mask object 8 is invalid")
+	if err := validateFixture(wrongStreamLength); err == nil || !strings.Contains(err.Error(), "stream error=") {
+		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
+	}
+
+	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
+	if err := validateFixture(wrongXObjectReference); err == nil ||
+		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
+		t.Fatalf("wrong page XObject diagnostic = %v; want exact page, resource, actual, and expected object context", err)
+	}
+}
+
+
+
+func TestSVGImageClipPathDataPreservesCurveGeometryAndInput(t *testing.T) {
+	points := []graphics.Point{{X: 1, Y: 2}, {X: 7, Y: 8}}
+	segments := []graphics.PathSegment{{
+		Command: graphics.PathSegmentCubic,
+		Control1: graphics.Point{X: 3, Y: 4},
+		Control2: graphics.Point{X: 5, Y: 6},
+		End: graphics.Point{X: 7, Y: 8},
+	}}
+	path := []graphics.Subpath{{Points: points, Segments: segments, Closed: true}}
+
+	got, err := svgImageClipPathData(path, 10)
+	if err != nil {
+		t.Fatalf("svgImageClipPathData: %v", err)
+	}
+	want := "M 1.000000 8.000000 C 3.000000 6.000000 5.000000 4.000000 7.000000 2.000000 Z"
+	if got != want {
+		t.Fatalf("svgImageClipPathData = %q, want %q", got, want)
+	}
+
+	if points[0] != (graphics.Point{X: 1, Y: 2}) ||
+		points[1] != (graphics.Point{X: 7, Y: 8}) {
+		t.Fatalf("image clip conversion mutated source points: %+v", points)
+	}
+	if segments[0].Control1 != (graphics.Point{X: 3, Y: 4}) ||
+		segments[0].Control2 != (graphics.Point{X: 5, Y: 6}) ||
+		segments[0].End != (graphics.Point{X: 7, Y: 8}) {
+		t.Fatalf("image clip conversion mutated source curve: %+v", segments[0])
+	}
+}
+
+func TestSVGImageClipPathDataRejectsInvalidGeometry(t *testing.T) {
+	for _, height := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if _, err := svgImageClipPathData(nil, height); err == nil {
+			t.Errorf("svgImageClipPathData(nil, %v) succeeded; want invalid-height error", height)
+		}
+	}
+
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: math.NaN()}}}}
+	if _, err := svgImageClipPathData(path, 10); err == nil {
+		t.Fatal("svgImageClipPathData accepted a non-finite path coordinate")
+	}
+}
+
+
+func TestRenderVectorBackendsPreserveAsymmetricCurvedNestedImageClips(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+newpath 2 3 moveto 4 3 8 15 10 15 curveto 3 17 lineto closepath clip
+newpath 4 4 moveto 5 4 11 12 13 12 curveto 5 14 lineto closepath eoclip
+1 1 8 [1 0 0 -1 4 12] <ff000080> image
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(asymmetric curved nested image clips): %v", err)
+	}
+	svg := svgOutput.String()
+	if err := xml.Unmarshal(svgOutput.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("curved nested-clip SVG is not well-formed XML: %v; SVG: %s", err, svg)
+	}
+	for _, fragment := range []string{
+		`<clipPath id="image-clip-0-0"`,
+		`<clipPath id="image-clip-0-1"`,
+		`transform="matrix(1 0 0 -1 0 20.000000)"`,
+		`clip-path="url(#image-clip-0-0)"`,
+		`clip-path="url(#image-clip-0-1)"/>`,
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("curved nested image clipping is missing %q: %s", fragment, svg)
+		}
+	}
+	if got := strings.Count(svg, " C "); got < 2 {
+		t.Errorf("SVG preserved %d cubic clip segments; want both native curves: %s", got, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(asymmetric curved nested image clips): %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("PDF image paint operation is missing: %s", pdf)
+	}
+	clipOperations := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n")
+	if clipOperations < 2 {
+		t.Errorf("PDF image has %d clipping operations before paint; want both nested clips: %s", clipOperations, pdf)
+	}
+	if got := strings.Count(pdf[:paint], " c\n"); got < 2 {
+		t.Errorf("PDF preserved %d cubic clip segments before image paint; want both native curves: %s", got, pdf)
+	}
+}
+
+func TestRenderVectorBackendsPreserveNestedImageClips(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath clip
+newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
+2 2 8 [1 0 0 -1 3 7] <ff000080> image
+`)
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF nested image clips: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("PDF image paint operation is missing: %s", pdf)
+	}
+	if got := strings.Count(pdf[:paint], "W\nn\n"); got < 2 {
+		t.Fatalf("PDF image has %d clipping operations before paint; want both nested clips: %s", got, pdf)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG nested image clips: %v", err)
+	}
+	svg := svgOutput.String()
+	if err := xml.Unmarshal(svgOutput.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("nested-clip SVG is not well-formed XML: %v; SVG: %s", err, svg)
+	}
+	for _, fragment := range []string{
+		`<clipPath id="image-clip-0-0"`,
+		`<clipPath id="image-clip-0-1"`,
+		`d="M 1.000000 1.000000 L 9.000000 1.000000 L 9.000000 9.000000 L 1.000000 9.000000 Z"`,
+		`d="M 2.000000 2.000000 L 8.000000 2.000000 L 8.000000 8.000000 L 2.000000 8.000000 Z"`,
+		`transform="matrix(1 0 0 -1 0 10.000000)"`,
+		`clip-path="url(#image-clip-0-0)"`,
+		`clip-path="url(#image-clip-0-1)"/>`,
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG nested image clipping is missing %q: %s", fragment, svg)
+		}
+	}
+}
+
+
+func TestRenderSVGPagesKeepImageClipTransformInDocumentSurfaceCoordinates(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 1
+%%BoundingBox: -10 -5 40 35
+%%EndComments
+%%Page: 1 1
+%%PageBoundingBox: 5 7 25 27
+newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip
+1 1 8 [1 0 0 -1 7 16] <ff000080> image
+showpage
+%%EOF
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages(nonzero document and page bounds): %v", err)
+	}
+	if info.Pages != 1 || len(pages) != 1 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want one page", len(pages), info.Pages)
+	}
+	output := string(pages[0])
+	if err := xml.Unmarshal(pages[0], new(struct{})); err != nil {
+		t.Fatalf("page-local image-clip SVG is not well-formed XML: %v; SVG: %s", err, output)
+	}
+	for _, fragment := range []string{
+		`width="20" height="20" viewBox="0 0 20 20"`,
+		`<g transform="translate(-15.000000000 -8.000000000)"`,
+			`<clipPath id="image-clip-0-0"`,
+				`transform="matrix(1 0 0 -1 0 40.000000)"`,
+					`href="data:image/png;base64,`,
+	} {
+		if !strings.Contains(output, fragment) {
+			t.Errorf("page-local image clipping is missing %q: %s", fragment, output)
+		}
+	}
+}
+
+
+func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: -10 -5 40 35\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 7 16] <ff000080> image\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 -3 7] <0080ff40> image\n" +
+		"showpage\n%%EOF\n")
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local clipped images: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	wantGeometry := []struct {
+		viewport  string
+		translate string
+	}{
+		{viewport: "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"", translate: "<g transform=\"translate(-15.000000000 -8.000000000)\">"},
+		{viewport: "width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"", translate: "<g transform=\"translate(-5.000000000 -17.000000000)\">"},
+	}
+	const prefix = "data:image/png;base64,"
+	var decoded [2]image.Image
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		output := string(page)
+		for _, fragment := range []string{
+			wantGeometry[index].viewport,
+			wantGeometry[index].translate,
+			"<clipPath id=\"image-clip-0-0\"",
+			"transform=\"matrix(1 0 0 -1 0 40.000000)\"",
+			"clip-path=\"url(#image-clip-0-0)\"",
+		} {
+			if !strings.Contains(output, fragment) {
+				t.Errorf("SVG page %d is missing page-local image clip fragment %q: %s", index, fragment, output)
+			}
+		}
+		start := strings.Index(output, prefix)
+		if start < 0 {
+			t.Fatalf("SVG page %d has no embedded image", index)
+		}
+		end := strings.Index(output[start:], "\"")
+		if end < 0 {
+			t.Fatalf("SVG page %d has unterminated image data URI", index)
+		}
+		payload, err := base64.StdEncoding.DecodeString(output[start+len(prefix) : start+end])
+		if err != nil {
+			t.Fatalf("decode SVG page %d image: %v", index, err)
+		}
+		decoded[index], err = png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d PNG: %v", index, err)
+		}
+	}
+	firstPixel := color.RGBAModel.Convert(decoded[0].At(0, 0)).(color.RGBA)
+	secondPixel := color.RGBAModel.Convert(decoded[1].At(0, 0)).(color.RGBA)
+	if firstPixel == secondPixel {
+		t.Errorf("page-local image resources have identical first pixels %+v; want page-specific image content", firstPixel)
+	}
+}
+
+
+func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: -10 -5 40 35\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 7 16] <ff000080> image\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 -3 7] <0080ff40> image\n" +
+		"showpage\n%%EOF\n")
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local clipped images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageData := func(pageNumber int) (page, content string, imageObject int) {
+		t.Helper()
+		page = objectBody(pageNumber)
+		if !strings.Contains(page, "/MediaBox [0 0 20.000000 20.000000]") {
+			t.Errorf("page object %d does not use its local 20x20 MediaBox: %s", pageNumber, page)
+		}
+		var contentObject int
+		contentAt := strings.Index(page, "/Contents ")
+		if contentAt < 0 {
+			t.Fatalf("page object %d has no content reference: %s", pageNumber, page)
+		}
+		if _, err := fmt.Sscanf(page[contentAt:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page %d content reference: %v", pageNumber, err)
+		}
+		const imageMarker = "/XObject << /Im1 "
+		imageAt := strings.Index(page, imageMarker)
+		if imageAt < 0 {
+			t.Fatalf("page object %d has no Im1 image resource: %s", pageNumber, page)
+		}
+		if _, err := fmt.Sscanf(page[imageAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageNumber, err)
+		}
+		contentObjectBody := objectBody(contentObject)
+		streamAt := strings.Index(contentObjectBody, "\nstream\n")
+		if streamAt < 0 {
+			t.Fatalf("page %d content object %d has no stream: %s", pageNumber, contentObject, contentObjectBody)
+		}
+		content = contentObjectBody[streamAt+len("\nstream\n"):]
+		if end := strings.Index(content, "\nendstream"); end >= 0 {
+			content = content[:end]
+		}
+		return page, content, imageObject
+	}
+	_, firstContent, firstImage := pageData(3)
+	_, secondContent, secondImage := pageData(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want page-local image XObjects", firstImage)
+	}
+	for index, content := range []string{firstContent, secondContent} {
+		if !strings.Contains(content, "/Im1 Do") {
+			t.Errorf("page %d content does not paint its image resource: %s", index+1, content)
+		}
+		clipAt := strings.Index(content, "W\nn\n")
+		if clipAt < 0 {
+			clipAt = strings.Index(content, "W*\nn\n")
+		}
+		paintAt := strings.Index(content, "/Im1 Do")
+		if clipAt < 0 || paintAt <= clipAt {
+			t.Errorf("page %d content does not apply its clipping path before painting: %s", index+1, content)
+		}
+	}
+	if firstContent == secondContent {
+		t.Errorf("both page content streams are identical; want page-specific clipping and placement")
+	}
+	if !strings.Contains(objectBody(firstImage), "/Subtype /Image") ||
+		!strings.Contains(objectBody(secondImage), "/Subtype /Image") {
+		t.Errorf("page image references do not resolve to image XObjects: first=%s second=%s", objectBody(firstImage), objectBody(secondImage))
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 2 {
+		t.Fatalf("PDF grayscale image streams = %d; want 2", len(grayStreams))
+	}
+	if bytes.Equal(grayStreams[0], grayStreams[1]) {
+		t.Errorf("page-local grayscale image streams are identical (%v); want distinct page image samples", grayStreams[0])
+	}
+}
+
+
+func TestRenderPagesUsePageLocalBoundsAndIncludeOutOfDocumentContent(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 50 50\n" +
+		"%%EndComments\n" +
+		"%%Page: first 1\n" +
+		"%%PageBoundingBox: 10 10 30 30\n" +
+		"newpath 10 10 moveto 30 10 lineto 30 30 lineto 10 30 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: second 2\n" +
+		"%%PageBoundingBox: 60 60 90 90\n" +
+		"newpath 60 60 moveto 90 60 lineto 90 90 lineto 60 90 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages with page-local bounds: %v", err)
+	}
+	if info.Pages != 2 || len(pages) != 2 {
+		t.Fatalf("rendered pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	wantSizes := []image.Point{{X: 20, Y: 20}, {X: 30, Y: 30}}
+	wantColors := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+	for index, page := range pages {
+		if got := page.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("page %d size = %v; want %v", index+1, got, wantSizes[index])
+			continue
+		}
+		got := page.RGBA().RGBAAt(wantSizes[index].X/2, wantSizes[index].Y/2)
+		if got != wantColors[index] {
+			t.Errorf("page %d center pixel = %+v; want %+v", index+1, got, wantColors[index])
+		}
+	}
+}
+
+func TestRenderEncodedPagesPreservePageLocalDimensions(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 50 50\n" +
+		"%%EndComments\n" +
+		"%%Page: first 1\n" +
+		"%%PageBoundingBox: 10 10 30 30\n" +
+		"newpath 10 10 moveto 30 10 lineto 30 30 lineto 10 30 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: second 2\n" +
+		"%%PageBoundingBox: 60 60 90 90\n" +
+		"newpath 60 60 moveto 90 60 lineto 90 90 lineto 60 90 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if pngInfo.Pages != 2 || len(pngPages) != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	wantSizes := []image.Point{{X: 20, Y: 20}, {X: 30, Y: 30}}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("PNG page %d size = %v; want %v", index+1, got, wantSizes[index])
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if jpegInfo.Pages != 2 || len(jpegPages) != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("JPEG page %d size = %v; want %v", index+1, got, wantSizes[index])
+		}
+	}
+}
+
+func TestRenderPagesCropNegativeAndFractionalPageOriginsOutward(t *testing.T) {
+	tests := []struct {
+		name string
+		documentBounds string
+		pageBounds string
+		path string
+		wantSize image.Point
+	}{
+		{
+			name: "negative integer origin",
+			documentBounds: "%%BoundingBox: 0 0 10 10\n",
+			pageBounds: "%%PageBoundingBox: -20 -10 0 10\n",
+			path: "newpath -20 -10 moveto 0 -10 lineto 0 10 lineto -20 10 lineto closepath 1 0 0 setrgbcolor fill\n",
+			wantSize: image.Point{X: 20, Y: 20},
+		},
+		{
+			name: "fractional negative origin",
+			documentBounds: "%%HiResBoundingBox: 0 0 10 10\n",
+			pageBounds: "%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5\n",
+			path: "newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill\n",
+			wantSize: image.Point{X: 10, Y: 11},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(12, 12)
+			source := []byte("%!PS-Adobe-3.0\n" +
+				"%%Pages: 1\n" +
+				tt.documentBounds +
+				"%%EndComments\n" +
+				"%%Page: geometry 1\n" +
+				tt.pageBounds +
+				tt.path +
+				"showpage\n%%EOF\n")
+			pages, info, err := RenderPages(source, Options{})
 			if err != nil {
-				t.Fatal(err)
+				t.Fatalf("RenderPages: %v", err)
 			}
-			state, err := NewState(surface)
+			if len(pages) != 1 || info.Pages != 1 {
+				t.Fatalf("pages = %d, info.Pages = %d; want one page", len(pages), info.Pages)
+			}
+			if got := pages[0].Bounds().Size(); got != tt.wantSize {
+				t.Fatalf("page size = %v; want outward-rounded %v", got, tt.wantSize)
+			}
+			if got := pages[0].RGBA().RGBAAt(tt.wantSize.X/2, tt.wantSize.Y/2).A; got != 255 {
+				t.Fatalf("page center alpha = %d; want fully covered pixel", got)
+			}
+		})
+	}
+}
+
+func TestRenderPagesFractionalOriginWithExplicitRasterSizing(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 1\n" +
+		"%%HiResBoundingBox: 0 0 10 10\n" +
+		"%%EndComments\n" +
+		"%%Page: fractional 1\n" +
+		"%%PageHiResBoundingBox: -2.25 -1.5 7.25 8.5\n" +
+		"newpath -2.25 -1.5 moveto 7.25 -1.5 lineto 7.25 8.5 lineto -2.25 8.5 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	tests := []struct {
+		name string
+		options Options
+		want image.Point
+	}{
+		{name: "explicit DPI", options: Options{DPI: 144}, want: image.Point{X: 19, Y: 20}},
+		{name: "explicit width", options: Options{Width: 20}, want: image.Point{X: 20, Y: 22}},
+		{name: "explicit height", options: Options{Height: 11}, want: image.Point{X: 11, Y: 11}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pages, _, err := RenderPages(source, tt.options)
 			if err != nil {
-				t.Fatal(err)
+				t.Fatalf("RenderPages: %v", err)
 			}
-
-			contours := [][]Point{
-				{{2, 2}, {10, 2}, {10, 10}, {2, 10}},
-				tt.inner,
+			if len(pages) != 1 {
+				t.Fatalf("pages = %d; want one page", len(pages))
 			}
-			for _, contour := range contours {
-				if err := state.MoveTo(contour[0].X, contour[0].Y); err != nil {
-					t.Fatal(err)
-				}
-				for _, point := range contour[1:] {
-					if err := state.LineTo(point.X, point.Y); err != nil {
-						t.Fatal(err)
-					}
-				}
-				if err := state.ClosePath(); err != nil {
-					t.Fatal(err)
-				}
+			if got := pages[0].Bounds().Size(); got != tt.want {
+				t.Fatalf("page size = %v; want %v", got, tt.want)
 			}
-			if err := state.Fill(); err != nil {
-				t.Fatal(err)
-			}
-
-			got := surface.RGBA().RGBAAt(6, 6).A == 255
-			if got != tt.wantFilled {
-				t.Fatalf("center pixel filled = %v; want %v", got, tt.wantFilled)
+			if got := pages[0].RGBA().RGBAAt(tt.want.X/2, tt.want.Y/2).A; got != 255 {
+				t.Fatalf("page center alpha = %d; want fully covered pixel", got)
 			}
 		})
 	}
 }
 
-func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
-	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
-	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
-	if err := state.CurveTo(8, 10, 2, 10, 2, 2); err != nil { t.Fatal(err) }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Fill(); err != nil { t.Fatal(err) }
-	operations := state.Operations()
-	if len(operations) != 1 || !operations[0].Fill || operations[0].Stroke { t.Fatalf("paint operations = %#v", operations) }
-	if got := operations[0].FillColor; got != (color.RGBA{R:255, A:255}) { t.Fatalf("fill color = %+v", got) }
-	operations[0].Path[0].Points[0] = Point{99, 99}
-	if got := state.Operations()[0].Path[0].Points[0]; got != (Point{2, 2}) { t.Fatalf("snapshot was mutable: %+v", got) }
-	operations[0].Path[0].Segments[2].Control1 = Point{99, 99}
-	if got := state.Operations()[0].Path[0].Segments[2].Control1; got != (Point{8, 10}) { t.Fatalf("native segment snapshot was mutable: %+v", got) }
-	if len(state.Path()) != 0 { t.Fatal("fill did not consume current path") }
-}
+func TestRenderPagesUsePageLocalRasterDimensions(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 100 100\n" +
+		"%%EndComments\n" +
+		"%%Page: portrait 1\n" +
+		"%%PageBoundingBox: 0 0 20 40\n" +
+		"newpath 0 0 moveto 20 0 lineto 20 40 lineto 0 40 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: landscape 2\n" +
+		"%%PageBoundingBox: 0 0 40 20\n" +
+		"newpath 0 0 moveto 40 0 lineto 40 20 lineto 0 20 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
 
-func TestClipRestrictsPaintingAndIsSavedByGraphicsState(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-
-	if err := state.Save(); err != nil { t.Fatal(err) }
-	for _, point := range []Point{{2, 2}, {8, 2}, {8, 8}, {2, 8}} {
-		if len(state.Path()) == 0 {
-			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
-		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
-	}
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	before := state.Path()
-	if err := state.Clip(); err != nil { t.Fatal(err) }
-	if !reflect.DeepEqual(state.Path(), before) { t.Fatal("clip consumed or changed the current path") }
-
-	state.NewPath()
-	for _, point := range []Point{{0, 0}, {11, 0}, {11, 11}, {0, 11}} {
-		if len(state.Path()) == 0 {
-			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
-		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
-	}
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Fill(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(4, 4).A; got != 255 { t.Fatalf("inside clip alpha = %d; want 255", got) }
-	if got := surface.RGBA().RGBAAt(1, 1).A; got != 0 { t.Fatalf("outside clip alpha = %d; want 0", got) }
-
-	if err := state.Restore(); err != nil { t.Fatal(err) }
-	state.NewPath()
-	for _, point := range []Point{{0, 0}, {11, 0}, {11, 11}, {0, 11}} {
-		if len(state.Path()) == 0 {
-			if err := state.MoveTo(point.X, point.Y); err != nil { t.Fatal(err) }
-		} else if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
-	}
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Fill(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(1, 1).A; got != 255 { t.Fatalf("pixel outside restored clip alpha = %d; want 255", got) }
-}
-
-func TestClipEvenOddCreatesHoleForSameDirectionContours(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	for _, contour := range [][]Point{
-		{{1,1},{11,1},{11,11},{1,11}},
-		{{3,3},{9,3},{9,9},{3,9}},
-	} {
-		if err := state.MoveTo(contour[0].X, contour[0].Y); err != nil { t.Fatal(err) }
-		for _, point := range contour[1:] { if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) } }
-		if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	}
-	if err := state.ClipEvenOdd(); err != nil { t.Fatal(err) }
-	state.NewPath()
-	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(2, 2).A; got != 255 { t.Fatalf("even-odd clip interior alpha = %d; want 255", got) }
-	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("even-odd clip hole alpha = %d; want 0", got) }
-}
-
-func TestMixedWindingClipIntersectionAndRestore(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	for _, contour := range [][]Point{
-		{{1,1},{11,1},{11,11},{1,11}},
-		{{3,3},{9,3},{9,9},{3,9}},
-	} {
-		for i, point := range contour {
-			if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
-			if err != nil { t.Fatal(err) }
-		}
-		if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	}
-	if err := state.ClipEvenOdd(); err != nil { t.Fatal(err) }
-	if err := state.Save(); err != nil { t.Fatal(err) }
-	state.NewPath()
-	for _, point := range []Point{{2,2},{10,2},{10,10},{2,10}} { if len(state.Path()) == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }; if err != nil { t.Fatal(err) } }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Clip(); err != nil { t.Fatal(err) }
-	state.NewPath()
-	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(2, 2).A; got != 255 { t.Fatalf("mixed-rule intersection interior alpha = %d; want 255", got) }
-	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("mixed-rule intersection hole alpha = %d; want 0", got) }
-	if got := surface.RGBA().RGBAAt(10, 10).A; got != 0 { t.Fatalf("second clip outside alpha = %d; want 0", got) }
-	if err := state.Restore(); err != nil { t.Fatal(err) }
-	state.NewPath()
-	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(10, 10).A; got != 255 { t.Fatalf("restored even-odd clip alpha = %d; want 255", got) }
-	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("restored even-odd hole alpha = %d; want 0", got) }
-}
-
-func TestBezierClipUsesFlattenedGeometryUnderCTM(t *testing.T) {
-	cases := []struct {
-		name string
-		matrix Matrix
-		outsideX, outsideY int
-		insideX, insideY int
-	}{
-		{name: "identity", matrix: Identity(), outsideX: 6, outsideY: 2, insideX: 6, insideY: 7},
-		{name: "scaled-translated", matrix: Matrix{A: 1.5, D: 1.5, TX: 1, TY: 1}, outsideX: 10, outsideY: 4, insideX: 10, insideY: 10},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(32, 32)
-			if err != nil { t.Fatal(err) }
-			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			if err := state.SetCTM(tc.matrix); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(2, 8); err != nil { t.Fatal(err) }
-			if err := state.CurveTo(2, 2, 10, 2, 10, 8); err != nil { t.Fatal(err) }
-			for _, point := range []Point{{10,10},{2,10}} {
-				if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
-			}
-			if err := state.ClosePath(); err != nil { t.Fatal(err) }
-			if err := state.Clip(); err != nil { t.Fatal(err) }
-			state.NewPath()
-			for i, point := range []Point{{-1,-1},{21,-1},{21,21},{-1,21}} {
-				if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
-				if err != nil { t.Fatal(err) }
-			}
-			if err := state.ClosePath(); err != nil { t.Fatal(err) }
-			if err := state.Fill(); err != nil { t.Fatal(err) }
-			if got := surface.RGBA().RGBAAt(tc.outsideX, tc.outsideY).A; got != 0 {
-				t.Fatalf("pixel above cubic boundary alpha = %d; want 0", got)
-			}
-			if got := surface.RGBA().RGBAAt(tc.insideX, tc.insideY).A; got != 255 {
-				t.Fatalf("pixel below cubic boundary alpha = %d; want 255", got)
-			}
-			operations := state.Operations()
-			if len(operations) != 1 || len(operations[0].ClipPaths) != 1 {
-				t.Fatalf("paint operation clip snapshot = %#v; want one clip region", operations)
-			}
-			foundCubic := false
-			for _, segment := range operations[0].ClipPaths[0].Path[0].Segments {
-				if segment.Command == PathSegmentCubic { foundCubic = true; break }
-			}
-			if !foundCubic { t.Fatal("clip snapshot lost its native cubic segment") }
-		})
-	}
-}
-
-func TestBezierClipStoresDeviceSpaceGeometryForAffineTransforms(t *testing.T) {
-	cases := []struct {
-		name string
-		matrix Matrix
-	}{
-		{name: "rotation", matrix: Matrix{A: 0, B: 1, C: -1, D: 0, TX: 24, TY: 4}},
-		{name: "shear", matrix: Matrix{A: 1, B: 0.25, C: 0.5, D: 1, TX: 2, TY: 3}},
-		{name: "nonuniform-scale", matrix: Matrix{A: 2, D: 0.5, TX: 1, TY: 2}},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(64, 64)
-			if err != nil { t.Fatal(err) }
-			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			if err := state.SetCTM(tc.matrix); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(2, 8); err != nil { t.Fatal(err) }
-			if err := state.CurveTo(2, 2, 10, 2, 10, 8); err != nil { t.Fatal(err) }
-			if err := state.LineTo(2, 10); err != nil { t.Fatal(err) }
-			if err := state.ClosePath(); err != nil { t.Fatal(err) }
-			if err := state.Clip(); err != nil { t.Fatal(err) }
-			state.NewPath()
-			if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-			if err := state.LineTo(3, 1); err != nil { t.Fatal(err) }
-			if err := state.LineTo(3, 3); err != nil { t.Fatal(err) }
-			if err := state.ClosePath(); err != nil { t.Fatal(err) }
-			if err := state.Fill(); err != nil { t.Fatal(err) }
-			operations := state.Operations()
-			if len(operations) != 1 || len(operations[0].ClipPaths) != 1 || len(operations[0].ClipPaths[0].Path) != 1 {
-				t.Fatalf("paint operations = %#v; want one operation with one clip subpath", operations)
-			}
-			path := operations[0].ClipPaths[0].Path[0]
-			if got, want := path.Points[0], tc.matrix.Transform(Point{X: 2, Y: 8}); got != want {
-				t.Fatalf("transformed clip start = %#v; want %#v", got, want)
-			}
-			if len(path.Segments) == 0 || path.Segments[0].Command != PathSegmentCubic {
-				t.Fatalf("clip segments = %#v; want native cubic as first segment", path.Segments)
-			}
-			if got, want := path.Segments[0].Control1, tc.matrix.Transform(Point{X: 2, Y: 2}); got != want {
-				t.Fatalf("transformed first cubic control = %#v; want %#v", got, want)
-			}
-			if got, want := path.Segments[0].Control2, tc.matrix.Transform(Point{X: 10, Y: 2}); got != want {
-				t.Fatalf("transformed second cubic control = %#v; want %#v", got, want)
-			}
-		})
-	}
-}
-
-func TestClipWithEmptyPathProducesEmptyClip(t *testing.T) {
-	surface, err := raster.NewSurface(4, 4)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.Clip(); err != nil { t.Fatal(err) }
-	if err := state.RectFill(0, 0, 4, 4); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(1, 1).A; got != 0 { t.Fatalf("empty clip painted alpha %d; want 0", got) }
-}
-
-func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
-	surface, err := raster.NewSurface(32, 32)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.MoveTo(2, 20); err != nil { t.Fatal(err) }
-	if err := state.CurveTo(2, 2, 20, 2, 20, 20); err != nil { t.Fatal(err) }
-	path := state.Path()
-	if len(path) != 1 || len(path[0].Points) < 3 || len(path[0].Points) > 4097 { t.Fatalf("curve path point count = %d; want adaptive points (3..4097)", len(path[0].Points)) }
-	if path[0].Points[0] != (Point{2, 20}) || path[0].Points[len(path[0].Points)-1] != (Point{20, 20}) { t.Fatalf("curve endpoints = %+v", path[0].Points) }
-	if len(path[0].Segments) != 1 || path[0].Segments[0].Command != 'C' || path[0].Segments[0].End != (Point{20, 20}) { t.Fatalf("native curve segments = %+v", path[0].Segments) }
-	mid := path[0].Points[len(path[0].Points)/2]
-	if mid.Y >= 20 || mid.Y <= 2 { t.Fatalf("curve midpoint = %+v; want interior Y", mid) }
-	if err := state.CurveTo(21, 20, 22, 20, 23, 20); err != nil { t.Fatalf("consecutive curveto = %v; want success", err) }
-	if got := state.Path()[0].Points[len(state.Path()[0].Points)-1]; got != (Point{23, 20}) { t.Fatalf("consecutive curve endpoint = %+v; want (23,20)", got) }
-	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
-}
-
-func TestCurveToRequiresCurrentPoint(t *testing.T) {
-	surface, err := raster.NewSurface(8, 8)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if got := state.current; got != -1 { t.Fatalf("initial current subpath = %d; want -1", got) }
-	if err := state.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) {
-		t.Fatalf("curveto without moveto = %v; want ErrNoCurrentPoint", err)
-	}
-}
-
-func TestCurveToKeepsFlatBezierAsSingleSegment(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-	if err := state.CurveTo(2, 2, 3, 3, 4, 4); err != nil { t.Fatal(err) }
-	points := state.Path()[0].Points
-	if len(points) != 2 { t.Fatalf("flat curve emitted %d points; want 2", len(points)) }
-	if points[1] != (Point{4, 4}) { t.Fatalf("flat curve endpoint = %+v; want (4,4)", points[1]) }
-}
-
-func TestCurveToRejectsOverflowWithoutMutatingPath(t *testing.T) {
-	surface, err := raster.NewSurface(8, 8)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.MoveTo(-math.MaxFloat64, 0); err != nil { t.Fatal(err) }
-	if err := state.CurveTo(0, 1, 1, 1, math.MaxFloat64, 0); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("overflowing curve = %v; want ErrInvalidNumber", err) }
-	if got := len(state.Path()[0].Points); got != 1 { t.Fatalf("failed curve mutated path with %d points; want original point only", got) }
-}
-
-func TestFillEvenOddPreservesNestedSameDirectionHole(t *testing.T) {
-	surface, err := raster.NewSurface(12, 12)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	for _, rect := range [][4]float64{{1, 1, 10, 10}, {3, 3, 6, 6}} {
-		if err := state.MoveTo(rect[0], rect[1]); err != nil { t.Fatal(err) }
-		if err := state.LineTo(rect[0]+rect[2], rect[1]); err != nil { t.Fatal(err) }
-		if err := state.LineTo(rect[0]+rect[2], rect[1]+rect[3]); err != nil { t.Fatal(err) }
-		if err := state.LineTo(rect[0], rect[1]+rect[3]); err != nil { t.Fatal(err) }
-		if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	}
-	if err := state.FillEvenOdd(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{A: 255}) { t.Fatalf("ring pixel = %+v; want opaque black", got) }
-	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 { t.Fatalf("hole pixel = %+v; want transparent", got) }
-	operations := state.Operations()
-	if len(operations) != 1 || !operations[0].Fill || operations[0].FillRule != ClipEvenOdd { t.Fatalf("paint operation did not preserve even-odd fill rule: %+v", operations) }
-}
-
-func TestStrokeLineCapsRasterizeAndRecord(t *testing.T) {
-	for _, test := range []struct{name string; cap int; wantEndpoint bool}{
-		{name:"butt",cap:0,wantEndpoint:false}, {name:"round",cap:1,wantEndpoint:true}, {name:"square",cap:2,wantEndpoint:true},
-	} {
-		t.Run(test.name,func(t *testing.T) {
-			surface,err:=raster.NewSurface(12,10); if err!=nil { t.Fatal(err) }
-			state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
-			if err:=state.SetLineWidth(4); err!=nil { t.Fatal(err) }
-			if err:=state.SetLineCap(test.cap); err!=nil { t.Fatal(err) }
-			if err:=state.MoveTo(3,5); err!=nil { t.Fatal(err) }
-			if err:=state.LineTo(8,5); err!=nil { t.Fatal(err) }
-			if err:=state.Stroke(); err!=nil { t.Fatal(err) }
-			got:=surface.RGBA().RGBAAt(2,5).A!=0
-			if got!=test.wantEndpoint { t.Fatalf("pixel before endpoint = %v; want %v",got,test.wantEndpoint) }
-			ops:=state.Operations()
-			if len(ops)!=1 || ops[0].LineCap!=test.cap { t.Fatalf("recorded line cap = %+v; want %d",ops,test.cap) }
-		})
-	}
-}
-
-func TestLineCapGraphicsStateValidationAndRestore(t *testing.T) {
-	surface,err:=raster.NewSurface(2,2); if err!=nil { t.Fatal(err) }
-	state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
-	if state.LineCap()!=0 { t.Fatalf("default cap = %d; want butt",state.LineCap()) }
-	if err:=state.Save(); err!=nil { t.Fatal(err) }
-	if err:=state.SetLineCap(2); err!=nil { t.Fatal(err) }
-	if err:=state.Restore(); err!=nil { t.Fatal(err) }
-	if state.LineCap()!=0 { t.Fatalf("restored cap = %d; want 0",state.LineCap()) }
-	for _,cap:=range []int{-1,3} { if err:=state.SetLineCap(cap); !errors.Is(err,ErrInvalidLineCap) { t.Fatalf("SetLineCap(%d) error = %v",cap,err) } }
-}
-
-
-func TestStrokeLineCapsOnDegenerateSubpaths(t *testing.T) {
-	for _, test := range []struct{name string; cap int; wantPaint bool}{
-		{name:"butt",cap:0,wantPaint:false},
-		{name:"round",cap:1,wantPaint:true},
-		{name:"square",cap:2,wantPaint:true},
-	} {
-		t.Run(test.name,func(t *testing.T) {
-			surface,err:=raster.NewSurface(10,10); if err!=nil { t.Fatal(err) }
-			state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
-			if err:=state.SetLineWidth(4); err!=nil { t.Fatal(err) }
-			if err:=state.SetLineCap(test.cap); err!=nil { t.Fatal(err) }
-			if err:=state.MoveTo(5,5); err!=nil { t.Fatal(err) }
-			if err:=state.Stroke(); err!=nil { t.Fatal(err) }
-			got:=surface.RGBA().RGBAAt(5,5).A!=0
-			if got!=test.wantPaint { t.Fatalf("degenerate subpath painted = %v; want %v",got,test.wantPaint) }
-		})
-	}
-}
-
-
-func TestStrokeLineJoinsRasterizeAndRecord(t *testing.T) {
-	for _,test:=range []struct{name string; join int; wantOuterMiterPixel bool}{
-		{name:"miter",join:0,wantOuterMiterPixel:true},
-		{name:"round",join:1,wantOuterMiterPixel:true},
-		{name:"bevel",join:2,wantOuterMiterPixel:false},
-	} {
-		t.Run(test.name,func(t *testing.T) {
-			surface,err:=raster.NewSurface(17,12);if err!=nil{t.Fatal(err)}
-			state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-			if err:=state.SetLineWidth(4);err!=nil{t.Fatal(err)}
-			if err:=state.SetLineJoin(test.join);err!=nil{t.Fatal(err)}
-			if err:=state.MoveTo(3,8);err!=nil{t.Fatal(err)}
-			if err:=state.LineTo(8,3);err!=nil{t.Fatal(err)}
-			if err:=state.LineTo(13,8);err!=nil{t.Fatal(err)}
-			if err:=state.Stroke();err!=nil{t.Fatal(err)}
-			got:=surface.RGBA().RGBAAt(8,1).A!=0
-			if got!=test.wantOuterMiterPixel{t.Fatalf("outer join pixel = %v; want %v",got,test.wantOuterMiterPixel)}
-			ops:=state.Operations()
-			if len(ops)!=1||ops[0].LineJoin!=test.join{t.Fatalf("paint operation line join = %+v; want %d",ops,test.join)}
-		})
-	}
-}
-
-func TestLineJoinGraphicsStateValidationAndRestore(t *testing.T) {
-	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if state.LineJoin()!=0{t.Fatalf("default join = %d; want miter",state.LineJoin())}
-	if state.MiterLimit()!=10{t.Fatalf("default miter limit = %v; want 10",state.MiterLimit())}
-	if err:=state.Save();err!=nil{t.Fatal(err)}
-	if err:=state.SetLineJoin(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetMiterLimit(2);err!=nil{t.Fatal(err)}
-	if err:=state.Restore();err!=nil{t.Fatal(err)}
-	if state.LineJoin()!=0{t.Fatalf("restored join = %d; want miter",state.LineJoin())}
-	if state.MiterLimit()!=10{t.Fatalf("restored miter limit = %v; want 10",state.MiterLimit())}
-	for _,join:=range []int{-1,3}{if err:=state.SetLineJoin(join);!errors.Is(err,ErrInvalidLineJoin){t.Fatalf("SetLineJoin(%d) error = %v",join,err)}}
-}
-
-
-func TestStrokeLineJoinOffscreenCoordinatesStayBounded(t *testing.T) {
-	surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(3);err!=nil{t.Fatal(err)}
-	if err:=state.SetLineJoin(0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1e100,1e100);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(1e100+1e90,1e100+2e90);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(1e100+2e90,1e100);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	for y:=0;y<8;y++{for x:=0;x<8;x++{if got:=surface.RGBA().RGBAAt(x,y);got.A!=0{t.Fatalf("offscreen join unexpectedly painted pixel (%d,%d): %+v",x,y,got)}}}
-}
-
-func TestDashPatternRasterizationAndPhase(t *testing.T) {
-	for _, test := range []struct { name string; phase float64; onX, offX int }{
-		{name:"zero phase", phase:0, onX:3, offX:6},
-		{name:"positive phase", phase:1, onX:3, offX:4},
-		{name:"negative phase wraps", phase:-1, onX:3, offX:2},
-	} {
-		t.Run(test.name,func(t *testing.T) {
-			surface,err:=raster.NewSurface(18,8);if err!=nil{t.Fatal(err)}
-			state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-			if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-			if err:=state.SetDash([]float64{3,2},test.phase);err!=nil{t.Fatal(err)}
-			if err:=state.MoveTo(2,4);err!=nil{t.Fatal(err)}
-			if err:=state.LineTo(16,4);err!=nil{t.Fatal(err)}
-			if err:=state.Stroke();err!=nil{t.Fatal(err)}
-			if got:=surface.RGBA().RGBAAt(test.onX,4).A;got==0{t.Fatalf("expected on pixel x=%d to be painted",test.onX)}
-			if got:=surface.RGBA().RGBAAt(test.offX,4).A;got!=0{t.Fatalf("expected off pixel x=%d to be transparent, alpha=%d",test.offX,got)}
-			ops:=state.Operations()
-			if len(ops)!=1||!reflect.DeepEqual(ops[0].DashArray,[]float64{3,2})||ops[0].DashPhase!=test.phase{t.Fatalf("recorded dash state = %+v",ops)}
-		})
-	}
-}
-
-func TestDashGraphicsStateValidationAndRestore(t *testing.T) {
-	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if pattern,phase:=state.Dash();len(pattern)!=0||phase!=0{t.Fatalf("default dash = %v, %v; want solid",pattern,phase)}
-	if err:=state.Save();err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{2,1,0},-0.5);err!=nil{t.Fatal(err)}
-	if err:=state.Restore();err!=nil{t.Fatal(err)}
-	if pattern,phase:=state.Dash();len(pattern)!=0||phase!=0{t.Fatalf("restored dash = %v, %v; want solid",pattern,phase)}
-	if err:=state.SetDash(nil,7);err!=nil{t.Fatalf("empty pattern should select solid stroke: %v",err)}
-	for _,test:=range []struct{name string;pattern []float64;phase float64}{
-		{name:"negative length",pattern:[]float64{2,-1},phase:0},
-		{name:"nan length",pattern:[]float64{math.NaN(),1},phase:0},
-		{name:"infinite length",pattern:[]float64{math.Inf(1),1},phase:0},
-		{name:"zero total",pattern:[]float64{0,0},phase:0},
-		{name:"nan phase",pattern:[]float64{1,1},phase:math.NaN()},
-		{name:"infinite phase",pattern:[]float64{1,1},phase:math.Inf(1)},
-	} {
-		t.Run(test.name,func(t *testing.T){if err:=state.SetDash(test.pattern,test.phase);!errors.Is(err,ErrInvalidDashPattern)&&!errors.Is(err,ErrInvalidNumber){t.Fatalf("SetDash error = %v; want dash/number error",err)}})
-	}
-}
-
-func TestDashedClosedPathAndOddPattern(t *testing.T) {
-	surface,err:=raster.NewSurface(16,16);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{100},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(3,3);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(12,3);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(12,12);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(3,12);err!=nil{t.Fatal(err)}
-	if err:=state.ClosePath();err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	for _,p:=range []image.Point{{7,3},{12,7},{7,12},{3,7}}{if got:=surface.RGBA().RGBAAt(p.X,p.Y).A;got==0{t.Fatalf("continuous closed dash missing at %v",p)}}
-	odd:=State{dashArray:[]float64{2,1,3},dashPhase:0}
-	runs:=odd.dashedSubpaths(Subpath{Points:[]Point{{0,0},{12,0}}})
-	if len(runs)<2{t.Fatalf("odd dash pattern produced %d runs; want alternating on runs",len(runs))}
-}
-
-func TestDashPatternZeroLengthGapsRemainContinuous(t *testing.T) {
-	surface,err:=raster.NewSurface(16,8);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{3,0},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(2,4);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(14,4);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	for x:=3;x<13;x++{if got:=surface.RGBA().RGBAAt(x,4).A;got==0{t.Fatalf("zero-length gaps introduced a false break at x=%d",x)}}
-}
-
-func TestDashPhaseRestartsForEachSubpath(t *testing.T) {
-	surface,err:=raster.NewSurface(16,12);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{3,2},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(2,2);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(5,2);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(2,8);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(5,8);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	if got:=surface.RGBA().RGBAAt(3,2).A;got==0{t.Fatal("first subpath did not begin with an on dash")}
-	if got:=surface.RGBA().RGBAAt(3,8).A;got==0{t.Fatal("dash phase was not restarted for second subpath")}
-}
-
-func TestDashRasterizationUsesUserSpaceUnderNonUniformCTM(t *testing.T) {
-	surface,err:=raster.NewSurface(28,10);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetCTM(Matrix{A:2,D:1});err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{2,2},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1,4);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(11,4);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	// The first two user-space units occupy four device pixels after the
-	// x2 CTM scale. A device-space dash implementation would already have
-	// switched off by x=5.
-	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("scaled user-space on interval ended too early")}
-	if got:=surface.RGBA().RGBAAt(7,4).A;got!=0{t.Fatalf("scaled user-space gap was not preserved: alpha=%d",got)}
-	if got:=surface.RGBA().RGBAAt(11,4).A;got==0{t.Fatal("second user-space on interval did not resume at scaled position")}
-}
-
-func TestDashRasterizationUsesInverseShearMetric(t *testing.T) {
-	surface,err:=raster.NewSurface(32,20);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetCTM(Matrix{A:2,B:1,C:0,D:1});err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{2,2},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1,2);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(11,2);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	// The transformed segment has a device length sqrt(5) times its
-	// user-space length. Its first on-run therefore extends beyond x=5.
-	if got:=surface.RGBA().RGBAAt(5,5).A;got==0{t.Fatal("sheared user-space on interval ended too early")}
-}
-
-func TestDashMetricPreservesNearSingularShearedCTM(t *testing.T) {
-	d := 1.0
-	for i := 0; i < 4; i++ {
-		d = math.Nextafter(d, math.Inf(1))
-	}
-	metric := newDashMetric(Matrix{A: 1, B: 1, C: 1, D: d})
-	if !metric.valid {
-		t.Fatal("finite nonzero determinant was classified as singular")
-	}
-	got := metric.vectorLength(1, 1)
-	if math.Abs(got-1) > 1e-12 {
-		t.Fatalf("near-singular shear did not recover the user-space unit vector: got %g, want 1", got)
-	}
-}
-
-func TestDashMetricFallsBackForExactlySingularCTM(t *testing.T) {
-	metric := newDashMetric(Matrix{A: 1, B: 2, C: 2, D: 4})
-	if metric.valid {
-		t.Fatal("exactly singular transform was marked invertible")
-	}
-	got := metric.vectorLength(3, 4)
-	if got != 5 {
-		t.Fatalf("singular-transform fallback length = %g, want device-space length 5", got)
-	}
-}
-
-func TestDashMetricPreservesDeterminantBelowProductRounding(t *testing.T) {
-	one := 1.0
-	next := math.Nextafter(one, math.Inf(1))
-	nextNext := math.Nextafter(next, math.Inf(1))
-	metric := newDashMetric(Matrix{A: one, B: next, C: next, D: nextNext})
-	if !metric.valid {
-		t.Fatal("nonzero determinant lost when rounded products became equal")
-	}
-	got := metric.vectorLength(1, 1)
-	if math.IsNaN(got) || math.IsInf(got, 0) || got < 1e15 {
-		t.Fatalf("compensated near-singular inverse length = %g, want finite value above 1e15", got)
-	}
-}
-
-func TestDashMetricAvoidsIntermediateOverflowAndUnderflow(t *testing.T) {
-	t.Run("large vector cancellation", func(t *testing.T) {
-		metric := newDashMetric(Matrix{A: 1, B: 1, C: -1, D: 1})
-		got := metric.vectorLength(math.MaxFloat64, math.MaxFloat64)
-		if !metric.valid || math.IsInf(got, 0) || math.Abs(got/math.MaxFloat64-1) > 1e-15 {
-			t.Fatalf("inverse metric overflowed an intermediate: got %g, want MaxFloat64", got)
-		}
-	})
-
-	t.Run("subnormal matrix scale", func(t *testing.T) {
-		const scale = 1e-308
-		metric := newDashMetric(Matrix{A: scale, B: scale, C: -scale, D: scale})
-		got := metric.vectorLength(scale, scale)
-		if !metric.valid || math.Abs(got-1) > 1e-14 {
-			t.Fatalf("inverse metric lost a representable result at subnormal scale: got %g, want 1", got)
-		}
-	})
-}
-
-func TestDashMetricPreservesHighlyAnisotropicInvertibleCTM(t *testing.T) {
-	metric := newDashMetric(Matrix{A: 1, D: 1e-16})
-	got := metric.lineLength(Point{}, Point{Y: 1e-16})
-	if math.Abs(got-1) > 1e-12 {
-		t.Fatalf("inverse metric lost a valid highly anisotropic CTM: got user-space length %g, want 1", got)
-	}
-}
-
-func TestDashRasterizationHandlesSmallUniformCTMScale(t *testing.T) {
-	surface,err:=raster.NewSurface(14,9);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetCTM(Matrix{A:1e-8,D:1e-8});err!=nil{t.Fatal(err)}
-	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{2e8,2e8},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1e8,4e8);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(1e9,4e8);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	if got:=surface.RGBA().RGBAAt(1,4).A;got==0{t.Fatal("first scaled user-space dash was not painted")}
-	if got:=surface.RGBA().RGBAAt(3,4).A;got!=0{t.Fatalf("small but well-conditioned CTM was treated as singular: alpha=%d",got)}
-	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("second scaled user-space dash did not resume")}
-}
-
-func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
-	path:=[]Subpath{{Points:[]Point{{X:0,Y:0},{X:10,Y:0}}}}
-	for _,tc:=range []struct{name string; pattern []float64; phase float64}{
-		{name:"negative",pattern:[]float64{2,-1},phase:0},
-		{name:"nan",pattern:[]float64{2,1},phase:math.NaN()},
-		{name:"infinite",pattern:[]float64{2,math.Inf(1)},phase:0},
-		{name:"all_zero",pattern:[]float64{0,0},phase:0},
-	}{
-		t.Run(tc.name,func(t *testing.T){
-			if got:=DashPath(path,tc.pattern,tc.phase,Identity());len(got)!=0{t.Fatalf("invalid dash input produced %d runs",len(got))}
-		})
-	}
-}
-
-func TestDashPathNativeCubicZeroLengthGapsRemainContinuous(t *testing.T) {
-	path := []Subpath{{
-		Points: []Point{{X: 0, Y: 0}, {X: 10, Y: 0}},
-		Segments: []PathSegment{{
-			Command: PathSegmentCubic,
-			Control1: Point{X: 0, Y: 5},
-			Control2: Point{X: 10, Y: 5},
-			End: Point{X: 10, Y: 0},
-		}},
-	}}
-	runs := DashPath(path, []float64{2, 0}, 0, Identity())
-	if len(runs) != 1 {
-		t.Fatalf("zero-length gaps split a native cubic into %d runs; want one continuous run: %+v", len(runs), runs)
-	}
-	if len(runs[0].Segments) < 2 {
-		t.Fatalf("continuous cubic run contains only %d segment(s); want multiple native cubic pieces: %+v", len(runs[0].Segments), runs[0])
-	}
-	for i, segment := range runs[0].Segments {
-		if segment.Command != PathSegmentCubic {
-			t.Fatalf("segment %d command = %v; zero-length gaps must preserve cubic geometry: %+v", i, segment.Command, segment)
-		}
-	}
-	if runs[0].Points[0] != (Point{X: 0, Y: 0}) ||
-		runs[0].Points[len(runs[0].Points)-1] != (Point{X: 10, Y: 0}) {
-		t.Fatalf("continuous run endpoints = %+v..%+v; want original cubic endpoints", runs[0].Points[0], runs[0].Points[len(runs[0].Points)-1])
-	}
-}
-
-func TestDashMetricCubicLengthIsScaleInvariant(t *testing.T) {
-	metric := newDashMetric(Identity())
-	p0 := Point{}
-	p1 := Point{X: 0, Y: 10}
-	p2 := Point{X: 10, Y: 10}
-	p3 := Point{X: 10, Y: 0}
-	const scale = 1e-10
-	large := metric.cubicLength(p0, p1, p2, p3, 1)
-	small := metric.cubicLength(
-		Point{X: p0.X * scale, Y: p0.Y * scale},
-		Point{X: p1.X * scale, Y: p1.Y * scale},
-		Point{X: p2.X * scale, Y: p2.Y * scale},
-		Point{X: p3.X * scale, Y: p3.Y * scale},
-		1,
-	)
-	rescaled := small / scale
-	if math.Abs(rescaled-large) > 1e-7*large {
-		t.Fatalf("cubic arc length changed under uniform coordinate scaling: large=%g, rescaled small=%g", large, rescaled)
-	}
-}
-
-func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
-	// Positive dash intervals below the geometric integration tolerance are
-	// still real intervals and must not be treated as zero-length entries.
-	for _, tc := range []struct {
-		name string
-		length float64
-		wantRuns int
-	}{
-		{name: "25_periods", length: 2.5e-11, wantRuns: 25},
-		{name: "50_periods", length: 5e-11, wantRuns: 50},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			start := Point{}
-			end := Point{X: tc.length}
-			path := []Subpath{{
-				Points: []Point{start, end},
-				Segments: []PathSegment{{
-					Command: PathSegmentCubic,
-					Control1: Point{X: tc.length / 3},
-					Control2: Point{X: 2 * tc.length / 3},
-					End: end,
-				}},
-			}}
-
-			runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
-			if len(runs) != tc.wantRuns {
-				if len(runs) > 0 {
-					last := runs[len(runs)-1]
-					t.Fatalf("tiny positive dash intervals produced %d runs; want %d; last run points=%d segments=%d start=%+v end=%+v", len(runs), tc.wantRuns, len(last.Points), len(last.Segments), last.Points[0], last.Segments[len(last.Segments)-1].End)
-				}
-				t.Fatalf("tiny positive dash intervals produced %d runs; want %d", len(runs), tc.wantRuns)
-			}
-			for i, run := range runs {
-				if len(run.Segments) == 0 || run.Segments[0].Command != PathSegmentCubic {
-					t.Fatalf("run %d did not preserve native cubic geometry: %+v", i, run)
-				}
-			}
-		})
-	}
-}
-
-func TestDashPathCarriesTinyDashPhaseAcrossNativeCubicSegments(t *testing.T) {
-	const firstLength = 2.525e-11
-	const secondLength = 2.475e-11
-	mid := Point{X: firstLength}
-	end := Point{X: firstLength + secondLength}
-	path := []Subpath{{
-		Points: []Point{{}, mid, end},
-		Segments: []PathSegment{
-			{
-				Command: PathSegmentCubic,
-				Control1: Point{X: firstLength / 3},
-				Control2: Point{X: 2 * firstLength / 3},
-				End: mid,
-			},
-			{
-				Command: PathSegmentCubic,
-				Control1: Point{X: firstLength + secondLength/3},
-				Control2: Point{X: firstLength + 2*secondLength/3},
-				End: end,
-			},
-		},
-	}}
-	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
-	if len(runs) != 50 {
-		t.Fatalf("tiny dash phase across adjacent cubics produced %d runs; want 50", len(runs))
-	}
-	// The segment boundary falls halfway through an on interval. That dash
-	// must remain one run containing native pieces from both source cubics.
-	foundCrossSegmentRun := false
-	for i, run := range runs {
-		if len(run.Segments) > 1 {
-			foundCrossSegmentRun = true
-			for j, segment := range run.Segments {
-				if segment.Command != PathSegmentCubic {
-					t.Fatalf("run %d segment %d lost native cubic geometry: %+v", i, j, segment)
-				}
-			}
-		}
-	}
-	if !foundCrossSegmentRun {
-		t.Fatal("no dash run remained continuous across the adjacent cubic boundary")
-	}
-}
-
-func TestDashPathPreservesSubPicometerNativeSegments(t *testing.T) {
-	const length = 5e-13
-	start := Point{}
-	end := Point{X: length}
-	paths := []Subpath{
-		{
-			Points: []Point{start, end},
-			Segments: []PathSegment{{Command: PathSegmentLine, End: end}},
-		},
-		{
-			Points: []Point{start, end},
-			Segments: []PathSegment{{
-				Command: PathSegmentCubic,
-				Control1: Point{X: length / 3},
-				Control2: Point{X: 2 * length / 3},
-				End: end,
-			}},
-		},
-	}
-
-	for i, path := range paths {
-		runs := DashPath([]Subpath{path}, []float64{1e-9, 1e-9}, 0, Identity())
-		if len(runs) != 1 {
-			t.Fatalf("path %d produced %d runs; want one retained segment: %+v", i, len(runs), runs)
-		}
-		if len(runs[0].Segments) != 1 || runs[0].Segments[0].Command != path.Segments[0].Command {
-			t.Fatalf("path %d segment was not preserved: %+v", i, runs[0].Segments)
-		}
-		if runs[0].Points[0] != start || runs[0].Segments[0].End != end {
-			t.Fatalf("path %d endpoints = %+v..%+v; want %+v..%+v", i, runs[0].Points[0], runs[0].Segments[0].End, start, end)
-		}
-	}
-}
-
-func TestDashPathPreservesSubNanometerNativeCubic(t *testing.T) {
-	const length = 5e-11
-	start := Point{}
-	end := Point{X: length}
-	path := []Subpath{{
-		Points: []Point{start, end},
-		Segments: []PathSegment{{
-			Command: PathSegmentCubic,
-			Control1: Point{X: length / 3},
-			Control2: Point{X: 2 * length / 3},
-			End: end,
-		}},
-	}}
-	runs := DashPath(path, []float64{1e-9, 1e-9}, 0, Identity())
-	if len(runs) != 1 {
-		t.Fatalf("tiny nonzero cubic produced %d dash runs; want one: %+v", len(runs), runs)
-	}
-	if len(runs[0].Segments) != 1 || runs[0].Segments[0].Command != PathSegmentCubic {
-		t.Fatalf("tiny cubic geometry was not retained: %+v", runs[0])
-	}
-	if runs[0].Points[0] != start || runs[0].Segments[0].End != end {
-		t.Fatalf("tiny cubic endpoints = %+v..%+v; want %+v..%+v", runs[0].Points[0], runs[0].Segments[0].End, start, end)
-	}
-}
-
-func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
-	start := Point{X: 0, Y: 0}
-	end := Point{X: 10, Y: 0}
-	path := []Subpath{{
-		Points: []Point{start, end},
-		Segments: []PathSegment{{
-			Command: PathSegmentCubic,
-			Control1: Point{X: 10.0 / 3, Y: 0},
-			Control2: Point{X: 20.0 / 3, Y: 0},
-			End: end,
-		}},
-		Closed: true,
-	}}
-
-	// The degenerate straight cubic is 10 units long and the closing edge
-	// adds another 10. With phase 2, the on interval spans the path seam.
-	runs := DashPath(path, []float64{6, 4}, 2, Identity())
-	if len(runs) != 2 {
-		t.Fatalf("closed cubic produced %d dash runs; want 2 with seam runs joined: %+v", len(runs), runs)
-	}
-	seam := runs[0]
-	if len(seam.Segments) != 2 {
-		t.Fatalf("seam run has %d native segments; want closing line plus initial cubic: %+v", len(seam.Segments), seam.Segments)
-	}
-	if seam.Segments[0].Command != PathSegmentLine || seam.Segments[1].Command != PathSegmentCubic {
-		t.Fatalf("seam run lost native command order: %+v", seam.Segments)
-	}
-	if math.Hypot(seam.Points[0].X-2, seam.Points[0].Y) > 1e-8 ||
-		math.Hypot(seam.Points[len(seam.Points)-1].X-4, seam.Points[len(seam.Points)-1].Y) > 1e-8 {
-		t.Fatalf("seam run endpoints = %+v..%+v; want approximately (2,0)..(4,0)", seam.Points[0], seam.Points[len(seam.Points)-1])
-	}
-	if seam.Segments[0].End != start || seam.Segments[1].End.X <= start.X {
-		t.Fatalf("seam run is not continuous through the closed-path origin: %+v", seam.Segments)
-	}
-}
-
-func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
-	surface,err:=raster.NewSurface(32,24);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	if err:=state.SetDash([]float64{5,3},0);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(2,18);err!=nil{t.Fatal(err)}
-	if err:=state.CurveTo(2,0,28,0,28,18);err!=nil{t.Fatal(err)}
-	runs:=DashPath(state.Path(),[]float64{5,3},0,Identity())
-	if len(runs)<2{t.Fatalf("expected multiple dash runs along cubic, got %d",len(runs))}
-	for i,run:=range runs{
-		if len(run.Segments)!=1||run.Segments[0].Command!=PathSegmentCubic{t.Fatalf("run %d did not preserve a cubic command: %+v",i,run.Segments)}
-		if len(run.Points)<2{t.Fatalf("run %d has no flattened geometry",i)}
-		segment:=run.Segments[0]
-		if segment.Control1==run.Points[0]&&segment.Control2==segment.End{t.Fatalf("run %d appears not to contain a real cubic segment: %+v",i,segment)}
-	}
-}
-
-func TestCubicParameterAtLengthRoundTripsCurvedArcDistances(t *testing.T) {
-	metric := newDashMetric(Matrix{A: 1.7, B: 0.35, C: -0.2, D: 0.8})
-	p0 := Point{X: -2, Y: 1}
-	p1 := Point{X: 3, Y: 12}
-	p2 := Point{X: 14, Y: -7}
-	p3 := Point{X: 18, Y: 4}
-	total := metric.cubicLength(p0, p1, p2, p3, 1)
-	for _, want := range []float64{0.01, 0.17, 0.37, 0.63, 0.91, 0.999} {
-		distance := metric.cubicLength(p0, p1, p2, p3, want)
-		got := cubicParameterAtLength(metric, p0, p1, p2, p3, distance, total)
-		if math.Abs(got-want) > 2e-7 {
-			t.Errorf("arc-distance round trip at parameter %g = %g (distance %g, total %g)", want, got, distance, total)
-		}
-	}
-}
-
-func TestCubicParameterAtLengthResolvesTinyRelativeDistances(t *testing.T) {
-	metric := newDashMetric(Identity())
-	p0 := Point{}
-	p1 := Point{X: 1.0 / 3}
-	p2 := Point{X: 2.0 / 3}
-	p3 := Point{X: 1}
-	const distance = 1e-14
-	got := cubicParameterAtLength(metric, p0, p1, p2, p3, distance, 1)
-	if math.Abs(got-distance) > distance*1e-3 {
-		t.Fatalf("tiny relative arc distance mapped to parameter %g, want %g", got, distance)
-	}
-}
-
-func TestCubicSubsegmentMatchesOriginalCurveInterval(t *testing.T) {
-	p0,p1,p2,p3:=Point{X:1,Y:2},Point{X:3,Y:14},Point{X:17,Y:14},Point{X:19,Y:2}
-	q0,q1,q2,q3:=cubicSubsegment(p0,p1,p2,p3,0.2,0.8)
-	cubicPoint:=func(a,b,c,d Point,t float64)Point{
-		u:=1-t
-		return Point{X:u*u*u*a.X+3*u*u*t*b.X+3*u*t*t*c.X+t*t*t*d.X,Y:u*u*u*a.Y+3*u*u*t*b.Y+3*u*t*t*c.Y+t*t*t*d.Y}
-	}
-	checks:=[]struct{name string;got,want Point}{
-		{name:"start",got:q0,want:cubicPoint(p0,p1,p2,p3,0.2)},
-		{name:"end",got:q3,want:cubicPoint(p0,p1,p2,p3,0.8)},
-		{name:"midpoint",got:cubicPoint(q0,q1,q2,q3,0.5),want:cubicPoint(p0,p1,p2,p3,0.5)},
-	}
-	for _,check:=range checks{
-		if math.Hypot(check.got.X-check.want.X,check.got.Y-check.want.Y)>1e-9{t.Fatalf("%s mismatch: got %+v want %+v",check.name,check.got,check.want)}
-	}
-}
-
-
-func TestConcatCTMRejectsOverflowWithoutChangingState(t *testing.T) {
-	surface, err := raster.NewSurface(4, 4)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	initial := Matrix{A: math.MaxFloat64, D: 1}
-	if err := state.SetCTM(initial); err != nil { t.Fatal(err) }
-	err = state.ConcatCTM(Matrix{A: 2, D: 1})
-	if !errors.Is(err, ErrInvalidNumber) {
-		t.Fatalf("ConcatCTM overflow error = %v; want ErrInvalidNumber", err)
-	}
-	if got := state.CTM(); got != initial {
-		t.Fatalf("CTM changed after rejected overflow: got %+v, want %+v", got, initial)
-	}
-}
-
-
-func TestFontMatrixValidationAndScaling(t *testing.T) {
-	base, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
-	if err != nil {
-		t.Fatal(err)
-	}
-	scaled, err := base.Scale(24)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if scaled.Name != "Helvetica" || math.Abs(scaled.Matrix.A-0.024) > 1e-15 || math.Abs(scaled.Matrix.D-0.024) > 1e-15 {
-		t.Fatalf("scaled font = %+v; want Helvetica with 0.024 diagonal matrix", scaled)
-	}
-	if base.Matrix != (Matrix{A: 0.001, D: 0.001}) {
-		t.Fatalf("Scale mutated source font matrix: %+v", base.Matrix)
-	}
-	if _, err := NewFont("", Identity()); err == nil {
-		t.Fatal("NewFont accepted an empty name")
-	}
-	if _, err := NewFont("Singular", Matrix{}); err == nil {
-		t.Fatal("NewFont accepted a singular matrix")
-	}
-	if _, err := base.Scale(0); !errors.Is(err, ErrInvalidNumber) {
-		t.Fatalf("zero font scale error = %v; want ErrInvalidNumber", err)
-	}
-	if _, err := base.Scale(math.Inf(1)); !errors.Is(err, ErrInvalidNumber) {
-		t.Fatalf("infinite font scale error = %v; want ErrInvalidNumber", err)
-	}
-}
-
-func TestGraphicsStateSavesAndRestoresSelectedFont(t *testing.T) {
-	surface, err := raster.NewSurface(4, 4)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := state.CurrentFont(); ok {
-		t.Fatal("new graphics state unexpectedly has a selected font")
-	}
-	helvetica, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetFont(helvetica); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Save(); err != nil {
-		t.Fatal(err)
-	}
-	courier, err := NewFont("Courier", Matrix{A: 0.001, D: 0.001})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetFont(courier); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Restore(); err != nil {
-		t.Fatal(err)
-	}
-	got, ok := state.CurrentFont()
-	if !ok || got != helvetica {
-		t.Fatalf("restored font = %+v, selected=%v; want %+v", got, ok, helvetica)
-	}
-}
-
-
-func TestSetCMYKConvertsAndValidatesColorants(t *testing.T) {
-	surface, err := raster.NewSurface(2, 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
 	tests := []struct {
 		name string
-		c, m, y, k float64
-		want color.RGBA
+		options Options
+		want []image.Point
 	}{
-		{name: "cyan", c: 1, want: color.RGBA{G: 255, B: 255, A: 255}},
-		{name: "magenta", m: 1, want: color.RGBA{R: 255, B: 255, A: 255}},
-		{name: "yellow", y: 1, want: color.RGBA{R: 255, G: 255, A: 255}},
-		{name: "black", k: 1, want: color.RGBA{A: 255}},
-		{name: "mixed", c: 0.25, m: 0.5, y: 0.75, k: 0.2, want: color.RGBA{R: 153, G: 102, B: 51, A: 255}},
-		{name: "white", want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if err := state.SetCMYK(test.c, test.m, test.y, test.k); err != nil {
-				t.Fatalf("SetCMYK: %v", err)
-			}
-			if err := state.MoveTo(0, 0); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.LineTo(1, 0); err != nil {
-				t.Fatal(err)
-			}
-			if err := state.Stroke(); err != nil {
-				t.Fatal(err)
-			}
-			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
-				t.Fatalf("stroke color = %+v, want %+v", got, test.want)
-			}
-		})
-	}
-	for _, invalid := range [][4]float64{
-		{-0.1, 0, 0, 0}, {0, 1.1, 0, 0}, {0, 0, math.NaN(), 0},
-		{0, 0, 0, math.Inf(1)},
-	} {
-		if err := state.SetCMYK(invalid[0], invalid[1], invalid[2], invalid[3]); !errors.Is(err, ErrInvalidNumber) {
-			t.Errorf("SetCMYK(%v) error = %v, want ErrInvalidNumber", invalid, err)
-		}
-	}
-	var nilState *State
-	if err := nilState.SetCMYK(0, 0, 0, 0); !errors.Is(err, ErrNilSurface) {
-		t.Fatalf("nil SetCMYK error = %v, want ErrNilSurface", err)
-	}
-}
-
-
-func TestCourierStringWidthUsesFontMatrix(t *testing.T) {
-	font, err := NewFont("Courier", Matrix{A: 0.024, B: 0.006, C: 0, D: 0.024})
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err := font.StringWidth([]byte("PostScript"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := Point{X: 144, Y: 36}
-	if math.Abs(got.X-want.X) > 1e-12 || math.Abs(got.Y-want.Y) > 1e-12 {
-		t.Fatalf("Courier StringWidth = %+v, want %+v", got, want)
-	}
-	empty, err := font.StringWidth(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if empty != (Point{}) {
-		t.Fatalf("empty Courier StringWidth = %+v, want zero vector", empty)
-	}
-	for _, name := range []string{"Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"} {
-		variant, err := NewFont(name, Matrix{A: 0.001, D: 0.001})
-		if err != nil {
-			t.Fatal(err)
-		}
-		width, err := variant.StringWidth([]byte("x"))
-		if err != nil || math.Abs(width.X-0.6) > 1e-12 {
-			t.Errorf("%s StringWidth = %+v, %v; want 0.6, nil", name, width, err)
-		}
-	}
-}
-
-func TestCourierStringWidthRejectsInvalidFontMatrices(t *testing.T) {
-	tests := []struct {
-		name string
-		matrix Matrix
-	}{
-		{name: "singular", matrix: Matrix{A: 0.001, D: 0}},
-		{name: "non-finite", matrix: Matrix{A: math.NaN(), D: 0.001}},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			font := Font{Name: "Courier", Matrix: test.matrix}
-			if _, err := font.StringWidth([]byte("A")); !errors.Is(err, ErrInvalidFontMatrix) && !errors.Is(err, ErrInvalidNumber) {
-				t.Fatalf("StringWidth error = %v, want invalid font matrix", err)
-			}
-		})
-	}
-}
-
-func TestAllHelveticaAndTimesFacesUseAFMMetrics(t *testing.T) {
-	tests := []struct { name string; want float64 }{
-		{"Helvetica", 0.667}, {"Helvetica-Bold", 0.722},
-		{"Helvetica-Oblique", 0.667}, {"Helvetica-BoldOblique", 0.722},
-		{"Times-Roman", 0.722}, {"Times-Bold", 0.722},
-		{"Times-Italic", 0.611}, {"Times-BoldItalic", 0.667},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			font, err := NewFont(test.name, Matrix{A: 0.001, D: 0.001})
-			if err != nil { t.Fatal(err) }
-			got, err := font.StringWidth([]byte("A"))
-			if err != nil { t.Fatal(err) }
-			if math.Abs(got.X-test.want) > 1e-12 || got.Y != 0 {
-				t.Fatalf("%s StringWidth(A) = %+v, want x=%v y=0", test.name, got, test.want)
-			}
-		})
-	}
-}
-
-func TestStandardFontASCIIStringWidthsUseAFMMetrics(t *testing.T) {
-	tests := []struct {
-		name string
-		text string
-		want float64
-	}{
-		{name: "Helvetica", text: "Hello", want: 2.278},
-		{name: "Times-Roman", text: "Hello", want: 2.222},
-		{name: "Helvetica empty", text: "", want: 0},
-		{name: "Times punctuation", text: "A!?", want: 1.499},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			fontName := test.name
-			if test.name == "Helvetica empty" { fontName = "Helvetica" }
-			if test.name == "Times punctuation" { fontName = "Times-Roman" }
-			font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
-			if err != nil { t.Fatal(err) }
-			got, err := font.StringWidth([]byte(test.text))
-			if err != nil { t.Fatal(err) }
-			if math.Abs(got.X-test.want) > 1e-12 || got.Y != 0 {
-				t.Fatalf("%s StringWidth(%q) = %+v, want x=%v y=0", fontName, test.text, got, test.want)
-			}
-		})
-	}
-}
-
-func TestStandardFontMetricsRejectUnsupportedEncoding(t *testing.T) {
-	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
-	if err != nil { t.Fatal(err) }
-	for _, data := range [][]byte{{0}, {127}, {0x80}, {0xff}} {
-		if _, err := font.StringWidth(data); !errors.Is(err, ErrUnsupportedFontMetrics) {
-			t.Errorf("StringWidth(%v) error = %v, want ErrUnsupportedFontMetrics", data, err)
-		}
-	}
-}
-
-func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
-	font, err := NewFont("Symbol", Matrix{A: 0.001, D: 0.001})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := font.StringWidth([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("Symbol StringWidth error = %v, want ErrUnsupportedFontMetrics", err)
-	}
-}
-
-
-func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
-    surface, err := raster.NewSurface(64, 32)
-    if err != nil { t.Fatal(err) }
-    state, err := NewState(surface)
-    if err != nil { t.Fatal(err) }
-    if err := state.SetCTM(Matrix{A:2, D:2, TX:3, TY:5}); err != nil { t.Fatal(err) }
-    font, err := NewFont("Helvetica", Matrix{A:0.01, D:0.01})
-    if err != nil { t.Fatal(err) }
-    if err := state.SetFont(font); err != nil { t.Fatal(err) }
-    if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
-    if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
-    source := []byte("A")
-    if err := state.Show(source); err != nil { t.Fatal(err) }
-    source[0] = 'B'
-    operations := state.TextOperations()
-    if len(operations) != 1 { t.Fatalf("text operation count = %d; want 1", len(operations)) }
-    operation := operations[0]
-    if operation.Text != "A" || operation.FontName != "Helvetica" {
-        t.Fatalf("recorded text operation = %+v; want original Helvetica A", operation)
-    }
-    if operation.Origin != (Point{X:5, Y:9}) { t.Fatalf("text origin = %+v; want device point (2,4)", operation.Origin) }
-    if operation.Matrix.A != 0.02 || operation.Matrix.D != 0.02 {
-        t.Fatalf("text matrix = %+v; want 0.02 diagonal", operation.Matrix)
-    }
-    if operation.Color != (color.RGBA{R:255, A:255}) { t.Fatalf("text color = %+v; want opaque red", operation.Color) }
-    position, err := state.TextPosition()
-    if err != nil { t.Fatal(err) }
-    if math.Abs(position.X-18.34) > 1e-9 || math.Abs(position.Y-9) > 1e-9 {
-        t.Fatalf("advanced text position = %+v; want (18.34,9)", position)
-    }
-    operations[0].Text = "mutated"
-    if got := state.TextOperations()[0].Text; got != "A" { t.Fatalf("mutating returned snapshot changed stored text: %q", got) }
-}
-
-
-func TestShowUsesCore14LigatureAFMAdvance(t *testing.T) {
-	for fontName, glyphs := range core14LigatureMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				surface, err := raster.NewSurface(32, 16)
-				if err != nil {
-					t.Fatal(err)
-				}
-				state, err := NewState(surface)
-				if err != nil {
-					t.Fatal(err)
-				}
-				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
-				if err != nil {
-					t.Fatal(err)
-				}
-				var encoding [256]string
-				encoding['X'] = glyphName
-				if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.MoveTo(1, 1); err != nil {
-					t.Fatal(err)
-				}
-				if err := state.Show([]byte{'X'}); err != nil {
-					t.Fatalf("Show(%q): %v", glyphName, err)
-				}
-				got, err := state.TextPosition()
-				if err != nil {
-					t.Fatal(err)
-				}
-				wantX := 1 + float64(want)*0.001
-				if math.Abs(got.X-wantX) > 1e-9 || math.Abs(got.Y-1) > 1e-9 {
-					t.Errorf("text position = %+v; want (%.3f,1)", got, wantX)
-				}
-			})
-		}
-	}
-}
-
-func TestCore14LigatureGlyphMetricsMatchAFM(t *testing.T) {
-	for fontName, glyphs := range core14LigatureMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
-				if err != nil {
-					t.Fatal(err)
-				}
-				var encoding [256]string
-				encoding['X'] = glyphName
-				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
-				if err != nil {
-					t.Fatalf("StringWidth(%q): %v", glyphName, err)
-				}
-				if got != (Point{X: float64(want) * 0.001}) {
-					t.Errorf("Core 14 %s advance for %s = %+v; want %.3f", fontName, glyphName, got, float64(want)*0.001)
-				}
-			})
-		}
-	}
-}
-
-// TestCore14ExtendedRomanGlyphMetricsMatchAFM verifies face-specific AFM
-// advances for extended Roman glyph names in StandardEncoding.
-// TestCore14StandardEncodingGlyphMetricsMatchAFM verifies AFM advances for
-// Unicode-mapped StandardEncoding symbols, punctuation, and diacritics.
-func TestCore14StandardEncodingGlyphMetricsMatchAFM(t *testing.T) {
-	for fontName, glyphs := range core14StandardEncodingMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
-				if err != nil { t.Fatal(err) }
-				var encoding [256]string
-				encoding['X'] = glyphName
-				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
-				if err != nil { t.Fatalf("StringWidth(%q): %v", glyphName, err) }
-				if got != (Point{X: float64(want)*0.001}) {
-					t.Errorf("Core 14 %s advance for %s = %+v; want %.3f", fontName, glyphName, got, float64(want)*0.001)
-				}
-			})
-		}
-	}
-}
-
-// TestShowUsesCore14StandardEncodingAFMAdvance verifies Show uses the exact
-// AFM advance while unsupported bitmap glyphs remain visible via fallback.
-func TestShowUsesCore14StandardEncodingAFMAdvance(t *testing.T) {
-	for fontName, glyphs := range core14StandardEncodingMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				surface, err := raster.NewSurface(32, 16)
-				if err != nil { t.Fatal(err) }
-				state, err := NewState(surface)
-				if err != nil { t.Fatal(err) }
-				font, err := NewFont(fontName, Matrix{A:0.001, D:0.001})
-				if err != nil { t.Fatal(err) }
-				var encoding [256]string
-				encoding['X'] = glyphName
-				if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
-				if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-				if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
-				position, err := state.TextPosition()
-				if err != nil { t.Fatal(err) }
-				wantX := 1 + float64(want)*0.001
-				if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
-					t.Errorf("text position = %+v; want (%.3f,1)", position, wantX)
-				}
-			})
-		}
-	}
-}
-
-func TestCore14ExtendedRomanGlyphMetricsMatchAFM(t *testing.T) {
-	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
-				if err != nil { t.Fatal(err) }
-				var encoding [256]string
-				encoding['X'] = glyphName
-				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
-				if err != nil { t.Fatalf("StringWidth(%q): %v", glyphName, err) }
-				if got != (Point{X: float64(want)*0.001}) {
-					t.Errorf("Core 14 %s advance for %s = %+v; want %.3f", fontName, glyphName, got, float64(want)*0.001)
-				}
-			})
-		}
-	}
-}
-
-// TestShowUsesCore14ExtendedRomanAFMAdvance verifies text positioning uses
-// the same explicit AFM metrics while raster painting keeps its fallback.
-func TestShowUsesCore14ExtendedRomanAFMAdvance(t *testing.T) {
-	for fontName, glyphs := range core14ExtendedRomanMetricAdvances {
-		for glyphName, want := range glyphs {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				surface, err := raster.NewSurface(32, 16)
-				if err != nil { t.Fatal(err) }
-				state, err := NewState(surface)
-				if err != nil { t.Fatal(err) }
-				font, err := NewFont(fontName, Matrix{A:0.001, D:0.001})
-				if err != nil { t.Fatal(err) }
-				var encoding [256]string
-				encoding['X'] = glyphName
-				if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
-				if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-				if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
-				position, err := state.TextPosition()
-				if err != nil { t.Fatal(err) }
-				wantX := 1 + float64(want)*0.001
-				if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
-					t.Errorf("text position = %+v; want (%.3f,1)", position, wantX)
-				}
-			})
-		}
-	}
-}
-
-func TestCore14AccentedGlyphMetricsMatchBaseGlyphs(t *testing.T) {
-	fontNames := []string{
-		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
-		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
-		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic",
-	}
-	for glyphName, baseCode := range latinAccentMetricCodes {
-		for _, fontName := range fontNames {
-			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
-				font, err := NewFont(fontName, Matrix{A: 1, D: 1})
-				if err != nil {
-					t.Fatal(err)
-				}
-				var encoded [256]string
-				encoded['X'] = glyphName
-				var base [256]string
-				base['X'] = string(rune(baseCode))
-				got, err := font.WithEncoding(encoded).StringWidth([]byte{'X'})
-				if err != nil {
-					t.Fatalf("StringWidth(%q): %v", glyphName, err)
-				}
-				want, err := font.WithEncoding(base).StringWidth([]byte{'X'})
-				if err != nil {
-					t.Fatalf("StringWidth(base %q): %v", string(baseCode), err)
-				}
-				if got != want {
-					t.Errorf("Core 14 %s advance for %s = %+v; want base %q advance %+v", fontName, glyphName, got, string(baseCode), want)
-				}
-			})
-		}
-	}
-}
-
-func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
-	surface, err := raster.NewSurface(64, 32)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var encoding [256]string
-	encoding['A'] = "uniD83DDE00"
-	encoding['B'] = "Aacute"
-	if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(1, 1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("AB")); err != nil {
-		t.Fatalf("Show Unicode-mappable glyph names: %v", err)
-	}
-	operations := state.TextOperations()
-	if len(operations) != 1 {
-		t.Fatalf("text operation count = %d; want 1", len(operations))
-	}
-	if operations[0].Text != "AB" || operations[0].Encoding['A'] != "uniD83DDE00" || operations[0].Encoding['B'] != "Aacute" {
-		t.Fatalf("recorded Unicode text operation lost its source encoding: %+v", operations[0])
-	}
-	if position, err := state.TextPosition(); err != nil {
-		t.Fatalf("TextPosition after Unicode fallback: %v", err)
-	} else if math.Abs(position.X-13.23) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
-		// The supplementary glyph uses '?' (556 units); Aacute uses the
-		// Helvetica A advance (667 units) even though its bitmap is a placeholder.
-		t.Fatalf("text position = %+v; want (13.23,1) after 556+667 AFM advances", position)
-	}
-}
-
-func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
-    surface, err := raster.NewSurface(8, 8)
-    if err != nil { t.Fatal(err) }
-    state, err := NewState(surface)
-    if err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); !errors.Is(err, ErrNoCurrentPoint) {
-        t.Fatalf("Show without position error = %v; want ErrNoCurrentPoint", err)
-    }
-    if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-        t.Fatalf("Show without selected font error = %v; want ErrUnsupportedFontMetrics", err)
-    }
-    font, err := NewFont("Helvetica", Matrix{A:0.001, D:0.001})
-    if err != nil { t.Fatal(err) }
-    if err := state.SetFont(font); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
-        t.Fatalf("Show unsupported encoding error = %v; want ErrUnsupportedFontMetrics", err)
-    }
-    if got := len(state.TextOperations()); got != 0 { t.Fatalf("failed Show recorded %d operations; want 0", got) }
-    var unknownEncoding [256]string
-    unknownEncoding['A'] = "notARealGlyph"
-    if err := state.SetFont(font.WithEncoding(unknownEncoding)); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-        t.Fatalf("Show unknown glyph name error = %v; want ErrUnsupportedFontMetrics", err)
-    }
-    if got := len(state.TextOperations()); got != 0 { t.Fatalf("unknown glyph Show recorded %d operations; want 0", got) }
-    position, err := state.TextPosition()
-    if err != nil { t.Fatal(err) }
-    if position != (Point{X:1, Y:1}) { t.Fatalf("failed Show advanced text position: %+v", position) }
-}
-
-func TestTextAndPathOperationsShareExecutionOrder(t *testing.T) {
-    surface, err := raster.NewSurface(16, 16)
-    if err != nil { t.Fatal(err) }
-    state, err := NewState(surface)
-    if err != nil { t.Fatal(err) }
-    if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-    if err := state.LineTo(5, 1); err != nil { t.Fatal(err) }
-    if err := state.Stroke(); err != nil { t.Fatal(err) }
-    font, err := NewFont("Courier", Matrix{A:0.01, D:0.01})
-    if err != nil { t.Fatal(err) }
-    if err := state.SetFont(font); err != nil { t.Fatal(err) }
-    if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
-    if err := state.MoveTo(1, 3); err != nil { t.Fatal(err) }
-    if err := state.LineTo(5, 3); err != nil { t.Fatal(err) }
-    if err := state.Stroke(); err != nil { t.Fatal(err) }
-    paints, texts := state.Operations(), state.TextOperations()
-    if len(paints) != 2 || len(texts) != 1 { t.Fatalf("paint/text counts = %d/%d; want 2/1", len(paints), len(texts)) }
-    if paints[0].Sequence != 0 || texts[0].Sequence != 1 || paints[1].Sequence != 2 {
-        t.Fatalf("display-list sequence = paint[%d,%d], text[%d]; want 0,2,1", paints[0].Sequence, paints[1].Sequence, texts[0].Sequence)
-    }
-}
-
-
-func TestShowRasterizesBitmapGlyphsAndPreservesAFMAdvance(t *testing.T) {
-	surface, err := raster.NewSurface(32, 24)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A:0.012, D:-0.012})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
-	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
-	painted := 0
-	for _, value := range surface.RGBA().Pix { if value != 0 { painted++ } }
-	if painted == 0 { t.Fatal("show did not rasterize any glyph pixels") }
-	position, err := state.TextPosition()
-	if err != nil { t.Fatal(err) }
-	if math.Abs(position.X-(2+667*0.012)) > 1e-9 || position.Y != 18 { t.Fatalf("text position after rasterization = %+v", position) }
-	if got := len(state.TextOperations()); got != 1 { t.Fatalf("text operation count = %d; want 1", got) }
-}
-
-func TestShowRasterizationHonorsClip(t *testing.T) {
-	surface, err := raster.NewSurface(32, 24)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Courier", Matrix{A:0.01, D:-0.01})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
-	if err := state.LineTo(4, 0); err != nil { t.Fatal(err) }
-	if err := state.LineTo(4, 4); err != nil { t.Fatal(err) }
-	if err := state.LineTo(0, 4); err != nil { t.Fatal(err) }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Clip(); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(0, 4); err != nil { t.Fatal(err) }
-	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
-	for y := 0; y < 24; y++ { for x := 0; x < 32; x++ {
-		pixel := surface.RGBA().RGBAAt(x,y)
-		if pixel.A != 0 && (x >= 4 || y >= 4) { t.Fatalf("glyph escaped clip at (%d,%d)", x,y) }
-	} }
-}
-
-func TestCourierStringWidthRejectsNonPrintableBytes(t *testing.T) {
-	font, err := NewFont("Courier", Matrix{A:0.001, D:0.001})
-	if err != nil { t.Fatal(err) }
-	if _, err := font.StringWidth([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("Courier StringWidth error = %v; want ErrUnsupportedFontMetrics", err)
-	}
-}
-
-
-func TestShowRasterizesCore14BoldAndItalicStyles(t *testing.T) {
-	renderGlyph := func(name string) []byte {
-		surface, err := raster.NewSurface(32, 24); if err != nil { t.Fatal(err) }
-		state, err := NewState(surface); if err != nil { t.Fatal(err) }
-		font, err := NewFont(name, Matrix{A:0.012, D:-0.012}); if err != nil { t.Fatal(err) }
-		if err := state.SetFont(font); err != nil { t.Fatal(err) }
-		if err := state.MoveTo(2,18); err != nil { t.Fatal(err) }
-		if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
-		return append([]byte(nil),surface.RGBA().Pix...)
-	}
-	regular,bold,italic := renderGlyph("Helvetica"),renderGlyph("Helvetica-Bold"),renderGlyph("Helvetica-Oblique")
-	if reflect.DeepEqual(regular,bold) { t.Fatal("bold face raster is identical to regular face") }
-	if reflect.DeepEqual(regular,italic) { t.Fatal("oblique face raster is identical to regular face") }
-	if reflect.DeepEqual(bold,italic) { t.Fatal("bold and oblique face rasters are identical") }
-}
-
-
-func TestDrawImagePackedGrayscaleSamples(t *testing.T){
- for _,tc:=range []struct{name string;bits int;data []byte;want []uint8}{{"8-bit",8,[]byte{0,255},[]uint8{0,255}},{"4-bit",4,[]byte{0x0f},[]uint8{0,255}},{"2-bit",2,[]byte{0x30},[]uint8{0,255}},{"1-bit",1,[]byte{0x40},[]uint8{0,255}}}{t.Run(tc.name,func(t *testing.T){
-  surface,err:=raster.NewSurface(2,1);if err!=nil{t.Fatal(err)};state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-  if err:=state.DrawImage(2,1,tc.bits,Identity(),tc.data);err!=nil{t.Fatal(err)}
-  for x,want:=range tc.want{if got:=surface.RGBA().RGBAAt(x,0);got.R!=want||got.A!=255{t.Fatalf("pixel %d=%+v want %d",x,got,want)}}
-  if !state.HasImages(){t.Fatal("image paint not tracked")}
- })}
-}
-func TestDrawImageRejectsInvalidSamplesAndMatrix(t *testing.T){
- surface,_:=raster.NewSurface(2,2);state,_:=NewState(surface)
- if err:=state.DrawImage(2,2,8,Matrix{A:2,D:2},[]byte{1});!errors.Is(err,ErrInvalidImageData){t.Fatalf("short data: %v",err)}
- if err:=state.DrawImage(1,1,8,Matrix{},[]byte{1});!errors.Is(err,ErrInvalidImageMatrix){t.Fatalf("singular matrix: %v",err)}
- if err:=state.DrawImage(1,1,3,Identity(),[]byte{1});!errors.Is(err,ErrUnsupportedImageBits){t.Fatalf("bits: %v",err)}
- if state.HasImages(){t.Fatal("invalid image marked as painted")}
-}
-
-
-func TestDrawImageComposesUserToImageMatrixWithCTM(t *testing.T){
- surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
- state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
- if err:=state.ConcatCTM(Matrix{A:2,D:2});err!=nil{t.Fatal(err)}
- if err:=state.DrawImage(2,2,8,Matrix{A:2,D:2},[]byte{0,255,128,255});err!=nil{t.Fatal(err)}
- if got:=surface.RGBA().RGBAAt(1,0);got.R!=255||got.A!=255{t.Fatalf("composed image pixel=%+v; want white",got)}
-}
-
-
-func TestDrawColorImageRendersInterleavedRGB(t *testing.T){
- surface,err:=raster.NewSurface(3,1);if err!=nil{t.Fatal(err)}
- state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
- if err:=state.DrawColorImage(3,1,Identity(),[]byte{255,0,0,0,255,0,0,0,255});err!=nil{t.Fatal(err)}
- want:=[]color.RGBA{{R:255,A:255},{G:255,A:255},{B:255,A:255}}
- for x,expected:=range want{if got:=surface.RGBA().RGBAAt(x,0);got!=expected{t.Fatalf("pixel %d=%+v want %+v",x,got,expected)}}
- if !state.HasImages(){t.Fatal("RGB image paint not tracked")}
-}
-
-
-func TestImageOperationsReturnDetachedPixelsAndPreserveSequence(t *testing.T) {
-	surface, err := raster.NewSurface(2, 1)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	if err := state.DrawImage(2, 1, 8, Identity(), []byte{0x20, 0x80}); err != nil { t.Fatal(err) }
-	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
-	if err := state.LineTo(1, 0); err != nil { t.Fatal(err) }
-	if err := state.Stroke(); err != nil { t.Fatal(err) }
-
-	operations := state.ImageOperations()
-	if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
-	if operations[0].Sequence >= state.Operations()[0].Sequence {
-		t.Fatalf("image sequence %d should precede later path sequence %d", operations[0].Sequence, state.Operations()[0].Sequence)
-	}
-	if got := operations[0].Pixels.RGBAAt(0, 0); got.R != 0x20 || got.A != 255 {
-		t.Fatalf("recorded first image pixel = %+v", got)
-	}
-	operations[0].Pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
-	again := state.ImageOperations()
-	if got := again[0].Pixels.RGBAAt(0, 0); got.R != 0x20 || got.A != 255 {
-		t.Fatalf("mutating returned image changed graphics state: %+v", got)
-	}
-}
-
-
-func TestAShowAppliesCharacterDisplacementBetweenGlyphs(t *testing.T) {
-	surface, err := raster.NewSurface(64, 32)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(10, 20); err != nil { t.Fatal(err) }
-	if err := state.AShow([]byte("AB"), 2, 2); err != nil { t.Fatal(err) }
-	operations := state.TextOperations()
-	if len(operations) != 2 || operations[0].Text != "A" || operations[1].Text != "B" {
-		t.Fatalf("ashow operations = %+v; want two ordered single-glyph runs", operations)
-	}
-	if operations[0].Origin != (Point{X: 10, Y: 20}) || math.Abs(operations[1].Origin.X-18.67) > 1e-9 || math.Abs(operations[1].Origin.Y-22) > 1e-9 {
-		t.Fatalf("ashow glyph origins = %+v, %+v; want (10,20), (18.67,22)", operations[0].Origin, operations[1].Origin)
-	}
-	position, err := state.TextPosition()
-	if err != nil { t.Fatal(err) }
-	if math.Abs(position.X-27.34) > 1e-9 || math.Abs(position.Y-24) > 1e-9 {
-		t.Fatalf("ashow final position = %+v; want (27.34,24)", position)
-	}
-}
-
-func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-	if err := state.AShow([]byte{'A', 0x80}, 1, 0); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("AShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
-	}
-	if len(state.TextOperations()) != 0 { t.Fatalf("failed AShow recorded %d glyphs", len(state.TextOperations())) }
-	position, err := state.TextPosition()
-	if err != nil { t.Fatal(err) }
-	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed AShow advanced position to %+v", position) }
-}
-
-
-func TestWidthShowAddsSpacingOnlyAfterSelectedCharacter(t *testing.T) {
-	surface, err := raster.NewSurface(64, 32)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(10, 20); err != nil { t.Fatal(err) }
-	if err := state.WidthShow([]byte("ABA"), 2, 1, 'A'); err != nil { t.Fatal(err) }
-	operations := state.TextOperations()
-	if len(operations) != 3 || operations[0].Text != "A" || operations[1].Text != "B" || operations[2].Text != "A" {
-		t.Fatalf("widthshow operations = %+v; want A, B, A", operations)
-	}
-	want := []Point{{X: 10, Y: 20}, {X: 18.67, Y: 21}, {X: 25.34, Y: 21}}
-	for i := range want {
-		if math.Abs(operations[i].Origin.X-want[i].X) > 1e-9 || math.Abs(operations[i].Origin.Y-want[i].Y) > 1e-9 {
-			t.Errorf("glyph %d origin = %+v; want %+v", i, operations[i].Origin, want[i])
-		}
-	}
-	position, err := state.TextPosition()
-	if err != nil { t.Fatal(err) }
-	if math.Abs(position.X-34.01) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
-		t.Fatalf("widthshow final position = %+v; want (34.01,22)", position)
-	}
-}
-
-func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
-	surface, err := raster.NewSurface(16, 16)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil { t.Fatal(err) }
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
-	if err := state.WidthShow([]byte{'A', 0x80}, 1, 0, 'A'); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("WidthShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
-	}
-	if len(state.TextOperations()) != 0 { t.Fatalf("failed WidthShow recorded %d glyphs", len(state.TextOperations())) }
-	position, err := state.TextPosition()
-	if err != nil { t.Fatal(err) }
-	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed WidthShow advanced position to %+v", position) }
-}
-
-
-// FontMatrix translation moves painted glyphs but must not change the
-// text cursor's advance. The translated origin is shared by all backends.
-func TestShowAppliesFontMatrixTranslationToGlyphOrigin(t *testing.T) {
-    surface, err := raster.NewSurface(64, 32)
-    if err != nil { t.Fatal(err) }
-    state, err := NewState(surface)
-    if err != nil { t.Fatal(err) }
-    font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01, TX: 2, TY: 3})
-    if err != nil { t.Fatal(err) }
-    if err := state.SetFont(font); err != nil { t.Fatal(err) }
-    if err := state.MoveTo(5, 6); err != nil { t.Fatal(err) }
-    if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
-    operations := state.TextOperations()
-    if len(operations) != 1 { t.Fatalf("text operation count = %d; want 1", len(operations)) }
-    if operations[0].Origin != (Point{X: 7, Y: 9}) {
-        t.Fatalf("glyph origin = %+v; want (7,9)", operations[0].Origin)
-    }
-    if operations[0].Matrix.TX != 0 || operations[0].Matrix.TY != 0 {
-        t.Fatalf("glyph linear matrix retained translation: %+v", operations[0].Matrix)
-    }
-    position, err := state.TextPosition()
-    if err != nil { t.Fatal(err) }
-    if math.Abs(position.X-11.67) > 1e-9 || math.Abs(position.Y-6) > 1e-9 {
-        t.Fatalf("text position = %+v; want (11.67,6), excluding FontMatrix translation", position)
-    }
-}
-
-func TestCore14FontAliasesUseExplicitMetricSubstitutions(t *testing.T) {
-	tests := []struct {
-		alias string
-		base  string
-	}{
-		{"NimbusSans-Regular", "Helvetica"},
-		{"NimbusSans-Bold", "Helvetica-Bold"},
-		{"NimbusSans-Italic", "Helvetica-Oblique"},
-		{"NimbusSans-BoldItalic", "Helvetica-BoldOblique"},
-		{"NimbusRoman-Regular", "Times-Roman"},
-		{"NimbusRoman-Bold", "Times-Bold"},
-		{"NimbusRoman-Italic", "Times-Italic"},
-		{"NimbusRoman-BoldItalic", "Times-BoldItalic"},
-		{"NimbusMonoPS-Regular", "Courier"},
-		{"NimbusMonoPS-Bold", "Courier-Bold"},
-		{"NimbusMonoPS-Italic", "Courier-Oblique"},
-		{"NimbusMonoPS-BoldItalic", "Courier-BoldOblique"},
-		{"ArialMT", "Helvetica"},
-		{"Arial-BoldMT", "Helvetica-Bold"},
-		{"Arial-ItalicMT", "Helvetica-Oblique"},
-		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
-		{"TimesNewRomanPSMT", "Times-Roman"},
-		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
-		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
-		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
-		{"CourierNewPSMT", "Courier"},
-		{"CourierNewPS-BoldMT", "Courier-Bold"},
-		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
-		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
+		{name: "page-local dpi", options: Options{DPI: 144}, want: []image.Point{{X: 40, Y: 80}, {X: 80, Y: 40}}},
+		{name: "width only preserves each page ratio", options: Options{Width: 100}, want: []image.Point{{X: 100, Y: 200}, {X: 100, Y: 50}}},
+		{name: "height only preserves each page ratio", options: Options{Height: 60}, want: []image.Point{{X: 30, Y: 60}, {X: 120, Y: 60}}},
+		{name: "explicit dimensions apply to each page", options: Options{Width: 64, Height: 48}, want: []image.Point{{X: 64, Y: 48}, {X: 64, Y: 48}}},
 	}
 	for _, tt := range tests {
-		t.Run(tt.alias, func(t *testing.T) {
-			got, ok := Core14BaseFont(tt.alias)
-			if !ok || got != tt.base {
-				t.Fatalf("Core14BaseFont(%q) = %q, %v; want %q, true", tt.alias, got, ok, tt.base)
+		t.Run(tt.name, func(t *testing.T) {
+			pages, info, err := RenderPages(source, tt.options)
+			if err != nil {
+				t.Fatalf("RenderPages: %v", err)
 			}
-			aliasFont, err := NewFont(tt.alias, Matrix{A: 0.01, D: 0.01})
-			if err != nil { t.Fatal(err) }
-			baseFont, err := NewFont(tt.base, Matrix{A: 0.01, D: 0.01})
-			if err != nil { t.Fatal(err) }
-			aliasWidth, err := aliasFont.StringWidth([]byte("AV 09"))
-			if err != nil { t.Fatal(err) }
-			baseWidth, err := baseFont.StringWidth([]byte("AV 09"))
-			if err != nil { t.Fatal(err) }
-			if aliasWidth != baseWidth {
-				t.Fatalf("alias width = %+v; base width = %+v", aliasWidth, baseWidth)
+			if len(pages) != 2 || info.Pages != 2 {
+				t.Fatalf("pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+			}
+			for index, page := range pages {
+				if got := page.Bounds().Size(); got != tt.want[index] {
+					t.Errorf("page %d size = %v; want %v", index+1, got, tt.want[index])
+				}
+				if got := page.RGBA().RGBAAt(tt.want[index].X/2, tt.want[index].Y/2).A; got != 255 {
+					t.Errorf("page %d center alpha = %d; want 255", index+1, got)
+				}
 			}
 		})
 	}
-	if _, ok := Core14BaseFont("SomeCustomFont"); ok {
-		t.Fatal("unknown font unexpectedly received a Core 14 substitution")
-	}
 }
 
 
-func TestFontEncodingRemapsGlyphMetricsAndRasterOutput(t *testing.T) {
-	surface, err := raster.NewSurface(80, 32)
-	if err != nil { t.Fatal(err) }
-	state, err := NewState(surface)
-	if err != nil { t.Fatal(err) }
-	font, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
-	if err != nil { t.Fatal(err) }
-	encoding := standardEncodingGlyphNames
-	encoding['A'] = "B"
-	font = font.WithEncoding(encoding)
-	if err := state.SetFont(font); err != nil { t.Fatal(err) }
-	if err := state.MoveTo(2, 25); err != nil { t.Fatal(err) }
-	width, err := font.StringWidth([]byte("A"))
-	if err != nil { t.Fatal(err) }
-	base, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
-	if err != nil { t.Fatal(err) }
-	want, err := base.StringWidth([]byte("B"))
-	if err != nil { t.Fatal(err) }
-	if width != want { t.Fatalf("custom-encoded width = %+v; want glyph B width %+v", width, want) }
-	if err := state.Show([]byte("A")); err != nil {
-		t.Fatal(err)
-	}
-	ops := state.TextOperations()
-	if len(ops) != 1 || ops[0].Text != "A" {
-		t.Fatalf("text operation = %+v; want original encoded byte retained", ops)
-	}
-
-	baselineSurface, err := raster.NewSurface(80, 32)
+func TestResizePageRegionPrecomputedSamplingMatchesReference(t *testing.T) {
+	source, err := raster.NewSurface(13, 11)
 	if err != nil {
 		t.Fatal(err)
 	}
-	baseline, err := NewState(baselineSurface)
-	if err != nil {
-		t.Fatal(err)
+	for y := 0; y < 11; y++ {
+		for x := 0; x < 13; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*17 + y*3), G: uint8(y*19 + x*5),
+				B: uint8(x*7 + y*11), A: uint8(40 + (x*13+y*9)%216),
+			})
+		}
 	}
-	baselineFont, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := baseline.SetFont(baselineFont); err != nil {
-		t.Fatal(err)
-	}
-	if err := baseline.MoveTo(2, 25); err != nil {
-		t.Fatal(err)
-	}
-	if err := baseline.Show([]byte("B")); err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
-		t.Fatal("custom-encoded A raster differs from StandardEncoding glyph B")
-	}
-}
 
-
-func TestFontScalePreservesCustomEncoding(t *testing.T) {
-	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
-	if err != nil {
-		t.Fatal(err)
-	}
-	encoding := font.Encoding
-	encoding['A'] = "B"
-	font = font.WithEncoding(encoding)
-
-	scaled, err := font.Scale(12)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if name, ok := scaled.GlyphName('A'); !ok || name != "B" {
-		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
-	}
-	if math.Abs(scaled.Matrix.A-0.012) > 1e-12 || math.Abs(scaled.Matrix.D-0.012) > 1e-12 {
-		t.Fatalf("scaled FontMatrix = %+v; want 0.012 diagonal", scaled.Matrix)
-	}
-	if name, ok := font.GlyphName('A'); !ok || name != "B" {
-		t.Fatalf("source font Encoding[A] changed: %q, %v", name, ok)
-	}
-}
-
-// TestShowUsesUnicodeFallbackForCustomGlyphNames protects the boundary between
-// document text semantics and the deliberately ASCII-only bitmap rasterizer.
-// Unicode-mappable glyphs retain their original encoding for vector backends,
-// while raster output uses the documented '?' placeholder and AFM advance.
-func TestShowUsesUnicodeFallbackForCustomGlyphNames(t *testing.T) {
-	for _, test := range []struct {
-		name string
-		glyph string
-		wantWidth float64
+	cases := []struct {
+		name   string
+		region image.Rectangle
+		target image.Point
 	}{
-		// Aacute has a known Core 14 AFM advance equal to Helvetica A (667).
-		// Supplementary glyphs without an explicit metric retain the '?' advance (556).
-		{name: "accented BMP glyph with known AFM metric", glyph: "Aacute", wantWidth: 6.67},
-		{name: "supplementary Unicode glyph using placeholder metric", glyph: "uniD83DDE00", wantWidth: 5.56},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(32, 24)
-			if err != nil { t.Fatal(err) }
-			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			font, err := NewFont("Helvetica", Matrix{A: 0.01, D: -0.01})
-			if err != nil { t.Fatal(err) }
-			encoding := font.Encoding
-			encoding['A'] = test.glyph
-			font = font.WithEncoding(encoding)
-			if err := state.SetFont(font); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
-			width, err := font.StringWidth([]byte("A"))
-			if err != nil { t.Fatalf("StringWidth(%q): %v", test.glyph, err) }
-			if math.Abs(width.X-test.wantWidth) > 1e-9 || width.Y != 0 {
-				t.Fatalf("width for %s = %+v; want (%.2f, 0)", test.glyph, width, test.wantWidth)
-			}
-			if err := state.Show([]byte("A")); err != nil { t.Fatalf("Show(%q): %v", test.glyph, err) }
-			operations := state.TextOperations()
-			if len(operations) != 1 || operations[0].Text != "A" || !operations[0].EncodingSet || operations[0].Encoding['A'] != test.glyph {
-				t.Fatalf("text operation did not preserve original glyph mapping: %+v", operations)
-			}
-			painted := false
-			for _, value := range surface.RGBA().Pix { if value != 0 { painted = true; break } }
-			if !painted { t.Fatal("Unicode fallback did not paint the raster placeholder") }
-		})
+		{name: "offset_fractional_downsample", region: image.Rect(2, 1, 12, 10), target: image.Pt(7, 6)},
+		{name: "offset_fractional_upscale", region: image.Rect(1, 2, 11, 9), target: image.Pt(17, 13)},
+		{name: "single_row", region: image.Rect(3, 4, 12, 5), target: image.Pt(19, 3)},
+		{name: "single_column", region: image.Rect(6, 1, 7, 10), target: image.Pt(4, 15)},
 	}
-}
-
-// TestShowSupportsCore14MetricAliases verifies that the raster painter uses
-// the same canonical Core 14 face as StringWidth for recognized aliases.
-func TestShowSupportsCore14MetricAliases(t *testing.T) {
-	tests := []struct { name, base string }{
-		{"ArialMT", "Helvetica"},
-		{"Arial-BoldMT", "Helvetica-Bold"},
-		{"Arial-ItalicMT", "Helvetica-Oblique"},
-		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
-		{"TimesNewRomanPSMT", "Times-Roman"},
-		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
-		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
-		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
-		{"CourierNewPSMT", "Courier"},
-		{"CourierNewPS-BoldMT", "Courier-Bold"},
-		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
-		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(64, 24)
-			if err != nil { t.Fatal(err) }
-			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			font, err := NewFont(test.name, Matrix{A: 0.01, D: -0.01})
-			if err != nil { t.Fatal(err) }
-			if err := state.SetFont(font); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
-			if err := state.Show([]byte("A")); err != nil {
-				t.Fatalf("Show with alias %q (base %q): %v", test.name, test.base, err)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cropped, err := raster.NewSurface(tc.region.Dx(), tc.region.Dy())
+			if err != nil {
+				t.Fatal(err)
 			}
-			operations := state.TextOperations()
-			if len(operations) != 1 || operations[0].FontName != test.name {
-				t.Fatalf("text operation = %+v; want original alias %q retained", operations, test.name)
+			for y := tc.region.Min.Y; y < tc.region.Max.Y; y++ {
+				for x := tc.region.Min.X; x < tc.region.Max.X; x++ {
+					cropped.RGBA().SetRGBA(x-tc.region.Min.X, y-tc.region.Min.Y, source.RGBA().RGBAAt(x, y))
+				}
+			}
+			want, err := resizePageSurface(cropped, tc.target, int64(tc.target.X)*int64(tc.target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := resizePageRegion(source, tc.region, tc.target, int64(tc.target.X)*int64(tc.target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got.RGBA().Pix, want.RGBA().Pix) {
+				t.Fatal("precomputed region resampling differs from crop-then-resize reference")
 			}
 		})
 	}
 }
 
-// Nested gsave/grestore must restore the CTM used for subsequent glyphs while
-// preserving the text cursor's already-computed device-space position.
-func TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore(t *testing.T) {
-	surface, err := raster.NewSurface(64, 40)
+func BenchmarkResizePageSurfaceScenarios(b *testing.B) {
+	source, err := raster.NewSurface(2048, 2048)
 	if err != nil {
-		t.Fatal(err)
+		b.Fatalf("NewSurface: %v", err)
 	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetFont(font); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(5, 20); err != nil {
-		t.Fatal(err)
+	pixels := source.RGBA().Pix
+	for i := 0; i < len(pixels); i += 4 {
+		pixels[i] = uint8(i)
+		pixels[i+1] = uint8(i >> 3)
+		pixels[i+2] = uint8(i >> 5)
+		pixels[i+3] = 255
 	}
 
-	if err := state.Save(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.ConcatCTM(Matrix{A: 2, D: 2}); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Save(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetCTM(Matrix{A: 1, B: 0.5, C: 0.25, D: 3, TX: 10, TY: -4}); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("A")); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Restore(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("B")); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Restore(); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Show([]byte("C")); err != nil {
-		t.Fatal(err)
-	}
-
-	operations := state.TextOperations()
-	if len(operations) != 3 {
-		t.Fatalf("text operation count = %d; want 3", len(operations))
-	}
-	wantMatrices := []Matrix{
-		{A: 0.01, B: 0.005, C: 0.0025, D: 0.03},
-		{A: 0.02, D: 0.02},
-		{A: 0.01, D: 0.01},
-	}
-	wantOrigins := []Point{
-		{X: 5, Y: 20},
-		{X: 11.67, Y: 23.335},
-		{X: 25.01, Y: 23.335},
-	}
-	for i, operation := range operations {
-		if operation.Matrix != wantMatrices[i] {
-			t.Errorf("glyph %q matrix = %+v; want %+v", operation.Text, operation.Matrix, wantMatrices[i])
-		}
-		if math.Abs(operation.Origin.X-wantOrigins[i].X) > 1e-9 ||
-			math.Abs(operation.Origin.Y-wantOrigins[i].Y) > 1e-9 {
-			t.Errorf("glyph %q origin = %+v; want %+v", operation.Text, operation.Origin, wantOrigins[i])
-		}
-	}
-	position, err := state.TextPosition()
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Helvetica's C glyph advances 722/1000 em, unlike A and B.
-	// The final cursor therefore ends at 25.01 + 7.22 = 32.23.
-	if math.Abs(position.X-32.23) > 1e-9 || math.Abs(position.Y-23.335) > 1e-9 {
-		t.Fatalf("final text position = %+v; want (32.23,23.335)", position)
-	}
-	if got := state.GraphicsStateDepth(); got != 0 {
-		t.Fatalf("graphics state depth = %d; want 0", got)
-	}
-}
-
-func TestDashPathCarriesTinyDashPhaseAcrossLineAndCubicSegments(t *testing.T) {
-	const firstLength = 2.525e-11
-	const secondLength = 2.475e-11
-	mid := Point{X: firstLength}
-	end := Point{X: firstLength + secondLength}
-	path := []Subpath{{
-		Points: []Point{{}, mid, end},
-		Segments: []PathSegment{
-			{Command: PathSegmentLine, End: mid},
-			{
-				Command: PathSegmentCubic,
-				Control1: Point{X: firstLength + secondLength/3},
-				Control2: Point{X: firstLength + 2*secondLength/3},
-				End: end,
-			},
-		},
-	}}
-	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
-	if len(runs) != 50 {
-		t.Fatalf("tiny dash phase across line and cubic produced %d runs; want 50", len(runs))
-	}
-
-	// The line/cubic boundary falls halfway through an on interval. The
-	// corresponding run must retain both native command types.
-	foundCrossSegmentRun := false
-	for i, run := range runs {
-		if len(run.Segments) < 2 {
-			continue
-		}
-		hasLine, hasCubic := false, false
-		for j, segment := range run.Segments {
-			switch segment.Command {
-			case PathSegmentLine:
-				hasLine = true
-			case PathSegmentCubic:
-				hasCubic = true
-			default:
-				t.Fatalf("run %d segment %d has unexpected command %q", i, j, segment.Command)
-			}
-		}
-		if hasLine && hasCubic {
-			foundCrossSegmentRun = true
-			break
-		}
-	}
-	if !foundCrossSegmentRun {
-		t.Fatal("no dash run remained continuous across the line/cubic boundary")
-	}
-}
-
-func TestDashPathCarriesPhaseAcrossCurvedCubicsUnderShearedCTM(t *testing.T) {
-	ctm := Matrix{A: 1.7, B: 0.35, C: -0.2, D: 0.8}
-	metric := newDashMetric(ctm)
-	transform := func(p Point) Point {
-		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
-	}
-
-	// Both cubics are genuinely curved and meet with a continuous tangent.
-	p0 := Point{}
-	p1 := Point{X: 2e-12, Y: 4e-12}
-	p2 := Point{X: 6e-12, Y: 7e-12}
-	p3 := Point{X: 1e-11, Y: 1e-11}
-	p4 := Point{X: 1.4e-11, Y: 1.3e-11}
-	p5 := Point{X: 1.8e-11, Y: 1.2e-11}
-	p6 := Point{X: 2.2e-11, Y: 1e-11}
-	firstLength := metric.cubicLength(transform(p0), transform(p1), transform(p2), transform(p3), 1)
-	secondLength := metric.cubicLength(transform(p3), transform(p4), transform(p5), transform(p6), 1)
-	if firstLength <= 1e-12 || secondLength <= 1e-12 {
-		t.Fatalf("test curves unexpectedly short: first=%g second=%g", firstLength, secondLength)
-	}
-
-	const period = 1e-12
-	// Arrange for the join to occur one quarter-period into an on interval.
-	phase := math.Mod(period-math.Mod(firstLength, period)+period/4, period)
-	path := []Subpath{{
-		Points: []Point{transform(p0), transform(p3), transform(p6)},
-		Segments: []PathSegment{
-			{Command: PathSegmentCubic, Control1: transform(p1), Control2: transform(p2), End: transform(p3)},
-			{Command: PathSegmentCubic, Control1: transform(p4), Control2: transform(p5), End: transform(p6)},
-		},
-	}}
-	runs := DashPath(path, []float64{period / 2, period / 2}, phase, ctm)
-	if len(runs) < 2 {
-		t.Fatalf("curved sheared path produced %d runs; want multiple tiny dash runs", len(runs))
-	}
-
-	foundCrossSegmentRun := false
-	for i, run := range runs {
-		if len(run.Segments) < 2 {
-			continue
-		}
-		allCubic := true
-		for j, segment := range run.Segments {
-			if segment.Command != PathSegmentCubic {
-				t.Fatalf("run %d segment %d lost native cubic geometry: %+v", i, j, segment)
-			}
-		}
-		if allCubic {
-			foundCrossSegmentRun = true
-			break
-		}
-	}
-	if !foundCrossSegmentRun {
-		t.Fatal("dash interval was not preserved across the curved cubic join under a sheared CTM")
-	}
-	if math.IsNaN(secondLength) || math.IsInf(secondLength, 0) {
-		t.Fatalf("second transformed cubic length is not finite: %g", secondLength)
-	}
-}
-
-func TestDashPathMergesCurvedRunsAcrossClosedSeamUnderShearedCTM(t *testing.T) {
-	ctm := Matrix{A: 1.4, B: 0.3, C: -0.25, D: 0.9}
-	metric := newDashMetric(ctm)
-	transform := func(p Point) Point {
-		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
-	}
-
-	p0 := Point{X: 1e-11, Y: 2e-11}
-	p1 := Point{X: 4e-12, Y: 7e-12}
-	p2 := Point{X: -3e-12, Y: 7e-12}
-	p3 := Point{X: -8e-12, Y: 1e-11}
-	p4 := Point{X: -1.2e-11, Y: 1.3e-11}
-	p5 := Point{X: -4e-12, Y: 1.8e-11}
-
-	device := [6]Point{
-		transform(p0), transform(p1), transform(p2),
-		transform(p3), transform(p4), transform(p5),
-	}
-	firstLength := metric.cubicLength(device[0], device[1], device[2], device[3], 1)
-	secondLength := metric.cubicLength(device[3], device[4], device[5], device[0], 1)
-	closingLength := metric.lineLength(device[0], device[0])
-	// The second cubic returns to the initial point, so this closed contour
-	// has no extra closing chord. Keep the explicit zero closing length here
-	// to make the perimeter calculation's topology unambiguous.
-	perimeter := firstLength + secondLength + closingLength
-	if !finite(perimeter) || perimeter <= 0 {
-		t.Fatalf("invalid transformed closed-curve perimeter: %g", perimeter)
-	}
-
-	// The perimeter ends one quarter-period into an on interval. Since the
-	// initial phase is also on, the first and last dash pieces must be joined.
-	const periods = 20.25
-	period := perimeter / periods
-	subpath := Subpath{
-		Points: []Point{device[0], device[3], device[0]},
-		Segments: []PathSegment{
-			{Command: PathSegmentCubic, Control1: device[1], Control2: device[2], End: device[3]},
-			{Command: PathSegmentCubic, Control1: device[4], Control2: device[5], End: device[0]},
-		},
-		Closed: true,
-	}
-	runs := DashPath([]Subpath{subpath}, []float64{period / 2, period / 2}, 0, ctm)
-	if len(runs) != 20 {
-		t.Fatalf("closed curved path produced %d dash runs; want 20 after joining the seam-crossing run", len(runs))
-	}
-
-	seamRun := runs[0]
-	if len(seamRun.Segments) < 2 {
-		t.Fatalf("seam-crossing run has %d native segments; want closing and initial cubic pieces", len(seamRun.Segments))
-	}
-	for i, segment := range seamRun.Segments {
-		if segment.Command != PathSegmentCubic {
-			t.Fatalf("seam run segment %d lost native cubic geometry: %+v", i, segment)
-		}
-	}
-	// The merged run is ordered from the final piece of the returning
-	// cubic (ending at the seam) into the initial piece of the first cubic.
-	if seamRun.Segments[0].End != device[0] ||
-		seamRun.Segments[len(seamRun.Segments)-1].End == device[3] {
-		t.Fatalf("seam run did not preserve both sides of the closed cubic seam: %+v", seamRun.Segments)
-	}
-	if seamRun.Closed {
-		t.Fatal("a partial dash crossing the seam was incorrectly marked as a fully closed subpath")
-	}
-}
-
-func TestDashPathMergesClosedSingleCubicSeamWithinOneCurve(t *testing.T) {
-	ctm := Matrix{A: 1.25, B: 0.2, C: -0.15, D: 0.85}
-	metric := newDashMetric(ctm)
-	transform := func(p Point) Point {
-		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
-	}
-	p0 := Point{X: 2e-11, Y: 1e-11}
-	p1 := Point{X: 9e-12, Y: 2.4e-11}
-	p2 := Point{X: -8e-12, Y: 2.1e-11}
-	p3 := p0
-	device0, device1, device2 := transform(p0), transform(p1), transform(p2)
-	length := metric.cubicLength(device0, device1, device2, transform(p3), 1)
-	if !finite(length) || length <= 0 {
-		t.Fatalf("invalid closed cubic length: %g", length)
-	}
-
-	// The cubic is a single closed loop. Its start/end seam lies within the
-	// same geometric curve, rather than between two source path segments.
-	const periods = 12.25
-	period := length / periods
-	subpath := Subpath{
-		Points: []Point{device0, transform(p3)},
-		Segments: []PathSegment{{
-			Command: PathSegmentCubic,
-			Control1: device1,
-			Control2: device2,
-			End: transform(p3),
-		}},
-		Closed: true,
-	}
-	runs := DashPath([]Subpath{subpath}, []float64{period / 2, period / 2}, 0, ctm)
-	if len(runs) != 12 {
-		t.Fatalf("closed single-cubic path produced %d dash runs; want 12 after seam merging", len(runs))
-	}
-	seamRun := runs[0]
-	if len(seamRun.Segments) < 2 {
-		t.Fatalf("seam-crossing run retained %d cubic pieces; want both sides of the curve seam", len(seamRun.Segments))
-	}
-	for i, segment := range seamRun.Segments {
-		if segment.Command != PathSegmentCubic {
-			t.Fatalf("seam run segment %d lost native cubic geometry: %+v", i, segment)
-		}
-	}
-	if seamRun.Closed {
-		t.Fatal("partial dash crossing the cubic seam was incorrectly marked as a fully closed path")
-	}
-	if seamRun.Points[0] == seamRun.Points[len(seamRun.Points)-1] {
-		t.Fatal("partial seam-crossing run retained a duplicate seam endpoint")
-	}
-}
-
-
-func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
-	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
-	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
-	for _,value:=range []float64{0,-1,math.NaN(),math.Inf(1)} { if err:=state.SetMiterLimit(value);!errors.Is(err,ErrInvalidMiterLimit){t.Errorf("SetMiterLimit(%v) error = %v",value,err)} }
-	if err:=state.SetMiterLimit(2);err!=nil{t.Fatal(err)}
-	if err:=state.MoveTo(1,8);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(6,3);err!=nil{t.Fatal(err)}
-	if err:=state.LineTo(11,8);err!=nil{t.Fatal(err)}
-	if err:=state.Stroke();err!=nil{t.Fatal(err)}
-	ops:=state.Operations();if len(ops)!=1||ops[0].MiterLimit!=2{t.Fatalf("recorded miter limit = %+v; want 2",ops)}
-}
-
-
-func TestMiterLimitFallsBackToBevelWhenExceeded(t *testing.T) {
-	surface, err := raster.NewSurface(17, 12)
-	if err != nil {
-		t.Fatal(err)
-	}
-	state, err := NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineWidth(4); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetLineJoin(0); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.SetMiterLimit(1); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.MoveTo(3, 8); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(8, 3); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.LineTo(13, 8); err != nil {
-		t.Fatal(err)
-	}
-	if err := state.Stroke(); err != nil {
-		t.Fatal(err)
-	}
-	if painted := surface.RGBA().RGBAAt(8, 1).A != 0; painted {
-		t.Fatal("miter extending beyond the configured limit was not beveled")
-	}
-}
-
-
-// TestImageOperationsRetainSourceColorSpace verifies that decoding to RGBA does
-// not erase the original PostScript image color-space distinction.
-func TestImageOperationsRetainSourceColorSpace(t *testing.T) {
-	matrix := Matrix{A: 1, D: 1}
-	newState := func(t *testing.T) *State {
-		t.Helper()
-		surface, err := raster.NewSurface(2, 2)
-		if err != nil {
-			t.Fatal(err)
-		}
-		state, err := NewState(surface)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return state
-	}
-
-	gray := newState(t)
-	if err := gray.DrawImage(1, 1, 8, matrix, []byte{0x80}); err != nil {
-		t.Fatal(err)
-	}
-	grayOps := gray.ImageOperations()
-	if len(grayOps) != 1 || grayOps[0].ColorSpace != ImageColorSpaceGray {
-		t.Fatalf("grayscale image operation = %#v; want DeviceGray source metadata", grayOps)
-	}
-
-	rgb := newState(t)
-	if err := rgb.DrawColorImage(1, 1, matrix, []byte{0x80, 0x40, 0x20}); err != nil {
-		t.Fatal(err)
-	}
-	rgbOps := rgb.ImageOperations()
-	if len(rgbOps) != 1 || rgbOps[0].ColorSpace != ImageColorSpaceRGB {
-		t.Fatalf("RGB image operation = %#v; want DeviceRGB source metadata", rgbOps)
-	}
-
-	mask := newState(t)
-	if err := mask.DrawImageMask(1, 1, true, matrix, []byte{0x80}); err != nil {
-		t.Fatal(err)
-	}
-	maskOps := mask.ImageOperations()
-	if len(maskOps) != 1 || maskOps[0].ColorSpace != ImageColorSpaceRGB {
-		t.Fatalf("imagemask operation = %#v; want RGB paint-color metadata", maskOps)
-	}
-
-	grayOps[0].ColorSpace = ImageColorSpaceUnknown
-	if got := gray.ImageOperations()[0].ColorSpace; got != ImageColorSpaceGray {
-		t.Fatalf("mutating returned image metadata changed stored operation to %v", got)
-	}
-}
-
-
-func TestImageDecodeMapsGrayAndRGBSamples(t *testing.T) {
-	matrix := Identity()
-	graySurface, err := raster.NewSurface(1, 1)
-	if err != nil { t.Fatal(err) }
-	gray, err := NewState(graySurface)
-	if err != nil { t.Fatal(err) }
-	if err := gray.DrawImageWithDecode(1, 1, 8, matrix, []byte{0}, []float64{1, 0}); err != nil {
-		t.Fatal(err)
-	}
-	if got := graySurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 255 || got.A != 255 {
-		t.Fatalf("inverted grayscale pixel = %+v; want opaque white", got)
-	}
-
-	rgbSurface, err := raster.NewSurface(1, 1)
-	if err != nil { t.Fatal(err) }
-	rgb, err := NewState(rgbSurface)
-	if err != nil { t.Fatal(err) }
-	decode := []float64{1, 0, 0, 1, 0.25, 0.75}
-	if err := rgb.DrawColorImageBitsWithDecode(1, 1, 8, matrix, []byte{0, 255, 128}, decode); err != nil {
-		t.Fatal(err)
-	}
-	if got := rgbSurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 128 || got.A != 255 {
-		t.Fatalf("decoded RGB pixel = %+v; want {255 255 128 255}", got)
-	}
-}
-
-func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
-	for _, decode := range [][]float64{
-		{0, 1, 0, 1},
-		{0, math.NaN()},
-		{0, math.Inf(1)},
+	for _, benchmark := range []struct {
+		name   string
+		target image.Point
+	}{
+		{name: "same_size_copy", target: image.Pt(2048, 2048)},
+		{name: "half_size_downsample", target: image.Pt(1024, 1024)},
+		{name: "fractional_upscale", target: image.Pt(3072, 3072)},
 	} {
-		surface, err := raster.NewSurface(1, 1)
-		if err != nil { t.Fatal(err) }
-		state, err := NewState(surface)
-		if err != nil { t.Fatal(err) }
-		if err := state.DrawImageWithDecode(1, 1, 8, Identity(), []byte{0x80}, decode); !errors.Is(err, ErrInvalidImageDecode) {
-			t.Fatalf("Decode %v error = %v; want ErrInvalidImageDecode", decode, err)
-		}
-		if got := len(state.ImageOperations()); got != 0 {
-			t.Fatalf("invalid Decode recorded %d image operations; want none", got)
+		b.Run(benchmark.name, func(b *testing.B) {
+			b.SetBytes(int64(benchmark.target.X) * int64(benchmark.target.Y) * 4)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := resizePageSurface(source, benchmark.target, raster.DefaultMaxPixels); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkResizePageRegionSameSizeCopy(b *testing.B) {
+	source, err := raster.NewSurface(2048, 2048)
+	if err != nil {
+		b.Fatalf("NewSurface: %v", err)
+	}
+	region := image.Rect(256, 192, 1792, 1728)
+	for i := 0; i < len(source.RGBA().Pix); i += 4 {
+		source.RGBA().Pix[i+3] = 255
+	}
+
+	b.SetBytes(int64(region.Dx()) * int64(region.Dy()) * 4)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := resizePageRegion(source, region, region.Size(), raster.DefaultMaxPixels); err != nil {
+			b.Fatal(err)
 		}
 	}
 }
- 
-// Raster output must distinguish an accented glyph from its unaccented base.
-func TestRenderEPSAccentedGlyphRasterizesDiacritic(t *testing.T) {
-	renderGlyph := func(glyphName string) *raster.Surface {
+
+func BenchmarkResizePageRegionDirectVsCrop(b *testing.B) {
+	source, err := raster.NewSurface(1024, 1024)
+	if err != nil {
+		b.Fatalf("NewSurface: %v", err)
+	}
+	for y := 0; y < 1024; y++ {
+		for x := 0; x < 1024; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{R: 80, G: 120, B: 200, A: 255})
+		}
+	}
+	region := image.Rect(128, 96, 896, 928)
+	target := image.Pt(512, 554)
+
+	b.Run("direct-region", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(target.X * target.Y * 4))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if _, err := resizePageRegion(source, region, target, 0); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+
+	b.Run("crop-then-resize", func(b *testing.B) {
+		b.ReportAllocs()
+		b.SetBytes(int64(target.X * target.Y * 4))
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			cropped, err := raster.NewSurface(region.Dx(), region.Dy())
+			if err != nil {
+				b.Fatal(err)
+			}
+			for y := region.Min.Y; y < region.Max.Y; y++ {
+				for x := region.Min.X; x < region.Max.X; x++ {
+					cropped.RGBA().SetRGBA(x-region.Min.X, y-region.Min.Y, source.RGBA().RGBAAt(x, y))
+				}
+			}
+			if _, err := resizePageSurface(cropped, target, 0); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+}
+
+func TestResizePageRegionMatchesCropThenResize(t *testing.T) {
+	source, err := raster.NewSurface(5, 4)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 5; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(20 + x*31), G: uint8(10 + y*47),
+				B: uint8(5 + x*13 + y*17), A: uint8(80 + x*20 + y*9),
+			})
+		}
+	}
+	region := image.Rect(1, 1, 5, 4)
+	cropped, err := raster.NewSurface(region.Dx(), region.Dy())
+	if err != nil {
+		t.Fatalf("NewSurface crop: %v", err)
+	}
+	for y := region.Min.Y; y < region.Max.Y; y++ {
+		for x := region.Min.X; x < region.Max.X; x++ {
+			cropped.RGBA().SetRGBA(x-region.Min.X, y-region.Min.Y, source.RGBA().RGBAAt(x, y))
+		}
+	}
+	want, err := resizePageSurface(cropped, image.Pt(7, 6), 42)
+	if err != nil {
+		t.Fatalf("resizePageSurface reference: %v", err)
+	}
+	got, err := resizePageRegion(source, region, image.Pt(7, 6), 42)
+	if err != nil {
+		t.Fatalf("resizePageRegion: %v", err)
+	}
+	if !bytes.Equal(got.RGBA().Pix, want.RGBA().Pix) {
+		t.Fatalf("direct region resampling differs from crop-then-resize")
+	}
+}
+
+func TestResizePageRegionAcceptsSinglePixelRegion(t *testing.T) {
+	source, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().SetRGBA(1, 1, color.RGBA{R: 40, G: 80, B: 120, A: 255})
+
+	got, err := resizePageRegion(source, image.Rect(1, 1, 2, 2), image.Pt(1, 1), 1)
+	if err != nil {
+		t.Fatalf("resizePageRegion single-pixel region: %v", err)
+	}
+	if size := got.Bounds().Size(); size != (image.Point{X: 1, Y: 1}) {
+		t.Fatalf("single-pixel output size = %v; want 1x1", size)
+	}
+	if pixel := got.RGBA().RGBAAt(0, 0); pixel != (color.RGBA{R: 40, G: 80, B: 120, A: 255}) {
+		t.Fatalf("single-pixel output = %+v; want source pixel", pixel)
+	}
+}
+
+func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
+	source, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	for _, region := range []image.Rectangle{
+		image.Rectangle{},
+		image.Rect(-1, 0, 2, 2),
+		image.Rect(1, 0, 4, 2),
+		{Min: image.Pt(2, 1), Max: image.Pt(1, 2)},
+	} {
+		if _, err := resizePageRegion(source, region, image.Pt(2, 2), 4); !errors.Is(err, ErrInvalidOptions) {
+			t.Errorf("resizePageRegion(%v) error = %v; want ErrInvalidOptions", region, err)
+		}
+	}
+	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 6); err != nil {
+		t.Errorf("same-size region resize at exact pixel limit: %v", err)
+	}
+	if _, err := resizePageRegion(source, image.Rect(0, 0, 3, 2), image.Pt(3, 2), 5); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Errorf("same-size region resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
+
+func TestResizePageSurfaceSameSizeCopiesPixelsExactly(t *testing.T) {
+	source, err := raster.NewSurface(7, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 5; y++ {
+		for x := 0; x < 7; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*23 + y*7), G: uint8(y*31 + x*3),
+				B: uint8(x*11 + y*13), A: uint8(30 + (x*17+y*9)%226),
+			})
+		}
+	}
+	got, err := resizePageSurface(source, image.Pt(7, 5), 35)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got.RGBA().Pix, source.RGBA().Pix) {
+		t.Fatal("same-size resize changed source pixels")
+	}
+	got.RGBA().Pix[0] ^= 0xff
+	if got.RGBA().Pix[0] == source.RGBA().Pix[0] {
+		t.Fatal("same-size resize aliases source pixel storage")
+	}
+}
+
+func TestResizePageRegionSameSizeCopiesOffsetCropExactly(t *testing.T) {
+	source, err := raster.NewSurface(9, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 7; y++ {
+		for x := 0; x < 9; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*19 + y*5), G: uint8(y*29 + x*7),
+				B: uint8(x*13 + y*17), A: uint8(40 + (x*11+y*15)%216),
+			})
+		}
+	}
+	region := image.Rect(2, 1, 8, 6)
+	got, err := resizePageRegion(source, region, region.Size(), int64(region.Dx()*region.Dy()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < region.Dy(); y++ {
+		for x := 0; x < region.Dx(); x++ {
+			want := source.RGBA().RGBAAt(region.Min.X+x, region.Min.Y+y)
+			if pixel := got.RGBA().RGBAAt(x, y); pixel != want {
+				t.Fatalf("pixel (%d,%d) = %+v; want exact source pixel %+v", x, y, pixel, want)
+			}
+		}
+	}
+	got.RGBA().Pix[0] ^= 0xff
+	if got.RGBA().Pix[0] == source.RGBA().Pix[source.RGBA().PixOffset(region.Min.X, region.Min.Y)] {
+		t.Fatal("same-size crop aliases source pixel storage")
+	}
+}
+
+func TestResizePageSurfacePrecomputedSamplingMatchesReference(t *testing.T) {
+	source, err := raster.NewSurface(13, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 11; y++ {
+		for x := 0; x < 13; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*17 + y*3), G: uint8(y*19 + x*5),
+				B: uint8(x*7 + y*11), A: uint8(40 + (x*13+y*9)%216),
+			})
+		}
+	}
+
+	reference := func(target image.Point) *image.RGBA {
 		t.Helper()
-		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 40\n" +
-			"/Helvetica findfont dup /Encoding get dup 65 /" + glyphName + " put pop " +
-			"10 scalefont setfont 8 8 moveto (A) show\n%%EOF\n")
-		surface, _, err := Render(source, Options{})
-		if err != nil { t.Fatalf("Render %s: %v", glyphName, err) }
-		return surface
+		dst := image.NewRGBA(image.Rect(0, 0, target.X, target.Y))
+		src := source.RGBA()
+		sw, sh := src.Bounds().Dx(), src.Bounds().Dy()
+		dw, dh := target.X, target.Y
+		for y := 0; y < dh; y++ {
+			sy := (float64(y)+0.5)*float64(sh)/float64(dh) - 0.5
+			if sy < 0 {
+				sy = 0
+			}
+			if sy > float64(sh-1) {
+				sy = float64(sh - 1)
+			}
+			y0 := int(math.Floor(sy))
+			y1 := minRenderInt(y0+1, sh-1)
+			fy := sy - float64(y0)
+			for x := 0; x < dw; x++ {
+				sx := (float64(x)+0.5)*float64(sw)/float64(dw) - 0.5
+				if sx < 0 {
+					sx = 0
+				}
+				if sx > float64(sw-1) {
+					sx = float64(sw - 1)
+				}
+				x0 := int(math.Floor(sx))
+				x1 := minRenderInt(x0+1, sw-1)
+				fx := sx - float64(x0)
+				p00 := src.PixOffset(x0, y0)
+				p10 := src.PixOffset(x1, y0)
+				p01 := src.PixOffset(x0, y1)
+				p11 := src.PixOffset(x1, y1)
+				out := dst.PixOffset(x, y)
+				for channel := 0; channel < 4; channel++ {
+					top := float64(src.Pix[p00+channel])*(1-fx) + float64(src.Pix[p10+channel])*fx
+					bottom := float64(src.Pix[p01+channel])*(1-fx) + float64(src.Pix[p11+channel])*fx
+					value := top*(1-fy) + bottom*fy
+					if value < 0 {
+						value = 0
+					}
+					if value > 255 {
+						value = 255
+					}
+					dst.Pix[out+channel] = uint8(math.Round(value))
+				}
+			}
+		}
+		return dst
 	}
-	countInk := func(surface *raster.Surface) int {
-		count := 0
-		for _, alpha := range surface.RGBA().Pix[3::4] { if alpha != 0 { count++ } }
-		return count
+
+	for _, target := range []image.Point{
+		image.Pt(1, 1),
+		image.Pt(7, 6),
+		image.Pt(17, 13),
+		image.Pt(19, 3),
+		image.Pt(4, 15),
+	} {
+		t.Run(fmt.Sprintf("%dx%d", target.X, target.Y), func(t *testing.T) {
+			got, err := resizePageSurface(source, target, int64(target.X)*int64(target.Y))
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := reference(target)
+			if !bytes.Equal(got.RGBA().Pix, want.Pix) {
+				t.Fatalf("precomputed surface resampling differs from reference for target %v", target)
+			}
+		})
 	}
-	baseInk, accentedInk := countInk(renderGlyph("A")), countInk(renderGlyph("Aacute"))
-	if accentedInk <= baseInk {
-		t.Fatalf("Aacute raster ink = %d pixels; want more than base A (%d)", accentedInk, baseInk)
+}
+
+func TestResizePageSurfacePreservesPremultipliedAlphaEdges(t *testing.T) {
+	source, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	source.RGBA().SetRGBA(0, 0, color.RGBA{R: 200, G: 40, B: 20, A: 255})
+	// A transparent pixel must contain zero premultiplied color channels.
+	source.RGBA().SetRGBA(1, 0, color.RGBA{})
+
+	resized, err := resizePageSurface(source, image.Pt(4, 1), 4)
+	if err != nil {
+		t.Fatalf("resizePageSurface: %v", err)
+	}
+	if got := resized.Bounds().Size(); got != (image.Point{X: 4, Y: 1}) {
+		t.Fatalf("resized dimensions = %v; want 4x1", got)
+	}
+
+	for _, x := range []int{1, 2} {
+		got := resized.RGBA().RGBAAt(x, 0)
+		if got.A == 0 {
+			t.Fatalf("pixel %d unexpectedly became fully transparent", x)
+		}
+		if got.R == 0 || got.G == 0 || got.B == 0 {
+			t.Errorf("pixel %d lost premultiplied source color: %+v", x, got)
+		}
+		if got.R != uint8(math.Round(float64(got.A)*200/255)) ||
+			got.G != uint8(math.Round(float64(got.A)*40/255)) ||
+			got.B != uint8(math.Round(float64(got.A)*20/255)) {
+			t.Errorf("pixel %d channels = %+v; want color proportional to alpha (no dark/colored fringe)", x, got)
+		}
+	}
+	if got := resized.RGBA().RGBAAt(3, 0); got != (color.RGBA{}) {
+		t.Fatalf("last pixel = %+v; want transparent black", got)
+	}
+}
+
+func TestResizePageSurfaceEnforcesMaxPixels(t *testing.T) {
+	source, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 4); err != nil {
+		t.Fatalf("resize at exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(2, 2), 3); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 8); err != nil {
+		t.Fatalf("resize at larger exact pixel limit: %v", err)
+	}
+	if _, err := resizePageSurface(source, image.Pt(4, 2), 7); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("larger resize above pixel limit error = %v; want raster.ErrImageTooLarge", err)
 	}
 }
 
 
-// Array-show raster positions are expressed in PostScript user space, while
-// image pixels have a top-left origin. The EPS baseline at y=20 therefore
-// appears around pixel row 80 on this 100-point page.
-func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
+func TestRenderPagesEnforcesMaxPixelsOnSharedCanvas(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 100 100\n" +
+		"%%EndComments\n" +
+		"%%Page: portrait 1\n" +
+		"%%PageBoundingBox: 0 0 20 40\n" +
+		"newpath 0 0 moveto 20 0 lineto 20 40 lineto 0 40 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: landscape 2\n" +
+		"%%PageBoundingBox: 0 0 40 20\n" +
+		"newpath 0 0 moveto 40 0 lineto 40 20 lineto 0 20 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	// Each delivered page is 20x20, but the shared interpreter canvas must
+	// cover the 100x100 document bounding box at the maximum page-local scale.
+	options := Options{Width: 20, Height: 20, MaxPixels: 10000}
+	pages, _, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages at exact shared-canvas pixel limit: %v", err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("RenderPages returned %d pages; want 2", len(pages))
+	}
+	for index, page := range pages {
+		if got := page.Bounds().Size(); got != image.Pt(20, 20) {
+			t.Errorf("page %d dimensions = %v; want 20x20", index+1, got)
+		}
+	}
+
+	options.MaxPixels = 9999
+	if _, _, err := RenderPages(source, options); !errors.Is(err, raster.ErrImageTooLarge) {
+		t.Fatalf("RenderPages below shared-canvas pixel limit error = %v; want raster.ErrImageTooLarge", err)
+	}
+}
+
+func TestRenderPDFPagesKeepImageXObjectsPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] <ffffffff> image
+showpage
+2 2 8 [1 0 0 -1 0 2] <00000000> image
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+
+	pdf := output.Bytes()
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	imageSamples := func(pageObject int) []byte {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := bytes.Index(page, []byte("/XObject << /Im1 "))
+		if resourceAt < 0 {
+			t.Fatalf("page object %d has no page-local /Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, scanErr := fmt.Sscanf(string(page[resourceAt:]), "/XObject << /Im1 %d 0 R", &imageObject); scanErr != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, scanErr)
+		}
+		body := objectBody(imageObject)
+		if !bytes.Contains(body, []byte("/Subtype /Image")) ||
+			!bytes.Contains(body, []byte("/ColorSpace /DeviceGray")) ||
+			!bytes.Contains(body, []byte("/Width 2 /Height 2")) {
+			t.Fatalf("page %d image object %d has unexpected dictionary: %s", pageObject, imageObject, body)
+		}
+		lengthAt := bytes.Index(body, []byte("/Length "))
+		if lengthAt < 0 {
+			t.Fatalf("image object %d has no stream length", imageObject)
+		}
+		var streamLength int
+		if _, scanErr := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); scanErr != nil || streamLength < 0 {
+			t.Fatalf("parse image object %d stream length: length=%d err=%v", imageObject, streamLength, scanErr)
+		}
+		streamAt := bytes.Index(body, []byte("stream\n"))
+		if streamAt < 0 {
+			t.Fatalf("image object %d has no stream", imageObject)
+		}
+		streamAt += len("stream\n")
+		if streamLength > len(body)-streamAt {
+			t.Fatalf("image object %d stream length %d exceeds object body", imageObject, streamLength)
+		}
+		reader, readErr := zlib.NewReader(bytes.NewReader(body[streamAt : streamAt+streamLength]))
+		if readErr != nil {
+			t.Fatalf("open image object %d Flate stream: %v", imageObject, readErr)
+		}
+		samples, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode image object %d samples: %v", imageObject, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close image object %d stream: %v", imageObject, closeErr)
+		}
+		return samples
+	}
+
+	firstSamples := imageSamples(3)
+	secondSamples := imageSamples(5)
+	if !bytes.Equal(firstSamples, []byte{255, 255, 255, 255}) {
+		t.Errorf("first page PDF image samples = %v; want four white grayscale samples", firstSamples)
+	}
+	if !bytes.Equal(secondSamples, []byte{0, 0, 0, 0}) {
+		t.Errorf("second page PDF image samples = %v; want four black grayscale samples", secondSamples)
+	}
+	if bytes.Equal(firstSamples, secondSamples) {
+		t.Fatal("PDF pages unexpectedly share identical image samples for different source images")
+	}
+}
+
+func BenchmarkResizePageRegionScenarios(b *testing.B) {
+	benchmarks := []struct {
+		name   string
+		source image.Point
+		region image.Rectangle
+		target image.Point
+	}{
+		{
+			name:   "full_downsample",
+			source: image.Pt(2048, 2048),
+			region: image.Rect(0, 0, 2048, 2048),
+			target: image.Pt(1024, 1024),
+		},
+		{
+			name:   "offset_crop_downsample",
+			source: image.Pt(2048, 2048),
+			region: image.Rect(256, 192, 1792, 1728),
+			target: image.Pt(768, 768),
+		},
+		{
+			name:   "fractional_ratio_upscale",
+			source: image.Pt(640, 480),
+			region: image.Rect(37, 29, 603, 451),
+			target: image.Pt(1131, 843),
+		},
+	}
+
+	for _, benchmark := range benchmarks {
+		b.Run(benchmark.name, func(b *testing.B) {
+			source, err := raster.NewSurface(benchmark.source.X, benchmark.source.Y)
+			if err != nil {
+				b.Fatal(err)
+			}
+			pixels := source.RGBA().Pix
+			for i := 0; i < len(pixels); i += 4 {
+				pixels[i] = uint8(i)
+				pixels[i+1] = uint8(i >> 3)
+				pixels[i+2] = uint8(i >> 5)
+				pixels[i+3] = 255
+			}
+
+			b.SetBytes(int64(benchmark.target.X) * int64(benchmark.target.Y) * 4)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := resizePageRegion(source, benchmark.region, benchmark.target, raster.DefaultMaxPixels); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+
+
+func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) {
+	renderPage := func(sample color.NRGBA) ([]byte, color.NRGBA, color.NRGBA) {
+		t.Helper()
+		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		pixels.Set(0, 0, sample)
+		operation := graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1},
+		}
+		svg, err := renderSVGDocumentWithViewport(
+			[]paintEvent{{sequence: 1, image: &operation}}, 1, 1, "", 1,
+		)
+		if err != nil {
+			t.Fatalf("render SVG image resource: %v", err)
+		}
+		if err := xml.Unmarshal(svg, new(struct{})); err != nil {
+			t.Fatalf("SVG document is not well-formed XML: %v", err)
+		}
+
+		const marker = `href="data:image/png;base64,`
+		start := strings.Index(string(svg), marker)
+		if start < 0 {
+			t.Fatalf("SVG has no embedded PNG image: %s", svg)
+		}
+		start += len(marker)
+		end := strings.IndexByte(string(svg[start:]), '"')
+		if end < 0 {
+			t.Fatalf("SVG embedded PNG data URI is unterminated: %s", svg)
+		}
+		payload, err := base64.StdEncoding.DecodeString(string(svg[start : start+end]))
+		if err != nil {
+			t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+		}
+		embedded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG embedded PNG: %v", err)
+		}
+		if got := embedded.Bounds().Size(); got != (image.Point{X: 1, Y: 1}) {
+			t.Fatalf("embedded PNG size = %v; want 1x1", got)
+		}
+		got := color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA)
+		// Compare against the same PNG encode/decode path applied directly to
+		// the source image. Converting a premultiplied RGBA pixel to NRGBA
+		// exposes a 16-bit unpremultiplication result, while PNG stores 8-bit
+		// channels and may round that result by one or more channel values.
+		var sourcePNG bytes.Buffer
+		if err := png.Encode(&sourcePNG, pixels); err != nil {
+			t.Fatalf("encode source image PNG baseline: %v", err)
+		}
+		sourceImage, err := png.Decode(bytes.NewReader(sourcePNG.Bytes()))
+		if err != nil {
+			t.Fatalf("decode source image PNG baseline: %v", err)
+		}
+		want := color.NRGBAModel.Convert(sourceImage.At(0, 0)).(color.NRGBA)
+		return payload, got, want
+	}
+
+	first := color.NRGBA{R: 220, G: 90, B: 30, A: 128}
+	second := color.NRGBA{R: 20, G: 170, B: 230, A: 64}
+	firstPayload, firstGot, firstWant := renderPage(first)
+	secondPayload, secondGot, secondWant := renderPage(second)
+
+	if firstGot != firstWant {
+		t.Errorf("first page embedded pixel = %+v; want source image RGBA %+v", firstGot, firstWant)
+	}
+	if secondGot != secondWant {
+		t.Errorf("second page embedded pixel = %+v; want source image RGBA %+v", secondGot, secondWant)
+	}
+	if bytes.Equal(firstPayload, secondPayload) {
+		t.Fatal("different page-local RGBA image samples produced identical embedded PNG resources")
+	}
+}
+
+
+func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T) {
+	samples := []color.NRGBA{
+		{R: 230, G: 70, B: 15, A: 128},
+		{R: 25, G: 160, B: 215, A: 64},
+	}
+	operations := make([]graphics.ImageOperation, len(samples))
+	events := make([]paintEvent, len(samples))
+	wantSamples := make([]color.NRGBA, len(samples))
+	for index, sample := range samples {
+		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		pixels.Set(0, 0, sample)
+		wantSamples[index] = color.NRGBAModel.Convert(pixels.At(0, 0)).(color.NRGBA)
+		operations[index] = graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1, TX: float64(index)},
+		}
+		events[index] = paintEvent{sequence: uint64(index + 1), image: &operations[index]}
+	}
+
+	svg, err := renderSVGDocumentWithViewport(events, 2, 1, "", 1)
+	if err != nil {
+		t.Fatalf("render SVG image resources: %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svg))
+	var svgSamples []color.NRGBA
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		var href string
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local == "href" {
+				href = attribute.Value
+				break
+			}
+		}
+		const prefix = "data:image/png;base64,"
+		if !strings.HasPrefix(href, prefix) {
+			t.Fatalf("SVG image href = %q; want embedded PNG", href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG PNG data URI: %v", decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode embedded SVG PNG: %v", decodeErr)
+		}
+		svgSamples = append(svgSamples, color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA))
+	}
+	if len(svgSamples) != len(samples) {
+		t.Fatalf("SVG image count = %d; want %d", len(svgSamples), len(samples))
+	}
+	for index, want := range wantSamples {
+		if svgSamples[index] != want {
+			t.Errorf("SVG image %d sample = %+v; want %+v", index, svgSamples[index], want)
+		}
+	}
+
+	_, _, resources, err := pdfContentOrderedWithImages(events, 2, 1, 2, 1)
+	if err != nil {
+		t.Fatalf("build PDF image resources: %v", err)
+	}
+	if len(resources) != len(samples) {
+		t.Fatalf("PDF image resource count = %d; want %d", len(resources), len(samples))
+	}
+	for index, want := range wantSamples {
+		resource := resources[index]
+		if !bytes.Equal(resource.RGB, []byte{want.R, want.G, want.B}) {
+			t.Errorf("PDF image %d RGB = %v; want [%d %d %d]", index, resource.RGB, want.R, want.G, want.B)
+		}
+		if !bytes.Equal(resource.Alpha, []byte{want.A}) {
+			t.Errorf("PDF image %d alpha = %v; want [%d]", index, resource.Alpha, want.A)
+		}
+	}
+}
+
+
+func TestRenderEPSLevelTwoRGBProcedureImageAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 1 1\n" +
+		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { <00ff80> } put " +
+		"dup /Decode [1 0 0 1 0.25 0.75] put image\n%%EOF\n")
+	want := color.RGBA{R: 255, G: 255, B: 128, A: 255}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG(procedure-backed Level 2 image): %v", err) }
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	if got := color.RGBAModel.Convert(decodedPNG.At(0, 0)).(color.RGBA); got != want { t.Fatalf("PNG pixel = %+v; want %+v", got, want) }
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil { t.Fatalf("RenderJPEG(procedure-backed Level 2 image): %v", err) }
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil { t.Fatalf("decode JPEG: %v", err) }
+	gotJPEG := color.RGBAModel.Convert(decodedJPEG.At(0, 0)).(color.RGBA)
+	for channel, pair := range [][2]uint8{{gotJPEG.R, want.R}, {gotJPEG.G, want.G}, {gotJPEG.B, want.B}} {
+		delta := int(pair[0]) - int(pair[1])
+		if delta < -5 || delta > 5 { t.Errorf("JPEG channel %d = %d; want %d ±5", channel, pair[0], pair[1]) }
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG(procedure-backed Level 2 image): %v", err) }
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF { break }
+		if tokenErr != nil { t.Fatalf("decode SVG XML: %v", tokenErr) }
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" { continue }
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" { continue }
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) { t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value) }
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil { t.Fatalf("decode SVG embedded PNG data URI: %v", err) }
+			break
+		}
+		if embeddedPNG != nil { break }
+	}
+	if embeddedPNG == nil { t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String()) }
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil { t.Fatalf("decode SVG embedded PNG: %v", err) }
+	if got := color.RGBAModel.Convert(svgImage.At(0, 0)).(color.RGBA); got != want { t.Fatalf("SVG embedded pixel = %+v; want %+v", got, want) }
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF(procedure-backed Level 2 image): %v", err) }
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples)) }
+	if !bytes.Equal(pdfSamples[0], []byte{255, 255, 128}) { t.Fatalf("PDF decoded RGB samples = %v; want [255 255 128]", pdfSamples[0]) }
+}
+
+func TestRenderEPSLevelTwoRGBImageDecodeAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 1 1\n" +
+		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource <00ff80> put " +
+		"dup /Decode [1 0 0 1 0.25 0.75] put image\n%%EOF\n")
+	want := color.RGBA{R: 255, G: 255, B: 128, A: 255}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(Level 2 Decode image): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	if got := color.RGBAModel.Convert(decodedPNG.At(0, 0)).(color.RGBA); got != want {
+		t.Fatalf("PNG decoded pixel = %+v; want %+v", got, want)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(Level 2 Decode image): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF { break }
+		if tokenErr != nil { t.Fatalf("decode SVG XML: %v", tokenErr) }
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" { continue }
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" { continue }
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) { t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value) }
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil { t.Fatalf("decode SVG embedded PNG data URI: %v", err) }
+			break
+		}
+		if embeddedPNG != nil { break }
+	}
+	if embeddedPNG == nil { t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String()) }
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil { t.Fatalf("decode SVG embedded PNG: %v", err) }
+	if got := color.RGBAModel.Convert(svgImage.At(0, 0)).(color.RGBA); got != want {
+		t.Fatalf("SVG embedded pixel = %+v; want %+v", got, want)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(Level 2 Decode image): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples)) }
+	if !bytes.Equal(pdfSamples[0], []byte{255, 255, 128}) {
+		t.Fatalf("PDF decoded RGB samples = %v; want [255 255 128]", pdfSamples[0])
+	}
+}
+
+// xshow, yshow and xyshow must retain each glyph's independently displaced
+// origin when a real EPS program is serialized by both vector backends.
+func TestRenderVectorBackendsPreserveArrayShowGlyphOrigins(t *testing.T) {
 	tests := []struct {
 		name       string
 		operator   string
 		array      string
-		secondMinX int
-		secondMaxX int
+		svgSecond  string
+		pdfSecond  string
+	}{
+		{
+			name: "xshow", operator: "xshow", array: "[2 3]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 80.000000)",
+			pdfSecond: "18.670000 80.000000 Tm",
+		},
+		{
+			name: "yshow", operator: "yshow", array: "[2 3]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 16.670000 78.000000)",
+			pdfSecond: "16.670000 78.000000 Tm",
+		},
+		{
+			name: "xyshow", operator: "xyshow", array: "[2 1 3 2]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 79.000000)",
+			pdfSecond: "18.670000 79.000000 Tm",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"/Helvetica findfont 10 scalefont setfont 10 20 moveto (AB) " +
+				test.array + " " + test.operator + "\n%%EOF\n")
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s: %v", test.operator, err)
+			}
+			svg := svgOutput.String()
+			if got := strings.Count(svg, "<text "); got != 2 {
+				t.Fatalf("SVG glyph count = %d; want 2: %s", got, svg)
+			}
+			for _, glyph := range []string{">A</text>", ">B</text>"} {
+				if !strings.Contains(svg, glyph) {
+					t.Errorf("SVG missing glyph %q: %s", glyph, svg)
+				}
+			}
+			if !strings.Contains(svg, test.svgSecond) {
+				t.Errorf("SVG %s second glyph origin missing %q: %s", test.operator, test.svgSecond, svg)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s: %v", test.operator, err)
+			}
+			pdf := pdfOutput.String()
+			if got := strings.Count(pdf, " Tm\n"); got != 2 {
+				t.Fatalf("PDF text matrix count = %d; want 2: %s", got, pdf)
+			}
+			for _, glyph := range []string{"<41> Tj", "<42> Tj"} {
+				if !strings.Contains(pdf, glyph) {
+					t.Errorf("PDF missing glyph %q: %s", glyph, pdf)
+				}
+			}
+			if !strings.Contains(pdf, test.pdfSecond) {
+				t.Errorf("PDF %s second glyph origin missing %q: %s", test.operator, test.pdfSecond, pdf)
+			}
+		})
+	}
+}
+
+// Array-show displacements are specified in user space and must pass through
+// a reflected/sheared CTM before both vector backends serialize glyph origins.
+func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t *testing.T) {
+	tests := []struct {
+		name      string
+		operator  string
+		array     string
+		svgSecond string
+		pdfSecond string
+	}{
+		{
+			name: "xshow", operator: "xshow", array: "[3 4]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 5.660000 25.165000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 5.660000 25.165000 Tm",
+		},
+		{
+			name: "yshow", operator: "yshow", array: "[3 4]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 12.410000 17.665000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 12.410000 17.665000 Tm",
+		},
+		{
+			name: "xyshow", operator: "xyshow", array: "[3 2 4 1]",
+			svgSecond: "matrix(-0.020000 -0.005000 -0.002500 0.030000 6.160000 19.165000)",
+			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 6.160000 19.165000 Tm",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"[-2 0.5 0.25 3 40 5] concat " +
+				"/Helvetica findfont 10 scalefont setfont " +
+				"10 20 moveto (AB) " + test.array + " " + test.operator + "\n%%EOF\n")
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s with reflected/sheared CTM: %v", test.operator, err)
+			}
+			svg := svgOutput.String()
+			if got := strings.Count(svg, "<text "); got != 2 {
+				t.Fatalf("SVG glyph count = %d; want 2: %s", got, svg)
+			}
+			if !strings.Contains(svg, test.svgSecond) {
+				t.Errorf("SVG %s second glyph transform missing %q: %s", test.operator, test.svgSecond, svg)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s with reflected/sheared CTM: %v", test.operator, err)
+			}
+			pdf := pdfOutput.String()
+			if got := strings.Count(pdf, " Tm\n"); got != 2 {
+				t.Fatalf("PDF text matrix count = %d; want 2: %s", got, pdf)
+			}
+			if !strings.Contains(pdf, test.pdfSecond) {
+				t.Errorf("PDF %s second glyph matrix missing %q: %s", test.operator, test.pdfSecond, pdf)
+			}
+		})
+	}
+}
+
+// The raster backend must paint each array-show glyph at its displaced
+// origin too; vector-only serialization checks do not cover this path.
+func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
+	tests := []struct {
+		name         string
+		operator     string
+		array        string
+		secondMinX   int
+		secondMaxX   int
 	}{
 		{name: "xshow", operator: "xshow", array: "[2 3]", secondMinX: 18, secondMaxX: 27},
 		{name: "yshow", operator: "yshow", array: "[2 3]", secondMinX: 16, secondMaxX: 25},
@@ -2715,8 +12352,8 @@ func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
 				}
 				return count
 			}
-			// Keep the original first-glyph origin assertion, but convert its
-			// PostScript Y baseline to the top-left-origin image coordinate.
+			// PostScript user space has a bottom-left origin; raster pixels have a top-left origin.
+			// Baseline y=20 on this 100-point page maps near image row 80.
 			if got := countInk(9, 17, 68, 84); got == 0 {
 				t.Fatalf("first glyph produced no raster ink near its original origin")
 			}
@@ -2724,5 +12361,34 @@ func TestRenderPNGPreservesArrayShowGlyphDisplacements(t *testing.T) {
 				t.Fatalf("second glyph produced no raster ink in displaced region [%d,%d)", test.secondMinX, test.secondMaxX)
 			}
 		})
+	}
+}
+
+
+// Raster output must distinguish an accented glyph from its unaccented base.
+func TestRenderEPSAccentedGlyphRasterizesDiacritic(t *testing.T) {
+	renderGlyph := func(glyphName string) *raster.Surface {
+		t.Helper()
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 40\n" +
+			"/Helvetica findfont dup /Encoding get dup 65 /" + glyphName + " put pop " +
+			"10 scalefont setfont 8 8 moveto (A) show\n%%EOF\n")
+		surface, _, err := Render(source, Options{})
+		if err != nil {
+			t.Fatalf("Render %s: %v", glyphName, err)
+		}
+		return surface
+	}
+	countInk := func(surface *raster.Surface) int {
+		count := 0
+		for _, alpha := range surface.RGBA().Pix[3::4] {
+			if alpha != 0 {
+				count++
+			}
+		}
+		return count
+	}
+	baseInk, accentedInk := countInk(renderGlyph("A")), countInk(renderGlyph("Aacute"))
+	if accentedInk <= baseInk {
+		t.Fatalf("Aacute raster ink = %d pixels; want more than base A (%d)", accentedInk, baseInk)
 	}
 }
