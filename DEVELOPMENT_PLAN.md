@@ -995,3 +995,10 @@
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Validate fill and clip winding-rule enums consistently for vector, text, and image SVG paint events; reject unknown values rather than coercing to nonzero.
 - Acceptance: focused invalid-rule test and complete Go test suite pass.
+
+
+## Increment 4454 — complete SVG clip-rule branch coverage
+
+- **Status:** TESTS ADDED; VALIDATION PENDING.
+- Verify invalid clip winding rules are rejected for text and embedded-image events, in addition to vector paints.
+- Acceptance: focused winding-rule regression and full Go test suite pass.
