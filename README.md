@@ -531,3 +531,16 @@ go vet ./...
 ```
 
 Do not interpret this specific missing-cache-artifact failure as a source regression or change test expectations to work around it. If the same failure persists after rebuilding the cache, check free disk space, antivirus/cleanup tools, concurrent Go processes, and permissions on the cache directory. Report the actual package test failures separately once compilation and vet can complete.
+
+
+## Increment 4711 — cubic-aware SVG path buffer sizing (2026-12-27)
+
+- [x] Replace the fixed per-command SVG path capacity estimate with command-aware sizing: move/line segments and cubic Bézier segments receive separate estimates.
+- [x] Preserve the 64 KiB initial-allocation ceiling and guard the line-count estimate before multiplication to avoid integer overflow.
+- [x] Add an allocation-reporting benchmark for cubic-heavy paths, comparing the append-based serializer with the existing fmt reference implementation.
+- [ ] Run `gofmt -w render/svg.go render/render_test.go`.
+- [ ] Run `go test ./render -run '^(TestSVGPathData|TestSVGPathDataPreserves|TestSVGPathDataRejects|TestSVGPathDataSkips)' -count=1`.
+- [ ] Run `go test ./render -run '^$' -bench 'BenchmarkSVGPathData(CubicHeavy)?$' -benchmem`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; the previous user-reported full-suite pass predates this increment.
+- **Scope:** SVG path serialization preallocation only. Output path commands, numeric precision, and geometry semantics are unchanged. Benchmark results are required before claiming a measured performance improvement.
