@@ -1968,13 +1968,22 @@ func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix)
 	// The optional rectstroke matrix transforms the stroke pen as well as
 	// the dash lengths. Raster strokes use a scalar device-space width, so
 	// approximate the matrix's area scale by the geometric mean of its
-	// principal scales. This is exact for rotations, reflections, and
-	// uniform scales; anisotropic pen outlines remain a raster limitation.
-	matrixDeterminant := matrix.A*matrix.D - matrix.B*matrix.C
-	if !finite(matrixDeterminant) {
+	// principal scales. Normalize before taking the determinant: multiplying
+	// large finite coefficients directly can overflow even when the final
+	// geometric-mean scale and stroke width are representable.
+	matrixScale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)),
+		math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
+	strokeScale := 0.0
+	if matrixScale > 0 {
+		a, b := matrix.A/matrixScale, matrix.B/matrixScale
+		c, d := matrix.C/matrixScale, matrix.D/matrixScale
+		normalizedDeterminant := a*d - b*c
+		strokeScale = matrixScale * math.Sqrt(math.Abs(normalizedDeterminant))
+	}
+	if !finite(strokeScale) {
 		return ErrInvalidNumber
 	}
-	strokeWidth := s.lineWidth * math.Sqrt(math.Abs(matrixDeterminant))
+	strokeWidth := s.lineWidth * strokeScale
 	if !finite(strokeWidth) {
 		return ErrInvalidNumber
 	}
