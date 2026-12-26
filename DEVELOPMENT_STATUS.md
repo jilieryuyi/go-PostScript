@@ -3456,3 +3456,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Follow-up cleanup: `f1b1c14cf0d836cffcf03b8cdee7dce8fb288c96` removes the obsolete VM matrix-detection flag after the operator was redirected to the new graphics API.
 - Follow-up regression wording: `6001fba00a4cc8cbf2065d658b9ac0f5cb06d399` clarifies that the overflow case is a non-finite combined CTM, not transformed rectangle geometry.
+
+
+## Validation update — Increment 4505
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports go test ./... -json -timeout=300s passed on the current main revision 428f11afe54c93ce87fa4f19baef333adbcd95f0, which contains the corrected rectstroke optional-matrix/current-path semantics.
+- This is a user-reported result, not a test execution performed by this assistant.
+
+## Increment 4506 — isolate rectstroke path geometry from stroke transform
+
+- **Status: GRAPHICS-LAYER REGRESSION COMMITTED; VALIDATION PENDING.**
+- Added TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms to verify original-CTM rectangle geometry, optional-matrix StrokeCTM, and caller path/CTM preservation at the graphics API boundary.
+- The user's full-suite pass applies to the parent revision before this test was added. The new test and full suite still need execution.
