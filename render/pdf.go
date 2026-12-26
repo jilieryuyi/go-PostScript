@@ -3305,6 +3305,16 @@ func pdfFormatMatrixNumber(value float64) string {
 	return fmt.Sprintf("%.6f", value)
 }
 
+// pdfFormatTextNumber preserves the full finite precision of PDF text matrices.
+// Glyph origins and advances accumulate across a run, so rounding each text
+// matrix component to six decimal places can visibly drift small or scaled text.
+func pdfFormatTextNumber(value float64) string {
+	if value == 0 {
+		return "0"
+	}
+	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight) || pixelWidth <= 0 || pixelHeight <= 0 ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
@@ -3460,9 +3470,12 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 				if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 			}
 			content.WriteString("BT\n")
-			fmt.Fprintf(&content, "/%s 1000 Tf\n%.6f %.6f %.6f %.6f %.6f %.6f Tm\n<%s> Tj\nET\n",
-				resourceName, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D,
-				operation.Origin.X, operation.Origin.Y, hex.EncodeToString([]byte(operation.Text)))
+			fmt.Fprintf(&content, "/%s 1000 Tf\n%s %s %s %s %s %s Tm\n<%s> Tj\nET\n",
+				resourceName,
+				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
+				pdfFormatTextNumber(operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
+				pdfFormatTextNumber(operation.Origin.X), pdfFormatTextNumber(operation.Origin.Y),
+				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
 			continue
 		}
