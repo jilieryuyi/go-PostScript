@@ -1790,3 +1790,7 @@ Increment 4571 corrects the dash phase geometry test oracle: exact structural ch
 ## Latest P0 increment — 2026-12-26
 
 Increment 4572 adds exact geometry coverage for odd-length PostScript dash arrays. The test checks that `[2 1 3]` repeats as `[2 1 3 2 1 3]` and yields six expected on-runs over a 24-unit path. No production code changed. Validation is pending; the local checkout must first be synchronized to the current main revision.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4573 adds zero-length dash-entry geometry coverage for both flattened and native line paths. It verifies `[0 2]`, `[2 0]`, and mixed `[0 2 3 1]` alternation, including exact visible endpoints and native line-segment retention. No production code changed. Focused and full test validation is pending.
