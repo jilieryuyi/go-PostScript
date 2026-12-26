@@ -1,3 +1,11 @@
+## Increment 4493 — make RectFillMany path replacement atomic under CTM overflow
+
+- **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
+- Stage every normalized rectangle contour in device space and validate transformed coordinates before replacing the current path.
+- A finite CTM and finite user-space rectangle can still overflow during transformation; a late failure now leaves the caller's path and paint-operation history unchanged.
+- Added a regression with one transformable rectangle followed by an overflowing rectangle; it asserts ErrInvalidNumber, path preservation, and no paint operation.
+- Validation must run on the updated main: gofmt -w graphics/state.go graphics/state_test.go, focused graphics tests, go test ./... -json -timeout=300s, and go vet ./.... No runtime result is claimed from the GitHub editing environment.
+
 ## Increment 4478 — rectstroke array/matrix affine regression
 
 - **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
