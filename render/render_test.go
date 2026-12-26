@@ -13247,3 +13247,54 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples)) }
 	if !bytes.Equal(pdfSamples[0], want) { t.Fatalf("PDF decoded gray samples = %v; want %v", pdfSamples[0], want) }
 }
+
+
+func TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 2 1\n" +
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceGray put dup /DataSource <20c0> put " +
+		"dup /Decode [1 0] put image\n%%EOF\n")
+	want := []uint8{223, 63}
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG(inverted DeviceGray Decode): %v", err) }
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode PNG: %v", err) }
+	for x, gray := range want {
+		got := color.RGBAModel.Convert(decodedPNG.At(x, 0)).(color.RGBA)
+		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("PNG pixel %d = %+v; want inverted gray %d", x, got, gray) }
+	}
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG(inverted DeviceGray Decode): %v", err) }
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF { break }
+		if tokenErr != nil { t.Fatalf("decode SVG XML: %v", tokenErr) }
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" { continue }
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" { continue }
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) { t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value) }
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil { t.Fatalf("decode SVG embedded PNG data URI: %v", err) }
+			break
+		}
+		if embeddedPNG != nil { break }
+	}
+	if embeddedPNG == nil { t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String()) }
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil { t.Fatalf("decode SVG embedded PNG: %v", err) }
+	for x, gray := range want {
+		got := color.RGBAModel.Convert(svgImage.At(x, 0)).(color.RGBA)
+		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("SVG embedded pixel %d = %+v; want inverted gray %d", x, got, gray) }
+	}
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF(inverted DeviceGray Decode): %v", err) }
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples)) }
+	if !bytes.Equal(pdfSamples[0], []byte(want)) { t.Fatalf("PDF decoded gray samples = %v; want %v", pdfSamples[0], want) }
+}
