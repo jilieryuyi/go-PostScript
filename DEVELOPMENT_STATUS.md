@@ -4437,3 +4437,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This is grouped into the existing `graphics/state_test.go` module test file.
 - **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass validates Increment 4631, not this subsequently added regression.
 - Next: execute the focused graphics test and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4632 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the dash-snapshot regression was committed.
+- **Increment 4632: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed in this session.
+
+## Increment 4633 — paint snapshot reset lifecycle (2026-12-27)
+
+- Added coverage that `ResetPaintOperations` clears vector, text, and image snapshots while preserving CTM and the global operation sequence for subsequent paint.
+- **Status: COMMITTED; VALIDATION PENDING.**
+- Next: run the focused reset lifecycle test and full `go test ./... -json -timeout=300s` suite.
