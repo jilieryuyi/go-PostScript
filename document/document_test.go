@@ -180,6 +180,42 @@ func TestParseDSCIgnoresPageBoundsInTrailer(t *testing.T) {
 	}
 }
 
+func TestParseDSCPageOrderValidation(t *testing.T) {
+	tests := []struct {
+		name string
+		declarations string
+		want string
+		wantErr bool
+	}{
+		{name: "ascending", declarations: "%%PageOrder: Ascend\\n", want: "Ascend"},
+		{name: "descending", declarations: "%%PageOrder: Descend\\n", want: "Descend"},
+		{name: "special", declarations: "%%PageOrder: Special\\n", want: "Special"},
+		{name: "matching duplicate", declarations: "%%PageOrder: Ascend\\n%%PageOrder: Ascend\\n", want: "Ascend"},
+		{name: "conflicting duplicate", declarations: "%%PageOrder: Ascend\\n%%PageOrder: Descend\\n", wantErr: true},
+		{name: "empty", declarations: "%%PageOrder: \\n", wantErr: true},
+		{name: "unknown", declarations: "%%PageOrder: Random\\n", wantErr: true},
+		{name: "wrong case", declarations: "%%PageOrder: ascend\\n", wantErr: true},
+		{name: "extra token", declarations: "%%PageOrder: Ascend Descend\\n", wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			info, err := Parse([]byte("%!PS-Adobe-3.0\\n" + tc.declarations))
+			if tc.wantErr {
+				if !errors.Is(err, ErrInvalidDSC) {
+					t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.PageOrder != tc.want {
+				t.Fatalf("PageOrder = %q, want %q", info.PageOrder, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	for _, value := range []string{"", "1 extra", "1.5", "-1", "NaN", "two"} {
 		t.Run("pages_"+strconv.Quote(value), func(t *testing.T) {
