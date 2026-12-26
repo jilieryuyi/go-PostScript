@@ -19253,3 +19253,94 @@ showpage
 		t.Fatal("compact selected JPEG with explicit sizing differs from full-render page 2")
 	}
 }
+
+func TestPageBoundsToDeviceRectRoundsOutwardAtPixelEdges(t *testing.T) {
+	grid := document.Box{LLX: -10, LLY: -5, URX: 40, URY: 35}
+	tests := []struct {
+		name   string
+		bounds document.Box
+		scaleX float64
+		scaleY float64
+		want   image.Rectangle
+	}{
+		{
+			name:   "exact pixel edges",
+			bounds: document.Box{LLX: -5, LLY: 0, URX: 5, URY: 10},
+			scaleX: 2,
+			scaleY: 2,
+			want:   image.Rect(10, 50, 30, 70),
+		},
+		{
+			name:   "fractional edges expand outward",
+			bounds: document.Box{LLX: -4.75, LLY: -0.25, URX: 5.25, URY: 10.25},
+			scaleX: 2,
+			scaleY: 2,
+			want:   image.Rect(10, 49, 31, 71),
+		},
+		{
+			name:   "negative fractional origin",
+			bounds: document.Box{LLX: -10.25, LLY: -5.25, URX: -0.25, URY: 4.75},
+			scaleX: 1.5,
+			scaleY: 1.5,
+			want:   image.Rect(-1, 45, 15, 61),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := pageBoundsToDeviceRect(test.bounds, grid, test.scaleX, test.scaleY)
+			if err != nil {
+				t.Fatalf("pageBoundsToDeviceRect: %v", err)
+			}
+			if got != test.want {
+				t.Fatalf("device bounds = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestPageBoundsToDeviceRectRejectsInvalidAndOverflowingGeometry(t *testing.T) {
+	validGrid := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	tests := []struct {
+		name   string
+		bounds document.Box
+		grid   document.Box
+		scaleX float64
+		scaleY float64
+	}{
+		{
+			name:   "zero width bounds",
+			bounds: document.Box{LLX: 1, LLY: 1, URX: 1, URY: 2},
+			grid:   validGrid,
+			scaleX: 1,
+			scaleY: 1,
+		},
+		{
+			name:   "non-finite coordinate",
+			bounds: document.Box{LLX: 0, LLY: 0, URX: math.Inf(1), URY: 2},
+			grid:   validGrid,
+			scaleX: 1,
+			scaleY: 1,
+		},
+		{
+			name:   "non-positive scale",
+			bounds: document.Box{LLX: 1, LLY: 1, URX: 2, URY: 2},
+			grid:   validGrid,
+			scaleX: 0,
+			scaleY: 1,
+		},
+		{
+			name:   "device coordinate overflows int",
+			bounds: document.Box{LLX: -1e308, LLY: 1, URX: 1, URY: 2},
+			grid:   validGrid,
+			scaleX: 2,
+			scaleY: 1,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got, err := pageBoundsToDeviceRect(test.bounds, test.grid, test.scaleX, test.scaleY); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pageBoundsToDeviceRect = %v, %v; want ErrInvalidOptions", got, err)
+			}
+		})
+	}
+}
