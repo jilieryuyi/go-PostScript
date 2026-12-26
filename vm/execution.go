@@ -1412,6 +1412,16 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		// of an operator callback. Retain them if a later callback panics.
 		operandValuesAtRecovery = append(operandValuesAtRecovery[:0:0], operandStack.values...)
 	}
+	// The loop checks cancellation before each object, but an operator may
+	// cancel the context while executing the final object. Observe that
+	// cancellation too, rather than reporting a successful execution merely
+	// because there is no next object at which to perform the usual check.
+	if options.Context != nil {
+		if err := options.Context.Err(); err != nil {
+			hasCurrentObject = false
+			return err
+		}
+	}
 	hasCurrentObject = false
 	if permanentDictionaryViolation {
 		return fmt.Errorf("vm: operator modified permanent dictionary stack metadata")
