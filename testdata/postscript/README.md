@@ -123,3 +123,6 @@ The affine dashed-stroke regression now checks the exact SVG path data and PDF c
 - PNG and JPEG decode to 612×612 and must retain sampled color diversity and substantial painted content outside the dominant background; the JPEG check uses lossy-safe sampled thresholds.
 - SVG must retain at least 100 vector paths. PDF must retain a page, fill operation, and at least 100 path-construction operators.
 - The source bytes and upstream provenance are unchanged; manifest.json records the render test and its assertions.
+
+
+The Dore tree raster regression also compares decoded PNG and quality-85 JPEG at matching 4-pixel sample coordinates. The mean absolute RGB channel error must not exceed 20; this catches major backend divergence while allowing lossy JPEG quantization. This is a cross-backend consistency check, not an independent reference golden.
