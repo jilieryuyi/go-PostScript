@@ -16868,3 +16868,11 @@ The initial inventory note overstated the object package production-file count. 
 - `(atend)` placeholders remain supported and do not block the later numeric trailer value.
 - Added regression coverage for all four bounding-box keys and valid trailer resolution.
 - Validation pending; the user's reported full-suite pass applies to the parent revision.
+
+
+## Increment 4459 — reject duplicate DSC page ordinals
+
+- DSC `%%Page` ordinals must uniquely identify page sections; duplicate positive ordinals now return `ErrInvalidDSC`.
+- Distinct non-sequential ordinals remain accepted, avoiding an unsupported assumption about physical page order.
+- Added regression tests for duplicate ordinals and valid distinct non-sequential ordinals.
+- Validation pending; the user's reported full-suite pass applies to the parent revision.
