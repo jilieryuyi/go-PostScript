@@ -24625,3 +24625,42 @@ func TestMalformedDOSEPSIsRejectedBeforeAnyBackendOutput(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterAndPDFBackendsPropagateWriterFailures(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\nnewpath 1 1 moveto 7 7 lineto stroke\n")
+	writerErr := errors.New("injected destination failure")
+	backends := []struct {
+		name string
+		write func(io.Writer) error
+	}{
+		{"PNG", func(w io.Writer) error { _, err := RenderPNG(source, w, Options{}); return err }},
+		{"JPEG", func(w io.Writer) error { _, err := RenderJPEG(source, w, 85, nil, Options{}); return err }},
+		{"PDF", func(w io.Writer) error { _, err := RenderPDF(source, w, Options{}); return err }},
+	}
+	for _, backend := range backends {
+		t.Run(backend.name+"/writer error", func(t *testing.T) {
+			err := backend.write(injectedRenderWriter{err: writerErr})
+			if !errors.Is(err, writerErr) {
+				t.Fatalf("backend error = %v; want wrapped writer error %v", err, writerErr)
+			}
+		})
+		t.Run(backend.name+"/short write", func(t *testing.T) {
+			err := backend.write(shortRenderWriter{})
+			if !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("backend error = %v; want io.ErrShortWrite", err)
+			}
+		})
+	}
+}
+
+type injectedRenderWriter struct { err error }
+
+func (w injectedRenderWriter) Write([]byte) (int, error) { return 0, w.err }
+
+type shortRenderWriter struct{}
+
+func (shortRenderWriter) Write(data []byte) (int, error) {
+	if len(data) == 0 { return 0, nil }
+	return len(data) - 1, nil
+}
