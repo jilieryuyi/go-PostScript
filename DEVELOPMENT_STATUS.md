@@ -3536,3 +3536,18 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `017c3e834cc9946de5a952032e27dae7321146a6`.
 - No production code changed.
 - **Validation:** pending focused and full Go tests on the resulting HEAD.
+
+
+## Validation update — Increment 4407 (2026-12-26)
+
+- **Status:** full-suite validation passed, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- **Validated HEAD:** `7ea2f5c590ed37e18fbb5570bb3375c9ddeea268`.
+- This confirms the clipped affine PDF image regression, including even-odd clipping, matrix operator ordering, and SoftMask alpha samples, on that revision.
+
+## Increment 4408 — interleaved PDF vector and image paint ordering
+
+- **Status:** planned.
+- Add a regression with vector fill, image paint, then another vector fill, each with increasing PostScript operation sequence numbers.
+- Assert the serialized PDF content paints the operations in exactly that order, including the image XObject invocation between the two vector paints.
+- Reuse an identical image payload where useful to verify resource deduplication does not collapse repeated paint operations.
