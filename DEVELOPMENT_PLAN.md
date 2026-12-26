@@ -1,3 +1,11 @@
+## Increment 4744 — verify SVG glyph advances under full text matrices (2026-12-27)
+
+- Extend the existing SVG glyph-run regression with vertical, sheared, and reflected text matrices.
+- Assert that the next glyph origin applies all four linear text-matrix coefficients to the PostScript glyph advance, including movement on both X and Y axes.
+- This protects vector text placement against regressions where transformed text advances are accidentally reduced to horizontal-only movement.
+- **Validation: pending.** The user reported `go test ./... -json -timeout=300s` passed on the parent revision before this test-only change. This GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`; rerun the focused SVG text test and full suite on this revision.
+- **Status: TEST ADDED / VALIDATION PENDING.** The production implementation already applies the full text matrix; this increment expands behavioral regression coverage rather than changing rendering behavior.
+
 ## Increment 4743 — preserve selected-page raster parity within the pixel budget (2026-12-27)
 
 - For selected raster renders, first calculate the full-document sampling scale and use it when the selected-page device rectangle fits the configured pixel budget. This restores the same sampling grid as full-document rendering for explicit height and width/height requests, avoiding byte-level PNG/JPEG differences caused by independently selecting a lower shared scale.
