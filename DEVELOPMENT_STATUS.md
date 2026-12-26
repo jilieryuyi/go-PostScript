@@ -4294,7 +4294,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 ## Increment 4618 — reflected/sheared fixture bounds correction (2026-12-27)
 
 - Latest user output still contains the old `want negative orientation` messages. Verified current remote `main` contains the positive determinant assertions committed in `45cf91f`; this indicates the test run used an older checkout.
-- Fixed the independent raster issue: the combined reflected/sheared/non-uniform image matrix placed much of the image outside the EPS bounding box, producing only one visible color. Changed its Y translation from `0` to `3` so the transformed image footprint lies within the page bounds.
+- Fixed the independent raster issue: the combined reflected/sheared/non-uniform image matrix placed much of the image outside the EPS bounding box, producing only one visible color. Changed its Y translation from `0` to `-3` so the transformed image footprint lies within the page bounds.
 - Preserved the negative-determinant linear transform and all four source RGB samples; no production code changed.
 - Commit: `4494240e246bb7c99efc55882a3c822da61aeb90`.
 - **Status: COMMITTED; VALIDATION PENDING.** Focused and full-suite tests are still required on the updated HEAD.
