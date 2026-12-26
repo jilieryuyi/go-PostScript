@@ -10334,3 +10334,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - This removes three redundant full tokenizations and their token/string allocations per page; it does not change parsing, resource names, validation ordering, or serialized PDF objects.
 - Commit: `efd08f7c97963e63aa293268b8263c28166ec8a8`.
 - Post-change focused/full tests and `-benchmem` measurements remain pending.
+
+
+## 2026-12-26 — Increment 4329 append PDF alpha references directly
+
+- User reports `go test ./... -json -timeout=300s` passes for Increment 4328 (`efd08f7c` and documentation commits).
+- The vector PDF builder still allocated an intermediate `[]uint8` from `pdfAlphaKeysFromTokens` for every page, then copied those keys into the already-preallocated page alpha-reference slice.
+- Added `appendPDFAlphaReferences`, which scans the already-tokenized content stream into a fixed 256-entry bitmap and appends references in ascending alpha order, reusing shared ExtGState object numbers. The builder no longer allocates the intermediate key slice.
+- Kept the existing key-discovery helpers intact for their direct behavior and tests. The follow-up commit makes the pointed-to object-number increment explicit for readability.
+- Commits: `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
+- Post-change focused/full tests and benchmark measurements remain pending.
