@@ -1,3 +1,12 @@
+## Increment 4272 — CLI end-to-end artifact verification (2026-12-26)
+
+- **Status:** E2E TESTS COMMITTED; LOCAL VALIDATION PENDING.
+- User reported the full repository test suite passed on Increment 4271.
+- Added CLI integration coverage for all four output formats using a small EPS input; verifies decoded PNG/JPEG, parseable SVG root, and basic PDF file framing.
+- Added stdin input and two-page PNG output checks, including numbered output files and successful image decoding.
+- **Validation:** not run in this environment. Required: gofmt, focused `go test ./cmd/gops -count=1`, then full `go test ./... -json -timeout=300s`.
+- **Next:** page selection and safer multi-file output handling.
+
 ## Increment 4271 — diagnose repeated missing-bounds report (2026-12-26)
 
 - **Status:** PRE-RENDER DSC ASSERTION COMMITTED; LOCAL VALIDATION PENDING.

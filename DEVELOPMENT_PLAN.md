@@ -1,3 +1,11 @@
+## Increment 4272 — exercise CLI conversion end to end (2026-12-26)
+
+- **User validation:** `go test ./... -json -timeout=300s` passed after Increment 4271.
+- Added fixture-driven `run` tests for EPS-to-PNG, JPEG, SVG, and PDF. Tests inspect actual output artifacts: PNG/JPEG decode, SVG XML root parsing, and PDF header/EOF structure.
+- Added stdin-to-multipage-PNG coverage, including deterministic `-001`/`-002` output naming and decoder validation for both pages.
+- **Validation:** code committed from GitHub editing environment; Go toolchain is unavailable here. Run `gofmt -w cmd/gops/main_test.go`, `go test ./cmd/gops -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** add page selection and make output writing transactional so a later page write failure does not leave a misleading partial conversion.
+
 ## Increment 4271 — assert EPS DSC bounds before cross-backend rendering (2026-12-26)
 
 - **Follow-up report:** the same `ErrMissingPageBounds` failure was reported again at the PNG call site after Increment 4270.
