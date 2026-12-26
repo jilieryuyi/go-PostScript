@@ -12236,3 +12236,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run focused `TestSVGPathDataRejectsInvalidSegmentCoordinates` and `TestSVGPathDataSkipsEmptySubpaths` tests.
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** The user's passing full-suite result predates this new regression addition; it is not claimed to validate Increment 4709.
+
+
+## Increment 4710 — fuzz SVG path numeric boundaries (2026-12-27)
+
+- [x] Added a Go fuzz target that feeds arbitrary IEEE-754 bit patterns and path-command values into SVG path serialization; rejection is allowed, panics are not.
+- [x] Seeded ordinary finite coordinates, signed zero, infinity, and an unsupported command.
+- [x] Added a deterministic signed-zero formatting regression (`-0.000000000`).
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run focused SVG path tests and the fuzz seed corpus through `go test ./render`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** The previously reported full-suite pass predates this fuzz and signed-zero coverage.
