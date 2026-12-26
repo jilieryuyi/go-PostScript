@@ -12186,3 +12186,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: EXPECTATIONS UPDATED / VALIDATION PENDING.** The user-reported failure is from the first run after Increment 4703; this correction has not yet been executed in a Go environment.
 - **Compatibility note:** SVG output precision is intentionally nine decimals. PDF formatting remains unchanged; this increment corrects tests rather than reducing SVG precision.
+
+
+## Increment 4705 — preserve SVG image-clip transform precision (2026-12-27)
+
+- [x] Traced the three reported image-clip failures to the two image-clip serializers in `render/svg.go`: both still formatted the clip-height translation with `%.6f`, while SVG path/image/text transforms use nine decimal places.
+- [x] Updated both nested and first-level image clip transform serializers to `%.9f`, preserving sub-micro-unit page-height translations instead of truncating them.
+- [x] Kept the existing nested-image-clip and page-local-image-clip regression expectations at nine decimals.
+- [ ] Run gofmt, the three reported image-clip tests, the render package tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTATION UPDATED / VALIDATION PENDING.** No Go command was executed in the GitHub editing environment.
