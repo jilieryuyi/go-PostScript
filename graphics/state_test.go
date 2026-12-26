@@ -753,6 +753,92 @@ func TestDashPatternRasterizationAndPhase(t *testing.T) {
 	}
 }
 
+func TestDashPathNormalizesPhaseAcrossPatternCycles(t *testing.T) {
+	path := []Subpath{{Points: []Point{{X: 0, Y: 4}, {X: 25, Y: 4}}}}
+	tests := []struct {
+		name  string
+		phase float64
+		want  []Subpath
+	}{
+		{
+			name:  "positive phase within first on interval",
+			phase: 0.5,
+			want: []Subpath{
+				{Points: []Point{{0, 4}, {2.5, 4}}},
+				{Points: []Point{{4.5, 4}, {7.5, 4}}},
+				{Points: []Point{{9.5, 4}, {12.5, 4}}},
+				{Points: []Point{{14.5, 4}, {17.5, 4}}},
+				{Points: []Point{{19.5, 4}, {22.5, 4}}},
+				{Points: []Point{{24.5, 4}, {25, 4}}},
+			},
+		},
+		{
+			name:  "positive phase beyond two cycles",
+			phase: 10.5,
+			want: []Subpath{
+				{Points: []Point{{0, 4}, {2.5, 4}}},
+				{Points: []Point{{4.5, 4}, {7.5, 4}}},
+				{Points: []Point{{9.5, 4}, {12.5, 4}}},
+				{Points: []Point{{14.5, 4}, {17.5, 4}}},
+				{Points: []Point{{19.5, 4}, {22.5, 4}}},
+				{Points: []Point{{24.5, 4}, {25, 4}}},
+			},
+		},
+		{
+			name:  "negative phase wraps to same position",
+			phase: -4.5,
+			want: []Subpath{
+				{Points: []Point{{0, 4}, {2.5, 4}}},
+				{Points: []Point{{4.5, 4}, {7.5, 4}}},
+				{Points: []Point{{9.5, 4}, {12.5, 4}}},
+				{Points: []Point{{14.5, 4}, {17.5, 4}}},
+				{Points: []Point{{19.5, 4}, {22.5, 4}}},
+				{Points: []Point{{24.5, 4}, {25, 4}}},
+			},
+		},
+		{
+			name:  "phase exactly at on-to-off boundary",
+			phase: 3,
+			want: []Subpath{
+				{Points: []Point{{2, 4}, {5, 4}}},
+				{Points: []Point{{7, 4}, {10, 4}}},
+				{Points: []Point{{12, 4}, {15, 4}}},
+				{Points: []Point{{17, 4}, {20, 4}}},
+				{Points: []Point{{22, 4}, {25, 4}}},
+			},
+		},
+		{
+			name:  "negative phase at equivalent boundary",
+			phase: -2,
+			want: []Subpath{
+				{Points: []Point{{2, 4}, {5, 4}}},
+				{Points: []Point{{7, 4}, {10, 4}}},
+				{Points: []Point{{12, 4}, {15, 4}}},
+				{Points: []Point{{17, 4}, {20, 4}}},
+				{Points: []Point{{22, 4}, {25, 4}}},
+			},
+		},
+		{
+			name:  "phase beyond cycle at equivalent boundary",
+			phase: 8,
+			want: []Subpath{
+				{Points: []Point{{2, 4}, {5, 4}}},
+				{Points: []Point{{7, 4}, {10, 4}}},
+				{Points: []Point{{12, 4}, {15, 4}}},
+				{Points: []Point{{17, 4}, {20, 4}}},
+				{Points: []Point{{22, 4}, {25, 4}}},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := DashPath(path, []float64{3, 2}, test.phase, Identity()); !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("DashPath phase %g = %#v; want %#v", test.phase, got, test.want)
+			}
+		})
+	}
+}
+
 func TestDashGraphicsStateValidationAndRestore(t *testing.T) {
 	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
