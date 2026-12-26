@@ -2295,3 +2295,21 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Root cause: dash state is recorded by `Stroke`; the fill snapshot intentionally does not carry stroke dash settings. The implementation was not shown to be defective by this failure.
 - Corrected the regression by separating it into `TestPaintOperationsPreserveVectorDashSnapshots`, which creates a dashed path and calls `Stroke` before asserting pattern/phase recording and detached slice ownership.
 - The earlier user-reported pass is superseded by this later failure. **Increment 4632 validation: PENDING** until a full suite passes with the corrected test.
+
+
+## Increment 4632 validation correction — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the corrective commit `cf6873a`.
+- **Increment 4632: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+
+## Increment 4633 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the reset-lifecycle test was committed.
+- **Increment 4633: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+
+## Increment 4634 — active path survives paint snapshot reset (2026-12-27)
+
+- Extended `TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence` to create an unfinished current path before reset, assert that reset preserves it, then continue the path and stroke it.
+- This distinguishes completed paint snapshot disposal from interpreter current-path state, which must remain intact at a page-delivery bookkeeping boundary.
+- Commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
+- **Status: COMMITTED; VALIDATION PENDING.**
