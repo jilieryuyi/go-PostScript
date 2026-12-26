@@ -1900,3 +1900,6 @@ A new end-to-end EPS regression exercises a sheared CTM, non-zero/even-odd inter
 ## Increment 4590 — selected page bounds outside document bounds
 
 Multi-page SVG and PDF now execute on a shared canvas covering the selected page-box union, preserving the document-wide scale and each output page's local viewport/MediaBox. This prevents vector paint inside a page's DSC box but outside the document BoundingBox from being clipped before serialization. A fractional negative/positive-origin two-page regression covers raster, PNG, SVG, PDF and selected-page PDF behavior. Validation is pending on the latest main revision.
+
+
+The page-local vector transforms use the exact document execution scale, not a ratio reconstructed from the integer-rounded union canvas dimensions. This preserves fractional page dimensions and prevents subtle SVG viewport/PDF matrix drift when the union bounds do not land on whole device pixels.
