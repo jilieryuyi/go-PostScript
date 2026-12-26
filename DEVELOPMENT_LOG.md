@@ -16902,3 +16902,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added a 256-level maximum for nested embedded DSC documents to bound parser state and reject pathological nesting with `ErrInvalidDSC`.
 - Added boundary tests for exactly 256 levels (accepted) and 257 levels (rejected); fixture line endings were reviewed and corrected.
 - Full-suite validation for this change remains pending; the latest full-suite pass was reported by the user before this increment.
+
+## Increment 4464 — exercise embedded line-counted DSC payloads
+
+- Added a regression for `%%BeginData` line-count payloads within nested-document scope, with fake DSC terminators and page declarations in the payload and mixed line endings.
+- The test checks that only the real `%%EndDocument` closes the embedded section and that outer metadata remains intact.
+- Validation remains pending; the user's reported full-suite pass predates this test addition.
