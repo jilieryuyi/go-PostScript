@@ -1046,3 +1046,10 @@
 - Accept only the DSC values `Ascend`, `Descend`, and `Special`; reject empty, unknown, malformed, or conflicting repeated declarations while allowing identical repeats.
 - Do not infer or enforce physical page order from the declaration; `Special` explicitly permits non-sequential ordering.
 - Acceptance: valid-value, malformed-value, duplicate-consistency regressions and full Go test suite pass.
+
+## Increment 4462 — isolate embedded DSC trailer scope
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- An embedded document's `%%Trailer` must not close the containing document's active page metadata scope.
+- Only a top-level `%%Trailer` resets the outer current-page association; embedded metadata remains isolated.
+- Acceptance: a regression fixture with an embedded trailer preserves and updates the containing page's BoundingBox after `%%EndDocument`; focused and full Go test suites pass.
