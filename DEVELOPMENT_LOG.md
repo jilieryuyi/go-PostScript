@@ -17787,3 +17787,10 @@ The initial inventory note overstated the object package production-file count. 
 - Three nested clip definitions correctly serialize three `clip-path` references in total: two links between the clip definitions and one reference from the final stroke path to the innermost clip.
 - Updated the expected total from two to three and removed a redundant presence-only assertion. Production SVG clip serialization is unchanged.
 - The focused and full Go test suites must be rerun; this connector session cannot execute Go tests.
+
+## 2026-12-27 — Increment 4651: inverse-mapped affine raster stroke oracle
+
+- Added TestRasterAffineStrokeMatchesInverseMappedCoverage to the existing graphics/state_test.go.
+- The test renders a four-unit butt stroke under non-uniform scale, shear, and reflected shear, then compares every device pixel against a geometric oracle: inverse-map pixel center, project onto the user-space segment, and compare squared distance with the two-unit half-width.
+- All three transforms keep the transformed normal half-width above the raster backend's half-pixel minimum-coverage threshold; the test therefore validates the affine footprint itself without conflating the separate subpixel policy.
+- User reports go test ./... -json -timeout=300s passed before this test was added. This session cannot execute Go tests or gofmt; the new regression remains unvalidated pending a fresh focused and full-suite run.
