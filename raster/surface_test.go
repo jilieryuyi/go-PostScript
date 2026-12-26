@@ -189,3 +189,46 @@ func TestSurfaceFillIgnoresInvalidPixelStorage(t *testing.T) {
 		})
 	}
 }
+
+func TestSurfaceZeroValueAndNilReceiverLifecycle(t *testing.T) {
+	var nilSurface *Surface
+	var zero Surface
+	for _, tc := range []struct {
+		name    string
+		surface *Surface
+	}{
+		{name: "nil receiver", surface: nilSurface},
+		{name: "zero value", surface: &zero},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.surface.Bounds(); !got.Empty() {
+				t.Fatalf("Bounds() = %v, want empty bounds", got)
+			}
+			if got := tc.surface.RGBA(); got != nil {
+				t.Fatalf("RGBA() = %v, want nil", got)
+			}
+			// Fill has no error return; invalid lifecycle states must remain a
+			// harmless no-op rather than panic.
+			tc.surface.Fill(color.Black)
+			if err := tc.surface.EncodePNG(&bytes.Buffer{}); err == nil {
+				t.Fatal("EncodePNG accepted an uninitialized surface")
+			}
+			if err := tc.surface.EncodeJPEG(&bytes.Buffer{}, 80, nil); err == nil {
+				t.Fatal("EncodeJPEG accepted an uninitialized surface")
+			}
+		})
+	}
+}
+
+func TestSurfaceFillIgnoresNilColor(t *testing.T) {
+	surface, err := NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface.Fill(color.NRGBA{R: 30, G: 60, B: 90, A: 255})
+	before := append([]byte(nil), surface.RGBA().Pix...)
+	surface.Fill(nil)
+	if !bytes.Equal(surface.RGBA().Pix, before) {
+		t.Fatalf("Fill(nil) changed pixels: got %v, want %v", surface.RGBA().Pix, before)
+	}
+}
