@@ -22589,7 +22589,7 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	makeSource := func(withClip bool) []byte {
 		clip := ""
 		if withClip {
-			clip = "2 2 6 14 rectclip\n"
+			clip = "2 2 6 14 rectclip\n" + "5 5 4 8 rectclip\n"
 		}
 		return []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 			"%%BoundingBox: 0 0 24 20\n" +
@@ -22657,6 +22657,12 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 			t.Errorf("SVG omitted affine clip/stroke fragment %q: %s", fragment, svgSource)
 		}
 	}
+	if got := strings.Count(svgSource, "<clipPath"); got != 2 {
+		t.Errorf("SVG emitted %d clip paths; want two intersecting clip levels: %s", got, svgSource)
+	}
+	if got := strings.Count(svgSource, "clip-path=\\"url(#"); got < 1 {
+		t.Errorf("SVG did not chain the second clip to the first: %s", svgSource)
+	}
 	if strings.Contains(svgSource, "stroke-dasharray=") {
 		t.Fatalf("SVG delegated the clipped affine dash to native dash styling: %s", svgSource)
 	}
@@ -22672,6 +22678,15 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	}
 	if !containsOperatorSequence(operators, "W", "n") {
 		t.Errorf("PDF omitted the active transformed clip: %v", operators)
+	}
+	clipOperations := 0
+	for index := 0; index+1 < len(operators); index++ {
+		if operators[index] == "W" && operators[index+1] == "n" {
+			clipOperations++
+		}
+	}
+	if clipOperations != 2 {
+		t.Errorf("PDF emitted %d nonzero clip operations; want two intersecting clip levels: %v", clipOperations, operators)
 	}
 	if !containsOperatorSequence(operators, "1.000000", "-0.250000", "0.500000", "-1.000000", "1.000000", "20.000000", "cm") {
 		t.Errorf("PDF omitted the EPS affine transform: %v", operators)
