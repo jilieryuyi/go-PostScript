@@ -979,6 +979,42 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 
 // FuzzParseDSCEmbeddedPayloadBoundaries ensures malformed and adversarial
 // DSC payload declarations never panic the metadata parser.
+// FuzzParseDSCBinaryPayloadIsolation checks that arbitrary bytes inside a
+// correctly sized DSC binary section cannot alter metadata after the payload.
+func FuzzParseDSCBinaryPayloadIsolation(f *testing.F) {
+	f.Add([]byte("%%EndDocument\\n%%Page: fake 1\\n%%BoundingBox: 900 900 999 999\\n"), false)
+	f.Add([]byte{0x00, 0xff, '\\r', '\\n', '%', '%', 'T', 'i', 't', 'l', 'e', ':'}, true)
+	f.Add([]byte{}, false)
+	f.Fuzz(func(t *testing.T, payload []byte, useCRLF bool) {
+		// Bound each generated input so fuzzing remains focused on parser
+		// correctness rather than unbounded test-fixture allocation.
+		if len(payload) > 4096 {
+			payload = payload[:4096]
+		}
+		lineEnding := "\\n"
+		if useCRLF {
+			lineEnding = "\\r\\n"
+		}
+		header := []byte("%!PS-Adobe-3.0 EPSF-3.0" + lineEnding +
+			"%%BoundingBox: 0 0 100 80" + lineEnding +
+			"%%BeginBinary: " + strconv.Itoa(len(payload)) + lineEnding)
+		source := make([]byte, 0, len(header)+len(payload)+len(lineEnding)+32)
+		source = append(source, header...)
+		source = append(source, payload...)
+		source = append(source, []byte(lineEnding+"%%Title: after payload"+lineEnding)...)
+		info, err := Parse(source)
+		if err != nil {
+			t.Fatalf("Parse() rejected exact-length binary payload: %v", err)
+		}
+		if info.Title != "after payload" {
+			t.Fatalf("Title = %q, want metadata after binary payload", info.Title)
+		}
+		if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+			t.Fatalf("PageBounds() = %+v, %v; want original document bounds", got, ok)
+		}
+	})
+}
+
 func FuzzParseDSCEmbeddedPayloadBoundaries(f *testing.F) {
 	seeds := [][]byte{
 		[]byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n%%BeginDocument: nested.eps\n%%BeginBinary: 12\n%%EndDocument\n%%EndDocument\n"),
