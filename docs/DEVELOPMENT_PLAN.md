@@ -11501,7 +11501,18 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Decode the embedded SVG PNG from the combined affine/nested-clip image regression and assert its 2x2 dimensions.
 - [x] Decode the PDF DeviceGray Flate image stream and compare its four samples with the source grayscale bytes; verify the SVG embedded PNG preserves the same samples.
 - [x] Map all four normalized image corners through SVG and sample-scaled PDF matrices and compare device-space coordinates.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` after these new assertions.
-- **Validation:** Increment 4388 full-suite pass is user-reported and predates these new sample/corner assertions. This increment has been committed but not independently executed in this environment.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4389 revision.
+- **Validation:** full-suite pass is user-reported for the image-corner and decoded-sample assertions; no local Go execution was available.
 - **Commit:** `80655e12175c7d418081bcda662a4b3529d8efd9`.
 - **Next:** use user test results to validate decoded sample ordering and corner mapping; if any assertion fails, trace the specific PDF/SVG image resource or coordinate conversion.
+
+### Increment 4390 — reflected affine nested image clipping (2026-12-26)
+
+- [x] Add a second cross-backend integration regression with a negative-determinant affine CTM and reversed nested `eoclip`/`clip` order.
+- [x] Verify SVG retains both image clip paths, embedded 2x2 pixels, and a reflected image transform.
+- [x] Verify PDF retains both clip operations, a negative-determinant image matrix, and the same sample-scaled device-space matrix as SVG.
+- [x] Decode PDF DeviceGray image samples and compare them with the SVG PNG samples and source bytes.
+- [ ] Run the focused reflected-affine regression and `go test ./... -json -timeout=300s` after these additions.
+- **Validation:** Increment 4389 full-suite pass is user-reported and predates this new reflected-transform test. This increment has been committed but not independently executed in this environment.
+- **Commit:** `55df41deafc7c85afad860ecc6180a9ad3a5f41a`.
+- **Next:** validate reflected matrix sign, nested clip order, and pixel preservation, then expand coverage to rotated/reflected combinations if stable.
