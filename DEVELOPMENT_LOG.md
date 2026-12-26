@@ -17524,3 +17524,13 @@ The initial inventory note overstated the object package production-file count. 
 - Investigated the repeated compiler error. GitHub main HEAD `ea5f8a6d6c50530ae5367708fc5e1f08d5a480db` already contained `pixels := image.NewRGBA(...)` at line 5280 and passed that variable at line 5289. A compiler claiming the variable is `*image.NRGBA` is not compiling that exact source revision. Likely causes are a stale checkout or local uncommitted edit; verify `git rev-parse HEAD` and the file contents before another diagnosis.
 - Commit: `cfbb1c198a20559fdef0c850cbf8bea4884de68e`.
 - **Validation: PENDING**; no local Go execution is claimed.
+
+
+## 2026-12-27 — Increment 4629: detached image-operation pixel snapshots
+
+- Added `TestImageOperationsReturnDetachedPixelSnapshots` to `graphics/state_test.go`. The regression checks exact pixel samples from a recorded RGB image, mutates the returned snapshot's pixel buffer and matrix, and verifies a newly retrieved snapshot remains unchanged.
+- This exercises the defensive-copy contract of `State.ImageOperations` and prevents vector backend consumers from accidentally mutating the graphics state's retained source pixels.
+- User-reported full-suite pass validates parent revision `905cb74fc5571b57abe4cdfd8d809a70f828423d` (Increment 4628); Increment 4629 was committed afterward.
+- Commit: `0969b94aca77b865e1c6e7856ada7a37071985a8`.
+- **Validation: PENDING** on current HEAD; no local Go test execution is claimed.
+- Next: validate the focused graphics regression and full suite; continue auditing image snapshot ownership and sample parity.
