@@ -23,7 +23,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 | Priority | Workstream | Status | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation, compose EPS CTMs with page Y reflection, and assert exact transformed dash endpoints alongside clips and combined fill/stroke. | IN_PROGRESS | Focused graphics/render regressions, exact SVG/PDF dash endpoint parity, full `go test ./... -json -timeout=300s`, and `go vet ./...`. User reported the full suite passed on the preceding revision; Increments 4587–4588 add unvalidated exact-endpoint and nested fill/stroke clip-chain regressions. |
+| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation, compose EPS CTMs with page Y reflection, and assert exact transformed dash endpoints alongside clips and combined fill/stroke. | IN_PROGRESS | Focused graphics/render regressions, exact SVG/PDF dash endpoint parity, full `go test ./... -json -timeout=300s`, and `go vet ./...`. User reported the full suite passed on the preceding revision; Increments 4587–4589 add unvalidated exact-endpoint, nested fill/stroke clip-chain, and end-to-end affine EPS raster/vector regressions. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS. | PARTIAL | Cross-backend integration fixtures and decoded/rendered output assertions. |
 | P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | TODO | Provenance-tracked fixtures, expected dimensions and image/document fidelity checks. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
@@ -1890,3 +1890,8 @@ The reflected/non-uniform EPS dash fixture now checks the exact user-space dash 
 ## Increment 4588 — nested affine clip-chain acceptance
 
 Combined affine dashed paint coverage now includes a two-region clip chain with non-zero and even-odd rules. SVG and PDF assertions distinguish fill-space and inverse-mapped stroke-space chains, verify nested intersection order, and retain the even-odd rule in both backends. Focused and full-suite validation are pending.
+
+
+## Increment 4589 — real EPS raster/vector clip parity
+
+A new end-to-end EPS regression exercises a sheared CTM, non-zero/even-odd intersecting clips, and a round-capped dashed stroke through PNG, SVG, and PDF. It checks raster clipping/nonempty paint, SVG clip chaining and transform composition, and PDF W/W* clipping operators with expanded dash geometry. Focused and full-suite validation are pending.
