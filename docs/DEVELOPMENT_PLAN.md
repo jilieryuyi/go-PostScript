@@ -12150,3 +12150,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** GitHub's source-editing interface cannot execute Go commands; no passing result is claimed for this new regression.
 - **Scope:** regression coverage for the existing `svgXMLAttribute` sanitizer; no output semantics or conversion API changes.
+
+
+## Increment 4702 — preserve SVG text transform precision (2026-12-27)
+
+- [x] Identified SVG text transforms as the remaining 6-decimal affine-coordinate serialization path; SVG image and page transforms already retain 9 decimal places.
+- [x] Increased SVG text matrix serialization to 9 decimal places for all six affine coefficients and text-origin coordinates.
+- [x] Added a focused regression with sub-micro-unit values for rotation/shear/scale coefficients and text origin; parse the resulting SVG as XML.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestSVGTextPreservesSubMicroUnitTransformPrecision$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; no test pass is claimed.
+- **Scope:** SVG text affine serialization only; raster output and PostScript execution are unchanged.
