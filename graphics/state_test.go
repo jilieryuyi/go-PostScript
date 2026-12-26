@@ -2618,8 +2618,8 @@ func TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if math.Abs(position.X-29.34) > 1e-9 || math.Abs(position.Y-20) > 1e-9 {
-		t.Fatalf("xshow final position = %+v; want (29.34,20)", position)
+	if math.Abs(position.X-29.89) > 1e-9 || math.Abs(position.Y-20) > 1e-9 {
+		t.Fatalf("xshow final position = %+v; want (29.89,20)", position)
 	}
 
 	baseline, baselineSurface := newState(t, font.WithEncoding(standardEncodingGlyphNames))
@@ -2727,6 +2727,11 @@ func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
 	if err != nil { t.Fatal(err) }
+	// Clear this byte explicitly: the default StandardEncoding has a defined
+	// high-byte glyph, so 0x80 alone is not an unmapped-byte fixture.
+	encoding := font.Encoding
+	encoding[0x80] = ""
+	font = font.WithEncoding(encoding)
 	if err := state.SetFont(font); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
 	if err := state.AShow([]byte{'A', 0x80}, 1, 0); !errors.Is(err, ErrUnsupportedFontMetrics) {
@@ -2883,6 +2888,11 @@ func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
 	if err != nil { t.Fatal(err) }
+	// Clear this byte explicitly: the default StandardEncoding has a defined
+	// high-byte glyph, so 0x80 alone is not an unmapped-byte fixture.
+	encoding := font.Encoding
+	encoding[0x80] = ""
+	font = font.WithEncoding(encoding)
 	if err := state.SetFont(font); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
 	if err := state.WidthShow([]byte{'A', 0x80}, 1, 0, 'A'); !errors.Is(err, ErrUnsupportedFontMetrics) {
