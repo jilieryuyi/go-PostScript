@@ -264,3 +264,11 @@
 - Fix `TestVectorBackendsPreserveNonZeroWindingUnderReflection`: the previous expected SVG path strings applied the PostScript x-reflection but omitted SVG's page-to-viewport y-axis inversion and page-height translation.
 - Match the actual serialized viewport-space contour coordinates while retaining the assertions for `fill-rule="nonzero"`, both contour directions, and PDF nonzero fill semantics. This is a test expectation correction; SVG geometry and production rendering are unchanged.
 - Validation: not executed in this environment; rerun `go test ./... -json -timeout=300s` locally.
+
+
+## Increment 4361 — protect immutable paint-operation and clipping snapshots
+
+- Record the user's report that `go test ./... -json -timeout=300s` passed after synchronizing the reflected SVG winding test correction.
+- Add `TestOperationsReturnsDeepCopiesOfPaintAndClipGeometry` to verify that callers can mutate returned paint paths, clip points, and native cubic control points without mutating the renderer's retained operation snapshots.
+- The current `Operations()` implementation already deep-copies nested path and clip data; this regression protects that isolation contract for downstream SVG/PDF serialization and callers inspecting operations.
+- Validation: the full suite was reported passing by the user before this increment; the new regression has not been executed in this environment and must be included in the next local full-suite run.
