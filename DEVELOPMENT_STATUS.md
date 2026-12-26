@@ -3987,3 +3987,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added coverage for combined fill/stroke under a non-uniform stroke CTM with an active clip. Fill retains device-space geometry/clip; stroke path and clip are inverse-mapped and the stroke CTM is restored on the stroke element.
 - Asserted separate fill and stroke clip identifiers. Tests have not yet been executed on this revision.
+
+
+## 2026-12-26 — SVG affine shear/rotation combined paint coverage
+
+- Added combined Fill+Stroke tests under translated shear and translated quarter-turn rotation with active clips. The tests assert independent device-space fill and inverse-mapped user-space stroke geometry/clips, restored CTM, and preserved user-space width.
+- User reports the full Go suite passed on parent commit 47852bf. This revision remains pending execution.

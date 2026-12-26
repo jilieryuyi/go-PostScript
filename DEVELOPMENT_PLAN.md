@@ -1730,3 +1730,8 @@ The sample-plane production index is a map from digest to reference slices. Test
 ## Latest P0 verification increment — 2026-12-26
 
 Increment 4558 adds SVG combined Fill+Stroke affine clip-space coverage. The regression verifies device-space fill, inverse-mapped stroke geometry and clip, restored stroke CTM, user-space width, and independent clip IDs. Validation is pending; after it passes, extend rotated/sheared combined paints and investigate only evidenced cross-backend mismatches.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4559 extends SVG combined affine Fill+Stroke clip-space coverage to translated shear and rotation. Next, mirror these assertions in PDF and compare output semantics across vector backends. The reported full-suite pass applies to parent commit 47852bf, not this unexecuted revision.

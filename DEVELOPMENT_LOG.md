@@ -17085,3 +17085,12 @@ The initial inventory note overstated the object package production-file count. 
 - It also asserts distinct fill/stroke clip IDs so the inverse-mapped stroke clip cannot accidentally replace the fill clip.
 - **Validation pending:** this GitHub-only session cannot run Go tests. Run `go test ./render -run 'TestSVGCombinedAffineFillStrokeUsesSeparateClipSpaces|TestSVGStrokeUsesInverseMappedGeometryAndClip|TestSVGAffineStrokeExpandsDashesBeforeInverseMapping' -count=1`, then the full suite and `go vet ./...`.
 - Next: extend the same cross-backend matrix/clip assertions to rotated and sheared combined paints, then resume production fixes where a behavioral mismatch is demonstrated.
+
+
+## Increment 4559 — SVG combined affine paint under shear and rotation
+
+- Added table-driven SVG regressions for combined Fill+Stroke with active clipping under a translated shear and a translated quarter-turn rotation.
+- The fixtures start in stroke user space, transform both path and clip into device space, then assert that SVG preserves device-space fill geometry/clip while inverse-mapping stroke geometry/clip and restoring the exact affine matrix on the stroke element.
+- The assertions also lock down user-space line width and ensure each fixture genuinely distinguishes device and user coordinates.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding commit (47852bf); this new commit has not been executed yet. Run focused SVG affine tests, then the full suite and `go vet ./...`.
+- Next: add matching combined Fill+Stroke shear/rotation clip assertions for PDF and investigate any cross-backend discrepancies.

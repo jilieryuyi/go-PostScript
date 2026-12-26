@@ -584,6 +584,65 @@ func TestSVGCombinedAffineFillStrokeUsesSeparateClipSpaces(t *testing.T) {
 	t.Fatalf("SVG combined affine paint did not keep independent fill/stroke clip identities: %s", svg)
 }
 
+func TestSVGCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
+	tests := []struct {
+		name   string
+		matrix graphics.Matrix
+	}{
+		{name: "shear", matrix: graphics.Matrix{A: 1, B: 0.5, C: 0.25, D: 1, TX: 2, TY: 1}},
+		{name: "rotation with translation", matrix: graphics.Matrix{A: 0, B: 1, C: -1, D: 0, TX: 20, TY: 0}},
+	}
+	localPath := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 1, Y: 2}, {X: 5, Y: 2}, {X: 5, Y: 6},
+	}, Closed: true}}
+	localClip := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 0, Y: 0}, {X: 8, Y: 0}, {X: 8, Y: 7},
+	}, Closed: true}}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			devicePath, valid := graphics.TransformSubpaths(localPath, test.matrix)
+			if !valid { t.Fatal("transform path failed") }
+			deviceClip, valid := graphics.TransformSubpaths(localClip, test.matrix)
+			if !valid { t.Fatal("transform clip failed") }
+			operation := graphics.PaintOperation{
+				Path: devicePath,
+				ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
+				Fill: true, Stroke: true,
+				FillColor: color.RGBA{R: 255, A: 255},
+				StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 3, VectorLineWidth: 2, StrokeCTM: test.matrix,
+			}
+			var output strings.Builder
+			if err := writeSVGPaintOperation(&output, operation, 10); err != nil {
+				t.Fatalf("writeSVGPaintOperation: %v", err)
+			}
+			svg := output.String()
+			fillPath, _ := svgPathData(devicePath)
+			fillClip, _ := svgPathData(deviceClip)
+			strokePath, _ := svgPathData(localPath)
+			strokeClip, _ := svgPathData(localClip)
+			matrixAttribute := fmt.Sprintf("transform=\\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\\"",
+				test.matrix.A, test.matrix.B, test.matrix.C, test.matrix.D, test.matrix.TX, test.matrix.TY)
+			for _, fragment := range []string{
+				fmt.Sprintf("d=\\"%s\\" clip-path=\\"url(#clip-10-fill-0)\\"", fillPath),
+				fmt.Sprintf("d=\\"%s\\" clip-path=\\"url(#clip-10-stroke-0)\\"", strokePath),
+				fmt.Sprintf("d=\\"%s\\" clip-rule=\\"nonzero\\"/>", fillClip),
+				fmt.Sprintf("d=\\"%s\\" clip-rule=\\"nonzero\\"/>", strokeClip),
+				matrixAttribute,
+				"stroke-width=\\"2.000000\\"",
+			} {
+				if !strings.Contains(svg, fragment) {
+					t.Errorf("SVG %s combined affine paint omitted %q: %s", test.name, fragment, svg)
+				}
+			}
+			if fillPath == strokePath || fillClip == strokeClip {
+				t.Fatalf("test setup did not distinguish device and user spaces: fillPath=%q strokePath=%q fillClip=%q strokeClip=%q",
+					fillPath, strokePath, fillClip, strokeClip)
+			}
+		})
+	}
+}
+
 func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
