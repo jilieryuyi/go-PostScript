@@ -17059,3 +17059,11 @@ The initial inventory note overstated the object package production-file count. 
 - The test verifies that dimensions and sample bytes remain unchanged and that both dimension-distinct canonical planes remain indexed independently. This protects the image-resource identity invariant used by PDF image serialization.
 - **Validation pending:** this GitHub-only session cannot execute Go commands. The latest user-reported full-suite pass predates this increment; run the focused regression and `go test ./... -json -timeout=300s` on the new commit before treating it as verified.
 - Next: resume the P0 affine-stroke cross-backend reconciliation, then validate the existing PDF sample-sharing benchmarks with `-benchmem`.
+
+
+## Increment 4556 — fix PDF sample-plane index argument types
+
+- Fixed the three `pdfPageImageSampleSet.sharePage` call sites to pass the initialized RGB, Gray, and alpha maps by value, matching `sharePDFImageSamplePlane`'s map parameter. The previous pointer arguments caused a package-level compile failure before tests could run.
+- Kept the helper signature and dimension-aware digest/equality behavior unchanged; this is a narrow compile correction.
+- **Validation pending:** no Go execution runtime is available in this GitHub editing session. The reported full-suite run failed at compilation; run the focused render regression and `go test ./... -json -timeout=300s` against this commit.
+- Next: continue P0 affine-stroke reconciliation across Graphics, SVG, and PDF after the build is green.

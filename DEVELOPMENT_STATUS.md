@@ -3968,3 +3968,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a grouped render-package regression for identical Gray bytes stored with different image dimensions. The canonical sample-plane index must retain two buffers because dimensions are part of image identity, even when the byte payload matches.
 - No production code changed; this locks down an existing correctness invariant in the PDF resource-sharing optimization.
 - Validation pending: GitHub-only editing did not execute the focused test, full Go suite, benchmark, or vet. Do not infer a pass from the previous revision's result.
+
+
+## 2026-12-26 — PDF sample-plane compile correction
+
+- Corrected `sharePage` to pass RGB/Gray/alpha map values to `sharePDFImageSamplePlane`; its signature accepts a map value, not a pointer to a map. This resolves the three reported compile-time type mismatches without changing sample identity semantics.
+- Full-suite validation remains pending on this revision; the user-reported run failed during package compilation with zero test cases executed.

@@ -1715,3 +1715,8 @@ Keep integration assertions tied to documented output contracts rather than inci
 ## Latest incremental verification note — 2026-12-26
 
 Increment 4555 adds a regression for dimension-aware PDF sample-plane sharing: identical bytes with different image dimensions must remain distinct canonical buffers. This is test hardening only; production conversion status is unchanged. Validation is pending on the resulting commit because the GitHub editing session has no Go execution runtime. The next feature priority remains the P0 affine-stroke reconciliation across Graphics, SVG and PDF; benchmark the existing sample-plane sharing cases separately.
+
+
+## Build-fix note — 2026-12-26
+
+The PDF image sample-sharing implementation now passes each initialized plane index as a map value to the canonicalization helper. This corrects the compile-time pointer/map mismatch reported for RGB, Gray, and alpha planes. Re-run the full Go suite after this change; the earlier failed build did not execute tests.
