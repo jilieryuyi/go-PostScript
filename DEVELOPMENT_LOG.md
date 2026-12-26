@@ -16742,3 +16742,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added/retained metadata preconditions for integer document bounds and fractional selected-page bounds.
 - Commit: 81586d36d203acf1ad94c44ff54f1ceadf309157.
 - Focused/full Go tests remain unverified. The underlying discrepancy on the document-level HiRes loading path remains a separate follow-up investigation.
+
+
+## 2026-12-26 — Increment 4443: assert compact-page LoadProgram preflight
+
+- Added a direct `document.LoadProgram(source)` precondition to the compact selected-page test so the complete loader path is validated before PNG/JPEG rendering.
+- Commit: e87a6e9ab47648de6315bb4ab5aec8189739a281. Go tests not run in this environment.
