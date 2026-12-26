@@ -10812,6 +10812,65 @@ func TestResizePageRegionRejectsInvalidRegionsAndLimits(t *testing.T) {
 	}
 }
 
+
+func TestResizePageSurfaceSameSizeCopiesPixelsExactly(t *testing.T) {
+	source, err := raster.NewSurface(7, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 5; y++ {
+		for x := 0; x < 7; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*23 + y*7), G: uint8(y*31 + x*3),
+				B: uint8(x*11 + y*13), A: uint8(30 + (x*17+y*9)%226),
+			})
+		}
+	}
+	got, err := resizePageSurface(source, image.Pt(7, 5), 35)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got.RGBA().Pix, source.RGBA().Pix) {
+		t.Fatal("same-size resize changed source pixels")
+	}
+	got.RGBA().Pix[0] ^= 0xff
+	if got.RGBA().Pix[0] == source.RGBA().Pix[0] {
+		t.Fatal("same-size resize aliases source pixel storage")
+	}
+}
+
+func TestResizePageRegionSameSizeCopiesOffsetCropExactly(t *testing.T) {
+	source, err := raster.NewSurface(9, 7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < 7; y++ {
+		for x := 0; x < 9; x++ {
+			source.RGBA().SetRGBA(x, y, color.RGBA{
+				R: uint8(x*19 + y*5), G: uint8(y*29 + x*7),
+				B: uint8(x*13 + y*17), A: uint8(40 + (x*11+y*15)%216),
+			})
+		}
+	}
+	region := image.Rect(2, 1, 8, 6)
+	got, err := resizePageRegion(source, region, region.Size(), int64(region.Dx()*region.Dy()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for y := 0; y < region.Dy(); y++ {
+		for x := 0; x < region.Dx(); x++ {
+			want := source.RGBA().RGBAAt(region.Min.X+x, region.Min.Y+y)
+			if pixel := got.RGBA().RGBAAt(x, y); pixel != want {
+				t.Fatalf("pixel (%d,%d) = %+v; want exact source pixel %+v", x, y, pixel, want)
+			}
+		}
+	}
+	got.RGBA().Pix[0] ^= 0xff
+	if got.RGBA().Pix[0] == source.RGBA().Pix[source.RGBA().PixOffset(region.Min.X, region.Min.Y)] {
+		t.Fatal("same-size crop aliases source pixel storage")
+	}
+}
+
 func TestResizePageSurfacePrecomputedSamplingMatchesReference(t *testing.T) {
 	source, err := raster.NewSurface(13, 11)
 	if err != nil {
