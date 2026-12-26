@@ -1903,3 +1903,8 @@ Multi-page SVG and PDF now execute on a shared canvas covering the selected page
 
 
 The page-local vector transforms use the exact document execution scale, not a ratio reconstructed from the integer-rounded union canvas dimensions. This preserves fractional page dimensions and prevents subtle SVG viewport/PDF matrix drift when the union bounds do not land on whole device pixels.
+
+
+## Increment 4591 — image resources on out-of-document pages
+
+Extend the selected page-bound union acceptance to embedded images and page-local clipping, not only vector paths. Two pages with fractional negative/positive origins must retain separate SVG image payloads, exact page translations, clip chains, PDF image XObjects, page-local MediaBoxes, and per-page paint operations. Validation pending.
