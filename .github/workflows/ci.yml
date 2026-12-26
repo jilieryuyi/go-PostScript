@@ -22,9 +22,10 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # Give every source revision an independent run so later pushes cannot cancel
-  # validation of an earlier commit. GitHub may queue runs when hosted capacity is busy.
-  group: go-postscript-ci-v4-${{ github.ref }}-${{ github.sha }}
+  # Keep one run active and only the newest pending revision per branch. Rapid
+  # direct-to-main development must not create an unbounded hosted-runner queue;
+  # the latest branch head is the required merge/deployment validation target.
+  group: go-postscript-ci-v5-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
