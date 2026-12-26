@@ -12646,22 +12646,44 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 func TestSVGClipRuleRejectsUnknownValues(t *testing.T) {
 	for _, rule := range []graphics.ClipRule{graphics.ClipNonZero, graphics.ClipEvenOdd} {
 		got, err := svgClipRule(rule)
-		if err != nil { t.Errorf("svgClipRule(%d): %v", rule, err) }
+		if err != nil {
+			t.Errorf("svgClipRule(%d): %v", rule, err)
+		}
 		want := "nonzero"
-		if rule == graphics.ClipEvenOdd { want = "evenodd" }
-		if got != want { t.Errorf("svgClipRule(%d) = %q, want %q", rule, got, want) }
+		if rule == graphics.ClipEvenOdd {
+			want = "evenodd"
+		}
+		if got != want {
+			t.Errorf("svgClipRule(%d) = %q, want %q", rule, got, want)
+		}
 	}
 	if _, err := svgClipRule(graphics.ClipRule(255)); err != ErrInvalidOptions {
 		t.Fatalf("svgClipRule(255) error = %v, want %v", err, ErrInvalidOptions)
 	}
-	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}}
-	for _, tc := range []struct { name string; op graphics.PaintOperation }{
-		{name: "fill rule", op: graphics.PaintOperation{Path: path, Fill: true, FillRule: graphics.ClipRule(255)}},
-		{name: "clip rule", op: graphics.PaintOperation{Path: path, Fill: true, FillRule: graphics.ClipNonZero, ClipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipRule(255)}}}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
+
+	path := []graphics.Subpath{{Points: []graphics.Point{
+		{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8},
+	}, Closed: true}}
+	tests := []struct {
+		name string
+		op   graphics.PaintOperation
+	}{
+		{
+			name: "fill rule",
+			op: graphics.PaintOperation{Path: path, Fill: true, FillRule: graphics.ClipRule(255)},
+		},
+		{
+			name: "clip rule",
+			op: graphics.PaintOperation{
+				Path: path, Fill: true, FillRule: graphics.ClipNonZero,
+				ClipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipRule(255)}},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
 			var output strings.Builder
-			if err := writeSVGPaintOperation(&output, tc.op, 0); err != ErrInvalidOptions {
+			if err := writeSVGPaintOperation(&output, tt.op, 0); err != ErrInvalidOptions {
 				t.Fatalf("writeSVGPaintOperation error = %v, want %v", err, ErrInvalidOptions)
 			}
 		})
