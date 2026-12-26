@@ -1,3 +1,14 @@
+## Increment 4522 — reconcile PDF affine path assertions (2026-12-26)
+
+- **Status:** regression expectations updated to validate PDF user-space paths together with their nested CTMs; execution pending.
+- `TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale`: the PDF page transform and the graphics-state stroke CTM are separate concatenated matrices. The path remains in original PostScript user coordinates (`12 30` to `28 30`); the former expected device-space points (`4 5` to `36 5`) incorrectly assumed the matrices had been baked into path operands. The regression now checks both matrices, the unchanged 2-point user-space line width, and the original path coordinates.
+- `TestVectorDashRunsRespectNonUniformCTM`: PDF dash expansion produces local-space dash runs and emits the non-uniform CTM separately. Updated the test to check the emitted local runs and matrix, consistent with the PDF content stream and the SVG vector contract.
+- `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`: the PDF path remains in source EPS coordinates and the page normalization is represented by the nested page/stroke transforms. Updated the assertion to check the source path and EPS normalization matrix rather than requiring device-space coordinates in the path stream.
+- Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
+- The user reports six failing tests; only three logs were supplied. The other three remain unclassified.
+- **Validation:** no local Go test/vet execution is available in this environment. CI status is checked separately; queued runs are not test results. No pass is claimed.
+- **Next:** run the three focused PDF tests, full Go suite and vet with a stable build cache; inspect all remaining failure logs and independently render the resulting PDFs to confirm actual stroke width and dash geometry.
+
 ## Increment 4521 — bound per-branch CI queue growth (2026-12-26)
 
 - **Status:** CI workflow concurrency policy updated; validation pending.
