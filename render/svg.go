@@ -251,11 +251,11 @@ func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, 
     flipped := make([]graphics.Subpath, len(subpaths))
     for i, subpath := range subpaths {
         flipped[i] = subpath
-        flipped[i].Points = append([]graphics.Point(nil), subpath.Points...)
+        flipped[i].Points = append(subpath.Points[:0:0], subpath.Points...)
         for j := range flipped[i].Points {
             flipped[i].Points[j].Y = height - flipped[i].Points[j].Y
         }
-        flipped[i].Segments = append([]graphics.PathSegment(nil), subpath.Segments...)
+        flipped[i].Segments = append(subpath.Segments[:0:0], subpath.Segments...)
         for j := range flipped[i].Segments {
             flipped[i].Segments[j].Control1.Y = height - flipped[i].Segments[j].Control1.Y
             flipped[i].Segments[j].Control2.Y = height - flipped[i].Segments[j].Control2.Y
