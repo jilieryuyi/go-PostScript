@@ -1,3 +1,10 @@
+## Increment 4207 — duplicate resize benchmark declaration fixed (2026-12-26)
+
+- **Status:** FIX COMMITTED; post-fix validation pending.
+- Kept the original `BenchmarkResizePageRegion` direct-region versus crop-then-resize comparison and renamed the additional multi-case benchmark to `BenchmarkResizePageRegionScenarios`.
+- User reported a compile-time redeclaration failure in `render/render_test.go`; this is a declaration-name collision, not a failing test case. Both benchmark implementations are preserved.
+- **Next:** gofmt, focused resize tests, both benchmarks with `-benchmem`, and `go test ./... -json -timeout=300s`.
+
 ## Increment 4206 — precomputed page-region resize sampling (2026-12-26)
 
 - **Status:** OPTIMIZATION AND PARITY TEST ADDED; post-change validation pending.
