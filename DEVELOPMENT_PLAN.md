@@ -1,3 +1,11 @@
+## Increment 4216 — align SVG partial-alpha expectation with PNG quantization (2026-12-26)
+
+- Investigated the user-reported failure in `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments`: the embedded PNG produced channel values 219/89/29 and 19/167/227, while the test expected 220/90/30 and 20/170/230 from an NRGBA conversion. This is a PNG 8-bit quantization difference, not evidence of page-resource leakage or an SVG alpha-rendering defect.
+- Updated the test to build its expected pixel by PNG-encoding and decoding the original source `image.RGBA`, then comparing that baseline with the SVG-embedded PNG. This tests equivalence of the two serialization paths without assuming a lossless unassociated-RGB conversion through 8-bit PNG.
+- Increment 4215's multi-image SVG/PDF test already compares against the representable samples from the source image buffer and remains unchanged.
+- **Validation:** user supplied a failing full-suite run on the prior checkout. This correction has not been run here; rerun `go test ./... -json -timeout=300s` on the updated `main`.
+- Next: after this regression passes, resume source-driven PS/EPS image ordering and page-local resource parity; do not claim PostScript `imagemask` supports intermediate alpha.
+
 ## Increment 4215 — multi-image SVG/PDF partial-alpha parity tests (2026-12-26)
 
 - Added `TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples`: two distinct image operations are serialized into one SVG document and PDF image-resource set; the test decodes both SVG PNG data URIs and compares unassociated RGB and alpha samples against the PDF RGB/soft-mask resource bytes.
