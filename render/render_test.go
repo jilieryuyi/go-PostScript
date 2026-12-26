@@ -17672,3 +17672,19 @@ func BenchmarkBuildVectorPagesPDFFontResources(b *testing.B) {
 		}
 	}
 }
+
+
+func TestPDFFontResourceSerializationKeyExcludesToUnicodePayload(t *testing.T) {
+	base := pdfFontResource{BaseFont: "Helvetica"}
+	withCMap := base
+	withCMap.ToUnicode = []byte("begincmap\nA\nendcmap")
+	if got, want := pdfFontResourceSerializationKey(withCMap), pdfFontResourceSerializationKey(base); got != want {
+		t.Fatalf("font dictionary key changed with ToUnicode payload: got %q, want %q", got, want)
+	}
+	encoded := base
+	encoded.EncodingSet = true
+	encoded.Encoding[65] = "A"
+	if got, want := pdfFontResourceSerializationKey(encoded), pdfFontResourceSerializationKey(base); got == want {
+		t.Fatalf("font dictionary key did not change with encoding: %q", got)
+	}
+}
