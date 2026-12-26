@@ -1252,3 +1252,66 @@ func TestValidatePDFObjectAllocationsRejectsCrossRoleResourceAliases(t *testing.
 		})
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsChecksSharedFontIdentity(t *testing.T) {
+	digestA := [32]byte{1, 2, 3}
+	digestB := [32]byte{1, 2, 4}
+	font := func(pageObject, contentObject, fontObject, cmapObject int, key string, digest [32]byte) pdfVectorPageResources {
+		return pdfVectorPageResources{
+			pageObject: pageObject,
+			contentObject: contentObject,
+			fonts: []pdfFontReference{{
+				name: "F1", object: fontObject, toUnicodeObject: cmapObject,
+				serializationKey: key, toUnicodeDigest: digest,
+			}},
+		}
+	}
+	first := font(3, 4, 5, 8, "helvetica-standard", digestA)
+	tests := []struct {
+		name string
+		second pdfVectorPageResources
+		objectCount int
+		wantErr bool
+	}{
+		{
+			name: "identical font object and CMap are shareable",
+			second: font(6, 7, 5, 8, "helvetica-standard", digestA),
+			objectCount: 8,
+		},
+		{
+			name: "same font object with different ToUnicode object",
+			second: font(6, 7, 5, 9, "helvetica-standard", digestA),
+			objectCount: 9,
+			wantErr: true,
+		},
+		{
+			name: "same font object with different serialization key",
+			second: font(6, 7, 5, 8, "times-standard", digestA),
+			objectCount: 8,
+			wantErr: true,
+		},
+		{
+			name: "different font objects with same CMap and digest",
+			second: font(6, 7, 9, 8, "times-standard", digestA),
+			objectCount: 9,
+		},
+		{
+			name: "shared CMap object with different digest",
+			second: font(6, 7, 9, 8, "times-standard", digestB),
+			objectCount: 9,
+			wantErr: true,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectAllocations([]pdfVectorPageResources{first, test.second}, test.objectCount)
+			if test.wantErr && err != ErrInvalidOptions {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+			}
+			if !test.wantErr && err != nil {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want nil", err)
+			}
+		})
+	}
+}
