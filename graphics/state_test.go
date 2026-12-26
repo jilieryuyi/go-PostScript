@@ -12,6 +12,91 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestResetPaintOperationsClearsSnapshotsWithoutResettingSequence(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(4, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+
+	before := orderedOperationSequences(state)
+	if len(before) != 3 {
+		t.Fatalf("recorded paint sequence = %v; want image, text, and path", before)
+	}
+	if !state.HasImages() {
+		t.Fatal("image operation missing before reset")
+	}
+
+	state.ResetPaintOperations()
+	if got := len(state.Operations()) + len(state.TextOperations()) + len(state.ImageOperations()); got != 0 {
+		t.Fatalf("retained paint snapshots after reset = %d; want 0", got)
+	}
+	if state.HasImages() {
+		t.Fatal("HasImages remained true after clearing page snapshots")
+	}
+
+	if err := state.MoveTo(2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(6, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+	after := state.Operations()
+	if len(after) != 1 {
+		t.Fatalf("next-page paint operations = %d; want 1", len(after))
+	}
+	if after[0].Sequence <= before[len(before)-1] {
+		t.Fatalf("operation sequence restarted after reset: previous=%v next=%d", before, after[0].Sequence)
+	}
+}
+
+func orderedOperationSequences(state *State) []uint64 {
+	var sequences []uint64
+	for _, operation := range state.Operations() {
+		sequences = append(sequences, operation.Sequence)
+	}
+	for _, operation := range state.TextOperations() {
+		sequences = append(sequences, operation.Sequence)
+	}
+	for _, operation := range state.ImageOperations() {
+		sequences = append(sequences, operation.Sequence)
+	}
+	sort.Slice(sequences, func(i, j int) bool { return sequences[i] < sequences[j] })
+	return sequences
+}
+
 func TestTextAndImageOperationsReturnDeepCopiedSnapshots(t *testing.T) {
 	surface, err := raster.NewSurface(16, 16)
 	if err != nil {
