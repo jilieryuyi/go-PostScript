@@ -6952,3 +6952,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - CI observation: GitHub Actions currently reports a backlog of queued Go CI runs (the latest sampled 100 runs were all queued; none in progress or completed). This is runner scheduling state, not a test result. No local Go execution is available in this session.
 - Required next diagnostic if the user still sees an exit with no captured cases: run `go test ./... -timeout=300s` without `-json`, capture stdout/stderr and the final exit code; if output remains empty, run `go test ./render -run 'TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage|TestRenderPagesFullSelectionUsesNonRecursivePageBounds' -count=1 -v` and provide whether the process terminates with a runtime fatal error or external kill.
 - Next: do not alter page-surface semantics further until the process-level failure is classified; use plain test output or CI artifact logs to identify the failing package/process.
+
+
+## Increment 4305 — repair invalid colorimage fixture in page-selection parity test (2026-12-26)
+
+- The user supplied a concrete failing test: `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` reported that both full-render PNG page byte slices were identical.
+- Inspected the PostScript image-matrix convention used by existing passing image tests. The fixture used `[4 0 0 -4 ...]` for a 2x2 image intended to cover an 8x8 user-space clip. This maps the clip to only a 0.5x0.5 image region, so no raster pixel centers are covered; both page outputs can therefore be blank and identical. This was a test-fixture defect, not evidence that page selection returned the wrong page.
+- Corrected page 1 matrix to `[0.25 0 0 -0.25 0 2]` and page 2 matrix to `[0.25 0 0 -0.25 -2 4]`, mapping each 2x2 image across its intended 8x8 clip in the two distinct page regions.
+- Added a decoded-PNG alpha-visibility assertion for each full-render page so future fixture matrix mistakes fail with a direct diagnostic instead of a misleading identical-output assertion.
+- Commit: 71464b8fcbae56318efb777d49d838f4fabd52f9.
+- Validation: no local Go toolchain in this session; the test has not been executed here. Run `gofmt -w render/render_test.go`, then `go test ./render -run 'TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage' -count=1 -v`, then the full `go test ./... -json -timeout=300s`.
+- Next: if the corrected fixture still fails, inspect actual decoded pixel bounds and SVG image transforms before changing renderer behavior.
