@@ -13,14 +13,6 @@
 - Add an EPS image regression for a 0.0000004 placement translation.
 - **Status: IMPLEMENTED / FULL SUITE PASS REPORTED.** Independent visual/reference validation and `go vet ./...` remain outstanding.
 
-## Increment 4752 — preserve sub-micro precision in PDF image matrices (2026-12-27)
-
-- **Validation: passed (user-reported, 2026-12-27).** The user reports `go test ./... -json -timeout=300s` completed with all tests passing after Increment 4751.
-- Resume PDF fidelity work: the image XObject placement path still serialized its six affine matrix operands with hard-coded `%.6f`, unlike page, stroke, and text matrices. This silently erased sub-micro image translations/scales.
-- Route all six image-matrix operands through `pdfFormatMatrixNumber` and add an EPS image regression with a 0.0000004 translation.
-- **Validation of this increment: pending.** The current GitHub editing environment cannot execute Go tests, `gofmt`, or `go vet ./...`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
-
 ## Increment 4751 — normalize whitespace in shared-font matrix assertion (2026-12-27)
 
 - The user reports the shared-font test still failing at the matrix assertion, even though the emitted PDF stream visibly contains both expected scale sequences.
