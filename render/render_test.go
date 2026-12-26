@@ -3953,7 +3953,11 @@ func TestVectorBackendsPreserveMiterLimitUnderAffineCTMs(t *testing.T) {
 		want    string
 	}{
 		{name: "default", want: "10.000000"},
-		{name: "custom", command: "12 setmiterlimit", want: "12.000000"},
+		// The fixture's symmetric V has a miter ratio below 2 but above 1.2.
+		// Exercise both sides of the bevel fallback threshold, not only metadata
+		// values larger than the default.
+		{name: "bevel_fallback", command: "1.2 setmiterlimit", want: "1.200000"},
+		{name: "permitted_miter", command: "2 setmiterlimit", want: "2.000000"},
 	}
 
 	for _, transform := range transforms {
