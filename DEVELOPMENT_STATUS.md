@@ -4193,3 +4193,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated the SVG imagemask cross-backend assertion to use color.NRGBAModel instead of color.RGBAModel, so the comparison now includes alpha as well as color samples.
 - This latest test change is committed but not yet executed locally; do not extend the previous full-suite pass claim to the new HEAD until rerun.
 - Next: add corresponding sample/alpha checks for transformed RGB colorimage resources, then validate all output backends against shared raster references.
+
+
+## Increment 4608 — planar RGB cross-backend pixel assertion (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed on main revision `bd66f4a0b9cd420ccaa0cfe53706167856380cb7`, validating Increment 4607's alpha-preserving imagemask comparison.
+- Added a direct per-pixel comparison of the SVG-embedded PNG resource against the PNG raster output in the planar RGB colorimage fixture, using color.NRGBAModel to include alpha.
+- Existing explicit sample expectations and PDF DeviceRGB stream assertions remain intact.
+- Latest test change is committed but has not been executed locally; full-suite validation of the new HEAD remains pending.
+- Next: strengthen chunky RGB and transformed colorimage source-order comparisons, then address only reproduced production mismatches.
