@@ -1,3 +1,11 @@
+## Increment 4724 — encode selected raster pages as they are delivered (2026-12-27)
+
+- Add a selected-page delivery callback to the raster page pipeline. PNG/JPEG page-selection APIs now encode each selected page at its `showpage` boundary and release its temporary RGBA snapshot before continuing interpreter execution.
+- Keep only encoded page payloads until the document completes, then restore the caller-requested selector order (including nonascending selectors such as `3,1`). This avoids retaining all selected uncompressed page surfaces simultaneously without changing the public API.
+- Preserve the existing `RenderPages` surface-returning behavior through a collecting wrapper; SVG and PDF paths remain unchanged.
+- Add a PNG/JPEG regression asserting both pixel identity and requested output order for selection `3,1`.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on parent revision `7b54e7e`; this increment has not been tested in this GitHub editing session, which cannot run Go tests or `gofmt`.
+
 ## Increment 4723 — avoid transient snapshots for unselected raster pages (2026-12-27)
 
 - Change the selected raster page-delivery callback to allocate/crop/resize page snapshots only for pages included in the selection, even when the full document canvas fits within `MaxPixels`.
