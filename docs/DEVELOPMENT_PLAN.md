@@ -11424,3 +11424,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** source changes are committed, but Go tests have not been run in this session. Re-run the focused SoftMask diagnostic test and full `go test ./... -json -timeout=300s` suite.
 - **Commits:** `56a00c7580241c1e76a03f0ba313e693201df1d9` (fresh offsets per mutated fixture), `444461b0ce848aaa4e998da735b34b2c5ea84c7d` (remove stale initial offset table), `e18461561d1588b3c4ab79934ff46115b09f74f6` (scanner fixture cleanup), `0422dc7e157318e5ce03f5726f7d2147cc3da1c5` (correct newline literals and simplify header scanning).
 - **Next:** verify the corrected diagnostic test, then inspect the SVG/PDF transform regression added in Increment 4128 and continue cross-backend device-space comparisons.
+
+### Increment 4131 — cover nested image clipping across vector backends (2026-12-26)
+- [x] Add a two-stage PostScript clipping fixture around a single image, using distinct outer and inner rectangular paths.
+- [x] Assert PDF emits both clipping operations before the image paint operation.
+- [x] Assert SVG remains well-formed, emits both image clip-path definitions with the expected path geometry, chains the inner clip to the outer clip, and applies the final clip to the image.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed before this increment. The new nested-clipping regression has not been executed in this session; run the focused test and full suite before treating this increment as verified.
+- **Commits:** `e976ab6226ce4c00d56a04e220842b4b751eee13` (initial regression), `5a761ab46871bc5e6eaa97db4448edf810fd838a` (repair test literal escaping), `e781b19b1362c05e40ea16c05de8e1bdf8314677` (correct raw-string delimiters).
+- **Next:** validate nested clip behavior with the focused and full test suites; then strengthen image-transform assertions with non-axis-aligned and asymmetric sample geometry.
