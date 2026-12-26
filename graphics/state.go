@@ -2039,7 +2039,8 @@ func affineMiterVector(a, vertex, b Point) (mx, my, ratio float64, ok bool) {
 	}
 	n1x, n1y := sign*-d1y, sign*d1x
 	n2x, n2y := sign*-d2y, sign*d2x
-	denom := 1 + n1x*n2x + n1y*n2y
+	dot := n1x*n2x + n1y*n2y
+	denom := 1 + dot
 	if !finite(denom) || denom <= 1e-12 {
 		return 0, 0, 0, false
 	}
