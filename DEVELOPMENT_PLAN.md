@@ -1027,3 +1027,9 @@
 
 - **Status:** IMPLEMENTED; VALIDATION PENDING.
 - Enforce consistency across repeated numeric document/page BoundingBox declarations while retaining `(atend)` trailer support.
+
+
+## Increment 4459 — duplicate DSC page ordinals
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Require unique positive page ordinals without imposing sequential ordering.
