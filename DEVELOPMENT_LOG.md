@@ -17323,3 +17323,12 @@ The initial inventory note overstated the object package production-file count. 
 - The existing raster comparison still verifies round cap/join behavior against butt/miter output under the same EPS transform.
 - Validation baseline: the user reported `go test ./... -json -timeout=300s` passed on the preceding main revision. This new regression has not yet been executed independently or by a subsequent user run; do not claim the new commit is covered by that earlier pass.
 - Next: run `go test ./render -run TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends -count=1`, then the full suite and `go vet ./...`. If the exact endpoint differs, inspect the generated SVG path and PDF operators before changing dash calculations.
+
+
+## Increment 4588 — nested clip-chain parity for combined affine dashed paint
+
+- Expanded `TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip` from one non-zero clip to a two-region clip chain: an outer non-zero region and an inner even-odd triangle.
+- The same logical clip chain is now checked in both coordinate spaces: SVG must serialize separate fill/stroke clip IDs and nest the even-odd region under the matching first clip; PDF must apply both device-space fill clips before the fill path, then apply both inverse-mapped user-space stroke clips after restoring the affine CTM.
+- The regression also requires both PDF clip chains to retain the even-odd clipping operator. This guards against clip namespace crossover, dropped clip intersections, and fill/stroke coordinate-space leakage when dash geometry is expanded.
+- Validation: pending. The user-reported full-suite pass predates Increments 4587 and 4588; this environment cannot clone GitHub to execute Go tests. Run the focused render regression and the full suite on current main before treating these tests as verified.
+- Next: validate the nested clip regression, then continue with raster/vector clipping agreement for combined affine dashed EPS paints.
