@@ -2466,6 +2466,50 @@ func TestImageDictionaryProcedureDataSourceHonorsExecutionBudget(t *testing.T) {
 	}
 }
 
+
+func TestImageDictionaryProcedureDataSourceReadsExactByteCount(t *testing.T) {
+	tests := []struct {
+		name string
+		dataSource string
+		want [2]uint8
+	}{
+		{name: "repeated short chunks", dataSource: "{ <40> }", want: [2]uint8{64, 64}},
+		{name: "truncate oversized final chunk", dataSource: "{ <4080ff> }", want: [2]uint8{64, 128}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 256)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource " + test.dataSource + " put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := context.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
+			operations := state.ImageOperations()
+			if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
+			pixels := operations[0].Pixels
+			if pixels == nil || pixels.Bounds().Dx() != 2 || pixels.Bounds().Dy() != 1 {
+				t.Fatalf("decoded image bounds = %v; want 2x1", pixels.Bounds())
+			}
+			for x, want := range test.want {
+				got := color.RGBAModel.Convert(pixels.At(x, 0)).(color.RGBA)
+				if got != (color.RGBA{R: want, G: want, B: want, A: 255}) {
+					t.Errorf("decoded pixel %d = %+v; want gray %d", x, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestImageDictionaryProcedureDataSourceRejectsNonStringChunks(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
