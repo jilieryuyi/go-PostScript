@@ -150,24 +150,48 @@ func isPDFTokenDelimiter(value byte) bool {
 
 // skipPDFTrivia advances over PDF whitespace and comments, stopping at limit.
 func skipPDFTrivia(data []byte, index, limit int) int {
-	if limit > len(data) { limit = len(data) }
-	for index < limit { switch data[index] {
-	case 0, '\t', '\n', '\f', '\r', ' ': index++
-	case '%': for index < limit && data[index] != '\n' && data[index] != '\r' { index++ }
-	default: return index
-	} }
+	if limit > len(data) {
+		limit = len(data)
+	}
+	for index < limit {
+		switch data[index] {
+		case 0, '\t', '\n', '\f', '\r', ' ':
+			index++
+		case '%':
+			for index < limit && data[index] != '\n' && data[index] != '\r' {
+				index++
+			}
+		default:
+			return index
+		}
+	}
 	return index
 }
 
-// parsePDFDirectLength reads a non-negative direct integer and returns the first position after its token.
+// parsePDFDirectLength reads a non-negative direct integer and returns the
+// first position after its token. Only another dictionary key or dictionary
+// close may follow; this rejects indirect-reference length values.
 func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 	start = skipPDFTrivia(data, start, limit)
-	if start >= limit { return 0, start, ErrInvalidOptions }
+	if start >= limit {
+		return 0, start, ErrInvalidOptions
+	}
 	end := start
-	for end < limit && data[end] >= '0' && data[end] <= '9' { end++ }
-	if end == start || (end < limit && !isPDFTokenDelimiter(data[end])) { return 0, end, ErrInvalidOptions }
+	for end < limit && data[end] >= '0' && data[end] <= '9' {
+		end++
+	}
+	if end == start || (end < limit && !isPDFTokenDelimiter(data[end])) {
+		return 0, end, ErrInvalidOptions
+	}
 	value, err := strconv.Atoi(string(data[start:end]))
-	if err != nil || value < 0 { return 0, end, ErrInvalidOptions }
+	if err != nil || value < 0 {
+		return 0, end, ErrInvalidOptions
+	}
+	next := skipPDFTrivia(data, end, limit)
+	if next < limit && data[next] != '/' &&
+		!(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
+		return 0, next, ErrInvalidOptions
+	}
 	return value, end, nil
 }
 
