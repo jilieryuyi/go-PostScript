@@ -58,9 +58,9 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 				!bytes.Equal(existing.alpha, image.Alpha) {
 				continue
 			}
-			image.RGB = existing.RGB
-			image.Gray = existing.Gray
-			image.Alpha = existing.Alpha
+			image.RGB = existing.rgb
+			image.Gray = existing.gray
+			image.Alpha = existing.alpha
 			matched = true
 			break
 		}
