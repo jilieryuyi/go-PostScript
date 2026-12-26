@@ -2121,7 +2121,13 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 		return ErrInvalidOptions
 	}
 	maxIntValue := int(^uint(0) >> 1)
-	if len(pages) > (maxIntValue-2)/4 || objectCount >= maxIntValue {
+	if len(pages) > (maxIntValue-2)/4 {
+		return ErrInvalidOptions
+	}
+	// At most two page-local objects and one image plus one optional mask
+	// per page can be allocated. Reject untrusted counts before sizing seen.
+	maxObjectCount := 2 + len(pages)*4
+	if objectCount < 2 || objectCount > maxObjectCount {
 		return ErrInvalidOptions
 	}
 	seen := make([]bool, objectCount+1)
