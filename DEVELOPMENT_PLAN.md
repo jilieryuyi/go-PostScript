@@ -1,3 +1,11 @@
+## Increment 4745 — preserve sub-micro precision in PDF text matrices (2026-12-27)
+
+- Add a dedicated PDF text-number formatter so glyph text matrices and text origins retain enough decimal digits to round-trip their original finite float64 values.
+- Preserve the established six-decimal PDF spelling whenever it round-trips exactly, limiting output churn while preventing small scales, shears, and accumulated glyph origins from being rounded away.
+- Add `TestPDFTextMatrixPreservesSubMicroUnitPrecision` covering sub-micro matrix coefficients and translated origins.
+- **Validation: pending.** The user reported the full suite passing on the parent revision before this production change and regression were added. This GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`; rerun the focused PDF text test and full suite on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The change is limited to PDF text matrix serialization; path, image, and page transform number formatting remains unchanged.
+
 ## Increment 4744 — verify SVG glyph advances under full text matrices (2026-12-27)
 
 - Extend the existing SVG glyph-run regression with vertical, sheared, and reflected text matrices.
