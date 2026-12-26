@@ -30929,3 +30929,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Added ignored-checksum (`0xFFFF`) cases proving the sentinel skips only checksum verification, not required PostScript and preview section validation.
 - [ ] Run gofmt, focused DOS EPS tests, document package tests, full suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision (`a5147b3`).
+
+
+## Increment 4715 — malformed DOS EPS backend failure atomicity (2026-12-27)
+
+- [x] Added a malformed DOS EPS fixture with valid magic and plausible section fields but an invalid checksum.
+- [x] Verify `Render` returns no surface and consistently propagates `document.ErrInvalidEPSHeader`.
+- [x] Verify PNG, JPEG, SVG, PDF, PDF page-selection, and multi-page PNG/JPEG/SVG entrypoints reject the input; writer-based APIs must leave the destination untouched.
+- [ ] Run gofmt, focused render test, render/document package tests, full suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to preceding revision (`f7cbf13`).
