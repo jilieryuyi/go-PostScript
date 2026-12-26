@@ -4016,3 +4016,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added a project-authored EPS fixture and parser/render integration coverage across PNG, JPEG, SVG, and PDF for transformed clipping and dashed affine stroke.
 - User reports full-suite tests passed on parent commit 83628c0; the newly added integration tests remain pending execution.
+
+
+## 2026-12-26 — raster color assertion for real EPS fixture
+
+- Strengthened the affine dashed EPS cross-backend integration test: every non-transparent PNG pixel must match the fixture's pure-red stroke. The earlier nonempty-pixel assertion could not detect wrong-color raster output.
+- User reports full-suite tests passed on parent commit db4a093; the stricter new assertion remains pending execution.

@@ -1751,3 +1751,8 @@ Increment 4562 adds combined affine dashed Fill+Stroke coverage shared by SVG an
 ## Latest P0 increment — 2026-12-26
 
 Increment 4563 introduces a real EPS integration fixture for translated shear, transformed clip, and dashed stroke. The exact same source is exercised through parser, PNG, JPEG, SVG, and PDF. Next validate this fixture, then add pixel-level geometry checks and pursue any demonstrated cross-backend mismatch.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4564 strengthens the real EPS raster integration test with per-pixel color validation against the source `setrgbcolor` operation. Next derive stable pixel-level assertions for dash gaps and transformed clipping, then compare the vector backends against the same geometry.

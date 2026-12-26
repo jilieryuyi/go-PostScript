@@ -237,14 +237,26 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 30}) {
 		t.Fatalf("PNG fixture dimensions = %v; want 40x30", got)
 	}
-	var painted int
+	var painted, redPainted, nonRedPainted int
 	for y := 0; y < decoded.Bounds().Dy(); y++ {
 		for x := 0; x < decoded.Bounds().Dx(); x++ {
-			if color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA).A != 0 { painted++ }
+			pixel := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+			if pixel.A == 0 {
+				continue
+			}
+			painted++
+			if pixel.R == 255 && pixel.G == 0 && pixel.B == 0 {
+				redPainted++
+			} else {
+				nonRedPainted++
+			}
 		}
 	}
 	if painted == 0 || painted >= 40*30 {
 		t.Fatalf("PNG fixture painted pixel count = %d; want a nonempty clipped stroke", painted)
+	}
+	if redPainted != painted || nonRedPainted != 0 {
+		t.Fatalf("PNG fixture red/non-red painted pixels = %d/%d; want every painted pixel to match the EPS red stroke", redPainted, nonRedPainted)
 	}
 
 	var jpegOutput bytes.Buffer

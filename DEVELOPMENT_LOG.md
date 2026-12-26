@@ -17124,3 +17124,10 @@ The initial inventory note overstated the object package production-file count. 
 - Updated the corpus README and manifest with byte length, Git blob SHA-1, provenance, rights, parser/render test references, and repository-authored fixture count.
 - User reports `go test ./... -json -timeout=300s` passed on parent commit 83628c0. The new parser/render integration tests have not been executed on this commit; validate focused tests and the full suite.
 - Next: add visual/raster golden checks for the affine clipped dashed fixture and broaden to combined fill/stroke once an interpreter-level source sequence exercises that path.
+
+
+## Increment 4564 — assert real EPS raster paint color
+
+- Strengthened `TestRenderAffineDashedEPSFixtureAcrossBackends` to classify every non-transparent PNG pixel and require the actual rasterized stroke to be pure red, matching the fixture's `1 0 0 setrgbcolor` command. The prior assertion only established that some pixels were painted and could not detect a wrong-color raster regression.
+- User reports the full Go test suite passed on parent commit db4a093. This stricter pixel assertion has not yet been executed; validate the focused integration test and full suite on this revision.
+- Next: extend pixel-level assertions to dash gaps and clip boundaries using observed fixture geometry, then compare equivalent SVG/PDF paint semantics.
