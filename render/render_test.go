@@ -2236,6 +2236,82 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 }
 
 
+func TestRenderEPSImagePaintOrderAgreesAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 1
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+1 1 8 [1 0 0 1 0 0] { <00> } { <00> } { <ff> } true 3 colorimage
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(rasterImage.At(0, 0)).(color.RGBA); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("raster final pixel = %+v; want blue from the second image paint", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Href string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 2 {
+		t.Fatalf("SVG image count = %d; want 2: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	const prefix = "data:image/png;base64,"
+	wantSVG := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+	for index, element := range svgDocument.Images {
+		if !strings.HasPrefix(element.Href, prefix) {
+			t.Fatalf("SVG image %d href = %q; want embedded PNG", index, element.Href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(element.Href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG image %d: %v", index, decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG image %d PNG: %v", index, decodeErr)
+		}
+		if got := color.RGBAModel.Convert(embedded.At(0, 0)).(color.RGBA); got != wantSVG[index] {
+			t.Errorf("SVG image %d pixel = %+v; want %+v in paint order", index, got, wantSVG[index])
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	firstPaint := strings.Index(pdf, "/Im1 Do")
+	secondPaint := strings.Index(pdf, "/Im2 Do")
+	if firstPaint < 0 || secondPaint <= firstPaint {
+		t.Fatalf("PDF image paint order is not red then blue: Im1 at %d, Im2 at %d", firstPaint, secondPaint)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 2 {
+		t.Fatalf("PDF RGB image resource count = %d; want 2", len(pdfSamples))
+	}
+	wantPDF := [][]byte{{255, 0, 0}, {0, 0, 255}}
+	for index, want := range wantPDF {
+		if !bytes.Equal(pdfSamples[index], want) {
+			t.Errorf("PDF image resource %d RGB = %v; want %v", index, pdfSamples[index], want)
+		}
+	}
+}
+
 func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
 		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
