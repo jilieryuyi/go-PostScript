@@ -306,12 +306,11 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		// When the complete document surface fits the pixel budget, run the
-		// exact same page-snapshot operation at every showpage boundary as
-		// RenderPages. Selection controls retention/encoding, not interpreter
-		// page-delivery behavior. This keeps full and selected executions
-		// identical even if snapshot creation later gains stateful bookkeeping.
-		if selection.contains(pageIndex) || fullFitsBudget {
+		// Page delivery always advances the same interpreter state and clears
+		// the same shared surface. Snapshot creation is a pure crop/resize, so
+		// only selected pages need the extra allocation even when the complete
+		// document canvas fits the pixel budget.
+		if selection.contains(pageIndex) {
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
@@ -332,7 +331,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
-		if selection.contains(finalPage) || fullFitsBudget {
+		if selection.contains(finalPage) {
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
