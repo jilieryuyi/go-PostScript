@@ -53,11 +53,16 @@ const (
 // Render parses and executes a PS/EPS document into a transparent RGBA surface.
 // The page's lower-left origin is translated to pixel (0,height), and the
 // PostScript y-up axis is inverted for the raster's top-down coordinate system.
+func renderContextError(options Options) error {
+	if options.Context == nil {
+		return nil
+	}
+	return options.Context.Err()
+}
+
 func validateRenderOptions(options Options) error {
-	if options.Context != nil {
-		if err := options.Context.Err(); err != nil {
-			return err
-		}
+	if err := renderContextError(options); err != nil {
+		return err
 	}
 	if !finite(options.DPI) || options.DPI < 0 ||
 		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
@@ -311,6 +316,9 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
 		if selection.contains(pageIndex) {
+			if err := renderContextError(options); err != nil {
+				return err
+			}
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
@@ -319,7 +327,12 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), fullBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
 			if deliver != nil {
-				if err := deliver(pageIndex, snapshot); err != nil { return err }
+				if err := deliver(pageIndex, snapshot); err != nil {
+					return err
+				}
+			}
+			if err := renderContextError(options); err != nil {
+				return err
 			}
 			selectedPageCount++
 		}
@@ -335,6 +348,9 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 	if hasFinalPage {
 		deliveredPages++
 		if selection.contains(finalPage) {
+			if err := renderContextError(options); err != nil {
+				return info, err
+			}
 			pageBounds, found := metadata.PageBoundsAt(finalPage)
 			if !found || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
@@ -343,7 +359,12 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 			snapshot, snapshotErr := clonePageSurface(surface, fullBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
 			if snapshotErr != nil { return info, snapshotErr }
 			if deliver != nil {
-				if err := deliver(finalPage, snapshot); err != nil { return info, err }
+				if err := deliver(finalPage, snapshot); err != nil {
+					return info, err
+				}
+			}
+			if err := renderContextError(options); err != nil {
+				return info, err
 			}
 			selectedPageCount++
 		}
