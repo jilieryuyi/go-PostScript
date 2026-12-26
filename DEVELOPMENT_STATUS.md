@@ -3702,3 +3702,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added equivalent color-dominance assertions for decoded JPEG pages, ensuring encoding and per-page cropping preserve the correct page content as well as each page's distinct dimensions.
 - Commit: `742ac980c787585bb64fdbfb5c106b7d392af67b`.
 - The user's full-suite pass was reported on the preceding revision. This new regression has not yet been executed; focused and full tests plus `go vet ./...` remain pending.
+
+## Validation update — Increment 4531
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4531 was committed, including `TestSelectedVectorPagesPreserveFractionalNegativeHiResGeometry`.
+- This is a user-reported result; it was not independently executed in this GitHub-only session. `go vet ./...` and independent SVG/PDF viewer checks remain unverified.
+
+## Increment 4532 — selected vector page parity with explicit output sizing
+
+- **Status: REGRESSION TEST COMMITTED; VALIDATION PENDING.**
+- Added `TestSelectedVectorPagesPreserveHiResGeometryWithExplicitOutputSizing` to `render/render_test.go`.
+- Four subtests cover explicit DPI, width-only, height-only, and width-plus-height options. Each compares selected SVG page 2 byte-for-byte with full-render page 2, and compares selected PDF page content with the corresponding full PDF page while checking its fractional HiRes MediaBox.
+- Commit: `9206d8d843dcac4e43a777a81e90378b8dc9f3f0`.
+- The user's full-suite pass applies to the parent revision (Increment 4531), not this new test. This session has no local Go execution workspace; focused/full tests and `go vet ./...` remain pending.
