@@ -11214,6 +11214,37 @@ func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetReleasePreservesPageSamples(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Width: 1, Height: 1, RGB: []byte{10, 20, 30},
+		Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Width: 1, Height: 1, RGB: []byte{10, 20, 30},
+		Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	set.sharePage(&first)
+	set.sharePage(&second)
+	if &first.images[0].RGB[0] != &second.images[0].RGB[0] ||
+		&first.images[0].Alpha[0] != &second.images[0].Alpha[0] {
+		t.Fatal("test pages did not share canonical sample buffers before release")
+	}
+
+	set.release()
+	if set.rgbPlanes != nil || set.grayPlanes != nil || set.alphaPlanes != nil {
+		t.Fatal("release retained one or more sample-plane lookup indexes")
+	}
+	if !bytes.Equal(first.images[0].RGB, []byte{10, 20, 30}) ||
+		!bytes.Equal(second.images[0].RGB, []byte{10, 20, 30}) ||
+		!bytes.Equal(first.images[0].Alpha, []byte{128}) ||
+		!bytes.Equal(second.images[0].Alpha, []byte{128}) {
+		t.Fatal("release changed or invalidated page-owned image samples")
+	}
+	set.release()
+}
+
+
 func TestSharePDFPageImageSamplesSharesManyRepeatedPages(t *testing.T) {
 	const pageCount = 128
 	pages := make([]pdfVectorPage, pageCount)
