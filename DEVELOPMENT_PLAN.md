@@ -6172,3 +6172,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `edf2750420d568d425416ef41350f6f55dc8ed32` (initial glyph mapping), `02e82deb3be6734cd15fadb883ab2734a39f7af3` (raster accent painting), `6a10271a96fbf8abfb5782afec35c45740791800` (EPS regression), `281e3c3243394112f95f0160f307b74153a71731` (restrict fallback mapping to supported marks), `0c4c0fd6e4ffc3eb2dbca9dfebe0a7803c458366` (include accent top-row pixels).
 - Validation: the user's full-suite pass applies to the baseline before this increment. New code has not been run in a Go runtime. Run `gofmt -w graphics/font.go graphics/state.go render/render_test.go`, `go test ./render -run '^TestRenderEPSAccentedGlyphRasterizesDiacritic$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: expand raster glyph coverage for other common extended Latin glyphs only with distinct, testable bitmap behavior; preserve vector Unicode extraction and exact AFM advances.
+
+
+## Increment 4237 — correct raster array-show pixel-coordinate assertions (2026-12-26)
+
+- User-reported full-suite validation exposed three failures in the raster array-show regression: all subtests searched rows 8–24 for text drawn at PostScript user-space baseline y=20.
+- The EPS page uses a bottom-left PostScript origin, while decoded raster pixels use a top-left origin. On the 100-point page, the baseline maps near image row 80; the previous test window therefore missed the first glyph for all three operators.
+- Added the raster regression to the current main-line test suite with a broad image-row window (68–84) for both original and displaced glyphs, retaining independent horizontal windows for xshow, yshow, and xyshow.
+- This is a test-coordinate correction, not a production rendering change. The array-show execution and glyph painting implementations are unchanged.
+- Validation: not run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPNGPreservesArrayShowGlyphDisplacements$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use the targeted result to confirm the raster coordinate model before adding further text-fidelity coverage.
