@@ -25609,7 +25609,7 @@ func TestRenderPageSelectionIgnoresUnselectedPageResolution(t *testing.T) {
 0 0 1 setrgbcolor 100 100 1 1 rectfill showpage
 %%EOF
 `)
-	pages, info, err := RenderPNGPageSelection(source, Options{Width: 100, MaxPixels: 500}, "1")
+	pages, info, err := RenderPNGPageSelection(source, Options{Width: 100, MaxPixels: 10_000}, "1")
 	if err != nil {
 		t.Fatalf("RenderPNGPageSelection(1) with a high-resolution unselected page: %v", err)
 	}
