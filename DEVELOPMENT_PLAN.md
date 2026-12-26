@@ -6,3 +6,10 @@
 - Always use the full-document shared raster scale; do not let unselected page sizes change the selected page's sampling phase.
 - Execute every page but snapshot only selected pages. Clear the selected canvas at each showpage.
 - Acceptance: fractional-origin selected PNG/JPEG/SVG parity, distant-page selection under a tight MaxPixels budget, and the full Go test suite.
+
+
+## Increment 4312 — selection-local raster budget
+
+- A selected render's shared canvas scale must be based on selected pages, so an unselected page with a much larger requested raster does not cause a selected small page to exceed MaxPixels.
+- Keep selected canvas bounds snapped outward to the selected raster grid relative to the document origin.
+- Validate both distant-page MaxPixels behavior and selected/full fractional-origin parity; if the latter diverges, introduce a bounded high-resolution strategy rather than reverting to an unbounded all-page canvas.

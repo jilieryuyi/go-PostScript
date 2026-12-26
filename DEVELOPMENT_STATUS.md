@@ -2754,3 +2754,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Replaced the full-union allocation with a selected-page canvas whose bounds are expanded outward to integer pixel boundaries on the full-document raster grid. The global scale and device-space sampling phase are preserved, while the allocated surface covers only the selected page region.
 - Restored skipping snapshots for unselected pages; all pages still execute in the interpreter and clear the shared selected canvas at showpage.
 - This is intended to satisfy both fractional-origin byte parity and bounded selected-page allocation. It has not been run in a Go environment in this session; focused and full tests are required.
+
+
+## Increment 4312 — calculate selected raster scale from selected pages (2026-12-26)
+
+- The user reran the distant-page selection test and the shared-canvas allocation still exceeded `MaxPixels`.
+- Changed the selected renderer to derive its working raster scale from selected pages only, rather than allowing an unselected page's requested resolution to inflate the selected canvas. The selected bounds remain aligned outward to the full document origin at that selected scale, and output dimensions remain page-local.
+- This is a targeted resource-budget correction. It may expose parity differences when unselected pages require a higher common interpreter scale; the fractional-origin parity regression is therefore an explicit required check alongside the 1,024-pixel distant-page test.
+- Not executed in a Go environment in this session.
