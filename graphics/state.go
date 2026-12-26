@@ -1954,6 +1954,54 @@ func (s *State) RectStrokeMany(rectangles [][4]float64) error {
 	return s.Stroke()
 }
 
+// RectStrokeManyWithMatrix strokes rectangles without modifying the current path.
+// Rectangle geometry is transformed by the existing CTM; the optional matrix is
+// concatenated only for the stroke, so it affects line parameters and dashing.
+func (s *State) RectStrokeManyWithMatrix(rectangles [][4]float64, matrix Matrix) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	strokeCTM := s.ctm.Multiply(matrix)
+	if !finite(strokeCTM.A, strokeCTM.B, strokeCTM.C, strokeCTM.D, strokeCTM.TX, strokeCTM.TY) {
+		return ErrInvalidNumber
+	}
+
+	// Build the temporary rectangle path in the caller's original user space.
+	path := make([]Subpath, 0, len(rectangles))
+	for _, rectangle := range rectangles {
+		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
+		if !finite(x, y, width, height) || !finite(x+width, y+height) {
+			return ErrInvalidNumber
+		}
+		corners := [4]Point{
+			s.ctm.Transform(Point{X: x, Y: y}),
+			s.ctm.Transform(Point{X: x + width, Y: y}),
+			s.ctm.Transform(Point{X: x + width, Y: y + height}),
+			s.ctm.Transform(Point{X: x, Y: y + height}),
+		}
+		for _, point := range corners {
+			if !finite(point.X, point.Y) {
+				return ErrInvalidNumber
+			}
+		}
+		path = append(path, Subpath{
+			Points: corners[:],
+			Segments: []PathSegment{
+				{Command: PathSegmentLine, End: corners[1]},
+				{Command: PathSegmentLine, End: corners[2]},
+				{Command: PathSegmentLine, End: corners[3]},
+			},
+			Closed: true,
+		})
+	}
+
+	originalPath, originalCurrent, originalCTM := s.path, s.current, s.ctm
+	s.path, s.current, s.ctm = path, len(path)-1, strokeCTM
+	err := s.Stroke()
+	s.path, s.current, s.ctm = originalPath, originalCurrent, originalCTM
+	return err
+}
+
 // Fill paints closed contours using PostScript's nonzero winding rule.
 func (s *State) Fill() error { return s.fill(ClipNonZero) }
 
