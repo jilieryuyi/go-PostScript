@@ -4429,3 +4429,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Increment 4631: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - No independent Go execution is claimed by this session.
 - Next: inspect vector `Path` and `DashArray` snapshot ownership, then add focused tests if any gap remains.
+
+
+## Increment 4632 — vector paint dash snapshot ownership (2026-12-27)
+
+- Extended the existing vector paint snapshot test to verify both dash pattern and phase are recorded and that mutating the returned dash slice does not alter subsequent snapshots.
+- This is grouped into the existing `graphics/state_test.go` module test file.
+- **Status: COMMITTED; VALIDATION PENDING.** The user's reported full-suite pass validates Increment 4631, not this subsequently added regression.
+- Next: execute the focused graphics test and `go test ./... -json -timeout=300s`.
