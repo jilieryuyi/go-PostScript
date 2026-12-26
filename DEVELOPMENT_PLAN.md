@@ -1098,3 +1098,10 @@
 - Extended canonical-name validation, parser boundary, and resource-discovery regression coverage with `/GS999` in addition to `/GS256`.
 - Commits: `c292adf8a63a1836bc59fb98d7fac0fbd3455863` (range check), `031ae5e3d7c83d07e16f10a791ba477760e5dafe` (regressions).
 - Validation: not run in this editing environment. Run `go test ./render -run 'TestValidatePDFAlphaReferencesRejectsNonCanonicalNames|TestParsePDFAlphaResourceName|TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts|TestBuildVectorPagesPDFRejectsInvalidPageLocalAlphaReferences' -count=1`, then `go test ./...`. The reported failure is not considered resolved until these commands pass.
+
+## Increment 4469 — stabilize resize and PDF resource benchmarks
+
+- Fix the direct-region versus crop-then-resize benchmark to use the same explicit positive pixel budget as other resize benchmarks.
+- Re-run `BenchmarkResizePageRegionDirectVsCrop` and confirm both strategies complete; compare `ns/op`, `B/op`, and `allocs/op`.
+- Re-run vector resource benchmarks with a calibrated duration (for example `-benchtime=250ms -count=5`) because the first comparison used one iteration per sample.
+- Capture benchmark environment, Go version, and repeated results before setting performance acceptance thresholds. Preserve correctness tests as the gate; do not infer production performance solely from synthetic shared/unique resource cases.
