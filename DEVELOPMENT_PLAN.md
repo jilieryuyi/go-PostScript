@@ -557,3 +557,13 @@
 - Assert a changed alpha plane receives distinct image and soft-mask objects, and that only the expected two image/mask pairs are serialized.
 - Keep the test in the existing PDF resource-sharing test module; no production behavior change.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding `main` revision (`9bd6f41d2eec56cee68ed28431d1fcc465abc0dd`). The new integration regression is committed afterward and still requires a focused and full-suite run.
+
+
+## Increment 4402 — PDF image digest and serialized-sample identity
+
+- Add focused regression coverage for the digest used to deduplicate PDF image XObjects.
+- Prove DeviceGray identity follows the red-channel samples actually serialized plus alpha, and ignores green/blue channels discarded by DeviceGray.
+- Prove DeviceRGB identity still includes all three color channels, while changed alpha samples produce distinct image identities.
+- Cover non-zero image bounds and the opaque-image no-alpha fast path.
+- No production behavior change; this is a contract test for the existing sample-normalization and deduplication path.
+- **Validation:** the user reports the complete Go suite passed on the preceding revision `3e430ebd0da0c528c8959d47e4d45c388b348782`. The Increment 4402 test changes are committed afterward and require validation on the new HEAD.
