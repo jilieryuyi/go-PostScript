@@ -5269,7 +5269,15 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4.37, TY: 3.29}},
 		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48.37, TY: 3.29}},
 	}
-	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
+	paths := []struct {
+		name   string
+		points []Point
+	}{
+		{name: "right angle", points: []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}},
+		{name: "acute turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 35, Y: 17}}},
+		{name: "obtuse turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 13, Y: 17}}},
+		{name: "near reversal", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 8.24, Y: 25.22}}},
+	}
 	const halfWidth = 2.0
 	joins := []struct {
 		name       string
