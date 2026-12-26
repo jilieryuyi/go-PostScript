@@ -1226,3 +1226,8 @@
 - Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokePreservesLineStyleAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
 - Validation pending local execution.
 
+
+
+### Validation hygiene — synchronize failing source before patching
+
+When a reported compiler line does not match the same line in the current main source, first verify the local checkout revision and working-tree diff. Do not infer a new source defect from a stale line number. For the repeated Dore tree parser report, the assertion has been rewritten with standalone boolean checks; confirm the checkout includes commit 3be8b3199b5e3acfcc2d5ab2b5be55782d27e851 before continuing feature work.
