@@ -6522,6 +6522,15 @@ func TestValidatePDFCrossReference(t *testing.T) {
 	xrefOffset := 128
 	fmt.Fprintf(&valid, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
 	output := append(make([]byte, xrefOffset), valid.Bytes()...)
+	mutate := func(oldValue, newValue string) []byte {
+		t.Helper()
+		mutated := append([]byte(nil), output...)
+		mutated = bytes.Replace(mutated, []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output) {
+			t.Fatalf("mutation %q -> %q did not apply", oldValue, newValue)
+		}
+		return mutated
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -6534,6 +6543,11 @@ func TestValidatePDFCrossReference(t *testing.T) {
 		{name: "wrong object offset entry", output: output, offsets: []int{0, 9, 30, 49}, xref: xrefOffset, wantErr: true},
 		{name: "truncated xref table", output: output[:len(output)-8], offsets: offsets, xref: xrefOffset, wantErr: true},
 		{name: "xref outside output", output: output, offsets: offsets, xref: len(output), wantErr: true},
+		{name: "noncanonical object offset padding", output: mutate("0000000029", "       29"), offsets: offsets, xref: xrefOffset, wantErr: true},
+		{name: "wrong generation number", output: mutate("0000000029 00000 n", "0000000029 00001 n"), offsets: offsets, xref: xrefOffset, wantErr: true},
+		{name: "trailing data after EOF", output: append(append([]byte(nil), output...), 'x'), offsets: offsets, xref: xrefOffset, wantErr: true},
+		{name: "negative object offset", output: output, offsets: []int{0, 9, -1, 49}, xref: xrefOffset, wantErr: true},
+		{name: "object offset exceeds ten digits", output: output, offsets: []int{0, 9, 10000000000, 49}, xref: xrefOffset, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -6544,6 +6558,7 @@ func TestValidatePDFCrossReference(t *testing.T) {
 		})
 	}
 }
+
 func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	var output bytes.Buffer
 	objects := []string{
