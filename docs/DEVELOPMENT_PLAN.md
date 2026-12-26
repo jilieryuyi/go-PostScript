@@ -12162,3 +12162,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; no test pass is claimed.
 - **Scope:** SVG text affine serialization only; raster output and PostScript execution are unchanged.
+
+
+## Increment 4703 — preserve SVG path coordinate precision (2026-12-27)
+
+- [x] Increased SVG path coordinate serialization from six to nine fractional decimal places for move, line, cubic control, and endpoint coordinates.
+- [x] Updated the exact path-format regression and benchmark reference formatter to use the same precision.
+- [x] Added sub-micro-unit positive/negative move coordinates and high-precision cubic control/end coordinates regression coverage.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^(TestSVGPathDataPreservesCommandsAndFormatting|TestSVGPathDataPreservesSubMicroUnitCoordinates)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` after this increment and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passed before this increment; that result does not validate these new changes. GitHub editing cannot execute Go commands.
+- **Scope:** SVG path number formatting only; path topology and geometry calculations are unchanged.
