@@ -6387,6 +6387,45 @@ func TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
+	alpha := []byte{64, 128, 192, 255}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 2, Height: 2,
+				RGB: []byte{255, 0, 0, 0, 255, 0}, Alpha: alpha,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/Im2 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im2", Width: 2, Height: 2,
+				RGB: []byte{0, 0, 255, 255, 255, 0}, Alpha: append([]byte(nil), alpha...),
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build vector PDF with shared soft mask: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 2 {
+		t.Fatalf("soft-mask references = %d; want one on each distinct image", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceRGB"); got != 2 {
+		t.Fatalf("RGB image objects = %d; want 2 distinct image objects", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 1 {
+		t.Fatalf("DeviceGray objects = %d; want exactly one shared soft-mask object", got)
+	}
+	masks := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(masks) != 1 || !bytes.Equal(masks[0], alpha) {
+		t.Fatalf("shared soft-mask samples = %v; want %v", masks, alpha)
+	}
+}
+
 func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
 	pages := []pdfVectorPage{{
 		content: []byte("/ImRGB Do\n/ImGray Do\n"),
