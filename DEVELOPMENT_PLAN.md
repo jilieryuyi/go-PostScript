@@ -31327,3 +31327,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt and `go vet ./...` in a Go-capable checkout.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Rationale:** A geometry calculation can safely fall back while page snapshot cropping still receives the malformed page box; validating the delivery boundary closes that remaining inconsistency.
+
+
+## 2026-12-27 — Increment 4747 test failure triage
+
+- [x] Record user-reported failure in `TestDocumentRasterGeometryFallsBackForInvalidPageBounds`: `RasterDimensionsAt` and its document-level fallback could not infer default dimensions because the synthetic `document.Info` fixture omitted its document-level `BoundingBox`.
+- [x] Correct the fixture by setting `Info.BoundingBox` to the same valid document box passed to `documentRasterGeometry`; retain the invalid page-local NaN box to exercise the intended fallback behavior.
+- [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIXED TEST FIXTURE / VALIDATION PENDING.**
+- **Triage:** The failure was caused by incomplete test metadata, not by the fallback calculation under a valid parsed-document metadata contract. No production behavior was weakened to make the test pass.
