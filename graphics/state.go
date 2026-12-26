@@ -1863,24 +1863,44 @@ func (s *State) RectFillMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
+
+	// Stage every contour in device space before replacing the current path.
+	// A finite user-space rectangle can still overflow when transformed by
+	// the current CTM; a late failure must not leave a partial rectangle path.
+	path := make([]Subpath, 0, len(rectangles))
 	for _, rectangle := range rectangles {
 		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
 		if !finite(x, y, width, height) || !finite(x+width, y+height) {
 			return ErrInvalidNumber
 		}
-	}
-	s.NewPath()
-	for _, rectangle := range rectangles {
-		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
 		// Normalize negative dimensions so every contour has the same winding.
 		left, right := math.Min(x, x+width), math.Max(x, x+width)
 		bottom, top := math.Min(y, y+height), math.Max(y, y+height)
-		if err := s.MoveTo(left, bottom); err != nil { return err }
-		if err := s.LineTo(right, bottom); err != nil { return err }
-		if err := s.LineTo(right, top); err != nil { return err }
-		if err := s.LineTo(left, top); err != nil { return err }
-		if err := s.ClosePath(); err != nil { return err }
+		corners := [4]Point{
+			s.ctm.Transform(Point{X: left, Y: bottom}),
+			s.ctm.Transform(Point{X: right, Y: bottom}),
+			s.ctm.Transform(Point{X: right, Y: top}),
+			s.ctm.Transform(Point{X: left, Y: top}),
+		}
+		for _, point := range corners {
+			if !finite(point.X, point.Y) {
+				return ErrInvalidNumber
+			}
+		}
+		path = append(path, Subpath{
+			Points: corners[:],
+			Segments: []PathSegment{
+				{Command: PathSegmentLine, End: corners[1]},
+				{Command: PathSegmentLine, End: corners[2]},
+				{Command: PathSegmentLine, End: corners[3]},
+			},
+			Closed: true,
+		})
 	}
+
+	// Replace the path only after all rectangles have passed validation.
+	s.path = path
+	s.current = len(path) - 1
 	return s.Fill()
 }
 
