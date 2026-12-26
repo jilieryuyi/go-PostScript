@@ -17994,3 +17994,12 @@ The initial inventory note overstated the object package production-file count. 
 - Kept selection validation and added a defensive rejection for an empty selected-page result before serialization.
 - No public API or intended PDF output semantics changed.
 - Validation pending: this environment cannot run gofmt, focused page-selection tests, `go test ./... -json -timeout=300s`, or `go vet ./...`.
+
+
+## 2026-12-27 — Increment 4728: release PDF image sample lookup indexes
+
+- Added `pdfPageImageSampleSet.release` to drop RGB, Gray, and Alpha lookup maps after cross-page canonicalization is complete.
+- The PDF page collection path now releases those temporary indexes after selection validation and before PDF object construction. Page image slices continue to reference the canonical sample bytes, so serialization remains valid.
+- Added `TestPDFPageImageSampleSetReleasePreservesPageSamples`, covering cleared indexes, preserved shared RGB/Alpha payloads, and idempotent release.
+- No public API or PDF resource naming/object-number behavior changed.
+- Validation pending: the user-reported full-suite pass was on the previous revision; this GitHub-only session cannot execute gofmt, Go tests, or go vet.
