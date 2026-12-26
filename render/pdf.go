@@ -2846,6 +2846,9 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
+		miterLimit := operation.MiterLimit
+		if miterLimit == 0 { miterLimit = 10 }
+		if operation.Stroke && (!finite(miterLimit) || miterLimit <= 0) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
 			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
 			var dashTotal float64
@@ -2874,6 +2877,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 			fmt.Fprintf(&content, "%.6f w\n", width)
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
+			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
 			content.WriteString("[] 0 d\n")
 		}
 		for _, clipPath := range operation.ClipPaths {
