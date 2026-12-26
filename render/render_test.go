@@ -16129,6 +16129,19 @@ showpage
 			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "BT") {
 				t.Fatalf("PDF page %d lost its image or text paint: %s", test.pageObject, content)
 			}
+			pdfTokens := strings.Fields(content)
+			hasLine, hasFill := false, false
+			for _, token := range pdfTokens {
+				if token == "l" || token == "re" {
+					hasLine = true
+				}
+				if token == "f" || token == "f*" {
+					hasFill = true
+				}
+			}
+			if !hasLine || !hasFill {
+				t.Fatalf("PDF page %d lost its vector fill (line=%t fill=%t): %s", test.pageObject, hasLine, hasFill, content)
+			}
 			glyphText := "(" + test.glyph + ") Tj"
 			glyphHex := "<" + fmt.Sprintf("%02X", test.glyph[0]) + "> Tj"
 			if !strings.Contains(content, glyphText) && !strings.Contains(content, glyphHex) {
