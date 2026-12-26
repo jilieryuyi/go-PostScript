@@ -1762,7 +1762,7 @@ func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 
 	pages := []pdfVectorPage{
 		makePage([]byte{128, 0, 0, 128, 0, 255, 0, 255}),
-		makePage([]byte{0, 0, 128, 128, 255, 255, 0, 255}),
+		makePage([]byte{0, 0, 64, 64, 255, 255, 0, 255}),
 	}
 	pdf, err := buildVectorPagesPDF(pages, 2, 1)
 	if err != nil {
@@ -1835,8 +1835,12 @@ func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 	if len(alphaStreams) != 2 {
 		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
 	}
+	wantAlphaStreams := [][]byte{
+		{128, 255},
+		{64, 255},
+	}
 	for page, got := range alphaStreams {
-		if want := []byte{128, 255}; !bytes.Equal(got, want) {
+		if want := wantAlphaStreams[page]; !bytes.Equal(got, want) {
 			t.Fatalf("page %d alpha samples = %v; want %v", page+1, got, want)
 		}
 	}
