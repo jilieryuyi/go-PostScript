@@ -3173,3 +3173,93 @@ func TestRectFillAndStrokeRejectTransformedOverflowWithoutMutatingPath(t *testin
 		})
 	}
 }
+
+
+func TestRectFillAndStrokeNegativeDimensionsPreserveGeometryAcrossCTMs(t *testing.T) {
+	tests := []struct {
+		name string
+		matrix Matrix
+	}{
+		{name: "translated", matrix: Matrix{A: 1, D: 1, TX: 3, TY: 2}},
+		{name: "rotated", matrix: Matrix{A: 0, B: 1, C: -1, D: 0, TX: 8}},
+		{name: "sheared", matrix: Matrix{A: 1, B: 0.5, C: 0.75, D: 1, TX: 2, TY: 1}},
+	}
+	for _, transform := range tests {
+		for _, draw := range []struct {
+			name string
+			fn func(*State) error
+			wantFill bool
+		}{
+			{name: "rectfill", fn: func(state *State) error { return state.RectFill(10, 9, -6, -4) }, wantFill: true},
+			{name: "rectstroke", fn: func(state *State) error { return state.RectStroke(10, 9, -6, -4) }},
+		} {
+			t.Run(transform.name+"/"+draw.name, func(t *testing.T) {
+				surface, err := raster.NewSurface(24, 24)
+				if err != nil { t.Fatal(err) }
+				state, err := NewState(surface)
+				if err != nil { t.Fatal(err) }
+				if err := state.SetCTM(transform.matrix); err != nil { t.Fatal(err) }
+				if err := draw.fn(state); err != nil {
+					t.Fatalf("%s with negative dimensions: %v", draw.name, err)
+				}
+				operations := state.Operations()
+				if len(operations) != 1 { t.Fatalf("paint operations = %d, want 1", len(operations)) }
+				if operations[0].Fill != draw.wantFill {
+					t.Fatalf("operation Fill = %v, want %v", operations[0].Fill, draw.wantFill)
+				}
+				want := []Point{
+					transform.matrix.Transform(Point{X: 10, Y: 9}),
+					transform.matrix.Transform(Point{X: 4, Y: 9}),
+					transform.matrix.Transform(Point{X: 4, Y: 5}),
+					transform.matrix.Transform(Point{X: 10, Y: 5}),
+				}
+				got := operations[0].Path
+				if len(got) != 1 || len(got[0].Points) != len(want) {
+					t.Fatalf("rectangle path = %#v, want one four-corner contour", got)
+				}
+				for i := range want {
+					if got[0].Points[i] != want[i] {
+						t.Errorf("corner %d = %+v, want %+v", i, got[0].Points[i], want[i])
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestNestedGraphicsStateRestoreAfterFailedRectFillKeepsPathAndCTM(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(7, 2); err != nil { t.Fatal(err) }
+	beforePath := state.Path()
+	beforeCTM := state.CTM()
+
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	if err := state.ConcatCTM(Matrix{A: 1, D: 1, TX: 2, TY: 3}); err != nil { t.Fatal(err) }
+	outerCTM := state.CTM()
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	if err := state.SetCTM(Matrix{A: math.MaxFloat64, D: 1}); err != nil { t.Fatal(err) }
+	if err := state.RectFill(2, 0, 1, 1); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("RectFill overflow error = %v, want ErrInvalidNumber", err)
+	}
+	if got := state.GraphicsStateDepth(); got != 2 {
+		t.Fatalf("failed RectFill changed graphics-state depth: got %d, want 2", got)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("failed RectFill changed current path: got %#v, want %#v", got, beforePath)
+	}
+	if err := state.Restore(); err != nil { t.Fatal(err) }
+	if got := state.CTM(); got != outerCTM { t.Fatalf("inner grestore CTM = %+v, want %+v", got, outerCTM) }
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("inner grestore changed current path: got %#v, want %#v", got, beforePath)
+	}
+	if err := state.Restore(); err != nil { t.Fatal(err) }
+	if got := state.CTM(); got != beforeCTM { t.Fatalf("outer grestore CTM = %+v, want %+v", got, beforeCTM) }
+	if got := state.GraphicsStateDepth(); got != 0 { t.Fatalf("graphics-state depth = %d, want 0", got) }
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("nested grestore changed current path: got %#v, want %#v", got, beforePath)
+	}
+}
