@@ -1,3 +1,11 @@
+## Increment 4286 — compare PDF cross-reference data in place
+
+- Reworked `validatePDFCrossReference` to compare the canonical xref table and trailer directly against the serialized output rather than formatting a duplicate `bytes.Buffer` containing the complete table.
+- Numeric fields are formatted into a small reusable stack buffer; each xref entry is checked for the same ten-digit offset, generation, status, and line ending as before.
+- Added malformed-input coverage for noncanonical offset padding, nonzero generations, trailing bytes after EOF, negative offsets, and offsets exceeding ten digits.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4285. The repository suite and new validation benchmark have not been executed in this environment.
+- **Next:** run `TestValidatePDFCrossReference`, `BenchmarkPDFRasterObjectValidation` with `-benchmem -count=3`, and the full suite. Compare allocations against the previous revision before claiming a measured improvement.
+
 ## Increment 4285 — benchmark PDF object validation costs
 
 - Added `BenchmarkPDFRasterObjectValidation`, which builds a four-page 512×512 translucent PDF fixture once and measures object-extent validation, indirect-reference scanning, cross-reference verification, and the combined extent/reference checks independently.
