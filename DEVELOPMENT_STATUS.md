@@ -3716,3 +3716,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Four subtests cover explicit DPI, width-only, height-only, and width-plus-height options. Each compares selected SVG page 2 byte-for-byte with full-render page 2, and compares selected PDF page content with the corresponding full PDF page while checking its fractional HiRes MediaBox.
 - Commit: `9206d8d843dcac4e43a777a81e90378b8dc9f3f0`.
 - The user's full-suite pass applies to the parent revision (Increment 4531), not this new test. This session has no local Go execution workspace; focused/full tests and `go vet ./...` remain pending.
+
+## Validation update — Increment 4532
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4532 was committed, including selected SVG/PDF page parity under explicit DPI and dimension options.
+- This is a user-reported result, not an independent execution in this GitHub-only session. `go vet ./...` and independent visual checks remain unverified.
+
+## Increment 4533 — selected raster page parity with explicit output sizing
+
+- **Status: REGRESSION TEST COMMITTED; VALIDATION PENDING.**
+- Added `TestSelectedRasterPagesMatchFullRenderWithExplicitOutputSizing` to `render/render_test.go`.
+- Four sizing modes are tested against two pages with fractional origins. For each mode, selected page 2's PNG and JPEG bytes must match the corresponding full-render page exactly.
+- Commit: `6ab444ac5e280f3d2b564b1cbe2a4a7a0d417434`.
+- The user's full-suite pass applies to the parent revision (Increment 4532), not this new test. Focused/full tests and `go vet ./...` remain pending.
