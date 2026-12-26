@@ -1194,3 +1194,10 @@
 - Acceptance: gofmt render/render_test.go, focused TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends, full go test ./... -json -timeout=300s, and go vet ./....
 - Increment 4494 full-suite validation is user-reported successful; validation for this newly added increment remains pending.
 
+
+
+## Validation update — Increment 4494
+
+- User reports the complete `go test ./... -json -timeout=300s` suite passed after the VM failure-atomicity regressions were committed.
+- This is a user-reported result for the preceding main revision; it does not validate subsequent commits.
+
