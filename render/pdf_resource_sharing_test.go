@@ -1161,3 +1161,94 @@ func TestValidatePDFObjectAllocationsRejectsImageIdentityMismatch(t *testing.T) 
 		})
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsRejectsCrossRoleResourceAliases(t *testing.T) {
+	base := pdfVectorPageResources{
+		pageObject: 3,
+		contentObject: 4,
+		alphas: []pdfAlphaReference{{value: 128, object: 7}},
+		fonts: []pdfFontReference{{
+			name: "F1", object: 8, toUnicodeObject: 9,
+			serializationKey: "font-one",
+		}},
+		images: []pdfImageResource{{
+			Name: "Im1", Width: 2, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{10, 20, 30, 40, 50, 60},
+			Alpha: []byte{80, 160},
+			ObjectNumber: 5, SoftMaskObjectNumber: 6,
+		}},
+	}
+	tests := []struct {
+		name string
+		mutate func(*pdfVectorPageResources)
+	}{
+		{
+			name: "image aliases alpha state",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].ObjectNumber = page.alphas[0].object
+			},
+		},
+		{
+			name: "soft mask aliases alpha state",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.alphas[0].object
+			},
+		},
+		{
+			name: "image aliases font",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].ObjectNumber = page.fonts[0].object
+			},
+		},
+		{
+			name: "soft mask aliases font",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.fonts[0].object
+			},
+		},
+		{
+			name: "image aliases ToUnicode",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].ObjectNumber = page.fonts[0].toUnicodeObject
+			},
+		},
+		{
+			name: "soft mask aliases ToUnicode",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.fonts[0].toUnicodeObject
+			},
+		},
+		{
+			name: "alpha state aliases font",
+			mutate: func(page *pdfVectorPageResources) {
+				page.alphas[0].object = page.fonts[0].object
+			},
+		},
+		{
+			name: "alpha state aliases ToUnicode",
+			mutate: func(page *pdfVectorPageResources) {
+				page.alphas[0].object = page.fonts[0].toUnicodeObject
+			},
+		},
+		{
+			name: "font aliases ToUnicode",
+			mutate: func(page *pdfVectorPageResources) {
+				page.fonts[0].object = page.fonts[0].toUnicodeObject
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			page := base
+			page.alphas = append([]pdfAlphaReference(nil), base.alphas...)
+			page.fonts = append([]pdfFontReference(nil), base.fonts...)
+			page.images = append([]pdfImageResource(nil), base.images...)
+			test.mutate(&page)
+			if err := validatePDFObjectAllocations([]pdfVectorPageResources{page}, 9); err != ErrInvalidOptions {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
