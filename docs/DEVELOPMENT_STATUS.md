@@ -11333,3 +11333,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added append-versus-fmt reference benchmark subtests.
 - [ ] Run gofmt, focused tests, full suite, and benchmarks.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+## Increment 4554 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added an end-to-end EPS conversion fixture with document BoundingBox and HiResBoundingBox deferred to `%%Trailer`.
+- [x] Verified source-level expectations for negative fractional origin, HiRes precedence, raster paint, PNG/JPEG dimensions, SVG viewport/fill, and PDF MediaBox/fill operators.
+- [ ] Run gofmt on render/render_test.go.
+- [ ] Run `go test ./render -run '^TestRenderEPSAtEndHiResBoundingBoxAcrossBackends$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this regression.
