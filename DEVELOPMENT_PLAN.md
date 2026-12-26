@@ -2,7 +2,7 @@
 
 - User reports `go test ./... -json -timeout=300s` passed on Increment 4217.
 - Added `TestRenderEPSInterleavedVectorAndImagePaintOrderAcrossBackends` using a real EPS input with a blue vector fill, a red image over the same area, and a final green vector fill.
-- The test checks the final raster overlap pixel, parses SVG element order as path/image/path, and checks the corresponding PDF blue-fill/image-paint/green-fill command order.
+- The raster assertion scans the output rather than assuming a particular row orientation, requiring final green vector pixels and no exposed red image pixels; SVG is parsed for path/image/path order, and PDF is checked for blue-fill/image-paint/green-fill command order.
 - Reviewed existing PDF repeated-image resource deduplication coverage: identical pixel payloads share one image resource while retaining separate placement transforms; distinct alpha payloads remain separate resources. This increment avoids duplicating that existing coverage.
 - **Validation:** user reports the complete Go suite passed on Increment 4217. The new Increment 4218 test has not been run here; rerun `go test ./... -json -timeout=300s` on current `main`.
 - Next: inspect repeated-resource behavior through real EPS input only if a source-driven gap is found; continue page-local resource isolation and vector/image compositing.
