@@ -112,6 +112,53 @@ func TestPDFVectorAndImagePaintOperationsPreserveSequence(t *testing.T) {
 	}
 }
 
+func TestPDFRepeatedImagePaintsShareResourceWithoutCollapsingOperations(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 40, G: 80, B: 120, A: 128})
+	pixels.SetRGBA(1, 0, color.RGBA{R: 20, G: 60, B: 100, A: 255})
+	first := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 2, D: 3, TX: 4, TY: 5},
+	}
+	second := first
+	second.Matrix = graphics.Matrix{A: 5, D: 7, TX: 11, TY: 13}
+	content, _, resources, err := pdfContentOrderedWithImages([]paintEvent{
+		{sequence: 1, image: &first},
+		{sequence: 2, image: &second},
+	}, 10, 10, 100, 100)
+	if err != nil {
+		t.Fatalf("pdfContentOrderedWithImages: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("image resource count = %d, want one shared resource", len(resources))
+	}
+	if resources[0].Width != 2 || resources[0].Height != 1 {
+		t.Fatalf("shared image dimensions = %dx%d, want 2x1", resources[0].Width, resources[0].Height)
+	}
+	if !bytes.Equal(resources[0].Alpha, []byte{128, 255}) {
+		t.Fatalf("shared image alpha = %v, want [128 255]", resources[0].Alpha)
+	}
+	if got := bytes.Count(content, []byte("/Im1 Do\n")); got != 2 {
+		t.Fatalf("image paint invocations = %d, want 2: %s", got, content)
+	}
+	firstMatrix := bytes.Index(content, []byte("4.000000 0 0 -3.000000 0 10.000000 cm\n"))
+	firstImageMatrix := bytes.Index(content, []byte("4.000000 0.000000 0.000000 3.000000 4.000000 5.000000 cm\n"))
+	secondImageMatrix := bytes.Index(content, []byte("10.000000 0.000000 0.000000 7.000000 11.000000 13.000000 cm\n"))
+	if firstMatrix < 0 || firstImageMatrix < 0 || secondImageMatrix < 0 {
+		t.Fatalf("PDF content is missing an expected placement matrix: %s", content)
+	}
+	firstPaint := bytes.Index(content, []byte("/Im1 Do\n"))
+	secondPaint := bytes.Index(content[firstPaint+len("/Im1 Do\n"):], []byte("/Im1 Do\n"))
+	if firstPaint < 0 || secondPaint < 0 {
+		t.Fatalf("PDF content is missing repeated image paints: %s", content)
+	}
+	secondPaint += firstPaint + len("/Im1 Do\n")
+	if !(firstMatrix < firstImageMatrix && firstImageMatrix < firstPaint &&
+		firstPaint < secondImageMatrix && secondImageMatrix < secondPaint) {
+		t.Fatalf("repeated image paints lost their independent placement/order: %s", content)
+	}
+}
+
 func TestPDFImagePixelsDigestMatchesSerializedColorSamples(t *testing.T) {
 	first := image.NewRGBA(image.Rect(3, 5, 5, 6))
 	first.SetRGBA(3, 5, color.RGBA{R: 90, G: 20, B: 10, A: 128})
