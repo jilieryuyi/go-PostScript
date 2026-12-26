@@ -317,8 +317,11 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	var advance float64
 	for _, code := range data {
 		glyphName, ok := f.GlyphName(code)
-		if !ok {
-			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to .notdef", ErrUnsupportedFontMetrics, f.Name, code)
+		// .notdef is a valid, non-painting glyph. The built-in Core 14
+		// metrics do not define its source-font advance, so use zero rather
+		// than rejecting an otherwise valid show operation or guessing.
+		if !ok || glyphName == ".notdef" {
+			continue
 		}
 		advanceForGlyph := glyphNameAdvance(baseFont, glyphName)
 		if advanceForGlyph <= 0 {
