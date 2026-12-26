@@ -379,6 +379,7 @@ func dscLineBounds(source []byte, start int) (lineEnd, next int) {
 
 func parseDSC(source []byte, info *Info) error {
 	currentPage := -1
+	pagesDeclared := false
 	documentDepth := 0
 	// DSC comments may be followed by arbitrary binary payloads. A normal
 	// line scanner would interpret payload bytes that happen to begin with
@@ -517,8 +518,9 @@ func parseDSC(source []byte, info *Info) error {
 				if err != nil || n < 0 {
 					return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value)
 				}
-				if info.Pages == 0 {
+				if !pagesDeclared {
 					info.Pages = n
+					pagesDeclared = true
 				}
 			}
 		case "PageOrder":
@@ -538,7 +540,7 @@ func parseDSC(source []byte, info *Info) error {
 	if documentDepth != 0 {
 		return fmt.Errorf("%w: unterminated embedded document section", ErrInvalidDSC)
 	}
-	if info.Pages == 0 && len(info.PageDetails) > 0 {
+	if !pagesDeclared && len(info.PageDetails) > 0 {
 		info.Pages = len(info.PageDetails)
 	}
 	return nil
