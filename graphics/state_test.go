@@ -5174,17 +5174,20 @@ func affineJoinOracleContains(point Point, points []Point, halfWidth float64, jo
 		dx, dy := b.X-a.X, b.Y-a.Y
 		lengthSquared := dx*dx + dy*dy
 		projection := ((point.X-a.X)*dx + (point.Y-a.Y)*dy) / lengthSquared
-		if projection < -1e-12 || projection > 1+1e-12 {
+		// The source path uses butt caps. Keep the longitudinal interval
+		// closed, but never clamp an outside projection onto an endpoint:
+		// doing so would add round-cap coverage to the segment body.
+		if projection < 0 || projection > 1 {
 			continue
 		}
-		projection = math.Max(0, math.Min(1, projection))
 		nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 		ox, oy := point.X-nearest.X, point.Y-nearest.Y
-		// Keep endpoint samples inclusive after inverse affine mapping.
-		// The oracle intentionally uses a wider tolerance than the round
-		// trip's observed ULP error so platform math implementations agree.
-		distanceLimit := halfWidth*halfWidth + 1e-9*math.Max(1, halfWidth*halfWidth)
-		if ox*ox+oy*oy <= distanceLimit {
+		distanceSquared := ox*ox + oy*oy
+		distanceLimit := halfWidth * halfWidth
+		for step := 0; step < 32 && distanceSquared > distanceLimit; step++ {
+			distanceLimit = math.Nextafter(distanceLimit, math.Inf(1))
+		}
+		if distanceSquared <= distanceLimit {
 			return true
 		}
 	}
