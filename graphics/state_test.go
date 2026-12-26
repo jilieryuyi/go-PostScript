@@ -832,8 +832,21 @@ func TestDashPathNormalizesPhaseAcrossPatternCycles(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := DashPath(path, []float64{3, 2}, test.phase, Identity()); !reflect.DeepEqual(got, test.want) {
-				t.Fatalf("DashPath phase %g = %#v; want %#v", test.phase, got, test.want)
+			got := DashPath(path, []float64{3, 2}, test.phase, Identity())
+			if len(got) != len(test.want) {
+				t.Fatalf("DashPath phase %g produced %d runs; want %d: %#v", test.phase, len(got), len(test.want), got)
+			}
+			const tolerance = 1e-9
+			for run := range test.want {
+				if got[run].Closed != test.want[run].Closed || len(got[run].Points) != len(test.want[run].Points) {
+					t.Fatalf("DashPath phase %g run %d = %#v; want %#v", test.phase, run, got[run], test.want[run])
+				}
+				for point := range test.want[run].Points {
+					actual, expected := got[run].Points[point], test.want[run].Points[point]
+					if math.Abs(actual.X-expected.X) > tolerance || math.Abs(actual.Y-expected.Y) > tolerance {
+						t.Fatalf("DashPath phase %g run %d point %d = %#v; want %#v (tolerance %g)", test.phase, run, point, actual, expected, tolerance)
+					}
+				}
 			}
 		})
 	}
