@@ -3027,6 +3027,65 @@ func TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke(t *testing.T) {
 	}
 }
 
+// TestRectStrokeMatrixOverflowIsAtomic verifies a finite optional matrix
+// that overflows device coordinates leaves the caller's path, CTM, operations,
+// and operands untouched.
+func TestRectStrokeMatrixOverflowIsAtomic(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(5, 3); err != nil {
+		t.Fatal(err)
+	}
+	beforePath := state.Path()
+	beforeOperations := state.Operations()
+	originalCTM := state.CTM()
+
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "[2 1 2 2] [1e308 0 0 1 0 0] rectstroke"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("rectstroke transformed-coordinate overflow error = %v; want rangecheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("failed rectstroke operand depth = %d; want 2", got)
+	}
+	if got := state.CTM(); got != originalCTM {
+		t.Fatalf("failed rectstroke changed CTM: got %+v, want %+v", got, originalCTM)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+		t.Fatalf("failed rectstroke changed current path: got %#v, want %#v", got, beforePath)
+	}
+	if got := state.Operations(); !reflect.DeepEqual(got, beforeOperations) {
+		t.Fatalf("failed rectstroke appended paint operations: got %d, want %d", len(got), len(beforeOperations))
+	}
+}
+
 // TestRectFillOperatorArrayFailureIsAtomic verifies malformed array values and
 // CTM-induced device-coordinate overflow preserve the operand stack and path.
 func TestRectFillOperatorArrayFailureIsAtomic(t *testing.T) {
