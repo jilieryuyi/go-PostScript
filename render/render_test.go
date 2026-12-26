@@ -12767,6 +12767,35 @@ func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
 	}
 }
 
+func TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /uni0001 put dup 66 /uni000B put dup 67 /uniFFFE put pop
+12 scalefont setfont
+5 45 moveto (ABC) show
+%%EOF
+`)
+
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG with XML-forbidden glyph Unicode: %v", err)
+	}
+	var parsed struct {
+		Texts []string `xml:"text"`
+	}
+	if err := xml.Unmarshal(output.Bytes(), &parsed); err != nil {
+		t.Fatalf("RenderSVG produced malformed XML: %v\n%s", err, output.String())
+	}
+	if len(parsed.Texts) != 3 {
+		t.Fatalf("SVG text node count = %d; want 3: %#v", len(parsed.Texts), parsed.Texts)
+	}
+	for index, text := range parsed.Texts {
+		if text != "\uFFFD" {
+			t.Errorf("SVG text node %d = %q; want replacement character", index, text)
+		}
+	}
+}
+
 func TestSVGXMLTextReplacesInvalidUTF8AndXMLControls(t *testing.T) {
 	value := "Before" + string([]byte{0xff, 0xc3, 0x28, 0x80, 0x01, 0x0b, 0x1f}) + "\t\n\rAfter🙂&<"
 	got, err := svgXMLText(value)
