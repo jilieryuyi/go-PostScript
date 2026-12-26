@@ -2763,3 +2763,53 @@ func TestImageDictionaryProcedureDataSourceErrorRestoresCallerOperands(t *testin
 		t.Fatalf("image operations = %d; want 0 for failed data source", got)
 	}
 }
+
+
+func TestGraphicsOperatorRectClipOverflowIsRangeCheckAndAtomic(t *testing.T) {
+	tests := []struct {
+		name string
+		ctm graphics.Matrix
+		values [4]float64
+	}{
+		{
+			name: "endpoint overflow",
+			ctm: graphics.Identity(),
+			values: [4]float64{math.MaxFloat64, 0, math.MaxFloat64, 1},
+		},
+		{
+			name: "transformed corner overflow",
+			ctm: graphics.Matrix{A: math.MaxFloat64, D: 1},
+			values: [4]float64{2, 0, 1, 1},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetCTM(test.ctm); err != nil { t.Fatalf("SetCTM: %v", err) }
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			for _, number := range test.values {
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: number}); err != nil { t.Fatal(err) }
+			}
+
+			err = NewStandardOperatorRegistry().Execute("rectclip", context)
+			if !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("rectclip error = %v, want ErrRangeCheck", err)
+			}
+			if got := context.OperandStack.Len(); got != 4 {
+				t.Fatalf("operand stack length after rangecheck = %d, want 4", got)
+			}
+
+			if err := state.SetCTM(graphics.Identity()); err != nil { t.Fatal(err) }
+			if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
+			if err := state.RectFill(0, 0, 8, 8); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+				t.Fatalf("failed rectclip left a partial clip; center pixel = %+v", got)
+			}
+		})
+	}
+}
