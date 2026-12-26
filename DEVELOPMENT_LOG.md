@@ -17198,3 +17198,10 @@ The initial inventory note overstated the object package production-file count. 
 - Coordinate assertions use the same small floating-point tolerance as the phase tests.
 - No production change was made: the existing implementation already duplicates odd-length patterns, and this increment makes that behavior explicit and exact.
 - Validation is pending. Before interpreting the earlier repeated failure report, update the local checkout to the latest main commit; that report still reflects the pre-tolerance assertion.
+
+## Increment 4573 — zero-length dash entries across path representations
+
+- Added geometry coverage for zero-length on entries (`[0 2]`), zero-length off entries (`[2 0]`), and a mixed pattern (`[0 2 3 1]`) with ordinary gaps.
+- Each case runs through both flattened point paths and native line-segment paths. The assertions verify visible run endpoints and, for native paths, retained line-segment structure.
+- The tests encode the expected behavior: zero-length on intervals draw nothing; zero-length off intervals do not introduce false caps or gaps; ordinary positive off intervals continue to separate runs.
+- No production code changed because the current dash traversal already contains explicit zero-entry advancement and adjacent-on merging. Validation remains pending on this revision.
