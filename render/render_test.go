@@ -24406,7 +24406,7 @@ func TestSVGPathDataRejectsInvalidSegmentCoordinates(t *testing.T) {
 			name: "unknown segment command",
 			path: []graphics.Subpath{{
 				Points: []graphics.Point{{X: 0, Y: 0}},
-				Segments: []graphics.PathSegment{{Command: graphics.PathSegmentCommand(255)}},
+				Segments: []graphics.PathSegment{{Command: 255}},
 			}},
 		},
 	}
