@@ -26017,3 +26017,26 @@ func TestRenderPDFPreservesSubMicroHiResPageDimensions(t *testing.T) {
 		t.Fatalf("raster PDF MediaBox lost sub-micro page dimensions: %s", rasterPDF)
 	}
 }
+
+
+func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 8}}}},
+		Stroke: true,
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 0.0000004,
+		VectorLineWidth: 0.0000004,
+		MiterLimit: 2.0000004,
+		StrokeCTM: graphics.Identity(),
+	}
+	content, _, _, err := pdfContentOrderedWithImages([]paintEvent{{paint: &operation}}, 10, 10, 10, 10)
+	if err != nil {
+		t.Fatalf("pdfContentOrderedWithImages: %v", err)
+	}
+	got := string(content)
+	for _, fragment := range []string{"0.0000004 w", "2.0000004 M"} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("PDF stroke state lost sub-micro precision %q: %s", fragment, got)
+		}
+	}
+}
