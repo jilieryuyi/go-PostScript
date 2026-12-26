@@ -836,37 +836,6 @@ func operatorSetLineWidth(context *ExecutionContext) error {
 }
 
 
-// invertPostScriptImageMatrix converts the PostScript ImageMatrix, which
-// maps image coordinates into user space, into the user-to-image sampling
-// matrix consumed by graphics.State. Keeping this conversion at the VM boundary
-// preserves the graphics package's lower-level sampling API.
-func invertPostScriptImageMatrix(matrix graphics.Matrix) (graphics.Matrix, error) {
-	values := []float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY}
-	for _, value := range values {
-		if math.IsNaN(value) || math.IsInf(value, 0) {
-			return graphics.Matrix{}, postScriptLanguageError(ErrRangeCheck, "image matrix must be finite and invertible")
-		}
-	}
-	determinant := matrix.A*matrix.D - matrix.B*matrix.C
-	if math.IsNaN(determinant) || math.IsInf(determinant, 0) || determinant == 0 {
-		return graphics.Matrix{}, postScriptLanguageError(ErrRangeCheck, "image matrix must be finite and invertible")
-	}
-	inverse := graphics.Matrix{
-		A: matrix.D / determinant,
-		B: -matrix.B / determinant,
-		C: -matrix.C / determinant,
-		D: matrix.A / determinant,
-		TX: (matrix.C*matrix.TY - matrix.D*matrix.TX) / determinant,
-		TY: (matrix.B*matrix.TX - matrix.A*matrix.TY) / determinant,
-	}
-	for _, value := range []float64{inverse.A, inverse.B, inverse.C, inverse.D, inverse.TX, inverse.TY} {
-		if math.IsNaN(value) || math.IsInf(value, 0) {
-			return graphics.Matrix{}, postScriptLanguageError(ErrRangeCheck, "image matrix inverse is not finite")
-		}
-	}
-	return inverse, nil
-}
-
 func operatorImage(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
 		return fmt.Errorf("vm: image requires an operand stack")
@@ -903,10 +872,6 @@ func operatorImage(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrLimitCheck, "image dimensions exceed the raster pixel limit")
 	}
 	matrix, _, err := matrixFromArray(mo)
-	if err != nil {
-		return err
-	}
-	matrix, err = invertPostScriptImageMatrix(matrix)
 	if err != nil {
 		return err
 	}
@@ -1013,8 +978,6 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
 	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /ImageMatrix") }
 	matrix, _, err := matrixFromArray(matrixObject)
-	if err != nil { return err }
-	matrix, err = invertPostScriptImageMatrix(matrix)
 	if err != nil { return err }
 	colorSpaceObject, found, err := get("ColorSpace")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
@@ -1243,8 +1206,6 @@ func operatorImageMask(context *ExecutionContext) error {
 	}
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil { return err }
-	matrix, err = invertPostScriptImageMatrix(matrix)
-	if err != nil { return err }
 	if width > raster.DefaultMaxPixels/height {
 		return postScriptLanguageError(ErrLimitCheck, "imagemask dimensions exceed the raster pixel limit")
 	}
@@ -1349,10 +1310,6 @@ func operatorColorImage(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrLimitCheck, "colorimage dimensions exceed the raster pixel limit")
 	}
 	matrix, _, err := matrixFromArray(matrixObject)
-	if err != nil {
-		return err
-	}
-	matrix, err = invertPostScriptImageMatrix(matrix)
 	if err != nil {
 		return err
 	}
