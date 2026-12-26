@@ -2638,3 +2638,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** the user reports the complete suite passed on the preceding revision. This increment is not yet tested; no new test pass is claimed.
 - **Performance boundary:** every PS operator still executes and the shared raster canvas remains allocated. The improvement avoids snapshots and PNG/JPEG encoding or SVG serialization for unselected pages.
 - **Next:** benchmark memory and time on large multipage documents, then verify that skipped-page delivery preserves page-local state, image references, clipping, and graphics reset behavior.
+
+
+## Increment 4300 — PDF early filtering and skipped-page isolation (2026-12-26)
+
+- **PDF page selection:** moved the selection predicate into the page-delivery callback. Only selected pages retain paint events and undergo PDF content/resource extraction; selected pages are built in caller order. Invalid or out-of-range selection is rejected before any PDF bytes are written.
+- **State isolation:** every delivered page still clears paint operations and the shared surface, even when it is not selected. All PostScript operators execute normally.
+- **Regression:** added a two-page clipped RGB-image case. PNG and SVG output selected from page 2 must byte-match page 2 in an unfiltered full render, proving the skipped first page does not leak image/clip state.
+- **Benchmark:** added `BenchmarkRenderPNGPageSelectionMultiPage` for all 12 pages versus only page 12, with allocation reporting.
+- **Existing coverage:** PDF selection tests continue to check selected page-specific image/font resources, glyph paint, and DSC page bounds for either page.
+- **Validation:** user reports the full suite passed on the preceding revision. Increment 4300 is not yet tested; no new pass is claimed.
+- **Next:** measure shared-canvas memory overhead and explore page-local allocation while preserving global PostScript execution and coordinate transforms.
