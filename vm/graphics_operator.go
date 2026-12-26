@@ -1514,24 +1514,61 @@ func operatorRectFill(context *ExecutionContext) error {
 		return fmt.Errorf("vm: rectfill requires an operand stack")
 	}
 	stack := context.OperandStack
-	if stack.Len() < 4 { return ErrStackUnderflow }
-	xObject, _ := stack.Peek(3)
-	yObject, _ := stack.Peek(2)
-	widthObject, _ := stack.Peek(1)
-	heightObject, _ := stack.Peek(0)
-	x, xOK := numeric(xObject)
-	y, yOK := numeric(yObject)
-	width, widthOK := numeric(widthObject)
-	height, heightOK := numeric(heightObject)
-	if !xOK || !yOK || !widthOK || !heightOK {
-		return postScriptLanguageError(ErrTypeCheck, "vm: rectfill requires four finite numeric operands")
+	if stack.Len() < 1 {
+		return ErrStackUnderflow
+	}
+	top, _ := stack.Peek(0)
+	var rectangles [][4]float64
+	operandCount := 1
+	if top.Kind == psobject.ArrayKind {
+		var values []psobject.Object
+		if top.Children != nil {
+			values = append([]psobject.Object(nil), top.Children...)
+		} else {
+			array, ok := top.Value.(*psobject.Array)
+			if !ok || array == nil {
+				return postScriptLanguageError(ErrTypeCheck, "vm: rectfill requires a readable array of rectangle operands")
+			}
+			var err error
+			values, err = array.Values()
+			if err != nil {
+				return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectfill: %v", err))
+			}
+		}
+		if len(values)%4 != 0 {
+			return postScriptLanguageError(ErrRangeCheck, "vm: rectfill array length must be a multiple of four")
+		}
+		rectangles = make([][4]float64, len(values)/4)
+		for index, value := range values {
+			number, ok := numeric(value)
+			if !ok {
+				return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: rectfill array element %d must be a finite number", index))
+			}
+			rectangles[index/4][index%4] = number
+		}
+	} else {
+		if stack.Len() < 4 {
+			return ErrStackUnderflow
+		}
+		operandCount = 4
+		for index := 0; index < 4; index++ {
+			value, _ := stack.Peek(3-index)
+			number, ok := numeric(value)
+			if !ok {
+				return postScriptLanguageError(ErrTypeCheck, "vm: rectfill requires four finite numeric operands")
+			}
+			rectangles = append(rectangles, [4]float64{})
+			rectangles[0][index] = number
+		}
 	}
 	state, err := graphicsState(context, "rectfill")
-	if err != nil { return err }
-	if err := state.RectFill(x, y, width, height); err != nil {
+	if err != nil {
+		return err
+	}
+	if err := state.RectFillMany(rectangles); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectfill: %v", err))
 	}
-	stack.values = stack.values[:stack.Len()-4]
+	stack.values = stack.values[:stack.Len()-operandCount]
 	return nil
 }
 
