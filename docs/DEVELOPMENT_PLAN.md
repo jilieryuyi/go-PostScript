@@ -11618,6 +11618,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ### Increment 4430 — isolate PDF object mutation fixtures
 
+### Increment 4431 — diagnose PDF fixture revision and offset mismatches
+
+- [x] Compare the exact user-reported object 7 mutation target with current `main`; identify that the report omits the existing `/SMask 8 0 R` entry.
+- [x] Assert that each xref-derived object extent starts with the expected indirect-object header.
+- [x] Include the selected object extent and bounded actual object prefix in mutation failure diagnostics.
+- [x] Record the current-main versus reported-test-source discrepancy in `docs/DEVELOPMENT_INCREMENT_4431.md`.
+- [ ] Run the focused PDF resource test and the full Go suite after syncing the test checkout to the new main HEAD.
+- **Validation:** not run locally in this environment; the reported failure is from a test source that does not match the pre-increment main source.
+
 - [x] Fix the RGB mutation's expected PDF object 7 bytes to include its existing `/SMask 8 0 R` entry.
 - [x] Scope test fixture mutations to the selected indirect object's xref-derived byte extent.
 - [x] Preserve the image/soft-mask reference in both sides of the RGB payload mutation and adjust subsequent xref offsets.
