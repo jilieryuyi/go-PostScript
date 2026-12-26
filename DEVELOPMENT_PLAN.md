@@ -1,3 +1,11 @@
+## Increment 4222 — fix nested SVG image assertions in multi-page EPS tests (2026-12-26)
+
+- User-reported full-suite failures showed both cross-page EPS image-resource tests received empty XML image slices even though the emitted SVG visibly contained an embedded `<image>` with a PNG data URI.
+- The SVG serializer correctly places paint operations inside a root-level `<g>` group. Updated both test struct paths from `xml:"image"` to `xml:"g>image"` so the assertions follow the emitted document hierarchy.
+- Preserved all behavioral checks: page-local PNG decoding and grayscale samples, distinct PDF image XObjects for different payloads, and shared PDF image XObject reuse for identical payloads.
+- **Validation:** the user supplied the two failing test results. This GitHub editing environment cannot execute Go tests; post-fix focused and full-suite validation remain pending.
+- Next: run `go test ./... -json -timeout=300s`; if green, continue with cross-page image soft-mask pairing and SVG/PDF/raster parity for supported image operations.
+
 ## Increment 4221 — fix PDF page-reference test compilation (2026-12-26)
 
 - User reported a compile failure at `render/render_test.go:2314`: `body` is a string slice from the PDF text, but the test passed it to `bytes.Index`, which requires a byte slice.
