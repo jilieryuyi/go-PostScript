@@ -5675,3 +5675,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `cdf1ad723fae4fc438f7f4992d2acc8804420709`.
 - Validation status: the new regression has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderSVGPagesKeepImageClipTransformInDocumentSurfaceCoordinates$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: if this passes, add a two-page image fixture where each page has a distinct PageBoundingBox and its own clipped image, then verify image resources and clip transforms remain page-local across showpage. If it fails, use the emitted SVG and actual bounds to correct the coordinate expectation or renderer path; do not weaken the geometry assertions.
+
+
+## Increment 4189 — multi-page SVG clipped-image isolation with offset page bounds
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed before this incremental regression was added.
+- Added a two-page PostScript integration fixture with a nonzero/negative document BoundingBox and two distinct PageBoundingBox values.
+- Each page paints a different embedded image under its own clip path. The regression checks page count, XML validity, each page's independent viewport translation, the document-surface-relative clip transform, and decoded image content isolation.
+- No renderer implementation changes were made; the test targets the interaction between page-local viewport cropping and image clip coordinate/resource isolation across `showpage`.
+- Commits: `363944ccd3a0431618987f7fe0fc7bea657d27ea` (integration test) and `223286b677fcea2616c35dc410019003743fb1d9` (content-agnostic pixel isolation assertion).
+- Validation status: new test not yet run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: once this passes, apply the same two-page offset-bounds fixture to PDF output and inspect page-specific image XObjects, clipping operators, and MediaBox dimensions; fix any genuine backend divergence rather than weakening assertions.
