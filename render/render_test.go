@@ -13195,12 +13195,12 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
-		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put " +
 		"dup /ColorSpace /DeviceGray put dup /DataSource { <20c0> } put " +
 		"dup /Decode [0 1] put image\n%%EOF\n")
 	want := []uint8{32, 192}
 	var pngOutput bytes.Buffer
-	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG(DeviceGray procedure image): %v", err) }
+	if _, err := RenderPNG(source, &pngOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderPNG(DeviceGray procedure image): %v", err) }
 	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
 	if err != nil { t.Fatalf("decode PNG: %v", err) }
 	for x, gray := range want {
@@ -13208,7 +13208,7 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("PNG pixel %d = %+v; want gray %d", x, got, gray) }
 	}
 	var jpegOutput bytes.Buffer
-	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil { t.Fatalf("RenderJPEG(DeviceGray procedure image): %v", err) }
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderJPEG(DeviceGray procedure image): %v", err) }
 	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
 	if err != nil { t.Fatalf("decode JPEG: %v", err) }
 	for x, gray := range want {
@@ -13218,7 +13218,7 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 		}
 	}
 	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG(DeviceGray procedure image): %v", err) }
+	if _, err := RenderSVG(source, &svgOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderSVG(DeviceGray procedure image): %v", err) }
 	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
 	var embeddedPNG []byte
 	for {
@@ -13245,7 +13245,7 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("SVG embedded pixel %d = %+v; want gray %d", x, got, gray) }
 	}
 	var pdfOutput bytes.Buffer
-	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF(DeviceGray procedure image): %v", err) }
+	if _, err := RenderPDF(source, &pdfOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderPDF(DeviceGray procedure image): %v", err) }
 	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
 	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples)) }
 	if !bytes.Equal(pdfSamples[0], want) { t.Fatalf("PDF decoded gray samples = %v; want %v", pdfSamples[0], want) }
@@ -13256,12 +13256,12 @@ func TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends(t *testing.T) 
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
-		"dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put " +
 		"dup /ColorSpace /DeviceGray put dup /DataSource <20c0> put " +
 		"dup /Decode [1 0] put image\n%%EOF\n")
 	want := []uint8{223, 63}
 	var pngOutput bytes.Buffer
-	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil { t.Fatalf("RenderPNG(inverted DeviceGray Decode): %v", err) }
+	if _, err := RenderPNG(source, &pngOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderPNG(inverted DeviceGray Decode): %v", err) }
 	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
 	if err != nil { t.Fatalf("decode PNG: %v", err) }
 	for x, gray := range want {
@@ -13269,7 +13269,7 @@ func TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends(t *testing.T) 
 		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("PNG pixel %d = %+v; want inverted gray %d", x, got, gray) }
 	}
 	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil { t.Fatalf("RenderSVG(inverted DeviceGray Decode): %v", err) }
+	if _, err := RenderSVG(source, &svgOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderSVG(inverted DeviceGray Decode): %v", err) }
 	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
 	var embeddedPNG []byte
 	for {
@@ -13296,7 +13296,7 @@ func TestRenderEPSLevelTwoGrayDecodeInversionAcrossVectorBackends(t *testing.T) 
 		if got != (color.RGBA{R: gray, G: gray, B: gray, A: 255}) { t.Errorf("SVG embedded pixel %d = %+v; want inverted gray %d", x, got, gray) }
 	}
 	var pdfOutput bytes.Buffer
-	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF(inverted DeviceGray Decode): %v", err) }
+	if _, err := RenderPDF(source, &pdfOutput, Options{Width: 2, Height: 1}); err != nil { t.Fatalf("RenderPDF(inverted DeviceGray Decode): %v", err) }
 	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
 	if len(pdfSamples) != 1 { t.Fatalf("PDF DeviceGray image stream count = %d; want 1", len(pdfSamples)) }
 	if !bytes.Equal(pdfSamples[0], []byte(want)) { t.Fatalf("PDF decoded gray samples = %v; want %v", pdfSamples[0], want) }
