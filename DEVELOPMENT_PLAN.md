@@ -1,3 +1,10 @@
+## Increment 4212 validation and next priority — 2026-12-26
+
+- User reports `go test ./... -json -timeout=300s` passed on the Increment 4212 revision, including the same-size region-copy `MaxPixels` boundary regression.
+- This is user-reported validation; the GitHub editing connector does not provide a Go execution environment, so no independent local test execution is claimed here.
+- The resize fast-path correctness work is now covered by exact-pixel, non-aliasing, sampling-parity, and pixel-limit tests. Benchmark cases exist, but no measured benchmark results are claimed.
+- Next product-focused task: return to multi-page PS/EPS output fidelity. Extend cross-backend image/transparency validation beyond binary `imagemask` samples where the current graphics model permits intermediate alpha, and fix only demonstrated SVG/PDF/raster divergence. Keep tests in the existing render test suite.
+
 ## Increment 4212 — lock down same-size region pixel limits
 
 - Strengthened `TestResizePageRegionRejectsInvalidRegionsAndLimits` to assert that a same-size region copy succeeds exactly at its `MaxPixels` boundary and fails one pixel below it.
