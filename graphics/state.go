@@ -908,12 +908,14 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 	width := 0.0
 	advances := make([]float64, len(data))
 	glyphCodes := make([]byte, len(data))
+	accentMasks := make([][7]byte, len(data))
 	for i, code := range data {
 		glyphName, ok := s.font.GlyphName(code)
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCode, ok := rasterGlyphCode(glyphName)
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
+		accentMasks[i] = rasterAccentMask(glyphName)
 		advance := glyphNameAdvance(fontName, glyphName)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
 		advances[i] = advance
@@ -956,12 +958,16 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 				localX -= advances[character]
 				character++
 			}
-			column, row := int(localX/advances[character]*5), 6-int(glyphY/1000*7)
+			column := int(localX/advances[character]*5)
+			row := 6 - int(glyphY/1000*7)
+			if accentMasks[character] != ([7]byte{}) {
+				row = 6 - int(glyphY/1000*6)
+			}
 			if column < 0 || column >= 5 || row < 0 || row >= 7 { continue }
 			glyph, ok := rasterGlyph5x7[glyphCodes[character]]
 			if !ok { glyph = rasterGlyph5x7['?'] }
 			mask := byte(1 << uint(4-column))
-			ink := glyph[row]&mask != 0
+			ink := glyph[row]&mask != 0 || accentMasks[character][row]&mask != 0
 			if bold && column > 0 { ink = ink || glyph[row]&(mask<<1) != 0 }
 			if !ink { continue }
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) { image.SetRGBA(x, y, paint) }
