@@ -1751,9 +1751,9 @@ func TestGraphicsArrayShowOperatorsApplyPerGlyphDisplacements(t *testing.T) {
 		wantSecond graphics.Point
 		wantFinal graphics.Point
 	}{
-		{name: "xshow", operator: "xshow", source: "(AB) [2 3] xshow", wantSecond: graphics.Point{X: 18.67, Y: 20}, wantFinal: graphics.Point{X: 32.34, Y: 20}},
+		{name: "xshow", operator: "xshow", source: "(AB) [2 3] xshow", wantSecond: graphics.Point{X: 18.67, Y: 20}, wantFinal: graphics.Point{X: 28.34, Y: 20}},
 		{name: "yshow", operator: "yshow", source: "(AB) [2 3] yshow", wantSecond: graphics.Point{X: 16.67, Y: 22}, wantFinal: graphics.Point{X: 23.34, Y: 25}},
-		{name: "xyshow", operator: "xyshow", source: "(AB) [2 1 3 2] xyshow", wantSecond: graphics.Point{X: 18.67, Y: 21}, wantFinal: graphics.Point{X: 30.34, Y: 23}},
+		{name: "xyshow", operator: "xyshow", source: "(AB) [2 1 3 2] xyshow", wantSecond: graphics.Point{X: 18.67, Y: 21}, wantFinal: graphics.Point{X: 28.34, Y: 23}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
