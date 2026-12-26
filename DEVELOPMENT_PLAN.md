@@ -6993,3 +6993,9 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add PDF to the fractional-origin selection regression matrix. For each selected page, assert one-page output, presence of that page's unique vector fill color, and absence of the other page's color.
 - This targets page-local vector event delivery independently from raster crop parity. Renderer semantics remain unchanged unless a reproducible mismatch is reported.
 - Acceptance: focused fractional-origin regression and full Go test suite pass after formatting.
+
+
+## Increment 4309 — selected-page raster transform parity
+
+- Selected raster rendering must retain the same shared device-space origin and scale as full-document rendering; only snapshot retention/encoding is selection-limited. A page-only execution canvas changes pixel-grid phase for fractional or distant page origins.
+- Acceptance: the fractional-origin selected-vs-full PNG/JPEG/SVG parity test passes for both pages; then run the complete Go suite.
