@@ -16718,3 +16718,11 @@ The initial inventory note overstated the object package production-file count. 
 - The assertion checks all four exact pixels, so a decoder that treats the two rows as one continuous bitstream will fail.
 - Commit: `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
 - Validation remains pending; no local Go execution is available in the GitHub editing environment.
+
+
+## 2026-12-26 — Increment 4440: compact repeated PDF image-sharing buckets
+
+- PDF page image sample sharing now retains one canonical candidate for identical image payloads rather than appending every duplicate to the digest bucket. Exact dimensions, color-space, and full sample-plane comparisons remain in place for collision safety.
+- Added a 128-page sharing regression and an allocation-reporting benchmark for 4/64/256 repeated and unique page image payloads.
+- Commits: 7167fb80f0bb6e5671508bff09358945284afb2f, 5a7de190b613a3bf8d1f95d084c0b2c25fed831e, a3d8d2fb64c608d9c8c9224ab1b15db0d64044ea, 649d42084e9477af67553856432d55910ce1deb7.
+- Go tests and benchmarks were not executable in this editing environment; validation remains pending on the committed main revision.
