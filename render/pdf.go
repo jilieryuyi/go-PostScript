@@ -3411,6 +3411,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
 			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
+			content.WriteString("[] 0 d\n")
 			for _, clipPath := range operation.ClipPaths {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil {
 					return nil, nil, nil, err
