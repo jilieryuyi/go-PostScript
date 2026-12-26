@@ -12725,11 +12725,11 @@ func TestRenderPDFPagesUsePageLocalBoundingBoxes(t *testing.T) {
 	firstContent, secondContent := contentForPage(firstPage), contentForPage(secondPage)
 	if !strings.Contains(firstContent, "-10.000000 80.000000 cm") ||
 		!strings.Contains(firstContent, "10.000000 20.000000 m") {
-		t.Errorf("first page content was not translated into page-local coordinates: %s", firstContent)
+		t.Errorf("first page content did not retain document-space path under the page-local transform: %s", firstContent)
 	}
 	if !strings.Contains(secondContent, "-50.000000 90.000000 cm") ||
 		!strings.Contains(secondContent, "50.000000 10.000000 m") {
-		t.Errorf("second page content was not translated into page-local coordinates: %s", secondContent)
+		t.Errorf("second page content did not retain document-space path under the page-local transform: %s", secondContent)
 	}
 	if !strings.Contains(pdf, "/Count 2") {
 		t.Fatal("PDF page tree does not report two pages")
@@ -12967,10 +12967,13 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
 		}
 		if !strings.Contains(output, "d=\"M 10.000000 20.000000 L 40.000000 20.000000\"") && index == 0 {
-			t.Errorf("first page is missing the expected document-space path before group translation: %s", output)
+			t.Errorf("first page is missing the user-space stroke path under its affine transform: %s", output)
 		}
 		if !strings.Contains(output, "d=\"M 50.000000 10.000000 L 130.000000 10.000000\"") && index == 1 {
-			t.Errorf("second page is missing the expected document-space path before group translation: %s", output)
+			t.Errorf("second page is missing the user-space stroke path under its affine transform: %s", output)
+		}
+		if !strings.Contains(output, `transform="matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -0.000000000 100.000000000)"`) {
+			t.Errorf("SVG page %d is missing the document-to-device stroke transform: %s", index, output)
 		}
 	}
 }
