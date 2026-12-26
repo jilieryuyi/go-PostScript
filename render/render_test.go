@@ -14706,6 +14706,27 @@ func TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins(t *te
 			if len(selectedSVG) != 1 || !bytes.Equal(selectedSVG[0], allSVG[page-1]) {
 				t.Fatalf("selected SVG page %d differs from full-render page", page)
 			}
+
+			var selectedPDF bytes.Buffer
+			pdfInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, selection)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%s): %v", selection, err)
+			}
+			if pdfInfo.Pages != 1 {
+				t.Fatalf("selected PDF page count = %d; want 1", pdfInfo.Pages)
+			}
+			pdfText := selectedPDF.String()
+			wantColor := "1.000000 0.000000 0.000000 rg"
+			unwantedColor := "0.000000 0.000000 1.000000 rg"
+			if page == 2 {
+				wantColor, unwantedColor = unwantedColor, wantColor
+			}
+			if !strings.Contains(pdfText, wantColor) {
+				t.Fatalf("selected PDF page %d is missing its page-local color %q", page, wantColor)
+			}
+			if strings.Contains(pdfText, unwantedColor) {
+				t.Fatalf("selected PDF page %d contains the other page's color %q", page, unwantedColor)
+			}
 		})
 	}
 }
