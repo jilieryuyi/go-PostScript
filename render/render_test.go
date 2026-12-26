@@ -544,6 +544,29 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	}
 }
 
+func TestSVGAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
+		Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 2, VectorLineWidth: 1, StrokeCTM: graphics.Matrix{A: 2, D: 1},
+		DashArray: []float64{2, 2},
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 8); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	svg := output.String()
+	for _, fragment := range []string{
+		"d=\"M 1.000000 3.000000 L 3.000000 3.000000 M 5.000000 3.000000 L 7.000000 3.000000\"",
+		"transform=\"matrix(2.000000000 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)\"",
+		"stroke-width=\"1.000000\"",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG dashed affine stroke omitted %q: %s", fragment, svg)
+		}
+	}
+}
+
 func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},
