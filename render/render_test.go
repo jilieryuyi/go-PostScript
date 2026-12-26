@@ -16285,3 +16285,154 @@ showpage
 		t.Fatalf("selected PDF paint order indices vector=%d image=%d text=%d; want vector → image → text; operators=%v", vectorIndex, imageIndex, textIndex, operators)
 	}
 }
+
+
+// TestSelectedBackendsIncludeFinalUndeliveredPaintedPage verifies that content
+// painted after the final showpage is treated as its own page by every backend,
+// including page selection and page-local vector resources.
+func TestSelectedBackendsIncludeFinalUndeliveredPaintedPage(t *testing.T) {
+	source := []byte(\`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 1 1 6 6 rectfill
+showpage
+%%Page: second 2
+0 0 1 setrgbcolor 1 1 6 6 rectfill
+showpage
+%%Page: trailing 3
+0 1 0 setrgbcolor 1 1 6 6 rectfill
+1 1 8 [1 0 0 1 1 1] { <00> } { <ff> } { <00> } true 3 colorimage
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (C) show
+%%EOF
+\`)
+	options := Options{Width: 32, Height: 32}
+
+	fullPNG, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, options, "3")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection: %v", err)
+	}
+	if len(fullPNG) != 3 || pngInfo.Pages != 3 || len(selectedPNG) != 1 || selectedPNGInfo.Pages != 1 {
+		t.Fatalf("PNG pages full=%d/%d selected=%d/%d; want 3/3 and 1/1",
+			len(fullPNG), pngInfo.Pages, len(selectedPNG), selectedPNGInfo.Pages)
+	}
+	if !bytes.Equal(selectedPNG[0], fullPNG[2]) {
+		t.Fatal("selected PNG differs from the final undelivered page")
+	}
+
+	fullJPEG, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 95, color.White, options, "3")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection: %v", err)
+	}
+	if len(fullJPEG) != 3 || jpegInfo.Pages != 3 || len(selectedJPEG) != 1 || selectedJPEGInfo.Pages != 1 {
+		t.Fatalf("JPEG pages full=%d/%d selected=%d/%d; want 3/3 and 1/1",
+			len(fullJPEG), jpegInfo.Pages, len(selectedJPEG), selectedJPEGInfo.Pages)
+	}
+	if !bytes.Equal(selectedJPEG[0], fullJPEG[2]) {
+		t.Fatal("selected JPEG differs from the final undelivered page")
+	}
+
+	fullSVG, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	selectedSVG, selectedSVGInfo, err := RenderSVGPageSelection(source, Options{}, "3")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection: %v", err)
+	}
+	if len(fullSVG) != 3 || svgInfo.Pages != 3 || len(selectedSVG) != 1 || selectedSVGInfo.Pages != 1 {
+		t.Fatalf("SVG pages full=%d/%d selected=%d/%d; want 3/3 and 1/1",
+			len(fullSVG), svgInfo.Pages, len(selectedSVG), selectedSVGInfo.Pages)
+	}
+	if !bytes.Equal(selectedSVG[0], fullSVG[2]) {
+		t.Fatal("selected SVG differs from the final undelivered page")
+	}
+	svg := string(selectedSVG[0])
+	if !strings.Contains(svg, ">C</text>") {
+		t.Fatalf("selected SVG is missing trailing-page glyph C: %s", svg)
+	}
+	for _, glyph := range []string{"A", "B"} {
+		if strings.Contains(svg, ">"+glyph+"</text>") {
+			t.Fatalf("selected SVG leaked earlier-page glyph %q: %s", glyph, svg)
+		}
+	}
+	svgOrder := []int{
+		strings.Index(svg, "<path "),
+		strings.Index(svg, "<image "),
+		strings.Index(svg, "<text "),
+	}
+	for i, position := range svgOrder {
+		if position < 0 || (i > 0 && svgOrder[i-1] >= position) {
+			t.Fatalf("trailing-page SVG order = %v; want vector → image → text", svgOrder)
+		}
+	}
+
+	var fullPDF, selectedPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "3")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection: %v", err)
+	}
+	if fullPDFInfo.Pages != 3 || strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 ||
+		selectedPDFInfo.Pages != 1 || strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 {
+		t.Fatalf("PDF pages full=%d selected=%d; want 3 and 1", fullPDFInfo.Pages, selectedPDFInfo.Pages)
+	}
+	if got := bytes.Count(selectedPDF.Bytes(), []byte("/Subtype /Image")); got != 1 {
+		t.Fatalf("selected trailing-page PDF image XObjects = %d; want 1", got)
+	}
+	pdf := selectedPDF.String()
+	if !strings.Contains(pdf, "(C) Tj") && !strings.Contains(pdf, "<43> Tj") {
+		t.Fatalf("selected PDF is missing trailing-page glyph C: %s", pdf)
+	}
+	if strings.Contains(pdf, "(A) Tj") || strings.Contains(pdf, "<41> Tj") ||
+		strings.Contains(pdf, "(B) Tj") || strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("selected PDF leaked earlier-page text: %s", pdf)
+	}
+	contentHeader := []byte("4 0 obj\n")
+	contentStart := bytes.Index(selectedPDF.Bytes(), contentHeader)
+	if contentStart < 0 {
+		t.Fatal("selected trailing-page PDF content object 4 is missing")
+	}
+	contentStart += len(contentHeader)
+	streamMarker := []byte("\nstream\n")
+	streamOffset := bytes.Index(selectedPDF.Bytes()[contentStart:], streamMarker)
+	if streamOffset < 0 {
+		t.Fatal("selected trailing-page PDF content object has no stream")
+	}
+	streamStart := contentStart + streamOffset + len(streamMarker)
+	streamEnd := bytes.Index(selectedPDF.Bytes()[streamStart:], []byte("\nendstream"))
+	if streamEnd < 0 {
+		t.Fatal("selected trailing-page PDF content stream is unterminated")
+	}
+	operators := pdfContentTokens(selectedPDF.Bytes()[streamStart : streamStart+streamEnd])
+	vectorIndex, imageIndex, textIndex := -1, -1, -1
+	for i, token := range operators {
+		if token == "f" && vectorIndex < 0 {
+			vectorIndex = i
+		}
+		if containsOperatorSequence(operators[i:], "/Im1", "Do") && imageIndex < 0 {
+			imageIndex = i
+		}
+		if token == "BT" && textIndex < 0 {
+			textIndex = i
+		}
+	}
+	if vectorIndex < 0 || imageIndex < 0 || textIndex < 0 ||
+		!(vectorIndex < imageIndex && imageIndex < textIndex) {
+		t.Fatalf("trailing-page PDF order indices vector=%d image=%d text=%d; want vector → image → text; operators=%v",
+			vectorIndex, imageIndex, textIndex, operators)
+	}
+}
