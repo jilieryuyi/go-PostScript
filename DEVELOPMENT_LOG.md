@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4661: affine closed-dash seam clipping
+
+- Added an EPS integration regression for a closed rectangular contour with a dash phase that leaves the seam inside an on-run, combined with an affine shear and a clip.
+- Compared clipped raster coverage with the unclipped reference: clipping must retain a nonempty strict subset and introduce no pixels outside the original stroke.
+- Added SVG/PDF checks for transformed clipping, retained affine CTM, stroke style, and explicit dash-run expansion.
+- User-reported full-suite pass applies to the preceding revision; this test remains pending validation.
+- Commit: `a534a95d829c2f05ceb2e3705ad44e0cd40b12e2`.
+
 ## 2026-12-27 — Increment 4660: affine dashed closed-seam raster geometry
 
 - Added a graphics raster regression for a closed rectangular contour whose dash pattern merges the first and last dash runs across the starting seam.
