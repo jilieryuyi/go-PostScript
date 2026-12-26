@@ -1,3 +1,11 @@
+## Increment 4722 — apply CLI page selection before raster and SVG rendering (2026-12-27)
+
+- Route CLI PNG, JPEG, and SVG `-pages` requests through `RenderPNGPageSelection`, `RenderJPEGPageSelection`, and `RenderSVGPageSelection`, matching the existing PDF page-selection behavior.
+- Avoid encoding and retaining unselected page snapshots for raster/vector formats; selection now constrains the rendering pipeline rather than filtering a fully rendered page list afterward.
+- Preserve original one-based page numbers in multi-output filenames, including nonascending selectors such as `3,1`.
+- Add CLI integration coverage for PNG, JPEG, and SVG multi-page selection, asserting that only requested page-numbered files are written.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision `d232df6`; this increment has not been tested in this GitHub editing session. The session cannot execute Go tests or `gofmt`.
+
 ## Increment 4700 — sanitize XML-forbidden SVG font attributes (2026-12-27)
 
 - Harden `svgXMLAttribute` to replace XML 1.0-forbidden code points (including C0 controls and U+FFFE/U+FFFF) with U+FFFD before XML escaping.
