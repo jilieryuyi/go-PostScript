@@ -9540,6 +9540,54 @@ func TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride(t *testing
 	}
 }
 
+func TestWriteCompressedPDFRasterStreamsMatchPixelSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(-2, 3, 2, 5))
+	for i := 0; i < len(pixels.Pix); i += 4 {
+		pixels.Pix[i] = byte(30 + i%90)
+		pixels.Pix[i+1] = byte(50 + i%70)
+		pixels.Pix[i+2] = byte(70 + i%50)
+		pixels.Pix[i+3] = byte(100 + i%156)
+	}
+	rgb, alpha, err := pdfRasterPixelSamples(pixels)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decompress := func(t *testing.T, build func(*bytes.Buffer, []int) error) []byte {
+		t.Helper()
+		var output bytes.Buffer
+		offsets := make([]int, 2)
+		if err := build(&output, offsets); err != nil {
+			t.Fatal(err)
+		}
+		stream := bytes.Index(output.Bytes(), []byte("stream\n"))
+		if stream < 0 {
+			t.Fatal("compressed stream marker missing")
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(output.Bytes()[stream+len("stream\n"):]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reader.Close()
+		decoded, err := io.ReadAll(reader)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return decoded
+	}
+	rgbDecoded := decompress(t, func(output *bytes.Buffer, offsets []int) error {
+		return writeCompressedPDFRasterImageObject(output, offsets, 1, "<< ", " >>", pixels)
+	})
+	if !bytes.Equal(rgbDecoded, rgb) {
+		t.Fatal("streamed RGB samples differ from reference conversion")
+	}
+	alphaDecoded := decompress(t, func(output *bytes.Buffer, offsets []int) error {
+		return writeCompressedPDFRasterAlphaObject(output, offsets, 1, "<< ", " >>", pixels)
+	})
+	if !bytes.Equal(alphaDecoded, alpha) {
+		t.Fatal("streamed alpha samples differ from reference conversion")
+	}
+}
+
 func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
 	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
 	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
