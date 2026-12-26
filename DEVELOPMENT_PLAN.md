@@ -307,3 +307,5 @@
 - Verify RenderPDF emits two pages, keeps one image XObject and the font/image resources on each page, preserves each page's own glyph, and does not leak the other page's text into its content stream.
 - This is an externally observable showpage lifecycle regression across both vector backends; production code remains unchanged unless execution exposes a defect.
 - Validation: the user-reported full-suite pass is the pre-change baseline. Run the focused test and go test ./... -json -timeout=300s on this increment before treating the new regression as verified.
+
+- Additional PDF assertion: each page content stream must contain vector line and fill operators as well as its page-local image and text operations.
