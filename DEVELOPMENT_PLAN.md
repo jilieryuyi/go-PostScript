@@ -1,3 +1,12 @@
+## Increment 4764 — harden PDF precision at float64 extremes (2026-12-27)
+
+- Record the user's report that `go test ./... -json -timeout=300s` passes on the Increment 4763 revision.
+- Audit the ULP-derived large-coordinate branch at the upper float64 boundary. `Nextafter(math.MaxFloat64, +Inf)` returns positive infinity, making the computed ULP infinite; converting the resulting negative-infinity decimal-place calculation to `int` is implementation-dependent.
+- Keep the default precision at zero when the ULP is non-positive, infinite, or NaN. Finite large values continue deriving decimal places from their local ULP.
+- Extend the formatter regression table with a negative 1e12 fractional coordinate and positive/negative `math.MaxFloat64` values, verifying finite plain-decimal output at both signs and the upper representable boundary.
+- **Validation:** the user-reported full-suite pass applies to the parent revision (Increment 4763). The new boundary hardening and regression cases have not yet been run; execute the focused formatter test and full suite on this commit.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4763 — normalize large PDF coordinates using float64 ULP (2026-12-27)
 
 - The repeated failure showed shortest-round-trip formatting is not sufficient for the renderer's decimal-coordinate contract: the float64 value for `1e12 + 0.0004` lies near `1e12 + 0.0003662109375`. Printing its shortest round-trip decimal exposes binary representation noise instead of the expected four-decimal coordinate.
