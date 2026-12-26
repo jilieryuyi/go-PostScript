@@ -1,3 +1,11 @@
+## Increment 4284 — benchmark PDF RGBA conversion paths
+
+- Added `BenchmarkPDFRasterRGBAUnpremultiplication` with identical 65,536-sample inputs for the direct integer conversion and the standard `color.NRGBAModel.Convert` reference path.
+- Reports allocations and processed bytes for both variants; benchmark results are intentionally not claimed until run on the repository's target environment.
+- No production behavior changed in this increment. The benchmark provides a reproducible measurement before considering lookup tables, reciprocal caches, or other arithmetic changes.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4283. The new benchmark has not yet been executed in this environment.
+- **Next:** run the conversion benchmark and the large translucent PDF benchmark with `-benchmem -count=3`; use measured results to decide whether the fast path materially helps end-to-end PDF generation.
+
 ## Increment 4283 — reduce PDF raster sample conversion overhead
 
 - Replaced repeated `color.NRGBAModel.Convert(color.RGBA{...})` interface/model conversions in PDF raster digesting, RGB stream writing, and the reference sample converter with a small direct integer helper.
