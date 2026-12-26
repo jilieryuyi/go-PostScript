@@ -84,3 +84,15 @@ The user reported the full test suite passed after Increment 4285. This incremen
     go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4287 — reduce PDF reference-token allocations
+
+The reference validator now stores token spans as byte slices into the PDF output instead of allocating a string copy for every token. Keyword and `R` marker comparisons use byte equality; integer conversion is deferred until a candidate indirect-reference triple is found. Existing parser behavior for literal strings, comments, names, hex strings, dictionaries, and stream payloads is preserved.
+
+The user reported the full test suite passed after Increment 4286. This increment has not been run locally. Suggested verification:
+
+    gofmt -w render/pdf.go
+    go test ./render -run '^TestValidatePDFObjectReferences$' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkPDFRasterObjectValidation$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
