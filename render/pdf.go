@@ -11,6 +11,7 @@ import (
 	"image"
 	"image/color"
 	"io"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -3306,8 +3307,16 @@ func pdfFormatPreciseNumber(value float64) string {
 		return "0"
 	}
 	formatted := fmt.Sprintf("%.6f", value)
-	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil && rounded == value {
-		return formatted
+	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
+		// Arithmetic such as 19.67 + 6.67 can land a few ULPs away
+		// from its intended decimal. Keep the established six-place output
+		// for that representation noise, but never round meaningful
+		// sub-micro values or other genuine precision away.
+		magnitude := math.Abs(value)
+		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
+		if math.Abs(rounded-value) <= 8*ulp {
+			return formatted
+		}
 	}
 	// 'g' selects the shortest decimal that round-trips to the same float64.
 	// Expand its exponent because PDF numeric operands are emitted as plain
