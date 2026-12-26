@@ -856,6 +856,7 @@ func (s *State) Show(data []byte) error {
 	type textRun struct {
 		data    []byte
 		advance Point
+		paint   bool
 	}
 	runs := make([]textRun, 0, len(data))
 	var ordinary textRun
@@ -865,6 +866,7 @@ func (s *State) Show(data []byte) error {
 		if len(ordinary.data) == 0 {
 			return
 		}
+		ordinary.paint = true
 		runs = append(runs, ordinary)
 		ordinary = textRun{}
 	}
@@ -873,6 +875,12 @@ func (s *State) Show(data []byte) error {
 	// before painting anything. This preserves Show's all-or-nothing behavior
 	// for unsupported glyphs and invalid metrics.
 	for _, code := range data {
+		glyphName, hasGlyph := s.font.GlyphName(code)
+		if !hasGlyph || glyphName == ".notdef" {
+			flushOrdinary()
+			runs = append(runs, textRun{data: []byte{code}})
+			continue
+		}
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
 			return err
@@ -885,10 +893,6 @@ func (s *State) Show(data []byte) error {
 			return ErrInvalidNumber
 		}
 
-		glyphName, ok := s.font.GlyphName(code)
-		if !ok {
-			return ErrUnsupportedFontMetrics
-		}
 		if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
 			return ErrUnsupportedFontMetrics
 		}
@@ -920,8 +924,10 @@ func (s *State) Show(data []byte) error {
 		if !finite(glyphOrigin.X, glyphOrigin.Y) {
 			return ErrInvalidNumber
 		}
-		if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
-			return err
+		if run.paint {
+			if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
+				return err
+			}
 		}
 		s.textOperations = append(s.textOperations, TextOperation{
 			Sequence: s.nextOperationSequence,
@@ -1184,11 +1190,10 @@ func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error 
 			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
 		}
 		glyphName, ok := s.font.GlyphName(data[i])
-		if !ok {
-			return ErrUnsupportedFontMetrics
-		}
-		if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
-			return ErrUnsupportedFontMetrics
+		if ok && glyphName != ".notdef" {
+			if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
+				return ErrUnsupportedFontMetrics
+			}
 		}
 		position.X += deviceAdvance.X + spacing[i].X
 		position.Y += deviceAdvance.Y + spacing[i].Y
