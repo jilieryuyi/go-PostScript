@@ -3331,3 +3331,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `ff4aa083384b9e5c36ca2894e22ecfd24788bb7f`.
 - **Validation:** pending focused CLI regression and full-suite run on this revision.
 - Increment 4377 full-suite validation was confirmed by the user on `80d70e3b9234dc3b6309d4eeb5b8e7d002e8bf53`.
+
+
+## Validation update — Increment 4378 (2026-12-26)
+
+- **Status:** full-suite validation passed on main revision `c853fea191f42e7293feb0f11a3f8a566c33b829`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- Result: all tests passed, including the CLI descending-DSC page-selection integration regression across PNG, JPEG, SVG, and PDF.
+- This closes Increment 4378 validation.
