@@ -1,3 +1,11 @@
+## Increment 4594 — nested clip regression formatting and validation checkpoint (2026-12-27)
+
+- [x] Fix the nested SVG clip assertion indentation to conform to the repository's gofmt check.
+- [x] Preserve the two sequential EPS `rectclip` regions and the raster/SVG/PDF assertions from Increment 4593.
+- [ ] Confirm formatting and CI for the formatting-only follow-up commit.
+- The user reports `go test ./... -json -timeout=300s` passed with the nested-clip test in place before this whitespace-only correction. Do not treat that report as validation of the new commit's formatting check.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 # go-PostScript Development Plan
 
 Last reconciled: 2026-12-27
