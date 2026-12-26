@@ -1,3 +1,9 @@
+## Increment 4750 — shared-font PDF matrix assertion (2026-12-27)
+
+- Corrected a stale test expectation: compact PDF matrix zeros are emitted as `0`, not `0.000000`.
+- The test now verifies the complete scale portions for both font sizes (`0.012000 0 0 -0.012000` and `0.024000 0 0 -0.024000`).
+- No production code changed. Test execution remains pending.
+
 ## Increment 4749 — tolerance-based PDF decimal normalization (2026-12-27)
 
 - Replaced the narrow ULP-count check with a conservative relative decimal tolerance for PDF numeric formatting.
