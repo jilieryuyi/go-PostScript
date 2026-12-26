@@ -3699,28 +3699,44 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 
 func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
 	for _, subpath := range subpaths {
-		if len(subpath.Points) == 0 { continue }
+		if len(subpath.Points) == 0 {
+			continue
+		}
 		for _, point := range subpath.Points {
-			if !finite(point.X, point.Y) { return ErrInvalidOptions }
+			if !finite(point.X, point.Y) {
+				return ErrInvalidOptions
+			}
 		}
 		first := subpath.Points[0]
-		fmt.Fprintf(content, "%.6f %.6f m\n", first.X, first.Y)
+		fmt.Fprintf(content, "%s %s m\n", pdfFormatPreciseNumber(first.X), pdfFormatPreciseNumber(first.Y))
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
 				switch segment.Command {
 				case graphics.PathSegmentLine:
-					if !finite(segment.End.X, segment.End.Y) { return ErrInvalidOptions }
-					fmt.Fprintf(content, "%.6f %.6f l\n", segment.End.X, segment.End.Y)
+					if !finite(segment.End.X, segment.End.Y) {
+						return ErrInvalidOptions
+					}
+					fmt.Fprintf(content, "%s %s l\n", pdfFormatPreciseNumber(segment.End.X), pdfFormatPreciseNumber(segment.End.Y))
 				case graphics.PathSegmentCubic:
-					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return ErrInvalidOptions }
-					fmt.Fprintf(content, "%.6f %.6f %.6f %.6f %.6f %.6f c\n", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
-				default: return ErrInvalidOptions
+					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) {
+						return ErrInvalidOptions
+					}
+					fmt.Fprintf(content, "%s %s %s %s %s %s c\n",
+						pdfFormatPreciseNumber(segment.Control1.X), pdfFormatPreciseNumber(segment.Control1.Y),
+						pdfFormatPreciseNumber(segment.Control2.X), pdfFormatPreciseNumber(segment.Control2.Y),
+						pdfFormatPreciseNumber(segment.End.X), pdfFormatPreciseNumber(segment.End.Y))
+				default:
+					return ErrInvalidOptions
 				}
 			}
 		} else {
-			for _, point := range subpath.Points[1:] { fmt.Fprintf(content, "%.6f %.6f l\n", point.X, point.Y) }
+			for _, point := range subpath.Points[1:] {
+				fmt.Fprintf(content, "%s %s l\n", pdfFormatPreciseNumber(point.X), pdfFormatPreciseNumber(point.Y))
+			}
 		}
-		if subpath.Closed { content.WriteString("h\n") }
+		if subpath.Closed {
+			content.WriteString("h\n")
+		}
 	}
 	return nil
 }
