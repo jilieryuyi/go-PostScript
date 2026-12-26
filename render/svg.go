@@ -94,7 +94,7 @@ func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, erro
 }
 
 func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
-	return renderSVGDocumentWithViewport(events, float64(width), float64(height), "")
+	return renderSVGDocumentWithViewport(events, float64(width), float64(height), "", float64(height))
 }
 
 func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, deviceBounds, pageBounds document.Box) ([]byte, error) {
@@ -115,11 +115,11 @@ func renderSVGDocumentForPage(events []paintEvent, pixelWidth, pixelHeight int, 
 		return nil, ErrInvalidOptions
 	}
 	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
-	return renderSVGDocumentWithViewport(events, width, height, transform)
+	return renderSVGDocumentWithViewport(events, width, height, transform, float64(pixelHeight))
 }
 
-func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, transform string) ([]byte, error) {
-	if !finite(width, height) || width <= 0 || height <= 0 {
+func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, transform string, clipHeight float64) ([]byte, error) {
+	if !finite(width, height, clipHeight) || width <= 0 || height <= 0 || clipHeight <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	var output strings.Builder
@@ -144,17 +144,17 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             }
             clipID := ""
             for clipIndex, clip := range operation.ClipPaths {
-                clipData, err := svgImageClipPathData(clip.Path, height)
+                clipData, err := svgImageClipPathData(clip.Path, clipHeight)
                 if err != nil { return nil, err }
                 rule := "nonzero"
                 if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
                 output.WriteString("<defs>\n")
                 if clipIndex == 0 {
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, height, rule)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, clipHeight, rule)
                 } else {
                     previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, height, rule, previous)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, clipHeight, rule, previous)
                 }
                 output.WriteString("</defs>\n")
                 clipID = id
