@@ -12724,11 +12724,11 @@ func TestRenderPDFPagesUsePageLocalBoundingBoxes(t *testing.T) {
 	}
 	firstContent, secondContent := contentForPage(firstPage), contentForPage(secondPage)
 	if !strings.Contains(firstContent, "-10.000000 80.000000 cm") ||
-		!strings.Contains(firstContent, "10.000000 80.000000 m") {
+		!strings.Contains(firstContent, "10.000000 20.000000 m") {
 		t.Errorf("first page content was not translated into page-local coordinates: %s", firstContent)
 	}
 	if !strings.Contains(secondContent, "-50.000000 90.000000 cm") ||
-		!strings.Contains(secondContent, "50.000000 90.000000 m") {
+		!strings.Contains(secondContent, "50.000000 10.000000 m") {
 		t.Errorf("second page content was not translated into page-local coordinates: %s", secondContent)
 	}
 	if !strings.Contains(pdf, "/Count 2") {
@@ -12966,10 +12966,10 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 		if !strings.Contains(output, `<g transform="`+want[index].transform+`">`) {
 			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
 		}
-		if !strings.Contains(output, "M 10.000000 80.000000") && index == 0 {
+		if !strings.Contains(output, "d=\"M 10.000000 20.000000 L 40.000000 20.000000\"") && index == 0 {
 			t.Errorf("first page is missing the expected document-space path before group translation: %s", output)
 		}
-		if !strings.Contains(output, "M 50.000000 90.000000") && index == 1 {
+		if !strings.Contains(output, "d=\"M 50.000000 10.000000 L 130.000000 10.000000\"") && index == 1 {
 			t.Errorf("second page is missing the expected document-space path before group translation: %s", output)
 		}
 	}
@@ -18417,8 +18417,9 @@ func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
 			t.Errorf("SVG %s rectstroke contains %d move commands; want two rectangle contours: %s", name, got, svg)
 		}
 	}
-	if !strings.Contains(matrixSVG.String(), `stroke-width="2.000000"`) {
-		t.Fatalf("SVG rectangle-array stroke did not apply the optional scale matrix: %s", matrixSVG.String())
+	if !strings.Contains(matrixSVG.String(), `stroke-width="1.000000"`) ||
+		!strings.Contains(matrixSVG.String(), `matrix(2.000000000 0.000000000 0.000000000 -2.000000000 0.000000000 16.000000000)`) {
+		t.Fatalf("SVG rectangle-array stroke did not preserve its user-space width and optional scale matrix: %s", matrixSVG.String())
 	}
 
 	var arrayPDF, matrixPDF bytes.Buffer
