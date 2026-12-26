@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4204: distinguish PDF page-local soft-mask samples
+
+- Strengthened TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage: page one carries alpha bytes [128,255], page two carries [64,255].
+- Retained assertions that each page references a different image XObject and a different DeviceGray soft-mask XObject; retained decompression and exact checks of RGB and mask streams. The changed alpha payload ensures the test detects mask-data aliasing, not just shared object IDs.
+- No production serializer changes; existing object assignment and page resource construction are already page-local.
+- User confirmed go test ./... -json -timeout=300s passed on the preceding revision. Updated test is awaiting focused and full-suite execution.
+- Next: add public RenderPDF multi-page transparent-image regression with distinct alpha payloads.
+
 ## 2026-12-26 — Increment 4203: verify PDF page-local image XObject isolation
 
 - Added a two-page PDF integration regression with distinct 2×2 DeviceGray source images (all white on page one, all black on page two).
