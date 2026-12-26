@@ -11378,3 +11378,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added a descending-order three-page regression with unique per-page bounds.
 - [ ] Run gofmt, focused parser regression, and full Go suite.
 - **Status: TEST ADDED / VALIDATION PENDING.**
+
+
+## Increment 4701 — malformed UTF-8 in SVG font attributes (2026-12-27)
+
+- [x] Added `TestSVGXMLAttributeReplacesInvalidUTF8` to the existing render test file; no new test file.
+- [x] The regression covers invalid leading bytes, truncated multibyte sequences, invalid continuation bytes, valid ASCII following malformed bytes, and a valid supplementary-plane character.
+- [x] The test parses the serialized attribute as XML and checks exact replacement/retention behavior.
+- [ ] Run gofmt, the focused render test, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Validation: pending.** No Go toolchain execution is available through the GitHub editing connection; no test pass is asserted for this commit.
+- **Implementation impact:** test-only; existing SVG sanitization and conversion behavior are unchanged.
