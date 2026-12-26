@@ -257,3 +257,10 @@
 - Add a regression at the exact `pdfPathCoordinates` entry point, using a content stream with `J`, `j`, and `M` interleaved between path construction operators. This covers token extraction and path-coordinate collection together, rather than testing only the lower-level helper.
 - Keep the parser change from Increment 4358 and add this end-to-end helper regression; no production renderer change is warranted by this test-helper failure.
 - Validation: not executed in this environment. Ensure the failing local checkout is updated to main HEAD before rerunning, because the reported error matches the pre-Increment-4358 parser behavior.
+
+
+## Increment 4360 — correct reflected SVG winding test coordinates
+
+- Fix `TestVectorBackendsPreserveNonZeroWindingUnderReflection`: the previous expected SVG path strings applied the PostScript x-reflection but omitted SVG's page-to-viewport y-axis inversion and page-height translation.
+- Match the actual serialized viewport-space contour coordinates while retaining the assertions for `fill-rule="nonzero"`, both contour directions, and PDF nonzero fill semantics. This is a test expectation correction; SVG geometry and production rendering are unchanged.
+- Validation: not executed in this environment; rerun `go test ./... -json -timeout=300s` locally.
