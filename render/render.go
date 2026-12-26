@@ -271,7 +271,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 		width, widthErr := scaledRasterDimension(surfaceBounds.Width() * fullScaleX)
 		height, heightErr := scaledRasterDimension(surfaceBounds.Height() * fullScaleY)
-		if widthErr == nil && heightErr == nil && int64(width)*int64(height) <= maxPixels {
+		if widthErr == nil && heightErr == nil && int64(width) <= maxPixels/int64(height) {
 			scaleX, scaleY = fullScaleX, fullScaleY
 		}
 	}
