@@ -11462,3 +11462,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added table-driven tests for invalid line/cubic segment coordinates and unsupported segment commands.
 - Added empty-subpath serialization coverage.
 - Validation pending: gofmt, focused tests, full Go suite, and go vet.
+
+
+## Increment 4710 — SVG path numeric fuzz coverage
+
+- Added a fuzz target for arbitrary float bit patterns and path command bytes.
+- Added deterministic signed-zero output coverage.
+- Validation remains pending: gofmt, focused tests, full test suite, and go vet.
