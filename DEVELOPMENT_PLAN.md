@@ -1,3 +1,12 @@
+## Increment 4220 — distinct EPS image payload isolation across pages (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on Increment 4219.
+- Added `TestRenderEPSDifferentImageResourcesAcrossShowPage`, a two-page PostScript fixture with same-sized grayscale images but different source samples (128 and 64).
+- SVG checks each page embeds its own expected decoded sample. PDF checks two image XObjects are serialized, each distinct resource is painted once, and the two page dictionaries reference different image objects.
+- This complements Increment 4219: identical pixel payloads may be shared, but same dimensions alone must never cause resource aliasing.
+- **Validation:** user reports the full Go suite passed on Increment 4219. The new Increment 4220 test has not been run here; run `go test ./... -json -timeout=300s` on current `main`.
+- Next: exercise differing partial-alpha image payloads across pages and verify soft-mask resources remain paired with the correct base image.
+
 ## Increment 4219 — identical EPS image resources across pages (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on Increment 4218.
