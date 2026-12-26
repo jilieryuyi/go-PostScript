@@ -2968,3 +2968,65 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRectFillOperatorArrayFailureIsAtomic verifies malformed array values and
+// CTM-induced device-coordinate overflow preserve the operand stack and path.
+func TestRectFillOperatorArrayFailureIsAtomic(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		source string
+		setup func(*graphics.State) error
+		wantErr error
+	}{
+		{
+			name: "nonnumeric element",
+			source: "[0 0 (bad) 2] rectfill",
+			wantErr: ErrTypeCheck,
+		},
+		{
+			name: "transformed coordinate overflow",
+			source: "[0 1 0.5 1 2 1 1 1] rectfill",
+			setup: func(state *graphics.State) error {
+				return state.SetCTM(graphics.Matrix{A: 1e308, D: 1})
+			},
+			wantErr: ErrRangeCheck,
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(12, 12)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 3); err != nil { t.Fatal(err) }
+			if err := state.LineTo(5, 3); err != nil { t.Fatal(err) }
+			beforePath := state.Path()
+			if test.setup != nil {
+				if err := test.setup(state); err != nil { t.Fatal(err) }
+			}
+			beforeOperations := state.Operations()
+
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.wantErr) {
+				t.Fatalf("rectfill error = %v; want %v", err, test.wantErr)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("failed rectfill operand depth = %d; want 1", got)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("failed rectfill changed current path: got %#v, want %#v", got, beforePath)
+			}
+			if got := state.Operations(); !reflect.DeepEqual(got, beforeOperations) {
+				t.Fatalf("failed rectfill appended paint operations: got %d, want %d", len(got), len(beforeOperations))
+			}
+		})
+	}
+}
