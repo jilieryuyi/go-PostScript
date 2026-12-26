@@ -3,7 +3,7 @@
 - **Status:** IMPLEMENTED WITH CONTENT-STREAM REGRESSION; VALIDATION PENDING.
 - PDF stroke paths and clip regions are inverse-mapped by StrokeCTM. Dash runs are split in device space before mapping. The PDF stream applies StrokeCTM with `cm` inside a nested `q/Q` scope and uses VectorLineWidth.
 - Fill geometry and clipping are emitted in their own device-space graphics-state scope; stroke is emitted separately in local stroke coordinates. This avoids applying the stroke CTM to fill paint or its clip.
-- Added TestPDFStrokeUsesInverseMappedGeometryAndClip for anisotropic scale, transformed clip geometry, and original user-space line width.
+- Added TestPDFStrokeUsesInverseMappedGeometryAndClip for anisotropic scale, transformed clip geometry, device-space fill preservation, and original user-space line width; added TestPDFStrokeRoundTripsShearAndRotation for shear/rotation path round-tripping.
 - **Validation:** user-reported `go test ./...` remains blocked before test execution by insufficient space on E:\\go-build (zero tests executed). No test pass is claimed. PDF output still needs validation in an independent PDF renderer, and `go vet ./...` remains pending.
 - **Next:** verify matrix concatenation and clipping in a PDF renderer; add shear/rotation and fill+stroke integration regressions.
 
