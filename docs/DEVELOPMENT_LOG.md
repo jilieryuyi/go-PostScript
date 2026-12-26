@@ -10455,3 +10455,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Confirmed that the diagonal 90-degree fixture's normalization produced a miter ratio of `1.414213562373095`, one ULP below `math.Sqrt2`; consequently `Nextafter(math.Sqrt2, 0)` was equal to the computed ratio and correctly satisfied the inclusive production comparison.
 - Changed the fixture to axis-aligned perpendicular segments, whose normalized direction vectors produce an exact `sqrt(2)` ratio, and moved the miter-only pixel sample to `(9, 9)`.
 - No production code changed. Formatting and Go test execution remain pending.
+
+## 2026-12-27 — Increment 4555 follow-up: isolate join geometry
+
+- The second user-reported failure showed that the sample pixel was covered by the two stroked path segments, regardless of whether the join was bevelled.
+- Updated the regression to call `drawJoinAffine` directly on a blank surface. This isolates the join triangle and makes `(9, 9)` a discriminating sample: it lies inside the miter triangle and outside the bevel triangle.
+- Axis-aligned segments are retained to ensure the computed ratio is exactly `sqrt(2)`. Production code remains unchanged.
+- Formatting and test execution remain pending.
