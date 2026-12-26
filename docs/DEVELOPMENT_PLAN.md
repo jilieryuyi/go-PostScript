@@ -12203,3 +12203,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Asserted the serialized image clip matrix retains the exact nine-decimal translation.
 - [ ] Run gofmt, the new regression and related image-clip tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** No Go command was executed in the GitHub editing environment.
+
+
+## Increment 4707 — synchronize remaining SVG path precision expectations (2026-12-27)
+
+- [x] Corrected stale SVG path assertions that still expected six fractional digits for final path coordinates after the serializer was upgraded to nine digits.
+- [x] Updated mixed-precision expectations in dash, combined fill/stroke, repository EPS fixture, and page-local SVG tests; PDF numeric expectations remain unchanged.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST EXPECTATIONS SYNCHRONIZED / VALIDATION PENDING.** The latest user-reported suite had eight failures; no post-edit test pass is claimed.
