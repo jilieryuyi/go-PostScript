@@ -341,10 +341,11 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	}
 	draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(),
 		image.Pt(sourceBounds.Min.X+left, sourceBounds.Min.Y+top), draw.Src)
-	if snapshot.Bounds().Size() == targetSize {
+	target := image.Pt(targetSize.Width, targetSize.Height)
+	if snapshot.Bounds().Size() == target {
 		return snapshot, nil
 	}
-	return resizePageSurface(snapshot, targetSize, maxPixels)
+	return resizePageSurface(snapshot, target, maxPixels)
 }
 
 // resizePageSurface performs bilinear resampling in premultiplied RGBA space.
