@@ -380,7 +380,7 @@ func pageBoundsToDeviceRect(bounds, grid document.Box, scaleX, scaleY float64) (
 }
 
 // alignPageBoundsToRasterGrid expands selected bounds to pixel edges on the
- // same device-space grid used by full-document rendering.
+// same device-space grid used by full-document rendering.
 func alignPageBoundsToRasterGrid(bounds, grid document.Box, scaleX, scaleY float64) document.Box {
 	if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY,
 		grid.LLX, grid.LLY, grid.URX, grid.URY, scaleX, scaleY) ||
