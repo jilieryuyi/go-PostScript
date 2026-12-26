@@ -172,6 +172,12 @@ func TestRasterPixelEdgesSnapOnlyFloatingPointNoise(t *testing.T) {
 	if got := rasterPixelCeil(10.000000000000002); got != 10 {
 		t.Fatalf("rasterPixelCeil(integer noise) = %d; want 10", got)
 	}
+	if got, err := scaledRasterDimension(10.000000000000002); err != nil || got != 10 {
+		t.Fatalf("scaledRasterDimension(integer noise) = %d, %v; want 10, nil", got, err)
+	}
+	if got, err := scaledRasterDimension(10.25); err != nil || got != 11 {
+		t.Fatalf("scaledRasterDimension(fraction) = %d, %v; want 11, nil", got, err)
+	}
 	if got := rasterPixelFloor(10.25); got != 10 {
 		t.Fatalf("rasterPixelFloor(fraction) = %d; want 10", got)
 	}
