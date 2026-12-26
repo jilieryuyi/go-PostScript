@@ -3034,7 +3034,7 @@ func TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke(t *testing.T) {
 }
 
 // TestRectStrokeMatrixOverflowIsAtomic verifies a finite optional matrix
-// that overflows device coordinates leaves the caller's path, CTM, operations,
+// whose concatenated CTM overflows leaves the caller's path, CTM, operations,
 // and operands untouched.
 func TestRectStrokeMatrixOverflowIsAtomic(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
