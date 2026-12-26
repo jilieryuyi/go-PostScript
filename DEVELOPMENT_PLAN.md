@@ -30938,3 +30938,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify PNG, JPEG, SVG, PDF, PDF page-selection, and multi-page PNG/JPEG/SVG entrypoints reject the input; writer-based APIs must leave the destination untouched.
 - [ ] Run gofmt, focused render test, render/document package tests, full suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to preceding revision (`f7cbf13`).
+
+
+## Increment 4716 — destination writer failure propagation (2026-12-27)
+
+- [x] Add injected writer-error and short-write coverage for PNG, JPEG, and PDF streaming APIs.
+- [x] Retain existing SVG writer-error and short-write regression coverage; confirm all four writer backends have explicit error-propagation tests.
+- [ ] Run gofmt, focused writer tests, render package tests, full suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to preceding revision (`7de9a80`).
