@@ -518,10 +518,11 @@ func parseDSC(source []byte, info *Info) error {
 				if err != nil || n < 0 {
 					return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value)
 				}
-				if !pagesDeclared {
-					info.Pages = n
-					pagesDeclared = true
+				if pagesDeclared && info.Pages != n {
+					return fmt.Errorf("%w: conflicting Pages declarations: %d and %d", ErrInvalidDSC, info.Pages, n)
 				}
+				info.Pages = n
+				pagesDeclared = true
 			}
 		case "PageOrder":
 			if info.PageOrder == "" { info.PageOrder = value }
