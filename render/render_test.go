@@ -15451,6 +15451,149 @@ func TestRenderPagesFullSelectionUsesNonRecursivePageBounds(t *testing.T) {
 }
 
 
+// Explicit blank pages must retain their page numbers when followed by a
+// painted final page that is delivered implicitly at end of input.
+func TestSelectedBackendsCombineExplicitBlankPagesAndFinalUndeliveredPaintedPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 40 30
+%%EndComments
+%%Page: blank-one 1
+showpage
+%%Page: blank-two 2
+0 0 1 setrgbcolor
+2 setlinewidth
+3 4 translate
+showpage
+%%Page: trailing-painted 3
+1 0 0 setrgbcolor
+newpath 8 6 moveto 32 6 lineto 32 24 lineto 8 24 lineto closepath fill
+/Helvetica findfont 10 scalefont setfont
+10 12 moveto (C) show
+%%EOF
+`)
+	options := Options{Width: 80, Height: 60}
+
+	fullPNG, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil { t.Fatalf("RenderPNGPages: %v", err) }
+	fullJPEG, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil { t.Fatalf("RenderJPEGPages: %v", err) }
+	fullSVG, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
+	var fullPDF bytes.Buffer
+	fullPDFInfo, err := RenderPDF(source, &fullPDF, Options{})
+	if err != nil { t.Fatalf("RenderPDF: %v", err) }
+	if len(fullPNG) != 3 || pngInfo.Pages != 3 ||
+		len(fullJPEG) != 3 || jpegInfo.Pages != 3 ||
+		len(fullSVG) != 3 || svgInfo.Pages != 3 ||
+		fullPDFInfo.Pages != 3 || strings.Count(fullPDF.String(), "/Type /Page /Parent") != 3 {
+		t.Fatalf("full page counts PNG=%d/%d JPEG=%d/%d SVG=%d/%d PDF=%d; want 3 for every backend",
+			len(fullPNG), pngInfo.Pages, len(fullJPEG), jpegInfo.Pages,
+			len(fullSVG), svgInfo.Pages, fullPDFInfo.Pages)
+	}
+
+	for _, selection := range []string{"1", "2", "3", "1-3"} {
+		t.Run(selection, func(t *testing.T) {
+			indices := []int{0}
+			if selection == "2" { indices = []int{1} }
+			if selection == "3" { indices = []int{2} }
+			if selection == "1-3" { indices = []int{0, 1, 2} }
+
+			selectedPNG, pngSelectionInfo, err := RenderPNGPageSelection(source, options, selection)
+			if err != nil { t.Fatalf("RenderPNGPageSelection: %v", err) }
+			selectedJPEG, jpegSelectionInfo, err := RenderJPEGPageSelection(source, 95, color.White, options, selection)
+			if err != nil { t.Fatalf("RenderJPEGPageSelection: %v", err) }
+			selectedSVG, svgSelectionInfo, err := RenderSVGPageSelection(source, Options{}, selection)
+			if err != nil { t.Fatalf("RenderSVGPageSelection: %v", err) }
+			var selectedPDF bytes.Buffer
+			pdfSelectionInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, selection)
+			if err != nil { t.Fatalf("RenderPDFPageSelection: %v", err) }
+
+			want := len(indices)
+			if len(selectedPNG) != want || pngSelectionInfo.Pages != want ||
+				len(selectedJPEG) != want || jpegSelectionInfo.Pages != want ||
+				len(selectedSVG) != want || svgSelectionInfo.Pages != want ||
+				pdfSelectionInfo.Pages != want ||
+				strings.Count(selectedPDF.String(), "/Type /Page /Parent") != want {
+				t.Fatalf("selected %q counts PNG=%d/%d JPEG=%d/%d SVG=%d/%d PDF=%d; want %d",
+					selection, len(selectedPNG), pngSelectionInfo.Pages,
+					len(selectedJPEG), jpegSelectionInfo.Pages,
+					len(selectedSVG), svgSelectionInfo.Pages, pdfSelectionInfo.Pages, want)
+			}
+			for outputIndex, sourceIndex := range indices {
+				if !bytes.Equal(selectedPNG[outputIndex], fullPNG[sourceIndex]) {
+					t.Errorf("selected PNG page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(selectedJPEG[outputIndex], fullJPEG[sourceIndex]) {
+					t.Errorf("selected JPEG page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(selectedSVG[outputIndex], fullSVG[sourceIndex]) {
+					t.Errorf("selected SVG page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+				if !bytes.Equal(
+					pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3+2*outputIndex),
+					pdfPageContentForSelectionTest(t, fullPDF.Bytes(), 3+2*sourceIndex),
+				) {
+					t.Errorf("selected PDF page %d differs from full page %d", outputIndex+1, sourceIndex+1)
+				}
+			}
+		})
+	}
+}
+
+// State changes and an unpainted path after the final showpage do not create
+// another visible page merely because the interpreter's graphics state changed.
+func TestStateOnlyTrailingContentDoesNotCreateUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 12 12
+%%EndComments
+1 0 0 setrgbcolor
+2 2 8 8 rectfill
+showpage
+0 0 1 setrgbcolor
+3 setlinewidth
+4 5 translate
+newpath 1 1 moveto 10 10 lineto
+%%EOF
+`)
+
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil { t.Fatalf("RenderPages: %v", err) }
+	if len(pages) != 1 || info.Pages != 1 {
+		t.Fatalf("RenderPages returned %d pages (info.Pages=%d); want only the explicitly delivered page",
+			len(pages), info.Pages)
+	}
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderPNGPages: %v", err) }
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, Options{})
+	if err != nil { t.Fatalf("RenderJPEGPages: %v", err) }
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
+	if err != nil { t.Fatalf("RenderPDF: %v", err) }
+	if len(pngPages) != 1 || pngInfo.Pages != 1 ||
+		len(jpegPages) != 1 || jpegInfo.Pages != 1 ||
+		len(svgPages) != 1 || svgInfo.Pages != 1 ||
+		pdfInfo.Pages != 1 || strings.Count(pdf.String(), "/Type /Page /Parent") != 1 {
+		t.Fatalf("state-only tail created a page: PNG=%d/%d JPEG=%d/%d SVG=%d/%d PDF=%d",
+			len(pngPages), pngInfo.Pages, len(jpegPages), jpegInfo.Pages,
+			len(svgPages), svgInfo.Pages, pdfInfo.Pages)
+	}
+	if _, _, err := RenderPNGPageSelection(source, Options{}, "2"); err == nil {
+		t.Fatal("RenderPNGPageSelection accepted nonexistent state-only trailing page 2")
+	}
+	if _, _, err := RenderSVGPageSelection(source, Options{}, "2"); err == nil {
+		t.Fatal("RenderSVGPageSelection accepted nonexistent state-only trailing page 2")
+	}
+	var selectedPDF bytes.Buffer
+	if _, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2"); err == nil {
+		t.Fatal("RenderPDFPageSelection accepted nonexistent state-only trailing page 2")
+	}
+}
+
+
 // Explicit showpage calls must deliver blank pages even when they contain no
 // visible pixels. State-only operators on a blank page must not cause it to be
 // merged with its neighbors or omitted by any selected-page backend.
