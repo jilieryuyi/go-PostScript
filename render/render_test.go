@@ -1753,7 +1753,7 @@ func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	if strokePath < 0 {
 		t.Fatalf("PDF affine stroke path is missing its move-to: %s", pdf)
 	}
-	pathLines := strings.Split(pdf[strokeCTM+strokePath:], "\\n")
+	pathLines := strings.Split(pdf[strokeCTM+strokePath:], "\n")
 	wantPoints := [][2]float64{{0, 0}, {5, 0}, {5, 8}}
 	commands := []string{"m", "l", "l"}
 	for index, want := range wantPoints {
