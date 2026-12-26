@@ -1,3 +1,11 @@
+## Increment 4748 — normalize floating-point representation noise in PDF matrices (2026-12-27)
+
+- Correct the remaining Increment 4747 regression: shortest-round-trip formatting preserves binary arithmetic artifacts such as `26.340000000000003` and `0.9500000000000001`, while existing PDF output contracts expect their six-decimal values.
+- Accept six-decimal formatting only when its difference from the input is within eight ULPs, treating representational noise as the intended decimal without rounding meaningful sub-micro values.
+- Add regression cases for accumulated widthshow positions, fractional page scale, and genuinely tiny values.
+- **Validation: pending.** The user reported seven failures on Increment 4747, including widthshow origins, shared font sizes, and fractional HiRes page geometry. This correction has not yet been run locally.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4747 — keep PDF matrix decimals compact and precise (2026-12-27)
 
 - Correct the Increment 4746 formatter regression: fixed-point shortest formatting emitted binary floating-point artifacts such as `26.340000000000003`, breaking established PDF coordinate spellings and widthshow origin assertions.
