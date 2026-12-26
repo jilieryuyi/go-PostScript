@@ -16836,3 +16836,11 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the winding-rule regression coverage beyond vector paints to the text and embedded-image serialization branches.
 - Added invalid clip-rule fixtures for text and image events and asserted that full SVG document serialization returns `ErrInvalidOptions`.
 - User reports the full suite passed after Increment 4453. This incremental test addition itself still requires focused and full-suite execution.
+
+
+## Increment 4455 — validate DSC Pages declarations
+
+- Tightened `%%Pages` parsing to require exactly one non-negative integer unless the value is the standard `(atend)` marker.
+- Rejects empty declarations, extra tokens, fractional values, negative counts, and non-numeric counts as `ErrInvalidDSC` instead of accepting a valid-looking first token and ignoring trailing malformed content.
+- Added table-driven parser regression coverage for malformed declarations.
+- The user's reported full-suite pass applies to the parent revision; this change still needs focused and full-suite execution.
