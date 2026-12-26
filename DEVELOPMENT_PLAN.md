@@ -1211,3 +1211,9 @@
 - Acceptance: gofmt render/render_test.go; focused TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends and TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
 - Validation pending local execution.
 
+
+
+## Increment 4496 validation note
+
+- The SVG output assertions in the Increment 4495 array-fill regression were simplified to check emitted fill color and nonzero fill-rule values directly.
+- The new rotation/negative-dimension tests are committed but not yet locally executed.
