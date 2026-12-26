@@ -2804,3 +2804,52 @@ func TestShowRasterizesCentralEuropeanDiacritics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestShowRasterizesLatinStrokeVariants(t *testing.T) {
+	tests := []struct {
+		glyph string
+		base  string
+	}{
+		{"Eth", "D"}, {"eth", "d"},
+		{"Thorn", "P"}, {"thorn", "p"},
+		{"Oslash", "O"}, {"oslash", "o"},
+		{"Lslash", "L"}, {"lslash", "l"},
+	}
+	render := func(t *testing.T, glyphName string) []byte {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		return append([]byte(nil), surface.RGBA().Pix...)
+	}
+
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			unicodeText, ok := GlyphNameUnicodeSequence(test.glyph)
+			if !ok || len(unicodeText) != 1 {
+				t.Fatalf("Unicode mapping for %q = %v, %v; want one scalar", test.glyph, unicodeText, ok)
+			}
+			if rasterAccentMask(test.glyph) == ([7]byte{}) {
+				t.Fatalf("rasterAccentMask(%q) is empty", test.glyph)
+			}
+			code, ok := rasterGlyphCode(test.glyph)
+			if !ok || code != test.base[0] {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q", test.glyph, code, ok, test.base)
+			}
+			got := render(t, test.glyph)
+			base := render(t, test.base)
+			if bytes.Equal(got, base) {
+				t.Fatalf("rasterized %q is identical to base glyph %q", test.glyph, test.base)
+			}
+		})
+	}
+}
