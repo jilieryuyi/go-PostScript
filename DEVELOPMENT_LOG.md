@@ -17737,3 +17737,11 @@ The initial inventory note overstated the object package production-file count. 
 - Raster output is compared with an otherwise identical unclipped EPS input; SVG and PDF are checked for clip serialization, affine page normalization, and exact dash endpoint preservation.
 - Updated the P0 plan checkpoint to point to the new combined regression and accurately record pending validation.
 - **Validation pending:** GitHub source editing does not execute Go tests. Run focused test, full suite, and `go vet ./...` before treating this increment as verified.
+
+## 2026-12-27 — Increment 4592: require affine clip pixel containment
+
+- Strengthened the combined EPS affine/dash/clip raster regression to compare the actual painted pixel sets, not only their total counts.
+- Every clipped pixel must exist in the unclipped reference; the clipped result must remain nonempty and strictly smaller.
+- Corrected escaped-newline formatting in the development plan's Increment 4591 entry.
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed for the previous increment. The added assertion is not yet independently validated.
+- Hosted Go CI for the preceding commit was observed pending; no CI result is claimed.
