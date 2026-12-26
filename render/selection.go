@@ -3,8 +3,8 @@ package render
 import (
 	"bytes"
 	"fmt"
-	"sort"
 	"image/color"
+	"sort"
 	"strconv"
 	"strings"
 
