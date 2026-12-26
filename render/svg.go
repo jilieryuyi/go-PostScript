@@ -14,6 +14,7 @@ import (
 
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 // RenderSVG writes one page of supported vector and image operations as SVG.
@@ -66,9 +67,9 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 	maxPixels := options.MaxPixels
 	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
 	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
-	deviceBounds := image.Rect(0, 0, fullWidth, fullHeight)
+	surfaceDeviceBounds := image.Rect(0, 0, fullWidth, fullHeight)
 	if !fullFitsBudget {
-		deviceBounds, err = pageBoundsToDeviceRect(selectedBounds, surfaceBounds, scaleX, scaleY)
+		surfaceDeviceBounds, err = pageBoundsToDeviceRect(selectedBounds, surfaceBounds, scaleX, scaleY)
 		if err != nil { return nil, metadata, err }
 	}
 	requestedScale := [2]float64{scaleX, scaleY}
@@ -82,7 +83,6 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			return fmt.Errorf("render: showpage has no SVG page surface")
 		}
 		if selection.contains(pageIndex) {
-			bounds := pageState.Surface().Bounds()
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
 			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
@@ -92,7 +92,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		pageState.ResetPaintOperations()
 		pageState.Surface().Fill(color.Transparent)
 		return nil
-	}, true, &surfaceBounds, &requestedScale, &deviceBounds)
+	}, true, &surfaceBounds, &requestedScale, &surfaceDeviceBounds)
 	if err != nil { return nil, info, err }
 	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
@@ -100,7 +100,6 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		finalIndex := deliveredPages
 		deliveredPages++
 		if selection.contains(finalIndex) {
-			bounds := surface.Bounds()
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
 			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
