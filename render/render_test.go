@@ -3217,6 +3217,98 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 // TestRenderEPSAsymmetricImageMatrixAcrossBackends verifies that a rotated
 // image matrix is applied to raster pixels and retained by both vector backends.
 // Distinct samples make row/column swaps and accidental flips observable.
+
+func TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 4 4
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+0 0 1 setrgbcolor
+2 2 false [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local imagemask transparency: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImage := func(pageObject int) (imageObject, maskObject int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		const resourceMarker = "/XObject << /Im1 "
+		resourceAt := strings.Index(page, resourceMarker)
+		if resourceAt < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("page %d image object %d has no soft mask: %s", pageObject, imageObject, image)
+		}
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
+		}
+		if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+			t.Fatalf("page %d soft-mask object %d is not DeviceGray: %s", pageObject, maskObject, objectBody(maskObject))
+		}
+		return imageObject, maskObject
+	}
+	firstImage, firstMask := pageImage(3)
+	secondImage, secondMask := pageImage(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages share image XObject %d", firstImage)
+	}
+	if firstMask == secondMask {
+		t.Fatalf("both pages share soft-mask XObject %d; want page-local masks", firstMask)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if !bytes.Equal(rgbStreams[0], []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0}) {
+		t.Fatalf("first page RGB samples = %v; want red on masked pixels", rgbStreams[0])
+	}
+	if !bytes.Equal(rgbStreams[1], []byte{0, 0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0}) {
+		t.Fatalf("second page RGB samples = %v; want blue on inverse masked pixels", rgbStreams[1])
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 2 {
+		t.Fatalf("PDF soft-mask streams = %d; want 2", len(maskStreams))
+	}
+	if !bytes.Equal(maskStreams[0], []byte{255, 0, 0, 255}) {
+		t.Fatalf("first page alpha samples = %v; want [255 0 0 255]", maskStreams[0])
+	}
+	if !bytes.Equal(maskStreams[1], []byte{0, 255, 255, 0}) {
+		t.Fatalf("second page alpha samples = %v; want [0 255 255 0]", maskStreams[1])
+	}
+}
+
 func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 	for _, polarity := range []bool{true, false} {
 		t.Run(fmt.Sprintf("polarity_%t", polarity), func(t *testing.T) {
