@@ -2,10 +2,12 @@ package render
 
 import (
 	"bytes"
+	"compress/zlib"
 	"crypto/sha256"
 	"fmt"
 	"image"
 	"image/color"
+	"io"
 	"strings"
 	"testing"
 
