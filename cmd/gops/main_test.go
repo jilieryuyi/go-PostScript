@@ -259,3 +259,98 @@ func TestRunSelectedRasterPageAvoidsAllocatingUnselectedPageCanvas(t *testing.T)
 		t.Fatalf("unexpected numbered output for one selected page: %v", err)
 	}
 }
+
+
+func TestRunDescendingDSCPageSelectionPreservesExecutionOrderAcrossFormats(t *testing.T) {
+	input := `%!PS-Adobe-3.0
+%%Pages: 3
+%%PageOrder: Descend
+%%BoundingBox: 0 0 10 10
+%%EndComments
+%%Page: back-cover 3
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 8 scalefont setfont 1 2 moveto (A) show
+showpage
+%%Page: middle 2
+0 1 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 8 scalefont setfont 1 2 moveto (B) show
+showpage
+%%Page: front-cover 1
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 8 scalefont setfont 1 2 moveto (C) show
+showpage
+%%EOF
+`
+
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			dir := t.TempDir()
+			output := filepath.Join(dir, "selected."+format)
+			var stdout, stderr bytes.Buffer
+			args := []string{"-o", output, "-pages", "2,3", "-width", "10", "-height", "10", "-"}
+			if err := run(args, strings.NewReader(input), &stdout, &stderr); err != nil {
+				t.Fatalf("run() error = %v; stderr = %q", err, stderr.String())
+			}
+
+			if format == "pdf" {
+				encoded, err := os.ReadFile(output)
+				if err != nil {
+					t.Fatalf("read PDF output: %v", err)
+				}
+				pdf := string(encoded)
+				if strings.Count(pdf, "/Type /Page /Parent") != 2 ||
+					!strings.Contains(pdf, "0.000000 1.000000 0.000000 rg") ||
+					!strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") ||
+					strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") {
+					t.Fatalf("PDF does not contain only selected execution pages: %s", pdf)
+				}
+				return
+			}
+
+			for index, want := range []struct {
+				name string
+				r, g, b uint8
+				text string
+			}{
+				{name: "002", r: 0, g: 255, b: 0, text: "B"},
+				{name: "003", r: 0, g: 0, b: 255, text: "C"},
+			} {
+				path := filepath.Join(dir, "selected-"+want.name+"."+format)
+				encoded, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatalf("read selected page %d output: %v", index+2, err)
+				}
+				switch format {
+				case "png":
+					img, err := png.Decode(bytes.NewReader(encoded))
+					if err != nil {
+						t.Fatalf("decode PNG page %d: %v", index+2, err)
+					}
+					got := color.RGBAModel.Convert(img.At(4, 4)).(color.RGBA)
+					if got.G != want.g || got.B != want.b || got.R != want.r {
+						t.Errorf("PNG page %d center = %+v; want RGB(%d,%d,%d)", index+2, got, want.r, want.g, want.b)
+					}
+				case "jpg":
+					img, err := jpeg.Decode(bytes.NewReader(encoded))
+					if err != nil {
+						t.Fatalf("decode JPEG page %d: %v", index+2, err)
+					}
+					got := color.RGBAModel.Convert(img.At(4, 4)).(color.RGBA)
+					if want.g == 255 && (got.G < 180 || got.R > 80 || got.B > 80) {
+						t.Errorf("JPEG page %d center = %+v; want green", index+2, got)
+					}
+					if want.b == 255 && (got.B < 180 || got.R > 80 || got.G > 80) {
+						t.Errorf("JPEG page %d center = %+v; want blue", index+2, got)
+					}
+				case "svg":
+					if !strings.Contains(string(encoded), ">"+want.text+"</text>") {
+						t.Errorf("SVG page %d lacks selected page text %q: %s", index+2, want.text, encoded)
+					}
+					if strings.Contains(string(encoded), ">A</text>") {
+						t.Errorf("SVG page %d contains unselected first-page text: %s", index+2, encoded)
+					}
+				}
+			}
+		})
+	}
+}
