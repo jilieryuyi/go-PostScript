@@ -7254,9 +7254,22 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 			t.Fatalf("invalid byte extent for object %d: [%d:%d]", objectNumber, start, end)
 		}
 		objectBytes := output.Bytes()[start:end]
+		objectHeader := []byte(fmt.Sprintf("%d 0 obj", objectNumber))
+		if !bytes.HasPrefix(objectBytes, objectHeader) {
+			preview := objectBytes
+			if len(preview) > 160 {
+				preview = preview[:160]
+			}
+			t.Fatalf("object %d offset %d points to %q, not its indirect-object header", objectNumber, start, preview)
+		}
 		mutatedObject := bytes.Replace(objectBytes, []byte(oldValue), []byte(newValue), 1)
 		if bytes.Equal(mutatedObject, objectBytes) {
-			t.Fatalf("object %d mutation %q did not apply within its object body", objectNumber, oldValue)
+			preview := objectBytes
+			if len(preview) > 240 {
+				preview = preview[:240]
+			}
+			t.Fatalf("object %d mutation %q did not apply within its [%d:%d] extent; object prefix %q; contains /SMask 8 0 R: %t",
+				objectNumber, oldValue, start, end, preview, bytes.Contains(objectBytes, []byte("/SMask 8 0 R")))
 		}
 		mutated := make([]byte, 0, output.Len()+len(mutatedObject)-len(objectBytes))
 		mutated = append(mutated, output.Bytes()[:start]...)
