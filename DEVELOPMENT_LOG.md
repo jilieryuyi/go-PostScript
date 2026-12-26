@@ -17447,3 +17447,13 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the four RGB source samples and multi-color assertion. No production renderer code changed.
 - Commit: `d2f5bdce4d5d5aa34f3612864201185c3426ff9c`.
 - **Validation: PENDING.** Neither focused nor full Go tests have been run in this environment.
+
+
+## 2026-12-27 — Increment 4621: clipped reflected/sheared chunky RGB image parity
+
+- Added a regression combining the device-sample-aligned reflected/sheared RGB image matrix with a rectangular user-space clip.
+- The test verifies raster color detail, SVG clip attachment and exact embedded RGB sample order, and PDF clipping order plus exact DeviceRGB source bytes.
+- The user's reported full-suite pass applies to parent HEAD `ddf59636d070cef49febe8b7048ee19079fc4a06` and validates Increment 4620. The new test was committed afterward and has not been executed.
+- Commit: `482ede46170efd51796705f6767beb3e97c67fe2`.
+- **Validation: PENDING.** Run the focused test and `go test ./... -json -timeout=300s` against this revision before treating the increment as validated.
+- Next: after the regression is green, extend the same affine clipping scenario to image masks and transparent samples.
