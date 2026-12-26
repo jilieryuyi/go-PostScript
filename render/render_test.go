@@ -25397,5 +25397,24 @@ func FuzzParsePageSelectionMaintainsRangeIndexInvariants(f *testing.F) {
 		if selection.contains(-1) || selection.contains(maxInt) {
 			t.Fatalf("explicit selection accepted an invalid index for %q", spec)
 		}
+		if selection.max <= 64 {
+			wantIndices := make([]int, 0, selection.max)
+			for _, selectedRange := range selection.ranges {
+				for page := selectedRange.first; page <= selectedRange.last; page++ {
+					wantIndices = append(wantIndices, page-1)
+				}
+			}
+			if got := selection.indices(selection.max); !reflect.DeepEqual(got, wantIndices) {
+				t.Fatalf("indices(%d) = %v, want caller-ordered expansion %v for %q", selection.max, got, wantIndices, spec)
+			}
+			if err := selection.validate(selection.max); err != nil {
+				t.Fatalf("validate(max=%d): %v", selection.max, err)
+			}
+			if selection.max > 1 {
+				if err := selection.validate(selection.max - 1); err == nil {
+					t.Fatalf("validate(total=%d) succeeded for selection ending at page %d", selection.max-1, selection.max)
+				}
+			}
+		}
 	})
 }
