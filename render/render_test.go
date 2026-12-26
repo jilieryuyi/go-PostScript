@@ -24481,3 +24481,77 @@ func TestSVGPathDataPreservesSignedZero(t *testing.T) {
 		t.Fatalf("svgPathData() = %q, want %q", got, want)
 	}
 }
+
+
+// renderTestDOSBinaryEPS wraps a small ASCII EPS program in the 30-byte DOS
+// EPS header. The checksum sentinel disables checksum validation as permitted
+// by the DOS EPS format.
+func renderTestDOSBinaryEPS(postScript []byte) []byte {
+	data := make([]byte, 30+len(postScript))
+	copy(data[:4], []byte{0xC5, 0xD0, 0xD3, 0xC6})
+	data[4] = 30 // PostScript section offset, little-endian uint32.
+	length := uint32(len(postScript))
+	data[8] = byte(length)
+	data[9] = byte(length >> 8)
+	data[10] = byte(length >> 16)
+	data[11] = byte(length >> 24)
+	data[28], data[29] = 0xFF, 0xFF
+	copy(data[30:], postScript)
+	return data
+}
+
+func TestRenderDOSBinaryEPSAcrossAllBackends(t *testing.T) {
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n" +
+		"1 0 0 setrgbcolor\n0 0 8 8 rectfill\nshowpage\n")
+	source := renderTestDOSBinaryEPS(postScript)
+
+	var pngOutput bytes.Buffer
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNG DOS EPS: %v", err)
+	}
+	if pngInfo.Format != document.FormatEPS {
+		t.Fatalf("PNG source format = %v, want EPS", pngInfo.Format)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode DOS EPS PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 8, Y: 8}) {
+		t.Fatalf("DOS EPS PNG dimensions = %v, want 8x8", got)
+	}
+
+	var jpegOutput bytes.Buffer
+	jpegInfo, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEG DOS EPS: %v", err)
+	}
+	if jpegInfo.Format != document.FormatEPS {
+		t.Fatalf("JPEG source format = %v, want EPS", jpegInfo.Format)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode DOS EPS JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 8, Y: 8}) {
+		t.Fatalf("DOS EPS JPEG dimensions = %v, want 8x8", got)
+	}
+
+	var svgOutput bytes.Buffer
+	svgInfo, err := RenderSVG(source, &svgOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVG DOS EPS: %v", err)
+	}
+	if svgInfo.Format != document.FormatEPS || !strings.Contains(svgOutput.String(), "<svg") {
+		t.Fatalf("DOS EPS SVG output: format=%v, body=%q", svgInfo.Format, svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF DOS EPS: %v", err)
+	}
+	if pdfInfo.Format != document.FormatEPS || !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatalf("DOS EPS PDF output: format=%v, header=%q", pdfInfo.Format, pdfOutput.Bytes()[:min(len(pdfOutput.Bytes()), 8)])
+	}
+}
