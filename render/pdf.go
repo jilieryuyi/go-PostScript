@@ -1821,6 +1821,82 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 	}
 	return nil
 }
+
+// writeCompressedPDFStreamObjectFromWriter compresses samples incrementally,
+// keeping raster conversion buffers bounded to a single scanline.
+func writeCompressedPDFStreamObjectFromWriter(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
+	const lengthWidth = 20
+	if output == nil || number <= 0 || number >= len(offsets) || writeSamples == nil {
+		return ErrInvalidOptions
+	}
+	offsets[number] = output.Len()
+	fmt.Fprintf(output, "%d 0 obj\n", number)
+	output.WriteString(dictionaryPrefix)
+	lengthOffset := output.Len()
+	output.WriteString(strings.Repeat("0", lengthWidth))
+	output.WriteString(dictionarySuffix)
+	output.WriteString("\nstream\n")
+	streamOffset := output.Len()
+	compressor := zlib.NewWriter(output)
+	if err := writeSamples(compressor); err != nil {
+		_ = compressor.Close()
+		return fmt.Errorf("render: write PDF stream object %d samples: %w", number, err)
+	}
+	if err := compressor.Close(); err != nil {
+		return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
+	}
+	compressedLength := output.Len() - streamOffset
+	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
+	if len(lengthText) != lengthWidth {
+		return ErrInvalidOptions
+	}
+	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
+	output.WriteString("\nendstream\nendobj\n")
+	return nil
+}
+
+func writeCompressedPDFRasterImageObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, pixels *image.RGBA) error {
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return ErrInvalidOptions
+	}
+	bounds := pixels.Bounds()
+	row := make([]byte, bounds.Dx()*3)
+	return writeCompressedPDFStreamObjectFromWriter(output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			rowOffset := pixels.PixOffset(bounds.Min.X, y)
+			for x := 0; x < bounds.Dx(); x++ {
+				offset := rowOffset + x*4
+				pixel := color.NRGBAModel.Convert(color.RGBA{R: pixels.Pix[offset], G: pixels.Pix[offset+1], B: pixels.Pix[offset+2], A: pixels.Pix[offset+3]}).(color.NRGBA)
+				row[x*3], row[x*3+1], row[x*3+2] = pixel.R, pixel.G, pixel.B
+			}
+			if _, err := writer.Write(row); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func writeCompressedPDFRasterAlphaObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, pixels *image.RGBA) error {
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return ErrInvalidOptions
+	}
+	bounds := pixels.Bounds()
+	row := make([]byte, bounds.Dx())
+	return writeCompressedPDFStreamObjectFromWriter(output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			rowOffset := pixels.PixOffset(bounds.Min.X, y)
+			for x := 0; x < bounds.Dx(); x++ {
+				row[x] = pixels.Pix[rowOffset+x*4+3]
+			}
+			if _, err := writer.Write(row); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 // writeCompressedPDFStreamObject writes a FlateDecode stream directly into
 // the final PDF buffer and patches its fixed-width /Length field in place.
 func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
@@ -2387,26 +2463,21 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		writeContentStream(page.contentObject, content)
 
 		if _, alreadyWritten := writtenImageObjects[page.imageObject]; !alreadyWritten {
-			rgb, alpha, err := pdfRasterPixelSamples(surfaces[index].RGBA())
-			if err != nil {
-				return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, err)
-			}
-			resourcePage := page
-			resourcePage.rgb, resourcePage.alpha = rgb, alpha
-			if err := validatePDFRasterPageSamples(resourcePage); err != nil {
-				return nil, fmt.Errorf("render: invalid PDF raster page %d samples: %w", index+1, err)
+			pixels := surfaces[index].RGBA()
+			if !validPDFRGBAPixelBuffer(pixels) {
+				return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, ErrInvalidOptions)
 			}
 			maskEntry := ""
 			if page.maskObject != 0 {
 				maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 			}
 			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-			if err := writeCompressedPDFStreamObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", rgb); err != nil {
+			if err := writeCompressedPDFRasterImageObject(&output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", pixels); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page image: %w", err)
 			}
 			if page.maskObject != 0 {
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-				if err := writeCompressedPDFStreamObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", alpha); err != nil {
+				if err := writeCompressedPDFRasterAlphaObject(&output, offsets, page.maskObject, maskDictionaryPrefix, " >>", pixels); err != nil {
 					return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 				}
 			}
