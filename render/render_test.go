@@ -1875,9 +1875,18 @@ func TestVectorBackendsSingularAffineDashFallbackPreservesDeviceClip(t *testing.
 	if !bytes.Contains(pdfBytes, constClip) {
 		t.Fatalf("PDF singular-CTM fallback changed serialized clip path: %s", pdfBytes)
 	}
-	if !containsOperatorSequence(operators, "2.000000", "3.000000", "m", "10.000000", "3.000000", "l") ||
+	// The singular-CTM fallback expands the [2 2] dash pattern into
+	// independent visible subpaths in device space. Preserve all three runs,
+	// rather than expecting the original undashed centerline as one segment.
+	if !containsOperatorSequence(operators,
+		"2.000000", "3.000000", "m",
+		"3.000000", "3.000000", "l",
+		"5.000000", "3.000000", "m",
+		"7.000000", "3.000000", "l",
+		"9.000000", "3.000000", "m",
+		"10.000000", "3.000000", "l") ||
 		!strings.Contains(string(pdfBytes), "1.500000 w") {
-		t.Fatalf("PDF singular-CTM fallback changed device-space dash path or scalar width: %s", pdfBytes)
+		t.Fatalf("PDF singular-CTM fallback changed device-space dash runs or scalar width: %s", pdfBytes)
 	}
 }
 
