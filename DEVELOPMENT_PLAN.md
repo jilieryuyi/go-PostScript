@@ -23,7 +23,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 | Priority | Workstream | Status | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation and compose EPS CTMs with the page Y reflection correctly; then validate clips and combined fill/stroke. | IN_PROGRESS | Focused graphics/render regressions and full `go test ./... -json -timeout=300s`; `go vet ./...`. Increment 4585 corrects two contradictory test expectations; execution is pending. |
+| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation, compose EPS CTMs with page Y reflection, and assert exact transformed dash endpoints alongside clips and combined fill/stroke. | IN_PROGRESS | Focused graphics/render regressions, exact SVG/PDF dash endpoint parity, full `go test ./... -json -timeout=300s`, and `go vet ./...`. User reported the full suite passed on the preceding revision; Increment 4587 adds a new unvalidated exact-endpoint regression. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS. | PARTIAL | Cross-backend integration fixtures and decoded/rendered output assertions. |
 | P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | TODO | Provenance-tracked fixtures, expected dimensions and image/document fidelity checks. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
@@ -1880,3 +1880,8 @@ Increment 4573 adds zero-length dash-entry geometry coverage for both flattened 
 ## Current validation note
 
 The latest supplied failure report expects obsolete three-run dash geometry and a +0.25 EPS matrix coefficient. Current main has the corrected two-run/-0.25 expectations. Reconcile the test checkout SHA before making further renderer changes; do not change correct output to satisfy stale tests.
+
+
+## Increment 4587 — exact affine dash endpoint acceptance
+
+The reflected/non-uniform EPS dash fixture now checks the exact user-space dash endpoint in SVG path data and PDF path operators, not merely the presence of a transform or expanded dash geometry. The new focused regression and full suite are pending; the user's latest full-suite pass applies to the preceding revision only.
