@@ -1,3 +1,10 @@
+## Increment 4209 — full-surface resize sampling precomputed (2026-12-26)
+
+- **Status:** PRODUCTION OPTIMIZATION AND REFERENCE TEST COMMITTED; post-change validation pending.
+- `resizePageSurface` now precomputes horizontal and vertical bilinear sample coordinates outside the nested pixel loop.
+- Added byte-for-byte parity coverage against the former coordinate calculation for degenerate and fractional target sizes.
+- User's latest full-suite pass applies to the preceding revision, not this new change. Run focused tests, benchmarks, and the full suite after syncing `main`.
+
 ## Increment 4208 — resize benchmark names made explicit (2026-12-26)
 
 - **Status:** REMOTE FIX COMMITTED; validation pending.
