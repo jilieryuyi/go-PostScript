@@ -10415,3 +10415,39 @@ func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T
 		t.Errorf("page-local grayscale image streams are identical (%v); want distinct page image samples", grayStreams[0])
 	}
 }
+
+
+func TestRenderPagesUsePageLocalBoundsAndIncludeOutOfDocumentContent(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 50 50\n" +
+		"%%EndComments\n" +
+		"%%Page: first 1\n" +
+		"%%PageBoundingBox: 10 10 30 30\n" +
+		"newpath 10 10 moveto 30 10 lineto 30 30 lineto 10 30 lineto closepath 1 0 0 setrgbcolor fill\n" +
+		"showpage\n" +
+		"%%Page: second 2\n" +
+		"%%PageBoundingBox: 60 60 90 90\n" +
+		"newpath 60 60 moveto 90 60 lineto 90 90 lineto 60 90 lineto closepath 0 0 1 setrgbcolor fill\n" +
+		"showpage\n%%EOF\n")
+
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages with page-local bounds: %v", err)
+	}
+	if info.Pages != 2 || len(pages) != 2 {
+		t.Fatalf("rendered pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	wantSizes := []image.Point{{X: 20, Y: 20}, {X: 30, Y: 30}}
+	wantColors := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+	for index, page := range pages {
+		if got := page.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("page %d size = %v; want %v", index+1, got, wantSizes[index])
+			continue
+		}
+		got := page.RGBA().RGBAAt(wantSizes[index].X/2, wantSizes[index].Y/2)
+		if got != wantColors[index] {
+			t.Errorf("page %d center pixel = %+v; want %+v", index+1, got, wantColors[index])
+		}
+	}
+}
