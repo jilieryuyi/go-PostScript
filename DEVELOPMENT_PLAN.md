@@ -6479,7 +6479,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The packed source bytes are `1b 90 c6 c0`; the expected decoded 2×2 RGB pixels are asserted through PNG and SVG embedded PNG, JPEG with lossy tolerance, and the PDF DeviceRGB image stream.
 - Exercises component interleaving, row padding, and independent per-channel Decode mapping. No production decoder change.
 - Test commit: `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
-- Validation: user reports `go test ./... -json -timeout=300s` passes after the 4264 test and fixture correction; this validates the packed DeviceGray and packed DeviceRGB regressions (Increments 4263–4264).
+- Validation: initial user-reported full-suite run found a one-byte fractional Decode rounding mismatch and an SVG test-coordinate error. Both have been corrected in `b991f5c3f00fd04ea76e2786b76d000a1644d86e` and `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61`; rerun focused and full tests before marking 4264 validated.
 - Next: use the focused and full-suite results to determine whether a production decoder fix is required before expanding packed image coverage.
 
 
@@ -6489,5 +6489,4 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Uses independent R/G/B Decode ranges, including a reversed blue range, to detect nibble alignment and channel mapping errors.
 - Asserts six exact pixels in PNG and SVG embedded PNG, JPEG with lossy tolerance, and exact PDF DeviceRGB image-stream samples.
 - Test commit: `8292e6aed32c6ffe611419e119bde877389638b7`.
-- Validation: pending. Run gofmt, the focused test, then the full Go suite.
-- Previous increments 4263–4264 are validated by the user's reported full-suite pass.
+- Validation: user-reported full-suite run reported only the packed 2-bit RGB regression as failing; this 4-bit odd-width regression was not listed among failures. Treat as passing in that run, while awaiting rerun after the shared Decode rounding change.
