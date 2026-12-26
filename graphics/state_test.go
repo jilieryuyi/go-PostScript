@@ -3211,6 +3211,55 @@ func TestDashPathKeepsNativeCubicRunsSeparateAcrossOffSeamUnderShear(t *testing.
 }
 
 
+func TestDashPathNativeCubicClosedContourZeroOffEntriesRemainClosed(t *testing.T) {
+	start := Point{X: 3, Y: 4}
+	end := Point{X: 15, Y: 4}
+	path := []Subpath{{
+		Points: []Point{start, end},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: 3, Y: 16},
+			Control2: Point{X: 15, Y: 16},
+			End: end,
+		}},
+		Closed: true,
+	}}
+
+	runs := DashPath(path, []float64{1, 0}, 0, Identity())
+	if len(runs) != 1 {
+		t.Fatalf("zero-length off entries split a closed cubic into %d runs; want one: %+v", len(runs), runs)
+	}
+	run := runs[0]
+	if !run.Closed {
+		t.Fatalf("continuous zero-gap cubic lost its closed topology: %+v", run)
+	}
+	if len(run.Segments) < 2 {
+		t.Fatalf("closed cubic retained only %d native segments; want split cubic pieces and its closing edge", len(run.Segments))
+	}
+	if run.Segments[0].Command != PathSegmentCubic {
+		t.Fatalf("first native segment command = %v; want cubic", run.Segments[0].Command)
+	}
+	foundClosingLine := false
+	for i, segment := range run.Segments {
+		switch segment.Command {
+		case PathSegmentCubic:
+		case PathSegmentLine:
+			if segment.End != start {
+				t.Fatalf("closing line %d ends at %+v; want seam %+v", i, segment.End, start)
+			}
+			foundClosingLine = true
+		default:
+			t.Fatalf("unexpected native segment command at %d: %+v", i, segment)
+		}
+	}
+	if !foundClosingLine {
+		t.Fatal("closed cubic lost its explicit closing edge under zero-length off entries")
+	}
+	if run.Points[0] != start || run.Points[len(run.Points)-1] == start {
+		t.Fatalf("closed run point topology = %+v..%+v; want unique seam vertex in points", run.Points[0], run.Points[len(run.Points)-1])
+	}
+}
+
 func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
