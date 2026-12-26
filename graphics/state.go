@@ -1505,32 +1505,18 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 	points:=append([]Point(nil),sub.Points...)
 	if sub.Closed { points=append(points,sub.Points[0]) }
 	// Paths are stored in device space, while PostScript dash lengths are
-	// measured in the user space active when the path is stroked. Convert each
-	// device-space segment vector through the inverse CTM to obtain its dash
-	// traversal length; retain device-space interpolation for emitted points.
-	m:=ctm
-	matrixScale:=math.Max(math.Max(math.Abs(m.A),math.Abs(m.B)),math.Max(math.Abs(m.C),math.Abs(m.D)))
-	na,nb,nc,nd:=0.0,0.0,0.0,0.0
-	normalizedDeterminant:=0.0
-	inverseValid:=finite(matrixScale)&&matrixScale>0
-	if inverseValid {
-		na,nb,nc,nd=m.A/matrixScale,m.B/matrixScale,m.C/matrixScale,m.D/matrixScale
-		normalizedDeterminant=na*nd-nb*nc
-		inverseValid=finite(normalizedDeterminant)&&math.Abs(normalizedDeterminant)>1e-15
-	}
+	// measured in the user space active when the path is stroked. Use the same
+	// compensated inverse metric as native vector paths so nearly singular,
+	// but still invertible, CTMs do not silently fall back to device lengths.
+	metric := newDashMetric(ctm)
 	for segment:=1; segment<len(points); segment++ {
 		a,b:=points[segment-1],points[segment]
 		dx,dy:=b.X-a.X,b.Y-a.Y
 		deviceLength:=math.Hypot(dx,dy)
 		if deviceLength==0 { continue }
 		if !finite(deviceLength) { flush(); continue }
-		userLength:=deviceLength
-		if inverseValid {
-			ux:=((nd*dx-nc*dy)/normalizedDeterminant)/matrixScale
-			uy:=((-nb*dx+na*dy)/normalizedDeterminant)/matrixScale
-			userLength=math.Hypot(ux,uy)
-			if !finite(userLength) { flush(); continue }
-		}
+		userLength := metric.lineLength(a, b)
+		if !finite(userLength) { flush(); continue }
 		if userLength==0 { continue }
 		position:=0.0
 		for position<userLength-1e-12 {
