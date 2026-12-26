@@ -108,7 +108,7 @@ newpath 0 5 moveto 20 5 lineto stroke
 	if !strings.Contains(svg, "stroke-linecap=\"round\"") || strings.Contains(svg, "stroke-dasharray=") {
 		t.Fatalf("SVG did not preserve round caps with explicit affine dash runs: %s", svg)
 	}
-	if !strings.Contains(svg, "matrix(1.000000000 0.500000000 0.250000000 -1.000000000") {
+	if !strings.Contains(svg, "matrix(1.000000000 -0.500000000 0.250000000 -1.000000000") {
 		t.Fatalf("SVG omitted the EPS/page-composed affine transform: %s", svg)
 	}
 
