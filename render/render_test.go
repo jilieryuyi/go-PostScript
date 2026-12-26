@@ -185,7 +185,23 @@ newpath 0 5 moveto 20 5 lineto stroke
 	if got := strings.Count(svg, `clip-path="url(#clip-`); got != 3 {
 		t.Fatalf("SVG clip reference count = %d; want two nested clip links plus the paint path reference: %s", got, svg)
 	}
+	// Page content is wrapped in a transform group only when the page/device
+	// coordinate mapping is non-identity. With an identity mapping, <defs> and
+	// paint paths are direct children of <svg>; collect both layouts.
 	var clipDocument struct {
+		Definitions []struct {
+			ClipPaths []struct {
+				ID string `xml:"id,attr"`
+				Paths []struct {
+					ClipPath string `xml:"clip-path,attr"`
+				} `xml:"path"`
+			} `xml:"clipPath"`
+		} `xml:"defs"`
+		Paths []struct {
+			Fill string `xml:"fill,attr"`
+			Stroke string `xml:"stroke,attr"`
+			ClipPath string `xml:"clip-path,attr"`
+		} `xml:"path"`
 		Groups []struct {
 			Definitions []struct {
 				ClipPaths []struct {
@@ -216,6 +232,10 @@ newpath 0 5 moveto 20 5 lineto stroke
 		Stroke string `xml:"stroke,attr"`
 		ClipPath string `xml:"clip-path,attr"`
 	}, 0)
+	for _, definition := range clipDocument.Definitions {
+		clipDefinitions = append(clipDefinitions, definition.ClipPaths...)
+	}
+	paintPaths = append(paintPaths, clipDocument.Paths...)
 	for _, group := range clipDocument.Groups {
 		for _, definition := range group.Definitions {
 			clipDefinitions = append(clipDefinitions, definition.ClipPaths...)

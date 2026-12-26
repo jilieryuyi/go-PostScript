@@ -1,3 +1,9 @@
+## Increment 4667 — decode SVG clips with or without a page transform group (2026-12-27)
+
+- Fix the structural SVG regression test to inspect clip definitions and paint paths both when the renderer emits a transformed page-level `<g>` and when an identity page mapping places those elements directly under `<svg>`.
+- Preserve the exact three-definition source-ordered clip-chain assertions and the final stroked-path reference check; this is a test-decoder correction, not a relaxation of renderer output expectations.
+- **Validation pending:** GitHub's repository editing API cannot execute Go tests or gofmt. Run the focused regression, then `go test ./... -json -timeout=300s` and `go vet ./...` in a Go-enabled checkout before treating the fix as verified.
+
 ## Increment 4666 — verify PDF clip scope is restored by grestore (2026-12-27)
 
 - Strengthen `TestRenderEPSGRestoreRestoresClipForSubsequentPaint` to inspect the order and scope of PDF clipping operators around the two fills.
