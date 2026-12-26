@@ -15499,18 +15499,18 @@ func TestRenderNegativeDimensionRectanglesAcrossBackends(t *testing.T) {
 		paint      string
 		pdfPaint   string
 	}{
-		{name: "rectfill negative width", negative: "6 2 -4 4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
-		{name: "rectfill negative height", negative: "2 6 4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
-		{name: "rectfill negative width and height", negative: "6 6 -4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
-		{name: "rectstroke negative width", negative: "6 2 -4 4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
-		{name: "rectstroke negative height", negative: "2 6 4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
-		{name: "rectstroke negative width and height", negative: "6 6 -4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
+		{name: "rectfill negative width", negative: "6 2 -4 4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\"#000000\"", pdfPaint: "f"},
+		{name: "rectfill negative height", negative: "2 6 4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\"#000000\"", pdfPaint: "f"},
+		{name: "rectfill negative width and height", negative: "6 6 -4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\"#000000\"", pdfPaint: "f"},
+		{name: "rectstroke negative width", negative: "6 2 -4 4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\"#000000\"", pdfPaint: "S"},
+		{name: "rectstroke negative height", negative: "2 6 4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\"#000000\"", pdfPaint: "S"},
+		{name: "rectstroke negative width and height", negative: "6 6 -4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\"#000000\"", pdfPaint: "S"},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			makeSource := func(rect string) []byte {
-				return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 12 12\\n" + rect + "\\n%%EOF\\n")
+				return []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 12\n" + rect + "\n%%EOF\n")
 			}
 			negativeSource := makeSource(test.negative)
 			normalizedSource := makeSource(test.normalized)
