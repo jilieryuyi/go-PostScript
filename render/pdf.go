@@ -2552,13 +2552,18 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	}
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
 	for index, page := range pages {
+		rgbSamples, alphaSamples, sampleErr := pdfRasterPixelSamples(surfaces[index].RGBA())
+		if sampleErr != nil {
+			return nil, fmt.Errorf("render: inspect PDF raster page %d samples: %w", index+1, sampleErr)
+		}
 		pdfPageResources[index] = pdfVectorPageResources{
 			pageObject: page.pageObject,
 			contentObject: page.contentObject,
 			images: []pdfImageResource{{
 				Name: fmt.Sprintf("Im%d", index+1),
 				Width: page.width, Height: page.height,
-				Alpha: nil,
+				RGB: rgbSamples, Alpha: alphaSamples,
+				ColorSpace: graphics.ImageColorSpaceRGB,
 				ObjectNumber: page.imageObject,
 				SoftMaskObjectNumber: page.maskObject,
 			}},
