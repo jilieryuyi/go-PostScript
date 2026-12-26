@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
+	"hash"
 	"image"
 	"image/color"
 	"io"
@@ -2543,7 +2544,10 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 				hasAlpha = true
 				alphaHash = sha256.New()
 				alphaRow = make([]byte, bounds.Dx())
-				for index := range alphaRow {
+				for index := 0; index < column; index++ {
+					alphaRow[index] = 255
+				}
+				for index := range alphaRow[column:] {
 					alphaRow[index] = 255
 				}
 				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
