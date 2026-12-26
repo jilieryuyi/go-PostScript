@@ -10486,3 +10486,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Formatting and test execution remain pending.
 
 - User reports `go test ./... -json -timeout=300s` passing with Increment 4558's non-sequential page ordinal / page-trailer bounds regression included; Increment 4558 is complete.
+
+## 2026-12-27 — Increment 4559: duplicate page-trailer bounds
+- Added coverage proving identical repeated integer and HiRes trailer bounds are accepted.
+- Added coverage proving conflicting repeated integer or HiRes trailer bounds are rejected as invalid DSC.
+- Formatting and test execution remain pending.
