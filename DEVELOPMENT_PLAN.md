@@ -1996,3 +1996,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - Extend the single-page fractional HiRes regression to verify that explicit non-uniform output dimensions remain exact while default output preserves physical HiRes units.
 - Validation status: the user reported a successful full Go test run on the prior main revision; the newly added assertion has not yet been executed locally.
+
+
+## Increment 4604 — decode SVG image resources inside page transform groups
+- Correct the SVG image regression decoders to follow the page-level `<g>` transform wrapper (`xml:"g>image"`) rather than looking only for direct children of the `<svg>` root.
+- The renderer intentionally wraps page paint events in a `<g transform="...">`; embedded `<image>` nodes are therefore descendants, not direct root children. The previous test structs silently decoded zero images despite valid serialized image elements.
+- Keep all image count, embedded PNG payload, affine matrix, clipping, and transparency assertions intact; this is a test-fixture XML traversal correction, not a renderer behavior change.
+- Validation: pending user/local execution of focused SVG image regressions and `go test ./... -json -timeout=300s`. This GitHub editing session cannot execute Go commands; no pass is claimed.
