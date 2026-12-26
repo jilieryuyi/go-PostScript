@@ -350,28 +350,56 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 	// through this function for the shared implementation.
 	includeDocumentBounds := selection.all
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 { pageCount = 1 }
-	for index := 0; index < pageCount; index++ {
-		if !selection.contains(index) { continue }
+	if pageCount == 0 {
+		pageCount = 1
+	}
+	includePageBounds := func(index int) {
 		page, ok := info.PageBoundsAt(index)
 		if !ok || !finite(page.LLX, page.LLY, page.URX, page.URY) ||
 			page.Width() <= 0 || page.Height() <= 0 {
 			includeDocumentBounds = true
-			continue
+			return
 		}
 		if !hasBounds {
 			bounds, hasBounds = page, true
-			continue
+			return
 		}
 		bounds.LLX = math.Min(bounds.LLX, page.LLX)
 		bounds.LLY = math.Min(bounds.LLY, page.LLY)
 		bounds.URX = math.Max(bounds.URX, page.URX)
 		bounds.URY = math.Max(bounds.URY, page.URY)
 	}
+	if selection.all {
+		for index := 0; index < pageCount; index++ {
+			includePageBounds(index)
+		}
+	} else {
+		// Visit only selected page metadata. Scanning every document page and
+		// calling contains would make sparse selections O(document pages).
+		for _, selectedRange := range selection.ranges {
+			if selectedRange.first > pageCount {
+				continue
+			}
+			last := selectedRange.last
+			if last > pageCount {
+				last = pageCount
+			}
+			for index := selectedRange.first - 1; ; index++ {
+				includePageBounds(index)
+				if index == last-1 {
+					break
+				}
+			}
+		}
+	}
 	// A selected final page without a DSC entry, or any selected page without
 	// local bounds, falls back to the document box.
-	if selection.max > pageCount { includeDocumentBounds = true }
-	if !hasBounds { return documentBounds }
+	if selection.max > pageCount {
+		includeDocumentBounds = true
+	}
+	if !hasBounds {
+		return documentBounds
+	}
 	if includeDocumentBounds {
 		bounds.LLX = math.Min(bounds.LLX, documentBounds.LLX)
 		bounds.LLY = math.Min(bounds.LLY, documentBounds.LLY)
@@ -380,7 +408,6 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 	}
 	return bounds
 }
-
 
  // pageBoundsToDeviceRect converts world-space bounds into an absolute
 // device-pixel rectangle relative to the same document grid as full rendering.
