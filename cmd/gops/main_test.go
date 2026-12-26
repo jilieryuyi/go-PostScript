@@ -189,3 +189,23 @@ showpage
 	if b <= r { t.Fatalf("selected page pixel at (15,15) is not blue: R=%d B=%d", r, b) }
 	if _, err := os.Stat(filepath.Join(dir, "selected-002.png")); !os.IsNotExist(err) { t.Fatalf("unexpected numbered output: %v", err) }
 }
+
+func TestRunSelectsRequestedPDFPage(t *testing.T) {
+	dir := t.TempDir(); output := filepath.Join(dir, "selected.pdf")
+	input := `%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 20 20
+%%EndComments
+%%Page: one 1
+1 0 0 setrgbcolor 1 1 9 9 rectfill showpage
+%%Page: two 2
+0 0 1 setrgbcolor 11 11 19 19 rectfill showpage
+%%EOF
+`
+	var stdout, stderr bytes.Buffer
+	if err := run([]string{"-o", output, "-pages", "2", "-"}, strings.NewReader(input), &stdout, &stderr); err != nil { t.Fatalf("run() error = %v; stderr = %q", err, stderr.String()) }
+	encoded, err := os.ReadFile(output); if err != nil { t.Fatal(err) }
+	pdf := string(encoded)
+	if !strings.Contains(pdf, "/Count 1") || !strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") { t.Fatalf("PDF does not contain selected page: %s", pdf) }
+	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("PDF contains unselected page-one content") }
+}

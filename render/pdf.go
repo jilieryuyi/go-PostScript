@@ -21,7 +21,15 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+// RenderPDF renders every page of a PostScript document as a vector PDF.
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
+	return RenderPDFPageSelection(data, writer, options, "")
+}
+
+// RenderPDFPageSelection renders selected one-based pages as a vector PDF.
+// The selection syntax is a comma-separated list of page numbers and inclusive
+// ranges (for example, "1,3-5"). An empty selection renders every page.
+func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, selection string) (document.Info, error) {
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
 	}
@@ -79,6 +87,13 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 		pages[index].width = pageBounds.Width()
 		pages[index].height = pageBounds.Height()
 	}
+	selected, err := selectPDFPageIndices(selection, len(pages))
+	if err != nil { return info, err }
+	if len(selected) != len(pages) {
+		chosen := make([]pdfVectorPage, 0, len(selected))
+		for _, index := range selected { chosen = append(chosen, pages[index]) }
+		pages = chosen
+	}
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil {
 		return info, err
@@ -88,6 +103,28 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	}
 	info.Pages = len(pages)
 	return info, nil
+}
+
+
+func selectPDFPageIndices(spec string, total int) ([]int, error) {
+	if total < 1 { return nil, fmt.Errorf("render: document has no pages") }
+	spec = strings.TrimSpace(spec)
+	if spec == "" { indices := make([]int, total); for i := range indices { indices[i] = i }; return indices, nil }
+	seen := make(map[int]bool)
+	var indices []int
+	for _, item := range strings.Split(spec, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" { return nil, fmt.Errorf("render: invalid empty page selector in %q", spec) }
+		parts := strings.Split(item, "-")
+		if len(parts) > 2 { return nil, fmt.Errorf("render: invalid page range %q", item) }
+		start, err := strconv.Atoi(strings.TrimSpace(parts[0]))
+		if err != nil || start < 1 { return nil, fmt.Errorf("render: invalid page number %q", parts[0]) }
+		end := start
+		if len(parts) == 2 { end, err = strconv.Atoi(strings.TrimSpace(parts[1])); if err != nil || end < start { return nil, fmt.Errorf("render: invalid page range %q", item) } }
+		if end > total { return nil, fmt.Errorf("render: page selection %q exceeds document page count %d", item, total) }
+		for page := start; page <= end; page++ { if seen[page] { return nil, fmt.Errorf("render: page %d is selected more than once", page) }; seen[page] = true; indices = append(indices, page-1) }
+	}
+	return indices, nil
 }
 
 type pdfVectorPage struct {

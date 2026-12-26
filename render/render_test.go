@@ -13773,3 +13773,36 @@ func TestRenderEPSLevelTwoNibblePackedRGBDecodeAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF decoded DeviceRGB samples = %v; want %v", pdfSamples[0], wantPDF)
 	}
 }
+
+func TestRenderPDFPageSelectionEmitsOnlyRequestedPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: one 1
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+%%Page: two 2
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "2")
+	if err != nil { t.Fatal(err) }
+	if info.Pages != 1 { t.Fatalf("selected PDF pages = %d, want 1", info.Pages) }
+	pdf := output.String()
+	if !strings.Contains(pdf, "/Type /Pages /Kids [ 3 0 R ] /Count 1") { t.Fatalf("selected PDF page tree is incorrect: %s", pdf) }
+	if !strings.Contains(pdf, "0.000000 0.000000 1.000000 rg") { t.Fatal("selected PDF is missing blue page content") }
+	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("selected PDF unexpectedly contains page-one red content") }
+}
+
+func TestRenderPDFPageSelectionRejectsInvalidSelectionWithoutWriting(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	for _, selection := range []string{"0", "2", "2-1", "1,1", "1,,2", "x"} {
+		var output bytes.Buffer
+		if _, err := RenderPDFPageSelection(source, &output, Options{}, selection); err == nil { t.Errorf("selection %q succeeded", selection) }
+		if output.Len() != 0 { t.Errorf("selection %q wrote %d bytes before validation", selection, output.Len()) }
+	}
+}
