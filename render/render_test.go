@@ -567,11 +567,12 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		!strings.Contains(matrixSVG.String(), "stroke=\"#0000ff\"") {
 		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
 	}
-	if !strings.Contains(matrixSVG.String(), `stroke-width="2.000000"`) {
-		t.Fatalf("SVG did not scale the rectstroke pen with its optional matrix: %s", matrixSVG.String())
+	if !strings.Contains(matrixSVG.String(), `stroke-width="1.000000"`) ||
+		!strings.Contains(matrixSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 2.000000000 0.000000000 0.000000000)"`) {
+		t.Fatalf("SVG did not preserve the rectstroke user-space width and optional affine matrix: %s", matrixSVG.String())
 	}
-	if strings.Contains(plainSVG.String(), `stroke-width="2.000000"`) {
-		t.Fatalf("plain SVG unexpectedly used the optional matrix stroke width: %s", plainSVG.String())
+	if strings.Contains(plainSVG.String(), `transform="matrix(2.000000000 0.000000000 0.000000000 2.000000000 0.000000000 0.000000000)"`) {
+		t.Fatalf("plain SVG unexpectedly used the optional rectstroke matrix: %s", plainSVG.String())
 	}
 
 	var matrixPDF, plainPDF bytes.Buffer
