@@ -1,3 +1,10 @@
+## Increment 4747 — compact round-trip PDF matrix decimals (2026-12-27)
+
+- Fixed the Increment 4746 regression where fixed-point formatting exposed binary floating-point tails in PDF matrices (for example, `26.340000000000003`).
+- The formatter now uses the shortest decimal that round-trips to the original float64 and expands scientific notation into plain decimal notation.
+- Added regression inputs for arithmetic float artifacts and tiny exponent-form values, preserving the sub-micro precision requirement.
+- **Validation: pending.** The user reported six failing tests on the previous revision; this correction still requires focused and full-suite execution.
+
 ## Increment 4746 — precise PDF transform-matrix serialization (2026-12-27)
 
 - Generalized the precise PDF number formatter and applied it to both text matrices and ordinary PDF transformation matrices.
