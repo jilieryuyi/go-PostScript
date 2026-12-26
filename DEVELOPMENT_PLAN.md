@@ -31121,3 +31121,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `gofmt` and `go vet ./...` in a Go-capable checkout.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Scope:** Hardens the page-selection helper's integer boundary. The test uses a synthetic total page count at MaxInt; it does not imply that rendering a document with that many pages is practical.
+
+
+## Increment 4735 — reject invalid zero-based page indexes
+
+- [x] Make `pageSelection.contains` reject negative indexes for both explicit and all-pages selections.
+- [x] Reject `MaxInt`, which cannot be safely converted to a one-based page number.
+- [x] Extend the existing selector containment test with negative and maximum-integer boundaries.
+- [ ] Run focused selector tests and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Run gofmt and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
