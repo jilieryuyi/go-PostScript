@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4659: closed dash-seam join styles
+
+- Expanded the closed-contour dash-seam vector-backend regression from bevel-only to miter, round, and bevel.
+- For each join style, the test checks the seam-crossing dash remains merged, the emitted run count stays stable, SVG preserves the matching `stroke-linejoin`, and PDF emits the corresponding `j` operator.
+- The user-reported full-suite pass applies to the preceding revision; this extension is pending validation.
+- Commit: `890f876699fd1cea5c31ee6b1fa5e06327be0503`.
+
 ## 2026-12-27 — Increment 4658: affine closed-path seam join
 
 - Added a raster regression that compares a closed triangular path against an open path containing the same three line segments under identical non-uniform-shear and reflected-shear CTMs.
