@@ -228,10 +228,28 @@ func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossImages(t *testing.T) {
 			}},
 		}
 	}
+	grayPage := pdfVectorPage{
+		content: []byte("/ImD Do\n"), width: 2, height: 1,
+		images: []pdfImageResource{{
+			Name: "ImD", Width: 2, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceGray,
+			Gray: []byte{80, 160}, Alpha: alphaB,
+		}},
+	}
+	differentSizePage := pdfVectorPage{
+		content: []byte("/ImE Do\n"), width: 1, height: 2,
+		images: []pdfImageResource{{
+			Name: "ImE", Width: 1, Height: 2,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{0, 0, 255, 0, 255, 0}, Alpha: alphaA,
+		}},
+	}
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		page("ImA", []byte{255, 0, 0, 255, 0, 0}, alphaA),
 		page("ImB", []byte{0, 255, 0, 0, 255, 0}, alphaB),
 		page("ImC", []byte{0, 0, 255, 0, 0, 255}, alphaC),
+		grayPage,
+		differentSizePage,
 	}, 2, 1)
 	if err != nil {
 		t.Fatalf("buildVectorPagesPDF: %v", err)
@@ -282,19 +300,31 @@ func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossImages(t *testing.T) {
 	imageA := resourceObject(3, "ImA")
 	imageB := resourceObject(5, "ImB")
 	imageC := resourceObject(7, "ImC")
-	if imageA == imageB || imageA == imageC || imageB == imageC {
-		t.Fatalf("different RGB images unexpectedly share objects: %d, %d, %d", imageA, imageB, imageC)
+	imageD := resourceObject(9, "ImD")
+	imageE := resourceObject(11, "ImE")
+	if imageA == imageB || imageA == imageC || imageB == imageC ||
+		imageD == imageA || imageD == imageB || imageD == imageC ||
+		imageE == imageA || imageE == imageB || imageE == imageC || imageE == imageD {
+		t.Fatalf("different image resources unexpectedly share objects: %d, %d, %d, %d, %d", imageA, imageB, imageC, imageD, imageE)
 	}
 	maskA := softMaskObject(imageA)
 	maskB := softMaskObject(imageB)
 	maskC := softMaskObject(imageC)
+	maskD := softMaskObject(imageD)
+	maskE := softMaskObject(imageE)
 	if maskA != maskB {
 		t.Fatalf("identical alpha planes use soft-mask objects %d and %d; want sharing", maskA, maskB)
 	}
 	if maskA == maskC {
 		t.Fatalf("different alpha planes unexpectedly share soft-mask object %d", maskA)
 	}
-	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 5 {
-		t.Fatalf("serialized image and soft-mask objects = %d; want 5", got)
+	if maskA != maskD {
+		t.Fatalf("identical alpha planes across DeviceRGB and DeviceGray use masks %d and %d; want sharing", maskA, maskD)
+	}
+	if maskA == maskE {
+		t.Fatalf("equal alpha bytes with different dimensions unexpectedly share soft-mask object %d", maskA)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 8 {
+		t.Fatalf("serialized image and soft-mask objects = %d; want 8", got)
 	}
 }

@@ -520,3 +520,10 @@
 - Keep image-object identity tied to the full color and alpha sample set; only the semantically independent soft-mask object is shared.
 - Write each shared soft-mask stream exactly once and validate that pages with matching alpha planes reference the same mask while differing alpha planes remain isolated.
 - Add a three-page regression with distinct RGB images, two identical alpha planes, and one different alpha plane. Run focused and full Go tests on the resulting main revision.
+
+
+## Increment 4397 — PDF soft-mask identity boundaries
+
+- Extend the cross-image soft-mask regression to prove that alpha samples can be shared across DeviceRGB and DeviceGray image XObjects when dimensions match.
+- Add a same-byte alpha plane with different image dimensions and require a distinct soft-mask object.
+- Keep color-image object identity separate from soft-mask identity, and verify the serialized image-object count reflects the expected sharing boundaries.
