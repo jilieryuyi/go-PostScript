@@ -12320,5 +12320,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Assert every forbidden glyph is represented by U+FFFD and the document remains well-formed XML.
 - [ ] Run gofmt on `render/render_test.go`.
 - [ ] Run focused `TestRenderSVGProducesWellFormedXMLForForbiddenGlyphUnicode` and related SVG text tests.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: END-TO-END REGRESSION ADDED / VALIDATION PENDING.** The reported passing suite predates Increment 4717; no test result is claimed for this new fixture.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt on `render/render_test.go`, focused SVG XML regression tests, and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
