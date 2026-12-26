@@ -3139,3 +3139,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 
 - **Fixture follow-up:** commit `c7c8e99c8937085321204e19b39c81cf550182fd` corrected the generated Go string literals in the new parity test (SVG attribute quotes and PostScript source newlines); the corrected test source was re-fetched and inspected on `main`.
+
+
+## Increment 4352 — negative rectangles under affine CTMs (2026-12-26)
+
+- **Baseline validation:** user reported `go test ./... -json -timeout=300s` passed before this increment.
+- Added `TestRenderNegativeDimensionRectanglesUnderAffineCTMs` in `render/render_test.go`.
+- Runs both `rectfill` and `rectstroke` with negative width under translated, rotated, and sheared CTMs (six combinations).
+- For every combination, compares raster pixels against the equivalent positive-dimension rectangle and verifies both SVG outputs retain vector paths and both PDF outputs retain closed paths with the correct fill/stroke operator.
+- No production code changes: this increment strengthens source-interpreter and backend regression coverage without assuming a rendering defect.
+- **Validation:** new tests are committed but have not been executed in this session. The user's passing full-suite result is a pre-change baseline, not evidence that these newly added cases pass.
+- **Next:** strengthen vector parity assertions by comparing normalized SVG path geometry and PDF path coordinates between signed and positive-dimension inputs, then investigate fill winding and stroke joins under reflected (negative-determinant) CTMs.
