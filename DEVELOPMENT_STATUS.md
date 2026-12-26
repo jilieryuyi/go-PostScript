@@ -3429,3 +3429,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke`. It draws one array-form rectangle with a temporary translation matrix and then a second rectangle without a matrix on the same graphics state.
 - The regression checks both expected raster locations, the absence of the untranslated first location, unchanged CTM, and an empty operand stack.
 - The user's reported full-suite pass applies to the preceding Increment 4502 revision. Run gofmt, both focused rectstroke tests, full Go tests, and go vet on this new HEAD before marking Increment 4503 verified.
+
+
+## Increment 4504 — rectstroke optional-matrix overflow atomicity
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Commit: `0faacdd9ed1b3b2fe19d68242451ccbcc80cadab`.
+- Added `TestRectStrokeMatrixOverflowIsAtomic`, using a finite optional matrix that causes transformed rectangle coordinates to overflow.
+- The test checks rangecheck, both original operands retained, original CTM restored, pre-existing path preserved, and no paint operation appended.
+- This specifically exercises the failure after temporary CTM concatenation, rather than only malformed operand parsing.
+- No local Go test execution was available during this increment. The last user-reported full-suite pass applies to the Increment 4502 revision; Increment 4503 and 4504 remain pending validation.
