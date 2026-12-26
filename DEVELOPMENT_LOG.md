@@ -1,3 +1,11 @@
+
+## 2026-12-27 — Increment 4654: affine square-cap geometry and endpoint stability
+
+- Fixed production affine square-cap geometry: retain the cap's longitudinal extension, but test the perpendicular distance to the segment's supporting line. This yields a true square/rectangular cap instead of a rounded endpoint caused by clamping projection and measuring radial distance.
+- Updated the inverse-mapped test oracle's square-cap branch to use perpendicular distance and the same longitudinal extension.
+- Added a narrowly bounded 32-ULP-scale endpoint tolerance to production affine butt caps to account for the device-to-user round trip before strict segment clipping.
+- Commits: `ccc86168fac0bbd1b13cc0eb774e668bdbc7680e` (renderer), `d4ccb4310ef7ef5b23331318aeefb363a05b494e` (test).
+- Validation remains pending; no local Go test, gofmt, or vet execution is available through the GitHub file-editing connector.
 ## 2026-12-26 — Increment 4478: cross-backend rectstroke array/matrix geometry
 
 - Added regression coverage for array-form rectstroke with negative dimensions, optional matrix, and an outer affine CTM (shear and rotation).
