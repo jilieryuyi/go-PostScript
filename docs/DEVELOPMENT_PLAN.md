@@ -12273,8 +12273,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a complete-string writer helper that retries positive partial writes and returns `io.ErrShortWrite` on zero progress or invalid write counts.
 - [x] Use the helper for both the PNG data-URI prefix and closing quote, preventing silently truncated SVG attributes with non-conforming custom writers.
 - [x] Add regressions for a short prefix write and a short final-quote write.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
 - [ ] Run gofmt on `render/svg.go` and `render/render_test.go`.
-- [ ] Run `go test ./render -run '^(TestWriteSVGPNGDataURIStreamsTransparentImage|TestWriteSVGPNGDataURIRejectsShortWrites)$' -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass predates this increment and does not validate these new changes. GitHub source editing cannot execute Go commands.
+- [ ] Run `go test ./render -run '^(TestWriteSVGPNGDataURIStreamsTransparentImage|TestWriteSVGPNGDataURIRejectsShortWrites)
+- **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
+ -count=1` and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.** GitHub source editing cannot execute Go commands.
 - **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
