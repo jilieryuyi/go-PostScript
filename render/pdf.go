@@ -969,7 +969,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// from /Length, never by searching binary payloads for endstream.
 	decodeFlateStream := func(body []byte) ([]byte, error) {
 		lengthIndex := bytes.Index(body, []byte("/Length "))
-		streamIndex := bytes.Index(body, []byte("\\nstream\\n"))
+		streamIndex := bytes.Index(body, []byte("\nstream\n"))
 		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
 			return nil, ErrInvalidOptions
 		}
