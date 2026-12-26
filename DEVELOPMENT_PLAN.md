@@ -6967,10 +6967,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 ## Increment 4290 — correct padded RGB image data in skipped-page parity fixture
 
-- Fixed `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage`: each 2×2 RGB `colorimage` declares an 8-byte scanline, so its source must contain 16 bytes (two 6-byte RGB rows plus two padding bytes per row). The fixture supplied only 12 bytes, leaving the second scanline incomplete and allowing both rendered pages to collapse to identical output.
-- Replaced the truncated samples with complete, deliberately distinct opaque red and blue scanlines. The test continues to assert that selected page 2 exactly matches full-render page 2 and that page 1/page 2 outputs differ for both PNG and SVG.
-- **Validation:** source and fixture byte counts were checked during the edit. The GitHub editing environment does not provide a local Go toolchain, so `go test ./render -run '^TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage$' -count=1` and `go test ./... -json -timeout=300s` remain to be run in a Go environment.
-- **Next:** run the focused regression and full suite; if either still fails, inspect the decoded page pixels and SVG image payloads before changing renderer semantics.
+- Initial diagnosis was incorrect: the `8` operand is bits per component, not a scanline byte count, and the original 12-byte 2×2 RGB sample length was valid. The temporary 16-byte fixture was superseded by Increment 4291.
+- No renderer behavior was changed in this increment. The follow-up keeps valid 12-byte interleaved samples and uses solid red/blue page payloads to make page identity unambiguous.
+- **Validation:** no Go tests were run in the GitHub editing environment. The original identical-output failure is not yet proven fixed; the focused regression and full suite must be run in a Go environment.
+- **Next:** run the focused regression. If outputs remain identical, trace image rasterization, clipping, and page-delivery state rather than changing fixture expectations.
 
 
 ## Increment 4291 — correct colorimage sample sizing in page-parity fixture
