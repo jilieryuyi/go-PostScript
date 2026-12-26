@@ -8105,6 +8105,39 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFDoesNotMutateCallerImageResources(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/ImA Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImA", Width: 1, Height: 1, RGB: []byte{12, 34, 56},
+				Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
+				ObjectNumber: 777, SoftMaskObjectNumber: 778,
+			}},
+		},
+		{
+			content: []byte("/ImB Do\n"),
+			images: []pdfImageResource{{
+				Name: "ImB", Width: 1, Height: 1, RGB: []byte{65, 43, 21},
+				Alpha: []byte{192}, ColorSpace: graphics.ImageColorSpaceRGB,
+				ObjectNumber: 779, SoftMaskObjectNumber: 780,
+			}},
+		},
+	}
+	if _, err := buildVectorPagesPDF(pages, 100, 100); err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+	want := [][2]int{{777, 778}, {779, 780}}
+	for pageIndex := range pages {
+		image := pages[pageIndex].images[0]
+		if image.ObjectNumber != want[pageIndex][0] || image.SoftMaskObjectNumber != want[pageIndex][1] {
+			t.Fatalf("page %d caller image object numbers = (%d, %d), want unchanged (%d, %d)",
+				pageIndex+1, image.ObjectNumber, image.SoftMaskObjectNumber,
+				want[pageIndex][0], want[pageIndex][1])
+		}
+	}
+}
+
 func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.T) {
 	pixels := []byte{12, 34, 56}
 	alpha := []byte{128}
