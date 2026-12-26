@@ -1653,7 +1653,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 	top, _ := stack.Peek(0)
 	var rectangles [][4]float64
 	matrix := graphics.Identity()
-	useMatrix := false
 	operandCount := 1
 
 	// rectstroke accepts x y width height matrix as well as
@@ -1671,7 +1670,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 			return matrixErr
 		}
 		matrix = candidateMatrix
-		useMatrix = true
 		operandCount = 5
 		scalarMatrixForm = true
 	}
@@ -1689,7 +1687,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 				return matrixErr
 			}
 			matrix = candidateMatrix
-			useMatrix = true
 			operandCount = 2
 			arrayMatrixForm = true
 		}
