@@ -2952,3 +2952,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** TEST COMMITTED; VALIDATION PENDING.
 - Added `TestParseDSCEmbeddedDocumentSkipsLineCountedDataAcrossMixedEndings`: an embedded `%%BeginData: 2 ASCII Lines` payload contains fake `%%EndDocument` and `%%Page` comments, with mixed CR/LF/CRLF boundaries. It verifies the payload is skipped exactly and outer title/bounds remain intact.
 - Corrected the fixture to use actual Go CR/LF escapes. User reports the full suite passed before this increment; this new test has not been executed in this session.
+
+## Increment 4465 — embedded DSC payload fuzz target
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Added `FuzzParseDSCEmbeddedPayloadBoundaries` with seven adversarial seeds covering binary and line-counted payload boundaries, mixed line endings, malformed counts, truncation, and unbalanced document markers. The fuzz body invokes `Parse` and asserts panic-free handling.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; the new fuzz seeds have not been executed in this session.
