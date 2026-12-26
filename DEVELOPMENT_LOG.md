@@ -16718,3 +16718,12 @@ The initial inventory note overstated the object package production-file count. 
 - The assertion checks all four exact pixels, so a decoder that treats the two rows as one continuous bitstream will fail.
 - Commit: `83d5281b8f1af0fe1a9b372eee34fb41b27beaf4`.
 - Validation remains pending; no local Go execution is available in the GitHub editing environment.
+
+
+## 2026-12-26 — Increment 4364: cross-type paint ordering regression
+
+- Added TestOrderedPaintEventsPreserveImageTextAndVectorOrder to exercise the shared renderer event stream with an image, text glyph, and vector stroke recorded in that order.
+- Asserted strictly increasing sequence values after merging the graphics state's separate image/text/vector snapshots, then verified SVG emits image, text, and path elements in source paint order.
+- Added nil-state coverage and corrected the event-stream comment to describe all three paint categories.
+- No backend production behavior changed; this increment protects the existing ordering contract.
+- Validation is pending on the exact committed revision. The prior user-reported full-suite pass predates these additions; do not treat it as validation of Increment 4364.
