@@ -2244,8 +2244,13 @@ func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 	var alpha []byte
 	rgbOffset, alphaOffset := 0, 0
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for column := 0; column < bounds.Dx(); column++ {
+			offset := rowOffset + column*4
+			pixel := color.NRGBAModel.Convert(color.RGBA{
+				R: pixels.Pix[offset], G: pixels.Pix[offset+1],
+				B: pixels.Pix[offset+2], A: pixels.Pix[offset+3],
+			}).(color.NRGBA)
 			rgb[rgbOffset], rgb[rgbOffset+1], rgb[rgbOffset+2] = pixel.R, pixel.G, pixel.B
 			if pixel.A != 255 && alpha == nil {
 				alpha = make([]byte, pixelCount)
@@ -2529,9 +2534,13 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 	var alphaRow []byte
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
-			column := x - bounds.Min.X
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for column := 0; column < bounds.Dx(); column++ {
+			offset := rowOffset + column*4
+			pixel := color.NRGBAModel.Convert(color.RGBA{
+				R: pixels.Pix[offset], G: pixels.Pix[offset+1],
+				B: pixels.Pix[offset+2], A: pixels.Pix[offset+3],
+			}).(color.NRGBA)
 			if colorSpace == graphics.ImageColorSpaceGray {
 				sampleRow[column] = pixel.R
 			} else {
