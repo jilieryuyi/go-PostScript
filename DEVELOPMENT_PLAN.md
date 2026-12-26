@@ -6193,3 +6193,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Reintroduced TestRenderEPSAccentedGlyphRasterizesDiacritic, which had been added after the restoration point, so Increment 4236's raster accent regression is retained.
 - Validation: source restoration and package declaration were verified from GitHub contents; no Go runtime is available here. Run gofmt -w render/render_test.go, go test ./render -run '^(TestRenderPNGPreservesArrayShowGlyphDisplacements|TestRenderEPSAccentedGlyphRasterizesDiacritic)$' -count=1, then go test ./... -json -timeout=300s.
 - Process correction: do not write back a fetch_file response as a full replacement unless the fetched byte/line count is verified against the known full file. Prefer patch-based updates for large files and verify the resulting package declaration and line count after each write.
+
+
+## Increment 4239 — fix Go syntax in EPS diacritic raster regression (2026-12-26)
+
+- User-reported package compilation identified invalid Python-style slice syntax, `Pix[3::4]`, in the alpha-pixel counting loop of `TestRenderEPSAccentedGlyphRasterizesDiacritic`.
+- Replaced it with valid Go indexed iteration over the RGBA byte slice, starting at alpha offset 3 and advancing by four bytes per pixel. The test continues to count nontransparent alpha samples only; production rendering behavior is unchanged.
+- Test source was fetched and verified as the complete 12395-line file before the targeted edit; package declaration remains `package render`.
+- Commit: `ae072235d65e040e436bf4dd2d69ffab20f6cc5d`.
+- Validation: source-level syntax correction only; no Go runtime is available in this environment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSAccentedGlyphRasterizesDiacritic$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: use the targeted and full-suite results to identify the next concrete regression, retaining the complete render test file during all edits.
