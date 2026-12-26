@@ -1417,3 +1417,47 @@ func TestParseDSCDescendingPageOrderPreservesDeclarationOrderAndBounds(t *testin
 		}
 	}
 }
+
+
+func TestDOSBinaryEPSPreviewPayloadsAreIsolatedFromPostScript(t *testing.T) {
+	postScript := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%Title: trusted PostScript section\n" +
+		"%%BoundingBox: 1 2 30 40\n" +
+		"showpage\n")
+	wmfPreview := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%Title: injected WMF preview\n%%BoundingBox: 0 0 999 999\n")
+	tiffPreview := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%Title: injected TIFF preview\n%%BoundingBox: 0 0 888 888\n")
+
+	data := makeDOSHeader(30, uint32(len(postScript)), postScript)
+	wmfOffset := uint32(len(data))
+	data = append(data, wmfPreview...)
+	tiffOffset := uint32(len(data))
+	data = append(data, tiffPreview...)
+	binary.LittleEndian.PutUint32(data[12:16], wmfOffset)
+	binary.LittleEndian.PutUint32(data[16:20], uint32(len(wmfPreview)))
+	binary.LittleEndian.PutUint32(data[20:24], tiffOffset)
+	binary.LittleEndian.PutUint32(data[24:28], uint32(len(tiffPreview)))
+	setDOSChecksum(data)
+
+	gotPostScript, err := ExtractPostScript(data)
+	if err != nil {
+		t.Fatalf("ExtractPostScript() error = %v", err)
+	}
+	if string(gotPostScript) != string(postScript) {
+		t.Fatalf("extracted PostScript = %q, want exactly %q", gotPostScript, postScript)
+	}
+
+	info, err := Parse(data)
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if info.Title != "trusted PostScript section" {
+		t.Fatalf("parsed title = %q; preview payload leaked into DSC metadata", info.Title)
+	}
+	wantBounds := Box{LLX: 1, LLY: 2, URX: 30, URY: 40}
+	if got, ok := info.PageBounds(); !ok || got != wantBounds {
+		t.Fatalf("parsed bounds = %+v, %v; preview payload leaked into page bounds", got, ok)
+	}
+	if info.PSOffset != 30 || info.PSLength != uint32(len(postScript)) {
+		t.Fatalf("PostScript section metadata = offset %d, length %d", info.PSOffset, info.PSLength)
+	}
+}
