@@ -6,18 +6,13 @@
 - **Status: COMMITTED; VALIDATION PENDING.** The current GitHub editing session cannot run Go tests locally.
 - **Next:** run the focused regression and `go test ./... -json -timeout=300s` on this revision; then add selected-page/DPI parity coverage if output confirms the geometry assertions.
 
-## Increment 4529 — vector page HiRes fallback and page-local precedence (2026-12-26)
-
-- User reports `go test ./... -json -timeout=300s` passed after the regression covering document HiRes fallback and explicit page-local integer BoundingBox precedence across SVG and PDF.
-- `go vet ./...` and independent visual/reference validation remain unverified.
-
-## Increment 4529 — add vector HiRes page fallback regression (2026-12-26)
+## Increment 4529 — vector HiRes page fallback regression (2026-12-26)
 
 - Added `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride` to `render/render_test.go`.
 - The fixture combines fractional document `HiResBoundingBox`, document integer `BoundingBox`, a page without local bounds, and a sibling page with an explicit integer `PageBoundingBox`.
 - SVG checks page XML validity and page-origin transforms; PDF checks independent page `/MediaBox` dimensions for the document-level fallback and page-local override.
-- **Status: COMMITTED; VALIDATION PENDING.** The GitHub editing environment cannot execute Go tests locally. Do not treat the preceding user-reported full-suite pass as validation of this newly added test.
-- **Next:** run the focused regression and full Go suite; adjust assertions only if actual renderer output demonstrates a mismatch.
+- **Status: USER-REPORTED TEST PASS.** The user reports `go test ./... -json -timeout=300s` passed after this test was committed.
+- `go vet ./...` and independent visual/reference checks remain unverified.
 
 ## Increment 4528 — record full-suite verification (2026-12-26)
 
