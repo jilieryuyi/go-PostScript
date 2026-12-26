@@ -2117,3 +2117,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - No production renderer behavior was changed; this is targeted regression coverage for affine composition across raster/vector backends.
 - **Status: IMPLEMENTED; VALIDATION PENDING.** The user's reported full-suite pass predates both Increment 4615 and this new regression.
 - **Next:** run focused reflected and reflected+sheared RGB tests, then the full suite and vet. If green, extend image clipping under reflected affine transforms.
+
+## Increment 4617 — correct reflected image determinant expectations
+
+- User's full-suite run exposed two failures in `TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends`: SVG determinant `+1` and PDF image determinant `+4) were incorrectly expected to be negative.
+- Diagnosis: image operation matrices are serialized in device coordinates. The PostScript-to-device Y-axis inversion contributes a negative determinant; combining it with a reflected PostScript image transform yields a positive device-space determinant. PDF additionally scales the two basis vectors by image width and height, so its determinant is multiplied by the image area.
+- Corrected the reflected RGB SVG/PDF assertions to require positive device-space orientation and corrected the combined reflected/sheared test's corresponding expectations. No renderer production code changed.
+- **Status: FIX COMMITTED; VALIDATION PENDING.** The user-provided failure output is from the parent revision; the corrected assertions still need focused and full-suite execution.
+- **Next:** run both reflected RGB tests and the full suite; if green, proceed to reflected affine image clipping coverage.
