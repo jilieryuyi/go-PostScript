@@ -765,3 +765,11 @@
 - Add focused positive and negative allocation tests for alpha-without-mask, mask-without-alpha, and the valid paired case.
 - This closes a structural consistency gap: the image's /SMask reference and the allocated grayscale mask stream must describe the same alpha plane; accepting either half alone can produce incomplete or orphaned transparency resources.
 - The user reports the full Go suite passed before this increment. The production change and new tests require focused and full-suite execution on the resulting main revision; no new test pass is claimed yet.
+
+
+## Increment 4428 — reject overflowing PDF object-table sizes
+
+- Guard validatePDFObjectAllocations against the maximum int object count before allocating its ownership table; adding the sentinel slot would overflow the slice length.
+- Add a boundary regression test that passes the maximum platform int and expects ErrInvalidOptions without attempting allocation.
+- This is defensive validation of malformed internal allocation metadata and does not change valid PDF object numbering or sharing behavior.
+- The user reports the full Go suite passed before this increment. Run the focused regression and full suite on the resulting main revision; no test pass is claimed for the new change until then.
