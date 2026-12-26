@@ -2727,3 +2727,80 @@ func TestShowRasterizesAdditionalLatinDiacritics(t *testing.T) {
 		})
 	}
 }
+
+
+// TestShowRasterizesCentralEuropeanDiacritics covers glyphs already present
+// in the built-in Adobe glyph-name Unicode map but previously falling back to
+// '?' because Core 14 advance and bitmap-accent mappings were incomplete.
+func TestShowRasterizesCentralEuropeanDiacritics(t *testing.T) {
+	tests := []struct {
+		glyph string
+		base  string
+	}{
+		{"Abreve", "A"}, {"abreve", "a"},
+		{"Dcaron", "D"}, {"dcaron", "d"},
+		{"Gbreve", "G"}, {"gbreve", "g"},
+		{"Lacute", "L"}, {"lacute", "l"},
+		{"Lcaron", "L"}, {"lcaron", "l"},
+		{"Racute", "R"}, {"racute", "r"},
+		{"Rcaron", "R"}, {"rcaron", "r"},
+		{"Sacute", "S"}, {"sacute", "s"},
+		{"Scaron", "S"}, {"scaron", "s"},
+		{"Tcaron", "T"}, {"tcaron", "t"},
+		{"Uhungarumlaut", "U"}, {"uhungarumlaut", "u"},
+		{"Zacute", "Z"}, {"zacute", "z"},
+		{"Zcaron", "Z"}, {"zcaron", "z"},
+	}
+
+	render := func(t *testing.T, glyphName string) []byte {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		return append([]byte(nil), surface.RGBA().Pix...)
+	}
+
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			unicodeText, ok := GlyphNameUnicodeSequence(test.glyph)
+			if !ok || len(unicodeText) != 1 {
+				t.Fatalf("Unicode mapping for %q = %v, %v; want one scalar", test.glyph, unicodeText, ok)
+			}
+			if rasterAccentMask(test.glyph) == ([7]byte{}) {
+				t.Fatalf("rasterAccentMask(%q) is empty", test.glyph)
+			}
+			code, ok := rasterGlyphCode(test.glyph)
+			if !ok || code != test.base[0] {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q", test.glyph, code, ok, test.base)
+			}
+
+			font, err := NewFont("Helvetica", Matrix{A: 1, D: 1})
+			if err != nil { t.Fatal(err) }
+			encoded := font.Encoding
+			encoded['X'] = test.glyph
+			base := font.Encoding
+			base['X'] = test.base
+			gotWidth, err := font.WithEncoding(encoded).StringWidth([]byte{'X'})
+			if err != nil { t.Fatalf("StringWidth(%q): %v", test.glyph, err) }
+			wantWidth, err := font.WithEncoding(base).StringWidth([]byte{'X'})
+			if err != nil { t.Fatalf("StringWidth(base %q): %v", test.base, err) }
+			if gotWidth != wantWidth {
+				t.Fatalf("advance for %q = %+v; want base %q advance %+v", test.glyph, gotWidth, test.base, wantWidth)
+			}
+
+			got := render(t, test.glyph)
+			wantBase := render(t, test.base)
+			if bytes.Equal(got, wantBase) {
+				t.Fatalf("rasterized %q is identical to unaccented base %q", test.glyph, test.base)
+			}
+		})
+	}
+}
