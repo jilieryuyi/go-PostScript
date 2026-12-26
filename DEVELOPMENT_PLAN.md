@@ -1,3 +1,18 @@
+## Increment 4753 — preserve sub-micro precision in PDF page geometry (2026-12-27)
+
+- Reuse `pdfFormatPreciseNumber` for vector PDF page MediaBox dimensions, raster PDF MediaBox dimensions, and raster-page placement matrices instead of hard-coded six-decimal formatting.
+- This prevents fractional EPS `HiResBoundingBox` widths/heights from being silently rounded in PDF page geometry while preserving established six-decimal output whenever that representation is exact or within the formatter's arithmetic-noise tolerance.
+- Add a public `RenderPDF` regression using a fractional EPS HiResBoundingBox with sub-micro dimensions, plus a raster-PDF builder regression for MediaBox serialization.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision before this increment. The GitHub editing environment cannot execute Go tests, `gofmt`, or `go vet ./...`; rerun the focused page-geometry test and full suite on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Commits: `2650968` (serializer), `2808688` (regression), `17dd2de` (test assertion refinement).
+
+## Increment 4752 — preserve sub-micro precision in PDF image matrices (2026-12-27)
+
+- **Validation: passed (user-reported, 2026-12-27).** The user reports `go test ./... -json -timeout=300s` completed with all tests passing on the parent revision.
+- Route all six image XObject affine-matrix operands through `pdfFormatMatrixNumber`, retaining sub-micro translations, scales, and shears.
+- Add an EPS image regression for a 0.0000004 placement translation.
+- **Status: IMPLEMENTED / FULL SUITE PASS REPORTED.** Independent visual/reference validation and `go vet ./...` remain outstanding.
+
 ## Increment 4752 — preserve sub-micro precision in PDF image matrices (2026-12-27)
 
 - **Validation: passed (user-reported, 2026-12-27).** The user reports `go test ./... -json -timeout=300s` completed with all tests passing after Increment 4751.
