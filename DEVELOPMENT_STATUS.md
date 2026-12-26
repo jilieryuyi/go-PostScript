@@ -3570,3 +3570,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Command: `go test ./... -json -timeout=300s`.
 - **Validated HEAD:** `6e39b9f9bc34baa168bb33ab244879237271b8bd`.
 - This confirms the interleaved vector → image → vector PDF paint-order regression on that revision.
+
+
+## Increment 4409 — repeated PDF image paint and resource reuse (2026-12-26)
+
+- **Status:** regression committed; validation pending.
+- Add `TestPDFRepeatedImagePaintsShareResourceWithoutCollapsingOperations` with two image paint events sharing identical pixel content but using different affine matrices.
+- Assert one image resource, preserved alpha samples `[128, 255]`, two separate `/Im1 Do` operators, and the distinct placement matrices in original order.
+- **Commits:** `e8c3ab49324c932e63da5947085ba6f3baebb3c7` (test), `b6ee30c977c82e330879c9a121dc9bd0da683805` (Increment 4408 validation).
+- No production code changed.
+- **Validation:** pending focused and full Go tests on the resulting HEAD.
