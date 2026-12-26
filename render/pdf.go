@@ -2270,6 +2270,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
+	// Font names are consumed in-page and never retained by the resource
+	// table. Reuse one scratch slice instead of allocating one per page.
+	fontNames := make([]string, 0)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -2285,7 +2288,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
-		fontNames := make([]string, 0, len(page.fonts))
+		fontNames = fontNames[:0]
 		for name := range page.fonts {
 			fontNames = append(fontNames, name)
 		}
@@ -3499,7 +3502,9 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 
 
 func pdfAlphaKeys(content []byte) []uint8 {
-	seen := make(map[uint8]bool)
+	// Alpha resource names encode a byte-sized value. A fixed bitmap avoids
+	// allocating a hash map and sorting its keys for every page.
+	var seen [256]bool
 	tokens := pdfContentTokens(content)
 	for index := 0; index+1 < len(tokens); index++ {
 		token := tokens[index]
@@ -3514,13 +3519,14 @@ func pdfAlphaKeys(content []byte) []uint8 {
 		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
 			continue
 		}
-		seen[uint8(value)] = true
+		seen[value] = true
 	}
-	keys := make([]uint8, 0, len(seen))
-	for value := range seen {
-		keys = append(keys, value)
+	keys := make([]uint8, 0, 8)
+	for value, present := range seen {
+		if present {
+			keys = append(keys, uint8(value))
+		}
 	}
-	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
 	return keys
 }
 
