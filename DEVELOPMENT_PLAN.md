@@ -1,9 +1,16 @@
+## Increment 4674 — preserve native cubic geometry across affine dash seams (2026-12-27)
+
+- Add a native closed-cubic regression under non-uniform shear and reflected shear CTMs, with a dash run that crosses the close-path seam.
+- Assert that seam merging retains the closing line followed by the initial cubic, and that both cubic control points and its endpoint match the independently transformed expected subcurve.
+- Confirm that the merged partial dash remains open and has the expected transformed endpoints.
+- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+
 ## Increment 4673 — affine closed-path dash seam topology (2026-12-27)
 
 - Add direct DashPath assertions for a closed polygon under non-uniform shear and reflected shear.
 - Verify that an on interval crossing the close-path seam merges the final and initial fragments in traversal order, retains the seam vertex exactly once, and remains an open partial dash rather than becoming a closed contour.
 - Verify that an off interval at the seam keeps the first and last visible runs separate, preventing false joins across a real gap.
-- **Validation pending:** focused graphics test, `go test ./... -json -timeout=300s`, and `go vet ./...` on the revision containing this test.
+- **Validation: PARTIAL** — user reports `go test ./... -json -timeout=300s` passes on commit `039ed3fd480e80cd63fd2e7b0a30446984beb400`, including the affine polygon seam continuity and gap cases. Focused test execution and `go vet ./...` have not been independently confirmed.
 
 ## Increment 4672 — exact dash transition at an affine corner (2026-12-27)
 

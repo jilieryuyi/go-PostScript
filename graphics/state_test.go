@@ -1623,6 +1623,60 @@ func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
 	}
 }
 
+func TestDashPathAffineNativeCubicClosedSeamPreservesControls(t *testing.T) {
+	source := Subpath{
+		Points: []Point{{X: 0, Y: 0}, {X: 10, Y: 0}},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: 10.0 / 3, Y: 0},
+			Control2: Point{X: 20.0 / 3, Y: 0},
+			End: Point{X: 10, Y: 0},
+		}},
+		Closed: true,
+	}
+	transforms := []struct {
+		name string
+		ctm  Matrix
+	}{
+		{name: "non_uniform_shear", ctm: Matrix{A: 1.5, B: 0.25, C: 0.4, D: 1.1, TX: 7, TY: 3}},
+		{name: "reflected_shear", ctm: Matrix{A: -1.2, B: 0.3, C: 0.5, D: 0.9, TX: 28, TY: 4}},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			device, ok := TransformSubpaths([]Subpath{source}, transform.ctm)
+			if !ok {
+				t.Fatal("failed to transform native closed cubic into device space")
+			}
+			runs := DashPath(device, []float64{6, 4}, 2, transform.ctm)
+			if len(runs) != 2 {
+				t.Fatalf("affine closed cubic produced %d runs; want 2 after seam merge: %+v", len(runs), runs)
+			}
+			seam := runs[0]
+			if len(seam.Segments) != 2 ||
+				seam.Segments[0].Command != PathSegmentLine ||
+				seam.Segments[1].Command != PathSegmentCubic {
+				t.Fatalf("merged seam run lost closing-line/initial-cubic command order: %+v", seam.Segments)
+			}
+			assertPoint := func(label string, got, want Point) {
+				t.Helper()
+				if math.Hypot(got.X-want.X, got.Y-want.Y) > 1e-8 {
+					t.Errorf("%s = %+v; want %+v", label, got, want)
+				}
+			}
+			assertPoint("closing line endpoint at seam", seam.Segments[0].End, transform.ctm.Transform(Point{}))
+			cubic := seam.Segments[1]
+			assertPoint("initial cubic control 1", cubic.Control1, transform.ctm.Transform(Point{X: 4.0 / 3}))
+			assertPoint("initial cubic control 2", cubic.Control2, transform.ctm.Transform(Point{X: 8.0 / 3}))
+			assertPoint("initial cubic endpoint", cubic.End, transform.ctm.Transform(Point{X: 4}))
+			assertPoint("merged run start", seam.Points[0], transform.ctm.Transform(Point{X: 2}))
+			assertPoint("merged run end", seam.Points[len(seam.Points)-1], transform.ctm.Transform(Point{X: 4}))
+			if seam.Closed {
+				t.Fatal("partial cubic dash crossing the seam was marked as a closed path")
+			}
+		})
+	}
+}
+
 func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
 	surface,err:=raster.NewSurface(32,24);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
