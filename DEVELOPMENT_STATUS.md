@@ -2802,3 +2802,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `render/page_selection_test.go` with fractional-origin, differently sized page boxes and narrow multi-color geometry. It compares selected PNG and JPEG bytes against the corresponding full-render page for higher DPI, width-only, height-only, and fixed width+height output options.
 - This extends the earlier natural-DPI parity coverage: explicit dimensions exercise the page-local crop and bilinear resampling path, where a crop-edge or sampling-phase mismatch can be hidden by solid-fill fixtures.
 - The new test has been committed to main but has not yet been executed in this environment. Run the focused test first, then `go test ./... -json -timeout=300s`; resolve any fixture or parity failure before treating this increment as accepted.
+
+
+## Increment 4318 — selected PDF page parity for clipped sheared image masks (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the previous main revision, including the explicit-dimension selected PNG/JPEG parity coverage added in Increment 4317.
+- Added `render/pdf_page_selection_test.go` to compare each selected PDF page against the same page in a full multi-page PDF. The fixture uses offset page boxes, distinct clipping paths, sheared image-mask transforms, and opposite mask polarities.
+- The regression checks page-local PDF content-stream equality, one selected RGB image plus its DeviceGray soft-mask XObject, and exact decoded RGB/alpha samples. It exercises selection of both the first and second page so page-local resources cannot accidentally leak across showpage boundaries.
+- The new test is committed but has not been run in this environment. Validate it with `go test ./render -run '^TestRenderPDFPageSelectionPreservesClippedShearedImageMasks$' -count=1`, then run `go test ./... -json -timeout=300s` before treating this increment as accepted.
