@@ -5003,3 +5003,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Retained document-bounds fallback for missing/invalid page bounds and selections extending beyond available page metadata.
 - Added a regression test for unordered sparse selection and out-of-range fallback, plus a benchmark comparing 3 selected pages with all 100,000 pages.
 - The production change, new test, benchmark, and full suite remain pending execution on this revision; no speedup figures are claimed.
+
+
+## 2026-12-27 — selection-aware shared raster resolution
+
+- User reports `go test ./... -json -timeout=300s` passes on main at `b87b3aac2974a507eae887d10a0001705d5d75ec`, validating the preceding selected-bounds optimization and its tests.
+- Updated `renderPagesSelectedWithCallback` to derive the shared raster scale from the requested page selection rather than all document pages.
+- Updated `pageRasterScaleForSelection` to iterate requested ranges directly, avoiding a full metadata scan for sparse selections; all-page rendering retains its full scan.
+- Added an end-to-end PNG regression using a 100x100 selected page and a 1x1 unselected page with a constrained pixel budget. Added a 100,000-page sparse-versus-all scale benchmark.
+- The production change, regression test, benchmark, and full suite remain pending execution on this revision. No benchmark measurements or local test results are claimed.
