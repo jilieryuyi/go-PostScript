@@ -2552,3 +2552,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Compare affine-transformed and directly specified device-space hairline paths pixel-for-pixel for miter, round, and bevel joins.
 - [ ] Run focused hairline tests, full Go suite, gofmt, and go vet.
+
+## Increment 4651 — affine raster stroke inverse-mapping oracle (2026-12-27)
+
+- Added a pixel-by-pixel raster regression for a finite butt-capped stroke under non-uniform scaling, shear, and reflected shear.
+- The expected mask is computed independently by inverse-mapping each device pixel center and evaluating the user-space segment projection and half-width distance.
+- This checks the complete footprint, including both stroke boundaries and butt-cap endpoints, instead of sampling only one inside and one outside pixel.
+- The test uses transforms whose normal-direction scale keeps the half-width above the raster backend's subpixel coverage floor, so the oracle checks the geometric stroke rather than its minimum-coverage policy.
+- **Validation pending:** the user-reported full-suite pass preceded this test addition; rerun the focused test and full Go suite. No independent Go execution or gofmt is claimed in this GitHub editing session.
