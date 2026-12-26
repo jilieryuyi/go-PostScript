@@ -6569,6 +6569,134 @@ func TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff00000000ffffff> false 3 colorimage\n%%EOF\n")
+	wantSamples := []byte{
+		255, 0, 0, 0, 255, 0,
+		0, 0, 255, 255, 255, 0,
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG with sheared non-uniform RGB image matrix: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode sheared RGB PNG: %v", err)
+	}
+	if raster.Bounds().Empty() {
+		t.Fatal("sheared RGB PNG has empty bounds")
+	}
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG with sheared non-uniform RGB image matrix: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode sheared RGB JPEG: %v", err)
+	}
+	if jpegImage.Bounds().Size() != raster.Bounds().Size() {
+		t.Errorf("sheared RGB JPEG bounds = %v; PNG bounds = %v", jpegImage.Bounds(), raster.Bounds())
+	}
+	for y := raster.Bounds().Min.Y; y < raster.Bounds().Max.Y; y++ {
+		for x := raster.Bounds().Min.X; x < raster.Bounds().Max.X; x++ {
+			pngPixel := color.RGBAModel.Convert(raster.At(x, y)).(color.RGBA)
+			if pngPixel.A == 0 {
+				continue
+			}
+			jpegPixel := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			if absInt(int(jpegPixel.R)-int(pngPixel.R)) > 45 ||
+				absInt(int(jpegPixel.G)-int(pngPixel.G)) > 45 ||
+				absInt(int(jpegPixel.B)-int(pngPixel.B)) > 45 {
+				t.Errorf("JPEG sheared RGB pixel (%d,%d) = %+v; PNG reference = %+v", x, y, jpegPixel, pngPixel)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sheared non-uniform RGB image matrix: %v", err)
+	}
+	var document svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &document); err != nil {
+		t.Fatalf("decode sheared RGB SVG: %v", err)
+	}
+	if len(document.Images) != 1 {
+		t.Fatalf("sheared RGB SVG image count = %d; want 1: %s", len(document.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(document.Images[0].Transform, "matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse sheared RGB SVG matrix (%d values, %v): %q", n, err, document.Images[0].Transform)
+	}
+	wantSVG := [6]float64{6.0 / 11, 1.0 / 11, -2.0 / 11, -4.0 / 11, 0, 4}
+	for i, want := range wantSVG {
+		if math.Abs(svgMatrix[i]-want) > 1e-8 {
+			t.Errorf("sheared RGB SVG matrix = %v; want %v (component %d)", svgMatrix, wantSVG, i)
+		}
+	}
+	const prefix = "data:image/png;base64,"
+	if !strings.HasPrefix(document.Images[0].Href, prefix) {
+		t.Fatalf("sheared RGB SVG href = %q; want embedded PNG", document.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode sheared RGB SVG data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode sheared RGB SVG image: %v", err)
+	}
+	var embeddedSamples []byte
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+			if pixel.A != 255 {
+				t.Errorf("sheared SVG source pixel (%d,%d) alpha = %d; want opaque", x, y, pixel.A)
+			}
+			embeddedSamples = append(embeddedSamples, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(embeddedSamples, wantSamples) {
+		t.Errorf("sheared SVG RGB source samples = %v; want %v", embeddedSamples, wantSamples)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sheared non-uniform RGB image matrix: %v", err)
+	}
+	pdfText := pdfOutput.String()
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") ||
+		!strings.Contains(pdfText, "/Im1 Do") {
+		t.Fatalf("sheared RGB PDF is missing its DeviceRGB image XObject or paint operation: %s", pdfText)
+	}
+	var pdfMatrices [][6]float64
+	for _, line := range strings.Split(pdfText, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
+			pdfMatrices = append(pdfMatrices, matrix)
+		}
+	}
+	if len(pdfMatrices) < 2 {
+		t.Fatalf("sheared RGB PDF has %d matrices; want page and image matrices: %s", len(pdfMatrices), pdfText)
+	}
+	wantPDF := [6]float64{12.0 / 11, 2.0 / 11, -4.0 / 11, -8.0 / 11, 0, 4}
+	for i, want := range wantPDF {
+		if math.Abs(pdfMatrices[len(pdfMatrices)-1][i]-want) > 1e-6 {
+			t.Errorf("sheared RGB PDF image matrix = %v; want %v (component %d)", pdfMatrices[len(pdfMatrices)-1], wantPDF, i)
+		}
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Errorf("sheared PDF DeviceRGB samples = %v; want source order %v", pdfSamples, wantSamples)
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
