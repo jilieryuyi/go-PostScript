@@ -1,3 +1,13 @@
+## Increment 4787 — verify xshow rejects invalid displacement runs atomically (2026-12-27)
+
+- [x] Add a table-driven regression for `ShowWithDisplacements` covering a non-finite later displacement, finite displacements whose accumulated text position overflows, and a displacement-count mismatch.
+- [x] For every rejected run, assert no glyph operation is recorded, the text cursor remains at its original device-space position, and raster pixels remain byte-for-byte unchanged.
+- [x] Exercise the full-run preflight contract independently of unknown-glyph preservation: malformed displacement data must not partially paint a valid prefix.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^(TestShowWithDisplacementsRejectsInvalidRunBeforePainting|TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance|TestSpacingShowRejectsOverflowBeforePainting)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The test addition is committed; no Go test or formatting command has been executed in this GitHub editing session.
+
 ## Increment 4786 — correct spacing-text regression expectations and unmapped-byte fixtures (2026-12-27)
 
 - [x] Address the three user-reported graphics failures from the full-suite run.
