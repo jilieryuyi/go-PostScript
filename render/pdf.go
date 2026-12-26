@@ -3365,13 +3365,10 @@ func pdfFormatPreciseNumber(value float64) string {
 	}
 	formatted := fmt.Sprintf("%.6f", value)
 	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil {
-		// Arithmetic such as 19.67 + 6.67 can land a few ULPs away
+		// Arithmetic such as 19.67 + 6.67 can land one ULP away
 		// from its intended decimal. Keep the established six-place output
 		// for that representation noise, but never round meaningful
 		// sub-micro values or other genuine precision away.
-		// A strictly relative tolerance also covers accumulated arithmetic
-		// noise without introducing an absolute floor that would erase very
-		// small but meaningful coordinates, scales, or translations.
 		magnitude := math.Abs(value)
 		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
 		// Only absorb at most one ULP of arithmetic noise. A relative
