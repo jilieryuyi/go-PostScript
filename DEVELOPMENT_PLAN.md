@@ -1,3 +1,13 @@
+## Increment 4275 — PDF page-subset rendering and CLI integration (2026-12-26)
+
+- **User validation:** `go test ./... -json -timeout=300s` passed after Increment 4274.
+- Added `render.RenderPDFPageSelection`, accepting the same one-based comma/range selector syntax as the CLI. It selects from the completed vector page list before PDF object allocation/serialization, preserving each selected page’s own media dimensions and resources.
+- `RenderPDF` remains backward-compatible and delegates with an empty selector (all pages).
+- CLI PDF output now honors `-pages` and uses the staged output writer instead of rejecting page selection.
+- Added render-level tests for single-page content isolation and invalid selectors that must not write partial PDF bytes, plus CLI PDF page-selection coverage.
+- **Validation:** not run in this GitHub editing environment. Run gofmt on the changed Go files, focused render/CLI tests, and `go test ./... -json -timeout=300s`.
+- **Next:** strengthen output transaction failure testing and verify mixed page dimensions/resources in selected PDFs.
+
 ## Increment 4274 — harden output rollback and verify selected page pixels (2026-12-26)
 
 - Review found a failure-path hazard in Increment 4273: cleanup could discard a backup if a later backup/rename operation failed, and restoration errors were ignored.

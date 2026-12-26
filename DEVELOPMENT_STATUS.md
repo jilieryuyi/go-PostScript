@@ -1,3 +1,13 @@
+## Increment 4275 — PDF page selection enabled
+
+- **Status:** RENDER API AND CLI INTEGRATION COMMITTED; LOCAL VALIDATION PENDING.
+- User reports full-suite pass on Increment 4274.
+- Added `RenderPDFPageSelection` with one-based comma/range selectors; `RenderPDF` retains all-pages behavior.
+- CLI `-pages` now works for PDF as well as PNG/JPEG/SVG. PDF subset selection occurs before PDF serialization, so omitted pages do not contribute page objects or paint content.
+- Added render and CLI tests for selected-page content and invalid selection behavior.
+- **Validation:** not run here. Run gofmt, focused `render` and `cmd/gops` tests, then the full suite.
+- **Next:** test selection with page-local bounds and image/font resources; add deterministic rollback fault injection.
+
 ## Increment 4274 — preserve backups across rollback errors
 
 - **Status:** FAILURE-PATH HARDENING COMMITTED; LOCAL VALIDATION PENDING.

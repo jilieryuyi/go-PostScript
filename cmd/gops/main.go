@@ -73,17 +73,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	options := render.Options{DPI: *dpi, Width: *width, Height: *height}
 
 	if format == "pdf" {
-		if strings.TrimSpace(*pageSelection) != "" {
-			return fmt.Errorf("-pages is not supported for PDF output; PDF always contains all pages")
-		}
 		var encoded bytes.Buffer
-		if _, err := render.RenderPDF(input, &encoded, options); err != nil {
-			return err
-		}
-		if err := os.WriteFile(*output, encoded.Bytes(), 0644); err != nil {
-			return fmt.Errorf("write output: %w", err)
-		}
-		return nil
+		if _, err := render.RenderPDFPageSelection(input, &encoded, options, *pageSelection); err != nil { return err }
+		return writeOutputs([]string{*output}, [][]byte{encoded.Bytes()})
 	}
 
 	var pages [][]byte
