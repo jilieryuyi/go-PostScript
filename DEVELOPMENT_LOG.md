@@ -16914,3 +16914,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added `FuzzParseDSCEmbeddedPayloadBoundaries` to exercise nested DSC parsing with adversarial payload declarations and terminator-like payload content.
 - Corrected seed fixtures to contain actual CR/LF characters via Go escape sequences.
 - Validation remains pending; the latest user-reported full-suite pass predates this fuzz target.
+
+## Increment 4466 — property-style binary DSC payload fuzzing
+
+- Added a fuzz property for exact-length `%%BeginBinary` payloads. Arbitrary bytes are treated as opaque data and must not override the enclosing EPS BoundingBox or hide the Title after the payload.
+- Cases are bounded to 4 KiB and exercise LF and CRLF declaration boundaries, with seeds for DSC-like text, binary bytes, and empty content.
+- Validation remains pending; the latest user-reported full-suite pass predates this fuzz target.
