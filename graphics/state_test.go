@@ -5091,7 +5091,15 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
 		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
 	}
-	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
+	paths := []struct {
+		name   string
+		points []Point
+	}{
+		{name: "right angle", points: []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}},
+		{name: "acute turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 35, Y: 17}}},
+		{name: "obtuse turn", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 13, Y: 17}}},
+		{name: "near reversal", points: []Point{{X: 8, Y: 28}, {X: 24, Y: 28}, {X: 8.24, Y: 25.22}}},
+	}
 	const halfWidth = 2.0
 
 	for _, transform := range transforms {
@@ -5116,13 +5124,13 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 			if err := state.SetLineJoin(1); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.MoveTo(points[0].X, points[0].Y); err != nil {
+			if err := state.MoveTo(path.points[0].X, path.points[0].Y); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(points[1].X, points[1].Y); err != nil {
+			if err := state.LineTo(path.points[1].X, path.points[1].Y); err != nil {
 				t.Fatal(err)
 			}
-			if err := state.LineTo(points[2].X, points[2].Y); err != nil {
+			if err := state.LineTo(path.points[2].X, path.points[2].Y); err != nil {
 				t.Fatal(err)
 			}
 			if err := state.Stroke(); err != nil {
@@ -5282,8 +5290,9 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 	}
 
 	for _, transform := range transforms {
-		for _, join := range joins {
-			t.Run(transform.name+"/"+join.name, func(t *testing.T) {
+		for _, path := range paths {
+			for _, join := range joins {
+				t.Run(transform.name+"/"+path.name+"/"+join.name, func(t *testing.T) {
 				surface, err := raster.NewSurface(80, 80)
 				if err != nil {
 					t.Fatal(err)
@@ -5307,13 +5316,13 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 				if err := state.SetMiterLimit(join.miterLimit); err != nil {
 					t.Fatal(err)
 				}
-				if err := state.MoveTo(points[0].X, points[0].Y); err != nil {
+				if err := state.MoveTo(path.points[0].X, path.points[0].Y); err != nil {
 					t.Fatal(err)
 				}
-				if err := state.LineTo(points[1].X, points[1].Y); err != nil {
+				if err := state.LineTo(path.points[1].X, path.points[1].Y); err != nil {
 					t.Fatal(err)
 				}
-				if err := state.LineTo(points[2].X, points[2].Y); err != nil {
+				if err := state.LineTo(path.points[2].X, path.points[2].Y); err != nil {
 					t.Fatal(err)
 				}
 				if err := state.Stroke(); err != nil {
@@ -5327,7 +5336,7 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 				for y := 0; y < 80; y++ {
 					for x := 0; x < 80; x++ {
 						user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
-						want := affineJoinOracleContains(user, points, halfWidth, join.style, join.miterLimit)
+						want := affineJoinOracleContains(user, path.points, halfWidth, join.style, join.miterLimit)
 						got := surface.RGBA().RGBAAt(x, y).A != 0
 						if got != want {
 							t.Fatalf("join pixel (%d,%d) coverage = %t; %s oracle wants %t (user=(%.17g,%.17g))",
@@ -5335,7 +5344,8 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 						}
 					}
 				}
-			})
+				})
+			}
 		}
 	}
 }
