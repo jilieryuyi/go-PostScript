@@ -5277,9 +5277,9 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 		{R: 45, G: 190, B: 85, A: 192},
 		{R: 210, G: 35, B: 170, A: 32},
 	}
-	pixels := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	for index, sample := range samples {
-		pixels.SetNRGBA(index%2, index/2, sample)
+		pixels.Set(index%2, index/2, sample)
 	}
 	want := make([]color.NRGBA, len(samples))
 	for index := range samples {
