@@ -3391,9 +3391,47 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 				}
 			}
 		}
+		combinedPaint := operation.Fill && operation.Stroke &&
+			strokeMatrix == graphics.Identity() && len(operation.DashArray) == 0 &&
+			operation.FillColor.A == operation.StrokeColor.A
 		content.WriteString("q\n")
 		fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
-		if operation.Fill {
+		if combinedPaint {
+			content.WriteString("q\n")
+			writePDFAlpha(&content, operation.FillColor.A)
+			writePDFColor(&content, operation.FillColor, "rg")
+			writePDFColor(&content, operation.StrokeColor, "RG")
+			if strokeWidth == 0 {
+				strokeWidth = 1
+			}
+			if !finite(strokeWidth) || strokeWidth < 0 {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+			fmt.Fprintf(&content, "%.6f w\n", strokeWidth)
+			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
+			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
+			fmt.Fprintf(&content, "%.6f M\n", miterLimit)
+			for _, clipPath := range operation.ClipPaths {
+				if err := pdfWritePath(&content, clipPath.Path); err != nil {
+					return nil, nil, nil, err
+				}
+				if clipPath.Rule == graphics.ClipEvenOdd {
+					content.WriteString("W*\nn\n")
+				} else {
+					content.WriteString("W\nn\n")
+				}
+			}
+			if err := pdfWritePath(&content, operation.Path); err != nil {
+				return nil, nil, nil, err
+			}
+			if operation.FillRule == graphics.ClipEvenOdd {
+				content.WriteString("B*\n")
+			} else {
+				content.WriteString("B\n")
+			}
+			content.WriteString("Q\n")
+		}
+		if !combinedPaint && operation.Fill {
 			content.WriteString("q\n")
 			writePDFAlpha(&content, operation.FillColor.A)
 			writePDFColor(&content, operation.FillColor, "rg")
@@ -3417,7 +3455,7 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 			}
 			content.WriteString("Q\n")
 		}
-		if operation.Stroke {
+		if !combinedPaint && operation.Stroke {
 			content.WriteString("q\n")
 			if strokeMatrix != graphics.Identity() {
 				fmt.Fprintf(&content, "%s %s %s %s %s %s cm\n",
