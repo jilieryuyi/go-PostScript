@@ -8,9 +8,9 @@
 
 ## Increment 4212 — same-size region pixel-limit boundary covered (2026-12-26)
 
-- **Status:** TEST CHANGE COMMITTED; validation pending.
-- The region resize test now checks exact-limit success and one-pixel-under-limit rejection on the same-size row-copy path.
-- User's full-suite pass applies to Increment 4211, before this additional assertion. Re-run focused tests and the full suite after syncing `main`.
+- **Status:** TEST CHANGE COMMITTED; USER-REPORTED FULL-SUITE PASS.
+- The region resize test checks exact-limit success and one-pixel-under-limit rejection on the same-size row-copy path.
+- User reports `go test ./... -json -timeout=300s` passed on Increment 4212. This is user-provided evidence; no local Go test execution is claimed by the GitHub editing connector.
 
 ## Increment 4211 — resize fast-path benchmarks added (2026-12-26)
 
