@@ -9242,6 +9242,38 @@ func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
 }
 
 
+func TestPDFReusesDeviceGrayImagesWithDifferentUnusedRGBChannels(t *testing.T) {
+	firstPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	firstPixels.SetRGBA(0, 0, color.RGBA{R: 80, G: 20, B: 240, A: 255})
+	secondPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	secondPixels.SetRGBA(0, 0, color.RGBA{R: 80, G: 240, B: 10, A: 255})
+
+	first := graphics.ImageOperation{
+		Pixels: firstPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	second := graphics.ImageOperation{
+		Pixels: secondPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1, TX: 2},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &first}, {image: &second}}, 3, 1, 3, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode equivalent DeviceGray images: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("DeviceGray image resources = %d; want one shared resource", len(resources))
+	}
+	if !bytes.Equal(resources[0].Gray, []byte{80}) || len(resources[0].RGB) != 0 {
+		t.Fatalf("shared DeviceGray samples = %#v; want one gray sample", resources[0])
+	}
+	if got := strings.Count(string(content), "/Im1 Do"); got != 2 {
+		t.Fatalf("DeviceGray image paint operations = %d; want 2", got)
+	}
+}
+
+
 func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T) {
 	rgb := []byte{0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc}
 	base := pdfImageResourceDigest(2, 1, rgb, nil)
