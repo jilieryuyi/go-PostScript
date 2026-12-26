@@ -14764,3 +14764,23 @@ func TestExpandedPageBoundsForSelectionExcludesUnselectedPageBoxes(t *testing.T)
 	want := document.Box{LLX:10000,LLY:10000,URX:11000,URY:11000}
 	if got != want { t.Fatalf("selected canvas bounds=%+v; want selected page bounds %+v",got,want) }
 }
+
+
+func TestPageRasterScaleForSelectionIgnoresUnselectedPageResolution(t *testing.T) {
+	info := document.Info{
+		PageDetails: []document.Page{
+			{BoundingBox: &document.Box{LLX:0,LLY:0,URX:10,URY:10}},
+			{BoundingBox: &document.Box{LLX:100,LLY:100,URX:101,URY:101}},
+		},
+	}
+	options := Options{Width:100}
+	documentBounds := document.Box{LLX:0,LLY:0,URX:10,URY:10}
+	selection, err := parsePageSelection("1")
+	if err != nil { t.Fatal(err) }
+	selectedX, selectedY, err := pageRasterScaleForSelection(info,documentBounds,options,selection)
+	if err != nil { t.Fatal(err) }
+	allX, allY, err := pageRasterScale(info,documentBounds,options)
+	if err != nil { t.Fatal(err) }
+	if selectedX != 10 || selectedY != 10 { t.Fatalf("selected scale=(%v,%v); want (10,10)",selectedX,selectedY) }
+	if allX != 100 || allY != 100 { t.Fatalf("all-page scale=(%v,%v); want (100,100)",allX,allY) }
+}
