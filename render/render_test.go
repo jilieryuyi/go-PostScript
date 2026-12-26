@@ -224,6 +224,93 @@ newpath 0 5 moveto 20 5 lineto stroke
 	}
 }
 
+// TestRenderEPSGRestoreRestoresClipForSubsequentPaint verifies that a clip
+// introduced inside gsave constrains only the saved-state paint and is removed
+// by grestore for raster, SVG and PDF output.
+func TestRenderEPSGRestoreRestoresClipForSubsequentPaint(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+newpath 2 2 moveto 22 2 lineto 22 14 lineto 2 14 lineto closepath clip
+gsave
+8 5 8 6 rectclip
+1 0 0 setrgbcolor
+0 0 24 16 rectfill
+grestore
+0 0 1 setrgbcolor
+0 0 24 16 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG gsave/grestore clipping EPS: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode gsave/grestore clipping PNG: %v", err)
+	}
+	for _, sample := range []struct {
+		point image.Point
+		want color.RGBA
+		name string
+	}{
+		{point: image.Pt(4, 8), want: color.RGBA{B: 255, A: 255}, name: "inside outer clip, outside restored inner clip"},
+		{point: image.Pt(12, 8), want: color.RGBA{B: 255, A: 255}, name: "inside both clips after later blue paint"},
+		{point: image.Pt(1, 8), want: color.RGBA{}, name: "outside outer clip"},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(sample.point.X, sample.point.Y)).(color.RGBA)
+		if got != sample.want {
+			t.Errorf("%s pixel at %v = %+v; want %+v", sample.name, sample.point, got, sample.want)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG gsave/grestore clipping EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<clipPath id="); got != 3 {
+		t.Fatalf("SVG clipPath count = %d; want two clips for the saved paint and one restored outer clip: %s", got, svg)
+	}
+	bluePaint := strings.Index(svg, `fill="#0000ff"`)
+	if bluePaint < 0 {
+		t.Fatalf("SVG omitted the post-grestore blue paint: %s", svg)
+	}
+	bluePathStart := strings.LastIndex(svg[:bluePaint], "<path ")
+	bluePathEnd := strings.Index(svg[bluePaint:], "/>")
+	if bluePathStart < 0 || bluePathEnd < 0 {
+		t.Fatalf("SVG post-grestore blue path is malformed: %s", svg)
+	}
+	bluePath := svg[bluePathStart : bluePaint+bluePathEnd+2]
+	if !strings.Contains(bluePath, `clip-path="url(#clip-1-0)"`) {
+		t.Fatalf("post-grestore blue path did not retain only the outer clip: %s", bluePath)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF gsave/grestore clipping EPS: %v", err)
+	}
+	operators, err := pdfContentOperators(pdfOutput.String())
+	if err != nil {
+		t.Fatalf("read gsave/grestore clipping PDF operators: %v", err)
+	}
+	clipOperators, restoreOperators := 0, 0
+	for _, operator := range operators {
+		if operator == "W" || operator == "W*" {
+			clipOperators++
+		}
+		if operator == "Q" {
+			restoreOperators++
+		}
+	}
+	if clipOperators != 3 {
+		t.Errorf("PDF emitted %d clip operators; want two for the saved paint and one for the restored outer clip: %v", clipOperators, operators)
+	}
+	if restoreOperators < 2 {
+		t.Errorf("PDF emitted %d graphics-state restores; want paint-level restores for both operations: %v", restoreOperators, operators)
+	}
+}
+
 func TestRenderEPSRectClipToPNG(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n0 0 4 4 rectclip\n1 0 0 setrgbcolor\n0 0 8 8 rectfill\n%%EOF\n")
 	var output bytes.Buffer
