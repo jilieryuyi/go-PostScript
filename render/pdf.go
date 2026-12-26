@@ -3372,19 +3372,28 @@ func pdfFormatPreciseNumber(value float64) string {
 		// A strictly relative tolerance also covers accumulated arithmetic
 		// noise without introducing an absolute floor that would erase very
 		// small but meaningful coordinates, scales, or translations.
-		tolerance := math.Abs(value) * 1e-12
-		if math.Abs(rounded-value) <= tolerance {
+		magnitude := math.Abs(value)
+		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
+		// Only absorb at most one ULP of arithmetic noise. A relative
+		// tolerance grows without bound for large coordinates and can erase
+		// meaningful fractional geometry.
+		if math.Abs(rounded-value) <= ulp {
 			return formatted
 		}
 	}
-	// Limit the fallback to 15 significant decimal digits. The shortest
-	// round-trippable float64 can expose binary arithmetic noise (for example,
-	// 10.0000004 becoming 10.000000400000001) in otherwise decimal PDF data.
-	// Fifteen significant digits retain substantially more than micro-unit
-	// geometry precision while removing those non-semantic tail digits.
-	// Expand its exponent because PDF numeric operands are emitted as plain
-	// decimal numbers throughout this serializer.
-	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', 15, 64))
+	// Use at least 15 significant digits to suppress ordinary arithmetic
+	// tails, increasing precision for large magnitudes so representable
+	// fractional coordinates are not discarded. Float64 carries at most 17
+	// significant decimal digits.
+	precision := 15
+	if exponent := int(math.Floor(math.Log10(math.Abs(value)))); exponent+4 > precision {
+		precision = exponent + 4
+		if precision > 17 {
+			precision = 17
+		}
+	}
+	// PDF numeric operands are emitted as plain decimal numbers.
+	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', precision, 64))
 }
 
 func pdfExpandScientificNumber(value string) string {
