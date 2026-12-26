@@ -5178,11 +5178,9 @@ func affineJoinOracleContains(point Point, points []Point, halfWidth float64, jo
 		dx, dy := b.X-a.X, b.Y-a.Y
 		lengthSquared := dx*dx + dy*dy
 		projection := ((point.X-a.X)*dx + (point.Y-a.Y)*dy) / lengthSquared
-		// The source path uses butt caps. Keep the longitudinal interval
-		// closed, but never clamp an outside projection onto an endpoint:
-		// doing so would add round-cap coverage to the segment body.
-		// Permit only inverse-transform round-off at a mathematically
-		// exact endpoint; this is not geometric cap extension.
+		// The source path uses butt caps. Permit only a few ULPs of
+		// inverse-transform noise at the closed endpoint; a broader clamp
+		// would add round-cap coverage to the segment body.
 		const endpointTolerance = 32 * 2.220446049250313e-16
 		if projection < -endpointTolerance || projection > 1+endpointTolerance {
 			continue
