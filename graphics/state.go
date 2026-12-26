@@ -794,9 +794,14 @@ func (s *State) ImageOperations() []ImageOperation {
 	}
 	operations := make([]ImageOperation, len(s.imageOperations))
 	for index, operation := range s.imageOperations {
-		pixels := image.NewRGBA(operation.Pixels.Bounds())
-		copy(pixels.Pix, operation.Pixels.Pix)
-		pixels.Stride = operation.Pixels.Stride
+		var pixels *image.RGBA
+		if operation.Pixels != nil {
+			pixels = &image.RGBA{
+				Pix: append([]byte(nil), operation.Pixels.Pix...),
+				Stride: operation.Pixels.Stride,
+				Rect: operation.Pixels.Rect,
+			}
+		}
 		operations[index] = ImageOperation{
 			Sequence: operation.Sequence,
 			Pixels: pixels,
