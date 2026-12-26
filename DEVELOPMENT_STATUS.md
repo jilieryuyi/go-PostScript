@@ -4069,3 +4069,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Replaced exact struct equality in the dash phase geometry regression with exact subpath/point counts and closed-state checks plus a (1e-9) coordinate tolerance.
 - No production code changed. The failure evidence showed only floating-point rounding at one endpoint.
 - Focused graphics and render tests, full suite, and vet remain pending on this revision.
+
+## 2026-12-26 — odd-length dash-array geometry (Increment 4572)
+
+- Added `TestDashPathExpandsOddLengthPatternAsRepeatedAlternation` with exact expected run endpoints for `[2 1 3]`.
+- This covers the PostScript rule that odd-length dash arrays are repeated to form an even-length alternating sequence.
+- No production code changed. Focused and full test execution remain pending.
