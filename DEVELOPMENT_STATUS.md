@@ -3524,3 +3524,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Add a focused regression for the vector PDF image-content writer using a 2×1 RGBA image, a nontrivial affine image matrix, and a closed clipping path.
 - Verify the emitted content preserves the page-to-device transform, emits the clip before the image transform and XObject paint, restores graphics state, and retains the image alpha plane for the SoftMask resource.
 - This covers the combined clipping + affine placement + transparency path, rather than testing each feature in isolation.
+
+
+## Increment 4407 — vector PDF clipped affine image with transparency (2026-12-26)
+
+- **Status:** regression committed; validation pending.
+- Add `TestPDFVectorImagePreservesClipAffineTransformAndSoftMask`.
+- Fixture: 2×1 RGBA image with one partially transparent pixel, nontrivial affine matrix, and a closed even-odd triangle clip.
+- Assert content-stream operator order: graphics-state save, page-to-device transform, clip path and `W*`, image affine transform, `/Im1 Do`, graphics-state restore.
+- Assert the generated image resource retains the two alpha samples `[128, 255]` for SoftMask serialization.
+- **Commit:** `017c3e834cc9946de5a952032e27dae7321146a6`.
+- No production code changed.
+- **Validation:** pending focused and full Go tests on the resulting HEAD.
