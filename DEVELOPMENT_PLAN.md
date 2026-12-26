@@ -1,3 +1,9 @@
+## Increment 4660 — affine dashed closed-seam raster geometry (2026-12-27)
+
+- Add raster-level coverage that a dashed closed contour's seam-crossing run preserves miter, round, and bevel join geometry.
+- Exercise non-uniform shear and reflected shear; require pairwise-distinct pixel output for all three join styles and assert the seam run is merged continuously.
+- This supplements the SVG/PDF serialization checks from Increment 4659. Validation pending.
+
 ## Increment 4659 — closed dash-seam join styles (2026-12-27)
 
 - Extend the closed-contour dash-seam test to cover miter, round, and bevel joins on both SVG and PDF backends.
