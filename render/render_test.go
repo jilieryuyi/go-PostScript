@@ -4235,8 +4235,8 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 // non-orthogonal image matrix survives SVG and PDF serialization without
 // changing the original grayscale sample order.
 func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 4 4\\n" +
-		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\\n%%EOF\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\n%%EOF\n")
 	wantSamples := []byte{10, 80, 160, 240}
 
 	var pngOutput bytes.Buffer
@@ -4316,7 +4316,7 @@ func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF sheared image is missing its DeviceGray XObject or paint operation: %s", pdf)
 	}
 	pdfMatrices := make([][6]float64, 0, 2)
-	for _, line := range strings.Split(pdf, "\\n") {
+	for _, line := range strings.Split(pdf, "\n") {
 		if !strings.HasSuffix(line, " cm") {
 			continue
 		}
