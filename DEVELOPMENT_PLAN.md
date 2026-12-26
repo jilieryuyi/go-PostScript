@@ -743,3 +743,10 @@
 - Rename the local from expectedSamples to sourceSamples consistently across decoded-length checks, byte comparisons, mismatch diagnostics, and source-length reporting. No references to the old identifier remain in render/pdf.go.
 - This is a defensive scope/readability refactor on top of Increment 4423. The current GitHub main source previously showed a declaration at the reported line, so the user's error may also reflect a stale local checkout; rerun tests after syncing the latest main commit.
 - No test pass is claimed until the updated revision is built and tested.
+
+
+## Increment 4425 — cover malformed PDF Flate streams
+
+- Extend the existing decodePDFFlateSamples regression suite with valid empty streams, invalid zlib headers, corrupted Adler-32 checksums, truncated zlib trailers, negative expected lengths, and maximum-int expected lengths.
+- Preserve the existing checks for exact output size, decompression expansion limits, short output, and trailing compressed bytes.
+- Test-only hardening: no production decoding behavior changes. The user reports the full Go suite passed before this increment; the new cases still require focused and full-suite execution on the resulting main revision.
