@@ -266,7 +266,9 @@ func expandedPageBounds(info document.Info, documentBounds document.Box) documen
 // document box and only the selected page boxes. Drawing on skipped pages is
 // still executed, but geometry outside this device region is clipped.
 func expandedPageBoundsForSelection(info document.Info, documentBounds document.Box, selection pageSelection) document.Box {
-	bounds := documentBounds
+	if selection.all { return expandedPageBounds(info, documentBounds) }
+	var bounds document.Box
+	hasBounds := false
 	pageCount := len(info.PageDetails)
 	if pageCount == 0 { pageCount = 1 }
 	for index := 0; index < pageCount; index++ {
@@ -274,11 +276,18 @@ func expandedPageBoundsForSelection(info document.Info, documentBounds document.
 		page, ok := info.PageBoundsAt(index)
 		if !ok || !finite(page.LLX, page.LLY, page.URX, page.URY) ||
 			page.Width() <= 0 || page.Height() <= 0 { continue }
+		if !hasBounds {
+			bounds, hasBounds = page, true
+			continue
+		}
 		bounds.LLX = math.Min(bounds.LLX, page.LLX)
 		bounds.LLY = math.Min(bounds.LLY, page.LLY)
 		bounds.URX = math.Max(bounds.URX, page.URX)
 		bounds.URY = math.Max(bounds.URY, page.URY)
 	}
+	// A selected page without local DSC bounds uses the document box. This
+	// also provides a safe canvas for a final undelivered page with no entry.
+	if !hasBounds { return documentBounds }
 	return bounds
 }
 
