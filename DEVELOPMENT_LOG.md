@@ -16793,3 +16793,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added TestStateOnlyTrailingContentDoesNotCreateUndeliveredPage: state changes and an unpainted path after the final explicit `showpage` must not create a phantom page. Verified page counts for raster/SVG/PDF and rejection of selected page 2.
 - No production renderer code changed; these tests codify the current distinction between delivered blank pages, paint-bearing implicit final pages, and state-only trailing execution.
 - Validation is pending on this exact commit; the preceding user-reported full-suite pass is a pre-change baseline.
+
+## 2026-12-26 — Increment 4371: newline-aware PDF content stream checks
+
+- Investigated the two reported PDF paint-order failures. The logged content stream places `f`, `/Im1 Do`, and `BT` on separate lines; the previous substring patterns incorrectly expected surrounding spaces.
+- Updated both tests to find `\nf\n`, `\n/Im1 Do\n`, and `\nBT\n`, preserving the byte-offset ordering assertion.
+- No production renderer change was necessary; the failure was solely due to mismatched test expectations for stream formatting.
+- Increment 4370's new blank-page/final-page tests are still awaiting a full suite result.
