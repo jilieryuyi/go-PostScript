@@ -2614,3 +2614,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Validation:** the user reports the full suite passed on the preceding main revision. The new Increment 4297 code and tests are not yet executed; no new pass is claimed.
 - **Conversion status:** PNG, JPEG, SVG, and PDF remain PARTIAL; this increment improves input metadata isolation rather than claiming a new output format capability.
 - **Next:** validate Increment 4297 locally, then prioritize DSC page-selection semantics and real multi-page PS/EPS compatibility.
+
+## Increment 4298 — shared page selection across PNG, JPEG, SVG, and PDF (2026-12-26)
+
+- **Implemented on main:** extracted the PDF page/range parser into shared selectPageIndices and switched vector PDF selection to it.
+- **New public APIs:** RenderPNGPageSelection, RenderJPEGPageSelection, and RenderSVGPageSelection. They accept the same one-based selection syntax as RenderPDFPageSelection and update Info.Pages to the number of returned pages.
+- **Selection rules:** empty string selects all pages; individual pages, ascending ranges, and comma-separated combinations are supported. Invalid, duplicate, descending, zero, and out-of-range selectors are rejected.
+- **Regression coverage:** three-page DSC-labelled source covers PNG single page, JPEG disjoint pages, SVG ranges, decoded raster dimensions, and invalid selectors. Existing PDF selection tests remain in place.
+- **Commits:** shared parser f7634c1194be50e5e2a5a337e25c3a3af5d3f5f8; new APIs d3b502cc99ab1c42de7bd766b1ab30eb89653079; tests b5693ebe384b3054694e92936ec50a64014b1b35.
+- **Validation:** user reports full suite passed on the preceding revision. New APIs and tests have not yet been executed here; no new pass is claimed.
+- **Remaining optimization:** current wrappers render/encode all pages before filtering returned byte slices. This is functionally consistent but does not yet avoid work for unselected pages.
+- **Conversion status:** PNG, JPEG, SVG, and PDF remain PARTIAL; this increment adds consistent page-selection entry points, not a claim of complete format compatibility.
+- **Next:** optimize page selection at page-delivery time, preserving page-local bounds/resources and ensuring unselected pages do not incur clone/encode cost.
