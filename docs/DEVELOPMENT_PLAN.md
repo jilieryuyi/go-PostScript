@@ -11599,4 +11599,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Accept CR, LF, and CRLF end-of-line markers before `endstream`.
 - [x] Require a token boundary after `endstream`, including in the unfiltered compatibility path.
 - [x] Add regressions for CR-only termination and an invalid `endstreamX` suffix.
+- [x] User reports `go test ./... -json -timeout=300s` passes on this revision (`5d00f52876fe361febd33f13fa6dfde80dcea7df`).
+
+### Increment 4428 — reject trailing bytes in PDF Flate streams
+
+- [x] Keep the bounded compressed stream in a `bytes.Reader` so zlib consumption can be measured.
+- [x] Reject trailing bytes or concatenated zlib members after the first complete Flate stream.
+- [x] Add a PDF image regression with a valid `/Length` that includes trailing compressed-payload garbage.
 - [ ] Run the focused PDF resource test and full suite on this revision.
