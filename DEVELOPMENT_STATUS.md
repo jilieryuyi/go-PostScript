@@ -2,7 +2,7 @@
 
 - Harden `svgXMLAttribute` to replace XML 1.0-forbidden code points (including C0 controls and U+FFFE/U+FFFF) with U+FFFD before XML escaping.
 - Extend the attribute round-trip test with U+0001 and U+FFFE and verify the parsed attribute remains well-formed and preserves the expected replacement characters.
-- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision; this production change requires a fresh run.
+- **Validation: passed (user-reported).** The user reports `go test ./... -json -timeout=300s` passed on this revision.
 - This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
 
 ## Increment 4698 — preserve whitespace in SVG XML attributes (2026-12-27)
