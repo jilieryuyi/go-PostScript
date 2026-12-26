@@ -11449,3 +11449,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Left PDF's six-decimal expectations unchanged.
 - [ ] Focused test, full suite, and go vet pending.
 - **Validation: pending; latest reported failure showed the dash segment was emitted with nine-decimal coordinates.**
+
+
+## Increment 4708 — SVG showpage dash precision validation
+
+- User-reported: `go test ./... -json -timeout=300s` passed on the current `main` revision.
+- The pass closes the validation item for the SVG showpage dash coordinate precision expectation.
+- PDF six-decimal formatting remains unchanged.
+
+## Increment 4709 — SVG path invalid-segment boundary coverage
+
+- Added table-driven tests for invalid line/cubic segment coordinates and unsupported segment commands.
+- Added empty-subpath serialization coverage.
+- Validation pending: gofmt, focused tests, full Go suite, and go vet.
