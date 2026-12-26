@@ -99,3 +99,6 @@ Repository-authored integration fixtures are tracked separately in manifest.json
 - Content: translated shear CTM, a transformed clipping path, non-zero dash phase, explicit stroke width, and colored stroke.
 - Purpose: parse the same file and render it through PNG, JPEG, SVG, and PDF to validate affine stroke, dash expansion, and clipping in real interpreter execution.
 - Rights: original project test fixture.
+
+
+The affine dashed-stroke fixture's render regression also samples interior pixels from two dash runs, the intervening dash gap, and the transformed clipping boundary. These checks validate raster geometry rather than only output encoding and nonempty paint.
