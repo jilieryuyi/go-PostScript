@@ -12,6 +12,74 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestTextAndImageOperationsReturnDeepCopiedSnapshots(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	for _, point := range []Point{{8, 0}, {8, 8}, {0, 8}} {
+		if err := state.LineTo(point.X, point.Y); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := state.ClosePath(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Clip(); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+
+	images := state.ImageOperations()
+	if len(images) != 1 || images[0].Pixels == nil || len(images[0].ClipPaths) != 1 {
+		t.Fatalf("image snapshots = %#v; want one image and one clip", images)
+	}
+	imagePixel := images[0].Pixels.RGBAAt(0, 0)
+	images[0].Pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+	images[0].ClipPaths[0].Path[0].Points[0] = Point{X: 99, Y: 99}
+
+	imagesAgain := state.ImageOperations()
+	if got := imagesAgain[0].Pixels.RGBAAt(0, 0); got != imagePixel {
+		t.Fatalf("mutating returned image pixels changed stored snapshot: %+v; want %+v", got, imagePixel)
+	}
+	if got := imagesAgain[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
+		t.Fatalf("mutating returned image clip changed stored snapshot: %+v", got)
+	}
+
+	text := state.TextOperations()
+	if len(text) != 1 || text[0].Text != "A" || len(text[0].ClipPaths) != 1 {
+		t.Fatalf("text snapshots = %#v; want one clipped A operation", text)
+	}
+	text[0].ClipPaths[0].Path[0].Points[0] = Point{X: 77, Y: 77}
+	textAgain := state.TextOperations()
+	if got := textAgain[0].ClipPaths[0].Path[0].Points[0]; got != (Point{X: 0, Y: 0}) {
+		t.Fatalf("mutating returned text clip changed stored snapshot: %+v", got)
+	}
+}
+
 func TestOperationsReturnsDeepCopiesOfPaintAndClipGeometry(t *testing.T) {
 	surface, err := raster.NewSurface(16, 16)
 	if err != nil {
