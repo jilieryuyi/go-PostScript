@@ -884,6 +884,35 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return -1
 	}
+	findPDFStreamStart := func(body []byte) (int, bool) {
+		streamToken := []byte("stream")
+		for searchFrom := 0; searchFrom <= len(body)-len(streamToken); {
+			candidate := bytes.Index(body[searchFrom:], streamToken)
+			if candidate < 0 {
+				return 0, false
+			}
+			candidate += searchFrom
+			end := candidate + len(streamToken)
+			leftBoundary := candidate == 0 || isPDFDelimiter(body[candidate-1])
+			if !leftBoundary || !isPDFSyntaxPosition(body, candidate) {
+				searchFrom = candidate + 1
+				continue
+			}
+			// PDF stream data may begin after CR, LF, or CRLF.
+			if end < len(body) && body[end] == '\\r' {
+				end++
+				if end < len(body) && body[end] == '\\n' {
+					end++
+				}
+				return end, true
+			}
+			if end < len(body) && body[end] == '\\n' {
+				return end + 1, true
+			}
+			searchFrom = candidate + 1
+		}
+		return 0, false
+	}
 	validateStreamLength := func(body []byte) error {
 		lengthMarker := []byte("/Length ")
 		lengthIndex := -1
@@ -907,21 +936,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if lengthCount != 1 {
 			return ErrInvalidOptions
 		}
-		streamMarker := []byte("\nstream\n")
-		streamIndex := -1
-		for searchFrom := 0; searchFrom <= len(body)-len(streamMarker); {
-			candidate := bytes.Index(body[searchFrom:], streamMarker)
-			if candidate < 0 {
-				break
-			}
-			candidate += searchFrom
-			if isPDFSyntaxPosition(body, candidate+1) {
-				streamIndex = candidate
-				break
-			}
-			searchFrom = candidate + 1
-		}
-		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
+		streamStart, streamFound := findPDFStreamStart(body)
+		if lengthIndex < 0 || !streamFound || lengthIndex > streamStart {
 			return ErrInvalidOptions
 		}
 		lengthFields := strings.Fields(string(body[lengthIndex+len(lengthMarker):]))
@@ -939,7 +955,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if err != nil || declared < 0 {
 			return ErrInvalidOptions
 		}
-		streamStart := streamIndex + len(streamMarker)
 		// /Length counts only payload bytes. Require the EOL delimiter
 		// and endstream keyword immediately after those bytes. Anchoring
 		// the terminator at /Length also permits arbitrary binary payloads
@@ -980,8 +995,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// from /Length, never by searching binary payloads for endstream.
 	decodeFlateStream := func(body []byte) ([]byte, error) {
 		lengthIndex := bytes.Index(body, []byte("/Length "))
-		streamIndex := bytes.Index(body, []byte("\nstream\n"))
-		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
+		streamStart, streamFound := findPDFStreamStart(body)
+		if lengthIndex < 0 || !streamFound || lengthIndex > streamStart {
 			return nil, ErrInvalidOptions
 		}
 		fields := strings.Fields(string(body[lengthIndex+len("/Length "):streamIndex]))
@@ -992,7 +1007,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if err != nil || declared < 0 {
 			return nil, ErrInvalidOptions
 		}
-		start := streamIndex + len("\nstream\n")
+		start := streamStart
 		end := start + declared
 		if end < start || end > len(body) {
 			return nil, ErrInvalidOptions
