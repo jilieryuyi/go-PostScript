@@ -3367,3 +3367,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Restore gofmt-compatible standard-library import ordering in `cmd/gops/main.go` after the recent CLI selection changes.
 - Commits: `bc6c6ca5e2a53deadc82a2d49a5b46efbb9fecc7` (import order), `9ba61889c8758e84825f3787ef85ea1de3b72714` (README).
 - **Validation:** pending gofmt check and full Go suite on this revision. Increment 4379 full-suite pass was user-confirmed on `f74651b63fa9d0b0e2f50cd38a824feb8192a151`.
+
+
+## Validation update — Increment 4380 (2026-12-26)
+
+- **Status:** full-suite validation passed on main revision `1b97d75cd8fdabf12e06f30c2ba9bd39258223db`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- Result: all tests passed after the CLI execution-page semantics documentation and import-order cleanup.
+- This closes Increment 4380 validation.
