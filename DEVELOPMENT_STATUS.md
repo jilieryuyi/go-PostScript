@@ -3350,3 +3350,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commits: `e556a207a1ab03371faccf3286885ce57a3755a1` (fix), `8919b8ea0cbf182e97ee9dc88c2b4e5531348fe5` (regression), `70bfe483c6e6f8649f1cd827792e5ff91a4b9b32` (validate before expanding selector), `8e9e79019ff9f3cdb975ef613ef99d64453ea4f2` (cleanup).
 - **Validation:** pending focused CLI regression and full Go suite on this revision. No runtime test execution is available through the GitHub editing interface.
 - Increment 4378 full-suite validation was confirmed by the user on `c853fea191f42e7293feb0f11a3f8a566c33b829`.
+
+
+## Validation update — Increment 4379 (2026-12-26)
+
+- **Status:** full-suite validation passed on main revision `f74651b63fa9d0b0e2f50cd38a824feb8192a151`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- Result: all tests passed, including CLI selection of an execution-delivered trailing page beyond the DSC-declared page count across PNG, JPEG, SVG, and PDF.
+- This closes Increment 4379 validation.
