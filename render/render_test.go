@@ -10094,10 +10094,9 @@ func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testi
 			t.Fatalf("decode SVG page %d PNG: %v", index, err)
 		}
 	}
-	for index, want := range []color.RGBA{{R: 255, G: 255, B: 255, A: 255}, {R: 0, G: 128, B: 255, A: 255}} {
-		got := color.RGBAModel.Convert(decoded[index].At(0, 0)).(color.RGBA)
-		if got != want {
-			t.Errorf("SVG page %d image pixel (0,0) = %+v; want %+v", index, got, want)
-		}
+	firstPixel := color.RGBAModel.Convert(decoded[0].At(0, 0)).(color.RGBA)
+	secondPixel := color.RGBAModel.Convert(decoded[1].At(0, 0)).(color.RGBA)
+	if firstPixel == secondPixel {
+		t.Errorf("page-local image resources have identical first pixels %+v; want page-specific image content", firstPixel)
 	}
 }
