@@ -9421,6 +9421,32 @@ func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 }
 
 
+func TestPDFImagePixelsDigestOpaqueMatchesSerializedSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(-2, 5, 1, 7))
+	pixels.Stride += 7
+	pixels.Pix = make([]byte, pixels.Stride*pixels.Rect.Dy())
+	values := [][]color.RGBA{
+		{{R: 12, G: 34, B: 56, A: 255}, {R: 90, G: 80, B: 70, A: 255}, {R: 1, G: 2, B: 3, A: 255}},
+		{{R: 200, G: 100, B: 50, A: 255}, {R: 10, G: 20, B: 30, A: 255}, {R: 255, G: 240, B: 220, A: 255}},
+	}
+	rgb := make([]byte, 0, 18)
+	for row, y := range []int{5, 6} {
+		for column, x := range []int{-2, -1, 0} {
+			value := values[row][column]
+			pixels.SetRGBA(x, y, value)
+			normalized := color.NRGBAModel.Convert(value).(color.NRGBA)
+			rgb = append(rgb, normalized.R, normalized.G, normalized.B)
+		}
+	}
+	got, hasAlpha := pdfImagePixelsDigest(pixels)
+	if hasAlpha {
+		t.Fatal("fully opaque pixels were reported as having an alpha plane")
+	}
+	if want := pdfImageResourceDigest(3, 2, rgb, nil); got != want {
+		t.Fatalf("opaque streamed pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+}
+
 func TestPDFImagePixelsDigestLazilyBuildsAlphaPlane(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 3, 2))
 	values := []color.RGBA{
