@@ -3218,6 +3218,125 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 // image matrix is applied to raster pixels and retained by both vector backends.
 // Distinct samples make row/column swaps and accidental flips observable.
 
+
+func TestRenderTransparencyPixelsAgreeAcrossPageBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+0 0 1 setrgbcolor
+2 2 false [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if len(pngPages) != 2 || len(svgPages) != 2 || pngInfo.Pages != 2 || svgInfo.Pages != 2 || pdfInfo.Pages != 2 {
+		t.Fatalf("backend page counts: PNG=%d/%d SVG=%d/%d PDF=%d; want two pages each",
+			len(pngPages), pngInfo.Pages, len(svgPages), svgInfo.Pages, pdfInfo.Pages)
+	}
+
+	decodePNG := func(label string, data []byte) image.Image {
+		t.Helper()
+		decoded, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			t.Fatalf("decode %s PNG: %v", label, err)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Fatalf("%s image size = %v; want 2x2", label, got)
+		}
+		return decoded
+	}
+	pngImages := []image.Image{
+		decodePNG("raster page 1", pngPages[0]),
+		decodePNG("raster page 2", pngPages[1]),
+	}
+	svgImages := make([]image.Image, 2)
+	const dataPrefix = "data:image/png;base64,"
+	for pageIndex, page := range svgPages {
+		decoder := xml.NewDecoder(bytes.NewReader(page))
+		var href string
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", pageIndex+1, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			if href != "" {
+				t.Fatalf("SVG page %d contains multiple embedded images", pageIndex+1)
+			}
+			for _, attribute := range element.Attr {
+				if attribute.Name.Local == "href" {
+					href = attribute.Value
+					break
+				}
+			}
+		}
+		if !strings.HasPrefix(href, dataPrefix) {
+			t.Fatalf("SVG page %d image href = %q; want embedded PNG", pageIndex+1, href)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image data: %v", pageIndex+1, err)
+		}
+		svgImages[pageIndex] = decodePNG(fmt.Sprintf("SVG page %d", pageIndex+1), payload)
+	}
+
+	pdf := pdfOutput.Bytes()
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(rgbStreams) != 2 || len(alphaStreams) != 2 {
+		t.Fatalf("PDF image streams: RGB=%d alpha=%d; want two of each", len(rgbStreams), len(alphaStreams))
+	}
+	for pageIndex := 0; pageIndex < 2; pageIndex++ {
+		if len(rgbStreams[pageIndex]) != 12 || len(alphaStreams[pageIndex]) != 4 {
+			t.Fatalf("PDF page %d decoded stream sizes: RGB=%d alpha=%d; want 12 and 4",
+				pageIndex+1, len(rgbStreams[pageIndex]), len(alphaStreams[pageIndex]))
+		}
+		for pixelIndex := 0; pixelIndex < 4; pixelIndex++ {
+			x, y := pixelIndex%2, pixelIndex/2
+			want := color.RGBAModel.Convert(pngImages[pageIndex].At(x, y)).(color.RGBA)
+			for backend, gotImage := range map[string]image.Image{"SVG": svgImages[pageIndex]} {
+				got := color.RGBAModel.Convert(gotImage.At(x, y)).(color.RGBA)
+				if got != want {
+					t.Errorf("%s page %d pixel (%d,%d) = %+v; PNG = %+v", backend, pageIndex+1, x, y, got, want)
+				}
+			}
+			offset := pixelIndex * 3
+			gotPDF := color.RGBA{
+				R: rgbStreams[pageIndex][offset],
+				G: rgbStreams[pageIndex][offset+1],
+				B: rgbStreams[pageIndex][offset+2],
+				A: alphaStreams[pageIndex][pixelIndex],
+			}
+			if gotPDF != want {
+				t.Errorf("PDF page %d pixel (%d,%d) = %+v; PNG = %+v", pageIndex+1, x, y, gotPDF, want)
+			}
+		}
+	}
+}
+
 func TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%Pages: 2
