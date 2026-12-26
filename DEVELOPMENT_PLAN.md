@@ -1,3 +1,13 @@
+## Increment 4185 — size raster page snapshots from page-local DSC bounds
+
+- Route multi-page raster delivery through a page-aware shared canvas while preserving the existing single-page Render behavior and the PDF/SVG-specific page serializers.
+- Expand the shared raster canvas to the union of the document BoundingBox and effective page-local boxes. This prevents content outside the document-level box from being clipped before showpage delivery.
+- Crop each delivered and final undelivered raster snapshot to its effective page box, using outward pixel-edge rounding so fractional-point boundaries are not lost. Pages with different DSC dimensions now return independently sized raster.Surface values; PNG/JPEG page encoders inherit those dimensions through RenderPages.
+- Keep the existing document-derived X/Y scale and output-size semantics for the shared interpreter CTM. This increment does not introduce a per-page interpreter CTM or claim support for page-specific scaling policies.
+- Add an integration regression with two differently sized pages where the second page lies completely outside the document BoundingBox; verify independent dimensions and actual red/blue center pixels.
+- Validation: implementation and regression were committed directly to main. The GitHub editing environment cannot run gofmt or Go tests. The user's reported full-suite pass predates this increment and does not validate these changes. Run gofmt -w render/render.go render/render_test.go, go test ./render -run TestRenderPagesUsePageLocalBoundsAndIncludeOutOfDocumentContent -count=1 -v, then go test ./... -json -timeout=300s.
+- Next: execute the focused and full suites on this revision; add encoded PNG/JPEG page-dimension assertions, then evaluate page-specific DPI/explicit-size semantics without changing legacy single-page APIs.
+
 ## Increment 4184 — make SVG embedded-image regression namespace- and depth-safe
 - Replace the shallow `encoding/xml` struct projection with token traversal. Count every `<image>` start element regardless of nesting depth and read its `href` attribute by local name, so SVG's default namespace and page-local grouping cannot hide embedded resources from the regression.
 - Preserve the existing per-page PNG decode, dimensions, and pixel-isolation assertions.
