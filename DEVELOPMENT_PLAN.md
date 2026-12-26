@@ -1,10 +1,10 @@
 ## Increment 4685 — preserve dashed strokes after singular-CTM path collapse (2026-12-27)
 
-- Add a dashed EPS fixture in which a nonzero source segment collapses under a rank-one CTM before a following visible segment is stroked.
-- Compare the singular-CTM raster result against an explicit device-space reference using the same dash array, phase, line width, and cap style.
-- Cover dash transitions at the collapsed segment boundary, including a phase that begins inside an off interval, to detect accidental phase resets or artificial caps.
-- Verify SVG and PDF preserve the expanded dash geometry without emitting invalid/non-finite coordinates; avoid byte-for-byte document comparisons.
-- **Status: PLANNED.** First inspect the current dash expansion and singular-transform fallback paths, then add the narrowest regression that isolates dash phase continuity.
+- Add an EPS integration fixture with a rank-one CTM, a collapsed device-space segment, and a following visible segment. **Implemented** as `TestRenderEPSSingularCTMCollapsedDashedStrokePreservesPhaseAcrossBackends`.
+- Use dash pattern `[3 2]` with phase `4`, placing the initial phase inside an off interval; cover butt, round, and square caps.
+- Compare raster pixels with an explicit device-space path containing the same zero-length segment, and require SVG to emit the expected expanded on-runs rather than native dash styling.
+- Check PDF generation and reject non-finite serialized values without requiring byte-identical documents.
+- **Status: IN PROGRESS. Validation pending.** This fixture verifies equivalence to the explicit device-space zero-length reference; it does not claim to recover the pre-transform user-space length of a segment whose geometry has collapsed. Full-suite and focused test results are pending.
 
 ## Increment 4684 — compare singular-CTM PDF strokes with Poppler (2026-12-27)
 
