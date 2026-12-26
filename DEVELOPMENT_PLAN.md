@@ -1,3 +1,12 @@
+## Increment 4763 — normalize large PDF coordinates using float64 ULP (2026-12-27)
+
+- The repeated failure showed shortest-round-trip formatting is not sufficient for the renderer's decimal-coordinate contract: the float64 value for `1e12 + 0.0004` lies near `1e12 + 0.0003662109375`. Printing its shortest round-trip decimal exposes binary representation noise instead of the expected four-decimal coordinate.
+- Replace the large-number shortest-round-trip path with fixed decimal precision derived from the local float64 ULP (`Nextafter(magnitude, +Inf) - magnitude`). Near `1e12`, this selects four decimal places; near `1e10`, six decimal places. This preserves the decimal resolution supported by the binary value without using an unbounded magnitude-based tolerance.
+- Extend `TestPDFPreciseNumberNormalizesFloatNoise` with a second 1e12 value and a 1e10 boundary value. The latter expects `10000000000.123455`, reflecting the nearest six-decimal value representable at that magnitude (the original `.123456` is not representable to six decimal places at this ULP).
+- Existing six-decimal arithmetic-noise normalization remains limited to magnitudes below `1e10`; ordinary and sub-micro cases are unchanged.
+- **Validation:** code and regression cases are committed on `main`; Go execution, gofmt, and go vet are unavailable in this GitHub editing session. Focused formatter tests and the full suite must be run locally.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4762 — bypass misleading six-decimal round-trip at large magnitudes (2026-12-27)
 
 - Follow-up analysis of the repeated `TestPDFPreciseNumberNormalizesFloatNoise` failure found the earlier shortest-round-trip change was unreachable: the six-decimal fast path parsed `1000000000000.000366` back to the same float64 and returned before reaching the new large-number branch.
