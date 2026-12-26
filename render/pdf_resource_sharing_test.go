@@ -71,6 +71,47 @@ func TestPDFVectorImagePreservesClipAffineTransformAndSoftMask(t *testing.T) {
 	}
 }
 
+func TestPDFVectorAndImagePaintOperationsPreserveSequence(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 40, G: 80, B: 120, A: 255})
+	imageOperation := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	vectorOperation := func(x float64, fill color.RGBA) *graphics.PaintOperation {
+		return &graphics.PaintOperation{
+			Path: []graphics.Subpath{{
+				Points: []graphics.Point{{X: x, Y: 1}, {X: x + 1, Y: 1}, {X: x + 1, Y: 2}},
+				Closed: true,
+			}},
+			Fill: true,
+			FillColor: fill,
+		}
+	}
+	events := []paintEvent{
+		{sequence: 1, paint: vectorOperation(1, color.RGBA{R: 255, A: 255})},
+		{sequence: 2, image: &imageOperation},
+		{sequence: 3, paint: vectorOperation(3, color.RGBA{B: 255, A: 255})},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(events, 10, 10, 100, 100)
+	if err != nil {
+		t.Fatalf("pdfContentOrderedWithImages: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("image resource count = %d, want 1", len(resources))
+	}
+	firstVector := bytes.Index(content, []byte("1.000000 1.000000 m\n"))
+	imagePaint := bytes.Index(content, []byte("/Im1 Do\n"))
+	secondVector := bytes.Index(content, []byte("3.000000 1.000000 m\n"))
+	if firstVector < 0 || imagePaint < 0 || secondVector < 0 {
+		t.Fatalf("PDF content is missing an expected paint operation: %s", content)
+	}
+	if !(firstVector < imagePaint && imagePaint < secondVector) {
+		t.Fatalf("PDF paint order = vector@%d image@%d vector@%d, want vector-image-vector: %s",
+			firstVector, imagePaint, secondVector, content)
+	}
+}
+
 func TestPDFImagePixelsDigestMatchesSerializedColorSamples(t *testing.T) {
 	first := image.NewRGBA(image.Rect(3, 5, 5, 6))
 	first.SetRGBA(3, 5, color.RGBA{R: 90, G: 20, B: 10, A: 128})
