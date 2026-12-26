@@ -15489,3 +15489,60 @@ showpage
 		})
 	}
 }
+
+
+func TestRenderNegativeDimensionRectanglesAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name       string
+		negative   string
+		normalized string
+		paint      string
+		pdfPaint   string
+	}{
+		{name: "rectfill negative width", negative: "6 2 -4 4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
+		{name: "rectfill negative height", negative: "2 6 4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
+		{name: "rectfill negative width and height", negative: "6 6 -4 -4 rectfill", normalized: "2 2 4 4 rectfill", paint: "fill=\\"#000000\\"", pdfPaint: "f"},
+		{name: "rectstroke negative width", negative: "6 2 -4 4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
+		{name: "rectstroke negative height", negative: "2 6 4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
+		{name: "rectstroke negative width and height", negative: "6 6 -4 -4 rectstroke", normalized: "2 2 4 4 rectstroke", paint: "stroke=\\"#000000\\"", pdfPaint: "S"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			makeSource := func(rect string) []byte {
+				return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 12 12\\n" + rect + "\\n%%EOF\\n")
+			}
+			negativeSource := makeSource(test.negative)
+			normalizedSource := makeSource(test.normalized)
+
+			negativeSurface, _, err := Render(negativeSource, Options{})
+			if err != nil { t.Fatalf("Render(negative): %v", err) }
+			normalizedSurface, _, err := Render(normalizedSource, Options{})
+			if err != nil { t.Fatalf("Render(normalized): %v", err) }
+			if !bytes.Equal(negativeSurface.RGBA().Pix, normalizedSurface.RGBA().Pix) {
+				t.Fatalf("negative-dimension raster differs from equivalent positive rectangle")
+			}
+
+			var svg bytes.Buffer
+			if _, err := RenderSVG(negativeSource, &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			if !strings.Contains(svg.String(), "<path ") || !strings.Contains(svg.String(), test.paint) {
+				t.Fatalf("SVG omitted negative-dimension rectangle vector paint (%s): %s", test.paint, svg.String())
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(negativeSource, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			operators, err := pdfContentOperators(pdf.String())
+			if err != nil { t.Fatalf("read PDF content operators: %v", err) }
+			if !containsString(operators, test.pdfPaint) {
+				t.Fatalf("PDF omitted expected rectangle paint operator %q: %v", test.pdfPaint, operators)
+			}
+			if !containsString(operators, "m") || !containsString(operators, "l") || !containsString(operators, "h") {
+				t.Fatalf("PDF omitted closed rectangle path operators: %v", operators)
+			}
+		})
+	}
+}
