@@ -2690,7 +2690,13 @@ func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
 	_, err := RenderPDF(source, &output, Options{Width: 40, Height: 10})
 	if err != nil { t.Fatal(err) }
 	pdf := output.String()
-	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "4.000000 5.000000 m", "36.000000 5.000000 l"} {
+	for _, fragment := range []string{
+		"0.500000 0 0 -2.000000 0 20.000000 cm",
+		"2.000000 0 0 -0.500000 -20.000000 20.000000 cm",
+		"2.000000 w",
+		"12.000000 30.000000 m",
+		"28.000000 30.000000 l",
+	} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
 	}
 }
@@ -2897,7 +2903,10 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	if !strings.Contains(svg.String(),`d="M 1.000000 4.000000 L 3.000000 4.000000 M 5.000000 4.000000 L 7.000000 4.000000 M 9.000000 4.000000 L 11.000000 4.000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(pdf.String(),"2.000000 6.000000 m\n6.000000 6.000000 l\n10.000000 6.000000 m\n14.000000 6.000000 l") { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
+	if !strings.Contains(pdf.String(),"2.000000 0 0 -1.000000 0 10.000000 cm") ||
+		!strings.Contains(pdf.String(),"1.000000 4.000000 m\n3.000000 4.000000 l\n5.000000 4.000000 m\n7.000000 4.000000 l\n9.000000 4.000000 m\n11.000000 4.000000 l") {
+		t.Fatalf("PDF dash runs did not preserve local geometry and affine CTM: %s",pdf.String())
+	}
 }
 
 func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
@@ -12402,8 +12411,9 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 	pdf := pdfOutput.String()
 	for _, token := range []string{
 		"/MediaBox [0 0 100.000000 50.000000]",
-		"0.000000 50.000000 m",
-		"100.000000 0.000000 l",
+		"1.000000 0 0 -1.000000 -10.000000 70.000000 cm",
+		"10.000000 20.000000 m",
+		"110.000000 70.000000 l",
 		"\nS\n",
 	} {
 		if !strings.Contains(pdf, token) {
