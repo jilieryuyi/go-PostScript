@@ -26221,3 +26221,52 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 		}
 	}
 }
+
+
+// TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
+// cross-page image and soft-mask digest indexes still compare full payloads.
+// Equal digests are only bucket keys; they must never alias distinct samples.
+func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
+	collisionDigest := [32]byte{0xa5, 0x5a}
+	makePage := func(name string, rgb, alpha []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + name + " Do\n"),
+			images: []pdfImageResource{{
+				Name: name, Width: 1, Height: 1,
+				RGB: append([]byte(nil), rgb...),
+				Alpha: append([]byte(nil), alpha...),
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				// Force both the image and soft-mask indexes into the same
+				// digest buckets while retaining distinct source payloads.
+				sampleDigest: collisionDigest, alphaDigest: collisionDigest,
+				sampleDigestsValid: true,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("Im1", []byte{10, 20, 30}, []byte{64}),
+		makePage("Im2", []byte{40, 50, 60}, []byte{192}),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with colliding image and soft-mask digests: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB streams = %d; want 2", len(rgbStreams))
+	}
+	if !bytes.Equal(rgbStreams[0], []byte{10, 20, 30}) ||
+		!bytes.Equal(rgbStreams[1], []byte{40, 50, 60}) {
+		t.Fatalf("RGB streams = %v; want distinct original samples", rgbStreams)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	if !bytes.Equal(alphaStreams[0], []byte{64}) ||
+		!bytes.Equal(alphaStreams[1], []byte{192}) {
+		t.Fatalf("soft-mask streams = %v; want distinct original alpha samples", alphaStreams)
+	}
+}
