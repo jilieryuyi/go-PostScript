@@ -1252,3 +1252,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Compare dashed and solid raster coverage and require SVG/PDF to expand the transformed dash into multiple path runs without native dash operators.
 - Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
 - Increment 4499 full-suite success is user-reported; this new increment remains unvalidated pending execution.
+
+
+## Increment 4501 — assert optional rectstroke matrix changes dashed geometry
+
+- Strengthen the existing Raster/SVG/PDF regression so it compares the matrix-transformed dashed rectangle against the same dashed rectangle without the optional matrix.
+- The previous test only proved that dashed output differed from solid output; that could pass even if the optional matrix were ignored. The added comparisons now independently require the matrix to affect raster pixels and SVG/PDF document output.
+- Retain the existing dash-on coverage and explicit vector dash-run assertions, including the prohibition on native dash operators.
+- Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
+- Increment 4500 full-suite pass is user-reported for the pre-strengthening revision. This regression strengthening is committed but awaits execution.
