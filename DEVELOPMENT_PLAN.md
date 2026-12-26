@@ -31519,3 +31519,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused PDF/context-cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass confirms the preceding SVG cancellation revision; the PDF serialization changes in this increment have not yet been tested.
 - **Rationale:** PDF page interpretation already observes context cancellation, but resource deduplication and Flate serialization happen after interpretation. Large embedded images could therefore continue consuming CPU and memory after cancellation. The context is now checked at page boundaries and during bounded compression writes, while legacy context-free helper functions retain their prior behavior.
+
+
+## Increment 4759 — preserve SVG StringWriter capability through cancellation wrapper (2026-12-27)
+
+- [x] Implement `io.StringWriter` on `svgContextWriter` so the SVG serializer can retain its optimized string-write path when cancellation checks are enabled.
+- [x] Forward string writes directly to an underlying `io.StringWriter` after checking the render context; fall back to `io.Writer` when the destination does not implement the string interface.
+- [x] Add a regression proving string writes are forwarded and a subsequent write is rejected after context cancellation.
+- [ ] Run `TestRenderSVGStreamsAndPropagatesWriterErrors`, focused cancellation tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported failure was caused by the cancellation wrapper hiding the destination's `io.StringWriter` interface. The wrapper now preserves that interface without bypassing cancellation checks.
+- **Rationale:** `svgOutputWriter` deliberately detects `io.StringWriter` to avoid allocating byte slices for strings. Wrapping the destination with an `io.Writer`-only type changed that behavior and broke the existing streaming regression.
