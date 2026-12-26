@@ -445,11 +445,14 @@ func pdfContentTokens(content []byte) []string {
 	return tokens
 }
 func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
+	return validatePDFImageReferenceTokens(pdfContentTokens(content), images)
+}
+
+func validatePDFImageReferenceTokens(tokens []string, images []pdfImageResource) error {
 	imageNames := make(map[string]struct{}, len(images))
 	for _, image := range images {
 		imageNames[image.Name] = struct{}{}
 	}
-	tokens := pdfContentTokens(content)
 	for index, token := range tokens {
 		if token != "Do" {
 			continue
@@ -502,11 +505,14 @@ func validPDFNumberToken(token string) bool {
 }
 
 func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource) error {
+	return validatePDFFontReferenceTokens(pdfContentTokens(content), fonts)
+}
+
+func validatePDFFontReferenceTokens(tokens []string, fonts map[string]pdfFontResource) error {
 	fontNames := make(map[string]struct{}, len(fonts))
 	for name := range fonts {
 		fontNames[name] = struct{}{}
 	}
-	tokens := pdfContentTokens(content)
 	for index, token := range tokens {
 		if token != "Tf" {
 			continue
@@ -528,7 +534,10 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 // page-local ExtGState resource. Resource names are deliberately not inferred
 // from the numeric alpha value unless the exact generated name is present.
 func validatePDFAlphaReferences(content []byte) error {
-	tokens := pdfContentTokens(content)
+	return validatePDFAlphaReferenceTokens(pdfContentTokens(content))
+}
+
+func validatePDFAlphaReferenceTokens(tokens []string) error {
 	for index, token := range tokens {
 		if token != "gs" {
 			continue
@@ -2277,13 +2286,18 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
 		}
-		if err := validatePDFImageReferences(page.content, page.images); err != nil {
+		// Tokenize the content stream once. Image, font, and alpha validation
+		// plus alpha resource discovery all consume the same immutable tokens;
+		// repeated scans otherwise allocate and discard several full token
+		// slices for every page.
+		contentTokens := pdfContentTokens(page.content)
+		if err := validatePDFImageReferenceTokens(contentTokens, page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image reference on page %d: %w", pageIndex+1, err)
 		}
-		if err := validatePDFFontReferences(page.content, page.fonts); err != nil {
+		if err := validatePDFFontReferenceTokens(contentTokens, page.fonts); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF font reference on page %d: %w", pageIndex+1, err)
 		}
-		if err := validatePDFAlphaReferences(page.content); err != nil {
+		if err := validatePDFAlphaReferenceTokens(contentTokens); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF ExtGState reference on page %d: %w", pageIndex+1, err)
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
@@ -2338,7 +2352,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
-		alphaKeys := pdfAlphaKeys(page.content)
+		alphaKeys := pdfAlphaKeysFromTokens(contentTokens)
 		resources[pageIndex].alphas = make([]pdfAlphaReference, 0, len(alphaKeys))
 		for _, alpha := range alphaKeys {
 			object, ok := sharedAlphas[alpha]
@@ -3502,10 +3516,13 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 
 
 func pdfAlphaKeys(content []byte) []uint8 {
+	return pdfAlphaKeysFromTokens(pdfContentTokens(content))
+}
+
+func pdfAlphaKeysFromTokens(tokens []string) []uint8 {
 	// Alpha resource names encode a byte-sized value. A fixed bitmap avoids
 	// allocating a hash map and sorting its keys for every page.
 	var seen [256]bool
-	tokens := pdfContentTokens(content)
 	for index := 0; index+1 < len(tokens); index++ {
 		token := tokens[index]
 		if tokens[index+1] != "gs" || !strings.HasPrefix(token, "/GS") {
