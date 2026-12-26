@@ -2826,3 +2826,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Strengthened `render/svg_page_selection_test.go` to exercise the exported `RenderSVGPageSelection` API rather than its internal helper. The regression still checks both single-page selections against the corresponding full-render SVG bytes and now also checks a multi-page `2,1` selection returns the documents in the exact requested order with matching page-count metadata.
 - This covers the public API used by the CLI, including selected-page event isolation and output ordering. No renderer implementation change was needed.
 - The new assertions have not been run in this environment. Validate with `go test ./render -run '^TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks$' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4321 — PDF selected-page ordering with image soft masks (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the prior main revision, including the public SVG page-selection API and requested-order regression.
+- Extended `render/pdf_page_selection_test.go` to render the same clipped, sheared, two-page imagemask fixture with selection `2,1`. The test compares each output page content stream to the corresponding full-document page and verifies the decoded DeviceRGB image and DeviceGray soft-mask samples follow the requested reversed order.
+- This covers PDF page-tree ordering together with page-local image/SMask resource isolation; the production implementation already iterates parsed selection indices, so this increment strengthens regression protection without changing behavior.
+- The new test assertions have not been run in this environment. Validate with `go test ./render -run '^TestRenderPDFPageSelectionPreservesClippedShearedImageMasks$' -count=1`, then `go test ./... -json -timeout=300s`.
