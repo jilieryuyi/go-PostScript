@@ -10353,3 +10353,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated `appendPDFAlphaReferences` to count set bits in its fixed 256-entry bitmap and grow the destination once to the required capacity before appending. This retains the no-intermediate-slice design and ascending resource order while avoiding repeated slice growth for pages with multiple alpha values.
 - Commit: `2e309dc51699e81f426d187abd053feacede746c`.
 - Focused/full tests and `-benchmem` measurements after this follow-up remain pending.
+
+
+## 2026-12-26 — Increment 4331 direct PDF alpha-name parsing
+
+- User reports `go test ./... -json -timeout=300s` passes for Increment 4330.
+- Reviewed both `pdfAlphaKeysFromTokens` and `appendPDFAlphaReferences`: each previously converted every candidate `/GS...` token with `strconv.Atoi` and then allocated/formatted a canonical string with `fmt.Sprintf` for validation.
+- Added `parsePDFAlphaResourceName`, which validates the exact `/GS` prefix and three ASCII decimal digits directly, returning the bounded byte value without intermediate strings or numeric parser calls. Both token scans now share it.
+- Added table-driven coverage for `/GS000`, `/GS064`, `/GS255`, out-of-range and malformed names, and invalid prefixes/suffixes.
+- Commits: `2530d3917` (implementation), `9433d1391` (tests).
+- Focused/full tests and `-benchmem` measurements for this increment remain pending.
