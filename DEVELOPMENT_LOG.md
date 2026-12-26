@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4203: verify PDF page-local image XObject isolation
+
+- Added a two-page PDF integration regression with distinct 2×2 DeviceGray source images (all white on page one, all black on page two).
+- The test follows each page object's `/XObject /Im1` reference, validates the image object dictionary and declared stream length, decompresses the Flate stream, and compares exact sample bytes. This catches cross-page resource aliasing or incorrect resource payload association that a resource-name assertion would miss.
+- No production PDF serialization code changed because the existing page-local resource construction is present; this increment adds stronger external-output verification.
+- Committed test as `8d0cb76168e79e62f6f1f6151d4b857ad0635c70`.
+- Runtime validation is pending: this GitHub editing session cannot run `gofmt` or Go tests. Run the focused test, then `go test ./... -json -timeout=300s`.
+- Next: add decoded PDF soft-mask isolation coverage and measure the direct page-region resize benchmark.
+
 ## 2026-12-26 — Increment 4140: post-repair lexical integrity audit
 
 - Re-fetched the current main version of render/render_test.go after the reflected/sheared FontMatrix fixture repair.
