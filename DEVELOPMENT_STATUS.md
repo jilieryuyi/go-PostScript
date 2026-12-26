@@ -3248,3 +3248,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Root cause from the user's latest test output: the extracted PDF content stream formats each operator on its own line. Searching for ` f ` and ` BT ` therefore returned -1 even though the operators were present.
 - Updated both selected-page paint-order checks to match newline-delimited `f`, `/Im1 Do`, and `BT` tokens using direct byte offsets.
 - **Validation:** the user reported two failures before this fix. No post-fix test result is available.
+
+## Increment 4372 — PDF paint-order assertion robustness (2026-12-26)
+
+- **Status:** committed; awaiting user test run.
+- A second run still reports `vector=-1` and `text=-1` even though the diagnostic stream visibly includes the `f` and `BT` PDF operators. To eliminate newline and whitespace assumptions entirely, both assertions now search for the distinctive tokens `f`, `/Im1 Do`, and `BT` directly, then compare their byte offsets.
+- No production renderer changes were made. Full test suite status remains unverified after this commit.
