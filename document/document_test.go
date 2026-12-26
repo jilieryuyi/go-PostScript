@@ -806,7 +806,7 @@ func TestExtractPostScriptSupportsOutOfOrderDOSSections(t *testing.T) {
 }
 
 func FuzzExtractPostScriptDOSBinaryEPS(f *testing.F) {
-	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\nshowpage\\n")
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\nshowpage\n")
 	valid := makeDOSHeader(dosEPSHeaderSize, uint32(len(ps)), ps)
 	f.Add(valid)
 
