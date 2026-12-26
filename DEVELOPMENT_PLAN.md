@@ -1,3 +1,13 @@
+## Increment 4784 — cover mapped unknown glyphs in ashow/widthshow (2026-12-27)
+
+- [x] Add a regression for `AShow` where the middle byte of `ABC` is explicitly mapped to an unknown glyph name; verify all three source events remain recorded, the unknown glyph has zero advance and no pixels, neighboring origins and final cursor position are exact.
+- [x] Add the corresponding `WidthShow` regression with spacing applied to the unknown middle byte; verify it still receives the requested character displacement despite having zero glyph advance.
+- [x] Compare both output pixel buffers with a baseline that paints only the supported A and C glyphs at their expected origins, proving that the unknown event does not invent a visual glyph or shift the subsequent supported glyph incorrectly.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^(TestSpacingShowOperationsPreserveMappedUnknownGlyphAsZeroAdvance|TestAShowRejectsInvalidRunBeforePainting|TestWidthShowRejectsInvalidRunBeforePainting|TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance)$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The added tests exercise both sides of the encoding contract: unmapped input bytes must fail atomically, while explicitly mapped unknown glyph names are retained as nonpainting zero-advance text events. No test pass is claimed because Go execution is not available in the GitHub editing session.
+
 ## Increment 4783 — restore atomic rejection of unmapped bytes in ashow/widthshow (2026-12-27)
 
 - [x] Diagnose the two reported regressions: `AShow` and `WidthShow` relied only on `StringWidth`, which returns a zero advance for an unmapped encoding byte and therefore failed to reject the invalid run.
