@@ -22690,6 +22690,81 @@ func BenchmarkSharePDFPageImageSamplesDistinctAlpha(b *testing.B) {
 // a transformed rectangular clip, and a dashed corner stroke. It checks the
 // same document through the raster, SVG, and PDF backends so that clipping
 // cannot silently discard or rewrite the vector dash geometry.
+func TestRenderEPSAffineClosedDashSeamClipAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 48 40
+[1 0.25 0.5 1 2 0] concat
+2 setlinewidth
+1 setlinecap
+0 setlinejoin
+[3 2] 0 setdash
+newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath stroke
+%%EOF
+`)
+	clippedSource := []byte(strings.Replace(string(source),
+		"2 setlinewidth\n",
+		"2 setlinewidth\n5 3 5 5 rectclip\n",
+		1))
+	unclipped, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render unclipped affine closed dashed EPS stroke: %v", err)
+	}
+	clipped, _, err := Render(clippedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render clipped affine closed dashed EPS stroke: %v", err)
+	}
+	fullPixels, clippedPixels := unclipped.RGBA(), clipped.RGBA()
+	fullCount, clippedCount := 0, 0
+	for y := clippedPixels.Bounds().Min.Y; y < clippedPixels.Bounds().Max.Y; y++ {
+		for x := clippedPixels.Bounds().Min.X; x < clippedPixels.Bounds().Max.X; x++ {
+			full := fullPixels.RGBAAt(x, y).A != 0
+			got := clippedPixels.RGBAAt(x, y).A != 0
+			if full { fullCount++ }
+			if got {
+				clippedCount++
+				if !full {
+					t.Fatalf("clipped closed dash seam introduced pixel outside unclipped stroke at (%d,%d)", x, y)
+				}
+			}
+		}
+	}
+	if clippedCount == 0 || clippedCount >= fullCount {
+		t.Fatalf("affine seam clip retained %d pixels; want nonempty strict subset of %d", clippedCount, fullCount)
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(clippedSource, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG clipped affine closed dashed EPS stroke: %v", err)
+	}
+	svgSource := svg.String()
+	for _, fragment := range []string{"<clipPath", `clip-path="url(#`,
+		`stroke-linecap="round"`, `stroke-linejoin="miter"`,
+		"matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 2.000000000 40.000000000)"} {
+		if !strings.Contains(svgSource, fragment) {
+			t.Errorf("SVG omitted closed-seam affine clip fragment %q: %s", fragment, svgSource)
+		}
+	}
+	if strings.Contains(svgSource, "stroke-dasharray=") {
+		t.Errorf("SVG delegated clipped affine closed dash to native dash styling: %s", svgSource)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(clippedSource, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF clipped affine closed dashed EPS stroke: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF clipped affine closed-seam operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "W", "n") ||
+		!containsOperatorSequence(operators, "1.000000", "-0.250000", "0.500000", "-1.000000", "2.000000", "40.000000", "cm") {
+		t.Errorf("PDF omitted affine clip or EPS transform around closed dash seam: %v", operators)
+	}
+	if strings.Contains(pdf.String(), "[3.000000 2.000000] 0.000000 d") {
+		t.Errorf("PDF delegated clipped affine closed dash to native dash styling: %s", pdf.String())
+	}
+}
+
 func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	makeSource := func(withClip bool) []byte {
 		clip := ""
