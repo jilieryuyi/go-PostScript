@@ -259,6 +259,25 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 		t.Fatalf("PNG fixture red/non-red painted pixels = %d/%d; want every painted pixel to match the EPS red stroke", redPainted, nonRedPainted)
 	}
 
+	// The first two dash runs must paint while the intervening dash gap stays
+	// transparent. These interior samples avoid antialiased stroke boundaries.
+	for _, point := range []image.Point{{X: 6, Y: 22}, {X: 11, Y: 20}} {
+		pixel := color.RGBAModel.Convert(decoded.At(point.X, point.Y)).(color.RGBA)
+		if pixel != (color.RGBA{R: 255, A: 255}) {
+			t.Errorf("PNG fixture dash sample at %v = %+v; want opaque red", point, pixel)
+		}
+	}
+	gap := color.RGBAModel.Convert(decoded.At(8, 21)).(color.RGBA)
+	if gap.A != 0 {
+		t.Errorf("PNG fixture dash-gap sample = %+v; want transparent", gap)
+	}
+	// The source stroke continues beyond the x=22 clipping edge. This sample
+	// lies on that continuation and must be removed by the transformed clip.
+	clipped := color.RGBAModel.Convert(decoded.At(28, 11)).(color.RGBA)
+	if clipped.A != 0 {
+		t.Errorf("PNG fixture clipped-stroke sample = %+v; want transparent", clipped)
+	}
+
 	var jpegOutput bytes.Buffer
 	if _, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{}); err != nil {
 		t.Fatalf("RenderJPEG: %v", err)
