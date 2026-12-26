@@ -4617,3 +4617,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Raster joins now derive geometry in user space and apply the CTM; round joins use inverse-mapped pixel coverage.
 - Regression test added for miter, round, and bevel joins under non-uniform scale.
 - **Not yet validated by execution:** full Go tests and gofmt remain pending in a Go-capable environment. User's previous full-suite pass predates this change.
+
+
+## Increment 4551 — affine raster regression fixes (2026-12-27)
+
+- Corrected the graphics-state restore test's negative pixel sample. The saved 2x CTM and 3-unit user-space stroke yield a 6-device-pixel width; the previous y=8 sample was within the legitimate stroke footprint. The negative sample is now y=9.
+- Added a half-device-pixel minimum radius for affine raster strokes whose transformed normal width is subpixel. The adjustment is only applied when the computed finite radius is representable; vector operation snapshots and SVG/PDF user-space stroke widths remain unchanged.
+- Increased the reflected/nonuniform EPS round-cap/join fixture to a 4-unit stroke so round-vs-butt differences can be sampled at the current integer pixel grid.
+- **Status: COMMITTED; VALIDATION PENDING.** This GitHub editing session cannot execute the repository's Go test suite. No test-pass claim is made.
+- **Next:** run the two focused graphics regressions and the focused reflected EPS backend regression, then `go test ./... -json -timeout=300s` and `go vet ./...`. If the EPS raster comparison still fails, inspect decoded pixel coordinates before changing stroke semantics.

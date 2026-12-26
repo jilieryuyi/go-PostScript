@@ -1874,7 +1874,10 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 		normalX, normalY := -dy/length, dx/length
 		normalScale := math.Hypot(matrix.A*normalX+matrix.C*normalY, matrix.B*normalX+matrix.D*normalY)
 		if normalScale > 0 && finite(normalScale) && radius*normalScale < 0.5 {
-			radius = 0.5000001 / normalScale
+			minimumRadius := 0.5000001 / normalScale
+			if finite(minimumRadius) {
+				radius = minimumRadius
+			}
 		}
 	}
 	extension := 0.0

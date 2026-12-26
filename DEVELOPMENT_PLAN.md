@@ -1,6 +1,6 @@
 # go-PostScript Development Plan
 
-Last reconciled: 2026-12-26
+Last reconciled: 2026-12-27
 
 ## Product objective
 
