@@ -1290,6 +1290,8 @@ func (s *State) RectClipMany(rectangles [][4]float64) error {
 	}
 	// An empty rectangle array is an empty clipping region, not a no-op.
 	s.clipPaths = append(s.clipPaths, ClipRegion{Path: path, Rule: ClipNonZero})
+	// PLRM rectclip has an implicit newpath after updating the clipping path.
+	s.NewPath()
 	return nil
 }
 
