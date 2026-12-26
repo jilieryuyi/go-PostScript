@@ -31150,3 +31150,20 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Scope:** This adds property-oriented fuzz coverage without changing selector behavior or its public syntax.
+
+
+## 2026-12-27 — Increment 4736 seed-corpus validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing the page-selection fuzz target.
+- [x] Record that the normal Go test run executes the fuzz target's seed corpus; this is not equivalent to a timed fuzz campaign.
+- [ ] Run a bounded fuzz campaign and `go vet ./...` separately.
+- **Status: SEED-CORPUS TEST-VALIDATED (USER-REPORTED); extended fuzzing and static validation remain open.**
+
+
+## Increment 4737 — fuzz ordered expansion and page-count validation
+
+- [x] Extend the parser fuzz target to compare bounded `indices` expansions with a simple caller-order reference implementation.
+- [x] Assert that a selection validates at its maximum page and is rejected when the supplied document page count is smaller.
+- [x] Bound expansion checks to selectors whose maximum page is at most 64, avoiding unbounded allocations for fuzz-generated inputs.
+- [ ] Run the full suite on this exact revision, a bounded fuzz campaign, gofmt, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
