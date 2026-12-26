@@ -3205,3 +3205,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - PDF stream parsing is scoped to the selected page's content object, avoiding accidental inspection of an earlier compressed image XObject stream.
 - Follow-up source review corrected escaped PDF object and stream delimiters in the regression test; execution remains pending.
+
+## Increment 4367 — selected final undelivered page (2026-12-26)
+
+- **Status:** cross-backend regression test committed; execution pending.
+- Added a three-page fixture with two explicit `showpage` calls and a final painted page left undelivered.
+- PNG/JPEG selected output is compared byte-for-byte with the last full-render page.
+- SVG selected output is compared byte-for-byte with the last full-render document and checked for unique glyph and vector/image/text order.
+- PDF selected output checks one-page structure, one page-local image XObject, unique trailing-page glyph, and vector/image/text order in the referenced content stream.
+- **Validation:** the user reported the full suite passing before this increment; this is not a test result for the new code.
+- **Next:** run the focused test and full suite; then probe trailing state-only/blank content and final page resource cleanup.
