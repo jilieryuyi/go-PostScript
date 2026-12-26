@@ -168,3 +168,12 @@
 - Exercise nested graphics-state saves, a failed transformed-coordinate rectangle operation, and successive restores; assert path and stack-depth semantics.
 - Acceptance: focused graphics tests and `go test ./... -json -timeout=300s`.
 - Follow-up: add VM-level nested `gsave`/`grestore` failure coverage and cross-backend negative-dimension output comparisons for raster, SVG, and PDF.
+
+
+## Increment 4350 — VM compile fix and nested restore coverage
+
+- Confirm the VM test compile failures reported for `PaintOperations` and `NewArray([]object.Object)` are resolved by using the existing `Operations()` and `ArrayFrom` APIs.
+- Add VM-level nested `gsave`/`grestore` regression coverage for failed `rectfill` and `rectstroke` operations after transformed-coordinate overflow.
+- Assert `rangecheck`, unconsumed operands, unchanged current path and save depth, and correct CTM/path restoration after both restores.
+- Acceptance: focused VM tests and `go test ./... -json -timeout=300s`.
+- Follow-up: exercise negative-dimension rectangle paths through source interpretation and compare raster, SVG, and PDF backend geometry.
