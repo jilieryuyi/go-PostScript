@@ -2057,3 +2057,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This closes a transformed RGB gap: existing affine image-matrix tests primarily use grayscale samples, while the new fixture uses distinct red/green/blue/yellow pixels so channel order and rotation are observable.
 - User-reported `go test ./... -json -timeout=300s` passed on main at d89064cdea75982bd96a302c5a552563da526cbd before this regression was added. The new test and latest full suite remain unvalidated.
 - Next: extend the same sample-level parity to sheared/nonuniform RGB matrices and check PDF/SVG transform composition.
+
+
+## Increment 4611 — sheared/non-uniform chunky RGB parity
+
+- Add `TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends` using distinct red, green, blue, and yellow source pixels under the affine matrix `[2 0.5 1 3 0 0]`.
+- Verify PNG/JPEG raster bounds and per-pixel codec consistency; decode the SVG embedded PNG and compare its opaque source-order RGB samples; verify the SVG affine matrix; decode the PDF DeviceRGB stream and verify source-order samples plus the composed PDF image matrix.
+- This extends transformed-image coverage from grayscale-only shear/non-uniform fixtures and quarter-turn RGB fixtures to a colored, sheared, non-uniform image.
+- User-reported `go test ./... -json -timeout=300s` passed on main at `59421a9fa436ff812f213b94ee6f0c2d33890c84`, validating Increment 4610. The new regression and latest full suite remain unvalidated.
+- Next: use the new fixture's test result to correct any mismatched matrix or sample mapping, then cover reflected/non-uniform RGB image transforms.
