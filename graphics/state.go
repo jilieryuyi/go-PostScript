@@ -362,7 +362,7 @@ func (s *State) LineJoin() int {
 	return s.lineJoin
 }
 
-// SetMiterLimit sets the maximum miter length as a multiple of the line width.
+// SetMiterLimit sets the maximum miter length as a multiple of the stroke half-width.
 func (s *State) SetMiterLimit(limit float64) error {
 	if s == nil { return ErrNilSurface }
 	if !finite(limit) || limit <= 0 { return ErrInvalidMiterLimit }
