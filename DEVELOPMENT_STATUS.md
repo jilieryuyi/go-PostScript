@@ -1,3 +1,10 @@
+## Increment 4658 — affine closed-subpath seam join regression (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passes on the revision containing Increments 4656/4657.
+- Added `TestRasterAffineClosedPathMiterJoinsAtSubpathSeam` for non-uniform shear and reflected shear. It compares a closed triangle with an otherwise identical explicitly returned open path and samples a pixel in the first-vertex miter wedge. The pixel must be absent for the open path and present only when `ClosePath` creates the seam join.
+- This targets a distinct path-topology branch in `strokeSubpath` (the two joins emitted for a closed subpath) not exercised by the previous open-polyline miter tests.
+- New test pending validation. No Go test, gofmt, race, fuzz, or vet execution was available in this GitHub-only session.
+
 ## Increment 4657 — end-to-end affine miter threshold coverage (2026-12-27)
 
 - Extended `TestVectorBackendsPreserveMiterLimitUnderAffineCTMs` to exercise both sides of the fixture's miter threshold: limit 1.2 (bevel fallback) and limit 2 (permitted miter), alongside the default limit 10.
