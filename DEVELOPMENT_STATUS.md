@@ -2834,3 +2834,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended `render/pdf_page_selection_test.go` to render the same clipped, sheared, two-page imagemask fixture with selection `2,1`. The test compares each output page content stream to the corresponding full-document page and verifies the decoded DeviceRGB image and DeviceGray soft-mask samples follow the requested reversed order.
 - This covers PDF page-tree ordering together with page-local image/SMask resource isolation; the production implementation already iterates parsed selection indices, so this increment strengthens regression protection without changing behavior.
 - The new test assertions have not been run in this environment. Validate with `go test ./render -run '^TestRenderPDFPageSelectionPreservesClippedShearedImageMasks$' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4322 — selected raster parity for final undelivered pages (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the previous main revision, including reversed PDF page selection with page-local image soft masks.
+- Added `TestSelectedRasterPagesMatchFullRenderWithFinalUndeliveredPage` to cover a two-page PS document where page 1 ends with `showpage` and page 2 is delivered only when execution finishes. The test compares selected PNG/JPEG bytes against full-render output for selections `1`, `2`, and `2,1`, with explicit output dimensions, and verifies output page counts and ordering.
+- This closes a gap between existing full-render final-page coverage and selected raster APIs: the latter must preserve the final undelivered page as well as ordinary showpage-delivered pages.
+- The new test has not been run in this environment. Validate with `go test ./render -run '^TestSelectedRasterPagesMatchFullRenderWithFinalUndeliveredPage$' -count=1`, then `go test ./... -json -timeout=300s`.
