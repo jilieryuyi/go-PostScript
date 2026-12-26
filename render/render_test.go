@@ -2894,7 +2894,7 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 24 10\n2 1 scale [2 2] 0 setdash newpath 1 4 moveto 11 4 lineto stroke\n")
 	var svg bytes.Buffer
 	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(svg.String(),`M 2.000000 6.000000 L 6.000000 6.000000 M 10.000000 6.000000 L 14.000000 6.000000`) { t.Fatalf("SVG dash runs ignored nonuniform CTM: %s",svg.String()) }
+	if !strings.Contains(svg.String(),`d="M 1.000000 4.000000 L 3.000000 4.000000 M 5.000000 4.000000 L 7.000000 4.000000 M 9.000000 4.000000 L 11.000000 4.000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if !strings.Contains(pdf.String(),"2.000000 6.000000 m\n6.000000 6.000000 l\n10.000000 6.000000 m\n14.000000 6.000000 l") { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
@@ -12385,7 +12385,8 @@ func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	if !strings.Contains(svg, "viewBox=\"0 0 100 50\"") ||
-		!strings.Contains(svg, "d=\"M 0.000000 50.000000 L 100.000000 0.000000\"") ||
+		!strings.Contains(svg, "d=\"M 10.000000 20.000000 L 110.000000 70.000000\"") ||
+		!strings.Contains(svg, "transform=\"matrix(1.000000000 0.000000000 0.000000000 -1.000000000 -10.000000000 70.000000000)\"") ||
 		!strings.Contains(svg, "stroke=\"#000000\"") {
 		t.Fatalf("SVG does not preserve normalized non-square EPS geometry: %s", svg)
 	}
