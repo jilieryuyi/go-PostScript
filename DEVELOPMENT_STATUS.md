@@ -2870,3 +2870,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** FIXTURE CORRECTED; VALIDATION PENDING.
 - Unique benchmark pages now cover alpha keys 0 through 255 without modulo collisions; shared pages still reuse alpha 128.
 - No Go execution available in this session; user-provided prior full-suite pass does not validate this change.
+
+
+## Increment 4453 — SVG winding-rule validation
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Added explicit nonzero/even-odd conversion and invalid-enum rejection for vector fills and clipping rules across vector, text, and image events.
+- The user's reported full-suite pass predates this change. Focused and complete tests remain to be run.
