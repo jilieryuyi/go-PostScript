@@ -6743,7 +6743,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - SVG image serialization now reuses `validPDFRGBAPixelBuffer` before passing an `image.RGBA` to the PNG encoder. This rejects empty, undersized-stride, truncated, and otherwise invalid pixel storage consistently with the PDF raster path, rather than risking malformed reads or a panic in downstream image encoding.
 - Added `TestRenderSVGRejectsInvalidImagePixelBuffers` for a stride shorter than the row, truncated pixel storage, and negative stride.
-- Implementation commit: aedcdbb317345925b6eb44d02b0647324ceb0538 (completed condition in a follow-up commit 8b pending).
+- Implementation commit: aedcdbb317345925b6eb44d02b0647324ceb0538 (the immediately preceding edit was corrected before proceeding; this is the complete validation condition).
 - Test commit: 7e67b8bd032616e7cf09585b98419667e3b10c94.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. The new SVG validation and regression test have not been run here; run gofmt and focused SVG image tests, followed by the full suite.
 - Next: audit the other output encoders for consistent validation of image payload dimensions and storage before encoding.
