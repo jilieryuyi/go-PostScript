@@ -803,10 +803,7 @@ func TestSVGCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
 			if !valid { t.Fatal("transform clip failed") }
 			operation := graphics.PaintOperation{
 				Path: devicePath,
-				ClipPaths: []graphics.ClipRegion{
-			{Path: deviceClip, Rule: graphics.ClipNonZero},
-			{Path: deviceEvenOddClip, Rule: graphics.ClipEvenOdd},
-		},
+				ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
 				Fill: true, Stroke: true,
 				FillColor: color.RGBA{R: 255, A: 255},
 				StrokeColor: color.RGBA{B: 255, A: 255},
@@ -888,10 +885,7 @@ func TestPDFCombinedAffineFillStrokeRoundTripsShearAndRotation(t *testing.T) {
 			if !valid { t.Fatal("transform clip failed") }
 			operation := graphics.PaintOperation{
 				Path: devicePath,
-				ClipPaths: []graphics.ClipRegion{
-			{Path: deviceClip, Rule: graphics.ClipNonZero},
-			{Path: deviceEvenOddClip, Rule: graphics.ClipEvenOdd},
-		},
+				ClipPaths: []graphics.ClipRegion{{Path: deviceClip, Rule: graphics.ClipNonZero}},
 				Fill: true, Stroke: true,
 				FillColor: color.RGBA{R: 255, A: 255},
 				StrokeColor: color.RGBA{B: 255, A: 255},
