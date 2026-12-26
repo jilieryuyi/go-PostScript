@@ -149,8 +149,10 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 }
 
 
+// pdfVectorPage contains only serialized page data and canonical resources.
+// Paint-event snapshots are converted at showpage delivery and must not be
+// retained here, so completed pages cannot keep the interpreter's source graph alive.
 type pdfVectorPage struct {
-	events []paintEvent
 	content []byte
 	fonts map[string]pdfFontResource
 	images []pdfImageResource
