@@ -2484,3 +2484,13 @@
 - **Commit:** `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
 - **Validation:** user reports the full Go suite passes after Increments 4263–4264. The result is user-reported; no independent local Go execution was available in this editing session.
 - **Next:** validate both packed Decode regressions before changing production image decoding code.
+
+
+## Increment 4265 — 4-bit DeviceRGB odd-width row padding
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Coverage:** 3×2 DeviceRGB, 4-bit samples, nine nibbles per row, independent byte-aligned rows, and distinct channel Decode intervals (including reversed blue).
+- **Backends:** exact PNG/SVG pixels, JPEG tolerance, and exact PDF DeviceRGB decoded samples.
+- **Commit:** `8292e6aed32c6ffe611419e119bde877389638b7`.
+- **Validation:** not run here. Run gofmt, focused test, and full suite.
+- **Baseline:** user reports Increments 4263–4264 pass with `go test ./... -json -timeout=300s`.
