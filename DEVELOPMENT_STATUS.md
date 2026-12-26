@@ -1,3 +1,13 @@
+## Increment 4524 — correct page-transform regression expectations (2026-12-26)
+
+- **Status:** three reported regression assertions reconciled with the emitted affine transform model; execution pending.
+- `TestPDFAffineStrokeComposesWithPageTransform`: corrected the expected PDF `cm` operand sequence to all six affine coefficients. The actual page matrix is `2 0 0 -2 10 60 cm`; the old expected string omitted the third coefficient and was not a valid six-operand PDF matrix. The test still asserts page transform precedes the nested stroke CTM and that stroke path coordinates remain local.
+- `TestRenderVectorBackendsPreserveRectStrokeMatrix`: updated the SVG expectation to the actual composed page/rectstroke matrix `matrix(2 0 0 -2 0 20)`, retaining the user-space stroke width of 1. The plain rectstroke case must not acquire this optional matrix.
+- `TestVectorBackendsPreserveStrokeDashAcrossShowPage`: corrected SVG path expectations to retain PostScript user-space Y values (page 1 y=8, page 2 y=4), with the page matrix performing the Y inversion. The prior test expected already-inverted path coordinates and then also applied the SVG transform.
+- Test commits: `b64a1a99ea199d7ce5f2344c314f03e581abd0b9` and the follow-up comment clarification.
+- **Validation:** no local Go test/vet execution is available here. Check GitHub Actions before claiming a result. The three supplied failures are test-expectation mismatches in the current logs; no renderer implementation was changed in this increment.
+- **Next:** run these three focused tests and the full suite against the exact latest main SHA; inspect actual PDF/SVG rendering in independent viewers, then proceed to any remaining functional failures.
+
 ## Increment 4523 — identify stale PDF regression test output (2026-12-26)
 
 - **Finding:** the newly supplied six-failure report is not from the current `main` test source. It reproduces the pre-Increment-4522 assertions verbatim.
