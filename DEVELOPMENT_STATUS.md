@@ -1,3 +1,12 @@
+## Increment 4521 — bound per-branch CI queue growth (2026-12-26)
+
+- **Status:** CI workflow concurrency policy updated; validation pending.
+- Inspection of the GitHub Actions API found the latest 100 workflow runs for `main` all still in `queued` state, including runs for source commits `c1a4a703`, `b0ae6867` and `818c4e8e`. No job had started, so this is hosted-runner scheduling/capacity blockage, not a test result.
+- The previous concurrency group included `github.sha`, allowing every rapid direct-to-main commit to create a separate queue entry. Changed `.github/workflows/ci.yml` to use one concurrency group per branch with `cancel-in-progress: false`: an active run is allowed to finish, while GitHub retains only the newest pending run for that branch instead of accumulating every intermediate revision.
+- Commit: `ddd314fdcf86aefd3a483e23973141b8e7051fe6`.
+- **Validation:** workflow YAML and the current Actions run states were inspected through GitHub. No Go test, vet, race, or fuzz result is available because hosted jobs have not started and this environment has no local Go workspace.
+- **Next:** wait for the latest branch-head CI run to be scheduled; then use its test output to resolve any actual remaining failures. Do not treat queued runs as passing or failing tests.
+
 ## Increment 4520 — reconcile SVG affine geometry and page-local clip IDs (2026-12-26)
 
 - **Status:** SVG clip-ID compatibility fix and affine-output regression corrections committed; execution pending.
