@@ -1,3 +1,11 @@
+## Increment 4270 — fix malformed EPS fixture line endings in chunky RGB regression (2026-12-26)
+
+- **Reported failure:** `TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends` failed before image decoding with `document has no usable page bounds`.
+- **Root cause:** the test constructed the EPS fixture with Go string literals containing a double-escaped newline (`\\\\n` in source), so the DSC BoundingBox was not at the start of a physical line and the document parser correctly found no usable bounds.
+- **Fix:** changed only the fixture's PostScript/EPS line separators to actual Go newline escapes. No renderer or DSC production behavior was changed.
+- **Validation:** not executable in the GitHub editing environment. Run the focused test first, then `go test ./... -json -timeout=300s`.
+- **Next:** if this fixture passes, inspect pixel-level assertions for any genuine one-bit Decode/backend issue; retain the cross-backend test as a regression.
+
 ## Increment 4269 — add a shared PS/EPS conversion CLI (2026-12-26)
 
 - **Product priority:** conversion usability and real-document fidelity take precedence over completing unrelated PostScript LanguageLevel checklists. Go statement coverage remains a long-term objective, not a feature gate.
