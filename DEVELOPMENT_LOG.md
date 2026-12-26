@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4492: validate quiet consolidated test script
+
+- User ran `bash test.sh` on Go 1.26.4 and reported all six stages passing: full package tests, `go vet`, raster PDF benchmarks, resize benchmarks, PDF raster validation benchmarks, and Vector PDF resource benchmarks.
+- Reported total runtime: 119 seconds.
+- This is the first user-reported end-to-end runtime validation of the quiet script introduced in Increment 4491. It also confirms the PDF object-validation benchmark fix and that the previously skipped Vector PDF benchmark group completes.
+- No source code changed in this increment; the result is recorded as validation evidence.
+
 ## 2026-12-26 — Increment 4491: quiet consolidated test script output
 
 - Changed the root `test.sh` so each correctness, vet, and benchmark command writes to a temporary log instead of flooding the console on success.
