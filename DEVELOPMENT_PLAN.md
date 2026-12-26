@@ -28,3 +28,10 @@
 - Selected raster execution must use the same document-wide CTM scale as full-document execution; per-selection scaling changes sampling phase for fractional page origins.
 - Continue restricting allocated surface bounds to selected page boxes and align them to the full document raster grid.
 - Regression acceptance: `TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins` passes byte-for-byte, and `TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes` still succeeds under its tight MaxPixels budget.
+
+
+## Increment 4322 — selected raster parity for final undelivered pages
+
+- Extend selected PNG/JPEG regression coverage to include the final PostScript page delivered at interpreter exit without a trailing `showpage`.
+- Compare individual and reversed multi-page selections against the corresponding full-render encoded pages, including explicit raster dimensions.
+- Acceptance: focused final-page selection test and the complete Go test suite.
