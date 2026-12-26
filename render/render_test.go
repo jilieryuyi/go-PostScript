@@ -9988,40 +9988,57 @@ func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 
 func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 	const width, height, pageCount = 256, 256, 4
-	surfaces := make([]*raster.Surface, pageCount)
-	for pageIndex := range surfaces {
-		surface, err := raster.NewSurface(width, height)
-		if err != nil {
-			b.Fatal(err)
-		}
-		pixels := surface.RGBA().Pix
-		for y := 0; y < height; y++ {
-			for x := 0; x < width; x++ {
-				offset := y*surface.RGBA().Stride + x*4
-				alpha := byte(255)
-				if pageIndex%2 == 1 {
-					alpha = byte(160 + (x+y)%96)
+	for _, test := range []struct {
+		name       string
+		uniquePage bool
+	}{
+		{name: "repeated-pages"},
+		{name: "unique-pages", uniquePage: true},
+	} {
+		b.Run(test.name, func(b *testing.B) {
+			surfaces := make([]*raster.Surface, pageCount)
+			for pageIndex := range surfaces {
+				surface, err := raster.NewSurface(width, height)
+				if err != nil {
+					b.Fatal(err)
 				}
-				pixels[offset] = byte((x*17 + pageIndex*13) % (int(alpha) + 1))
-				pixels[offset+1] = byte((y*29 + pageIndex*7) % (int(alpha) + 1))
-				pixels[offset+2] = byte((x+y*3 + pageIndex*19) % (int(alpha) + 1))
-				pixels[offset+3] = alpha
+				pixels := surface.RGBA().Pix
+				variant := 0
+				if test.uniquePage {
+					variant = pageIndex
+				}
+				for y := 0; y < height; y++ {
+					for x := 0; x < width; x++ {
+						offset := y*surface.RGBA().Stride + x*4
+						alpha := byte(255)
+						if (x+y+variant)%3 == 0 {
+							alpha = byte(160 + (x+y+variant)%96)
+						}
+						pixels[offset] = byte((x*17 + variant*13) % (int(alpha) + 1))
+						pixels[offset+1] = byte((y*29 + variant*7) % (int(alpha) + 1))
+						pixels[offset+2] = byte((x+y*3 + variant*19) % (int(alpha) + 1))
+						pixels[offset+3] = alpha
+					}
+				}
+				surfaces[pageIndex] = surface
 			}
-		}
-		surfaces[pageIndex] = surface
-	}
 
-	b.ReportAllocs()
-	b.SetBytes(int64(pageCount * width * height * 4))
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
-		if err != nil {
-			b.Fatal(err)
-		}
-		if len(pdf) == 0 {
-			b.Fatal("buildRasterPagesPDF returned an empty document")
-		}
+			b.ReportAllocs()
+			b.SetBytes(int64(pageCount * width * height * 4))
+			b.ResetTimer()
+			var outputBytes int
+			for i := 0; i < b.N; i++ {
+				pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if len(pdf) == 0 {
+					b.Fatal("buildRasterPagesPDF returned an empty document")
+				}
+				outputBytes = len(pdf)
+			}
+			b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
+		})
 	}
 }
 
