@@ -6897,3 +6897,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reports go test ./... -json -timeout=300s passed on the preceding revision. Increment 4299 has not been run here. Run gofmt -w render/selection.go render/render.go render/svg.go render/render_test.go, go test ./render -run 'PageSelection' -count=1, then the full suite.
 - Scope note: unselected pages are still interpreted on the shared canvas; this increment avoids per-page raster snapshots and output encoding/serialization, not the cost of executing PostScript operators.
 - Next: add memory/benchmark coverage for large multi-page inputs and inspect page-local graphics/resource reset semantics across skipped showpage boundaries.
+
+
+## Increment 4300 — filter PDF resources early and verify skipped-page isolation (2026-12-26)
+
+- Moved PDF page selection into the `showpage` delivery callback. Unselected pages no longer retain ordered paint-event snapshots or undergo PDF content/font/image resource extraction. The interpreter still executes all PostScript operators, and every page still resets its paint-operation list and shared raster surface at the page boundary.
+- PDF selection validates the final delivered page count before writing, retains requested order, and only builds page-local PDF resources for selected pages.
+- Added an end-to-end raster/SVG regression: selecting the second page after an unselected clipped RGB-image page must produce byte-identical PNG and SVG output to the second page of an unfiltered full render.
+- Added `BenchmarkRenderPNGPageSelectionMultiPage` comparing all-page output with last-page-only selection on a twelve-page input, reporting allocations.
+- Existing PDF page-selection resource tests exercise page-specific fonts, images, glyphs, and page bounds for both selected page positions.
+- Implementation/test commits are recorded in DEVELOPMENT_STATUS.md. Validation: user reports the full suite passed on the preceding revision; this increment has not been executed in this environment. Run gofmt -w render/pdf.go render/render_test.go, go test ./render -run 'PageSelection|SkippedImagePage' -count=1, go test ./render -run '^$' -bench BenchmarkRenderPNGPageSelectionMultiPage -benchmem, then go test ./... -json -timeout=300s.
+- Next: investigate the shared canvas allocation cost and whether page-bound expansion can be safely replaced by selected-page region allocation without changing PostScript execution coordinates or clipping.
