@@ -10277,3 +10277,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing render tests already cover writer errors, short writes, and JPEG decoding; no redundant test file or duplicate fixture was added.
 - Commit: `befb9f252072196681d85e60b4d759a69e46d755`.
 - Validation not run in this editing environment (no Go execution); request a fresh local focused test and full-suite run. CI ignored.
+
+
+## 2026-12-26 — Increment 4323 PNG short-write regression fix
+
+- Addressed the reported `TestRenderRasterBackendsReportShortWrites` failure. `png.Encode` can return nil when a destination violates the `io.Writer` contract by returning a short count with nil error.
+- `raster.Surface.EncodePNG` now passes a small adapter to `png.Encode`; the adapter converts `n < len(p), err == nil` into `io.ErrShortWrite` and preserves explicit writer errors.
+- The existing render-level regression test already exercises this exact behavior, so no duplicate test was added.
+- Commit: `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
+- Tests not run in this editing environment; the reported full-suite failure is not yet claimed resolved by execution.
