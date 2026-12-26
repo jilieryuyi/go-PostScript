@@ -2272,3 +2272,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This complements existing path-point and cubic-control-point detachment checks and directly covers the additional mutable slice copied by the vector accessor.
 - **Status: COMMITTED; VALIDATION PENDING** on the new HEAD. The user-reported full-suite pass predates this additional test and is not attributed to it.
 - Next: run the focused graphics regression and full suite; then continue renderer-level parity work only where existing fixtures expose a concrete gap.
+
+
+## Increment 4632 validation — 2026-12-27
+
+- User reports `go test ./... -json -timeout=300s` passes after the Increment 4632 dash-snapshot regression was committed.
+- **Increment 4632: COMPLETED (user-reported full-suite pass).**
+- The extended vector paint regression verifies that a caller cannot mutate the retained dash pattern through an `Operations()` result.
+- Validation provenance: user-reported; no independent Go test execution is claimed in this session.
+
+## Increment 4633 — paint snapshot reset lifecycle (2026-12-27)
+
+- Added `TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence` in the existing `graphics/state_test.go`.
+- The test seeds all three retained paint snapshot collections, resets them, checks the current CTM remains unchanged, and verifies the next recorded vector paint uses the preserved global sequence.
+- **Status: COMMITTED; VALIDATION PENDING** on the new HEAD.
+- Next: run the focused reset lifecycle test and full suite; continue auditing page-boundary snapshot lifecycle only against concrete behavioral gaps.
