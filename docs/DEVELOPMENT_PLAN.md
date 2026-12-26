@@ -11715,3 +11715,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation blocker:** latest user report still shows Go build-cache writes failing on the full `E:\\go-build` volume, with zero test cases executed/failed.
 - **Commits:** `6d5c2f085`, `ffb15a0be`.
 - **Limit:** this is numeric hardening of the existing scalar approximation, not exact anisotropic pen geometry. Exact affine pen outlines remain open work.
+
+
+### Increment 4511 — avoid intermediate overflow in extreme rectstroke width products
+
+- [x] Compute normalized determinant and final line width without requiring the standalone matrix pen scale to fit in float64.
+- [x] Use binary mantissa/exponent composition for line width × matrix scale × normalized determinant scale.
+- [x] Add regression for near-MaxFloat64 matrix coefficients combined with a 1e-308 line width, where the final width remains finite.
+- [ ] Await GitHub Actions run `51949954013` for implementation commit `9046f2e`; it is queued, not passed.
+- [ ] Run focused rectstroke tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` after freeing or relocating the Go build cache.
+- **Environment:** latest user test report remains blocked by insufficient space on `E:\\go-build`, with zero tests executed/failed.
+- **Commits:** `9046f2e`, `f037308`.
+- **Next feature area:** exact or better affine stroke handling in SVG/PDF under anisotropic scale and shear; scalar geometric-mean width is still an approximation.
