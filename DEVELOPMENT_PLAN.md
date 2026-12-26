@@ -710,3 +710,11 @@
 - Repaired the soft-mask diagnostic fixture to use real zlib-compressed RGB and alpha payloads, matching /Length values, and matching source sample metadata. This ensures malformed /SMask mutations reach the intended soft-mask diagnostic instead of failing earlier at sample decoding.
 - Kept the diagnostic ExtGState opacity consistent with the half-alpha fixture.
 - The reported failures were not reproduced by running Go tests in this environment; rerun the full suite to verify all nine reported failures and any additional regressions.
+
+
+## Increment 4421 — bound PDF image stream decompression
+
+- Bound FlateDecode expansion during PDF image and soft-mask validation to the exact sample count declared by the corresponding image resource, reading at most one extra byte to detect oversized output.
+- Reject truncated decoded samples, oversized expansion, and trailing compressed bytes while preserving exact byte-for-byte sample comparison.
+- Add focused cases for exact, oversized, undersized, and trailing-data payloads in the existing PDF resource-sharing test module.
+- This is a validation/resource-safety hardening change; it does not expand the advertised PS/EPS format or language support matrix. The GitHub editing environment cannot execute Go tests, so the focused test and full Go suite must be run locally against the resulting main commit before this increment is marked validated.
