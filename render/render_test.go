@@ -4445,6 +4445,16 @@ func TestRenderEPSChunkyColorImageRowsAcrossBackends(t *testing.T) {
 			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != want {
 				t.Errorf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, want)
 			}
+			// SVG keeps PostScript image-space row order, while the raster
+			// canvas flips Y. Compare corresponding source/device pixels
+			// explicitly and retain alpha in the cross-backend assertion.
+			rasterY := len(rasterRows) - 1 - y
+			rasterPixel := color.NRGBAModel.Convert(decodedPNG.At(x, rasterY)).(color.NRGBA)
+			svgPixel := color.NRGBAModel.Convert(svgImage.At(x, y)).(color.NRGBA)
+			if svgPixel != rasterPixel {
+				t.Errorf("SVG embedded RGB pixel (%d,%d) = %+v; corresponding PNG raster pixel (%d,%d) = %+v",
+					x, y, svgPixel, x, rasterY, rasterPixel)
+			}
 		}
 	}
 
