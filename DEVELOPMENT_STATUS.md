@@ -3383,3 +3383,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reports `go test ./... -json -timeout=300s` passes after the Dore tree fixture and rotated-CTM test corrections.
 - Added `TestRenderRectStrokePreservesDashPatternAcrossBackends`: exercises `[3 2] 0 setdash` with `rectstroke`, checks raster on/off samples on a rectangle edge, and verifies SVG/PDF contain expanded dash runs rather than native dash-array operators.
 - Source is committed; this new regression has not yet been executed in this environment. The reported full-suite pass applies to the preceding main revision only.
+
+
+## Increment 4500 — optional rectstroke matrix with dash patterns
+
+- User reports `go test ./... -json -timeout=300s` passes for the preceding Increment 4499 revision.
+- Added `TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends` to combine `[3 2] 0 setdash` with rectstroke's temporary rotation matrix. Raster checks that dashed output is nonempty and paints fewer pixels than the solid outline; SVG/PDF check that the dash is expanded into additional transformed path runs rather than native dash operators.
+- The new regression is committed but has not been executed in this environment; the reported full-suite pass predates this increment.
