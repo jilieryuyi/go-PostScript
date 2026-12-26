@@ -600,3 +600,11 @@
 - Resolve the page's actual `/Contents` indirect object and assert the serialized content stream applies the exact expected scale matrix, invokes the page-local image XObject, and restores graphics state.
 - Assert the page `/MediaBox` matches the requested page dimensions while the image XObject retains its independent 2×2 pixel dimensions.
 - This separates page-space placement from image sample dimensions and catches regressions where valid image bytes are drawn at the wrong scale or omitted from the page.
+
+
+## Increment 4407 — vector PDF clipped affine image with transparency
+
+- Add a focused regression for the vector PDF image-content writer using a 2×1 RGBA image with partial transparency, a nontrivial affine matrix, and a closed even-odd clipping path.
+- Verify page-to-device scaling is emitted before the clip, the clip is applied before the image transform, the image XObject is painted inside a saved graphics state, and the graphics state is restored.
+- Verify the image resource retains the exact alpha samples required for its PDF SoftMask.
+- Cover clipping, affine placement, and transparency together to guard their interaction.
