@@ -1,3 +1,10 @@
+## Increment 4592 — affine clip containment assertion strengthened (2026-12-27)
+
+- Raster validation now checks pixel-set containment: no pixel may be painted by the clipped rendering unless it is also painted by the otherwise identical unclipped rendering.
+- Retains the nonempty/strictly-smaller pixel-count assertion, so the clip must both remove out-of-clip coverage and preserve some stroke.
+- User reports `go test ./... -json -timeout=300s` passed for the previous combined regression. The new assertion itself is **PENDING VALIDATION**.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Increment 4591 — combined affine stroke/clip regression added (2026-12-27)
 
 - Added `TestRenderEPSAffineDashedStrokeClipAcrossBackends` to the existing render integration test file.
