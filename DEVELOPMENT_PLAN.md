@@ -1,3 +1,12 @@
+## Increment 4269 — add a shared PS/EPS conversion CLI (2026-12-26)
+
+- **Product priority:** conversion usability and real-document fidelity take precedence over completing unrelated PostScript LanguageLevel checklists. Go statement coverage remains a long-term objective, not a feature gate.
+- Added `cmd/gops`, a file/stdin command-line entry point for PNG, JPEG, SVG, and PDF conversion. It delegates to the existing render backends and does not duplicate parsing or interpretation.
+- Supports output-format inference, DPI, optional width/height, JPEG quality, JPEG background compositing, and numbered output files for multi-page raster/SVG results. PDF remains one multi-page output.
+- Added focused tests for format selection, background parsing, and deterministic multi-page output naming.
+- Validation limitation: GitHub editing environment does not provide a Go execution environment; run `gofmt -w cmd/gops/main.go cmd/gops/main_test.go`, `go test ./cmd/gops`, and `go test ./... -json -timeout=300s` from a Go checkout of this commit.
+- Next: add CLI end-to-end tests using repository PS/EPS fixtures and verify output files with PNG/JPEG decoders, SVG XML parsing, and PDF structural checks; then add page selection without bypassing the shared backend.
+
 ## Increment 4268 — one-bit chunky DeviceRGB Decode across backends (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the baseline at `34807a8f9d601ee610b3afffc4afdfd20160566b`.

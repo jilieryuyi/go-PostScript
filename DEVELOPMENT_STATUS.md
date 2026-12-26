@@ -1,3 +1,12 @@
+## Increment 4269 — shared PS/EPS conversion CLI (2026-12-26)
+
+- **Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+- Added `cmd/gops` for PS/EPS input and PNG/JPEG/SVG/PDF output, with stdin support, format inference, DPI/dimensions, JPEG quality/background, and numbered multi-page outputs for raster/SVG.
+- Added unit tests for output-format normalization, RGB background parsing, and multi-page output naming.
+- The CLI calls existing `render` APIs; no second interpreter or backend was introduced.
+- **Validation:** not run in the GitHub editing environment. Required: gofmt, `go test ./cmd/gops`, and `go test ./... -json -timeout=300s`.
+- **Next:** add fixture-driven end-to-end CLI tests and output integrity checks, then implement page selection.
+
 ## Increment 4268 — one-bit chunky DeviceRGB Decode across backends (2026-12-26)
 
 - **Status:** CROSS-BACKEND REGRESSION TEST COMMITTED; VALIDATION PENDING.
