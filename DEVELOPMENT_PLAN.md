@@ -412,3 +412,8 @@
 - Exercise `gops -pages 2,3` against a three-page Descend DSC fixture through all four output formats.
 - Assert numbered raster/SVG outputs preserve execution order and page-local colors/text; assert the combined PDF contains only the selected two pages.
 - Test-only integration coverage; run the focused CLI test and full Go suite before closing.
+
+
+## Validation update — Increment 4378
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `c853fea191f42e7293feb0f11a3f8a566c33b829`, including CLI selection of non-leading pages in a Descend DSC document across all four formats.
