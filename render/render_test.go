@@ -25831,3 +25831,33 @@ var (
 	pageRasterScaleBenchmarkSinkY float64
 	pageRasterScaleBenchmarkSinkErr error
 )
+
+
+func TestPDFPathPreservesSubMicroGeometryPrecision(t *testing.T) {
+	path := []graphics.Subpath{
+		{
+			Points: []graphics.Point{{X: 0.0000004, Y: 1.0000004}},
+			Segments: []graphics.PathSegment{
+				{Command: graphics.PathSegmentLine, End: graphics.Point{X: 2.0000004, Y: 3.0000004}},
+				{Command: graphics.PathSegmentCubic,
+					Control1: graphics.Point{X: 4.0000004, Y: 5.0000004},
+					Control2: graphics.Point{X: 6.0000004, Y: 7.0000004},
+					End: graphics.Point{X: 8.0000004, Y: 9.0000004}},
+			},
+		},
+	}
+	var output bytes.Buffer
+	if err := pdfWritePath(&output, path); err != nil {
+		t.Fatalf("pdfWritePath: %v", err)
+	}
+	got := output.String()
+	for _, fragment := range []string{
+		"0.0000004 1.0000004 m",
+		"2.0000004 3.0000004 l",
+		"4.0000004 5.0000004 6.0000004 7.0000004 8.0000004 9.0000004 c",
+	} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("PDF path lost sub-micro coordinate %q: %s", fragment, got)
+		}
+	}
+}
