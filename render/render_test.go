@@ -19914,6 +19914,14 @@ func TestPageSelectionContainsUsesSortedRangesWithoutChangingCallerOrder(t *test
 			t.Errorf("contains(%d) = true; want false", page)
 		}
 	}
+	for _, index := range []int{-1, int(^uint(0) >> 1)} {
+		if selection.contains(index) {
+			t.Errorf("contains(%d) = true; want false for an invalid zero-based index", index)
+		}
+	}
+	if (pageSelection{all: true}).contains(-1) {
+		t.Error("all-pages selection contains(-1) = true; want false")
+	}
 	wantOrder := []int{900000, 900001, 900002, 2, 99, 100, 101, 19, 20}
 	if got := selection.indices(1_000_000); !reflect.DeepEqual(got, wantOrder) {
 		t.Fatalf("selection indices = %v, want caller order %v", got, wantOrder)
