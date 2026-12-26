@@ -210,6 +210,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	if _, err := io.Copy(pdfContextWriter{ctx: options.Context, writer: writer}, bytes.NewReader(pdf)); err != nil {
 		return info, fmt.Errorf("render: write PDF: %w", err)
 	}
+	if err := renderContextError(options); err != nil {
+		return info, err
+	}
 	info.Pages = len(pages)
 	return info, nil
 }
