@@ -3989,6 +3989,73 @@ func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
 }
 
 
+func TestRasterAffineStrokeMatchesInverseMappedCoverage(t *testing.T) {
+	tests := []struct {
+		name   string
+		matrix Matrix
+	}{
+		{name: "non-uniform scale", matrix: Matrix{A: 2, D: 3, TX: 4, TY: 3}},
+		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
+		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetCTM(test.matrix); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineWidth(4); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineCap(0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(5, 8); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(20, 14); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
+
+			inverse, ok := test.matrix.Inverse()
+			if !ok {
+				t.Fatal("test matrix unexpectedly has no inverse")
+			}
+			start, end := Point{X: 5, Y: 8}, Point{X: 20, Y: 14}
+			dx, dy := end.X-start.X, end.Y-start.Y
+			lengthSquared := dx*dx + dy*dy
+			radiusSquared := 4.0
+			for y := 0; y < 64; y++ {
+				for x := 0; x < 64; x++ {
+					user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
+					projection := ((user.X-start.X)*dx + (user.Y-start.Y)*dy) / lengthSquared
+					want := false
+					if projection >= 0 && projection <= 1 {
+						nearest := Point{X: start.X + projection*dx, Y: start.Y + projection*dy}
+						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
+						want = offsetX*offsetX+offsetY*offsetY <= radiusSquared
+					}
+					got := surface.RGBA().RGBAAt(x, y).A != 0
+					if got != want {
+						t.Fatalf("pixel (%d,%d) coverage = %t; inverse-mapped butt-stroke geometry wants %t", x, y, got, want)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestRasterHairlineJoinsAreDeviceSpaceInvariant(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
 		affineSurface, err := raster.NewSurface(48, 56)
