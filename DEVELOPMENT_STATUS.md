@@ -1,3 +1,11 @@
+## Increment 4226 — clean up image procedure chunks when the execution budget expires (2026-12-26)
+
+- **Status:** RUNTIME FIX COMMITTED; USER-REPORTED REGRESSION IDENTIFIED; LOCAL RE-TEST PENDING.
+- Fixed the operand-stack leak exposed by `TestImageDictionaryProcedureDataSourceHonorsExecutionBudget`: the image-source procedure can finish and leave its returned string on the operand stack, then the interpreter can exhaust its budget while charging the continuation marker before `resumeImageSource` consumes that string.
+- When an active `markerImageSource` continuation fails specifically with `ErrExecutionLimit`, Execute now removes the pending internal chunk before returning. Other marker failures and ordinary operator operand-preservation behavior remain unchanged.
+- The existing regression test already asserts the required post-error invariant (operand stack depth zero and no incomplete image operation); it should now exercise the repaired cleanup path without weakening its budget.
+- **Validation:** the reported full-suite failure is the baseline for this fix. The GitHub editing environment cannot run Go tests. Re-run `go test ./vm -run TestImageDictionaryProcedureDataSourceHonorsExecutionBudget -count=1` followed by `go test ./... -json -timeout=300s` on this commit.
+- **Next:** inspect all continuation markers for similar temporary operand leaks on budget exhaustion, then add execution-budget cleanup tests for other streaming graphics operators if applicable.
 ## Increment 4225 — procedure-backed Level 2 EPS image across output backends (2026-12-26)
 
 - **Status:** CROSS-BACKEND REGRESSION TEST COMMITTED; NEW TEST AWAITS LOCAL EXECUTION.
