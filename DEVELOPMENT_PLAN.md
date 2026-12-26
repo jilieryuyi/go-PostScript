@@ -527,3 +527,10 @@
 - Extend the cross-image soft-mask regression to prove that alpha samples can be shared across DeviceRGB and DeviceGray image XObjects when dimensions match.
 - Add a same-byte alpha plane with different image dimensions and require a distinct soft-mask object.
 - Keep color-image object identity separate from soft-mask identity, and verify the serialized image-object count reflects the expected sharing boundaries.
+
+
+## Increment 4398 — shared soft-mask validator regressions
+
+- Directly exercise PDF indirect-object allocation validation with two distinct image XObjects that share one semantically identical soft mask.
+- Verify the validator rejects attempts to alias that same mask object across different alpha samples or different dimensions.
+- Keep the regression focused on the object-graph invariant independently of the PDF serializer.
