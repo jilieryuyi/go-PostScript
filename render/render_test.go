@@ -1495,9 +1495,9 @@ func TestRenderPDFEPSAffineDashedStrokeWithPoppler(t *testing.T) {
 
 	makeSource := func(withClip, dashed bool, matrix string) []byte {
 		clip := ""
+		postClipRight := "32"
 		if withClip {
 			clipLeft, clipRight, clipTop := "0", "70", "50"
-			postClipRight := "32"
 			if strings.Contains(matrix, "[0 1 -1 0") {
 				// The post-CTM clip maps to device X=12..40, Y=5..33.
 				// The rotated stroke runs vertically at X=30, Y=6..43.
