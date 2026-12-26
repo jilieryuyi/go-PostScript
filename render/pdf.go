@@ -44,17 +44,23 @@ func orderedPDFPagesForSelection(captured map[int]pdfVectorPage, selection pageS
 		return nil
 	}
 	if selection.all {
-		for pageNumber := 1; pageNumber <= total; pageNumber++ {
+		for pageNumber := 1; ; pageNumber++ {
 			if err := appendPage(pageNumber); err != nil {
 				return nil, err
+			}
+			if pageNumber == total {
+				break
 			}
 		}
 		return pages, nil
 	}
 	for _, selectedRange := range selection.ranges {
-		for pageNumber := selectedRange.first; pageNumber <= selectedRange.last; pageNumber++ {
+		for pageNumber := selectedRange.first; ; pageNumber++ {
 			if err := appendPage(pageNumber); err != nil {
 				return nil, err
+			}
+			if pageNumber == selectedRange.last {
+				break
 			}
 		}
 	}

@@ -19249,6 +19249,24 @@ func TestOrderedPDFPagesForSelectionPreservesRequestedRangeOrder(t *testing.T) {
 	}
 }
 
+func TestOrderedPDFPagesForSelectionHandlesMaximumPageNumber(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	selection, err := parsePageSelection(strconv.Itoa(maxInt))
+	if err != nil {
+		t.Fatalf("parse maximum page selection: %v", err)
+	}
+	captured := map[int]pdfVectorPage{
+		maxInt - 1: {content: []byte("last-page")},
+	}
+	pages, err := orderedPDFPagesForSelection(captured, selection, maxInt)
+	if err != nil {
+		t.Fatalf("orderedPDFPagesForSelection at MaxInt: %v", err)
+	}
+	if len(pages) != 1 || string(pages[0].content) != "last-page" {
+		t.Fatalf("maximum-page result = %+v; want one last-page record", pages)
+	}
+}
+
 func TestOrderedPDFPagesForSelectionRejectsMissingCapturedPage(t *testing.T) {
 	selection, err := parsePageSelection("2,1")
 	if err != nil {

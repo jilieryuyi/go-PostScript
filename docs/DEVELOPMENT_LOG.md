@@ -10536,3 +10536,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Hardened `orderedEncodedPageResults` so its inclusive range loop exits before incrementing the final page number. This prevents integer wraparound for a one-page selection at MaxInt.
 - Added a focused MaxInt regression and corrected the helper's documentation placement.
 - Validation pending; this GitHub-only session cannot execute Go commands.
+
+
+## 2026-12-27 — Increment 4741: guard PDF page-selection endpoint overflow
+
+- Updated `orderedPDFPagesForSelection` to use endpoint-checked loops for both explicit ranges and all-pages traversal. A final page at MaxInt is processed exactly once without a wrapping increment.
+- Added a focused regression using a sparse captured-page map at the maximum representable page index; existing ordering and missing-page tests remain unchanged.
+- Validation pending; no local Go test or formatting command was run.

@@ -11520,3 +11520,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Explicit encoded-page result assembly now breaks after processing the inclusive range endpoint, avoiding a post-endpoint increment overflow at the largest representable page index.
 - Added a MaxInt boundary regression and corrected helper documentation placement.
 - Validation pending; no Go commands were executed in this GitHub-only session.
+
+
+## Increment 4741 — PDF selection integer-boundary safety
+
+- PDF page assembly now exits explicitly after the final selected page, avoiding overflow when a selector ends at MaxInt. The all-pages loop also exits before incrementing its terminal page.
+- Added a MaxInt selected-page regression while preserving caller order and missing-page validation.
+- Validation pending; no Go commands were executed in this GitHub-only session.

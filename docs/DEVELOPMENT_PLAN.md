@@ -12406,3 +12406,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a regression for a single selected page at `MaxInt`.
 - [ ] Run gofmt, focused raster selection tests, the full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4741 — guard PDF page-selection range endpoint overflow (2026-12-27)
+
+- [x] Stop explicit PDF page-range traversal immediately after the inclusive final page, preventing a MaxInt increment overflow.
+- [x] Apply the same endpoint-safe loop form to all-pages traversal so its final iteration also exits before incrementing the terminal page number.
+- [x] Add a regression for selecting exactly the largest representable page number and retrieving its captured PDF page.
+- [ ] Run gofmt, focused PDF page-selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
