@@ -505,4 +505,4 @@ gops -o output.pdf input.ps
 cat input.eps | gops -o output.png -
 ```
 
-The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. Multi-page PNG, JPEG, and SVG documents are written as numbered files (for example, `output-001.png`, `output-002.png`). PDF output remains a single multi-page document. The CLI currently writes to files and does not provide page selection.
+The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. Use `-pages` to select one-based pages with comma-separated numbers and inclusive ranges (for example, `-pages 1,3-5`). With no selection, all pages are rendered. Multi-page PNG, JPEG, and SVG selections are written as numbered files (for example, `output-001.png`, `output-003.png`); selecting one page writes exactly the requested page to the given path. PDF output remains one document containing the selected pages.
