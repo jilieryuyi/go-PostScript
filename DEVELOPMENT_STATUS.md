@@ -3910,3 +3910,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a render-package fuzz target for `validatePDFResourceObjectTypes`, seeded by an actual minimal PDF generated through the production vector PDF builder.
 - Mutations exercise raw PDF bytes, xref offsets, object offsets, and page-resource metadata; malformed seeds include truncated data and negative offsets.
 - **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 8437494f. Run the focused 30-second fuzz target, both PDF fuzz targets, full tests, and `go vet ./...` on this commit.
+
+
+
+## Increment 4548 — PDF image/alpha validation tests
+
+- Added focused regression coverage for exact bounded Flate decoding and RGB/Gray/Alpha sample-plane consistency, including overflow and duplicate-name cases.
+- No production code changed because the inspected validators already enforce these invariants; this increment makes the existing safety contract executable.
+- **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit e1af229c. Focused tests, full suite, and `go vet ./...` remain to be run on this commit.

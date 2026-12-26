@@ -1643,3 +1643,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - The target checks panic resistance; it does not weaken acceptance criteria or claim that every mutated document should be accepted.
 - **Validation pending:** user-reported full-suite pass applies to parent revision 4546. Run `go test ./render -run '^$' -fuzz FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic -fuzztime=30s`, both PDF fuzz targets, and `go test ./... -json -timeout=300s` on this revision. GitHub-only editing did not execute Go tests.
 - Next: triage any fuzz crash/corpus finding, then expand resource invariants around image/soft-mask stream dimensions and font ToUnicode references.
+
+
+
+## Increment 4548 — PDF image stream and sample-layout boundary tests
+
+- Added table-driven tests for `decodePDFFlateSamples`: exact decoded length, shorter/longer decoded payloads, trailing compressed bytes, invalid zlib data, negative declared length, and an empty stream. The decoder's existing bounded read (`expectedLength+1`) is exercised without changing production behavior.
+- Added direct image-resource validation tests for DeviceRGB and DeviceGray with valid alpha planes, mismatched RGB/gray sample arrays, short alpha planes, zero dimensions, integer sample-count overflow, and duplicate resource names.
+- **Validation pending:** user-reported full-suite pass applies to parent commit e1af229c. Run the two focused tests and `go test ./... -json -timeout=300s` on this revision; run `go vet ./...` as a separate check. GitHub-only editing did not execute Go tests.
+- Next: extend PDF image stream checks to verify emitted Flate streams against declared dimensions and soft-mask references across multiple pages.

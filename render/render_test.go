@@ -19797,3 +19797,99 @@ func FuzzValidatePDFResourceObjectTypesRejectsMalformedDataWithoutPanic(f *testi
 		_ = validatePDFResourceObjectTypes(output, candidateOffsets, resources, int(xref))
 	})
 }
+
+func TestDecodePDFFlateSamplesRequiresExactBoundedPayload(t *testing.T) {
+	compress := func(t *testing.T, payload []byte) []byte {
+		t.Helper()
+		var encoded bytes.Buffer
+		writer := zlib.NewWriter(&encoded)
+		if _, err := writer.Write(payload); err != nil {
+			t.Fatalf("compress fixture: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("finish compressed fixture: %v", err)
+		}
+		return encoded.Bytes()
+	}
+
+	payload := []byte{0x10, 0x20, 0x30, 0x40}
+	valid := compress(t, payload)
+	tests := []struct {
+		name           string
+		compressed     []byte
+		expectedLength int
+		wantErr        bool
+	}{
+		{name: "exact payload", compressed: valid, expectedLength: len(payload)},
+		{name: "decoded payload shorter than declared", compressed: valid, expectedLength: len(payload) + 1, wantErr: true},
+		{name: "decoded payload longer than declared", compressed: valid, expectedLength: len(payload) - 1, wantErr: true},
+		{name: "trailing compressed bytes", compressed: append(append([]byte(nil), valid...), 0x00), expectedLength: len(payload), wantErr: true},
+		{name: "invalid zlib data", compressed: []byte("not a zlib stream"), expectedLength: len(payload), wantErr: true},
+		{name: "negative expected length", compressed: valid, expectedLength: -1, wantErr: true},
+		{name: "empty payload", compressed: compress(t, nil), expectedLength: 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			decoded, err := decodePDFFlateSamples(test.compressed, test.expectedLength)
+			if test.wantErr {
+				if err == nil {
+					t.Fatalf("decodePDFFlateSamples() unexpectedly succeeded with %d decoded bytes", len(decoded))
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("decodePDFFlateSamples() error = %v", err)
+			}
+			if !bytes.Equal(decoded, payloadForDecodeFixture(test.name, payload)) {
+				t.Fatalf("decoded payload = %v; want fixture for %q", decoded, test.name)
+			}
+		})
+	}
+}
+
+func payloadForDecodeFixture(name string, payload []byte) []byte {
+	if name == "empty payload" {
+		return nil
+	}
+	return payload
+}
+
+func TestValidatePDFImageResourcesRejectsInvalidSampleLayouts(t *testing.T) {
+	validRGB := pdfImageResource{
+		Name: "ImRGB", Width: 2, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{1, 2, 3, 4, 5, 6},
+		Alpha: []byte{0xff, 0x80},
+	}
+	validGray := pdfImageResource{
+		Name: "ImGray", Width: 2, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceGray,
+		Gray: []byte{0x20, 0x40},
+		Alpha: []byte{0xff, 0x80},
+	}
+	tests := []struct {
+		name   string
+		images []pdfImageResource
+		wantErr bool
+	}{
+		{name: "valid RGB with alpha", images: []pdfImageResource{validRGB}},
+		{name: "valid gray with alpha", images: []pdfImageResource{validGray}},
+		{name: "short RGB samples", images: []pdfImageResource{{Name: "Im1", Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2, 3}}}, wantErr: true},
+		{name: "gray resource with RGB samples", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceGray, Gray: []byte{1}, RGB: []byte{1, 2, 3}}}, wantErr: true},
+		{name: "short alpha samples", images: []pdfImageResource{{Name: "Im1", Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2, 3, 4, 5, 6}, Alpha: []byte{0xff}}}, wantErr: true},
+		{name: "zero width", images: []pdfImageResource{{Name: "Im1", Width: 0, Height: 1, ColorSpace: graphics.ImageColorSpaceGray, Gray: []byte{1}}}, wantErr: true},
+		{name: "sample count overflow", images: []pdfImageResource{{Name: "Im1", Width: int(^uint(0) >> 1), Height: 2, ColorSpace: graphics.ImageColorSpaceGray}}, wantErr: true},
+		{name: "duplicate resource names", images: []pdfImageResource{validRGB, validRGB}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFImageResources(test.images)
+			if test.wantErr && !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("validatePDFImageResources() error = %v; want ErrInvalidOptions", err)
+			}
+			if !test.wantErr && err != nil {
+				t.Fatalf("validatePDFImageResources() error = %v", err)
+			}
+		})
+	}
+}
