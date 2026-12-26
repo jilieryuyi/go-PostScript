@@ -925,9 +925,9 @@ func finite(values ...float64) bool {
 }
 
 
-// paintEvent merges path and text snapshots into their original PostScript
-// execution order. Backends must consume this stream rather than painting all
-// paths before all text, which would change overlapping paint semantics.
+// paintEvent merges vector, text, and image snapshots into their original
+// PostScript execution order. Backends must consume this stream rather than
+// grouping paint types, which would change overlapping paint semantics.
 type paintEvent struct {
 	sequence uint64
 	paint    *graphics.PaintOperation
