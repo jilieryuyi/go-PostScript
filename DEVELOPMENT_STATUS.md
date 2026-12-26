@@ -3439,3 +3439,20 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Next:** validate the focused PDF resource-sharing tests and full Go suite, then prioritize an end-to-end PDF open/render comparison against source raster content rather than more isolated identity checks.
 
 - Follow-up test-maintenance commits: `508262f59bb00b4a9a09394346d5574f8b09dbaa` (add the required `image` import) and `02e73ff4d626a45c30d1e34ff63d88f2a9421348` (normalize gofmt import ordering). Validation remains pending on the resulting HEAD.
+
+
+## Validation update — Increment 4402 (2026-12-26)
+
+- **Status:** full-suite validation passed on the preceding `main` revision `1d4225ed6fb514f92323a7ead631ab2e7c279aed`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- The validation predates the new Increment 4403 test and does not establish that test's result.
+
+## Increment 4403 — verify decoded PDF raster image and soft-mask streams (2026-12-26)
+
+- **Status:** regression test committed; validation pending.
+- Add `TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples` to `render/pdf_resource_sharing_test.go`.
+- Decode the actual FlateDecode streams referenced by the page's image XObject and its `/SMask`; assert exact straight-RGB bytes and alpha bytes for mixed translucent/opaque pixels.
+- This checks the serialized PDF payload, beyond object-count and reference-graph assertions.
+- **Commit:** `d9ba1fbc7a195319d6085077d8d91d731e87fe77`.
+- **Validation:** the user reports the full Go suite passed on the preceding revision `1d4225ed6fb514f92323a7ead631ab2e7c279aed`. The Increment 4403 test has not been run in this environment.
+- **Next:** validate the decoded-stream regression and full suite; then extend pixel-level checks to multi-row images and vector PDF image operations with transformed/clipped placement.
