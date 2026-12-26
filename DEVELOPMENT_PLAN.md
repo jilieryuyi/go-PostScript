@@ -1,3 +1,11 @@
+## Increment 4209 — precompute full-surface resize sampling
+
+- Updated `resizePageSurface` to calculate clamped source indices and bilinear fractions once per destination column and row, removing repeated coordinate mapping, clamp, floor, and conversion from the inner pixel loop.
+- Preserved the existing premultiplied RGBA interpolation order, rounding, output allocation, and `MaxPixels` enforcement.
+- Added `TestResizePageSurfacePrecomputedSamplingMatchesReference`, comparing every output byte against an independent copy of the previous per-pixel coordinate algorithm for 1x1, fractional downsample/upscale, single-row, and single-column outputs.
+- User reported `go test ./... -json -timeout=300s` passed on the revision before this increment. Post-change formatting and tests remain pending; no benchmark improvement is claimed without measurements.
+- Next: run gofmt, focused surface/region resize tests, both resize benchmarks with `-benchmem`, and the full test suite.
+
 ## Increment 4208 — make resize benchmark names unambiguous
 
 - Follow-up to the user's repeated compile report: rename the legacy direct-region versus crop-then-resize benchmark to `BenchmarkResizePageRegionDirectVsCrop`; the multi-scenario benchmark remains `BenchmarkResizePageRegionScenarios`.
