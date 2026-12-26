@@ -11291,3 +11291,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Source image setup is excluded from timed benchmark iterations.
 - [ ] Execute and review the focused benchmark results.
 - **Status: IMPLEMENTED / BENCHMARK PENDING.**
+
+## Increment 4695 — IMPLEMENTED / VALIDATION PENDING
+
+- [x] `RenderSVG` uses a writer-backed document emitter and no longer builds a complete SVG document byte slice before writing.
+- [x] PNG data URI output accepts a generic writer.
+- [x] Added writer error propagation tests.
+- [ ] Run gofmt, focused SVG tests, and full test suite.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

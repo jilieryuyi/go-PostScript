@@ -23589,6 +23589,19 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 	}
 }
 
+func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
+	data := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 1 1 moveto 9 9 lineto stroke\nshowpage\n")
+	var got bytes.Buffer
+	if _, err := RenderSVG(data, &got, Options{}); err != nil { t.Fatalf("RenderSVG() error = %v", err) }
+	if !strings.Contains(got.String(), "<svg ") || !strings.Contains(got.String(), "</svg>") { t.Fatalf("incomplete SVG: %q", got.String()) }
+	writerErr := errors.New("writer failed")
+	if _, err := RenderSVG(data, failingSVGWriter{err: writerErr}, Options{}); !errors.Is(err, writerErr) {
+		t.Fatalf("RenderSVG() writer error = %v; want %v", err, writerErr)
+	}
+}
+type failingSVGWriter struct { err error }
+func (w failingSVGWriter) Write([]byte) (int, error) { return 0, w.err }
+
 func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 	var output strings.Builder
 	if err := writeSVGPNGDataURI(&output, nil); !errors.Is(err, ErrInvalidOptions) {

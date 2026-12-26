@@ -10401,3 +10401,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Full-suite tests are reported passing; benchmark execution remains distinct from ordinary `go test` and is still pending.
 - Hardened the benchmark to retain the final serialized attribute in a package-level sink and reset timing after image setup.
 - Both benchmark variants now have matching measurement boundaries; no performance numbers are claimed until `-benchmem` is run.
+
+## 2026-12-27 — Increment 4695 SVG writer streaming
+
+- Added a shared writer-backed SVG emitter with sticky error handling for formatting and string writes.
+- `RenderSVG` now emits directly to the caller's writer; page-returning APIs retain their existing byte-slice behavior via a strings.Builder wrapper.
+- PNG data URI encoding now accepts an `io.Writer`, allowing image payloads to flow into the destination writer.
+- Added regression coverage for valid document output and destination-writer error propagation.
+- Formatting and Go tests are pending execution; no local test result is claimed.

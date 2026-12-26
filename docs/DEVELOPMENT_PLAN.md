@@ -11990,3 +11990,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Apply identical output-observation and timing boundaries to streamed and buffered-reference variants.
 - [ ] Run the focused benchmark with `-benchmem`; record actual allocation and throughput results.
 - **Purpose:** ensure the comparison measures serialization rather than setup or compiler-elidable output work.
+
+## Increment 4695 — stream SVG documents to the caller writer (2026-12-27)
+
+- [x] Add a writer-backed SVG document emitter shared by the byte-slice page API and streaming API.
+- [x] Route `RenderSVG` directly into the caller's `io.Writer` instead of materializing a complete SVG byte slice first.
+- [x] Stream embedded PNG data URIs through the same writer path.
+- [x] Preserve the existing `RenderSVGPages` byte-slice contract through a builder-backed compatibility wrapper.
+- [x] Add coverage for complete SVG output and propagation of destination-writer errors.
+- [ ] Run gofmt, focused SVG tests, and the full Go test suite.
+- **Purpose:** remove the complete-document byte-slice copy from the streaming API; individual path/text geometry strings and retained paint events remain materialized.
