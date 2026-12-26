@@ -8,8 +8,8 @@ import (
 	"image/color"
 	"image/draw"
 	"image/jpeg"
-	"io"
 	"image/png"
+	"io"
 	"testing"
 )
 
