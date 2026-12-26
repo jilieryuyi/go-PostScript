@@ -19688,10 +19688,13 @@ func TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends(t *
 %d setlinecap
 %d setlinejoin
 [15 4] 0 setdash
-newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
+newpath 2 8 moveto 10 8 lineto 10 0 lineto stroke
 %%%%EOF
 `, cap, join))
 	}
+	// The 15-unit on interval crosses the corner and ends at user-space
+	// coordinate (10, 1), so both vector backends must preserve the exact
+	// dash endpoint while applying the reflected, non-uniform CTM.
 	roundSource := makeSource(1, 1)
 	buttSource := makeSource(0, 0)
 
@@ -19720,6 +19723,9 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	if strings.Contains(svgSource, "stroke-dasharray=") {
 		t.Fatalf("SVG emitted native dash styling instead of explicit transformed runs: %s", svgSource)
 	}
+	if !strings.Contains(svgSource, `d="M 2.000000 8.000000 L 10.000000 8.000000 L 10.000000 1.000000"`) {
+		t.Errorf("SVG did not preserve the exact 15-unit dash endpoint across the reflected non-uniform CTM: %s", svgSource)
+	}
 
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(roundSource, &pdf, Options{}); err != nil {
@@ -19740,6 +19746,13 @@ newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke
 	}
 	if strings.Contains(pdf.String(), "[15.000000 4.000000] 0.000000 d") {
 		t.Fatalf("PDF emitted native dash styling instead of explicit transformed runs: %s", pdf.String())
+	}
+	if !containsOperatorSequence(operators,
+		"2.000000", "8.000000", "m",
+		"10.000000", "8.000000", "l",
+		"10.000000", "1.000000", "l",
+		"S") {
+		t.Errorf("PDF did not preserve the exact 15-unit dash endpoint across the reflected non-uniform CTM: %v", operators)
 	}
 }
 
