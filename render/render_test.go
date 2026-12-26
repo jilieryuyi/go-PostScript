@@ -495,7 +495,8 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 20 20
 0 0 1 setrgbcolor 1 setlinewidth
-undefined1 10 2 2 rectfill
+1 1 4 2 [1 0 0 1 12 0] rectstroke
+1 10 2 2 rectfill
 `)
 	surface, _, err := Render(source, Options{})
 	if err != nil {
