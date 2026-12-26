@@ -74,7 +74,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 	if err != nil { return nil, info, err }
 	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
-	if len(pages)==0 || hasVisiblePixels(surface) || len(finalEvents)>0 {
+	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents)>0 {
 		finalIndex := deliveredPages
 		deliveredPages++
 		if selection.contains(finalIndex) {
