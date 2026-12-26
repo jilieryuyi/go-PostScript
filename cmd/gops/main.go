@@ -93,7 +93,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		return err
 	}
 	if len(pages) == 0 { return fmt.Errorf("renderer produced no pages") }
-	pageNumbers, err := selectedPageNumbers(*pageSelection, len(pages))
+	pageNumbers, err := selectedPageNumbers(*pageSelection, len(pages), 0)
 	if err != nil { return err }
 	outputs := make([][]byte, 0, len(pages))
 	paths := make([]string, 0, len(pages))
@@ -148,7 +148,7 @@ func pageOutputPath(path string, page int) string {
 // selection renderer has already validated the requested upper bound before
 // this helper is called, so this only reconstructs original page numbers for
 // deterministic output filenames.
-func selectedPageNumbers(spec string, renderedPages int) ([]int, error) {
+func selectedPageNumbers(spec string, renderedPages, maxPage int) ([]int, error) {
 	spec = strings.TrimSpace(spec)
 	if spec == "" {
 		pages := make([]int, renderedPages)
@@ -166,13 +166,14 @@ func selectedPageNumbers(spec string, renderedPages int) ([]int, error) {
 		if err != nil || start < 1 { return nil, fmt.Errorf("invalid page number %q", parts[0]) }
 		end := start
 		if len(parts) == 2 { end, err = strconv.Atoi(strings.TrimSpace(parts[1])); if err != nil || end < start { return nil, fmt.Errorf("invalid page range %q", item) } }
+		if maxPage > 0 && end > maxPage { return nil, fmt.Errorf("page selection %q exceeds document page count %d", item, maxPage) }
 		for page := start; page <= end; page++ {
 			if seen[page] { return nil, fmt.Errorf("page %d is selected more than once", page) }
 			seen[page] = true
 			pages = append(pages, page)
 		}
 	}
-	if len(pages) != renderedPages {
+	if renderedPages >= 0 && len(pages) != renderedPages {
 		return nil, fmt.Errorf("page selection resolved to %d pages, renderer returned %d", len(pages), renderedPages)
 	}
 	return pages, nil
@@ -186,7 +187,7 @@ func selectPageIndices(spec string, total int) ([]int, error) {
 		for i := range out { out[i] = i }
 		return out, nil
 	}
-	pages, err := selectedPageNumbers(spec, -1)
+	pages, err := selectedPageNumbers(spec, -1, total)
 	if err != nil { return nil, err }
 	out := make([]int, len(pages))
 	for index, page := range pages {
