@@ -1133,3 +1133,10 @@
 - Refined optional matrix detection: a preceding array is considered the rectangle-array operand only when the top array has the six-element matrix shape. A normal rectangle array remains usable when another unrelated array is already below it on the operand stack.
 - Added a regression with an unrelated array below a rectangle array and assert that rectstroke consumes only its own operand, leaving the unrelated object untouched.
 - This is a follow-up correctness refinement to Increment 4472. Local Go formatting and tests remain pending.
+
+## Increment 4474 — preserve scalar rectstroke matrix parse errors
+
+- Fixed the reported regression: when four numeric scalar rectangle operands are directly below the top array, the operation is recognized as scalar-plus-matrix before array-form parsing. `matrixFromArray` errors now propagate as their original PostScript error, including `typecheck` for a nonnumeric matrix component and `rangecheck` for a short matrix.
+- Kept array-plus-matrix detection separate so unrelated lower arrays are not consumed by the scalar form.
+- Regression source: `1 2 3 4 [1 0 0 1 0 (bad)] rectstroke`; expected `typecheck`, unchanged five operands, and unchanged CTM.
+- Local formatting and Go test execution remain pending; the reported full-suite failure is not considered resolved until the user reruns the focused and full suite.

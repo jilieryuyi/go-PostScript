@@ -1,3 +1,10 @@
+## Increment 4474 — fix scalar rectstroke matrix error classification
+
+- **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.
+- Scalar-plus-matrix detection now checks the four numeric operands beneath the top array first and propagates `matrixFromArray` errors before rectangle-array parsing.
+- Addresses the user-reported `nonnumeric_matrix_component` failure (`rangecheck` incorrectly returned instead of `typecheck`).
+- Re-run focused VM regression and full `go test ./... -json -timeout=300s` before marking verified.
+
 ## Increment 4473 — rectstroke operand-stack isolation
 
 - **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.

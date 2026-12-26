@@ -1660,7 +1660,31 @@ func operatorRectStroke(context *ExecutionContext) error {
 	// rectangleArray matrix. The matrix is the top operand in both forms.
 	scalarMatrixForm := false
 	arrayMatrixForm := false
-	if top.Kind == psobject.ArrayKind && stack.Len() >= 2 {
+	if top.Kind == psobject.ArrayKind && stack.Len() >= 5 {
+		// Four numeric operands immediately below an array identify the
+		// scalar-plus-matrix form. Parse the top array as a matrix even when
+		// malformed so its typecheck/rangecheck/access error is preserved.
+		allNumeric := true
+		for depth := 1; depth <= 4; depth++ {
+			value, _ := stack.Peek(depth)
+			if _, ok := numeric(value); !ok {
+				allNumeric = false
+				break
+			}
+		}
+		if allNumeric {
+			candidateMatrix, _, matrixErr := matrixFromArray(top)
+			if matrixErr != nil {
+				return matrixErr
+			}
+			matrix = candidateMatrix
+			useMatrix = true
+			operandCount = 5
+			scalarMatrixForm = true
+		}
+	}
+
+	if !scalarMatrixForm && top.Kind == psobject.ArrayKind && stack.Len() >= 2 {
 		previous, _ := stack.Peek(1)
 		topHasMatrixShape := false
 		if top.Children != nil {
@@ -1669,9 +1693,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 			topHasMatrixShape = array.Len() == graphicsMatrixArrayLength
 		}
 		if previous.Kind == psobject.ArrayKind && topHasMatrixShape {
-			// A six-element top array in array form is the optional matrix.
-			// Preserve matrix-specific errors instead of treating its entries
-			// as rectangle tuples.
 			candidateMatrix, _, matrixErr := matrixFromArray(top)
 			if matrixErr != nil {
 				return matrixErr
@@ -1680,21 +1701,6 @@ func operatorRectStroke(context *ExecutionContext) error {
 			useMatrix = true
 			operandCount = 2
 			arrayMatrixForm = true
-		} else if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil && stack.Len() >= 5 {
-			allNumeric := true
-			for depth := 1; depth <= 4; depth++ {
-				value, _ := stack.Peek(depth)
-				if _, ok := numeric(value); !ok {
-					allNumeric = false
-					break
-				}
-			}
-			if allNumeric {
-				matrix = candidateMatrix
-				useMatrix = true
-				operandCount = 5
-				scalarMatrixForm = true
-			}
 		}
 	}
 	readRectangles := func(arrayObject psobject.Object) ([][4]float64, error) {
