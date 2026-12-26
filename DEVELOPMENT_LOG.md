@@ -16693,3 +16693,11 @@ The initial inventory note overstated the object package production-file count. 
 - SVG test was sampling a 2×2 embedded source PNG using 64×64 canvas coordinates. Changed it to assert the embedded dimensions and sample the four source pixels.
 - Fix commits: `b991f5c3f00fd04ea76e2786b76d000a1644d86e`, `1f4af2e24af1b89cf65a33a8ee78ead5359856aa`, `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61`.
 - These fixes have not yet been executed by Go tests. Increment 4264 remains pending validation; Increments 4263 and 4265 were not listed among the user's reported failures.
+
+
+## 2026-12-26 — Increment 4266: fix nibble-packed RGB SVG assertions
+
+- User's latest report includes SVG sample failures at canvas coordinates 16, 48, and 80. Inspection showed the 4-bit test still sampled the embedded 3×2 source PNG using canvas coordinates.
+- Added a 3×2 bounds assertion and sampled all six pixels at source coordinates (0..2, 0..1).
+- Commit: `86f3b752dcedf5e947b4d62319a6e5fd668da8a1`.
+- The report also repeats pre-fix 2-bit Decode and SVG failures; its source checkout predates the current-main fixes for those assertions. Validation on latest main is pending.
