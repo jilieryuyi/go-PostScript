@@ -2418,7 +2418,7 @@
 
 ## Increment 4258 — per-page JPEG transparency compositing (2026-12-26)
 
-- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Status:** VALIDATED — user-reported `go test ./... -json -timeout=300s` passes after the packed DeviceRGB test and fixture correction.
 - **Baseline:** user reports go test ./... -json -timeout=300s passes on the preceding main revision.
 - **Coverage:** two-page PostScript imagemask input rendered through PNG and JPEG page APIs; JPEG samples are checked against the matching page's PNG composited over a caller-selected opaque non-white background.
 - **Isolation:** each page must contain both opaque and transparent mask samples; comparison is page-index-local to detect cross-page image leakage.
@@ -2482,5 +2482,5 @@
 - **Coverage:** 2-bit interleaved DeviceRGB samples across two independently byte-aligned rows, with distinct fractional Decode pairs for R, G, and B.
 - **Backends:** exact PNG/SVG sampled pixels, JPEG tolerance, and exact PDF DeviceRGB stream bytes.
 - **Commit:** `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
-- **Validation:** not run here. Run gofmt, both packed DeviceGray and DeviceRGB focused tests, then the full Go suite.
+- **Validation:** user reports the full Go suite passes after Increments 4263–4264. The result is user-reported; no independent local Go execution was available in this editing session.
 - **Next:** validate both packed Decode regressions before changing production image decoding code.
