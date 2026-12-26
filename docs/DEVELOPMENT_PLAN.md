@@ -11829,5 +11829,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Install Ubuntu's `poppler-utils` in the Go CI job before running the test suite, so CI does not silently skip the independent-renderer regression.
 - [ ] Execute the focused Poppler regression and full `go test ./... -json -timeout=300s` after these changes. The user's all-pass report predates this new test and does not validate it.
 - [ ] Evaluate rendered pixel output against a stable expected image or additional independent renderer once the first Poppler-backed run exposes any backend differences.
-- **Implementation commits:** `b74a9b8f88a69056405ce1b80346447283e3a0b4`, `e894dbed6213d358f667db1d94a82964e1c55109`, `b2907c26d63c1be8237c2c93c4d137f7286f6602`.
+- **Implementation commits:** `b74a9b8f88a69056405ce1b80346447283e3a0b4`, `e894dbed6213d358f667db1d94a82964e1c55109`, `b2907c26d63c1be8237c2c93c4d137f7286f6602`, `d58ed0080dc38f6cefe66b890a61308b1544dfd8` (import formatting).
 - **Validation:** source and CI configuration were reviewed through GitHub. This editing environment cannot execute Go or Poppler; no local test pass is claimed.
