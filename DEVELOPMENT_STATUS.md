@@ -1,3 +1,16 @@
+## Increment 4545 — selected PDF stream length integrity (2026-12-26)
+
+- Added `TestRenderPDFPageSelectionStreamLengthsMatchPayload`.
+- Covers selecting page 2 and noncontiguous pages 1 and 3 from a three-page document with text and raster image resources.
+- Scans each emitted stream, reads its direct `/Length`, and asserts the declared byte endpoint is exactly followed by `endstream/endobj`; requires multiple resource/content streams to be present.
+- **Status: COMMITTED; VALIDATION PENDING.** Increment 4544's full-suite pass is user-reported and predates this test.
+- **Next:** run the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4544
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with selected-page PDF xref-offset validation present.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4544 — selected PDF cross-reference integrity (2026-12-26)
 
 - Added `TestRenderPDFPageSelectionWritesValidXrefOffsets`.
