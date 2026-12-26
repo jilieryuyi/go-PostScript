@@ -2467,6 +2467,59 @@ func TestImageDictionaryProcedureDataSourceHonorsExecutionBudget(t *testing.T) {
 }
 
 
+
+func TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 8, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	callerValue := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := context.OperandStack.Push(callerValue); err != nil {
+		t.Fatal(err)
+	}
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <> } put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute() error = %v; want %v", err, ErrExecutionLimit)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand stack depth = %d; want caller's one value preserved", got)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, callerValue) {
+		t.Fatalf("caller operand = %#v; want %#v", got, callerValue)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations = %d; want 0 for incomplete data source", got)
+	}
+}
+
+
 func TestImageDictionaryProcedureDataSourceReadsExactByteCount(t *testing.T) {
 	tests := []struct {
 		name string
