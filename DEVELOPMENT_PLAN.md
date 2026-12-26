@@ -6854,3 +6854,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 100ede9a460a5572fd4ce371328306253dadea1a.
 - Validation: no Go execution was performed here. User reports the full suite passed on the immediately preceding main revision; run gofmt, `go test ./raster`, and `go test ./... -json -timeout=300s` on this revision.
 - Next: audit integer and allocation limits at other raster/document conversion boundaries, then prioritize remaining end-to-end PS/EPS conversion gaps.
+
+## Increment 4296 — define zero-value raster surface lifecycle (2026-12-26)
+
+- Added grouped lifecycle tests for both a nil Surface receiver and a zero-value Surface: Bounds is empty, RGBA is nil, Fill is a safe no-op, and PNG/JPEG encoders reject the uninitialized surface.
+- Added a regression test proving Fill(nil) leaves an initialized surface unchanged.
+- This closes the public raster-surface lifecycle audit without changing established API behavior or adding a new test file.
+- Test commit: a5bca7d16d2b5eebb5b8c93548029a59760959c0.
+- Validation: pending on the updated main revision. Run gofmt -w raster/surface_test.go, go test ./raster -count=1, and go test ./... -json -timeout=300s.
+- Next: resume end-to-end PS/EPS compatibility work, prioritizing a concrete source-driven rendering gap rather than further PDF micro-optimization.
