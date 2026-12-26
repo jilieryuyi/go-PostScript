@@ -2869,3 +2869,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Raster and SVG selected pages are compared byte-for-byte with the corresponding full-render pages. PDF validation checks page count, image/soft-mask object counts, and verifies that reversed RGB image streams, DeviceGray soft-mask streams, and page content streams remain paired with the correct source page.
 - The fixture deliberately uses different page-local clip paths, sheared image matrices, and opposite imagemask polarities. This guards against resource leakage or re-association when selected pages are emitted in a different order.
 - No production code changed. The new assertions have not been run in this environment. Validate with `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4326 — share repeated PDF image samples across pages (2026-12-26)
+
+- **Status:** IMPLEMENTATION AND UNIT TESTS COMMITTED; LOCAL VALIDATION BLOCKED BY NETWORK ACCESS.
+- User reports `go test ./... -json -timeout=300s` passed on the prior main revision (`b13f85538995cbd79e94df8d28dc0a872cb509b3`).
+- Added a cross-page PDF image-sample sharing pass before PDF object serialization. Byte-identical RGB/gray/alpha sample buffers are now shared across page-local resources while page-local resource names and paint operations remain independent. Digest matches are confirmed against dimensions, color space, and sample bytes before reusing storage.
+- Added focused tests for identical RGB+alpha sharing, page-local names, differing image samples, and differing alpha planes. The existing `BenchmarkRenderPDFMultipageImageResources` already compares repeated and unique image resources with allocation reporting; it remains the benchmark for quantifying this change.
+- **Validation:** not run for this increment. A local clone/test attempt failed because the execution environment cannot resolve `github.com`; no Go test result is claimed for these new changes. Run `gofmt -w render/pdf.go render/pdf_resource_sharing.go render/pdf_resource_sharing_test.go`, `go test ./render -run '^TestSharePDFPageImageSamples' -count=1`, `go test ./render -run '^$' -bench '^BenchmarkRenderPDFMultipageImageResources$' -benchmem`, then `go test ./... -json -timeout=300s`.
+- **Next:** run the focused and full suites on the committed revision, compare repeated-versus-unique PDF benchmark allocations, then investigate any remaining per-page image encoding/copy costs using measured profiles before further optimization.
