@@ -1505,3 +1505,17 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This exercises the end-to-end budget branch rather than only testing the raster allocator in isolation.
 - **Validation pending:** the user's full-suite pass applies to Increment 4535, not this new test. This GitHub-only session cannot execute Go tests or `go vet` locally.
 - Next: run the focused budget-boundary test, the full suite, and `go vet ./...`; if it fails, inspect the derived selected device rectangle and the MaxPixels division guard.
+
+## Validation update — Increment 4536
+
+- **Status: BLOCKED BY TEST FIX; NOT AN IMPLEMENTATION REGRESSION.** The user reported one failure in the pre-existing Increment 4534 test `TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin`.
+- Root cause: the test configured `MaxPixels: 1024`, but the selected page's outward-rounded absolute device rectangle is 45×45 = 2,025 pixels. The renderer correctly rejects that surface under a 1,024-pixel limit. The final page-local output is resampled to 44×44; this does not reduce the intermediate shared compact surface's allocation requirement.
+- Corrected the fixture budget to exactly 2,025 pixels and documented why the intermediate compact canvas is 45×45. The complete document canvas is still much larger, so the test continues to exercise the compact-canvas branch and compare PNG/JPEG bytes with full rendering.
+- Fix commit: `bc0ab127b8c260d85312f2b466dede5a6142af01`.
+- **Validation pending:** no Go test was run in this GitHub-only session. Re-run the focused regression and full suite before treating this fix as validated.
+
+## Increment 4537 — follow-up after compact sizing fixture correction
+
+- Run the compact explicit-sizing test together with the pixel-budget boundary test and device-rectangle rounding tests.
+- If the focused tests pass, run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- Do not change renderer allocation semantics to accommodate an undersized test budget; preserve outward rounding and the MaxPixels safety contract.
