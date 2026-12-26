@@ -1958,3 +1958,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Preserve PostScript graphics-state semantics across `showpage`: a clipping path remains active on the next page unless the program changes it. The PDF regression now accounts for the inherited clip plus the second page's own clip.
 - Align the fractional PDF matrix assertion with the serializer's canonical zero formatting.
 - Validation pending: run gofmt, the three affected focused render regressions, the full test suite, and go vet in a local Go environment.
+
+
+## Increment 4599 — cover fractional page raster sizing across output scales
+
+- Extend the out-of-document multi-page regression to verify that fractional page origins do not leak outward-rounded edge pixels into the public page dimensions at 144 DPI or with explicit 40×40 output sizing.
+- Keep the existing default-DPI pixel/color checks and add page-count and exact-size assertions for both additional sizing modes.
+- Validation pending: run the focused multi-page regression, the full test suite, and vet locally; no test pass is claimed from the GitHub editing environment.
