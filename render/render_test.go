@@ -12184,3 +12184,73 @@ func TestRenderEPSLevelTwoRGBImageDecodeAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF decoded RGB samples = %v; want [255 255 128]", pdfSamples[0])
 	}
 }
+
+// xshow, yshow and xyshow must retain each glyph's independently displaced
+// origin when a real EPS program is serialized by both vector backends.
+func TestRenderVectorBackendsPreserveArrayShowGlyphOrigins(t *testing.T) {
+	tests := []struct {
+		name       string
+		operator   string
+		array      string
+		svgSecond  string
+		pdfSecond  string
+	}{
+		{
+			name: "xshow", operator: "xshow", array: "[2 3]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 80.000000)",
+			pdfSecond: "18.670000 80.000000 Tm",
+		},
+		{
+			name: "yshow", operator: "yshow", array: "[2 3]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 16.670000 78.000000)",
+			pdfSecond: "16.670000 78.000000 Tm",
+		},
+		{
+			name: "xyshow", operator: "xyshow", array: "[2 1 3 2]",
+			svgSecond: "matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 79.000000)",
+			pdfSecond: "18.670000 79.000000 Tm",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+				"/Helvetica findfont 10 scalefont setfont 10 20 moveto (AB) " +
+				test.array + " " + test.operator + "\n%%EOF\n")
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s: %v", test.operator, err)
+			}
+			svg := svgOutput.String()
+			if got := strings.Count(svg, "<text "); got != 2 {
+				t.Fatalf("SVG glyph count = %d; want 2: %s", got, svg)
+			}
+			for _, glyph := range []string{">A</text>", ">B</text>"} {
+				if !strings.Contains(svg, glyph) {
+					t.Errorf("SVG missing glyph %q: %s", glyph, svg)
+				}
+			}
+			if !strings.Contains(svg, test.svgSecond) {
+				t.Errorf("SVG %s second glyph origin missing %q: %s", test.operator, test.svgSecond, svg)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s: %v", test.operator, err)
+			}
+			pdf := pdfOutput.String()
+			if got := strings.Count(pdf, " Tm\n"); got != 2 {
+				t.Fatalf("PDF text matrix count = %d; want 2: %s", got, pdf)
+			}
+			for _, glyph := range []string{"<41> Tj", "<42> Tj"} {
+				if !strings.Contains(pdf, glyph) {
+					t.Errorf("PDF missing glyph %q: %s", glyph, pdf)
+				}
+			}
+			if !strings.Contains(pdf, test.pdfSecond) {
+				t.Errorf("PDF %s second glyph origin missing %q: %s", test.operator, test.pdfSecond, pdf)
+			}
+		})
+	}
+}
