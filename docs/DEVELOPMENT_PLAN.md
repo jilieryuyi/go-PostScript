@@ -12102,3 +12102,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Focused regression included in the user's reported passing full-suite run.
 - [ ] Run `go test ./... -json -timeout=300s`.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4557 — page-trailer bounds across DSC line endings
+- [x] Add parser regression for deferred page-level integer and HiRes bounds supplied in `%%PageTrailer`.
+- [x] Exercise LF, CR-only, and CRLF line endings with the same negative-origin fractional geometry.
+- [x] Assert both stored page metadata and effective `PageBoundsAt` use the trailer HiRes value.
+- [ ] Run `gofmt -w document/document_test.go`.
+- [ ] Run `go test ./document -run '^TestParseDSCPageTrailerAtEndBoundingBoxesAcrossLineEndings$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: TEST ADDED / VALIDATION PENDING.**
