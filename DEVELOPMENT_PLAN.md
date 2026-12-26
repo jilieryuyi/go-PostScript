@@ -1,3 +1,11 @@
+## Increment 4210 — bypass interpolation for same-size copies
+
+- Added a no-resampling fast path to `resizePageSurface` when source and destination dimensions match. It copies each RGBA row into the newly allocated destination, avoiding X/Y sample-table allocations and all interpolation work.
+- Added the equivalent row-copy path to `resizePageRegion` when the requested region already has the target dimensions, including offset crops.
+- Added tests verifying exact channel preservation and that returned surfaces do not alias source pixel storage.
+- User reported the full test suite passed on the preceding Increment 4209 revision. Post-change gofmt and test execution are pending; no timing or allocation improvement is claimed without benchmark results.
+- Next: run gofmt, focused same-size and resize parity tests, resize benchmarks with `-benchmem`, and the full test suite.
+
 ## Increment 4209 — precompute full-surface resize sampling
 
 - Updated `resizePageSurface` to calculate clamped source indices and bilinear fractions once per destination column and row, removing repeated coordinate mapping, clamp, floor, and conversion from the inner pixel loop.
