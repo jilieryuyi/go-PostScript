@@ -11294,7 +11294,19 @@ func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) 
 			t.Fatalf("embedded PNG size = %v; want 1x1", got)
 		}
 		got := color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA)
-		want := color.NRGBAModel.Convert(pixels.At(0, 0)).(color.NRGBA)
+		// Compare against the same PNG encode/decode path applied directly to
+		// the source image. Converting a premultiplied RGBA pixel to NRGBA
+		// exposes a 16-bit unpremultiplication result, while PNG stores 8-bit
+		// channels and may round that result by one or more channel values.
+		var sourcePNG bytes.Buffer
+		if err := png.Encode(&sourcePNG, pixels); err != nil {
+			t.Fatalf("encode source image PNG baseline: %v", err)
+		}
+		sourceImage, err := png.Decode(bytes.NewReader(sourcePNG.Bytes()))
+		if err != nil {
+			t.Fatalf("decode source image PNG baseline: %v", err)
+		}
+		want := color.NRGBAModel.Convert(sourceImage.At(0, 0)).(color.NRGBA)
 		return payload, got, want
 	}
 
