@@ -11819,3 +11819,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Continue toward independent PDF rasterizer comparison. This test validates the generated content stream and transformation/clip ordering, not final rendered pixels.
 - **Implementation commit:** `03c1cda2934226f0616bd9cb5affdac0a381abd4`.
 - **Validation:** no Go runtime was available through the GitHub editing tools; no test pass is claimed for the newly added regression.
+
+
+## Increment 4554 — independent Poppler raster validation for affine PDF strokes (2026-12-27)
+
+- [x] Add an end-to-end EPS-to-PDF test that invokes `pdftoppm` when available, decodes the independently rasterized PNG pages, and compares clipped versus unclipped output pixels.
+- [x] Exercise a source CTM with shear, non-uniform scaling, and translation; a nested clip established after the CTM; and a dashed multi-segment stroke.
+- [x] Keep the test portable: skip with an explicit reason when `pdftoppm` is absent, while making the independent renderer available in hosted CI.
+- [x] Install Ubuntu's `poppler-utils` in the Go CI job before running the test suite, so CI does not silently skip the independent-renderer regression.
+- [ ] Execute the focused Poppler regression and full `go test ./... -json -timeout=300s` after these changes. The user's all-pass report predates this new test and does not validate it.
+- [ ] Evaluate rendered pixel output against a stable expected image or additional independent renderer once the first Poppler-backed run exposes any backend differences.
+- **Implementation commits:** `b74a9b8f88a69056405ce1b80346447283e3a0b4`, `e894dbed6213d358f667db1d94a82964e1c55109`, `b2907c26d63c1be8237c2c93c4d137f7286f6602`.
+- **Validation:** source and CI configuration were reviewed through GitHub. This editing environment cannot execute Go or Poppler; no local test pass is claimed.
