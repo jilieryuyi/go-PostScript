@@ -1,9 +1,16 @@
+## Increment 4689 — clarify PostScript miter-limit units (2026-12-27)
+
+- Correct the public `SetMiterLimit` documentation: the miter ratio is measured against stroke half-width, not full line width.
+- Preserve the implementation, which already computes the miter extension in half-width units and compares that ratio with the configured limit.
+- Existing affine 90-degree miter regression covers a ratio of sqrt(2), with a 1.2 limit beveling and a 2.0 limit permitting the miter.
+- **Validation: pending.** Documentation-only API clarification; rerun the full Go suite as part of the next validation cycle.
+
 ## Increment 4688 — keep affine round-join oracle faithful to butt caps (2026-12-27)
 
 - Remove the test oracle's fixed absolute squared-distance epsilon and replace it with an independent 32-ULP boundary comparison.
 - Stop clamping slightly out-of-range segment projections onto endpoints in the round-join oracle. The tested segments are butt-capped; endpoint clamping incorrectly introduces round-cap coverage at path endpoints.
 - Keep the explicit round-join disk at the shared vertex, so the oracle models the intended union of butt-capped segment bodies and the round join itself.
-- **Validation: pending.** The user-reported full suite passed before this additional oracle refinement; rerun `go test ./... -json -timeout=300s` after this commit.
+- **Validation: passed.** User-reported `go test ./... -json -timeout=300s` completed successfully on 2026-12-27 after the oracle refinement.
 ## Increment 4687 — bound affine stroke tolerance to floating-point ULPs (2026-12-27)
 
 - Replace the fixed `1e-12 * max(1, radius²)` expansion in affine segment and round-join coverage with a shared 32-ULP inclusive squared-radius predicate.
