@@ -319,3 +319,4 @@
 - Validation: the reported full-suite pass is the baseline before this increment. The new regression still requires focused and full-suite execution on this exact revision.
 
 - The PDF paint-order assertion reads the selected page's referenced content object (rather than the first stream in the file, which may be a compressed image XObject), so the vector/image/text ordering check is scoped to the actual page content stream.
+- Follow-up review corrected the test's PDF object/stream delimiter literals so the parser locates the actual `4 0 obj` content stream.
