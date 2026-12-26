@@ -2133,3 +2133,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Adjusted only the image-matrix Y translation from `0` to `-3`, keeping the transformed image footprint within the declared `0 0 8 8` page bounds. The source pixel data and affine linear terms remain unchanged, so the reflection/shear/non-uniform-scale coverage is preserved.
 - **Status: FIX COMMITTED; VALIDATION PENDING.** Focused and full-suite tests have not been executed by this assistant.
 - **Next:** synchronize to the latest `main`, rerun the two reflected RGB tests and full suite, then proceed with reflected affine image clipping.
+
+## Increment 4619 — ensure reflected/sheared fixture spans multiple raster pixels
+
+- The user reran the updated branch and reported the combined reflected/sheared test still produced only one visible PNG color. This shows that the previous translation-only adjustment was insufficient: the transformed 2×2 image footprint remained subpixel-sized in at least one dimension, so raster sampling did not cover multiple source texels.
+- Reworked the affine matrix to `[-0.5 0.125 0.25 0.75 2 -2.5]`. Its linear part retains reflection (negative determinant), shear, and non-uniform scale, while the inverse-mapped image corners occupy a multi-pixel region inside the 8×8 EPS page. This targets the actual sampling geometry rather than weakening the color assertion.
+- Source RGB samples remain unchanged. No production renderer code changed.
+- **Status: FIX COMMITTED; VALIDATION PENDING.** Run the focused reflected RGB tests and full suite on the latest `main`.
