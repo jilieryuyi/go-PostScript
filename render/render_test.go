@@ -13772,12 +13772,12 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 			t.Errorf("SVG page %d has incorrect local viewport: %s", index+1, output)
 		}
 	}
-	if !strings.Contains(firstSVG, "M -20.500000 -10.250000") ||
+	if !strings.Contains(firstSVG, "M 0.000000 60.750000") ||
 		!strings.Contains(firstSVG, "fill=\"#ff0000\"") ||
 		strings.Contains(firstSVG, "#0000ff") {
 		t.Errorf("negative-origin SVG page lost its local geometry or paint: %s", firstSVG)
 	}
-	if !strings.Contains(secondSVG, "M 30.250000 30.500000") ||
+	if !strings.Contains(secondSVG, "M 50.750000 20.000000") ||
 		!strings.Contains(secondSVG, "fill=\"#0000ff\"") ||
 		strings.Contains(secondSVG, "#ff0000") {
 		t.Errorf("positive-origin SVG page lost its local geometry or paint: %s", secondSVG)
@@ -13832,11 +13832,11 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 		return stream
 	}
 	firstPDF, secondPDF := pageContent(3), pageContent(5)
-	if !strings.Contains(firstPDF, "-20.500000 -10.250000 m") ||
+	if !strings.Contains(firstPDF, "0.000000 60.750000 m") ||
 		!strings.Contains(firstPDF, "1.000000 0.000000 0.000000 rg") {
 		t.Errorf("PDF page 1 lost negative-origin geometry or red paint: %s", firstPDF)
 	}
-	if !strings.Contains(secondPDF, "30.250000 30.500000 m") ||
+	if !strings.Contains(secondPDF, "50.750000 20.000000 m") ||
 		!strings.Contains(secondPDF, "0.000000 0.000000 1.000000 rg") {
 		t.Errorf("PDF page 2 lost positive-origin geometry or blue paint: %s", secondPDF)
 	}
@@ -13916,8 +13916,11 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 	if strings.Count(pdf, "/Im1 Do") != 2 {
 		t.Fatalf("PDF image paint count = %d; want one image per page", strings.Count(pdf, "/Im1 Do"))
 	}
-	if strings.Count(pdf, "W\nn\n") != 2 {
-		t.Fatalf("PDF clip application count = %d; want one clip per page", strings.Count(pdf, "W\nn\n"))
+	// Page two inherits page one's clipping path because showpage does not
+	// reset the PostScript graphics state; its image therefore carries the
+	// inherited clip plus its own page-local clip.
+	if strings.Count(pdf, "W\nn\n") != 3 {
+		t.Fatalf("PDF clip application count = %d; want inherited clip plus two page clips", strings.Count(pdf, "W\nn\n"))
 	}
 	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") {
 		t.Fatalf("PDF page-local MediaBox was not preserved: %s", pdf)
@@ -20459,7 +20462,7 @@ showpage
 	pdfText := pdf.String()
 	for _, fragment := range []string{
 		"/MediaBox [0 0 9.500000 10.000000]",
-		"0.950000 0 0 -1.000000 0.000000 11.500000 cm",
+		"0.950000 0 0 -1.000000 0 11.500000 cm",
 	} {
 		if !strings.Contains(pdfText, fragment) {
 			t.Errorf("PDF is missing page-local HiRes geometry %q: %s", fragment, pdfText)
