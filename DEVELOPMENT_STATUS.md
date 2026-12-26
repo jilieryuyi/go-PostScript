@@ -1,3 +1,11 @@
+## Increment 4494 — VM rectfill failure atomicity regressions
+
+- **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
+- Add end-to-end VM coverage for nonnumeric rectangle-array elements and CTM-induced device-coordinate overflow.
+- Assert PostScript error classification (typecheck / rangecheck), operand preservation, current-path preservation, and no appended paint operations.
+- These tests exercise the operator-to-graphics boundary, complementing Increment 4493's direct graphics-state regression.
+- Run gofmt, focused VM tests, the complete Go suite, and go vet on the updated main revision before marking verified.
+
 ## Increment 4493 — make RectFillMany path replacement atomic under CTM overflow
 
 - **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
