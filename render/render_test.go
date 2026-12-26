@@ -12433,6 +12433,36 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 }
 
 
+// TestRenderPDFWritesMultiScalarGlyphNameToUnicodeCMap verifies that a
+// single PostScript character code can extract as an ordered Unicode sequence.
+func TestRenderPDFWritesMultiScalarGlyphNameToUnicodeCMap(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /uni00660069 put pop
+12 scalefont setfont 5 20 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multi-scalar glyph encoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uni00660069 ]",
+		"<41> <00660069>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+	if strings.Count(pdf, "/Type /Font") != 1 {
+		t.Errorf("expected one font resource; found %d", strings.Count(pdf, "/Type /Font"))
+	}
+}
 func TestRenderPDFWritesSupplementaryGlyphNameToUnicodeCMap(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 60
