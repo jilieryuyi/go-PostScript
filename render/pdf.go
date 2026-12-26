@@ -504,6 +504,37 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	if objectCount < 2 || objectCount == int(^uint(0)>>1) {
 		return ErrInvalidOptions
 	}
+	// Every object number from 3 through objectCount must be backed by at
+	// least one resource reference. Count references before allocating the
+	// ownership table so a sparse, attacker-controlled objectCount cannot
+	// trigger an allocation disproportionate to the supplied resource graph.
+	maxInt := int(^uint(0) >> 1)
+	referenceCount := 0
+	addReferences := func(count int) bool {
+		if count < 0 || count > maxInt-referenceCount {
+			return false
+		}
+		referenceCount += count
+		return true
+	}
+	for _, page := range resources {
+		if !addReferences(2 + len(page.fonts) + len(page.alphas) + len(page.images)) {
+			return ErrInvalidOptions
+		}
+		for _, font := range page.fonts {
+			if font.toUnicodeObject != 0 && !addReferences(1) {
+				return ErrInvalidOptions
+			}
+		}
+		for _, image := range page.images {
+			if image.SoftMaskObjectNumber != 0 && !addReferences(1) {
+				return ErrInvalidOptions
+			}
+		}
+	}
+	if objectCount-2 > referenceCount {
+		return ErrInvalidOptions
+	}
 	// Track ownership, not merely whether a number has been seen: only
 	// semantically identical image, soft-mask, alpha, font, and ToUnicode
 	// objects may be shared. Page and content objects remain strictly unique.

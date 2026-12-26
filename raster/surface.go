@@ -21,7 +21,7 @@ var (
 	ErrInvalidJPEGQuality = errors.New("raster: JPEG quality must be between 1 and 100")
 )
 
-// Surface owns an 8-bit RGBA raster image with an arbitrary device-space origin.
+// Surface owns a zero-origin, 8-bit RGBA raster image.
 type Surface struct {
 	image *image.RGBA
 }
@@ -35,19 +35,10 @@ func NewSurface(width, height int) (*Surface, error) {
 // NewSurfaceWithLimit allocates a transparent surface with an explicit pixel
 // budget. A non-positive budget is rejected.
 func NewSurfaceWithLimit(width, height int, maxPixels int64) (*Surface, error) {
-	return NewSurfaceWithLimitAt(width, height, maxPixels, image.Point{})
-}
-
-// NewSurfaceWithLimitAt allocates a bounded transparent surface whose pixel
-// coordinates begin at origin. A non-zero origin lets a compact raster retain
-// the same global device-space coordinates and sampling phase as a larger
-// reference surface without allocating its unselected pixels.
-func NewSurfaceWithLimitAt(width, height int, maxPixels int64, origin image.Point) (*Surface, error) {
 	if width <= 0 || height <= 0 || maxPixels <= 0 {
 		return nil, ErrInvalidDimensions
 	}
 	maxInt := int64(^uint(0) >> 1)
-	minInt := -maxInt - 1
 	if int64(width) > maxInt/int64(height) {
 		return nil, ErrImageTooLarge
 	}
@@ -56,17 +47,15 @@ func NewSurfaceWithLimitAt(width, height int, maxPixels int64, origin image.Poin
 		return nil, ErrImageTooLarge
 	}
 	// image.NewRGBA stores four bytes per pixel and computes row offsets
-	// using int. Bound both the backing allocation and the non-zero rectangle.
+	// using int. Bound the complete backing allocation before constructing it.
 	if int64(width) > maxInt/4 {
 		return nil, ErrImageTooLarge
 	}
 	rowBytes := int64(width) * 4
-	if int64(height) > maxInt/rowBytes ||
-		int64(origin.X) < minInt || int64(origin.Y) < minInt ||
-		int64(origin.X) > maxInt-int64(width) || int64(origin.Y) > maxInt-int64(height) {
+	if int64(height) > maxInt/rowBytes {
 		return nil, ErrImageTooLarge
 	}
-	return &Surface{image: image.NewRGBA(image.Rect(origin.X, origin.Y, origin.X+width, origin.Y+height))}, nil
+	return &Surface{image: image.NewRGBA(image.Rect(0, 0, width, height))}, nil
 }
 
 // Bounds returns the surface bounds. A nil receiver returns an empty rectangle.

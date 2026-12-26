@@ -1247,43 +1247,6 @@ func cloneClipPaths(paths []ClipRegion) []ClipRegion {
 }
 
 // Clip intersects the current clipping region using PostScript's nonzero rule.
-// ClipRect intersects the current clipping region with a rectangle in user space.
-// Unlike clip, it leaves the current path and current text position unchanged.
-func (s *State) transformedRectCorners(x, y, width, height float64) ([4]Point, error) {
-	var points [4]Point
-	if !finite(x, y, width, height) || !finite(x+width, y+height) {
-		return points, ErrInvalidNumber
-	}
-	corners := [...]Point{
-		{x, y},
-		{x + width, y},
-		{x + width, y + height},
-		{x, y + height},
-	}
-	for i, corner := range corners {
-		points[i] = s.ctm.Transform(corner)
-		if !finite(points[i].X, points[i].Y) {
-			return [4]Point{}, ErrInvalidNumber
-		}
-	}
-	return points, nil
-}
-
-func (s *State) ClipRect(x, y, width, height float64) error {
-	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
-		return ErrNilSurface
-	}
-	points, err := s.transformedRectCorners(x, y, width, height)
-	if err != nil {
-		return err
-	}
-	s.clipPaths = append(s.clipPaths, ClipRegion{
-		Path: []Subpath{{Points: points[:], Closed: true}},
-		Rule: ClipNonZero,
-	})
-	return nil
-}
-
 func (s *State) Clip() error { return s.clip(ClipNonZero) }
 
 // ClipEvenOdd intersects the current clipping region using the even-odd rule.
@@ -1848,8 +1811,8 @@ func (s *State) RectFill(x, y, width, height float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if _, err := s.transformedRectCorners(x, y, width, height); err != nil {
-		return err
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
+		return ErrInvalidNumber
 	}
 	s.NewPath()
 	if err := s.MoveTo(x, y); err != nil { return err }
@@ -1866,8 +1829,8 @@ func (s *State) RectStroke(x, y, width, height float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if _, err := s.transformedRectCorners(x, y, width, height); err != nil {
-		return err
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
+		return ErrInvalidNumber
 	}
 	s.NewPath()
 	if err := s.MoveTo(x, y); err != nil { return err }
@@ -1877,6 +1840,7 @@ func (s *State) RectStroke(x, y, width, height float64) error {
 	if err := s.ClosePath(); err != nil { return err }
 	return s.Stroke()
 }
+
 // Fill paints closed contours using PostScript's nonzero winding rule.
 func (s *State) Fill() error { return s.fill(ClipNonZero) }
 

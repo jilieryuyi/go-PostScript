@@ -787,3 +787,12 @@
 - The previous fixture adjustment still failed in the user's full-suite run. Simplified the generic "complete allocation" case so it exercises contiguous page/content, font/ToUnicode, graphics-alpha, and image object ownership without combining the independent image soft-mask invariant into that baseline case.
 - The image fixture now has a valid 1×1 RGB sample plane; its object count ends at object 8. Dedicated Alpha/SoftMask pairing coverage remains responsible for validating image transparency ownership.
 - Production validation was not weakened. Re-run the focused allocation tests and full suite to confirm this fixture-only correction.
+
+
+## Increment 4431 — bound PDF allocation tables by the resource graph
+
+- Preflight the number of object references represented by page/content, font, ToUnicode, alpha, image, and soft-mask resources before allocating the PDF object-ownership table.
+- Reject object counts that cannot possibly be backed by the supplied resource graph. This prevents sparse or malformed object-count metadata from causing an allocation proportional to an untrusted integer rather than the actual resource set.
+- Keep the existing maximum-int overflow guard and all ownership/type consistency checks unchanged.
+- Add a regression case using a near-maximum object count with no backing resources; it must return ErrInvalidOptions without attempting a huge allocation.
+- User reports `go test ./... -json -timeout=300s` passed before this increment. The new regression requires focused and full-suite execution on the updated main revision; no independent test pass is claimed here.

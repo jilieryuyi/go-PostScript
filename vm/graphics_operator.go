@@ -65,7 +65,6 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setcmykcolor", operatorSetCMYKColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
-		{"rectclip", operatorRectClip},
 		{"rectstroke", operatorRectStroke},
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
@@ -1506,31 +1505,6 @@ func operatorSetGray(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setgray: %v", err))
 	}
 	stack.values = stack.values[:stack.Len()-1]
-	return nil
-}
-
-func operatorRectClip(context *ExecutionContext) error {
-	if context == nil || context.OperandStack == nil {
-		return fmt.Errorf("vm: rectclip requires an operand stack")
-	}
-	stack := context.OperandStack
-	if stack.Len() < 4 { return ErrStackUnderflow }
-	objects := make([]psobject.Object, 4)
-	values := make([]float64, 4)
-	for i := range objects {
-		objects[i], _ = stack.Peek(3 - i)
-		var ok bool
-		values[i], ok = numeric(objects[i])
-		if !ok {
-			return postScriptLanguageError(ErrTypeCheck, "vm: rectclip requires four finite numeric operands")
-		}
-	}
-	state, err := graphicsState(context, "rectclip")
-	if err != nil { return err }
-	if err := state.ClipRect(values[0], values[1], values[2], values[3]); err != nil {
-		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectclip: %v", err))
-	}
-	stack.values = stack.values[:stack.Len()-4]
 	return nil
 }
 

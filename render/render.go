@@ -78,12 +78,12 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // include every DSC page box. Page snapshots can then crop their own geometry
 // without losing content whose page-local bounds extend beyond the document box.
 func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
-	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil, nil)
+	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil)
 }
 
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
-func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64, requestedMatrix *graphics.Matrix) (*raster.Surface, document.Info, *graphics.State, error) {
+func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -134,50 +134,25 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		scaleY = float64(surfaceSize.Height) / bounds.Height()
 	}
 
-	surfaceOrigin := image.Point{}
-	matrix := graphics.Matrix{
-		A:  scaleX,
-		D:  -scaleY,
-		TX: -surfaceBounds.LLX * scaleX,
-		TY: surfaceBounds.URY * scaleY,
-	}
-	if requestedMatrix != nil {
-		// The requested CTM retains the reference surface's global device
-		// coordinates. Move only the compact image rectangle to the matching
-		// integer device offset, rather than translating the CTM itself. This
-		// keeps inverse image transforms and clip sampling bit-for-bit aligned
-		// with a full render while allocating only the selected rectangle.
-		offsetX := math.Round(requestedMatrix.TX - matrix.TX)
-		offsetY := math.Round(requestedMatrix.TY - matrix.TY)
-		if !finite(offsetX, offsetY) || offsetX < float64(-int(^uint(0)>>1)-1) ||
-			offsetX >= float64(int(^uint(0)>>1)) || offsetY < float64(-int(^uint(0)>>1)-1) ||
-			offsetY >= float64(int(^uint(0)>>1)) {
-			return nil, info, nil, ErrInvalidOptions
-		}
-		surfaceOrigin = image.Pt(int(offsetX), int(offsetY))
-		matrix = *requestedMatrix
-	}
 	var surface *raster.Surface
 	if options.MaxPixels > 0 {
-		surface, err = raster.NewSurfaceWithLimitAt(surfaceSize.Width, surfaceSize.Height, options.MaxPixels, surfaceOrigin)
+		surface, err = raster.NewSurfaceWithLimit(surfaceSize.Width, surfaceSize.Height, options.MaxPixels)
 	} else {
-		surface, err = raster.NewSurfaceWithLimitAt(surfaceSize.Width, surfaceSize.Height, raster.DefaultMaxPixels, surfaceOrigin)
+		surface, err = raster.NewSurface(surfaceSize.Width, surfaceSize.Height)
 	}
 	if err != nil {
-		return nil, info, nil, fmt.Errorf(
-			"render: allocate raster surface %dx%d for bounds [%g %g %g %g] at scale (%g,%g), max pixels %d: %w",
-			surfaceSize.Width, surfaceSize.Height,
-			surfaceBounds.LLX, surfaceBounds.LLY, surfaceBounds.URX, surfaceBounds.URY,
-			scaleX, scaleY, options.MaxPixels, err,
-		)
+		return nil, info, nil, fmt.Errorf("render: allocate raster surface: %w", err)
 	}
 
 	state, err := graphics.NewState(surface)
 	if err != nil {
 		return nil, info, nil, err
 	}
-	if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) {
-		return nil, info, nil, ErrInvalidOptions
+	matrix := graphics.Matrix{
+		A:  scaleX,
+		D:  -scaleY,
+		TX: -surfaceBounds.LLX * scaleX,
+		TY: surfaceBounds.URY * scaleY,
 	}
 	if err := state.SetCTM(matrix); err != nil {
 		return nil, info, nil, err
@@ -229,81 +204,29 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 	return renderPagesSelected(data, options, "")
 }
 
-// renderPagesSelected executes the complete document in source order,
-// retaining snapshots only for requested pages. Selected renders use a compact
-// canvas aligned to the full-render raster origin; full renders retain the
-// canonical expanded canvas and historical fractional crop behavior.
+// renderPagesSelected executes the complete document and snapshots each
+// delivered page on the canonical full-document raster grid. Selection is
+// applied after delivery so selected-page output is byte-identical to the
+// corresponding page returned by RenderPages.
 func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
 	selection, err := parsePageSelection(spec)
-	if err != nil {
-		return nil, document.Info{}, err
-	}
-
-	if err := validateRenderOptions(options); err != nil {
-		return nil, document.Info{}, err
-	}
+	if err != nil { return nil, document.Info{}, err }
+	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
 	metadata, err := document.Parse(data)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return nil, metadata, err }
 	documentBounds, ok := metadata.PageBounds()
 	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-
-	// Bound the execution canvas and raster scale to selected pages. A full
-	// render keeps its historical, unaligned bounds so fractional page origins
-	// retain the established outward-rounded crop dimensions. A selection is
-	// aligned to the full render's raster origin (not the document box), which
-	// preserves the same global pixel lattice without allocating other pages.
-	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
-	if err != nil {
-		return nil, metadata, err
-	}
-	// Explicit output dimensions are applied after cropping a shared device
-	// surface. Full-document rendering chooses one device scale large enough
-	// for every page, so use that same scale for a selected page whenever its
-	// selected-only canvas still fits the caller's pixel budget. The canvas
-	// remains bounded to selected page boxes; unselected page extents are never
-	// allocated. If the reference scale would exceed MaxPixels, retain the
-	// selected-only scale to preserve resource isolation.
-	if !selection.all && (options.Width > 0 || options.Height > 0) {
-		fullScaleX, fullScaleY, scaleErr := pageRasterScale(metadata, documentBounds, options)
-		if scaleErr != nil {
-			return nil, metadata, scaleErr
-		}
-		maxPixels := options.MaxPixels
-		if maxPixels <= 0 {
-			maxPixels = raster.DefaultMaxPixels
-		}
-		width, widthErr := scaledRasterDimension(surfaceBounds.Width() * fullScaleX)
-		height, heightErr := scaledRasterDimension(surfaceBounds.Height() * fullScaleY)
-		if widthErr == nil && heightErr == nil && int64(width) <= maxPixels/int64(height) {
-			scaleX, scaleY = fullScaleX, fullScaleY
-		}
-	}
-	rasterOrigin := surfaceBounds
-	if !selection.all {
-		// Keep the exact full-render CTM and express the compact allocation's
-		// device-space origin separately. This avoids changing inverse image
-		// transforms merely to make the selected canvas local to pixel zero.
-		rasterOrigin = expandedPageBounds(metadata, documentBounds)
-		surfaceBounds, err = alignBoundsToRasterGrid(rasterOrigin, surfaceBounds, scaleX, scaleY)
-		if err != nil {
-			return nil, metadata, err
-		}
-	}
-	matrix := graphics.Matrix{
-		A:  scaleX,
-		D:  -scaleY,
-		TX: -rasterOrigin.LLX * scaleX,
-		TY: rasterOrigin.URY * scaleY,
-	}
-	if !finite(matrix.TX, matrix.TY) {
-		return nil, metadata, ErrInvalidOptions
-	}
+	// Keep the shared device-space origin and pixel scale identical to a
+	// full-document render. Cropping the execution canvas to selected pages
+	// changes the raster sampling grid when page origins are fractional or
+	// distant from the document origin, making selected output differ from
+	// the corresponding page in a full render.
+	surfaceBounds := expandedPageBounds(metadata, documentBounds)
+	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	if err != nil { return nil, metadata, err }
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
@@ -312,10 +235,6 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
-		}
-		if !selection.contains(pageIndex) {
-			state.Surface().Fill(color.Transparent)
-			return nil
 		}
 		pageBounds, found := metadata.PageBoundsAt(pageIndex)
 		if !found {
@@ -329,72 +248,31 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		state.Surface().Fill(color.Transparent)
 		return nil
 	}
-
-	// The shared interpreter still executes pages in source order, but the
-	// surface is limited to the selected-page union and skipped snapshots are
-	// discarded immediately.
-	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(
-		data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY}, &matrix,
-	)
-	if err != nil {
-		return nil, info, err
-	}
+	var surface *raster.Surface
+	var info document.Info
+	// Selection is applied after all page snapshots have been produced;
+	// it controls only which snapshots are returned to the caller.
+	surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
+	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
 	if hasFinalPage {
 		deliveredPages++
-		if selection.contains(finalPage) {
-			pageBounds, found := metadata.PageBoundsAt(finalPage)
-			if !found {
-				pageBounds = documentBounds
-			}
-			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
-			if snapshotErr != nil {
-				return nil, info, snapshotErr
-			}
-			selectedPages[finalPage] = snapshot
+		pageBounds, found := metadata.PageBoundsAt(finalPage)
+		if !found {
+			pageBounds = documentBounds
 		}
+		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
+		if snapshotErr != nil {
+			return nil, info, snapshotErr
+		}
+		selectedPages[finalPage] = snapshot
 	}
-	if err := selection.validate(deliveredPages); err != nil {
-		return nil, info, err
-	}
+	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
 	pages := make([]*raster.Surface, 0, len(selectedPages))
-	for _, index := range selection.indices(deliveredPages) {
-		if page := selectedPages[index]; page != nil {
-			pages = append(pages, page)
-		}
-	}
+	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
 	info.Pages = len(pages)
 	return pages, info, nil
-}
-
-// alignBoundsToRasterGrid expands bounds outward to integer pixel boundaries
-// on the reference document's raster grid. Its returned origin therefore
-// produces the same device-space sampling phase as rendering reference in full.
-func alignBoundsToRasterGrid(reference, bounds document.Box, scaleX, scaleY float64) (document.Box, error) {
-	if !finite(reference.LLX, reference.URY, bounds.LLX, bounds.LLY, bounds.URX, bounds.URY, scaleX, scaleY) ||
-		reference.Width() <= 0 || reference.Height() <= 0 || bounds.Width() <= 0 || bounds.Height() <= 0 ||
-		scaleX <= 0 || scaleY <= 0 {
-		return document.Box{}, ErrInvalidOptions
-	}
-	left := math.Floor((bounds.LLX - reference.LLX) * scaleX)
-	top := math.Floor((reference.URY - bounds.URY) * scaleY)
-	right := math.Ceil((bounds.URX - reference.LLX) * scaleX)
-	bottom := math.Ceil((reference.URY - bounds.LLY) * scaleY)
-	if !finite(left, top, right, bottom) || right <= left || bottom <= top {
-		return document.Box{}, ErrInvalidOptions
-	}
-	aligned := document.Box{
-		LLX: reference.LLX + left/scaleX,
-		LLY: reference.URY - bottom/scaleY,
-		URX: reference.LLX + right/scaleX,
-		URY: reference.URY - top/scaleY,
-	}
-	if !finite(aligned.LLX, aligned.LLY, aligned.URX, aligned.URY) ||
-		aligned.Width() <= 0 || aligned.Height() <= 0 {
-		return document.Box{}, ErrInvalidOptions
-	}
-	return aligned, nil
 }
 
 // expandedPageBounds returns the union of the document box and all effective
@@ -455,54 +333,34 @@ func pageRasterScale(info document.Info, documentBounds document.Box, options Op
 
 func pageRasterScaleForSelection(info document.Info, documentBounds document.Box, options Options, selection pageSelection) (float64, float64, error) {
 	pageCount := len(info.PageDetails)
-	if pageCount == 0 {
-		pageCount = 1
-	}
+	if pageCount == 0 { pageCount = 1 }
 	var scaleX, scaleY float64
-	dpi := options.DPI
-	if dpi == 0 {
-		dpi = 72
-	}
 	for index := 0; index < pageCount; index++ {
-		if !selection.contains(index) {
-			continue
-		}
+		if !selection.contains(index) { continue }
 		bounds, ok := info.PageBoundsAt(index)
 		if !ok {
 			bounds = documentBounds
 		}
-		if !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
-			bounds.Width() <= 0 || bounds.Height() <= 0 {
+		size, err := info.RasterDimensionsAt(index, options.DPI, options.Width, options.Height)
+		if err != nil {
+			// Metadata may omit individual page boxes. The document box remains
+			// the defined fallback for raster delivery in that case.
+			size, err = info.RasterDimensions(options.DPI, options.Width, options.Height)
+			if err != nil {
+				return 0, 0, err
+			}
+		}
+		if bounds.Width() <= 0 || bounds.Height() <= 0 {
 			return 0, 0, ErrMissingPageBounds
 		}
-
-		// Keep the interpreter's device scale tied to the requested geometry,
-		// not to RasterDimensionsAt's already-ceiled integer result. Deriving
-		// scale from ceil(width*dpi/72)/width can produce a value whose product
-		// is infinitesimally above an integer; clonePageSurface then applies
-		// ceil again and invents an extra edge pixel (notably for 9.5pt pages).
-		pageScaleX, pageScaleY := dpi/72, dpi/72
-		switch {
-		case options.Width > 0 && options.Height > 0:
-			pageScaleX = float64(options.Width) / bounds.Width()
-			pageScaleY = float64(options.Height) / bounds.Height()
-		case options.Width > 0:
-			pageScaleX = float64(options.Width) / bounds.Width()
-			pageScaleY = pageScaleX
-		case options.Height > 0:
-			pageScaleY = float64(options.Height) / bounds.Height()
-			pageScaleX = pageScaleY
-		}
-		scaleX = math.Max(scaleX, pageScaleX)
-		scaleY = math.Max(scaleY, pageScaleY)
+		scaleX = math.Max(scaleX, float64(size.Width)/bounds.Width())
+		scaleY = math.Max(scaleY, float64(size.Height)/bounds.Height())
 	}
 	if scaleX == 0 || scaleY == 0 {
 		// Keep invalid/out-of-range selections on the normal delivery path so
 		// the final page-count validation returns the page-selection error.
 		size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
-		if err != nil {
-			return 0, 0, err
-		}
+		if err != nil { return 0, 0, err }
 		scaleX = float64(size.Width) / documentBounds.Width()
 		scaleY = float64(size.Height) / documentBounds.Height()
 	}
@@ -510,30 +368,6 @@ func pageRasterScaleForSelection(info document.Info, documentBounds document.Box
 		return 0, 0, ErrInvalidOptions
 	}
 	return scaleX, scaleY, nil
-}
-
-// rasterPixelFloor and rasterPixelCeil snap values that differ from an
-// integer only by floating-point reconstruction noise. Selected canvases are
-// reconstructed from integer device-pixel offsets; multiplying their origins
-// back by the scale can otherwise turn an exact edge (for example 10) into
-// 10.000000000000002 and spuriously include an extra crop pixel.
-func rasterPixelEdge(value float64) float64 {
-	nearest := math.Round(value)
-	magnitude := math.Abs(value)
-	ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
-	tolerance := 8 * ulp
-	if math.Abs(value-nearest) <= tolerance {
-		return nearest
-	}
-	return value
-}
-
-func rasterPixelFloor(value float64) int {
-	return int(math.Floor(rasterPixelEdge(value)))
-}
-
-func rasterPixelCeil(value float64) int {
-	return int(math.Ceil(rasterPixelEdge(value)))
 }
 
 // clonePageSurface crops one page's effective DSC box from the shared device
@@ -557,10 +391,10 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 	if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	left := rasterPixelFloor((pageBounds.LLX - surfaceBounds.LLX) * scaleX)
-	top := rasterPixelFloor((surfaceBounds.URY - pageBounds.URY) * scaleY)
-	right := rasterPixelCeil((pageBounds.URX - surfaceBounds.LLX) * scaleX)
-	bottom := rasterPixelCeil((surfaceBounds.URY - pageBounds.LLY) * scaleY)
+	left := int(math.Floor((pageBounds.LLX - surfaceBounds.LLX) * scaleX))
+	top := int(math.Floor((surfaceBounds.URY - pageBounds.URY) * scaleY))
+	right := int(math.Ceil((pageBounds.URX - surfaceBounds.LLX) * scaleX))
+	bottom := int(math.Ceil((surfaceBounds.URY - pageBounds.LLY) * scaleY))
 	sourceBounds := source.RGBA().Bounds()
 	left = maxRenderInt(left, 0)
 	top = maxRenderInt(top, 0)
@@ -775,7 +609,7 @@ func scaledRasterDimension(value float64) (int, error) {
 	if !finite(value) || value <= 0 || value >= float64(maxIntValue) {
 		return 0, ErrInvalidOptions
 	}
-	return int(math.Ceil(rasterPixelEdge(value))), nil
+	return int(math.Ceil(value)), nil
 }
 
 func minRenderInt(a, b int) int {
@@ -925,9 +759,9 @@ func finite(values ...float64) bool {
 }
 
 
-// paintEvent merges vector, text, and image snapshots into their original
-// PostScript execution order. Backends must consume this stream rather than
-// grouping paint types, which would change overlapping paint semantics.
+// paintEvent merges path and text snapshots into their original PostScript
+// execution order. Backends must consume this stream rather than painting all
+// paths before all text, which would change overlapping paint semantics.
 type paintEvent struct {
 	sequence uint64
 	paint    *graphics.PaintOperation
