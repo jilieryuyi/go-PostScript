@@ -1,3 +1,11 @@
+## Increment 4468 — cap declared DSC page counts
+
+- **Status:** PARSER GUARD AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Extended the 100,000-page resource ceiling to numeric `%%Pages` declarations, rejecting larger counts with `ErrInvalidDSC` instead of exposing an unbounded page-count hint to downstream consumers.
+- Added tests for the exact limit, one above the limit, and integer overflow.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4467. This environment did not execute Go tests or gofmt after Increment 4468; validation of the new guard and tests remains pending.
+- **Next:** inspect downstream consumers of `Info.Pages` and verify their allocation and page-count assumptions.
+
 ## Increment 4467 — bound DSC page metadata allocations
 
 - **Status:** PARSER LIMIT AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
