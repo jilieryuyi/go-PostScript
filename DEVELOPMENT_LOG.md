@@ -17205,3 +17205,12 @@ The initial inventory note overstated the object package production-file count. 
 - Each case runs through both flattened point paths and native line-segment paths. The assertions verify visible run endpoints and, for native paths, retained line-segment structure.
 - The tests encode the expected behavior: zero-length on intervals draw nothing; zero-length off intervals do not introduce false caps or gaps; ordinary positive off intervals continue to separate runs.
 - No production code changed because the current dash traversal already contains explicit zero-entry advancement and adjacent-on merging. Validation remains pending on this revision.
+
+
+## Increment 4575 — stable dash metric for flattened paths
+
+- Replaced the flattened-path dash implementation's separate inverse-CTM calculation and absolute determinant cutoff with the shared compensated `dashMetric` used by native vector paths.
+- This prevents a nearly singular but invertible CTM from silently switching flattened paths to device-space dash lengths while native paths continue to use user-space lengths.
+- Added a regression using the smallest representable determinant above 1.0 and verifies exact expected dash endpoints for both flattened and native line paths.
+- Production and regression changes are committed to `main`. **Validation pending:** the execution environment cannot resolve `github.com`, so a local checkout could not be synchronized and `go test ./... -json -timeout=300s` / `go vet ./...` were not run on this revision. Do not treat earlier user-reported test passes as validation of this new commit.
+- Next: run the focused graphics dash test and full suite on the current HEAD; then continue P0 affine stroke reconciliation only where backend output comparisons show a concrete mismatch.
