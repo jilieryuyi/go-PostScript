@@ -1424,3 +1424,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - SVG assertions validate well-formed page documents and distinct page-origin transforms; PDF assertions validate each page's independent `/MediaBox` dimensions.
 - **Validation pending:** the test was committed through GitHub; this editing session has no local Go execution workspace. Run the focused regression and full suite before treating the new assertions as verified.
 - Next: correct any mismatch revealed by the focused test, then run `go test ./... -json -timeout=300s` and `go vet ./...` in the local Go workspace.
+
+
+## Increment 4530 — cover fractional negative page-local HiRes bounds in vector outputs
+
+- Added `TestRenderVectorPagesUseFractionalNegativeHiResBounds` to the existing render integration test file.
+- The fixture declares a document-level 10×10 HiRes canvas, a broader integer page box, and a fractional negative-origin `PageHiResBoundingBox`. This verifies that the page-local HiRes box takes precedence over the integer page box.
+- SVG assertions check the fractional viewport dimensions and translation. PDF assertions check the fractional `/MediaBox` and page-normalization CTM, exercising both size and origin rather than only container validity.
+- **Status: COMMITTED; VALIDATION PENDING.** This GitHub editing session cannot execute Go tests locally. Run the focused test and full suite on this exact `main` revision before treating the assertions as verified.
+- Next: validate the focused vector geometry regression; then continue with page-local HiRes bounds under explicit DPI/size and selected-page rendering across vector backends.
