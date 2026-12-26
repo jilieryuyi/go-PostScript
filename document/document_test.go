@@ -977,6 +977,35 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 	}
 }
 
+func TestParseDSCEmbeddedDocumentNestingLimit(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		depth int
+		wantErr bool
+	}{
+		{name: "at limit", depth: maxDSCEmbeddedDepth},
+		{name: "over limit", depth: maxDSCEmbeddedDepth + 1, wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var source strings.Builder
+			source.WriteString("%!PS-Adobe-3.0\\n")
+			for i := 0; i < tc.depth; i++ {
+				source.WriteString("%%BeginDocument: nested.eps\\n")
+			}
+			for i := 0; i < tc.depth; i++ {
+				source.WriteString("%%EndDocument\\n")
+			}
+			_, err := Parse([]byte(source.String()))
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("Parse() error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if tc.wantErr && !errors.Is(err, ErrInvalidDSC) {
+				t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+			}
+		})
+	}
+}
+
 func TestParseDSCRejectsUnbalancedEmbeddedDocumentSections(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
