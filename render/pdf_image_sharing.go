@@ -10,12 +10,23 @@ import (
 // across pages. Processing pages as they are converted prevents duplicate
 // full-size sample planes from remaining live until the entire document has
 // been converted.
+// pdfImageSampleReference keeps only canonical sample-plane metadata. Resource
+// names and PDF object numbers are page-local and do not belong in this index.
+type pdfImageSampleReference struct {
+	width int
+	height int
+	colorSpace graphics.ImageColorSpace
+	rgb []byte
+	gray []byte
+	alpha []byte
+}
+
 type pdfPageImageSampleSet struct {
-	shared map[[32]byte][]pdfImageResource
+	shared map[[32]byte][]pdfImageSampleReference
 }
 
 func newPDFPageImageSampleSet() *pdfPageImageSampleSet {
-	return &pdfPageImageSampleSet{shared: make(map[[32]byte][]pdfImageResource)}
+	return &pdfPageImageSampleSet{shared: make(map[[32]byte][]pdfImageSampleReference)}
 }
 
 // sharePage reuses canonical RGB, Gray, and Alpha sample buffers for every
@@ -26,7 +37,7 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 		return
 	}
 	if set.shared == nil {
-		set.shared = make(map[[32]byte][]pdfImageResource)
+		set.shared = make(map[[32]byte][]pdfImageSampleReference)
 	}
 	for imageIndex := range page.images {
 		image := &page.images[imageIndex]
@@ -39,11 +50,11 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 		)
 		matched := false
 		for _, existing := range set.shared[digest] {
-			if existing.Width != image.Width || existing.Height != image.Height ||
-				existing.ColorSpace != image.ColorSpace ||
-				!bytes.Equal(existing.RGB, image.RGB) ||
-				!bytes.Equal(existing.Gray, image.Gray) ||
-				!bytes.Equal(existing.Alpha, image.Alpha) {
+			if existing.width != image.Width || existing.height != image.Height ||
+				existing.colorSpace != image.ColorSpace ||
+				!bytes.Equal(existing.rgb, image.RGB) ||
+				!bytes.Equal(existing.gray, image.Gray) ||
+				!bytes.Equal(existing.alpha, image.Alpha) {
 				continue
 			}
 			image.RGB = existing.RGB
@@ -55,7 +66,10 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 		// Retain only unique payloads in each digest bucket. Repeated
 		// references immediately reuse the canonical buffers above.
 		if !matched {
-			set.shared[digest] = append(set.shared[digest], *image)
+			set.shared[digest] = append(set.shared[digest], pdfImageSampleReference{
+				width: image.Width, height: image.Height, colorSpace: image.ColorSpace,
+				rgb: image.RGB, gray: image.Gray, alpha: image.Alpha,
+			})
 		}
 	}
 }
