@@ -6132,3 +6132,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `4805369181189d63d1c476c2192aa73128f9a9c2`.
 - Validation status: the new test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRender(TransparencyPixelsAgreeAcrossPageBackends|PDFKeepsImageSoftMasksPageLocalAcrossShowPage)$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: if parity exposes a mismatch, fix the responsible backend and retain pixel-level assertions; otherwise extend the fixture to non-binary alpha coverage through a supported PostScript image path and verify intermediate alpha values.
+
+## Increment 4233 — cross-backend EPS coverage for Level 2 array text-show operators (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing Increment 4232.
+- Added a real EPS regression that executes `xshow`, `yshow`, and `xyshow` through the public SVG and PDF renderers.
+- The test checks that both glyphs survive as separate vector text operations and that the second glyph's SVG transform and PDF text matrix contain the expected independently displaced origin for each operator.
+- This closes the cross-backend coverage item identified in Increment 4232; no production serializer change was made because the existing per-glyph operation model is expected to preserve the origins.
+- Test commit: `24eb34e48e6818ea8d91e2dd70e208c6de973a8e`.
+- Validation: this new EPS regression has not been executed in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveArrayShowGlyphOrigins$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: once validated, continue source-driven Level 2 text fidelity work by checking other implemented text operators for exact glyph positioning and error/operand semantics; do not add unsupported language surface without an end-to-end rendering benefit.
