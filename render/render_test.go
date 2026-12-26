@@ -6569,6 +6569,116 @@ func TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSReflectedChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
+	// A negative X scale reflects the image while preserving distinct source
+	// colors, making source-order and affine-orientation errors observable.
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+		"2 2 8 [-1 0 0 1 2 0] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
+	wantSamples := []byte{
+		255, 0, 0, 0, 255, 0,
+		0, 0, 255, 255, 255, 0,
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG with reflected RGB image matrix: %v", err)
+	}
+	raster, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode reflected RGB PNG: %v", err)
+	}
+	if got := raster.Bounds().Size(); got != image.Pt(2, 2) {
+		t.Fatalf("reflected RGB PNG bounds = %v; want 2x2", got)
+	}
+	rasterColors := make(map[[3]uint8]struct{})
+	for y := 0; y < raster.Bounds().Dy(); y++ {
+		for x := 0; x < raster.Bounds().Dx(); x++ {
+			pixel := color.RGBAModel.Convert(raster.At(x, y)).(color.RGBA)
+			rasterColors[[3]uint8{pixel.R, pixel.G, pixel.B}] = struct{}{}
+		}
+	}
+	if len(rasterColors) != 4 {
+		t.Errorf("reflected RGB PNG contains %d distinct colors; want 4", len(rasterColors))
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with reflected RGB image matrix: %v", err)
+	}
+	var document svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &document); err != nil {
+		t.Fatalf("decode reflected RGB SVG: %v", err)
+	}
+	if len(document.Images) != 1 {
+		t.Fatalf("reflected RGB SVG image count = %d; want 1: %s", len(document.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(document.Images[0].Transform, "matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse reflected RGB SVG matrix (%d values, %v): %q", n, err, document.Images[0].Transform)
+	}
+	if determinant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]; determinant >= 0 {
+		t.Errorf("reflected RGB SVG matrix determinant = %g; want negative orientation", determinant)
+	}
+	const prefix = "data:image/png;base64,"
+	if !strings.HasPrefix(document.Images[0].Href, prefix) {
+		t.Fatalf("reflected RGB SVG href = %q; want embedded PNG", document.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode reflected RGB SVG data: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode reflected RGB SVG image: %v", err)
+	}
+	var embeddedSamples []byte
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+			if pixel.A != 255 {
+				t.Errorf("reflected SVG source pixel (%d,%d) alpha = %d; want opaque", x, y, pixel.A)
+			}
+			embeddedSamples = append(embeddedSamples, pixel.R, pixel.G, pixel.B)
+		}
+	}
+	if !bytes.Equal(embeddedSamples, wantSamples) {
+		t.Errorf("reflected SVG RGB source samples = %v; want %v", embeddedSamples, wantSamples)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with reflected RGB image matrix: %v", err)
+	}
+	pdfText := pdfOutput.String()
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") ||
+		!strings.Contains(pdfText, "/Im1 Do") {
+		t.Fatalf("reflected RGB PDF is missing its DeviceRGB image XObject or paint operation: %s", pdfText)
+	}
+	var pdfMatrices [][6]float64
+	for _, line := range strings.Split(pdfText, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
+			pdfMatrices = append(pdfMatrices, matrix)
+		}
+	}
+	if len(pdfMatrices) < 2 {
+		t.Fatalf("reflected RGB PDF has %d matrices; want page and image matrices: %s", len(pdfMatrices), pdfText)
+	}
+	pdfImageMatrix := pdfMatrices[len(pdfMatrices)-1]
+	if determinant := pdfImageMatrix[0]*pdfImageMatrix[3] - pdfImageMatrix[1]*pdfImageMatrix[2]; determinant >= 0 {
+		t.Errorf("reflected RGB PDF image matrix determinant = %g; want negative orientation", determinant)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Errorf("reflected PDF DeviceRGB samples = %v; want source order %v", pdfSamples, wantSamples)
+	}
+}
+
 func TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
 		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
