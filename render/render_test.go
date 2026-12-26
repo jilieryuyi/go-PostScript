@@ -1476,6 +1476,76 @@ func TestPDFAffineStrokeComposesWithPageTransform(t *testing.T) {
 	}
 }
 
+// TestRenderPDFEPSAffineDashedStrokePreservesNestedClipChain verifies that
+// the PDF backend keeps both pre- and post-CTM clips in the stroke's local
+// coordinate space, while composing the page transform before the affine pen
+// transform and expanding dash runs before serialization.
+func TestRenderPDFEPSAffineDashedStrokePreservesNestedClipChain(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 60
+newpath 0 0 moveto 70 0 lineto 70 50 lineto 0 50 lineto closepath clip
+[2 0.5 0.25 1 4 3] concat
+newpath 0 0 moveto 32 0 lineto 32 28 lineto 0 28 lineto closepath clip
+2 setlinewidth
+0 setlinecap
+0 setlinejoin
+[5 3] 1 setdash
+newpath 1 10 moveto 38 10 lineto 38 27 lineto stroke
+%%EOF
+`)
+
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF nested affine dashed EPS stroke: %v", err)
+	}
+	pdf := output.String()
+	operators, err := pdfContentOperators(pdf)
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+
+	pageMatrixIndex := -1
+	strokeMatrixIndex := -1
+	clipIndices := make([]int, 0, 2)
+	strokeIndex := -1
+	for i, operator := range operators {
+		if operator == "cm" {
+			if pageMatrixIndex < 0 {
+				pageMatrixIndex = i
+			} else if strokeMatrixIndex < 0 {
+				strokeMatrixIndex = i
+			}
+		}
+		if operator == "W" || operator == "W*" {
+			clipIndices = append(clipIndices, i)
+		}
+		if operator == "S" {
+			strokeIndex = i
+		}
+	}
+	if pageMatrixIndex < 0 || strokeMatrixIndex <= pageMatrixIndex {
+		t.Fatalf("PDF did not compose the page transform before the affine stroke transform: %v", operators)
+	}
+	if len(clipIndices) != 2 {
+		t.Fatalf("PDF emitted %d clipping operations; want both nested clip regions: %v", len(clipIndices), operators)
+	}
+	if !(strokeMatrixIndex < clipIndices[0] && clipIndices[0] < clipIndices[1] && clipIndices[1] < strokeIndex) {
+		t.Fatalf("PDF did not apply the affine CTM before both nested clips and the stroke: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "2.000000", "0.500000", "0.250000", "1.000000", "4.000000", "3.000000", "cm") {
+		t.Fatalf("PDF omitted the source affine stroke matrix: %v", operators)
+	}
+	if !containsOperatorSequence(operators, "[]", "0", "d") {
+		t.Fatalf("PDF did not serialize expanded dash runs with a solid stroke state: %v", operators)
+	}
+	if strings.Contains(pdf, "[5.000000 3.000000] 1.000000 d") {
+		t.Fatalf("PDF delegated affine dash geometry to the native dash operator: %s", pdf)
+	}
+	if strings.Count(pdf, "W\nn\n") != 2 {
+		t.Fatalf("PDF did not preserve both nested nonzero clip regions: %s", pdf)
+	}
+}
+
 func TestPDFAffineStrokeExpandsDashesBeforeInverseMapping(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 18, Y: 3}}}},
