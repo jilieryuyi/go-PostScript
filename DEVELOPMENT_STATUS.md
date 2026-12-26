@@ -2772,3 +2772,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** adc0e5204caf63fca64d2c600a2471ff575670d4 (graphics rectangle union), d3ab1c1a884be2784282a5a471ea5e786df1d05e (VM array operand support), 928a5c1d74b8f6c65104b6cd8da46e2a41e02b8c (array semantics regression tests).
 - **Next:** validate the rectclip scalar and array forms, then use the user's next full-suite report to address the six omitted failures and confirm selected-page sheared-mask byte parity.
 
+
+
+## Increment 4313 — align rectclip current-path semantics with the PostScript Language Reference (2026-12-26)
+
+- **Status:** SOURCE AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+- Corrected a semantic error in the initial rectclip implementation: Adobe PLRM specifies an implicit newpath after the clipping path is updated. RectClipMany now clears the current path only after every rectangle has passed validation and the clip region has been appended successfully.
+- Fixed VM array extraction to accept parser-produced literal arrays stored in Object.Children as well as runtime arrays stored in the psobject.Array payload.
+- Reworked scalar and array regression tests to assert that rectclip clears the current path, then paint a new rectangle and verify clipping. This also exercises the parser-literal-array path rather than only a synthetic runtime array.
+- Reference: Adobe PostScript Language Reference, rectclip operator and section 4.6.5 Rectangles (array forms contain groups of four numbers; negative dimensions are valid; combined rectangles use nonzero winding; successful rectclip clears the current path).
+- **Validation:** no local Go execution is available in the current environment. Run gofmt on graphics/state.go, vm/graphics_operator.go, vm/graphics_operator_test.go; then run focused rectclip tests and the full suite. No passing result is claimed.
+- **Commits:** 9affd383d5ec4e0bac069c66a5219129e2cc915b (read literal parser arrays), 0c65a8a06abdbf73dc39693f226d397337623822 (clear current path after clipping), 04bb386a33766b3e4d952a9160aa50bb4d917ca2 (correct semantic regression tests).
+- **Next:** validate these semantics against the supplied EPS zero-area tests and cross-backend output. Then address encoded-number-string rectclip form and revisit selected-page mask pixel parity with fresh test results.
+
