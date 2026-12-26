@@ -11416,3 +11416,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user-reported failure is explained by the stale fixture offsets. The corrected regression has not been executed in this session; rerun the focused test and `go test ./... -json -timeout=300s`.
 - **Commits:** `ced3edb258b1d2128a326a488577353e975c43a2` (equal-length color-space mutation), `451ae20b8840ea342cd7c03cb3e0f14fba37fc24` (offset-preservation guard).
 - **Next:** run the SoftMask diagnostic regression and full suite; then continue PDF/SVG image-transform geometry validation without weakening strict PDF resource checks.
+
+### Increment 4130 — rebuild PDF diagnostic fixture offsets after mutation (2026-12-26)
+- [x] Revisit the repeated `TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics` failure: the prior test reused the original object-offset table across mutated PDF byte slices, so object-body extraction could fail before checking the intended SoftMask dictionary.
+- [x] Replace the shared offsets with a fixture validator that rescans every indirect-object header for each mutated byte slice and reconstructs the complete offset table before invoking resource validation.
+- [x] Route all malformed-reference, color-space, stream-length, and page-XObject cases through the same fresh-offset validation helper; remove the now-unneeded initial offset table.
+- **Validation:** source changes are committed, but Go tests have not been run in this session. Re-run the focused SoftMask diagnostic test and full `go test ./... -json -timeout=300s` suite.
+- **Commits:** `56a00c7580241c1e76a03f0ba313e693201df1d9` (fresh offsets per mutated fixture), `444461b0ce848aaa4e998da735b34b2c5ea84c7d` (remove stale initial offset table).
+- **Next:** verify the corrected diagnostic test, then inspect the SVG/PDF transform regression added in Increment 4128 and continue cross-backend device-space comparisons.
