@@ -308,7 +308,7 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	pixels.SetRGBA(7, 12, color.RGBA{R: 32, G: 16, B: 8, A: 64})
 	pixels.SetRGBA(8, 12, color.RGBA{R: 17, G: 19, B: 23, A: 255})
 
-	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 2, 2)
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{surface}, 200, 100)
 	if err != nil {
 		t.Fatalf("buildRasterPagesPDF: %v", err)
 	}
@@ -363,6 +363,24 @@ func TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples(t *testing.T) {
 	}
 
 	page := objectBody(3)
+	if !bytes.Contains(page, []byte("/MediaBox [0 0 200.000000 100.000000]")) {
+		t.Fatalf("page MediaBox does not match requested dimensions: %s", page)
+	}
+	contentObject := reference(page, "/Contents ")
+	contentBody := objectBody(contentObject)
+	contentStart := bytes.Index(contentBody, []byte("stream\n"))
+	if contentStart < 0 {
+		t.Fatalf("page content object %d has no stream: %s", contentObject, contentBody)
+	}
+	contentStart += len("stream\n")
+	contentEnd := bytes.Index(contentBody[contentStart:], []byte("endstream"))
+	if contentEnd < 0 {
+		t.Fatalf("page content object %d has no endstream: %s", contentObject, contentBody)
+	}
+	wantContent := []byte("q\n200.000000 0 0 100.000000 0 0 cm\n/Im1 Do\nQ\n")
+	if got := contentBody[contentStart : contentStart+contentEnd]; !bytes.Equal(got, wantContent) {
+		t.Fatalf("PDF page image placement content = %q, want %q", got, wantContent)
+	}
 	imageObject := reference(page, "/Im1 ")
 	imageBody := objectBody(imageObject)
 	if !bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")) {
