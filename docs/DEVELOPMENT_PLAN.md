@@ -11789,3 +11789,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Update rectangle-array SVG regression to assert original user-space line width plus the optional scale matrix.
 - [x] Preserve the compact PDF `B`/`B*` combined-paint operators when fill and stroke share an alpha value, have no dash pattern, and use identity stroke transform; affine/dashed cases retain separate fill and stroke scopes.
 - [ ] Execute full test suite and vet after CI starts; confirm the remaining 9 failures from the user's report are resolved.
+
+
+## Conversion-first execution priority (2026-12-26)
+
+- Current development priority is the production PS/EPS conversion pipeline and observable output correctness across PNG, JPEG, PDF, and SVG. PostScript language breadth and statement coverage are supporting work, not prerequisites for conversion features.
+- Regression tests must assert the actual public API contract. In particular, page-selection PNG APIs return encoded `[]byte` payloads; tests should decode those bytes when checking image dimensions or pixels rather than treating them as `image.Image` values.
+- The compact selected-page pixel-budget boundary regression now checks PNG dimensions through `png.DecodeConfig`. Its focused and full-suite execution remain pending an available Go runtime.
