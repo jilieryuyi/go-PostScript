@@ -1152,3 +1152,10 @@
 - The repeated regression shows the malformed matrix is reaching the rectangle-array validation path in the actual interpreter execution, despite the attempted scalar-matrix stack detection. Corrected the underlying error precedence there: validate array element types before checking that the element count is divisible by four. A nonnumeric component now yields `typecheck`; a fully numeric six-element rectangle array still yields `rangecheck`.
 - Hardened `matrixFromArray` to accept both inline `Children` and pointer-backed `*object.Array` representations, matching the VM object model.
 - Local focused and full Go tests remain pending.
+
+## Increment 4477 — make RectStrokeMany path replacement atomic under CTM overflow
+
+- Stage all rectangle contours in device space and validate every transformed corner before replacing the current path. Finite user-space inputs and a finite CTM can still overflow during transformation; previously a late transform failure could occur after `NewPath` discarded the caller's path.
+- Commit the staged path only after all rectangles are valid, then issue one stroke operation. Empty input still replaces the current path with an empty path and produces no paint.
+- Extended the existing `TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically` regression to verify transformed-coordinate overflow preserves the original path and does not append a paint operation.
+- User reports the full Go test suite passes at the preceding HEAD; this new change still requires a fresh local run.

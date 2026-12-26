@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4477: stage RectStrokeMany path atomically
+
+- Replaced incremental path mutation with prevalidated device-space contour staging, including finite checks after CTM transformation.
+- Added a CTM overflow regression to the existing graphics state test; it asserts both current path and operation history remain unchanged on failure.
+- User-reported full Go suite passed before this change; no local execution in this editing environment.
+- Commit: pending.
+
 ## 2026-12-26 — Increment 4476: fix malformed rectstroke array classification
 
 - Fixed error classification at the array parser actually producing the reported rangecheck: validate all elements before checking tuple length, so a string component produces typecheck.

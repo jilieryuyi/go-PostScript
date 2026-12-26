@@ -3091,6 +3091,17 @@ func TestRectStrokeManyPaintsAllRectanglesAndValidatesAtomically(t *testing.T) {
 		t.Fatalf("invalid rectangle error = %v; want ErrInvalidNumber", err)
 	}
 	if got := state.Path(); !reflect.DeepEqual(got, before) { t.Fatalf("invalid RectStrokeMany changed current path: got %#v, want %#v", got, before) }
+
+	// A finite CTM can still overflow when applied to finite rectangle
+	// coordinates. This must not discard the existing path or append a
+	// partial paint operation.
+	if err := state.SetCTM(Matrix{A: 1e308, D: 1, TX: 0, TY: 0}); err != nil { t.Fatal(err) }
+	operationsBefore := state.Operations()
+	if err := state.RectStrokeMany([][4]float64{{2, 1, 1, 1}}); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("transformed overflow error = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, before) { t.Fatalf("transformed overflow changed current path: got %#v, want %#v", got, before) }
+	if got := state.Operations(); !reflect.DeepEqual(got, operationsBefore) { t.Fatalf("transformed overflow appended paint operations: got %d, want %d", len(got), len(operationsBefore)) }
 	if err := state.RectStrokeMany(nil); err != nil { t.Fatalf("empty rectangle list: %v", err) }
 	if len(state.Path()) != 0 { t.Fatal("empty RectStrokeMany did not replace current path") }
 }

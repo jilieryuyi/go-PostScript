@@ -1,3 +1,9 @@
+## Increment 4477 — atomic RectStrokeMany path staging
+
+- **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING.
+- Rectangle contours are transformed and validated in temporary storage before replacing the current path. CTM-induced overflow leaves the original path and paint-operation list unchanged on failure.
+- User reported the full Go test suite passed at the preceding HEAD; rerun after this increment.
+
 ## Increment 4476 — malformed rectstroke array error precedence
 
 - **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING.

@@ -1897,21 +1897,40 @@ func (s *State) RectStrokeMany(rectangles [][4]float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
+
+	// Stage the complete device-space path before replacing the current path.
+	// Finite user coordinates and a finite CTM can still overflow on transform.
+	path := make([]Subpath, 0, len(rectangles))
 	for _, rectangle := range rectangles {
 		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
 		if !finite(x, y, width, height) || !finite(x+width, y+height) {
 			return ErrInvalidNumber
 		}
+		corners := [4]Point{
+			s.ctm.Transform(Point{X: x, Y: y}),
+			s.ctm.Transform(Point{X: x + width, Y: y}),
+			s.ctm.Transform(Point{X: x + width, Y: y + height}),
+			s.ctm.Transform(Point{X: x, Y: y + height}),
+		}
+		for _, point := range corners {
+			if !finite(point.X, point.Y) {
+				return ErrInvalidNumber
+			}
+		}
+		path = append(path, Subpath{
+			Points: corners[:],
+			Segments: []PathSegment{
+				{Command: PathSegmentLine, End: corners[1]},
+				{Command: PathSegmentLine, End: corners[2]},
+				{Command: PathSegmentLine, End: corners[3]},
+			},
+			Closed: true,
+		})
 	}
-	s.NewPath()
-	for _, rectangle := range rectangles {
-		x, y, width, height := rectangle[0], rectangle[1], rectangle[2], rectangle[3]
-		if err := s.MoveTo(x, y); err != nil { return err }
-		if err := s.LineTo(x+width, y); err != nil { return err }
-		if err := s.LineTo(x+width, y+height); err != nil { return err }
-		if err := s.LineTo(x, y+height); err != nil { return err }
-		if err := s.ClosePath(); err != nil { return err }
-	}
+
+	// Replace the path only after every contour has been validated.
+	s.path = path
+	s.current = len(path) - 1
 	return s.Stroke()
 }
 
