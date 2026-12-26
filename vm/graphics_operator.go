@@ -1550,13 +1550,21 @@ func operatorRectClip(context *ExecutionContext) error {
 	var rectangles [][4]float64
 	operandCount := 1
 	if top.Kind == psobject.ArrayKind {
-		array, ok := top.Value.(*psobject.Array)
-		if !ok || array == nil {
-			return postScriptLanguageError(ErrTypeCheck, "vm: rectclip requires an array of rectangle operands")
-		}
-		values, err := array.Values()
-		if err != nil {
-			return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectclip: %v", err))
+		var values []psobject.Object
+		if top.Children != nil {
+			// Parser-produced literal arrays carry their elements in Children;
+			// runtime-created arrays carry them in the psobject.Array payload.
+			values = append([]psobject.Object(nil), top.Children...)
+		} else {
+			array, ok := top.Value.(*psobject.Array)
+			if !ok || array == nil {
+				return postScriptLanguageError(ErrTypeCheck, "vm: rectclip requires a readable array of rectangle operands")
+			}
+			var err error
+			values, err = array.Values()
+			if err != nil {
+				return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectclip: %v", err))
+			}
 		}
 		if len(values)%4 != 0 {
 			return postScriptLanguageError(ErrRangeCheck, "vm: rectclip array length must be a multiple of four")
