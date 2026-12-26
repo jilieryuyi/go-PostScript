@@ -16889,3 +16889,4 @@ The initial inventory note overstated the object package production-file count. 
 - Matching duplicate declarations remain accepted. The parser deliberately does not impose a physical page ordering, preserving `Special` and valid non-sequential page ordinals.
 - Added focused regression cases for the three supported values and malformed/conflicting declarations.
 - Validation remains pending because this session has no local Go execution environment; the user's reported full-suite pass predates this increment.
+- Corrected the PageOrder regression fixture to use actual DSC line terminators rather than literal backslash sequences; execution remains pending.
