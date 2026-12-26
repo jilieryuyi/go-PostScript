@@ -14733,8 +14733,8 @@ func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.
 %%PageBoundingBox: 0 0 10 10
 1 0 0 setrgbcolor 0 0 10 10 rectfill showpage
 %%Page: distant 2
-%%PageBoundingBox: 10000 10000 10010 10010
-0 0 1 setrgbcolor 10000 10000 10010 10010 rectfill showpage
+%%PageBoundingBox: 1000 1000 1010 1010
+0 0 1 setrgbcolor 1000 1000 1010 1010 rectfill showpage
 %%EOF
 `)
 	options := Options{MaxPixels: 1024}
@@ -14745,6 +14745,12 @@ func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.
 	if err != nil { t.Fatalf("decode selected PNG: %v",err) }
 	if got:=decoded.Bounds().Size(); got!=(image.Point{X:10,Y:10}) { t.Fatalf("selected bounds=%v; want 10x10",got) }
 	if got:=color.RGBAModel.Convert(decoded.At(5,5)).(color.RGBA); got!=(color.RGBA{B:255,A:255}) { t.Fatalf("selected center=%+v; want opaque blue",got) }
+
+	full, _, err := RenderPNGPages(source, Options{})
+	if err != nil { t.Fatalf("RenderPNGPages without tight pixel budget: %v",err) }
+	if len(full) != 2 || !bytes.Equal(selected[0],full[1]) {
+		t.Fatal("selected remote page differs from page 2 of full render")
+	}
 
 	if _,_,err:=RenderPNGPages(source,options); !errors.Is(err,raster.ErrImageTooLarge) {
 		t.Fatalf("RenderPNGPages with distant second page error=%v; want ErrImageTooLarge",err)
