@@ -51,7 +51,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	var pages [][]byte
+	selectedPages := make(map[int][]byte)
 	deliveredPages := 0
 	surface, info, state, err := renderWithPageDelivery(data, options, func(pageState *graphics.State) error {
 		pageIndex := deliveredPages
@@ -65,7 +65,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			if !found { pageBounds = deviceBounds }
 			svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
 			if err != nil { return err }
-			pages = append(pages, svg)
+			selectedPages[pageIndex] = svg
 		}
 		pageState.ResetPaintOperations()
 		pageState.Surface().Fill(color.Transparent)
@@ -83,10 +83,12 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			if !found { pageBounds = deviceBounds }
 			svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
-			pages = append(pages, svg)
+			selectedPages[finalIndex] = svg
 		}
 	}
 	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
+	pages := make([][]byte, 0, len(selectedPages))
+	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
 	info.Pages = len(pages)
 	return pages, info, nil
 }
