@@ -31506,3 +31506,15 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the focused SVG/context-cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates Increments 4756 and 4757; neither is represented as test-validated.
 - **Rationale:** Raster selected-page delivery now checks cancellation around callbacks, but single-document SVG output could continue writing a large vector document after cancellation, and multi-page SVG generation lacked page-boundary checks. The context-aware writer prevents further destination writes, while page-boundary checks make multi-page SVG cancellation visible between page serializations.
+
+
+## Increment 4758 — propagate cancellation through PDF serialization (2026-12-27)
+
+- [x] Add a context-aware writer to PDF stream serialization and preserve the existing context-free helper entry points for internal callers/tests.
+- [x] Thread the render context through vector PDF resource construction, including image and soft-mask Flate compression.
+- [x] Check cancellation between PDF pages and in bounded 32 KiB chunks when compressing large in-memory image sample streams.
+- [x] Check the render context while copying the completed PDF to the caller's destination writer.
+- [x] Add a regression that cancels during PDF stream sample generation and verifies the next sample write is rejected with `context.Canceled`.
+- [ ] Run focused PDF/context-cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass confirms the preceding SVG cancellation revision; the PDF serialization changes in this increment have not yet been tested.
+- **Rationale:** PDF page interpretation already observes context cancellation, but resource deduplication and Flate serialization happen after interpretation. Large embedded images could therefore continue consuming CPU and memory after cancellation. The context is now checked at page boundaries and during bounded compression writes, while legacy context-free helper functions retain their prior behavior.
