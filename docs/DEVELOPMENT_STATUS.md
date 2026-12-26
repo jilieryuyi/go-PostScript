@@ -11366,5 +11366,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 ## Increment 4558 — page trailer declaration order
 - [x] Added a three-page non-sequential ordinal regression with distinct page-trailer bounds.
-- [ ] Run gofmt, focused parser regression, and full Go suite.
-- **Status: TEST ADDED / VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passed with this regression.
+- **Status: COMPLETED (user-reported full-suite validation).**
