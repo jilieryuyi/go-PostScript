@@ -2674,3 +2674,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** d8a7384dfa3c36ec3e87f752787dcd8edcb7c4ea.
 - **Validation:** fix committed, but not yet run in a Go test environment. Do not treat the reported failing run as a pass or infer success from the code change.
 - **Next:** run the targeted regression and full suite, then test selected-page parity with inherited CTM/clipping and negative/fractional page origins.
+
+
+## Increment 4303 — recursive full-page bounds fix (2026-12-26)
+
+- **Root cause:** `expandedPageBounds` called `expandedPageBoundsForSelection` with `all=true`, and that helper immediately called `expandedPageBounds` again. The unbounded recursion explains a test process exit without an ordinary failing test case.
+- **Fix:** removed the `selection.all` recursive branch. The helper now directly unions the document bounds and every page's valid bounds for full rendering; explicit selections continue to include only their requested pages, with document-box fallback where required.
+- **Regression test:** `TestExpandedPageBoundsForAllPagesIncludesDocumentAndEveryPage` checks a negative-origin page, a page with a distant negative Y origin, and the document box.
+- **Commits:** 746392051f95217a47b3878f41c4b4352d409d4a and 23810f10bf3ef3c17fd50eb85ef20e068d559c6e.
+- **Validation:** the user reported the previous full-suite command exited 1 with no captured test failures. Increment 4303 has not been run locally; do not mark it passing until the targeted and full suites complete.
+- **Next:** run the targeted bounds/selection tests and full suite, then cover selected-page parity for negative/fractional origins and inherited CTM/clipping.
