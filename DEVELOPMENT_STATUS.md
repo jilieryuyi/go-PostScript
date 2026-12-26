@@ -1,3 +1,12 @@
+## Increment 4470 — release per-page PDF paint-event buffers
+
+- **Status:** MEMORY-LIFETIME IMPROVEMENT COMMITTED; LOCAL VALIDATION PENDING.
+- During `RenderPDFPageSelection`, each selected page's paint events are converted into its PDF content stream and resource tables. The conversion loop now clears both the local event slice and its `pagesByIndex` entry immediately afterward.
+- This releases references to original image paint operations (including their source RGBA buffers) while the PDF content and encoded resource data are retained for final serialization, reducing overlap between source-event memory and generated PDF memory on large multi-page documents.
+- No rendering semantics or PDF object/resource ownership rules changed. Existing multi-page PDF, page-selection, image/font-resource, and serialization tests remain the regression coverage.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. This environment cannot execute Go tests or gofmt; validation of this commit remains pending.
+- **Next:** add a representative multi-page image-heavy memory benchmark and use its allocation profile to decide whether page conversion should be streamed further rather than retaining all encoded page streams.
+
 ## Increment 4469 — verify rendered page counts ignore DSC hints
 
 - **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
