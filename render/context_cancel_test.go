@@ -5,6 +5,8 @@ import (
 	"context"
 	"errors"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 func TestRenderHonorsCanceledContextBeforeParsing(t *testing.T) {
@@ -63,6 +65,44 @@ func TestVectorRenderersHonorCanceledContextBeforeParsing(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			if err := test.run(); !errors.Is(err, context.Canceled) {
 				t.Fatalf("render error = %v; want context.Canceled", err)
+			}
+		})
+	}
+}
+
+func TestSelectedPageDeliveryHonorsCancellation(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "showpage",
+			source: "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0 0 moveto 10 10 lineto stroke showpage\n",
+		},
+		{
+			name:   "final page",
+			source: "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n0 0 moveto 10 10 lineto stroke\n",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			selection, err := parsePageSelection("")
+			if err != nil {
+				t.Fatalf("parse page selection: %v", err)
+			}
+			delivered := 0
+			_, err = renderPagesSelectedWithCallback([]byte(test.source), Options{Context: ctx}, selection, func(_ int, _ *raster.Surface) error {
+				delivered++
+				cancel()
+				return nil
+			})
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("render error = %v; want context.Canceled", err)
+			}
+			if delivered != 1 {
+				t.Fatalf("delivered pages = %d; want exactly one callback before cancellation", delivered)
 			}
 		})
 	}
