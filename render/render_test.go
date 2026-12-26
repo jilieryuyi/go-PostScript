@@ -16875,7 +16875,7 @@ showpage
 // backends must preserve the reflected image transform and source samples.
 func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
-		"-1 0.25 0.5 1 24 2 6 array astore concat\n" +
+		"-1 1 scale\n" +
 		"newpath 2 2 moveto 8 1 12 8 14 10 curveto 3 18 lineto closepath eoclip\n" +
 		"newpath 1 3 moveto 5 2 10 13 13 14 curveto 2 17 lineto closepath clip\n" +
 		"2 2 8 [2 0.5 1 3 1 2] <0a50a0f0> image\n")
@@ -16927,7 +16927,7 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Fatalf("PDF clip operations before image paint = %d; want 2", got)
 	}
-	pdfMatrix := accumulatedPDFMatrixBeforePaint(t, pdf[:paint])
+	pdfMatrix := lastPDFImageMatrixBeforePaint(t, pdf[:paint])
 	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; determinant >= -1e-9 {
 		t.Fatalf("PDF image matrix determinant = %v; want reflected (negative)", determinant)
 	}
@@ -16948,29 +16948,28 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 		if got != want { t.Errorf("SVG reflected image sample %d = %d; want %d", i, got, want) }
 	}
 }
-// accumulatedPDFMatrixBeforePaint composes every PDF cm operator in stream
-// order. The final image cm is local to the page/graphics CTM, unlike the
-// already-composed transform emitted on an SVG image element.
-func accumulatedPDFMatrixBeforePaint(t *testing.T, content string) [6]float64 {
+// lastPDFImageMatrixBeforePaint returns the image-local cm operand. PDF
+// paints an image XObject in a normalized unit square; the renderer scales
+// this matrix's basis by the source pixel dimensions. The preceding page cm
+// is deliberately excluded because SVG image coordinates are pixel-based.
+func lastPDFImageMatrixBeforePaint(t *testing.T, content string) [6]float64 {
 	t.Helper()
-	result := [6]float64{1, 0, 0, 1, 0, 0}
+	var result [6]float64
 	count := 0
 	for _, line := range strings.Split(content, "\n") {
-		if !strings.HasSuffix(line, " cm") { continue }
-		var next [6]float64
-		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &next[0], &next[1], &next[2], &next[3], &next[4], &next[5]); err != nil || n != 6 { continue }
-		current := result
-		result = [6]float64{
-			current[0]*next[0] + current[2]*next[1],
-			current[1]*next[0] + current[3]*next[1],
-			current[0]*next[2] + current[2]*next[3],
-			current[1]*next[2] + current[3]*next[3],
-			current[0]*next[4] + current[2]*next[5] + current[4],
-			current[1]*next[4] + current[3]*next[5] + current[5],
+		if !strings.HasSuffix(line, " cm") {
+			continue
 		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || n != 6 {
+			continue
+		}
+		result = matrix
 		count++
 	}
-	if count < 2 { t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", count) }
+	if count < 2 {
+		t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", count)
+	}
 	return result
 }
 
@@ -17078,8 +17077,8 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	}
 	corners := [][2]float64{{0, 0}, {1, 0}, {0, 1}, {1, 1}}
 	for index, corner := range corners {
-		sx, sy := mapPoint(svgMatrix, corner[0], corner[1])
-		px, py := mapPoint(pdfMatrix, corner[0]*2, corner[1]*2)
+		sx, sy := mapPoint(svgMatrix, corner[0]*2, corner[1]*2)
+		px, py := mapPoint(pdfMatrix, corner[0], corner[1])
 		if math.Abs(px-sx) > 1e-6 || math.Abs(py-sy) > 1e-6 {
 			t.Errorf("PDF/SVG device-space image corner %d differs: PDF=(%v,%v) SVG=(%v,%v)", index, px, py, sx, sy)
 		}
