@@ -16006,3 +16006,143 @@ func TestOrderedPaintEventsPreserveImageTextAndVectorOrder(t *testing.T) {
 		t.Fatalf("orderedPaintEvents(nil) = %#v; want nil", got)
 	}
 }
+
+
+// TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal exercises
+// different image/text/vector paint orders on consecutive showpage-delivered
+// pages. Each vector backend must serialize only that page's paint events.
+func TestRenderMultiPageVectorBackendsKeepMixedPaintOrderPageLocal(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: image-text-vector 1
+1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <00> } true 3 colorimage
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (A) show
+1 1 6 6 rectfill
+showpage
+%%Page: vector-image-text 2
+0 0 1 setrgbcolor
+1 1 6 6 rectfill
+1 1 8 [1 0 0 1 1 1] { <00> } { <ff> } { <00> } true 3 colorimage
+/Helvetica findfont 10 scalefont setfont
+0 1 moveto (B) show
+showpage
+%%EOF
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG page count = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for _, test := range []struct {
+		name string
+		page []byte
+		order []string
+		glyph string
+	}{
+		{name: "image-text-vector", page: svgPages[0], order: []string{"<image ", "<text ", "<path "}, glyph: "A"},
+		{name: "vector-image-text", page: svgPages[1], order: []string{"<path ", "<image ", "<text "}, glyph: "B"},
+	} {
+		t.Run("SVG/"+test.name, func(t *testing.T) {
+			document := string(test.page)
+			previous := -1
+			for _, element := range test.order {
+				index := strings.Index(document, element)
+				if index < 0 {
+					t.Fatalf("SVG page is missing %q: %s", element, document)
+				}
+				if index <= previous {
+					t.Fatalf("SVG page paint order does not match %v: %s", test.order, document)
+				}
+				previous = index
+			}
+			if !strings.Contains(document, ">"+test.glyph+"</text>") {
+				t.Fatalf("SVG page is missing its page-local glyph %q: %s", test.glyph, document)
+			}
+		})
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image XObject definitions = %d; want one page-local image per page", got)
+	}
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	pageContent := func(number int) string {
+		t.Helper()
+		body := objectBody(number)
+		lengthAt := bytes.Index(body, []byte("/Length "))
+		streamAt := bytes.Index(body, []byte("stream\n"))
+		if lengthAt < 0 || streamAt < 0 || lengthAt > streamAt {
+			t.Fatalf("PDF content object %d has no valid stream dictionary: %s", number, body)
+		}
+		var length int
+		if _, scanErr := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &length); scanErr != nil {
+			t.Fatalf("parse PDF content object %d length: %v", number, scanErr)
+		}
+		streamAt += len("stream\n")
+		if length < 0 || length > len(body)-streamAt {
+			t.Fatalf("PDF content object %d stream length %d exceeds object body", number, length)
+		}
+		return string(body[streamAt : streamAt+length])
+	}
+	for _, test := range []struct {
+		name string
+		pageObject int
+		contentObject int
+		glyph string
+	}{
+		{name: "image-text-vector", pageObject: 3, contentObject: 4, glyph: "A"},
+		{name: "vector-image-text", pageObject: 5, contentObject: 6, glyph: "B"},
+	} {
+		t.Run("PDF/"+test.name, func(t *testing.T) {
+			page := objectBody(test.pageObject)
+			if !bytes.Contains(page, []byte("/Font << /F1 ")) || !bytes.Contains(page, []byte("/XObject << /Im1 ")) {
+				t.Fatalf("PDF page %d lost its local font or image resource: %s", test.pageObject, page)
+			}
+			content := pageContent(test.contentObject)
+			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "BT") {
+				t.Fatalf("PDF page %d lost its image or text paint: %s", test.pageObject, content)
+			}
+			glyphText := "(" + test.glyph + ") Tj"
+			glyphHex := "<" + fmt.Sprintf("%02X", test.glyph[0]) + "> Tj"
+			if !strings.Contains(content, glyphText) && !strings.Contains(content, glyphHex) {
+				t.Fatalf("PDF page %d content is missing glyph %q: %s", test.pageObject, test.glyph, content)
+			}
+			otherGlyph := "A"
+			if test.glyph == "A" {
+				otherGlyph = "B"
+			}
+			otherText := "(" + otherGlyph + ") Tj"
+			otherHex := "<" + fmt.Sprintf("%02X", otherGlyph[0]) + "> Tj"
+			if strings.Contains(content, otherText) || strings.Contains(content, otherHex) {
+				t.Fatalf("PDF page %d contains other page's glyph %q: %s", test.pageObject, otherGlyph, content)
+			}
+		})
+	}
+}
