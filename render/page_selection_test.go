@@ -163,3 +163,19 @@ newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill
 `)
 }
 
+// Floating-point reconstruction of an integer device edge must not expand
+// the crop by one pixel; genuinely fractional edges still round outward.
+func TestRasterPixelEdgesSnapOnlyFloatingPointNoise(t *testing.T) {
+	if got := rasterPixelFloor(10.000000000000002); got != 10 {
+		t.Fatalf("rasterPixelFloor(integer noise) = %d; want 10", got)
+	}
+	if got := rasterPixelCeil(10.000000000000002); got != 10 {
+		t.Fatalf("rasterPixelCeil(integer noise) = %d; want 10", got)
+	}
+	if got := rasterPixelFloor(10.25); got != 10 {
+		t.Fatalf("rasterPixelFloor(fraction) = %d; want 10", got)
+	}
+	if got := rasterPixelCeil(10.25); got != 11 {
+		t.Fatalf("rasterPixelCeil(fraction) = %d; want 11", got)
+	}
+}
