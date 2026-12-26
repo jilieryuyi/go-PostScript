@@ -6316,3 +6316,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: test `0cfe903d71cae094516eddb5d0598d7f7f64d9eb`; fixture newline correction `8463124294f668edf18ba102daf0381773e6c2fc`.
 - Status: this is a regression-test addition, not a renderer behavior change. PNG/JPG/SVG/PDF conversion capabilities remain PARTIAL.
 - Next: run the focused test and full suite; fix any failing matrix expectation or backend defect before adding further geometry cases.
+
+
+## Increment 4251 — extend sheared-image comparison to JPEG (2026-12-26)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4250.
+- [x] Extend `TestRenderEPSShearedNonUniformImageMatrixAcrossBackends` to render JPEG at quality 100, decode it, verify its raster dimensions match PNG, and compare every nontransparent JPEG pixel against the PNG raster reference with a bounded lossy-compression tolerance.
+- [x] Keep exact affine matrix and source-sample assertions for SVG/PDF; PNG remains the lossless raster reference for JPEG comparison.
+- Validation: the full-suite pass is user-reported for the state before this increment. The new JPEG assertions have not yet been executed in this GitHub-only session; rerun the focused test and full suite after syncing this commit.
+- Commit: test `2d319097439c8a326b8d4c8a3a88e1e849ed044f`.
+- Status: this increment strengthens cross-backend regression coverage; it does not change production rendering behavior. PNG/JPEG/SVG/PDF conversion capabilities remain PARTIAL.
+- Next: verify the new JPEG comparison locally, then add a multi-page affine-image case that checks page-local transforms and resource isolation across all four outputs.
