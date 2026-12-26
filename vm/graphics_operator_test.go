@@ -2375,6 +2375,11 @@ func TestImageOperatorSupportsLevelTwoDecodeDictionaries(t *testing.T) {
 			want: color.RGBA{R:255,G:255,B:128,A:255},
 		},
 		{
+			name: "clamp independently decoded RGB components",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <00ff80> put dup /Decode [-1 2 2 -1 0.25 0.75] put image",
+			want: color.RGBA{R: 0, G: 0, B: 128, A: 255},
+		},
+		{
 			name: "reject Decode array with wrong component count",
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <000000> put dup /Decode [0 1] put image",
 			wantErr: ErrRangeCheck,
