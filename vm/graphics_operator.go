@@ -1535,8 +1535,8 @@ func operatorRectFill(context *ExecutionContext) error {
 	return nil
 }
 
-// operatorRectClip intersects the active clipping region with a rectangle
-// without replacing the current path.
+// operatorRectClip intersects the active clipping region with one or more
+// rectangles. A successful operation clears the current path.
 func operatorRectClip(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
 		return fmt.Errorf("vm: rectclip requires an operand stack")
