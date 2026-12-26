@@ -208,7 +208,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
 
-	var pages []*raster.Surface
+	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
 	surface, info, _, err := renderWithPageDeliveryBounds(data, options, func(state *graphics.State) error {
 		pageIndex := deliveredPages
@@ -221,7 +221,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 			if !found { pageBounds = documentBounds }
 			snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
 			if snapshotErr != nil { return snapshotErr }
-			pages = append(pages, snapshot)
+			selectedPages[pageIndex] = snapshot
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
@@ -240,6 +240,8 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 	}
 	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
+	pages := make([]*raster.Surface, 0, len(selectedPages))
+	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
 	info.Pages = len(pages)
 	return pages, info, nil
 }
