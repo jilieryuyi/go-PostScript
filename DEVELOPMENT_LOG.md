@@ -16674,8 +16674,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-26 — Increment 4263–4264 validation
 
 - User reported `go test ./... -json -timeout=300s` passes after both packed DeviceGray and packed DeviceRGB regressions were committed.
-- Increments 4263 and 4264 are now recorded as validated by that user-reported full-suite result.
-- No production image decoder change was required by these regressions.
+- Increments 4263 and 4264 were initially recorded as validated from that result; a subsequent user run exposed the 1-LSB Decode rounding mismatch in Increment 4264, which is now under correction.
+- No production image decoder change had been made at that point.
 
 ## 2026-12-26 — Increment 4265: 4-bit DeviceRGB odd-width row padding
 
