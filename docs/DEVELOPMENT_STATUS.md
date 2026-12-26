@@ -11441,3 +11441,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Covered combined fill/dashed stroke, non-square EPS geometry, page-local SVG paths, and other legacy mixed-precision path assertions found during inspection.
 - [ ] gofmt and focused/full tests plus `go vet ./...` pending.
 - **Validation: pending; latest test failure count reported by user was eight before this test-only correction.**
+
+
+## Increment 4708 — fix SVG showpage dash precision expectation (2026-12-27)
+
+- [x] Corrected stale six-decimal Y-coordinate fragments in the SVG half of `TestVectorBackendsPreserveStrokeDashAcrossShowPage`.
+- [x] Left PDF's six-decimal expectations unchanged.
+- [ ] Focused test, full suite, and go vet pending.
+- **Validation: pending; latest reported failure showed the dash segment was emitted with nine-decimal coordinates.**
