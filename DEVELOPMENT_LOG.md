@@ -17939,3 +17939,12 @@ The initial inventory note overstated the object package production-file count. 
 - Diagnosed the reported shear pixel as an exact stroke-boundary sample along the first segment, explaining identical failures across miter, bevel, and miter-limit fallback.
 - Changed only the miter/bevel shear fixture translation to fractional device offsets. No production code or oracle tolerance changed.
 - Focused and full Go tests pending.
+
+
+## 2026-12-27 — Increment 4711: DOS EPS end-to-end backend coverage
+
+- The user reported `go test ./... -json -timeout=300s` passed on the checkout before this increment.
+- Added a 30-byte DOS EPS container fixture to the render test package, with a valid PostScript section and the format-defined `0xFFFF` checksum-ignore sentinel.
+- Added one integration regression that feeds the same binary EPS container into RenderPNG, RenderJPEG, RenderSVG, and RenderPDF.
+- Verified statically that the test asserts EPS source metadata for every backend, 8×8 decoded raster dimensions, an SVG root element, and the PDF signature.
+- This GitHub editing session cannot execute gofmt, Go tests, or go vet. The new test is committed but remains unvalidated; the user-reported pass predates it.
