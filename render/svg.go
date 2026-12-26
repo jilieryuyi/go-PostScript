@@ -275,11 +275,17 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
 	return []byte(output.String()), nil
 }
 
-func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, height float64, transform string, clipHeight float64) error {
+func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, height float64, transform string, clipHeight float64) (retErr error) {
 	if writer == nil || !finite(width, height, clipHeight) || width <= 0 || height <= 0 || clipHeight <= 0 {
 		return ErrInvalidOptions
 	}
 	output := &svgOutputWriter{writer: writer}
+	// Preserve the first output failure even if later event validation also fails.
+	defer func() {
+		if output.err != nil {
+			retErr = output.err
+		}
+	}()
 	fmt.Fprintf(output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%g\" height=\"%g\" viewBox=\"0 0 %g %g\">\n", width, height, width, height)
 	if transform != "" {
 		fmt.Fprintf(output, "<g transform=\"%s\">\n", transform)
