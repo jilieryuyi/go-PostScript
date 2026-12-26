@@ -1,3 +1,13 @@
+## Increment 4490 — bound PDF object-validation benchmark to the xref boundary
+
+- **Status:** BENCHMARK FIX COMMITTED; USER'S FULL TEST SUITE AND EARLIER BENCHMARK GROUPS PASSED; PDF VALIDATION BENCHMARK RERUN PENDING.
+- The user's consolidated `test.sh` run passed `go test ./... -json -timeout=300s`, `go vet ./...`, raster PDF benchmarks, and all resize benchmarks, including the previously failing direct-region-vs-crop comparison.
+- The PDF object-validation benchmark then failed because its fixture passed the complete PDF byte slice to `validatePDFWrittenObjects`. That validator intentionally expects only the serialized indirect-object section and rejects trailing xref/trailer/EOF bytes; the last object's extent therefore incorrectly ended at `%%EOF` instead of `endobj`.
+- Updated both benchmark call sites to pass `pdf[:xrefOffset]` to the written-object validator. The reference and cross-reference validators still receive the full PDF plus the xref offset, as required.
+- Commit: `ed50179f24393646fe35382041ae5bf19a779d42` (`test(render): bound PDF object validation to xref`).
+- **Validation:** source diff and committed call sites verified through GitHub. This environment did not execute Go tests; the fix remains pending the user's rerun. Because `test.sh` uses `set -e`, the vector PDF benchmark group was not reached in the uploaded run.
+- **Next:** rerun the consolidated script. If PDF validation passes, collect the Vector PDF resource-reuse benchmark results and record them.
+
 ## Increment 4489 — stream single-page PNG encoding to the destination writer
 
 - **Status:** PNG OUTPUT MEMORY OPTIMIZATION COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; POST-CHANGE VALIDATION PENDING.
