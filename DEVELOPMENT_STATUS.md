@@ -4202,3 +4202,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Existing explicit sample expectations and PDF DeviceRGB stream assertions remain intact.
 - Latest test change is committed but has not been executed locally; full-suite validation of the new HEAD remains pending.
 - Next: strengthen chunky RGB and transformed colorimage source-order comparisons, then address only reproduced production mismatches.
+
+
+## Increment 4609 — chunky RGB cross-backend pixel assertion (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed on main revision `055b58efcd4992049a63a0c9f239528cc52216f1`, validating Increment 4608's planar RGB SVG/PNG pixel comparison.
+- Added a direct per-pixel comparison between the chunky colorimage SVG-embedded PNG and PNG raster output. The assertion maps source row y to raster row height-1-y because SVG resources preserve PostScript source order while raster output flips the image-space Y axis.
+- Uses color.NRGBAModel to compare RGB and alpha; existing explicit row samples and PDF DeviceRGB stream assertions remain.
+- Latest test change is committed but has not been executed locally; validation of the new HEAD is pending.
+- Next: strengthen transformed RGB colorimage comparisons, then investigate production behavior only where a reproducible difference is found.
