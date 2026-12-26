@@ -4238,3 +4238,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the EPS RGB hex data to `ff0000 00ff00 0000ff ffff00`; preserved the rotation mapping and raster/SVG/PDF assertions.
 - User must rerun the full suite on the new HEAD; this correction has not yet been executed locally.
 - Next: confirm rotated and sheared/non-uniform RGB regressions pass, then add reflected/non-uniform RGB coverage.
+
+
+## Increment 4613 — fix RGB byte grouping in transformed fixtures (2026-12-26)
+
+- User reported two failing tests on `077d96b629b9cee5ab39176561fc0829c0a7bbd2`: rotated chunky RGB and sheared/non-uniform chunky RGB.
+- Root cause: the previous fixture correction accidentally retained an extra `00`, producing 13 bytes. `colorimage` consumes the first 12 bytes, which still encoded red, green, black, and white.
+- Corrected both fixtures to the exact 12-byte RGB payload `ff000000ff000000ffffff00` (red, green, blue, yellow); retained all existing pixel, transform, and PDF/SVG assertions.
+- The latest correction has not been executed locally; full-suite validation on the new HEAD is pending.
+- Next: confirm both tests pass, then add reflected/non-uniform RGB transform coverage.
