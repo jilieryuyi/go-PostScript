@@ -10448,3 +10448,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Verified resolved page bounds, raster paint, PNG dimensions at 144 DPI, JPEG dimensions, SVG viewport/fill, and PDF MediaBox/fill operators.
 - User-reported full-suite success applies to the preceding revision; gofmt, focused execution, and full-suite validation for this increment remain pending.
 - Plan: `docs/DEVELOPMENT_INCREMENT_4554.md`.
+
+## 2026-12-27 — Increment 4555 miter threshold fixture correction
+
+- Investigated the reported `one_representable_step_below_bevels` failure.
+- Confirmed that the diagonal 90-degree fixture's normalization produced a miter ratio of `1.414213562373095`, one ULP below `math.Sqrt2`; consequently `Nextafter(math.Sqrt2, 0)` was equal to the computed ratio and correctly satisfied the inclusive production comparison.
+- Changed the fixture to axis-aligned perpendicular segments, whose normalized direction vectors produce an exact `sqrt(2)` ratio, and moved the miter-only pixel sample to `(9, 9)`.
+- No production code changed. Formatting and Go test execution remain pending.
