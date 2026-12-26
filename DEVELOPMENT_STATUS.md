@@ -1,3 +1,13 @@
+## Increment 4224 — exact-length collection for procedure-backed Level 2 images (2026-12-26)
+
+- **Status:** REGRESSION TESTS AND SUPPORT DOCUMENTATION COMMITTED; NEW TESTS AWAIT LOCAL EXECUTION.
+- User reported `go test ./... -json -timeout=300s` passed on the preceding `main` head `f4ed40b5b66ebe0f2096c7fb717b45edc513c66c`.
+- Added table-driven tests for `ImageType 1` procedure-backed `/DataSource` when the procedure returns less than the required image byte count per invocation, and when its final chunk contains excess bytes.
+- The assertions inspect the captured decoded image pixels and verify that repeated short chunks are collected until the exact packed byte count is reached, while oversized final chunks are truncated rather than over-read into the image.
+- Updated README capability notes to document the implemented Level 2 `DeviceGray`/`DeviceRGB` dictionary subset, `/Decode`, and bounded procedure-backed data collection.
+- **Validation:** the user-reported full-suite pass applies to the preceding commit, not these newly added tests. Run `gofmt -w vm/graphics_operator_test.go`, `go test ./vm -run TestImageDictionaryProcedureDataSourceReadsExactByteCount -count=1`, and `go test ./... -json -timeout=300s` against the current head.
+- **Next:** add end-to-end PS/EPS fixtures using Level 2 image dictionaries and compare PNG/JPEG pixels with SVG/PDF image resources; continue documenting vector/raster fidelity boundaries per backend.
+
 ## Increment 4223 — Level 2 ImageType 1 procedure-backed DataSource (2026-12-26)
 
 - **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
