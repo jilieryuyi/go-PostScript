@@ -4912,3 +4912,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a valid binary EPS regression with a WMF preview located before the embedded PostScript section.
 - Added maximum-`uint32` offsets and lengths for the PostScript, WMF, and TIFF section descriptors, plus all truncated header lengths from 4 to 29 bytes.
 - Assertions require exact PostScript extraction or `ErrInvalidEPSHeader` for invalid boundaries. Validation pending: gofmt, focused/document tests, full suite, and go vet.
+
+
+## Increment 4714 — DOS EPS checksum and entrypoint consistency
+
+- Added byte-by-byte mutations across DOS EPS header fields and checksum bytes, asserting consistent `ErrInvalidEPSHeader` from `ExtractPostScript`, `Parse`, and `LoadProgram`.
+- Added `0xFFFF` ignored-checksum cases to ensure malformed section descriptors are still rejected even when checksum verification is disabled.
+- No production code changed. Validation pending: gofmt, focused/document tests, full Go suite, and go vet.
