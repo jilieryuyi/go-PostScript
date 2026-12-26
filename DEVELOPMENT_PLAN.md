@@ -30890,3 +30890,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This is a raster fill edge-ownership convention, shared by all three join styles, not a miter/bevel wedge discrepancy.
 - Applied fractional device translation to the shear fixture specifically in TestRasterAffineMiterAndBevelJoinCoverage (TX=4.37, TY=3.29), matching the reflected-shear fixture strategy. Linear shear coefficients and full-mask coverage checks remain unchanged.
 - Production renderer and oracle unchanged. Validation pending.
+
+
+## Increment 4711 — DOS EPS end-to-end backend coverage (2026-12-27)
+
+- [x] Added a minimal DOS EPS container fixture builder using the 30-byte binary header and the format-defined `0xFFFF` checksum-ignore sentinel.
+- [x] Added an end-to-end regression that sends the same binary EPS through PNG, JPEG, SVG, and PDF render entry points.
+- [x] Asserted EPS source classification for all four outputs, raster dimensions for PNG/JPEG, SVG document presence, and PDF signature.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run the focused DOS EPS backend test, render package tests, full Go suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** The user-reported full-suite pass occurred before this new end-to-end regression.
