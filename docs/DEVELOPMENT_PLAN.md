@@ -12280,3 +12280,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
  -count=1` and `go vet ./...`.
 - **Status: FULL SUITE PASSED (user-reported); formatting, focused test, and vet status not independently verified.** GitHub source editing cannot execute Go commands.
 - **Scope:** SVG PNG data-URI framing and writer error handling only; PNG pixel encoding and SVG geometry are unchanged.
+
+
+## Increment 4714 — reject invalid custom Writer byte counts (2026-12-27)
+
+- [x] Record the user-reported full-suite pass for Increment 4713 (SVG PNG data-URI short-write handling).
+- [x] Add byte-writer regressions for negative and over-length write counts.
+- [x] Add `io.StringWriter` regressions for negative and over-length string-write counts.
+- [x] Assert invalid counts become sticky `io.ErrShortWrite` errors and the underlying writer is not called again.
+- [ ] Run gofmt on `render/render_test.go`.
+- [ ] Run focused `TestSVGOutputWriterRejectsInvalidWriteCounts` and `TestSVGOutputWriterRejectsInvalidStringWriteCounts` tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TESTS ADDED / VALIDATION PENDING.** The previously reported passing suite predates Increment 4714; no test result is claimed for these new cases.
