@@ -1,3 +1,11 @@
+## Increment 4759 — bound PDF decimal normalization for accumulated matrix noise (2026-12-27)
+
+- User validation result for Increment 4758 / parent HEAD `f62da84`: full `go test ./... -json -timeout=300s` failed in 8 tests. The supplied failures show PDF text matrices emitting trimmed fallback decimals (for example `-0.0035` instead of established `-0.003500`) and affine clipping endpoints exposing accumulated arithmetic noise (`0.999999999999996` instead of `1.000000`).
+- Root cause: the one-ULP-only shortcut in Increment 4757 was too strict for accumulated matrix arithmetic. Preserve the established six-decimal representation when the difference is within a relative tolerance capped at an absolute `1e-8`. The relative term has no absolute floor, so tiny nonzero operands remain protected; the cap prevents tolerance from growing unbounded with large coordinate magnitudes.
+- Add a direct regression for `1.000000000000004` normalizing to `1.000000`; retain the large-coordinate `1000000000000.0004` and sub-picounit cases to guard both ends of the range.
+- **Validation: pending.** Run the two reflected FontMatrix widthshow tests, affine dashed-stroke clipping test, formatter precision tests, then full `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Formatter commit: `333bf7b`; regression commit: `02ce81c`.
+
 ## Increment 4758 — verify soft-mask sharing across distinct PDF images (2026-12-27)
 
 - Record validation reported by the user: `go test ./... -json -timeout=300s` passed on Increment 4757 (HEAD `026e8d8` before this increment).
