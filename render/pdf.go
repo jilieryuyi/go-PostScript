@@ -956,7 +956,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// The raster-page writer emits content that already ends in an EOL
 		// and places endstream directly at /Length. Accept that representation
 		// only when the declared payload itself supplies the required EOL.
-		if declared > 1 && findPDFToken(body, []byte("/Filter")) < 0 &&
+		if declared > 1 && countPDFDictionaryKeys(body, "Filter") == 0 &&
 			len(remainder) >= len("endstream") &&
 			bytes.HasPrefix(remainder, []byte("endstream")) &&
 			(payloadEnd > streamStart && (body[payloadEnd-1] == '\n' || body[payloadEnd-1] == '\r')) &&
