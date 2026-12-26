@@ -224,7 +224,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 
 	selectedPages := make(map[int]*raster.Surface)
 	deliveredPages := 0
-	surface, info, _, err := renderWithPageDeliveryBoundsForSurface(data, options, func(state *graphics.State) error {
+	pageHandler := func(state *graphics.State) error {
 		pageIndex := deliveredPages
 		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
@@ -239,7 +239,15 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
-	}, true, &surfaceBounds, &[2]float64{scaleX, scaleY})
+	}
+	var surface *raster.Surface
+	var info document.Info
+	if selection.all {
+		// Preserve the established full-document canvas sizing and CTM path.
+		surface, info, _, err = renderWithPageDeliveryBounds(data, options, pageHandler, true)
+	} else {
+		surface, info, _, err = renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, true, &surfaceBounds, &[2]float64{scaleX, scaleY})
+	}
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
