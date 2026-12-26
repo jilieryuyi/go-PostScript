@@ -22589,18 +22589,18 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	makeSource := func(withClip bool) []byte {
 		clip := ""
 		if withClip {
-			clip = "2 2 6 14 rectclip\\n"
+			clip = "2 2 6 14 rectclip\n"
 		}
-		return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-			"%%BoundingBox: 0 0 24 20\\n" +
-			"[1 0.25 0.5 1 1 0] concat\\n" +
+		return []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+			"%%BoundingBox: 0 0 24 20\n" +
+			"[1 0.25 0.5 1 1 0] concat\n" +
 			clip +
-			"2 setlinewidth\\n" +
-			"1 setlinecap\\n" +
-			"1 setlinejoin\\n" +
-			"[15 4] 0 setdash\\n" +
-			"newpath 2 8 moveto 10 8 lineto 10 0 lineto stroke\\n" +
-			"%%EOF\\n")
+			"2 setlinewidth\n" +
+			"1 setlinecap\n" +
+			"1 setlinejoin\n" +
+			"[15 4] 0 setdash\n" +
+			"newpath 2 8 moveto 10 8 lineto 10 0 lineto stroke\n" +
+			"%%EOF\n")
 	}
 
 	clippedSource := makeSource(true)
@@ -22638,7 +22638,7 @@ func TestRenderEPSAffineDashedStrokeClipAcrossBackends(t *testing.T) {
 	svgSource := svg.String()
 	for _, fragment := range []string{
 		"<clipPath",
-		"clip-path=\\"url(#",
+		`clip-path="url(#`,
 		"matrix(1.000000000 -0.250000000 0.500000000 -1.000000000 1.000000000 20.000000000)",
 		`d="M 2.000000 8.000000 L 10.000000 8.000000 L 10.000000 1.000000"`,
 		`stroke-linecap="round"`,
