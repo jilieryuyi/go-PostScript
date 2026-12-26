@@ -23,7 +23,7 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 | Priority | Workstream | Status | Acceptance evidence |
 | --- | --- | --- | --- |
-| P0 | Reconcile and verify recent affine stroke changes across Graphics, SVG and PDF, including page-local transforms, clips, dashes and combined fill/stroke. | IN_PROGRESS | Focused regressions and full `go test ./... -json -timeout=300s`; `go vet ./...`. |
+| P0 | Reconcile affine stroke behavior across Graphics, SVG and PDF. Keep dash phase/zero-entry expectations consistent with PostScript alternation and compose EPS CTMs with the page Y reflection correctly; then validate clips and combined fill/stroke. | IN_PROGRESS | Focused graphics/render regressions and full `go test ./... -json -timeout=300s`; `go vet ./...`. Increment 4585 corrects two contradictory test expectations; execution is pending. |
 | P1 | Validate PNG/JPEG/SVG/PDF page geometry and per-page BoundingBox behavior on multi-page PS and EPS. | PARTIAL | Cross-backend integration fixtures and decoded/rendered output assertions. |
 | P1 | Expand real PS/EPS corpus and visual/reference comparisons for paths, text, fonts, images and color. | TODO | Provenance-tracked fixtures, expected dimensions and image/document fidelity checks. |
 | P1 | Improve font fidelity, encodings, glyph mapping and substitution diagnostics. | PARTIAL | Font-specific raster and vector integration tests. |
