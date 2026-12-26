@@ -275,9 +275,15 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 			scaleX, scaleY = fullScaleX, fullScaleY
 		}
 	}
+	rasterOrigin := surfaceBounds
 	if !selection.all {
-		fullRasterBounds := expandedPageBounds(metadata, documentBounds)
-		surfaceBounds, err = alignBoundsToRasterGrid(fullRasterBounds, surfaceBounds, scaleX, scaleY)
+		// Keep the exact same world-to-device translation as a full render.
+		// The selected surface is shifted by an integral device-pixel offset,
+		// but reconstructing its document-space origin and multiplying it back
+		// by scale can introduce a subpixel CTM difference. That difference is
+		// visible on antialiased paths and transformed imagemasks.
+		rasterOrigin = expandedPageBounds(metadata, documentBounds)
+		surfaceBounds, err = alignBoundsToRasterGrid(rasterOrigin, surfaceBounds, scaleX, scaleY)
 		if err != nil {
 			return nil, metadata, err
 		}
@@ -285,8 +291,8 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	matrix := graphics.Matrix{
 		A:  scaleX,
 		D:  -scaleY,
-		TX: -surfaceBounds.LLX * scaleX,
-		TY: surfaceBounds.URY * scaleY,
+		TX: -rasterOrigin.LLX * scaleX,
+		TY: rasterOrigin.URY * scaleY,
 	}
 	if !finite(matrix.TX, matrix.TY) {
 		return nil, metadata, ErrInvalidOptions
