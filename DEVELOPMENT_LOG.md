@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4207: resolve duplicate benchmark declaration
+
+- User supplied compiler output showing `BenchmarkResizePageRegion redeclared` at `render/render_test.go:10951`, conflicting with the existing declaration at line 10645.
+- Inspected the current `main` file and confirmed the older benchmark measures direct-region versus crop-then-resize, while the newer benchmark covers full downsampling, offset-crop downsampling, and fractional-ratio upscaling.
+- Renamed only the newer function to `BenchmarkResizePageRegionScenarios`, preserving both benchmark suites and their coverage.
+- Fix commit: `2ab714cf4975e471715c7c5ab2c24b66f4e20bd5`.
+- User-reported pre-fix full-suite result was a compile failure; no post-fix Go execution is available here, so validation remains pending.
+
 ## 2026-12-26 — Increment 4206: precompute resize sampling coordinates
 
 - Changed `resizePageRegion` to precompute horizontal and vertical bilinear sampling indices/fractions. The hot inner loop reuses those values, avoiding repeated coordinate division, clamp, floor, and integer conversion per output pixel.
