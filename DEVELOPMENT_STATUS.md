@@ -3291,3 +3291,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production code changed. Commit: `6986de71bb4ee24494e92e92baaa8d69276a4225`.
 - **Validation:** not executed in the GitHub editing environment; focused regression and full suite remain required.
 - **Next:** validate the descending-order regression, then add a non-leading selection (page 2 and/or page 3) across all four backends to verify index-to-execution-order mapping in both directions.
+
+
+## Validation update — Increment 4376 (2026-12-26)
+
+- **Status:** full-suite validation passed on the exact `main` revision `cca1650d5597cb3709aa7dae47256c7924d0b169`, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- Result: all tests passed, including the descending DSC JPEG selection regression added in Increment 4376.
+- This closes the pending validation for Increment 4376; no failure is outstanding from that run.
