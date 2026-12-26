@@ -10484,3 +10484,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a three-page DSC fixture with page ordinals `3, 1, 2`; each page defers integer and HiRes bounds to its own `%%PageTrailer`.
 - Asserted that trailer bounds remain attached to page declaration order and are returned correctly by `PageBoundsAt` for each index.
 - Formatting and test execution remain pending.
+
+- User reports `go test ./... -json -timeout=300s` passing with Increment 4558's non-sequential page ordinal / page-trailer bounds regression included; Increment 4558 is complete.
