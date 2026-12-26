@@ -1217,3 +1217,12 @@
 
 - The SVG output assertions in the Increment 4495 array-fill regression were simplified to check emitted fill color and nonzero fill-rule values directly.
 - The new rotation/negative-dimension tests are committed but not yet locally executed.
+
+
+## Increment 4497 — rectstroke line-style fidelity
+
+- Verify `rectstroke` preserves active line width, line cap, line join, miter limit, and stroke color.
+- Assert raster edge and interior pixels, SVG vector style attributes, and PDF stroke operators.
+- Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokePreservesLineStyleAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
+- Validation pending local execution.
+
