@@ -2384,3 +2384,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This targets the shared sequence merge of path, text, and image operations and checks page-local delivery rather than only single-page ordering.
 - Commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4639 validation and Increment 4640 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with the two-page SVG interleaved path/text/image/path paint-order regression present.
+- **Increment 4639: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent Go execution is claimed.
+- Increment 4640 extends that same regression to decode each page's embedded SVG PNG image resource and assert page-local pixel content (red on page 1, blue on page 2), in addition to XML paint order and page-specific text.
+- Test commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02`.
+- **Increment 4640: COMMITTED; VALIDATION PENDING.**

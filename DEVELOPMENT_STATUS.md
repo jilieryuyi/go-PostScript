@@ -4536,3 +4536,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added two-page path/text/image/path paint-order assertions and page-specific glyph checks.
 - Commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4639 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with the multi-page SVG interleaved path/text/image/path regression present.
+- **Increment 4639: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent execution is claimed.
+
+## Increment 4640 — multi-page SVG embedded image payload fidelity
+
+- Extended the existing two-page SVG paint-order integration test to decode the embedded PNG resource on each page.
+- Asserted one image per page and page-specific pixel content (red on page 1, blue on page 2), while retaining path/text/image/path order and page-local glyph checks.
+- Commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02`.
+- **Status: COMMITTED; VALIDATION PENDING.**
+- Next: run the focused multi-page SVG test, then `go test ./... -json -timeout=300s` and `go vet ./...`.

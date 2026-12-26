@@ -17657,3 +17657,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a two-page SVG integration regression that interleaves vector path, text, image, and vector path again on each page. It parses XML element order and checks page-specific glyphs to guard the merged operation sequence and page-local delivery.
 - Increment 4639 commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
 - **Increment 4639 validation: pending** a test run against this commit.
+
+
+## 2026-12-27 — Increment 4639 validation and Increment 4640
+
+- User reports `go test ./... -json -timeout=300s` passes with Increment 4639's multi-page SVG path/text/image/path ordering regression included. This validates Increment 4639 by user report only; no independent test run is claimed.
+- Increment 4640 extends the same test to decode each page's embedded PNG resource and verify its actual pixel is red on page 1 and blue on page 2. This catches wrong/stale page image payloads that an XML element-order check alone would miss.
+- Commit: `9dd2c7ad4d39ebc698a1097f03729c4219e72f02` (`test(render): verify multi-page SVG image payloads`).
+- **Increment 4640 validation: PENDING** a focused and full test run against this commit.
