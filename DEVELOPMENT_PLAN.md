@@ -1981,3 +1981,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Continue using RasterDimensionsAt when callers explicitly request DPI or pixel dimensions, preserving the exact-size raster/vector sizing contract for those requests.
 - Correct the SVG page-local Y translation sign when mapping the shared device surface into a page viewport; page geometry is expressed in PostScript's upward-positive coordinates while the SVG viewport is downward-positive.
 - Validation pending: run the three reported SVG regressions, explicit multi-page SVG sizing, selected-page equivalence, full go test ./..., and go vet locally.
+
+
+## Increment 4602 — preserve HiRes geometry in single-page SVG
+
+- Route the single-page RenderSVG API through the same page-local viewport and device-scale compensation used by multi-page SVG output.
+- Preserve fractional document HiResBoundingBox dimensions in default EPS/SVG output rather than exposing integer-ceiled raster surface dimensions.
+- Retain explicit DPI/width/height sizing through svgPageViewport and validate the generated SVG as well-formed XML.
+- Validation pending: run the new single-page HiRes regression, existing SVG and multi-page sizing tests, the full Go suite, and go vet locally.
