@@ -3521,6 +3521,9 @@ func parsePDFAlphaResourceName(token string) (uint8, bool) {
 		}
 		value = value*10 + int(digit-'0')
 	}
+	if value > 255 {
+		return 0, false
+	}
 	return uint8(value), true
 }
 
