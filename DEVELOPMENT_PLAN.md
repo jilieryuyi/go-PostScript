@@ -1,3 +1,10 @@
+## Increment 4189 — repair page-origin regression test compilation
+
+- Fixed the table-driven test to read the current test case through `tt.documentBounds`, `tt.pageBounds`, and `tt.path`, rather than incorrectly treating those fields as members of `*testing.T`.
+- This directly addresses the reported package compile errors in `TestRenderPagesCropNegativeAndFractionalPageOriginsOutward`.
+- The fix is committed as `85e6083d`. No Go toolchain execution is available through the GitHub file-edit workflow; rerun `go test ./... -json -timeout=300s` on the updated main branch to confirm compilation and runtime behavior.
+- Next: after restoring a clean test run, add focused bilinear resize alpha-edge coverage and MaxPixels boundary tests.
+
 ## Increment 4188 — honor page-local raster sizing options
 
 - Multi-page raster delivery now derives the shared interpreter sampling scale from the maximum per-page X/Y scale required by `Info.RasterDimensionsAt`. This retains one PostScript interpreter CTM for the whole document while ensuring the shared canvas has enough samples for every page's requested output.
