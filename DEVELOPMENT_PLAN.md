@@ -31047,3 +31047,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run PDF page-selection regressions, render package tests, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session cannot execute Go commands; no test pass is claimed.
 - **Expected benefit:** Removes per-document page-index map entries and a second slice-building pass. This is an allocation/lifetime simplification, not a change to PDF page semantics.
+
+
+## Increment 4728 — release PDF image sample lookup indexes
+
+- [x] Add an explicit release operation for the temporary RGB, Gray, and Alpha sample-plane lookup maps.
+- [x] Release the indexes after the final selected page has been captured and page-selection validation has completed, before PDF object construction.
+- [x] Preserve canonical sample buffers through page-owned image slices; only the deduplication lookup structures are dropped.
+- [x] Add a regression proving all lookup maps are cleared while shared page sample bytes remain intact; verify release is safe when called repeatedly.
+- [ ] Run focused image-sharing and PDF multi-page tests, render package tests, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass on the previous revision is the baseline only; this increment has not yet been tested.
+- **Expected benefit:** Reduces temporary map/bucket/reference retention during PDF object serialization without copying or freeing page-owned sample data.
