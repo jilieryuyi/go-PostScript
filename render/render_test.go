@@ -13922,3 +13922,64 @@ func TestRenderPDFPageSelectionRejectsInvalidSelectionWithoutWriting(t *testing.
 		if output.Len() != 0 { t.Errorf("selection %q wrote %d bytes before validation", selection, output.Len()) }
 	}
 }
+
+
+// BenchmarkRenderPDFMultipageImageResources measures end-to-end PDF conversion
+// with repeated versus page-unique RGB image payloads. The repeated case should
+// benefit from cross-page XObject deduplication; the unique case provides a
+// baseline for the cost of retaining and compressing independent page images.
+func BenchmarkRenderPDFMultipageImageResources(b *testing.B) {
+	const (
+		pageCount = 4
+		width     = 64
+		height    = 64
+	)
+	pixels := make([]byte, width*height*3)
+	for index := range pixels {
+		pixels[index] = byte((index*37 + index/width*11) % 256)
+	}
+
+	buildSource := func(uniqueImages bool) []byte {
+		var source strings.Builder
+		source.WriteString("%!PS-Adobe-3.0\n%%Pages: 4\n%%BoundingBox: 0 0 64 64\n")
+		for page := 0; page < pageCount; page++ {
+			samples := pixels
+			if uniqueImages {
+				samples = append([]byte(nil), pixels...)
+				samples[page] ^= byte(page + 1)
+			}
+			source.WriteString("%%Page: ")
+			fmt.Fprintf(&source, "%d %d\n", page+1, page+1)
+			fmt.Fprintf(&source, "%d %d 8 [%d 0 0 -%d 0 %d] <", width, height, width, height, height)
+			for _, sample := range samples {
+				fmt.Fprintf(&source, "%02x", sample)
+			}
+			source.WriteString("> false 3 colorimage\nshowpage\n")
+		}
+		source.WriteString("%%EOF\n")
+		return []byte(source.String())
+	}
+
+	for _, test := range []struct {
+		name         string
+		uniqueImages bool
+	}{
+		{name: "repeated-image-resources"},
+		{name: "unique-image-resources", uniqueImages: true},
+	} {
+		b.Run(test.name, func(b *testing.B) {
+			source := buildSource(test.uniqueImages)
+			b.SetBytes(int64(len(source)))
+			b.ReportAllocs()
+			b.ResetTimer()
+			var output bytes.Buffer
+			for iteration := 0; iteration < b.N; iteration++ {
+				output.Reset()
+				if _, err := RenderPDF(source, &output, Options{}); err != nil {
+					b.Fatalf("RenderPDF: %v", err)
+				}
+			}
+			b.ReportMetric(float64(output.Len()), "pdf-bytes/op")
+		})
+	}
+}
