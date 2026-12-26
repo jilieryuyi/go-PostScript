@@ -4719,7 +4719,7 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 24 10\n2 1 scale [2 2] 0 setdash newpath 1 4 moveto 11 4 lineto stroke\n")
 	var svg bytes.Buffer
 	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(svg.String(),`d="M 1.000000000 4.000000000 L 3.000000000 4.000000000 M 5.000000000 4.000000000 L 7.000000000 4.000000000 M 9.000000000 4.000000000 L 11.000000000 4.000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
+	if !strings.Contains(svg.String(),`d="M 1.000000000 4.000000000 L 3.000000000 4.000000000 M 5.000000000 4.000000000 L 7.000000000 4.000000000 M 9.000000000 4.000000000 L 11.000000000 4.000000000"`) || !strings.Contains(svg.String(),`transform="matrix(2.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 10.000000000)"`) { t.Fatalf("SVG dash runs did not preserve nonuniform CTM geometry: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if !strings.Contains(pdf.String(),"2.000000 0 0 -1.000000 0 10.000000 cm") ||
