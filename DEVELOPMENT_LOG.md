@@ -17497,3 +17497,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `cc39a5a4e1199f08777564563b0af135cc54f863`.
 - **Validation: PENDING** on current HEAD.
 - Next: validate the focused regression and full suite, then extend to raster PNG and decoded PDF Flate payloads.
+
+
+## 2026-12-27 — Increment 4626: serialized PDF partial-alpha sample verification
+
+- Extended `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` to serialize the image resources into a PDF document, decode the actual DeviceRGB and DeviceGray FlateDecode streams, and compare every serialized sample byte-for-byte with the source and in-memory resources.
+- This verifies final PDF stream serialization, not merely the resource-building intermediate representation. The RGB plane is checked as unassociated color; the soft-mask plane is checked independently for all four partial alpha values.
+- User-reported `go test ./... -json -timeout=300s` pass validates parent revision `23197b9a26b730aabd7e5557adb6d23603737dd7` (Increment 4625); the new serialized-stream assertions were added afterward and remain unvalidated.
+- Commit: `2c7ee36b007afe6cd78c51f2455d8706f6250d86`.
+- **Validation: PENDING** on current HEAD.
+- Next: validate the focused regression and full suite; then determine a real alpha-capable raster input path for PNG end-to-end checks.
