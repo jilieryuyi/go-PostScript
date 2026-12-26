@@ -1866,8 +1866,8 @@ func (s *State) RectStroke(x, y, width, height float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
-	if !finite(x, y, width, height) || !finite(x+width, y+height) {
-		return ErrInvalidNumber
+	if _, err := s.transformedRectCorners(x, y, width, height); err != nil {
+		return err
 	}
 	s.NewPath()
 	if err := s.MoveTo(x, y); err != nil { return err }
@@ -1877,7 +1877,6 @@ func (s *State) RectStroke(x, y, width, height float64) error {
 	if err := s.ClosePath(); err != nil { return err }
 	return s.Stroke()
 }
-
 // Fill paints closed contours using PostScript's nonzero winding rule.
 func (s *State) Fill() error { return s.fill(ClipNonZero) }
 
