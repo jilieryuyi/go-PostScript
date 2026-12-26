@@ -11303,3 +11303,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ### Increment 4695 follow-up
 - Paint-operation serialization now writes clip definitions through the generic writer interface.
 - Validation remains pending.
+
+### Increment 4695 follow-up
+- Byte-slice SVG rendering now delegates to the writer-backed emitter.
+- Tests include destination errors and short writes; execution remains pending.

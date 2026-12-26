@@ -243,124 +243,12 @@ func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scale
 }
 
 func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, transform string, clipHeight float64) ([]byte, error) {
-	if !finite(width, height, clipHeight) || width <= 0 || height <= 0 || clipHeight <= 0 {
-		return nil, ErrInvalidOptions
-	}
 	var output strings.Builder
-	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%g\" height=\"%g\" viewBox=\"0 0 %g %g\">\n", width, height, width, height)
-	if transform != "" {
-		fmt.Fprintf(&output, "<g transform=\"%s\">\n", transform)
+	if err := writeSVGDocumentWithViewport(&output, events, width, height, transform, clipHeight); err != nil {
+		return nil, err
 	}
-	for eventIndex, event := range events {
-        if event.image != nil {
-            operation := *event.image
-            if !validPDFRGBAPixelBuffer(operation.Pixels) ||
-                !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
-                return nil, ErrInvalidOptions
-            }
-            // Keep image samples in their original PostScript image-space row
-            // order. The image-to-device matrix already carries the page's
-            // negative Y scale, so flipping the resource here would apply the
-            // coordinate conversion twice.
-            clipID := ""
-            for clipIndex, clip := range operation.ClipPaths {
-                clipData, err := svgImageClipPathData(clip.Path, clipHeight)
-                if err != nil { return nil, err }
-                rule, err := svgClipRule(clip.Rule)
-                if err != nil { return nil, err }
-                id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
-                output.WriteString("<defs>\n")
-                if clipIndex == 0 {
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, clipHeight, rule)
-                } else {
-                    previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.6f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, clipHeight, rule, previous)
-                }
-                output.WriteString("</defs>\n")
-                clipID = id
-            }
-            clipAttribute := ""
-            if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
-			matrix := operation.Matrix
-			fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" ",
-				operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
-				matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY)
-			if err := writeSVGPNGDataURI(&output, operation.Pixels); err != nil {
-				return nil, err
-			}
-			fmt.Fprintf(&output, "%s/>\n", clipAttribute)
-            continue
-        }
-		if event.text != nil {
-			operation := *event.text
-			if operation.FontName == "" || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
-				return nil, ErrInvalidOptions
-			}
-			clipID := ""
-			for clipIndex, clip := range operation.ClipPaths {
-				clipData, err := svgPathData(clip.Path)
-				if err != nil {
-					return nil, err
-				}
-				rule, err := svgClipRule(clip.Rule)
-				if err != nil { return nil, err }
-				id := fmt.Sprintf("text-clip-%d-%d", eventIndex, clipIndex)
-				output.WriteString("<defs>\n")
-				if clipIndex == 0 {
-					fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
-				} else {
-					previous := fmt.Sprintf("text-clip-%d-%d", eventIndex, clipIndex-1)
-					fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
-				}
-				output.WriteString("</defs>\n")
-				clipID = id
-			}
-			textRuns, ok := svgTextRuns(operation)
-			if !ok {
-				return nil, ErrInvalidOptions
-			}
-			fontFamily, fontWeight, fontStyle := svgFontStyle(operation.FontName)
-			escapedFont := new(strings.Builder)
-			if err := xml.EscapeText(escapedFont, []byte(fontFamily)); err != nil {
-				return nil, err
-			}
-			fontAttributes := ""
-			if fontWeight != "" {
-				fontAttributes += fmt.Sprintf(" font-weight=\"%s\"", fontWeight)
-			}
-			if fontStyle != "" {
-				fontAttributes += fmt.Sprintf(" font-style=\"%s\"", fontStyle)
-			}
-			clipAttribute := ""
-			if clipID != "" {
-				clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID)
-			}
-			// PostScript glyph space is y-up; SVG text glyph space is y-down.
-			// Keep multi-scalar glyphs as separate text elements so their
-			// Unicode sequences and source glyph boundaries remain explicit.
-			textColor, textOpacity := svgPaintColor(operation.Color)
-			for _, run := range textRuns {
-				escapedText := new(strings.Builder)
-				if err := xml.EscapeText(escapedText, []byte(run.text)); err != nil {
-					return nil, err
-				}
-				fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
-					escapedFont.String(), fontAttributes, textColor, textOpacity,
-					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
-					run.origin.X, run.origin.Y, clipAttribute, escapedText.String())
-			}
-			continue
-		}
-		if event.paint == nil { continue }
-		if err := writeSVGPaintOperation(&output, *event.paint, eventIndex); err != nil { return nil, err }
-	}
-	if transform != "" {
-		output.WriteString("</g>\n")
-	}
-	output.WriteString("</svg>\n")
 	return []byte(output.String()), nil
 }
-
 
 func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, height float64, transform string, clipHeight float64) error {
 	if writer == nil || !finite(width, height, clipHeight) || width <= 0 || height <= 0 || clipHeight <= 0 {

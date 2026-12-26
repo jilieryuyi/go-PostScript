@@ -12003,3 +12003,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ### Increment 4695 follow-up
 - Adapted paint-operation clip-definition writes to the generic writer interface; the writer-backed emitter retains sticky error propagation.
+
+### Increment 4695 follow-up
+- Reused the writer-backed emitter from the existing byte-slice SVG helper to eliminate duplicated serialization logic.
+- Added a short-write regression assertion alongside the destination error test.

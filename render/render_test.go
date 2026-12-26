@@ -23598,9 +23598,14 @@ func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	if _, err := RenderSVG(data, failingSVGWriter{err: writerErr}, Options{}); !errors.Is(err, writerErr) {
 		t.Fatalf("RenderSVG() writer error = %v; want %v", err, writerErr)
 	}
+	if _, err := RenderSVG(data, shortSVGWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("RenderSVG() short-write error = %v; want %v", err, io.ErrShortWrite)
+	}
 }
 type failingSVGWriter struct { err error }
 func (w failingSVGWriter) Write([]byte) (int, error) { return 0, w.err }
+type shortSVGWriter struct{}
+func (shortSVGWriter) Write(data []byte) (int, error) { return len(data)-1, nil }
 
 func TestWriteSVGPNGDataURIRejectsNilInputs(t *testing.T) {
 	var output strings.Builder

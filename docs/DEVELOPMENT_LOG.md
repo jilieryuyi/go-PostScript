@@ -10413,3 +10413,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-27 — Increment 4695 writer-interface correction
 - Corrected clip-definition writes in the SVG paint emitter to use the generic `io.Writer` contract.
 - Full test execution remains pending; the user's reported full-suite pass applies to the preceding main revision, not this unvalidated change.
+
+## 2026-12-27 — Increment 4695 serialization consolidation
+- The byte-slice SVG document helper now wraps the same writer-backed emitter, avoiding two copies of SVG serialization logic.
+- Added explicit short-write handling coverage. Validation is pending.
