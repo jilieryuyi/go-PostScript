@@ -1,3 +1,12 @@
+## Increment 4271 — diagnose repeated missing-bounds report (2026-12-26)
+
+- **Status:** PRE-RENDER DSC ASSERTION COMMITTED; LOCAL VALIDATION PENDING.
+- Rechecked `main`: Increment 4270 source fixture contains actual `\n` Go escapes and a standalone `%%BoundingBox` line. The repeated failure report does not include the local commit SHA, so it cannot establish whether that correction is present in the tested checkout.
+- Added an explicit metadata preflight in the failing regression: `document.Parse` must report EPS bounds `(0,0)-(2,2)` before `RenderPNG` runs. This makes fixture/checkout problems fail at their source instead of surfacing only as a renderer bounds error.
+- No production parsing/rendering behavior changed.
+- **Validation:** not run here; execute the focused test and full suite on this commit. If the focused test still fails, provide `git rev-parse HEAD` and the new preflight failure text.
+- **Next:** investigate the render pipeline only if DSC preflight succeeds.
+
 ## Increment 4270 — repair chunky RGB EPS fixture line endings (2026-12-26)
 
 - **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING.

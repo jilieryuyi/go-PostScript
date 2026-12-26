@@ -13550,6 +13550,17 @@ func TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends(t *testing.T) {
 		{R: 230, G: 51, B: 179, A: 255},
 	}
 
+	// Check DSC metadata independently so a malformed EPS fixture is reported
+	// before the rendering pipeline collapses it into ErrMissingPageBounds.
+	metadata, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("parse one-bit chunky DeviceRGB EPS metadata: %v", err)
+	}
+	bounds, ok := metadata.PageBounds()
+	if !ok || bounds.LLX != 0 || bounds.LLY != 0 || bounds.URX != 2 || bounds.URY != 2 {
+		t.Fatalf("parsed EPS page bounds = %+v (present=%t); want {0 0 2 2}", bounds, ok)
+	}
+
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{Width: 2, Height: 2}); err != nil {
 		t.Fatalf("RenderPNG(one-bit chunky DeviceRGB Decode): %v", err)
