@@ -19190,3 +19190,66 @@ func TestSelectedRasterPagesMatchFullRenderWithExplicitOutputSizing(t *testing.T
 		})
 	}
 }
+
+func TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: -11 -6 1031 36
+%%EndComments
+%%Page: distant 1
+%%PageBoundingBox: 1004 -3 1026 19
+%%PageHiResBoundingBox: 1004.75 -2.25 1025.25 18.25
+gsave
+newpath 1006 8 moveto 1018 8 lineto 1018 19 lineto 1006 19 lineto closepath clip
+1 0 0 setrgbcolor 2 2 true [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 994.1538461538462 3.6923076923076925] <8040> imagemask
+grestore
+showpage
+%%Page: selected 2
+%%PageBoundingBox: -6 -3 16 19
+%%PageHiResBoundingBox: -5.25 -2.25 15.25 18.25
+gsave
+newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip
+0 0 1 setrgbcolor 2 2 false [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 0.15384615384615385 2.6923076923076925] <8040> imagemask
+grestore
+showpage
+%%EOF
+`)
+
+	fullOptions := Options{Width: 44, Height: 44}
+	selectedOptions := fullOptions
+	selectedOptions.MaxPixels = 1024
+
+	selectedPNG, selectedPNGInfo, err := RenderPNGPageSelection(source, selectedOptions, "2")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection(2) with compact explicit sizing: %v", err)
+	}
+	fullPNG, fullPNGInfo, err := RenderPNGPages(source, fullOptions)
+	if err != nil {
+		t.Fatalf("RenderPNGPages explicit sizing reference: %v", err)
+	}
+	if selectedPNGInfo.Pages != 1 || len(selectedPNG) != 1 ||
+		fullPNGInfo.Pages != 2 || len(fullPNG) != 2 {
+		t.Fatalf("PNG selected/full counts = %d/%d and %d/%d; want 1 and 2",
+			len(selectedPNG), selectedPNGInfo.Pages, len(fullPNG), fullPNGInfo.Pages)
+	}
+	if !bytes.Equal(selectedPNG[0], fullPNG[1]) {
+		t.Fatal("compact selected PNG with explicit sizing differs from full-render page 2")
+	}
+
+	selectedJPEG, selectedJPEGInfo, err := RenderJPEGPageSelection(source, 100, color.White, selectedOptions, "2")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection(2) with compact explicit sizing: %v", err)
+	}
+	fullJPEG, fullJPEGInfo, err := RenderJPEGPages(source, 100, color.White, fullOptions)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages explicit sizing reference: %v", err)
+	}
+	if selectedJPEGInfo.Pages != 1 || len(selectedJPEG) != 1 ||
+		fullJPEGInfo.Pages != 2 || len(fullJPEG) != 2 {
+		t.Fatalf("JPEG selected/full counts = %d/%d and %d/%d; want 1 and 2",
+			len(selectedJPEG), selectedJPEGInfo.Pages, len(fullJPEG), fullJPEGInfo.Pages)
+	}
+	if !bytes.Equal(selectedJPEG[0], fullJPEG[1]) {
+		t.Fatal("compact selected JPEG with explicit sizing differs from full-render page 2")
+	}
+}
