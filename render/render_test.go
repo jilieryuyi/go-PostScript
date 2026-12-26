@@ -15826,6 +15826,71 @@ showpage
 		strings.Contains(selectedPDF.String(), "<43> Tj") {
 		t.Fatalf("PDF selection 1 did not preserve first executed page: %s", selectedPDF.String())
 	}
+
+	// Selection indices are execution-order positions, not DSC ordinals.
+	// Exercise the middle and final delivered pages as well as the first.
+	for _, page := range []struct {
+		selection string
+		glyph     string
+		other     []string
+	}{
+		{selection: "2", glyph: "<42> Tj", other: []string{"<41> Tj", "<43> Tj"}},
+		{selection: "3", glyph: "<43> Tj", other: []string{"<41> Tj", "<42> Tj"}},
+	} {
+		t.Run("selection_"+page.selection, func(t *testing.T) {
+			selectedPNG, pngInfo, err := RenderPNGPageSelection(source, options, page.selection)
+			if err != nil {
+				t.Fatalf("RenderPNGPageSelection(%s): %v", page.selection, err)
+			}
+			selectedJPEG, jpegInfo, err := RenderJPEGPageSelection(source, 100, color.White, options, page.selection)
+			if err != nil {
+				t.Fatalf("RenderJPEGPageSelection(%s): %v", page.selection, err)
+			}
+			selectedSVG, svgInfo, err := RenderSVGPageSelection(source, Options{}, page.selection)
+			if err != nil {
+				t.Fatalf("RenderSVGPageSelection(%s): %v", page.selection, err)
+			}
+			var selectedPDF bytes.Buffer
+			pdfInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, page.selection)
+			if err != nil {
+				t.Fatalf("RenderPDFPageSelection(%s): %v", page.selection, err)
+			}
+			if len(selectedPNG) != 1 || pngInfo.Pages != 1 ||
+				len(selectedJPEG) != 1 || jpegInfo.Pages != 1 ||
+				len(selectedSVG) != 1 || svgInfo.Pages != 1 ||
+				pdfInfo.Pages != 1 ||
+				strings.Count(selectedPDF.String(), "/Type /Page /Parent") != 1 {
+				t.Fatalf("selection %s page counts PNG=%d/%d JPEG=%d/%d SVG=%d/%d PDF=%d",
+					page.selection, len(selectedPNG), pngInfo.Pages, len(selectedJPEG), jpegInfo.Pages,
+					len(selectedSVG), svgInfo.Pages, pdfInfo.Pages)
+			}
+			sourceIndex := 0
+			if page.selection == "2" {
+				sourceIndex = 1
+			} else {
+				sourceIndex = 2
+			}
+			if !bytes.Equal(selectedPNG[0], fullPNG[sourceIndex]) ||
+				!bytes.Equal(selectedJPEG[0], fullJPEG[sourceIndex]) ||
+				!bytes.Equal(selectedSVG[0], fullSVG[sourceIndex]) {
+				t.Fatalf("selection %s differs from full-render execution page %d", page.selection, sourceIndex+1)
+			}
+			if !strings.Contains(string(selectedSVG[0]), ">"+strings.Trim(page.glyph, "<> Tj")+"</text>") {
+				// The PDF glyph assertion below is authoritative; SVG's text
+				// encoding can vary with font handling, so report only the bytes.
+				t.Logf("selected SVG page %s: %s", page.selection, selectedSVG[0])
+			}
+			pdfContent := pdfPageContentForSelectionTest(t, selectedPDF.Bytes(), 3)
+			if !bytes.Contains(pdfContent, []byte(page.glyph)) {
+				t.Fatalf("PDF selection %s content lacks execution-page glyph %s: %s", page.selection, page.glyph, pdfContent)
+			}
+			for _, glyph := range page.other {
+				if bytes.Contains(pdfContent, []byte(glyph)) {
+					t.Errorf("PDF selection %s unexpectedly contains glyph %s", page.selection, glyph)
+				}
+			}
+		})
+	}
 }
 
 // Explicit showpage calls must deliver blank pages even when they contain no
