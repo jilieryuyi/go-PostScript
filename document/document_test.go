@@ -977,6 +977,26 @@ func TestParseDSCEmbeddedDocumentStillSkipsBinaryPayload(t *testing.T) {
 	}
 }
 
+// FuzzParseDSCEmbeddedPayloadBoundaries ensures malformed and adversarial
+// DSC payload declarations never panic the metadata parser.
+func FuzzParseDSCEmbeddedPayloadBoundaries(f *testing.F) {
+	seeds := [][]byte{
+		[]byte("%!PS-Adobe-3.0\\n%%BoundingBox: 0 0 100 100\\n%%BeginDocument: nested.eps\\n%%BeginBinary: 12\\n%%EndDocument\\n%%EndDocument\\n"),
+		[]byte("%!PS-Adobe-3.0\\r%%BeginDocument: nested.eps\\r%%BeginData: 2 ASCII Lines\\r%%EndDocument\\r%%Page: fake 1\\r%%EndDocument\\r"),
+		[]byte("%!PS-Adobe-3.0\\r\\n%%BeginDocument: nested.eps\\r\\n%%BeginData: 999999999999999999999 Binary Bytes\\r\\n"),
+		[]byte("%!PS-Adobe-3.0\\n%%BeginDocument: nested.eps\\n%%BeginData: 2 ASCII Lines\\none\\r"),
+		[]byte("%!PS-Adobe-3.0\\n%%BeginDocument: nested.eps\\n%%BeginBinary: -1\\n"),
+		[]byte("%!PS-Adobe-3.0\\n%%BeginDocument: nested.eps\\n%%BeginData: 1 Binary Lines\\n"),
+		[]byte("%!PS-Adobe-3.0\\n%%EndDocument\\n"),
+	}
+	for _, seed := range seeds {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, source []byte) {
+		_, _ = Parse(source)
+	})
+}
+
 func TestParseDSCEmbeddedDocumentSkipsLineCountedDataAcrossMixedEndings(t *testing.T) {
 	payload := "%%EndDocument\r%%Page: fake 1\r\n"
 	source := []byte("%!PS-Adobe-3.0\r\n" +
