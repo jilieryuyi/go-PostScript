@@ -152,9 +152,9 @@ func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
 	cases := map[string]string{
 		"f_f_i": "ffi",
 		"uni00660069": "fi",
-		"uni0001": "\\u0001",
-		"uni000B": "\\u000b",
-		"uniFFFE": "\\ufffe",
+		"uni0001": "\u0001",
+		"uni000B": "\u000b",
+		"uniFFFE": "\ufffe",
 		"f_f_i.alt": "ffi",
 		"uni03A903B1": "\u03a9\u03b1",
 		"uniD83DDE00": "\U0001f600",
