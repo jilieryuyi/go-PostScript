@@ -1,3 +1,10 @@
+## Increment 4746 — precise PDF transform-matrix serialization (2026-12-27)
+
+- Generalized the precise PDF number formatter and applied it to both text matrices and ordinary PDF transformation matrices.
+- PDF page/image/stroke transform coefficients now retain sub-micro values rather than rounding them to zero; exactly representable six-decimal values keep their previous spelling.
+- Added `TestPDFMatrixNumberPreservesSubMicroPrecision`.
+- **Validation: pending.** The full-suite pass reported by the user applies to the parent revision, before this change. A fresh focused and full-suite run is required.
+
 ## Increment 4745 — precise PDF text matrix serialization (2026-12-27)
 
 - Added a text-specific numeric formatter that keeps six decimal places when that representation round-trips exactly, and emits additional fixed-point digits when six-place rounding would alter a text matrix coefficient or glyph origin.
