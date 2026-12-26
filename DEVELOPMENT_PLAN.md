@@ -6689,3 +6689,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: 1a4290214d0d23c387919f398437362b7bef7e23 (initial optimization), 78eb21756fe017a0c09fc3b601b1536642c3537d (hash interface and alpha-row initialization), 46c86d2762264d8eb46e5058658dd3e38f7c0fcd (correct full-row initialization), 0d93600fe9bfdce29260f66b4a4784f044bf6b98 (regression test).
 - Validation: not run in the GitHub editing environment. The user's reported full-suite pass predates these commits. Run gofmt -w render/pdf.go render/render_test.go, the focused digest tests, go test ./... -json -timeout=300s, and go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3 before treating the optimization as validated.
 - Next: compare repeated/unique page benchmark results and inspect large-page peak allocations before considering a streaming serializer redesign. Do not claim a measured performance improvement until benchmark data is available.
+
+
+## Increment 4287 — isolate opaque-page PDF benchmark workload (2026-12-26)
+
+- Extended BenchmarkBuildRasterPagesPDFMultiPage with an `opaque-pages` sub-benchmark. It uses the same four-page 256x256 workload and deterministic premultiplied RGBA samples as the repeated/unique cases, but keeps every alpha sample at 255.
+- This isolates the common opaque-image path affected by Increment 4286 from transparent soft-mask workloads. Existing repeated-pages and unique-pages cases are unchanged.
+- Commit: 4ee5662112ea1339a24a0e430255d7f9d5cd3485.
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. The benchmark-only change itself has not yet been gofmt'd or executed in a Go-capable environment. Run `gofmt -w render/render_test.go`, `go test ./... -json -timeout=300s`, and `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3` on this commit; compare opaque-pages with repeated-pages and unique-pages. Do not claim a measured performance gain until benchmark results exist.
+- Next: use local benchmark output to quantify opaque digest savings and assess whether unique-page digesting overhead warrants a streaming one-pass serializer design.
