@@ -17495,6 +17495,9 @@ func TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin(t *tes
 	if got, ok := metadata.PageBoundsAt(1); !ok || got != (document.Box{LLX: -5.25, LLY: -2.25, URX: 15.25, URY: 18.25}) {
 		t.Fatalf("selected page HiResBoundingBox = %+v, %v; want fractional page bounds", got, ok)
 	}
+	if _, _, err := document.LoadProgram(source); err != nil {
+		t.Fatalf("load compact selected-page PS program: %v", err)
+	}
 
 	// The distant first page forces the selected renderer onto its compact,
 	// non-zero-origin device surface while the unrestricted render remains
