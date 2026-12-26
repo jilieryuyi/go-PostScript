@@ -1,6 +1,7 @@
 package render
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -16,6 +17,20 @@ import (
 	"github.com/jilieryuyi/go-PostScript/graphics"
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
+
+type svgContextWriter struct {
+	ctx    context.Context
+	writer io.Writer
+}
+
+func (writer svgContextWriter) Write(data []byte) (int, error) {
+	if writer.ctx != nil {
+		if err := writer.ctx.Err(); err != nil {
+			return 0, err
+		}
+	}
+	return writer.writer.Write(data)
+}
 
 // RenderSVG writes one page of supported vector and image operations as SVG.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
@@ -41,7 +56,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	scaleX := float64(surfaceWidth) / pageBounds.Width()
 	scaleY := float64(surfaceHeight) / pageBounds.Height()
 	if err := writeSVGDocumentForPageAtScale(
-		writer, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
+		svgContextWriter{ctx: options.Context, writer: writer}, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
 		viewportWidth, viewportHeight, pageBounds, pageBounds,
 	); err != nil {
 		return info, fmt.Errorf("render: write SVG: %w", err)
@@ -96,12 +111,18 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			return fmt.Errorf("render: showpage has no SVG page surface")
 		}
 		if selection.contains(pageIndex) {
+			if err := renderContextError(options); err != nil {
+				return err
+			}
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
 			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, pageIndex, options, pageBounds)
 			if sizeErr != nil { return sizeErr }
 			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
 			if err != nil { return err }
+			if err := renderContextError(options); err != nil {
+				return err
+			}
 			selectedPages[pageIndex] = svg
 		}
 		pageState.ResetPaintOperations()
@@ -115,12 +136,18 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		finalIndex := deliveredPages
 		deliveredPages++
 		if selection.contains(finalIndex) {
+			if err := renderContextError(options); err != nil {
+				return nil, info, err
+			}
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
 			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, finalIndex, options, pageBounds)
 			if sizeErr != nil { return nil, info, sizeErr }
 			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
+			if err := renderContextError(options); err != nil {
+				return nil, info, err
+			}
 			selectedPages[finalIndex] = svg
 		}
 	}
