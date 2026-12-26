@@ -30900,3 +30900,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt on `render/render_test.go`.
 - [ ] Run the focused DOS EPS backend test, render package tests, full Go suite, and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** The user-reported full-suite pass occurred before this new end-to-end regression.
+
+
+## Increment 4712 — DOS EPS preview payload isolation (2026-12-27)
+
+- [x] Added a regression fixture with valid WMF and TIFF preview ranges following the embedded PostScript section.
+- [x] Put misleading PostScript headers, DSC titles, and bounding boxes in both preview payloads; assert extraction returns only the declared PostScript bytes and Parse reads only its title and bounds.
+- [x] Asserted the DOS EPS PostScript offset and length metadata remain exact.
+- [ ] Run gofmt on `document/document_test.go`.
+- [ ] Run the focused preview-isolation regression, document package tests, full Go suite, and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** User-reported full-suite pass applies to the preceding revision, before this regression was added.
