@@ -13073,6 +13073,43 @@ func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) 
 		}
 	}
 
+	// Text advances must follow the complete text matrix, not just its
+	// horizontal scale. Vertical writing directions and sheared text matrices
+	// move subsequent SVG glyph origins along both device axes.
+	for _, fixture := range []struct {
+		name   string
+		matrix graphics.Matrix
+	}{
+		{name: "vertical", matrix: graphics.Matrix{B: 0.02, C: -0.01}},
+		{name: "sheared", matrix: graphics.Matrix{A: 0.015, B: 0.006, C: -0.004, D: 0.012}},
+		{name: "reflected", matrix: graphics.Matrix{A: -0.01, B: 0.003, C: 0.002, D: 0.014}},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			transformed := graphics.TextOperation{
+				Text: "AB", FontName: "Helvetica",
+				Encoding: font.Encoding, EncodingSet: true,
+				Origin: graphics.Point{X: 17, Y: -9},
+				Matrix: fixture.matrix,
+			}
+			got, ok := svgTextRuns(transformed)
+			if !ok || len(got) != 2 {
+				t.Fatalf("svgTextRuns = %#v, %v; want two glyph runs", got, ok)
+			}
+			width, err := font.StringWidth([]byte{'A'})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := graphics.Point{
+				X: transformed.Origin.X + fixture.matrix.A*width.X + fixture.matrix.C*width.Y,
+				Y: transformed.Origin.Y + fixture.matrix.B*width.X + fixture.matrix.D*width.Y,
+			}
+			if math.Abs(got[1].origin.X-want.X) > 1e-9 || math.Abs(got[1].origin.Y-want.Y) > 1e-9 {
+				t.Errorf("second glyph origin = (%.9f, %.9f); want (%.9f, %.9f)",
+					got[1].origin.X, got[1].origin.Y, want.X, want.Y)
+			}
+		})
+	}
+
 	// Operations captured without an explicit Encoding must still use
 	// PostScript StandardEncoding rather than an all-zero encoding vector.
 	standardRuns, ok := svgTextRuns(graphics.TextOperation{
