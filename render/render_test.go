@@ -4805,6 +4805,22 @@ func TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder(t *testing.T) {
 	}
 }
 
+func TestPDFTextMatrixPreservesSubMicroUnitPrecision(t *testing.T) {
+	operation := graphics.TextOperation{
+		Text: "AB", FontName: "Helvetica",
+		Origin: graphics.Point{X: 12.0000004, Y: 34.0000006},
+		Matrix: graphics.Matrix{A: 0.0000004, B: -0.0000006, C: 0.0000008, D: 0.0000012},
+	}
+	content, _, err := pdfContentOrdered([]paintEvent{{text: &operation}}, 100, 100, 100, 100)
+	if err != nil {
+		t.Fatalf("pdfContentOrdered: %v", err)
+	}
+	want := "0.0000004 -0.0000006 0.0000008 0.0000012 12.0000004 34.0000006 Tm"
+	if !strings.Contains(string(content), want) {
+		t.Fatalf("PDF text matrix lost sub-micro-unit precision; want %q in:\n%s", want, content)
+	}
+}
+
 func TestPDFBaseFontMappingAndInvalidText(t *testing.T) {
 	for _, name := range []string{"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique", "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"} {
 		if got, ok := pdfBaseFont(name); !ok || got != name { t.Errorf("pdfBaseFont(%q) = %q, %v", name, got, ok) }
