@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4658: affine closed-path seam join
+
+- Added a raster regression that compares a closed triangular path against an open path containing the same three line segments under identical non-uniform-shear and reflected-shear CTMs.
+- A selected pixel lies in the first-vertex miter wedge but outside both butt-capped segment bodies. It must be painted only for the closed path, proving that the closing seam join is generated and transformed correctly.
+- This covers the closed-subpath seam branch separately from ordinary interior joins and the affine miter-limit threshold test.
+- Commit: `f068bd7299b0b8a254aec088a4ebe48f902a211a`.
+- Validation pending; the user-reported full-suite pass predates this test.
+
 ## 2026-12-27 — Increment 4657: affine miter threshold through vector backends
 
 - Expanded the existing EPS vector-backend regression from only default/custom-high miter-limit metadata to include a low 1.2 limit that must force bevel fallback and a 2.0 limit that permits the fixture's miter.
