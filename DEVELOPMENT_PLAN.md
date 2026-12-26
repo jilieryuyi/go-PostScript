@@ -5719,3 +5719,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `d3c72462f6e93d95907a9b48f253ad8cd299df1c`.
 - Validation status: the new integration test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsImageSoftMasksPageLocalAcrossShowPage$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: compare the same two-page transparency fixture across PDF, SVG, and raster output at decoded pixel level, including both mask polarities and per-page color state, and fix any demonstrated backend divergence.
+
+
+## Increment 4193 — cross-backend multi-page transparency pixel parity
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed before the current cross-backend regression was added.
+- Added a shared two-page PostScript `imagemask` fixture with red/positive-polarity and blue/inverse-polarity pages.
+- The regression renders the same source through `RenderPNGPages`, `RenderSVGPages`, and `RenderPDF`; it decodes raster PNGs, SVG-embedded PNG resources, and PDF FlateDecode RGB plus DeviceGray soft-mask streams.
+- It compares every pixel's RGBA value across all three backends, so page ordering, mask polarity, alpha samples, and transparent-pixel color normalization are checked together rather than inferred from resource counts.
+- Test commit: `4805369181189d63d1c476c2192aa73128f9a9c2`.
+- Validation status: the new test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRender(TransparencyPixelsAgreeAcrossPageBackends|PDFKeepsImageSoftMasksPageLocalAcrossShowPage)$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if parity exposes a mismatch, fix the responsible backend and retain pixel-level assertions; otherwise extend the fixture to non-binary alpha coverage through a supported PostScript image path and verify intermediate alpha values.
