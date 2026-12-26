@@ -2414,3 +2414,13 @@
 - **Change:** enclosed each page's clip and imagemask paint in a separate `gsave`/`grestore` pair. The test now models independent page-local clipping without changing renderer semantics.
 - **Validation:** not run in this GitHub-only session. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderMultiPageClippedShearedImageMasksRemainPageLocal$' -count=1 -v`, then `go test ./... -json -timeout=300s`.
 - **Next:** verify the targeted and full tests. If they pass, continue with page-local alpha compositing and cross-backend paint-order coverage.
+
+
+## Increment 4258 — per-page JPEG transparency compositing (2026-12-26)
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Baseline:** user reports go test ./... -json -timeout=300s passes on the preceding main revision.
+- **Coverage:** two-page PostScript imagemask input rendered through PNG and JPEG page APIs; JPEG samples are checked against the matching page's PNG composited over a caller-selected opaque non-white background.
+- **Isolation:** each page must contain both opaque and transparent mask samples; comparison is page-index-local to detect cross-page image leakage.
+- **Validation:** not run in this GitHub-only session. Run gofmt -w render/render_test.go, go test ./render -run '^TestRenderJPEGPagesCompositeTransparencyIndependently$' -count=1 -v, then go test ./... -json -timeout=300s.
+- **Next:** use the focused and full-suite results to decide whether any JPEG production fix is needed; otherwise continue to uncovered conversion contracts.

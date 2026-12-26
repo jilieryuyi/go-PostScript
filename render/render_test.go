@@ -13025,3 +13025,91 @@ func absInt(value int) int {
 	}
 	return value
 }
+
+
+func TestRenderJPEGPagesCompositeTransparencyIndependently(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: 1 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: 2 2
+0 0 1 setrgbcolor
+2 2 false [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	options := Options{Width: 64, Height: 64}
+	background := color.RGBA{R: 17, G: 211, B: 73, A: 255}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 100, background, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(pngPages) != 2 || len(jpegPages) != 2 || pngInfo.Pages != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("page counts: PNG=%d/%d JPEG=%d/%d; want two pages each",
+			len(pngPages), pngInfo.Pages, len(jpegPages), jpegInfo.Pages)
+	}
+
+	// Sample well inside each of the four mask cells. Staying away from the
+	// cell edges avoids making JPEG chroma-subsampling artifacts part of this
+	// alpha-compositing contract.
+	samplePoints := []image.Point{{X: 16, Y: 16}, {X: 48, Y: 16}, {X: 16, Y: 48}, {X: 48, Y: 48}}
+	for pageIndex := range pngPages {
+		pngImage, decodeErr := png.Decode(bytes.NewReader(pngPages[pageIndex]))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", pageIndex+1, decodeErr)
+		}
+		jpegImage, decodeErr := jpeg.Decode(bytes.NewReader(jpegPages[pageIndex]))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", pageIndex+1, decodeErr)
+		}
+		if pngImage.Bounds().Size() != (image.Point{X: 64, Y: 64}) ||
+			jpegImage.Bounds().Size() != (image.Point{X: 64, Y: 64}) {
+			t.Fatalf("page %d dimensions: PNG=%v JPEG=%v; want 64x64",
+				pageIndex+1, pngImage.Bounds().Size(), jpegImage.Bounds().Size())
+		}
+
+		opaqueSamples, transparentSamples := 0, 0
+		for _, point := range samplePoints {
+			r, g, b, a := pngImage.At(point.X, point.Y).RGBA()
+			if a == 0 {
+				transparentSamples++
+			}
+			if a == 0xffff {
+				opaqueSamples++
+			}
+
+			br, bg, bb, ba := background.RGBA()
+			if ba != 0xffff {
+				t.Fatalf("test background alpha = %d; want opaque", ba)
+			}
+			composite := func(foreground, backdrop uint32) uint8 {
+				value := foreground + backdrop*(0xffff-a)/0xffff
+				return uint8((value + 128) / 257)
+			}
+			want := color.RGBA{
+				R: composite(r, br),
+				G: composite(g, bg),
+				B: composite(b, bb),
+				A: 255,
+			}
+			got := color.RGBAModel.Convert(jpegImage.At(point.X, point.Y)).(color.RGBA)
+			if got.A != 255 || absInt(int(got.R)-int(want.R)) > 18 ||
+				absInt(int(got.G)-int(want.G)) > 18 || absInt(int(got.B)-int(want.B)) > 18 {
+				t.Errorf("page %d JPEG pixel (%d,%d) = %+v; want alpha-composited PNG sample near %+v",
+					pageIndex+1, point.X, point.Y, got, want)
+			}
+		}
+		if opaqueSamples == 0 || transparentSamples == 0 {
+			t.Errorf("page %d PNG samples: opaque=%d transparent=%d; want both",
+				pageIndex+1, opaqueSamples, transparentSamples)
+		}
+	}
+}
