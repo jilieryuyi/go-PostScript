@@ -3317,11 +3317,9 @@ showpage
 		for pixelIndex := 0; pixelIndex < 4; pixelIndex++ {
 			x, y := pixelIndex%2, pixelIndex/2
 			want := color.RGBAModel.Convert(pngImages[pageIndex].At(x, y)).(color.RGBA)
-			for backend, gotImage := range map[string]image.Image{"SVG": svgImages[pageIndex]} {
-				got := color.RGBAModel.Convert(gotImage.At(x, y)).(color.RGBA)
-				if got != want {
-					t.Errorf("%s page %d pixel (%d,%d) = %+v; PNG = %+v", backend, pageIndex+1, x, y, got, want)
-				}
+			gotSVG := color.RGBAModel.Convert(svgImages[pageIndex].At(x, y)).(color.RGBA)
+			if gotSVG != want {
+				t.Errorf("SVG page %d pixel (%d,%d) = %+v; PNG = %+v", pageIndex+1, x, y, gotSVG, want)
 			}
 			offset := pixelIndex * 3
 			gotPDF := color.RGBA{
