@@ -8020,6 +8020,43 @@ func TestSharePDFPageImageSamples(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Im1", Width: 2, Height: 1, RGB: []byte{12, 34, 56, 78, 90, 123},
+		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Im2", Width: 2, Height: 1, RGB: []byte{12, 34, 56, 78, 90, 123},
+		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	set.sharePage(&first)
+	canonicalRGB := &first.images[0].RGB[0]
+	canonicalAlpha := &first.images[0].Alpha[0]
+	set.sharePage(&second)
+	if &second.images[0].RGB[0] != canonicalRGB {
+		t.Fatal("second page did not immediately reuse the first page RGB samples")
+	}
+	if &second.images[0].Alpha[0] != canonicalAlpha {
+		t.Fatal("second page did not immediately reuse the first page alpha samples")
+	}
+	if len(set.shared) != 1 {
+		t.Fatalf("unique digest count = %d, want 1", len(set.shared))
+	}
+
+	third := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Im3", Width: 2, Height: 1, RGB: []byte{12, 34, 56, 78, 90, 124},
+		Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	set.sharePage(&third)
+	if &third.images[0].RGB[0] == canonicalRGB {
+		t.Fatal("different image samples unexpectedly reused the canonical RGB buffer")
+	}
+	if len(set.shared) != 2 {
+		t.Fatalf("unique digest count after distinct image = %d, want 2", len(set.shared))
+	}
+}
+
 func TestSharePDFPageImageSamplesSharesManyRepeatedPages(t *testing.T) {
 	const pageCount = 128
 	pages := make([]pdfVectorPage, pageCount)
