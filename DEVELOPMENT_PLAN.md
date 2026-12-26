@@ -65,7 +65,9 @@ The earlier `object.test` linker error under `E:\\go-build` remains a separate c
 
 Increment 4525 records the user's successful full-suite run after synchronizing the working checkout with the current affine regression assertions. The result is user-reported, not independently executed here. `go vet ./...` and independent visual/reference checks remain outstanding; P0 stays in progress until those acceptance checks are completed.
 
-Next action: complete static analysis and visual/reference validation for affine SVG/PDF strokes, then proceed with the multi-page per-page BoundingBox workstream.
+Increment 4526 extends the multi-page BoundingBox workstream: decoded PNG and JPEG page outputs now assert page-local center-pixel colors in addition to dimensions. The test-only change is committed but unvalidated.
+
+Next action: run the focused encoded-page regression, full Go suite, and `go vet ./...`; then continue multi-page HiResBoundingBox and fallback coverage.
 
 ## Increment 4524 — affine transform expectation corrections
 
@@ -1387,3 +1389,10 @@ Keep integration assertions tied to documented output contracts rather than inci
 - This verifies the semantic boundary independently of VM operand parsing and render-backend integration.
 - Acceptance: gofmt graphics/state_test.go; focused TestRectStrokeManyWithMatrixSeparatesPathAndStrokeTransforms; full go test ./... -json -timeout=300s; go vet ./....
 - The user's full-suite pass on Increment 4505 is recorded in the status file; this new regression remains pending execution.
+
+## Increment 4526 — encoded raster page-local paint validation
+
+- Extend the existing multi-page PNG/JPEG page-local dimension test to decode every page and inspect its center pixel.
+- Assert page 1 retains red paint and page 2 retains blue paint, so a backend cannot pass by returning correctly sized but incorrectly associated page images.
+- Acceptance: focused `TestRenderEncodedPagesPreservePageLocalDimensions`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- User-reported full-suite success applies to the parent revision; this new test remains unvalidated.
