@@ -18022,3 +18022,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added unit tests for `2,1`, `3,2,1`, mixed ranges, all pages, and missing capture.
 - Retained cross-page image sample sharing and its release before PDF object construction.
 - Validation pending: focused tests and full suite must run on this revision.
+
+
+## 2026-12-27 — Increment 4731: make page-selector overlap validation scalable
+
+- The user reported the full `go test ./... -json -timeout=300s` suite passed on the Increment 4730 revision.
+- Updated `parsePageSelection` to append ranges in caller order, then validate overlaps against a sorted copy. This changes duplicate detection from a nested pairwise scan to O(n log n), retaining the order required by all page-selection backends.
+- Added tests for mixed/reversed range order and overlapping intervals that are adjacent or separated in the original input.
+- Validation pending: this GitHub editing session cannot execute Go commands; run selector, PDF/raster page-selection, full-suite, and vet checks on this commit.
