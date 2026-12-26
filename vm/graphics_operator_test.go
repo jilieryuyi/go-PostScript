@@ -2910,3 +2910,54 @@ func TestGraphicsRectStrokeOverflowWithOptionalMatrixRestoresCTMAndOperands(t *t
 		t.Fatalf("failed rectstroke optional matrix changed path: got %#v, want %#v", got, beforePath)
 	}
 }
+
+
+func TestGraphicsNestedSaveRestoreAfterFailedRectangleOperators(t *testing.T) {
+	for _, operator := range []string{"rectfill", "rectstroke"} {
+		t.Run(operator, func(t *testing.T) {
+			surface, err := raster.NewSurface(12, 12)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
+			if err := state.LineTo(7, 2); err != nil { t.Fatal(err) }
+			beforePath := state.Path()
+			beforeCTM := state.CTM()
+
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			registry := NewStandardOperatorRegistry()
+			if err := registry.Execute("gsave", context); err != nil { t.Fatal(err) }
+			if err := registry.Execute("gsave", context); err != nil { t.Fatal(err) }
+			if err := state.SetCTM(graphics.Matrix{A: math.MaxFloat64, D: 1}); err != nil { t.Fatal(err) }
+
+			for _, value := range []float64{2, 0, 1, 1} {
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: value}); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute(operator, context); !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("%s overflow error = %v, want ErrRangeCheck", operator, err)
+			}
+			if got := context.OperandStack.Len(); got != 4 {
+				t.Fatalf("%s consumed operands on rangecheck: depth = %d, want 4", operator, got)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("%s failure changed current path: got %#v, want %#v", operator, got, beforePath)
+			}
+			if got := state.GraphicsStateDepth(); got != 2 {
+				t.Fatalf("%s failure changed nested gsave depth: got %d, want 2", operator, got)
+			}
+
+			if err := registry.Execute("grestore", context); err != nil { t.Fatal(err) }
+			if got := state.GraphicsStateDepth(); got != 1 { t.Fatalf("inner grestore depth = %d, want 1", got) }
+			if err := registry.Execute("grestore", context); err != nil { t.Fatal(err) }
+			if got := state.GraphicsStateDepth(); got != 0 { t.Fatalf("outer grestore depth = %d, want 0", got) }
+			if got := state.CTM(); got != beforeCTM {
+				t.Fatalf("nested grestore CTM = %+v, want %+v", got, beforeCTM)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("nested grestore changed current path: got %#v, want %#v", got, beforePath)
+			}
+		})
+	}
+}
