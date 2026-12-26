@@ -1528,3 +1528,10 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Therefore, the two reported failures appear to come from a local checkout/test file that is not synchronized with the current `main` revision (or has local edits). Do not modify renderer geometry or weaken its pixel budget based on these contradictory expectations.
 - Ask for the exact local `git rev-parse HEAD` and the current snippets around both failing assertions if the failures persist after syncing.
 - **Validation remains pending:** GitHub API inspection is not a substitute for running Go tests; no tests or vet were executed in this session.
+
+## Increment 4538 — compact selected raster pixel-budget boundary across encoders
+
+- Extend `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` to exercise both PNG and JPEG page-selection APIs against the same derived compact device rectangle.
+- At the exact compact-canvas pixel budget, require one valid encoded page with the expected dimensions for each encoder; one pixel below the budget must return `raster.ErrImageTooLarge` for both.
+- This closes an encoder-coverage gap in the end-to-end resource-limit regression without changing renderer allocation semantics.
+- **Validation pending:** this GitHub-only editing session cannot execute Go tests or `go vet`. Run the focused test and full suite locally before treating the increment as validated.
