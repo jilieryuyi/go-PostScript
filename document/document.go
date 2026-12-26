@@ -552,6 +552,9 @@ func parseDSC(source []byte, info *Info) error {
 				if err != nil || n < 0 {
 					return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value)
 				}
+				if n > maxDSCPages {
+					return fmt.Errorf("%w: Pages: count exceeds %d", ErrInvalidDSC, maxDSCPages)
+				}
 				if pagesDeclared && info.Pages != n {
 					return fmt.Errorf("%w: conflicting Pages declarations: %d and %d", ErrInvalidDSC, info.Pages, n)
 				}
