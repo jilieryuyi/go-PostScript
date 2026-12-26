@@ -102,6 +102,33 @@ func TestParseDSCPageBoundingBoxes(t *testing.T) {
 	}
 }
 
+func TestParseDSCRejectsConflictingBoundingBoxes(t *testing.T) {
+	for _, source := range []string{
+		"%!PS\n%%BoundingBox: 0 0 10 10\n%%BoundingBox: 0 0 20 20\n",
+		"%!PS\n%%HiResBoundingBox: 0 0 10.5 10.5\n%%HiResBoundingBox: 0 0 20.5 20.5\n",
+		"%!PS\n%%Page: one 1\n%%PageBoundingBox: 0 0 10 10\n%%PageBoundingBox: 0 0 20 20\n",
+		"%!PS\n%%Page: one 1\n%%PageHiResBoundingBox: 0 0 10.5 10.5\n%%PageHiResBoundingBox: 0 0 20.5 20.5\n",
+	} {
+		if _, err := Parse([]byte(source)); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse(%q) error = %v, want ErrInvalidDSC", source, err)
+		}
+	}
+}
+
+func TestParseDSCAtEndBoundingBoxesAcceptTrailerValues(t *testing.T) {
+	source := []byte("%!PS\n%%BoundingBox: (atend)\n%%HiResBoundingBox: (atend)\n%%Page: one 1\n%%PageBoundingBox: (atend)\n%%PageHiResBoundingBox: (atend)\n%%Trailer\n%%BoundingBox: 0 0 10 10\n%%HiResBoundingBox: 0 0 10.5 10.5\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.BoundingBox == nil || *info.BoundingBox != (Box{0, 0, 10, 10}) {
+		t.Fatalf("BoundingBox = %+v, want trailer value", info.BoundingBox)
+	}
+	if info.HiResBoundingBox == nil || *info.HiResBoundingBox != (Box{0, 0, 10.5, 10.5}) {
+		t.Fatalf("HiResBoundingBox = %+v, want trailer value", info.HiResBoundingBox)
+	}
+}
+
 func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	for _, value := range []string{"", "1 extra", "1.5", "-1", "NaN", "two"} {
 		t.Run("pages_"+strconv.Quote(value), func(t *testing.T) {
