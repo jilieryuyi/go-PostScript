@@ -281,6 +281,7 @@ type executionMarker struct {
 	imageMatrix [6]float64
 	imageData   []byte
 	imageBytes  int
+	imageOperandDepth int
 	imageDecode []float64
 	imageMask   bool
 	imageMaskPolarity bool
@@ -325,7 +326,7 @@ func validateExecutionMarker(marker *executionMarker) error {
 			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
 		}
 	case markerImageSource:
-		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageChannels != 1 && marker.imageChannels != 3 || marker.imageBytes <= 0 || len(marker.imageData) > marker.imageBytes {
+		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageChannels != 1 && marker.imageChannels != 3 || marker.imageBytes <= 0 || marker.imageOperandDepth < 0 || len(marker.imageData) > marker.imageBytes {
 			return fmt.Errorf("vm: malformed image source continuation")
 		}
 		if marker.imageDecode != nil {
@@ -1185,7 +1186,8 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			// expires while charging the continuation itself, discard that
 			// internal chunk so an aborted image does not leak it to the caller.
 			if marker, ok := currentObject.Value.(*executionMarker); ok &&
-				marker.kind == markerImageSource && errors.Is(executeErr, ErrExecutionLimit) {
+				marker.kind == markerImageSource && errors.Is(executeErr, ErrExecutionLimit) &&
+				operandStack.Len() > marker.imageOperandDepth {
 				_, _ = operandStack.Pop()
 			}
 			return
