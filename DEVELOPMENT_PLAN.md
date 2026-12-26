@@ -376,3 +376,9 @@
 - Assert parsed metadata preserves the declaration (`Pages == 1`) and the two DSC page sections, while `RenderPages`, PNG, JPEG, SVG, and PDF report three actual pages.
 - Select page 3 through all four encoded backends and verify parity with the third full-render page for raster/SVG; verify PDF page count and trailing-page glyph isolation.
 - This is regression coverage for the separation between DSC metadata and execution-derived output counts. Validation is pending on this exact revision.
+
+## Increment 4374 — descending DSC page order and execution selection
+
+- The user reported the full Go suite passing after Increment 4373.
+- Add `TestDescendingDSCPageOrderPreservesExecutionAndSelectionOrder`: a three-page fixture declares `%%PageOrder: Descend` and page ordinals 3, 2, 1 in source order. The test verifies the parser preserves labels/ordinals as written, while PNG/SVG/PDF page selection index 1 still returns the first page delivered by execution (red page with glyph A), not the page whose DSC ordinal is 1.
+- This protects the distinction between DSC metadata ordinals and runtime page-selection indices. Test-only change; awaiting validation.
