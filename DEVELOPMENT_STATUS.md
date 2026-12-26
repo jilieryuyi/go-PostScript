@@ -1,3 +1,11 @@
+## Validation correction — Increment 4544 (2026-12-26)
+
+- User reported one failure in `TestRenderPDFPageSelectionWritesValidXrefOffsets/single_middle_page`: actual xref subsection count was 6, while the test incorrectly required at least 7.
+- Diagnosis: brittle minimum-object-count assumption in the regression test; the six-entry table (free object plus five in-use objects) is valid for a compact single-page PDF. No production defect was established by this failure.
+- Fixed the test to validate structural bounds and presence of the trailer rather than assume a fixed object count. Per-object xref offset/header checks are retained.
+- **Status: FIX COMMITTED; VALIDATION PENDING.** User's reported full-suite run failed before this correction. Increment 4545 stream-length coverage also awaits a fresh run.
+- **Next:** run focused xref and stream-length tests, full suite, and `go vet ./...`.
+
 ## Increment 4545 — selected PDF stream length integrity (2026-12-26)
 
 - Added `TestRenderPDFPageSelectionStreamLengthsMatchPayload`.
