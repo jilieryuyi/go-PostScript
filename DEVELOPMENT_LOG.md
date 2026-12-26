@@ -17190,3 +17190,11 @@ The initial inventory note overstated the object package production-file count. 
 - The reported mismatch was a representational artifact (`7.000000000000001` versus `7`), while run count, endpoints within numerical precision, and dash topology matched. No production algorithm change is justified by this evidence.
 - The focused test and full suite have not yet been rerun on this commit. Re-run the graphics phase test, interpreter-level vector phase test, full suite, and vet.
 - The three additional failures in the user's truncated report remain to be reviewed if they persist after this correction.
+
+## Increment 4572 — exact odd-length dash pattern alternation
+
+- Added a direct geometry regression for the PostScript odd-length dash array `[2 1 3]` over a 24-unit line.
+- The expected geometry verifies that the pattern is repeated as `[2 1 3 2 1 3]`, including the on/off alternation and all six visible runs.
+- Coordinate assertions use the same small floating-point tolerance as the phase tests.
+- No production change was made: the existing implementation already duplicates odd-length patterns, and this increment makes that behavior explicit and exact.
+- Validation is pending. Before interpreting the earlier repeated failure report, update the local checkout to the latest main commit; that report still reflects the pre-tolerance assertion.
