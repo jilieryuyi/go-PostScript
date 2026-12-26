@@ -7006,6 +7006,13 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(outOfOrderObjects, []byte("2 0 obj")),
 		bytes.Index(outOfOrderObjects, []byte("3 0 obj")),
 	}
+	rollingTokenWindow := []byte("1 0 obj\n<< /Flag true false null /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	rollingTokenOffsets := []int{
+		0,
+		bytes.Index(rollingTokenWindow, []byte("1 0 obj")),
+		bytes.Index(rollingTokenWindow, []byte("2 0 obj")),
+		bytes.Index(rollingTokenWindow, []byte("3 0 obj")),
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -7019,6 +7026,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 86}},
 		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
 		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
+		{name: "reference is recognized after more than three ordinary tokens", output: rollingTokenWindow, offsets: rollingTokenOffsets},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
