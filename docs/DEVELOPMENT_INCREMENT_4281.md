@@ -37,3 +37,17 @@ The change is not yet locally validated. Run:
     go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
     go test ./... -json -timeout=300s
 
+
+## Increment 4283 — direct integer RGBA unpremultiplication
+
+Removed repeated color-model interface conversions from the PDF raster digest and scanline serialization loops. The new helper implements the standard library's exact integer arithmetic, including alpha-zero and fully opaque cases. A regression test covers all 256 alpha values crossed with 256 sample values while varying the three color channels independently.
+
+The arithmetic was independently checked using Go 1.23.2 against `color.NRGBAModel.Convert` for all 65,536 combinations. This check does not replace running the repository's tests. The user's full-suite pass applies to the previous increment, not this change.
+
+Recommended validation:
+
+    gofmt -w render/pdf.go render/render_test.go
+    go test ./render -run 'TestPDFUnpremultiplyRGBAExactlyMatchesColorModel|TestWriteCompressedPDFRasterStreamsMatchPixelSamples|TestBuildRasterPagesPDF' -count=1
+    go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFLargeTranslucentPages$' -benchmem -count=3
+    go test ./... -json -timeout=300s
+
