@@ -3509,3 +3509,18 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `4ed1a9542f19d93a1afacc5a0b05991b9b86111a`.
 - No production code changed.
 - **Validation:** pending focused and full Go tests on the resulting HEAD.
+
+
+## Validation update — Increment 4406 (2026-12-26)
+
+- **Status:** full-suite validation passed, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- **Validated HEAD:** `ccaf708e17a01272c50d1fb9a8a7d255f5b0ab5e`.
+- This confirms the raster PDF page MediaBox, content-stream scale matrix, image invocation, graphics-state restoration, decoded RGB/alpha streams, and image/SoftMask dictionary assertions on that revision.
+
+## Increment 4407 — vector PDF clipped affine image with transparency
+
+- **Status:** in progress.
+- Add a focused regression for the vector PDF image-content writer using a 2×1 RGBA image, a nontrivial affine image matrix, and a closed clipping path.
+- Verify the emitted content preserves the page-to-device transform, emits the clip before the image transform and XObject paint, restores graphics state, and retains the image alpha plane for the SoftMask resource.
+- This covers the combined clipping + affine placement + transparency path, rather than testing each feature in isolation.
