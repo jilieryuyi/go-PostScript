@@ -12739,6 +12739,28 @@ func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
 	}
 }
 
+func TestSVGXMLAttributeReplacesInvalidUTF8(t *testing.T) {
+	// PostScript font names originate in byte strings and may contain malformed
+	// UTF-8. SVG output must remain valid XML instead of copying invalid bytes.
+	fontName := "Before" + string([]byte{0xff, 0xc3, 0x28, 0x80}) + "After🙂"
+	got, err := svgXMLAttribute(fontName)
+	if err != nil {
+		t.Fatalf("svgXMLAttribute: %v", err)
+	}
+
+	document := "<svg xmlns=\"http://www.w3.org/2000/svg\" font-family=\"" + got + "\"/>"
+	var parsed struct {
+		FontFamily string `xml:"font-family,attr"`
+	}
+	if err := xml.Unmarshal([]byte(document), &parsed); err != nil {
+		t.Fatalf("escaped SVG font-family attribute is not well-formed XML: %v; %s", err, document)
+	}
+	want := "Before\uFFFD\uFFFD(\uFFFDAfter🙂"
+	if parsed.FontFamily != want {
+		t.Fatalf("decoded font-family = %q; want %q", parsed.FontFamily, want)
+	}
+}
+
 func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
 	family, weight, style := svgFontStyle("CustomPSFont-Regular")
 	if family != "CustomPSFont-Regular" || weight != "" || style != "" {
