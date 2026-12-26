@@ -11579,3 +11579,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Ensure FlateDecode image and soft-mask streams use exact declared payload lengths.
 - [x] Record the root cause and regression coverage.
 - [ ] Run the focused PDF resource tests and full Go suite; local execution is currently blocked by DNS resolution for github.com.
+
+### Increment 4425 — detect filtered streams by dictionary key
+
+- [x] Replace token-search filter detection with the existing top-level dictionary-key parser.
+- [x] Keep EOL-inclusive compatibility limited to streams without a top-level `/Filter` key.
+- [x] Record why Increment 4424 did not resolve the user's reproduced soft-mask failures.
+- [ ] Re-run both focused PDF resource tests and the full Go suite on this revision; execution remains unavailable locally.
