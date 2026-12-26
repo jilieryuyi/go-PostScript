@@ -78,12 +78,12 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 // include every DSC page box. Page snapshots can then crop their own geometry
 // without losing content whose page-local bounds extend beyond the document box.
 func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool) (*raster.Surface, document.Info, *graphics.State, error) {
-	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil)
+	return renderWithPageDeliveryBoundsForSurface(data, options, pageHandler, includePageBounds, nil, nil)
 }
 
 // renderWithPageDeliveryBoundsForSurface allows a selected-page raster caller
 // to constrain the shared device canvas while the interpreter executes all pages.
-func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box) (*raster.Surface, document.Info, *graphics.State, error) {
+func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHandler func(*graphics.State) error, includePageBounds bool, requestedSurfaceBounds *document.Box, requestedScale *[2]float64) (*raster.Surface, document.Info, *graphics.State, error) {
 	// Validate caller-controlled limits before parsing potentially large or
 	// adversarial PostScript input. All single- and multi-page backends share
 	// this preflight through renderWithPageDelivery.
@@ -108,9 +108,14 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		if requestedSurfaceBounds != nil {
 			surfaceBounds = *requestedSurfaceBounds
 		}
-		scaleX, scaleY, err = pageRasterScale(info, bounds, options)
-		if err != nil {
-			return nil, info, nil, err
+		if requestedScale != nil {
+			scaleX, scaleY = requestedScale[0], requestedScale[1]
+		} else {
+			scaleX, scaleY, err = pageRasterScale(info, bounds, options)
+			if err != nil { return nil, info, nil, err }
+		}
+		if !finite(scaleX, scaleY) || scaleX <= 0 || scaleY <= 0 {
+			return nil, info, nil, ErrInvalidOptions
 		}
 		surfaceSize.Width, err = scaledRasterDimension(surfaceBounds.Width() * scaleX)
 		if err != nil {
@@ -234,7 +239,7 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		}
 		state.Surface().Fill(color.Transparent)
 		return nil
-	}, true, &surfaceBounds)
+	}, true, &surfaceBounds, &[2]float64{scaleX, scaleY})
 	if err != nil { return nil, info, err }
 	finalPage := deliveredPages
 	hasFinalPage := deliveredPages == 0 || hasVisiblePixels(surface)
