@@ -17780,3 +17780,10 @@ The initial inventory note overstated the object package production-file count. 
 - SVG checks the saved paint's two clip definitions and that the later blue path references only its own outer clip.
 - PDF checks the per-paint clip operators and Q restores.
 - This new regression has not been executed in this GitHub connector session. The user's full-suite pass refers to the preceding three-level mixed-rule clip test.
+
+## 2026-12-27 — Increment 4597: SVG clip-reference assertion correction
+
+- Fixed the false-negative in `TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends`.
+- Three nested clip definitions correctly serialize three `clip-path` references in total: two links between the clip definitions and one reference from the final stroke path to the innermost clip.
+- Updated the expected total from two to three and removed a redundant presence-only assertion. Production SVG clip serialization is unchanged.
+- The focused and full Go test suites must be rerun; this connector session cannot execute Go tests.
