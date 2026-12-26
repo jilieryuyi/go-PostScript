@@ -7,17 +7,16 @@
 
 ## Increment 4655 — affine square-cap mismatch diagnostics (2026-12-27)
 
-- The latest user-reported regression still fails only in square-cap subtests for non-uniform scale, shear, and reflected shear.
-- Source inspection confirms the intended production square-cap predicate is a longitudinal projection interval extended by the user-space half-width plus a perpendicular-distance check. The current failing pixels should satisfy that geometry under the test's authored endpoints, so another tolerance increase or changing expected coverage would be unjustified.
-- Enhanced the existing pixel mismatch failure message to report inverse-mapped user coordinates, projection, cap extension, perpendicular distance, and radius. This will distinguish endpoint-round-trip, path-coordinate, loop-bounds, and clipping failures from one another on the next focused run.
-- **Status: IN_PROGRESS; root cause not yet isolated.** Go execution remains unavailable in this GitHub connector environment; no test result is claimed.
+- Added detailed pixel mismatch diagnostics for inverse-mapped coordinates and square-cap geometry.
+- User subsequently reports the complete `go test ./... -json -timeout=300s` suite passes on the revision containing this diagnostic and the preceding affine square-cap production fix.
+- The original three square-cap mismatches are therefore considered resolved by the user-reported test run; no further widening of coverage tolerances is planned.
 
 ## Increment 4654 — affine square-cap geometry and endpoint stability (2026-12-27)
 
 - Production change: affine square caps now use a longitudinal extension plus perpendicular-distance width test, preventing rounded-corner coverage.
 - Regression oracle: square-cap expected coverage now uses the same geometric definition (infinite-line perpendicular distance within half-width, bounded by the square-cap longitudinal extension).
 - Production change: affine butt-cap projection accepts only a 32-ULP-scale endpoint round-trip tolerance, then clamps to the closed segment interval.
-- **Status: IMPLEMENTED; VALIDATION PENDING.** No Go tests, gofmt, or vet were executed in this GitHub-only session. All nine cap/matrix combinations and the full suite remain to be verified.
+- **Validation update:** User reports `go test ./... -json -timeout=300s` passes on the revision containing this fix. This user-run result supersedes the earlier pending-validation note; `go vet ./...` and independent PDF/SVG visual checks remain outstanding.
 
 ## Increment 4653 — affine butt-cap oracle endpoint precision (2026-12-27)
 
