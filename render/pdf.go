@@ -892,7 +892,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return 0, false
 			}
 			candidate += searchFrom
-			if isPDFSyntaxPosition(body, candidate) {
+			keyEnd := candidate + len(lengthMarker)
+			// A syntactically visible /Length is not necessarily a stream
+			// dictionary key: it may belong to a nested metadata dictionary or
+			// appear as a name value. Count it only when the top-level
+			// dictionary parser recognizes this occurrence as a key.
+			before := countPDFDictionaryKeys(body[:candidate], "Length")
+			after := countPDFDictionaryKeys(body[:keyEnd], "Length")
+			if isPDFSyntaxPosition(body, candidate) && after == before+1 {
 				return candidate, true
 			}
 			searchFrom = candidate + 1
@@ -929,33 +936,17 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return 0, false
 	}
 	validateStreamLength := func(body []byte) error {
-		lengthMarker := []byte("/Length ")
-		lengthIndex := -1
-		lengthCount := 0
-		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
-			candidate := bytes.Index(body[searchFrom:], lengthMarker)
-			if candidate < 0 {
-				break
-			}
-			candidate += searchFrom
-			if isPDFSyntaxPosition(body, candidate) {
-				lengthCount++
-				if lengthIndex < 0 {
-					lengthIndex = candidate
-				}
-			}
-			searchFrom = candidate + 1
-		}
-		// /Length is a dictionary key, not a free-form marker. Multiple
-		// executable occurrences make the stream dictionary ambiguous.
-		if lengthCount != 1 {
+		lengthIndex, lengthFound := findPDFLengthIndex(body)
+		// /Length is a top-level stream dictionary key. Nested metadata keys,
+		// name values, comments, and string contents are not stream lengths.
+		if !lengthFound || countPDFDictionaryKeys(body, "Length") != 1 {
 			return ErrInvalidOptions
 		}
 		streamStart, streamFound := findPDFStreamStart(body)
-		if lengthIndex < 0 || !streamFound || lengthIndex > streamStart {
+		if lengthIndex > streamStart || !streamFound {
 			return ErrInvalidOptions
 		}
-		lengthFields := strings.Fields(string(body[lengthIndex+len(lengthMarker):]))
+		lengthFields := strings.Fields(string(body[lengthIndex+len("/Length "):]))
 		if len(lengthFields) == 0 {
 			return ErrInvalidOptions
 		}
