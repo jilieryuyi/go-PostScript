@@ -6338,3 +6338,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: test `55d03ee74ecad84badec861bc78d88f6e8e1db10`.
 - Status: adds cross-page regression coverage only; no production rendering behavior changed. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
 - Next: use the focused/full test result to correct any page matrix or resource-order assumption; then target multi-page image clipping combined with shear and offset page bounds.
+
+ 
+## Increment 4253 — combine sheared images, clipping, and offset page bounds (2026-12-26)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4252.
+- [x] Add `TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds`: two pages have distinct nonzero page bounds, independent clipping rectangles, sheared/nonuniform image matrices, distinct translations, and distinct grayscale samples.
+- [x] Check SVG page count, image clip references, embedded image presence, nonsingular image matrices, and distinct page translations; check PDF page count, distinct page-local image XObjects/paint references, and per-page clipping operators.
+- Validation: this GitHub-only session cannot run Go. The user's reported full-suite pass predates this new test; run the focused test and full suite locally. If the SVG XML image nesting or clip serialization differs from the asserted structure, adjust the fixture/assertions based on actual output rather than weakening page isolation checks.
+- Commit: test `075613a725e7ad0e3b53942d7775b5d1a07948d9`.
+- Status: regression-test coverage only; no production code changed. PNG/JPEG/SVG/PDF conversion remains PARTIAL.
+- Next: verify this combined geometry fixture, then inspect image-mask clipping and alpha compositing under page-local offsets.
