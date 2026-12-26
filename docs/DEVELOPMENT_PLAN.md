@@ -12247,3 +12247,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run focused SVG path tests and the fuzz seed corpus through `go test ./render`.
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: TEST ADDED / VALIDATION PENDING.** The previously reported full-suite pass predates this fuzz and signed-zero coverage.
+
+## Increment 4711 — remove unused render import (2026-12-27)
+
+- [x] Confirm the reported package build failure was caused by an unused `bytes` import in `render/render.go`.
+- [x] Remove only the unused import; no rendering behavior or API changes.
+- [ ] Run `gofmt -w render/render.go`.
+- [ ] Run `go test ./render` and `go test ./... -json -timeout=300s`.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands; no local test pass is claimed.
