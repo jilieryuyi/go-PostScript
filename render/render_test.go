@@ -9795,6 +9795,36 @@ func TestPDFContentPreservesMultiScalarGlyphNameFromPostScriptEncoding(t *testin
 
 // TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode verifies the
 // explicit .notdef glyph survives the complete PostScript-to-PDF path.
+// TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode exercises
+// an otherwise legal custom PostScript glyph name absent from the Unicode glyph list.
+func TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /customGlyphWithoutUnicode put pop
+12 scalefont setfont 5 20 moveto (A) show
+%%EOF
+`)
+
+	var pdfOutput bytes.Buffer
+	info, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil { t.Fatalf("RenderPDF with unknown custom glyph name: %v", err) }
+	if info.Pages != 1 { t.Fatalf("PDF page count = %d; want 1", info.Pages) }
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /customGlyphWithoutUnicode ]") {
+		t.Fatalf("PDF font dictionary lost the custom glyph name: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Fatalf("PDF content stream did not preserve original encoded byte 0x41: %s", pdf)
+	}
+	if strings.Contains(pdf, "<41> <0000>") || strings.Contains(pdf, "<41> <0041>") || strings.Contains(pdf, "begincmap") {
+		t.Fatalf("PDF invented Unicode extraction data for an unknown glyph: %s", pdf)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderSVG error = %v; want ErrInvalidOptions for an undecodable glyph", err)
+	}
+}
 func TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 40
