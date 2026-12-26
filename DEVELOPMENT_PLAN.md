@@ -6152,3 +6152,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `b142904857983d7e81ba6076336a792b1ec0fc1e`.
 - Validation: the user's full-suite pass applies to the baseline before this increment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: after validation, inspect the raster PNG path for equivalent per-glyph placement under these operators, then move to the next reproducible text fidelity gap.
+
+## Increment 4235 — verify array-show displacement in raster PNG output (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4234.
+- Added `TestRenderPNGPreservesArrayShowGlyphDisplacements`, exercising the public raster `Render` path for EPS inputs using `xshow`, `yshow`, and `xyshow`.
+- The regression checks that the first glyph remains visible around the original text origin and that the second glyph produces raster ink in the expected displaced horizontal region. This complements the SVG/PDF matrix assertions from Increments 4233–4234.
+- No production rendering code changed in this increment.
+- Test commit: `1dd7006e6a177f0139e9f455ff04f78bf76947fe`.
+- Validation: the user's full-suite pass applies to the baseline before this test was added. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPNGPreservesArrayShowGlyphDisplacements$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: once the raster regression is validated, inspect other source-supported text behaviors for a concrete output-fidelity gap; prefer exact glyph/pixel assertions over mere output-presence checks.
