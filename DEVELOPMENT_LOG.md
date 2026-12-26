@@ -16758,3 +16758,13 @@ The initial inventory note overstated the object package production-file count. 
 
 - Refined PDF order validation to inspect page 2's `/Contents` stream directly; this avoids confusing image XObject data streams with the page's drawing operators.
 - Follow-up review corrected PDF object and stream delimiter literals before validation; no test execution is claimed.
+
+## 2026-12-26 — Increment 4367: selected final undelivered page
+
+- Added TestSelectedBackendsIncludeFinalUndeliveredPaintedPage.
+- The fixture has two explicit page deliveries followed by a final visible page without `showpage`.
+- Added PNG/JPEG byte parity checks between selected page 3 and full-render page 3.
+- Added SVG byte parity, page-local glyph isolation, and vector → image → text ordering checks.
+- Added PDF page count, single image XObject, glyph isolation, and page content-stream paint-order assertions.
+- No production code changed; this increment protects the existing final-page contract across all four output formats.
+- Validation remains pending on this exact revision; the user's preceding full-suite pass is the baseline, not evidence that this new test passes.
