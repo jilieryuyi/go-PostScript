@@ -2100,11 +2100,12 @@ func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
     if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
     svg := output.String()
     firstPath := strings.Index(svg, "<path")
-    textIndex := strings.Index(svg, "<text")
-    escapedText := strings.Index(svg, "A&amp;&lt;")
+    textA := strings.Index(svg, ">A</text>")
+    textAmp := strings.Index(svg, ">&amp;</text>")
+    textLess := strings.Index(svg, ">&lt;</text>")
     secondPath := strings.LastIndex(svg, "<path")
-    if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex || escapedText < textIndex {
-        t.Fatalf("SVG paint order or XML escaping is incorrect: %s", svg)
+    if firstPath < 0 || textA <= firstPath || textAmp <= textA || textLess <= textAmp || secondPath <= textLess {
+        t.Fatalf("SVG paint order or per-glyph XML escaping is incorrect: %s", svg)
     }
     for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000 0.000000 -0.000000 0.012000 10.000000 80.000000)`} {
         if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
@@ -5191,8 +5192,11 @@ func TestRenderSVGUsesPostScriptStandardEncodingGlyphNames(t *testing.T) {
 	if _, err := RenderSVG(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderSVG with StandardEncoding quotes: %v", err)
 	}
-	if !strings.Contains(output.String(), "’‘") {
-		t.Fatalf("SVG did not map StandardEncoding quoteright/quoteleft to Unicode punctuation: %s", output.String())
+	svg := output.String()
+	rightQuote := strings.Index(svg, ">’</text>")
+	leftQuote := strings.Index(svg, ">‘</text>")
+	if rightQuote < 0 || leftQuote <= rightQuote {
+		t.Fatalf("SVG did not map StandardEncoding quoteright/quoteleft to ordered Unicode punctuation glyphs: %s", svg)
 	}
 }
 
