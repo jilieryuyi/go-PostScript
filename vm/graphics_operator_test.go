@@ -2973,6 +2973,60 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 }
 
 
+// TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke verifies the
+// temporary matrix accepted by rectstroke does not leak into subsequent drawing.
+func TestRectStrokeOptionalMatrixDoesNotAffectFollowingStroke(t *testing.T) {
+	surface, err := raster.NewSurface(20, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	originalCTM := state.CTM()
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The first rectangle is translated by rectstroke's optional matrix. The
+	// second rectangle must use the caller's original CTM, not the temporary one.
+	source := "[1 1 4 4] [1 0 0 1 2 0] rectstroke [10 1 4 4] rectstroke"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute consecutive rectstroke operations: %v", err)
+	}
+	if got := state.CTM(); got != originalCTM {
+		t.Fatalf("CTM after consecutive rectstroke operations = %+v; want %+v", got, originalCTM)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	for _, point := range [][2]int{{3, 3}, {10, 3}} {
+		if got := surface.RGBA().RGBAAt(point[0], point[1]).A; got != 255 {
+			t.Errorf("stroke alpha at %v = %d; want 255", point, got)
+		}
+	}
+	if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 {
+		t.Errorf("first rectangle was unexpectedly drawn without its matrix: alpha = %d", got)
+	}
+}
+
 // TestRectFillOperatorArrayFailureIsAtomic verifies malformed array values and
 // CTM-induced device-coordinate overflow preserve the operand stack and path.
 func TestRectFillOperatorArrayFailureIsAtomic(t *testing.T) {
