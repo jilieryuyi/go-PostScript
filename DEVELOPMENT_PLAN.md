@@ -645,3 +645,11 @@
 - Verify an image XObject cannot alias its own soft mask, and neither resource type can claim an object already owned exclusively by a page or content stream.
 - Exercise the PDF indirect-object ownership validator at the boundary between shareable resource roles and exclusive page/content roles.
 - Test-only change; production serializer behavior and format-support claims remain unchanged. The user reports the full Go suite passed before this increment; the new regression itself still requires local execution.
+
+
+## Increment 4413 — validate shared PDF image object identity
+
+- Extend indirect-object allocation validation coverage beyond cross-role aliases: a shared image object number is valid only when its dimensions, color space, RGB/Gray samples, alpha samples, and soft-mask object reference are identical.
+- Add a positive two-page fixture proving identical image and soft-mask objects remain shareable while page and content objects stay distinct.
+- Add negative cases for changed RGB samples, dimensions, color space, alpha samples, and soft-mask references under one reused image object number.
+- Test-only regression coverage; no production behavior or format-support claims change. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
