@@ -10100,3 +10100,97 @@ func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testi
 		t.Errorf("page-local image resources have identical first pixels %+v; want page-specific image content", firstPixel)
 	}
 }
+
+
+func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: -10 -5 40 35\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 5 7 25 27\n" +
+		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 7 16] <ff000080> image\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: -5 -2 15 18\n" +
+		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 -3 7] <0080ff40> image\n" +
+		"showpage\n%%EOF\n")
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local clipped images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageData := func(pageNumber int) (page, content string, imageObject int) {
+		t.Helper()
+		page = objectBody(pageNumber)
+		if !strings.Contains(page, "/MediaBox [0 0 20.000000 20.000000]") {
+			t.Errorf("page object %d does not use its local 20x20 MediaBox: %s", pageNumber, page)
+		}
+		var contentObject int
+		contentAt := strings.Index(page, "/Contents ")
+		if contentAt < 0 {
+			t.Fatalf("page object %d has no content reference: %s", pageNumber, page)
+		}
+		if _, err := fmt.Sscanf(page[contentAt:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page %d content reference: %v", pageNumber, err)
+		}
+		const imageMarker = "/XObject << /Im1 "
+		imageAt := strings.Index(page, imageMarker)
+		if imageAt < 0 {
+			t.Fatalf("page object %d has no Im1 image resource: %s", pageNumber, page)
+		}
+		if _, err := fmt.Sscanf(page[imageAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageNumber, err)
+		}
+		contentObjectBody := objectBody(contentObject)
+		streamAt := strings.Index(contentObjectBody, "\nstream\n")
+		if streamAt < 0 {
+			t.Fatalf("page %d content object %d has no stream: %s", pageNumber, contentObject, contentObjectBody)
+		}
+		content = contentObjectBody[streamAt+len("\nstream\n"):]
+		if end := strings.Index(content, "\nendstream"); end >= 0 {
+			content = content[:end]
+		}
+		return page, content, imageObject
+	}
+	_, firstContent, firstImage := pageData(3)
+	_, secondContent, secondImage := pageData(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want page-local image XObjects", firstImage)
+	}
+	for index, content := range []string{firstContent, secondContent} {
+		if !strings.Contains(content, "/Im1 Do") {
+			t.Errorf("page %d content does not paint its image resource: %s", index+1, content)
+		}
+		if !strings.Contains(content, "W\nn") && !strings.Contains(content, "W*\nn") {
+			t.Errorf("page %d content does not apply its clipping path before painting: %s", index+1, content)
+		}
+	}
+	if firstContent == secondContent {
+		t.Errorf("both page content streams are identical; want page-specific clipping and placement")
+	}
+	if !strings.Contains(objectBody(firstImage), "/Subtype /Image") ||
+		!strings.Contains(objectBody(secondImage), "/Subtype /Image") {
+		t.Errorf("page image references do not resolve to image XObjects: first=%s second=%s", objectBody(firstImage), objectBody(secondImage))
+	}
+}
