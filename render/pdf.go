@@ -1633,7 +1633,10 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 		}
 		number := object.number
 		body := output[start:end]
-		tokens := make([]string, 0, 16)
+		// Keep token spans as slices into the PDF buffer. Converting every
+		// token to string copied names and keywords that are never parsed as
+		// numbers, creating avoidable allocations while scanning each object.
+		tokens := make([][]byte, 0, 16)
 		for index := 0; index < len(body); {
 			value := body[index]
 			if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
@@ -1699,8 +1702,8 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				index++
 				continue
 			}
-			token := string(body[tokenStart:index])
-			if token == "stream" && index < len(body) && (body[index] == '\n' || body[index] == '\r') {
+			token := body[tokenStart:index]
+			if bytes.Equal(token, []byte("stream")) && index < len(body) && (body[index] == '\n' || body[index] == '\r') {
 				// The stream keyword is recognized only as a standalone syntax
 				// token. Stop before its payload so arbitrary binary bytes cannot
 				// be mistaken for indirect object references.
@@ -1709,11 +1712,11 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			tokens = append(tokens, token)
 		}
 		for index := 0; index+2 < len(tokens); index++ {
-			if tokens[index+2] != "R" {
+			if !bytes.Equal(tokens[index+2], []byte("R")) {
 				continue
 			}
-			target, objectErr := strconv.Atoi(tokens[index])
-			generation, generationErr := strconv.Atoi(tokens[index+1])
+			target, objectErr := strconv.Atoi(string(tokens[index]))
+			generation, generationErr := strconv.Atoi(string(tokens[index+1]))
 			if objectErr != nil || generationErr != nil {
 				continue
 			}
