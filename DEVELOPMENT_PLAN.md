@@ -6162,3 +6162,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: `1dd7006e6a177f0139e9f455ff04f78bf76947fe`.
 - Validation: the user's full-suite pass applies to the baseline before this test was added. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPNGPreservesArrayShowGlyphDisplacements$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: once the raster regression is validated, inspect other source-supported text behaviors for a concrete output-fidelity gap; prefer exact glyph/pixel assertions over mere output-presence checks.
+
+## Increment 4236 — rasterize common Latin diacritics instead of '?' placeholders (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4235.
+- Found a concrete raster-fidelity gap: PostScript glyph names such as `Aacute`, `eacute`, and `Odieresis` had valid Unicode mappings and Core 14 AFM advances, but the raster glyph resolver replaced them with the generic question-mark bitmap.
+- Added base-letter bitmap resolution plus compact accent masks for common acute, grave, circumflex, dieresis, tilde, and ring accents. The base bitmap is vertically compressed to leave room for the diacritic. Glyph names without a supported accent mask retain the prior fallback instead of silently losing their mark.
+- Added an EPS-to-raster regression proving an encoded `Aacute` paints more ink than plain `A`, while retaining the existing AFM width and vector Unicode mapping paths.
+- Commits: `edf2750420d568d425416ef41350f6f55dc8ed32` (initial glyph mapping), `02e82deb3be6734cd15fadb883ab2734a39f7af3` (raster accent painting), `6a10271a96fbf8abfb5782afec35c45740791800` (EPS regression), `281e3c3243394112f95f0160f307b74153a71731` (restrict fallback mapping to supported marks), `0c4c0fd6e4ffc3eb2dbca9dfebe0a7803c458366` (include accent top-row pixels).
+- Validation: the user's full-suite pass applies to the baseline before this increment. New code has not been run in a Go runtime. Run `gofmt -w graphics/font.go graphics/state.go render/render_test.go`, `go test ./render -run '^TestRenderEPSAccentedGlyphRasterizesDiacritic$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: expand raster glyph coverage for other common extended Latin glyphs only with distinct, testable bitmap behavior; preserve vector Unicode extraction and exact AFM advances.
