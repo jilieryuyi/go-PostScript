@@ -4281,6 +4281,84 @@ func TestRasterAffineMiterLimitBevelsTransformedJoin(t *testing.T) {
 	}
 }
 
+func TestRasterAffineClosedPathMiterJoinsAtSubpathSeam(t *testing.T) {
+	cases := []struct {
+		name   string
+		matrix Matrix
+		sample image.Point
+	}{
+		{
+			name:   "non_uniform_shear",
+			matrix: Matrix{A: 2, B: 0.5, C: 0.25, D: 2, TX: 20, TY: 5},
+			sample: image.Pt(33, 50),
+		},
+		{
+			name:   "reflected_shear",
+			matrix: Matrix{A: -2, B: 0.5, C: 0.25, D: 2, TX: 60, TY: 5},
+			sample: image.Pt(57, 50),
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			render := func(closePath bool) *image.RGBA {
+				surface, err := raster.NewSurface(72, 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetCTM(tc.matrix); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineWidth(4); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineCap(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.SetLineJoin(0); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.MoveTo(8, 20); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(20, 20); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.LineTo(20, 8); err != nil {
+					t.Fatal(err)
+				}
+				if closePath {
+					if err := state.ClosePath(); err != nil {
+						t.Fatal(err)
+					}
+				} else if err := state.LineTo(8, 20); err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Stroke(); err != nil {
+					t.Fatal(err)
+				}
+				return surface.RGBA()
+			}
+
+			// This pixel lies in the miter wedge at the first vertex. The
+			// explicit open path has the same three segments but no join at
+			// that endpoint; only ClosePath should create the seam join.
+			open := render(false)
+			if got := open.RGBAAt(tc.sample.X, tc.sample.Y).A; got != 0 {
+				t.Fatalf("open path unexpectedly painted seam-miter pixel (%d,%d): alpha=%d", tc.sample.X, tc.sample.Y, got)
+			}
+			closed := render(true)
+			if got := closed.RGBAAt(tc.sample.X, tc.sample.Y).A; got == 0 {
+				t.Fatalf("closed path omitted affine seam-miter pixel (%d,%d)", tc.sample.X, tc.sample.Y)
+			}
+		})
+	}
+}
+
 func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
 	for _, join := range []int{0, 1, 2} {
 			surface, err := raster.NewSurface(32, 40)
