@@ -225,9 +225,11 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	// raster origin by an integer number of pixels does not change mask or
 	// vector edge sampling on the selected page.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
-	// Retain the full-document raster scale so selected output is byte-identical
-	// to the corresponding page from an unrestricted multi-page render.
-	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
+	// Derive the execution scale from selected pages only. Including an
+	// unselected page with a much higher requested raster resolution can make
+	// an otherwise tiny selected page exceed MaxPixels even though its canvas
+	// bounds are correctly restricted.
+	scaleX, scaleY, err := pageRasterScaleForSelection(metadata, documentBounds, options, selection)
 	if err != nil { return nil, metadata, err }
 	selectedBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
 	surfaceBounds := alignPageBoundsToRasterGrid(selectedBounds, fullBounds, scaleX, scaleY)
