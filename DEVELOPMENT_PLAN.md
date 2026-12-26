@@ -1,3 +1,11 @@
+## Increment 4274 — harden output rollback and verify selected page pixels (2026-12-26)
+
+- Review found a failure-path hazard in Increment 4273: cleanup could discard a backup if a later backup/rename operation failed, and restoration errors were ignored.
+- Updated staged installation to restore earlier backups when backup preparation fails, aggregate rollback errors, and retain backups when restoration itself fails.
+- Strengthened the page-selection E2E test to verify a pixel on the requested second page is blue, not merely that the selected PNG decodes.
+- Validation not run in this GitHub editing environment; run gofmt, focused CLI tests, and full suite.
+- Next: add injectable filesystem fault tests for rollback behavior.
+
 ## Increment 4273 — CLI page selection and staged multi-output replacement (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4272.

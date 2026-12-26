@@ -1,3 +1,11 @@
+## Increment 4274 — preserve backups across rollback errors
+
+- **Status:** FAILURE-PATH HARDENING COMMITTED; LOCAL VALIDATION PENDING.
+- Fixed output transaction cleanup so backup files are retained if restoring an original destination fails. Backup-preparation and install failures now attempt restoration and report combined errors.
+- Page-selection E2E now asserts the requested second-page pixel content.
+- Validation not run here; run gofmt, `go test ./cmd/gops -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: fault-injection tests for rollback.
+
 ## Increment 4273 — page selection and safer output installation
 
 - **Status:** FEATURE AND TESTS COMMITTED; LOCAL VALIDATION PENDING.
