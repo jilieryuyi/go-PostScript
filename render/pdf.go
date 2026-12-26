@@ -106,6 +106,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		}, true, &surfaceBounds, &requestedScale, &deviceBounds)
 	if err != nil { return info, err }
 	if surface == nil || surface.RGBA() == nil || state == nil { return info, ErrInvalidOptions }
+	if surface.Bounds().Empty() { return info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
 	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
 		finalIndex := deliveredPages
