@@ -5342,6 +5342,19 @@ func TestRenderMultiPageClippedShearedImageMasksRemainPageLocal(t *testing.T) {
 		}
 	}
 
+	// A single-page selection must retain the same device origin and mask
+	// sampling as the corresponding page in a full-document render.
+	singlePNG, _, err := RenderPNGPageSelection(source, Options{}, "2")
+	if err != nil { t.Fatalf("RenderPNGPageSelection(2): %v", err) }
+	singleJPEG, _, err := RenderJPEGPageSelection(source, 100, color.White, Options{}, "2")
+	if err != nil { t.Fatalf("RenderJPEGPageSelection(2): %v", err) }
+	if len(singlePNG) != 1 || !bytes.Equal(singlePNG[0], pngPages[1]) {
+		t.Error("single selected PNG page 2 does not match full-render page 2")
+	}
+	if len(singleJPEG) != 1 || !bytes.Equal(singleJPEG[0], jpegPages[1]) {
+		t.Error("single selected JPEG page 2 does not match full-render page 2")
+	}
+
 	var selectedPDF bytes.Buffer
 	selectedPDFInfo, err := RenderPDFPageSelection(source, &selectedPDF, Options{}, "2,1")
 	if err != nil {
