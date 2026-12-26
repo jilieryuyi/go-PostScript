@@ -4063,3 +4063,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestRenderSetDashEquivalentPhasesAcrossVectorBackends`, which renders EPS inputs using phase groups `0.5/10.5/-4.5` and `3/-2/8`.
 - The test extracts path coordinates from both SVG and PDF, verifies cross-backend coordinate equality, and checks equivalent phases within each backend.
 - No production code changed. The user's full-suite pass was on the parent revision; the new focused render test, full suite, and vet remain pending.
+
+## 2026-12-26 — floating-point-safe dash assertions (Increment 4571)
+
+- Replaced exact struct equality in the dash phase geometry regression with exact subpath/point counts and closed-state checks plus a (1e-9) coordinate tolerance.
+- No production code changed. The failure evidence showed only floating-point rounding at one endpoint.
+- Focused graphics and render tests, full suite, and vet remain pending on this revision.
