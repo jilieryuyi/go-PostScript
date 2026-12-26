@@ -14721,3 +14721,45 @@ func BenchmarkRenderPNGPageSelectionMultiPage(b *testing.B) {
 		})
 	}
 }
+
+
+func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 10 10
+%%EndComments
+%%Page: local 1
+%%PageBoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 0 0 10 10 rectfill showpage
+%%Page: distant 2
+%%PageBoundingBox: 10000 10000 11000 11000
+0 0 1 setrgbcolor 10000 10000 11000 11000 rectfill showpage
+%%EOF
+`)
+	options := Options{MaxPixels: 1024}
+	selected, info, err := RenderPNGPageSelection(source, options, "1")
+	if err != nil { t.Fatalf("RenderPNGPageSelection(1): %v", err) }
+	if len(selected) != 1 || info.Pages != 1 { t.Fatalf("selected pages=%d info.Pages=%d; want 1",len(selected),info.Pages) }
+	decoded, err := png.Decode(bytes.NewReader(selected[0]))
+	if err != nil { t.Fatalf("decode selected PNG: %v",err) }
+	if got:=decoded.Bounds().Size(); got!=(image.Point{X:10,Y:10}) { t.Fatalf("selected bounds=%v; want 10x10",got) }
+	if got:=color.RGBAModel.Convert(decoded.At(5,5)).(color.RGBA); got!=(color.RGBA{R:255,A:255}) { t.Fatalf("selected center=%+v; want opaque red",got) }
+
+	if _,_,err:=RenderPNGPages(source,options); !errors.Is(err,raster.ErrImageTooLarge) {
+		t.Fatalf("RenderPNGPages with distant second page error=%v; want ErrImageTooLarge",err)
+	}
+}
+
+func TestExpandedPageBoundsForSelectionExcludesUnselectedPageBoxes(t *testing.T) {
+	info := document.Info{
+		PageDetails: []document.PageInfo{
+			{BoundingBox: document.Box{LLX:0,LLY:0,URX:10,URY:10}},
+			{BoundingBox: document.Box{LLX:10000,LLY:10000,URX:11000,URY:11000}},
+		},
+	}
+	documentBounds := document.Box{LLX:0,LLY:0,URX:10,URY:10}
+	selection, err := parsePageSelection("1")
+	if err != nil { t.Fatal(err) }
+	got := expandedPageBoundsForSelection(info,documentBounds,selection)
+	if got != documentBounds { t.Fatalf("selected canvas bounds=%+v; want document bounds %+v",got,documentBounds) }
+}
