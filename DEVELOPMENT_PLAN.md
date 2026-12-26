@@ -1,3 +1,11 @@
+## Increment 4289 — compact PDF object reference graph
+
+- Replaced `map[int][]int` adjacency storage with one flat reference slice plus per-object start/end indices. The graph no longer allocates a map entry and a separate adjacency slice for each object.
+- Replaced the reachability map with a boolean slice indexed by object number. The iterative traversal still handles shared edges and cycles without recursion.
+- Added a regression case with shared references and a reachable cycle, complementing the existing out-of-order serialization and unreachable-object checks.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed after Increment 4288. This increment's tests and benchmarks have not yet been executed in this environment.
+- **Next:** run `TestValidatePDFObjectReferences`, `BenchmarkPDFRasterObjectValidation` with `-benchmem -count=3`, and the full suite; compare allocations against Increment 4288 before claiming measured gains.
+
 ## Increment 4288 — scan PDF references with a rolling token window
 
 - Removed the per-object token-slice allocation and the second pass over all collected tokens in `validatePDFObjectReferences`.
