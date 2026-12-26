@@ -674,7 +674,11 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				low, high := decode[channel*2], decode[channel*2+1]
 				decoded := low + float64(sample)/float64(maxSample)*(high-low)
 				decoded = math.Max(0, math.Min(1, decoded))
-				return uint8(math.Round(decoded * 255))
+				// A mathematically exact half-step can land one ULP below the tie
+				// after evaluating fractional Decode endpoints in binary floating
+				// point. Advance one representable value before half-away rounding
+				// so equivalent Decode mappings quantize consistently.
+				return uint8(math.Round(math.Nextafter(decoded*255, math.Inf(1))))
 			}
 			if channels == 1 {
 				value := sampleAt(0)
