@@ -4220,3 +4220,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The regression checks exact rotated PNG device pixels, SVG embedded PNG source-order pixels including alpha, and PDF DeviceRGB source-order samples.
 - Latest test change is committed but has not been executed locally; full-suite validation of the new HEAD remains pending.
 - Next: add equivalent sample-level parity for sheared/nonuniform RGB matrices and verify vector transform composition.
+
+
+## Increment 4611 — sheared/non-uniform chunky RGB parity (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed on main revision `59421a9fa436ff812f213b94ee6f0c2d33890c84`, validating Increment 4610's rotated chunky RGB sample-order test.
+- Added `TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends` with distinct RGB source pixels and affine matrix `[2 0.5 1 3 0 0]`.
+- The test checks PNG/JPEG raster consistency, SVG embedded PNG source-order RGB/alpha, the SVG matrix, PDF DeviceRGB source-order bytes, and the PDF image matrix.
+- Latest test change is committed but has not been executed locally; validation of the new HEAD remains pending.
+- Next: address any reproduced transform/sample mismatch and add reflected non-uniform RGB coverage.
