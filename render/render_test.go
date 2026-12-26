@@ -11254,7 +11254,7 @@ func BenchmarkResizePageRegionScenarios(b *testing.B) {
 
 
 func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) {
-	renderPage := func(sample color.NRGBA) ([]byte, color.NRGBA) {
+	renderPage := func(sample color.NRGBA) ([]byte, color.NRGBA, color.NRGBA) {
 		t.Helper()
 		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 		pixels.Set(0, 0, sample)
@@ -11294,19 +11294,20 @@ func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) 
 			t.Fatalf("embedded PNG size = %v; want 1x1", got)
 		}
 		got := color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA)
-		return payload, got
+		want := color.NRGBAModel.Convert(pixels.At(0, 0)).(color.NRGBA)
+		return payload, got, want
 	}
 
 	first := color.NRGBA{R: 220, G: 90, B: 30, A: 128}
 	second := color.NRGBA{R: 20, G: 170, B: 230, A: 64}
-	firstPayload, firstGot := renderPage(first)
-	secondPayload, secondGot := renderPage(second)
+	firstPayload, firstGot, firstWant := renderPage(first)
+	secondPayload, secondGot, secondWant := renderPage(second)
 
-	if firstGot != first {
-		t.Errorf("first page embedded pixel = %+v; want original unassociated RGBA %+v", firstGot, first)
+	if firstGot != firstWant {
+		t.Errorf("first page embedded pixel = %+v; want source image RGBA %+v", firstGot, firstWant)
 	}
-	if secondGot != second {
-		t.Errorf("second page embedded pixel = %+v; want original unassociated RGBA %+v", secondGot, second)
+	if secondGot != secondWant {
+		t.Errorf("second page embedded pixel = %+v; want source image RGBA %+v", secondGot, secondWant)
 	}
 	if bytes.Equal(firstPayload, secondPayload) {
 		t.Fatal("different page-local RGBA image samples produced identical embedded PNG resources")
@@ -11321,9 +11322,11 @@ func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T
 	}
 	operations := make([]graphics.ImageOperation, len(samples))
 	events := make([]paintEvent, len(samples))
+	wantSamples := make([]color.NRGBA, len(samples))
 	for index, sample := range samples {
 		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 		pixels.Set(0, 0, sample)
+		wantSamples[index] = color.NRGBAModel.Convert(pixels.At(0, 0)).(color.NRGBA)
 		operations[index] = graphics.ImageOperation{
 			Pixels: pixels,
 			Matrix: graphics.Matrix{A: 1, D: 1, TX: float64(index)},
@@ -11373,7 +11376,7 @@ func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T
 	if len(svgSamples) != len(samples) {
 		t.Fatalf("SVG image count = %d; want %d", len(svgSamples), len(samples))
 	}
-	for index, want := range samples {
+	for index, want := range wantSamples {
 		if svgSamples[index] != want {
 			t.Errorf("SVG image %d sample = %+v; want %+v", index, svgSamples[index], want)
 		}
@@ -11386,7 +11389,7 @@ func TestSVGAndPDFImageResourcesPreserveMultiplePartialAlphaSamples(t *testing.T
 	if len(resources) != len(samples) {
 		t.Fatalf("PDF image resource count = %d; want %d", len(resources), len(samples))
 	}
-	for index, want := range samples {
+	for index, want := range wantSamples {
 		resource := resources[index]
 		if !bytes.Equal(resource.RGB, []byte{want.R, want.G, want.B}) {
 			t.Errorf("PDF image %d RGB = %v; want [%d %d %d]", index, resource.RGB, want.R, want.G, want.B)
