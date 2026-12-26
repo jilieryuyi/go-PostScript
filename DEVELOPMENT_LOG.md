@@ -17368,3 +17368,9 @@ The initial inventory note overstated the object package production-file count. 
 - SVG clip-path Y conversion now uses the full document device height, matching full-render page serialization even when selection uses a compact absolute-origin surface. PDF page content serialization likewise uses the full-document bounds for its world-to-page transform.
 - This addresses the reported explicit-width/height SVG parity failures in `TestSelectedVectorPagesPreserveHiResGeometryWithExplicitOutputSizing` and applies the same correction to PDF selection. Existing compact-window behavior remains available for distant unselected pages.
 - Validation: pending. The reported 11 failures came from the previous HEAD; these fixes have not been executed in this environment. Re-run the focused selected-vector and compact-origin raster/vector tests, then the full suite.
+
+
+## Increment 4593 — repair clipped-image regression test compilation
+
+- Fixed the malformed quoted SVG `clip-path` assertion in `TestRenderMultiPageVectorImagesOutsideDocumentBounds` by using a Go raw string literal. The previous test commit contained invalid escaping and prevented the render test package from compiling.
+- Validation: source-level correction committed; Go compilation and full tests still require execution against this revision.
