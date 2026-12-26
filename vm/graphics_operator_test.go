@@ -2843,3 +2843,43 @@ func TestImageDictionaryProcedureDataSourceErrorRestoresCallerOperands(t *testin
 		t.Fatalf("image operations = %d; want 0 for failed data source", got)
 	}
 }
+
+
+// TestRectFillOperatorArrayFillsAllRectangles verifies the array form paints
+// every rectangle while keeping the operation atomic on malformed arrays.
+func TestRectFillOperatorArrayFillsAllRectangles(t *testing.T) {
+	surface, err := raster.NewSurface(16, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+
+	parsed, err := parser.ParseSource([]byte("[1 1 4 4 8 1 4 4] rectfill"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+	for _, point := range []struct{x, y int; want uint8}{
+		{2, 2, 255}, {9, 2, 255}, {6, 2, 0}, {13, 8, 0},
+	} {
+		if got := surface.RGBA().RGBAAt(point.x, point.y).A; got != point.want {
+			t.Errorf("alpha at (%d,%d) = %d; want %d", point.x, point.y, got, point.want)
+		}
+	}
+
+	badParsed, err := parser.ParseSource([]byte("[0 0 2] rectfill"))
+	if err != nil { t.Fatal(err) }
+	badProgram, err := object.Convert(badParsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(badProgram); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("malformed rectfill array error = %v; want rangecheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("malformed rectfill consumed operands: depth = %d; want 1", got)
+	}
+}
