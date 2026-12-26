@@ -661,3 +661,11 @@
 - Verify ExtGState objects cannot alias image, SoftMask, font, or ToUnicode objects, and font dictionaries cannot alias their ToUnicode CMaps.
 - Keep the cases at the object-ownership validator boundary so future resource deduplication cannot silently merge distinct PDF object types.
 - Test-only regression coverage; no production behavior or format-support claims change. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
+
+
+## Increment 4415 — validate shared PDF font and ToUnicode identity
+
+- Add allocator-level positive coverage for identical font objects shared across pages and distinct font objects sharing an identical ToUnicode CMap.
+- Add negative cases where one font object number is reused with a different ToUnicode object or serialization key.
+- Add a negative case where distinct font objects claim one shared ToUnicode object number with different CMap digests.
+- Test-only regression coverage; production serializer behavior and format-support claims remain unchanged. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
