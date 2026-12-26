@@ -30995,3 +30995,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused Dore tree test, render package tests, full Go suite, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision; this new cross-raster assertion requires a fresh run.
 - **Scope:** This is an internal PNG-vs-JPEG consistency check on one real vector sample, not an independent reference rendering or proof of absolute visual correctness.
+
+
+## Increment 4721 — bound localized PNG/JPEG raster divergence (2026-12-27)
+
+- [x] Retain the global sampled mean absolute RGB channel error limit of 20 for the Dore tree PNG/JPEG comparison.
+- [x] Add a per-sample guard: no more than 5% of sampled coordinates may have mean RGB channel error greater than 64.
+- [x] Register the localized-error criterion in the external fixture manifest and corpus README.
+- [ ] Run gofmt, the focused Dore tree test, render package tests, full Go suite, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision; the localized-error guard is new.
+- **Scope:** Adds a coarse localized-regression guard to the existing internal raster comparison. It is not a reference-image golden or a substitute for external visual validation.
