@@ -3378,10 +3378,14 @@ func pdfFormatPreciseNumber(value float64) string {
 			return formatted
 		}
 	}
-	// 'g' selects the shortest decimal that round-trips to the same float64.
+	// Limit the fallback to 15 significant decimal digits. The shortest
+	// round-trippable float64 can expose binary arithmetic noise (for example,
+	// 10.0000004 becoming 10.000000400000001) in otherwise decimal PDF data.
+	// Fifteen significant digits retain substantially more than micro-unit
+	// geometry precision while removing those non-semantic tail digits.
 	// Expand its exponent because PDF numeric operands are emitted as plain
 	// decimal numbers throughout this serializer.
-	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', -1, 64))
+	return pdfExpandScientificNumber(strconv.FormatFloat(value, 'g', 15, 64))
 }
 
 func pdfExpandScientificNumber(value string) string {
