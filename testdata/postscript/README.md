@@ -126,3 +126,6 @@ The affine dashed-stroke regression now checks the exact SVG path data and PDF c
 
 
 The Dore tree raster regression also compares decoded PNG and quality-85 JPEG at matching 4-pixel sample coordinates. The mean absolute RGB channel error must not exceed 20; this catches major backend divergence while allowing lossy JPEG quantization. This is a cross-backend consistency check, not an independent reference golden.
+
+
+The cross-raster check also limits samples with a per-pixel mean RGB channel error above 64 to at most 5% of all sampled coordinates. This localized guard complements the page-wide mean and reduces the chance that a small high-error region is hidden by otherwise matching background pixels.
