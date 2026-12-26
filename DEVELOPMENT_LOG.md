@@ -17594,3 +17594,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `26365eeffdd53dde4de459ae5c72bb439143e3bd`.
 - **Validation: PENDING**; the user's reported full-suite pass predates this new test.
 - Next: run the focused reset lifecycle test and full suite.
+
+
+## 2026-12-27 — Increment 4632 corrective test fix
+
+- The user reported `TestPaintOperationsPreserveVectorPathSnapshots` failed because its dash assertion inspected a fill operation. The implementation records dash settings on stroke operations; a fill-only test is not a valid fixture for this behavior.
+- Moved the dash coverage into a dedicated `TestPaintOperationsPreserveVectorDashSnapshots` that performs `Stroke`, then checks the recorded pattern/phase and returned-slice isolation.
+- Corrective commit: `cf6873a864f1827f76803681a75f36f79291030c`.
+- The earlier pass report is superseded by the subsequent failure. **Validation remains pending** until the corrected focused test and full suite pass.
