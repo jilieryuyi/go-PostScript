@@ -126,6 +126,20 @@ func validRGBAStorage(pixels *image.RGBA) bool {
 	return (height-1)*stride+rowBytes <= int64(len(pixels.Pix))
 }
 
+// shortWriteDetectingWriter converts a short write without an error into
+// io.ErrShortWrite, as required by the io.Writer contract.
+type shortWriteDetectingWriter struct {
+	io.Writer
+}
+
+func (w shortWriteDetectingWriter) Write(p []byte) (int, error) {
+	n, err := w.Writer.Write(p)
+	if n < len(p) && err == nil {
+		err = io.ErrShortWrite
+	}
+	return n, err
+}
+
 // EncodePNG writes the surface as PNG, preserving its alpha channel.
 func (s *Surface) EncodePNG(w io.Writer) error {
 	if s == nil || s.image == nil {
@@ -137,7 +151,10 @@ func (s *Surface) EncodePNG(w io.Writer) error {
 	if !validRGBAStorage(s.image) {
 		return errors.New("raster: invalid PNG pixel buffer")
 	}
-	if err := png.Encode(w, s.image); err != nil {
+	// The PNG encoder may issue writes that a non-conforming destination
+	// reports as short (n < len(p), err == nil). Enforce the io.Writer
+	// contract here so callers never mistake a truncated PNG for success.
+	if err := png.Encode(shortWriteDetectingWriter{Writer: w}, s.image); err != nil {
 		return fmt.Errorf("raster: encode PNG: %w", err)
 	}
 	return nil
