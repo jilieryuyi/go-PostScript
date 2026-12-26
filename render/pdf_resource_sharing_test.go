@@ -950,3 +950,84 @@ func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossImages(t *testing.T) {
 		t.Fatalf("serialized image and soft-mask objects = %d; want 8", got)
 	}
 }
+
+
+func TestBuildVectorPagesPDFSharesRepeatedImageObjectsWithinPage(t *testing.T) {
+	image := func(name string) pdfImageResource {
+		return pdfImageResource{
+			Name: name, Width: 2, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{40, 80, 120, 20, 60, 100},
+			Alpha: []byte{128, 255},
+		}
+	}
+	page := pdfVectorPage{
+		content: []byte("/ImA Do\nq\n/ImB Do\nQ\n"),
+		width: 100, height: 80,
+		images: []pdfImageResource{image("ImA"), image("ImB")},
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{page}, 100, 80)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("endobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	resourceObject := func(pageBody, name string) int {
+		t.Helper()
+		needle := "/" + name + " "
+		at := strings.Index(pageBody, needle)
+		if at < 0 {
+			t.Fatalf("page resources are missing %s: %s", needle, pageBody)
+		}
+		var object int
+		if _, err := fmt.Sscanf(pageBody[at+len(needle):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse %s resource reference: %v", needle, err)
+		}
+		return object
+	}
+
+	pageBody := objectBody(3)
+	imageA := resourceObject(pageBody, "ImA")
+	imageB := resourceObject(pageBody, "ImB")
+	if imageA != imageB {
+		t.Fatalf("identical resources within one page use objects %d and %d; want one shared image object", imageA, imageB)
+	}
+	imageBody := objectBody(imageA)
+	if !strings.Contains(imageBody, "/Width 2 /Height 1 /ColorSpace /DeviceRGB") {
+		t.Fatalf("shared image dictionary has unexpected dimensions or color space: %s", imageBody)
+	}
+	maskAt := strings.Index(imageBody, "/SMask ")
+	if maskAt < 0 {
+		t.Fatalf("shared image object has no soft mask: %s", imageBody)
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(imageBody[maskAt+len("/SMask "):], "%d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse shared soft-mask reference: %v", err)
+	}
+	if maskObject < 1 {
+		t.Fatalf("shared soft-mask object = %d, want a valid object", maskObject)
+	}
+	contentBody := objectBody(resourceObject(pageBody, "Contents"))
+	if got := strings.Count(contentBody, "/ImA Do"); got != 1 {
+		t.Fatalf("ImA paint invocations = %d, want 1: %s", got, contentBody)
+	}
+	if got := strings.Count(contentBody, "/ImB Do"); got != 1 {
+		t.Fatalf("ImB paint invocations = %d, want 1: %s", got, contentBody)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("serialized image and soft-mask objects = %d, want 2", got)
+	}
+}
