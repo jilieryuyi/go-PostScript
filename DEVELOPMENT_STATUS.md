@@ -4,6 +4,12 @@
 - User reports `go test ./... -json -timeout=300s` passed after the Increment 4496 rectfill rotation and negative-dimension regression work.
 - This report applies to the tested revision before Increment 4497.
 
+## Validation follow-up — SVG assertion compile failure
+
+- User reported a package compile failure at the SVG fill-color assertion in Increment 4495.
+- Replaced the hash-prefixed color literal check with the equivalent `ff0000` substring check to avoid the reported illegal-character token.
+- Fix committed; rerun formatting and tests on the latest main revision.
+
 ## Increment 4497 — rectstroke line-style fidelity
 
 - **Status:** TEST COMMITTED; VALIDATION PENDING.
