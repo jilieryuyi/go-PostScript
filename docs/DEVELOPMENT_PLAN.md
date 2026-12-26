@@ -11695,3 +11695,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run existing PDF resource benchmarks with `-benchmem`; performance impact remains unmeasured.
 - **Validation:** implementation and tests committed; post-change tests pending.
 - **Commits:** `7b8dbbfc4`, `a8f2fab0e`.
+
+
+## Increment 4509 — local validation blocked by Go build-cache disk exhaustion (2026-12-26)
+
+- **Status:** VALIDATION BLOCKED BY ENVIRONMENT; FEATURE WORK NOT REJECTED.
+- The latest user-reported `go test ./... -json -timeout=300s` attempt failed before running tests: Go could not write a compiler artifact in `E:\\go-build` because the disk was full. Zero test cases failed.
+- Treat this as an infrastructure/resource failure, not a source regression. The rectstroke optional-matrix vector regression corrections in Increment 4508 remain unverified until a build can complete.
+- Recovery: free sufficient space on the cache volume or set `GOCACHE` to a volume with adequate free capacity; then run focused rectstroke tests, the complete Go test suite, and `go vet ./...`. Do not weaken tests or change source solely to suppress the cache-write error.
+- **Next implementation priority:** once validation is runnable, continue vector fidelity work across SVG/PDF, prioritizing exact affine stroke behavior where the current geometric-mean approximation is explicitly documented for anisotropic scale/shear. Preserve the raster/vector regression suite and avoid claiming completion until tested.
