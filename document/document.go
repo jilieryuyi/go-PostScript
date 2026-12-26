@@ -413,7 +413,9 @@ func parseDSC(source []byte, info *Info) error {
 		// Trailer metadata is document-scoped. Do not let page-level comments
 		// that follow %%Trailer attach to the final page encountered in the body.
 		if line == "%%Trailer" {
-			currentPage = -1
+			if documentDepth == 0 {
+				currentPage = -1
+			}
 			continue
 		}
 		if !strings.HasPrefix(line, "%%") {
