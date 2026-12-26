@@ -4260,3 +4260,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a small high-chroma raster regression and updated README/development plan.
 - **Status: COMMITTED; VALIDATION PENDING.** The user-reported sheared EPS failure has not yet been rerun against this revision. No local Go runtime is available in this editing workflow.
 - **Next:** run the focused raster chroma test, the sheared EPS integration test, the complete Go suite, and `go vet ./...`.
+
+## Increment 4614 follow-up — JPEG behavior correction (2026-12-27)
+
+- Removed ineffective YCbCr 4:4:4 pre-conversion; Go's standard JPEG encoder emits 4:2:0 regardless of the supplied YCbCr input sampling ratio.
+- Reworked JPEG tests to account for 8x8 DCT blocks and 4:2:0 chroma subsampling. Exact source-order checks remain on lossless SVG/PDF resources.
+- Updated README and development plan with accurate JPEG limitations.
+- **Status: COMMITTED; REPOSITORY TESTS PENDING.** Isolated Go 1.23 checks confirm the new quadrant fixture's sampled pixels are within tolerance; the full repository suite has not been executed.
+- **Next:** run focused raster and sheared EPS tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
