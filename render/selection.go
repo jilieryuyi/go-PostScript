@@ -1,12 +1,14 @@
 package render
 
 import (
+	"bytes"
 	"fmt"
 	"image/color"
 	"strconv"
 	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 type pageRange struct{ first, last int }
