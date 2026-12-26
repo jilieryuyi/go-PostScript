@@ -342,6 +342,7 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	state, err := NewState(surface)
 	if err != nil { t.Fatal(err) }
 	if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.SetDash([]float64{3, 2, 1}, 0.5); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
 	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
 	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
@@ -351,6 +352,13 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	operations := state.Operations()
 	if len(operations) != 1 || !operations[0].Fill || operations[0].Stroke { t.Fatalf("paint operations = %#v", operations) }
 	if got := operations[0].FillColor; got != (color.RGBA{R:255, A:255}) { t.Fatalf("fill color = %+v", got) }
+	if !reflect.DeepEqual(operations[0].DashArray, []float64{3, 2, 1}) || operations[0].DashPhase != 0.5 {
+		t.Fatalf("recorded dash state = %v phase %v; want [3 2 1] phase 0.5", operations[0].DashArray, operations[0].DashPhase)
+	}
+	operations[0].DashArray[0] = 99
+	if got := state.Operations()[0].DashArray; !reflect.DeepEqual(got, []float64{3, 2, 1}) {
+		t.Fatalf("dash snapshot mutation reached retained operation: %v", got)
+	}
 	operations[0].Path[0].Points[0] = Point{99, 99}
 	if got := state.Operations()[0].Path[0].Points[0]; got != (Point{2, 2}) { t.Fatalf("snapshot was mutable: %+v", got) }
 	operations[0].Path[0].Segments[2].Control1 = Point{99, 99}
