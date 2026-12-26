@@ -445,12 +445,24 @@ func TestRunConvertsDOSSizedEPSContainerAcrossFormats(t *testing.T) {
 1 0 0 setrgbcolor 0 0 10 10 rectfill
 showpage
 `)
-	container := make([]byte, 30+len(postScript))
+	wmfPreview := []byte("WMF-preview")
+	tiffPreview := []byte("TIFF-preview")
+	container := make([]byte, 30, 30+len(postScript)+len(wmfPreview)+len(tiffPreview))
 	binary.LittleEndian.PutUint32(container[0:4], 0xC6D3D0C5)
 	binary.LittleEndian.PutUint32(container[4:8], 30)
 	binary.LittleEndian.PutUint32(container[8:12], uint32(len(postScript)))
-	binary.BigEndian.PutUint16(container[28:30], 0xFFFF)
-	copy(container[30:], postScript)
+	wmfOffset := uint32(30 + len(postScript))
+	binary.LittleEndian.PutUint32(container[12:16], wmfOffset)
+	binary.LittleEndian.PutUint32(container[16:20], uint32(len(wmfPreview)))
+	tiffOffset := wmfOffset + uint32(len(wmfPreview))
+	binary.LittleEndian.PutUint32(container[20:24], tiffOffset)
+	binary.LittleEndian.PutUint32(container[24:28], uint32(len(tiffPreview)))
+	for i := 0; i < 28; i += 2 {
+		binary.BigEndian.PutUint16(container[28:30], binary.BigEndian.Uint16(container[28:30])^binary.BigEndian.Uint16(container[i:i+2]))
+	}
+	container = append(container, postScript...)
+	container = append(container, wmfPreview...)
+	container = append(container, tiffPreview...)
 
 	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
 		t.Run(format, func(t *testing.T) {
@@ -500,4 +512,29 @@ showpage
 			}
 		})
 	}
+	// A preview range overlapping the embedded PostScript must be rejected
+	// before any output is created, even when its header checksum is valid.
+	invalid := append([]byte(nil), container...)
+	binary.LittleEndian.PutUint32(invalid[12:16], 30)
+	binary.LittleEndian.PutUint32(invalid[16:20], 4)
+	binary.BigEndian.PutUint16(invalid[28:30], 0)
+	for i := 0; i < 28; i += 2 {
+		binary.BigEndian.PutUint16(invalid[28:30], binary.BigEndian.Uint16(invalid[28:30])^binary.BigEndian.Uint16(invalid[i:i+2]))
+	}
+	t.Run("reject-overlapping-preview", func(t *testing.T) {
+		dir := t.TempDir()
+		input := filepath.Join(dir, "invalid.eps")
+		output := filepath.Join(dir, "must-not-exist.png")
+		if err := os.WriteFile(input, invalid, 0o600); err != nil {
+			t.Fatalf("write invalid DOS EPS fixture: %v", err)
+		}
+		var stdout, stderr bytes.Buffer
+		if err := run([]string{"-o", output, input}, strings.NewReader(""), &stdout, &stderr); err == nil {
+			t.Fatal("run() accepted overlapping DOS EPS preview section")
+		}
+		if _, err := os.Stat(output); !os.IsNotExist(err) {
+			t.Fatalf("invalid DOS EPS produced output; stat error = %v", err)
+		}
+	})
+
 }
