@@ -1,3 +1,12 @@
+## Increment 4485 — fuzz DOS EPS container extraction boundaries
+
+- **Status:** FUZZ REGRESSION TARGET COMMITTED; USER-REPORTED FULL SUITE PASSED BEFORE THIS CHANGE; NEW TARGET VALIDATION PENDING.
+- Added `FuzzExtractPostScriptDOSHeader` in the document package. Seeds cover a valid DOS EPS container, a truncated magic-only header, an ASCII EPS input, and a checksum-correct container whose optional preview range overlaps the PostScript section.
+- The fuzz target exercises both `ExtractPostScript` and `Parse` over arbitrary byte input, requiring successful extraction to begin with a PostScript header and successful parsing to retain a recognized format. This targets offset/length arithmetic, checksum handling, optional preview ranges, and the transition from container extraction into DSC parsing.
+- No production behavior changed. Existing deterministic tests continue to cover exact checksum values, ignored-checksum sentinel behavior, out-of-range previews, and overlapping sections.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. The new fuzz seed executions have not been run in this GitHub editing environment; no fuzz campaign or benchmark result is claimed.
+- **Next:** run `gofmt -w document/document_test.go`, `go test ./document -run '^FuzzExtractPostScriptDOSHeader$' -count=1`, then a bounded fuzz campaign with `go test ./document -run '^$' -fuzz '^FuzzExtractPostScriptDOSHeader$' -fuzztime=30s`, followed by the full suite. Resume conversion-fidelity work after this input-container boundary is validated.
+
 ## Increment 4484 — confirm full-suite validation on the current main revision
 
 - **Status:** USER-REPORTED FULL TEST SUITE PASSED; BENCHMARK BASELINE STILL PENDING.
