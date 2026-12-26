@@ -1,3 +1,12 @@
+## Increment 4772 — cover PDF cross-page image digest collisions (2026-12-27)
+
+- Continue from the user's report that `go test ./... -json -timeout=300s` passes on Increment 4770; Increment 4771 only recorded that result.
+- Exercise the collision-handling branches in `buildVectorPagesPDFContext` directly by assigning identical precomputed image and alpha digests to two distinct 1×1 RGB+alpha resources on separate pages.
+- Assert the serialized PDF retains two independent RGB image streams and two independent DeviceGray soft-mask streams, with each original payload preserved. This verifies that digest equality is only an index bucket and full sample equality remains authoritative for both resource types.
+- No production serialization behavior changed.
+- **Validation:** user-reported full suite pass applies to the parent revision. This GitHub editing session cannot execute Go; run the focused regression and `go test ./... -json -timeout=300s` locally before treating this increment as validated.
+- **Status: REGRESSION TEST ADDED / EXECUTION PENDING.**
+
 ## Increment 4771 — record full-suite validation after PDF geometry hardening (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the Increment 4770 revision, including the PDF page-bound arithmetic overflow guards and their regression cases.
