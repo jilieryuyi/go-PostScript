@@ -14592,3 +14592,64 @@ func BenchmarkRenderPDFMultipageImageResources(b *testing.B) {
 		})
 	}
 }
+
+
+func TestRasterAndSVGPageSelectionSharePDFSelectionSemantics(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%BoundingBox: 0 0 40 20\n" +
+		"%%Pages: 3\n" +
+		"%%Page: first 1\n" +
+		"newpath 0 0 moveto 10 0 lineto 10 10 lineto 0 10 lineto closepath fill showpage\n" +
+		"%%Page: second 2\n" +
+		"newpath 10 0 moveto 20 0 lineto 20 10 lineto 10 10 lineto closepath fill showpage\n" +
+		"%%Page: third 3\n" +
+		"newpath 20 0 moveto 30 0 lineto 30 10 lineto 20 10 lineto closepath fill showpage\n")
+	assertSelection := func(name string, pages [][]byte, info document.Info, err error, want int) {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if len(pages) != want || info.Pages != want {
+			t.Fatalf("%s: pages=%d info.Pages=%d, want %d", name, len(pages), info.Pages, want)
+		}
+	}
+	pngPages, pngInfo, err := RenderPNGPageSelection(source, Options{}, "2")
+	assertSelection("PNG single page", pngPages, pngInfo, err, 1)
+	if len(pngPages) == 1 {
+		decoded, decodeErr := png.Decode(bytes.NewReader(pngPages[0]))
+		if decodeErr != nil {
+			t.Fatalf("decode selected PNG: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 20}) {
+			t.Fatalf("selected PNG size = %v", got)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPageSelection(source, 90, color.White, Options{}, "1,3")
+	assertSelection("JPEG disjoint pages", jpegPages, jpegInfo, err, 2)
+	if len(jpegPages) == 2 {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(jpegPages[0]))
+		if decodeErr != nil {
+			t.Fatalf("decode selected JPEG: %v", decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 40, Y: 20}) {
+			t.Fatalf("selected JPEG size = %v", got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPageSelection(source, Options{}, "2-3")
+	assertSelection("SVG page range", svgPages, svgInfo, err, 2)
+	for index, page := range svgPages {
+		if !bytes.Contains(page, []byte("<svg")) {
+			t.Errorf("selected SVG page %d has no svg root", index+1)
+		}
+	}
+
+	for _, selection := range []string{"0", "4", "1,,2", "2,2", "3-1", "1-4"} {
+		t.Run("invalid "+selection, func(t *testing.T) {
+			if _, _, err := RenderSVGPageSelection(source, Options{}, selection); err == nil {
+				t.Fatalf("selection %q unexpectedly succeeded", selection)
+			}
+		})
+	}
+}
