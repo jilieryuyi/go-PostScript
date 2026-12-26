@@ -2963,6 +2963,9 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 				return
 			}
 			if err != nil { t.Fatal(err) }
+			if got := state.CTM(); got != originalCTM {
+				t.Fatalf("successful array rectstroke changed CTM: got %+v, want %+v", got, originalCTM)
+			}
 			if got := context.OperandStack.Len(); got != test.remainingStackDepth { t.Fatalf("operand stack depth = %d; want %d", got, test.remainingStackDepth) }
 			test.check(t, surface)
 		})
