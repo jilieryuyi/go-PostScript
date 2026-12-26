@@ -17341,3 +17341,12 @@ The initial inventory note overstated the object package production-file count. 
 - PNG validation checks that raster output is nonempty, remains clipped, and contains only the requested red paint. SVG validation checks two chained clip paths, the even-odd rule, composed affine transform, round cap, and expanded dash geometry. PDF validation checks both clipping operators, the affine transform and stroke operation, and rejects native dash-array output.
 - Validation: pending on the latest main commit. The user's reported full-suite pass applies to the previous revision; this new integration test has not been run in this environment.
 - Next: run the focused test and complete test suite on the current main SHA. If the test exposes a discrepancy, compare decoded raster bounds/pixels and SVG/PDF clip operators before modifying production rendering.
+
+
+## Increment 4590 — preserve page-local paint outside the document box
+
+- Fixed multi-page SVG and PDF execution canvases to cover the union of the selected pages' effective DSC bounds, using the same document-space raster scale while keeping page-local output viewports/MediaBoxes.
+- SVG and PDF page selection now derives the shared canvas from the selected page bounds instead of clipping page content to the document-level BoundingBox. PDF options are validated before document parsing, preserving the render API's preflight behavior.
+- Added `TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox`: two pages have fractional HiRes page boxes on opposite sides of the document box, with negative/positive origins and distinct fills. The regression checks raster surfaces, encoded PNGs, SVG page-local viewports and paths, PDF MediaBoxes/content streams, and selected-page PDF output under a bounded pixel budget.
+- Validation: pending. The user's reported full-suite pass applies to the previous HEAD; this production fix and regression have not yet been executed in this environment.
+- Next: run the focused out-of-document page-bounds test plus existing page-selection, SVG/PDF page-local bounds, and full-suite tests. Inspect any failures against the exact selected surface bounds before changing page transforms.
