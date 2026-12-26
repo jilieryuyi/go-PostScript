@@ -1277,6 +1277,43 @@ func cloneSubpaths(path []Subpath) []Subpath {
 	return out
 }
 
+// TransformSubpaths returns a deep copy of path with every point and native
+// segment control point transformed by matrix. It rejects non-finite input or
+// output coordinates and never mutates the caller's path.
+func TransformSubpaths(path []Subpath, matrix Matrix) ([]Subpath, bool) {
+	if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) {
+		return nil, false
+	}
+	transformed := cloneSubpaths(path)
+	for i := range transformed {
+		for j := range transformed[i].Points {
+			transformed[i].Points[j] = matrix.Transform(transformed[i].Points[j])
+			point := transformed[i].Points[j]
+			if !finite(point.X, point.Y) {
+				return nil, false
+			}
+		}
+		for j := range transformed[i].Segments {
+			segment := &transformed[i].Segments[j]
+			if segment.Command != PathSegmentLine && segment.Command != PathSegmentCubic {
+				return nil, false
+			}
+			if segment.Command == PathSegmentCubic {
+				segment.Control1 = matrix.Transform(segment.Control1)
+				segment.Control2 = matrix.Transform(segment.Control2)
+				if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y) {
+					return nil, false
+				}
+			}
+			segment.End = matrix.Transform(segment.End)
+			if !finite(segment.End.X, segment.End.Y) {
+				return nil, false
+			}
+		}
+	}
+	return transformed, true
+}
+
 func cloneClipPaths(paths []ClipRegion) []ClipRegion {
 	out := make([]ClipRegion, len(paths))
 	for i, region := range paths { out[i] = ClipRegion{Path: cloneSubpaths(region.Path), Rule: region.Rule} }
