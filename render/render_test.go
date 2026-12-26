@@ -13854,6 +13854,76 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 	}
 }
 
+// TestRenderMultiPageVectorImagesOutsideDocumentBounds preserves image
+// resources and page-local clipping when selected page boxes extend beyond
+// the document BoundingBox.
+func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 20 20\n" +
+		"%%EndComments\n" +
+		"%%Page: negative 1\n" +
+		"%%PageHiResBoundingBox: -20.5 -10.25 -0.5 9.75\n" +
+		"newpath -19.5 -9.25 moveto -15.5 -9.25 lineto -15.5 -5.25 lineto -19.5 -5.25 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 -18.5 -6.25] <ff000080> image\n" +
+		"showpage\n" +
+		"%%Page: positive 2\n" +
+		"%%PageHiResBoundingBox: 30.25 30.5 50.25 50.5\n" +
+		"newpath 31.25 31.5 moveto 35.25 31.5 lineto 35.25 35.5 lineto 31.25 35.5 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 32.25 34.5] <0080ff40> image\n" +
+		"showpage\n%%EOF\n")
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for index, page := range svgPages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+		output := string(page)
+		if !strings.Contains(output, "data:image/png;base64,") ||
+			!strings.Contains(output, "image-clip-0-0") ||
+			!strings.Contains(output, "clip-path=\\"url(#image-clip-0-0)\\"") {
+			t.Errorf("SVG page %d lost its clipped image resource: %s", index+1, output)
+		}
+	}
+	firstSVG, secondSVG := string(svgPages[0]), string(svgPages[1])
+	if !strings.Contains(firstSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
+		!strings.Contains(firstSVG, `transform="translate(0.000000000 -40.000000000)"`) {
+		t.Errorf("negative-origin SVG page has incorrect viewport or offset: %s", firstSVG)
+	}
+	if !strings.Contains(secondSVG, `width="20" height="20" viewBox="0 0 20 20"`) ||
+		!strings.Contains(secondSVG, `transform="translate(-50.000000000 0.000000000)"`) {
+		t.Errorf("positive-origin SVG page has incorrect viewport or offset: %s", secondSVG)
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, "/Subtype /Image") != 2 {
+		t.Fatalf("PDF image XObject count = %d; want two page-local images", strings.Count(pdf, "/Subtype /Image"))
+	}
+	if strings.Count(pdf, "/Im1 Do") != 2 {
+		t.Fatalf("PDF image paint count = %d; want one image per page", strings.Count(pdf, "/Im1 Do"))
+	}
+	if strings.Count(pdf, "W\nn\n") != 2 {
+		t.Fatalf("PDF clip application count = %d; want one clip per page", strings.Count(pdf, "W\nn\n"))
+	}
+	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") {
+		t.Fatalf("PDF page-local MediaBox was not preserved: %s", pdf)
+	}
+}
+
 func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 2\n" +
