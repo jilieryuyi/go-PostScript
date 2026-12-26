@@ -1,3 +1,13 @@
+## 2026-12-26 — Increment 4206: precompute resize sampling coordinates
+
+- Changed `resizePageRegion` to precompute horizontal and vertical bilinear sampling indices/fractions. The hot inner loop reuses those values, avoiding repeated coordinate division, clamp, floor, and integer conversion per output pixel.
+- Kept pixel interpolation arithmetic and output allocation/limit handling intact.
+- Added byte-for-byte parity coverage against crop-then-resize for offset fractional downsampling, offset fractional upscaling, single-row, and single-column regions.
+- User-reported `go test ./... -json -timeout=300s` success applies to the previous revision only. Post-change validation is pending.
+- Production commit: `35b78cff34a844fd19883e66460d37334daad215`.
+- Regression test commit: `b4014c306ff6acc26df87cd5bf5f8861e94a9d53`.
+- Next: run gofmt, focused tests, `go test ./render -run '^$' -bench '^BenchmarkResizePageRegion$' -benchmem`, and the full suite. Compare measured results with the pre-optimization baseline before retaining or reverting the optimization.
+
 ## 2026-12-26 — Increment 4205: page-region resize performance baselines
 
 - Added `BenchmarkResizePageRegion` to the existing render test file with full 2048×2048→1024×1024 downsampling, an offset 1536×1536 crop→768×768 downsample, and a fractional-ratio 566×422→1131×843 upscale.
