@@ -1165,6 +1165,53 @@ func TestVectorBackendsSingularAffineStrokeFallbackAgree(t *testing.T) {
 	}
 }
 
+func TestVectorBackendsSingularAffineDashFallbackAgree(t *testing.T) {
+	ctm := graphics.Matrix{A: 1, B: 0, C: 2, D: 0}
+	devicePath := []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}}
+	for _, phase := range []float64{0, -1, 1} {
+		t.Run(fmt.Sprintf("phase_%g", phase), func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: devicePath, Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 1.5, VectorLineWidth: 1, StrokeCTM: ctm,
+				DashArray: []float64{2, 2}, DashPhase: phase,
+			}
+			expectedRuns := graphics.DashPath(devicePath, operation.DashArray, phase, ctm)
+			expectedSVGPath, err := svgPathData(expectedRuns)
+			if err != nil {
+				t.Fatalf("svgPathData expected runs: %v", err)
+			}
+			var expectedPDFPath bytes.Buffer
+			if err := pdfWritePath(&expectedPDFPath, expectedRuns); err != nil {
+				t.Fatalf("pdfWritePath expected runs: %v", err)
+			}
+
+			var svgOutput strings.Builder
+			if err := writeSVGPaintOperation(&svgOutput, operation, 18); err != nil {
+				t.Fatalf("writeSVGPaintOperation: %v", err)
+			}
+			svg := svgOutput.String()
+			if !strings.Contains(svg, fmt.Sprintf("d=\"%s\"", expectedSVGPath)) {
+				t.Fatalf("SVG dash geometry differs from device-metric fallback %q: %s", expectedSVGPath, svg)
+			}
+			if !strings.Contains(svg, "stroke-width=\"1.500000\"") || strings.Contains(svg, "transform=\"matrix(") {
+				t.Fatalf("SVG singular-CTM fallback changed width or emitted a singular transform: %s", svg)
+			}
+
+			pdfBytes, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+			if err != nil {
+				t.Fatalf("pdfContent: %v", err)
+			}
+			pdf := string(pdfBytes)
+			if !strings.Contains(pdf, expectedPDFPath.String()) {
+				t.Fatalf("PDF dash geometry differs from device-metric fallback %q: %s", expectedPDFPath.String(), pdf)
+			}
+			if !strings.Contains(pdf, "1.500000 w") || !strings.Contains(pdf, "[] 0 d") {
+				t.Fatalf("PDF singular-CTM fallback changed width or failed to serialize expanded dash runs: %s", pdf)
+			}
+		})
+	}
+}
+
 func TestPDFStrokeRoundTripsShearAndRotation(t *testing.T) {
 	tests := []struct {
 		name   string
