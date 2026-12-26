@@ -4898,3 +4898,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a DOS EPS fixture builder and a regression that exercises the PNG, JPEG, SVG, and PDF public render entry points from the same binary EPS container.
 - Checks EPS classification in returned metadata, raster output dimensions, SVG document output, and PDF file signature.
 - Validation pending: gofmt, focused regression, full Go test suite, and go vet.
+
+
+## Increment 4712 — DOS EPS preview payload isolation
+
+- Added a document-level regression containing valid WMF and TIFF preview sections whose bytes deliberately resemble PostScript and conflicting DSC metadata.
+- Confirms extraction returns exactly the declared PostScript section and parsing ignores all preview payload content while preserving the declared offset and length.
+- Validation pending: gofmt, focused/document tests, full Go test suite, and go vet.
