@@ -2226,3 +2226,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user-reported full-suite pass applies to parent HEAD `905cb74fc5571b57abe4cdfd8d809a70f828423d`, validating Increment 4628. Increment 4629 was added afterward.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
 - Next: validate the snapshot-isolation regression and continue auditing image operation ownership and cross-backend sample parity.
+
+
+## Increment 4630 — preserve arbitrary RGBA layout in image snapshots
+
+- Updated `State.ImageOperations` to clone the complete RGBA backing buffer while preserving the source `Rect` and `Stride`. The prior `image.NewRGBA(bounds)` allocation only reserves tightly packed rows; overwriting its stride with a larger source stride could make row access inconsistent with the allocated buffer.
+- Added `TestImageOperationsPreserveNonZeroBoundsAndPaddedStride`: a two-row RGBA image with non-zero origin, padded 12-byte rows, and sentinel padding is copied byte-for-byte; bounds, stride, all visible samples, and detached ownership are checked.
+- User-reported full-suite pass applies to parent HEAD `df64712fddd44e6b71f867f67b8df020d6945f09`, validating Increment 4629. Increment 4630 was added afterward.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
+- Next: validate the focused graphics regressions and full suite; then inspect whether other retained paint snapshots have similar layout assumptions.
