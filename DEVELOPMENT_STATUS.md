@@ -3182,3 +3182,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 
 - **Increment 4364 environment follow-up:** attempted a fresh shallow clone of main and the requested full Go test command. Clone failed before checkout because this runtime cannot resolve github.com (DNS: could not resolve host). Consequently no tests ran on Increment 4364; the earlier user-reported pass remains a pre-change result only.
+
+## Increment 4365 — multi-page mixed paint order (2026-12-26)
+
+- **Status:** regression test committed; execution pending.
+- Added a two-page PS integration fixture with intentionally different paint order on each page.
+- SVG assertions check per-page image/text/path order and the corresponding A/B glyph.
+- PDF assertions check two-page output, two image XObjects, page-local font/image references, and page-specific glyph isolation in each content stream.
+- **Validation:** user reported all tests passing before this increment; this does not validate the new test. Local Go execution remains dependent on an environment with a working repository checkout.
+- **Next:** after the focused and full suite pass, extend cross-page assertions to selected-page SVG/PDF output and verify skipped pages cannot leak paint resources into selected pages.
