@@ -1,3 +1,11 @@
+## Increment 4678 — preserve continuous closed EPS strokes across zero-length dash gaps (2026-12-27)
+
+- Add an EPS integration fixture with a closed rectangular contour and a valid `[1 0]` dash pattern.
+- Compare raster coverage byte-for-byte with the solid-stroke reference, proving zero-length off entries introduce neither gaps nor artificial caps at corners.
+- Require SVG to serialize one explicitly closed path without native dash delegation.
+- Require PDF to retain a closed stroked path and avoid native dash-array delegation.
+- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+
 ## Increment 4677 — preserve closed native cubic topology with zero-length dash gaps (2026-12-27)\n\n- Add a direct native-geometry regression for a closed cubic contour dashed with a positive on interval and zero-length off entries.\n- Require zero-length gaps to remain continuous without splitting the run, preserve the closed flag, and retain both cubic pieces and the explicit closing line.\n- Verify the seam vertex remains unique in the returned point list.\n- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.\n\n## Increment 4676 — preserve native cubic dash gaps at affine closed seams (2026-12-27)
 
 - Add a negative seam-topology regression for a genuinely curved, single-cubic closed contour under a sheared CTM.
