@@ -3461,12 +3461,23 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scaleY float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(scaleX, scaleY, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-		scaleX <= 0 || scaleY <= 0 || deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
-		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+		scaleX <= 0 || scaleY <= 0 {
+		return nil, nil, nil, ErrInvalidOptions
+	}
+	// Finite box endpoints can still overflow when subtracted (for example,
+	// MaxFloat64 - -MaxFloat64). Validate derived extents before using them
+	// in the page transform or emitting PDF coordinates.
+	deviceWidth, deviceHeight := deviceBounds.Width(), deviceBounds.Height()
+	pageWidth, pageHeight := pageBounds.Width(), pageBounds.Height()
+	if !finite(deviceWidth, deviceHeight, pageWidth, pageHeight) ||
+		deviceWidth <= 0 || deviceHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, nil, nil, ErrInvalidOptions
 	}
 	translateX := deviceBounds.LLX - pageBounds.LLX
 	translateY := deviceBounds.URY - pageBounds.LLY
+	if !finite(translateX, translateY) {
+		return nil, nil, nil, ErrInvalidOptions
+	}
 	var content bytes.Buffer
 	fontResources := make(map[string]pdfFontResource)
 	imageResources := make([]pdfImageResource, 0)
