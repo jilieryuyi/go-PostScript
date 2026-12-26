@@ -1486,14 +1486,14 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 	if phase < 0 { phase += total }
 	index, remaining := 0, pattern[0]
 	for phase > 0 {
-		if remaining == 0 { index = (index+1)%len(pattern); remaining = pattern[index]; continue }
+		if remaining <= 0 { index = (index+1)%len(pattern); remaining = pattern[index]; continue }
 		step := math.Min(phase, remaining)
 		phase -= step
 		remaining -= step
-		if remaining <= 1e-12 { index = (index+1)%len(pattern); remaining = pattern[index] }
+		if remaining <= 0 { index = (index+1)%len(pattern); remaining = pattern[index] }
 	}
 	advanceZero := func() {
-		for n:=0; n<len(pattern) && remaining<=1e-12; n++ {
+		for n:=0; n<len(pattern) && remaining<=0; n++ {
 			index=(index+1)%len(pattern)
 			remaining=pattern[index]
 		}
@@ -1519,13 +1519,20 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 		if !finite(userLength) { flush(); continue }
 		if userLength==0 { continue }
 		position:=0.0
-		for position<userLength-1e-12 {
+		positionCompensation:=0.0
+		lengthULP:=userLength-math.Nextafter(userLength,0)
+		endpointTolerance:=2*lengthULP
+		for position<userLength && userLength-position>endpointTolerance {
 			advanceZero()
 			step:=math.Min(remaining,userLength-position)
-			if step<=1e-12 { advanceZero(); continue }
+			if step<=0 { break }
+			adjustedStep:=step-positionCompensation
+			endPosition:=position+adjustedStep
+			positionCompensation=(endPosition-position)-adjustedStep
+			if endPosition>userLength { endPosition=userLength; positionCompensation=0 }
+			if endPosition<=position { break }
 			startRatio:=position/userLength
 			start:=Point{X:a.X+dx*startRatio,Y:a.Y+dy*startRatio}
-			endPosition:=position+step
 			endRatio:=endPosition/userLength
 			end:=Point{X:a.X+dx*endRatio,Y:a.Y+dy*endRatio}
 			if index%2==0 {
@@ -1534,7 +1541,7 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 			} else { flush() }
 			position=endPosition
 			remaining-=step
-			if remaining<=1e-12 {
+			if remaining<=0 {
 				index=(index+1)%len(pattern); remaining=pattern[index]
 				advanceZero()
 				// Zero-length off entries do not create a visible gap; keep
