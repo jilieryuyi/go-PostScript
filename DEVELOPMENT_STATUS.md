@@ -1,3 +1,10 @@
+## Increment 4694 — affine miter calculation edge-case regression validated (2026-12-27)
+
+- Covers right-angle miter ratio, straight continuation, exact reversal, zero-length segments, and non-finite endpoints.
+- Exercises both sides of the near-reversal denominator threshold, requiring unstable/undefined vectors to fall back safely while finite large ratios remain available to the miter-limit comparison.
+- **Validation: passed (user-reported).** The user confirms `go test ./... -json -timeout=300s` completed with all tests passing after this increment.
+- This records the user's local test result; this GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4661 — affine closed-dash seam clipping across backends (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4660.
