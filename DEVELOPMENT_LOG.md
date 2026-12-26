@@ -17438,3 +17438,12 @@ The initial inventory note overstated the object package production-file count. 
 - Kept source samples and the meaningful multi-color assertion unchanged. Production renderer untouched.
 - Commit: `ab439146bfe058da342c688f733ca5ece6072c07`.
 - **Validation: PENDING.** The new focused test and full suite have not yet been run.
+
+## 2026-12-27 — Increment 4620: derive RGB fixture from actual device sampling
+
+- The user confirmed Increment 4619 still failed with one PNG color. Analysis of `graphics.State.drawImageChannels` showed the relevant transform is `deviceToImage = imageMatrix.Multiply(inverseCTM)`; raster samples are taken at device pixel centers and floored to source texel coordinates. A merely larger inverse footprint was not enough to guarantee that multiple texels were hit.
+- For the 8×8 EPS page, CTM is `[1 0 0 -1 0 8]`. Changed the PostScript image matrix to `[0.5 0.125 -0.25 -0.75 1 5]`, yielding device-to-image `[0.5 0.125 0.25 0.75 -1 -1]`.
+- Enumerating all 64 device pixel centers with the renderer's sampling rule reaches all four source texels. The image matrix has negative determinant and retains shear/non-uniform scaling; the device-space image transform has positive determinant due to the Y-axis inversion.
+- Kept the four RGB source samples and multi-color assertion. No production renderer code changed.
+- Commit: `d2f5bdce4d5d5aa34f3612864201185c3426ff9c`.
+- **Validation: PENDING.** Neither focused nor full Go tests have been run in this environment.
