@@ -724,7 +724,7 @@
 
 - Extend stream /Length key recognition to accept a complete /Length name followed by any legal PDF whitespace, rather than requiring one literal space.
 - Skip PDF comments and whitespace between the dictionary key and its direct integer value.
-- Parse direct non-negative integer lengths explicitly; reject negative, fractional, indirect-reference, missing, and overflowing values.
+- Parse direct non-negative integer lengths explicitly; reject negative, fractional, indirect-reference tails, missing, and overflowing values. Keep the parser independent of the validator's local token-scanning closures.
 - Reuse the same direct-length parser for stream validation and FlateDecode extraction, keeping both paths aligned.
 - Add table-driven tests for space, tab, LF, CR, form-feed, comments before/after values, and malformed values in the existing PDF resource-sharing test module.
-- The user reports the full Go suite passed immediately before this increment. The new focused tests and full suite must be run on this commit; coverage remains a quality target, not a feature gate.
+- The user reports the full Go suite passed immediately before this increment. The new focused tests and full suite must be run on the resulting main revision; coverage remains a quality target, not a feature gate.
