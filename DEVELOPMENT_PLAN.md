@@ -1443,3 +1443,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - PDF selection is checked for a single page and the fractional `/MediaBox`; its page content stream is compared with page 2 of the full PDF, ensuring selection does not alter page normalization or paint content.
 - **Status: COMMITTED; VALIDATION PENDING.** The preceding user-reported full-suite pass predates this new regression. This GitHub-only session cannot execute Go tests locally.
 - Next: run the focused regression, full suite, and `go vet ./...`; then investigate any discrepancy using the serialized SVG/PDF output rather than weakening geometry assertions.
+
+## Increment 4532 — selected vector page parity with explicit output sizing
+
+- Added `TestSelectedVectorPagesPreserveHiResGeometryWithExplicitOutputSizing` in `render/render_test.go`.
+- Exercise selected page 2 against the corresponding page in a full render for four option modes: explicit DPI, width-only, height-only, and simultaneous width/height.
+- SVG output must remain byte-identical to full-render page 2. PDF output must retain the page-local fractional HiRes MediaBox and identical serialized page content.
+- This closes a gap between page-selection parity and the public output-sizing controls; it tests geometry under the exact same options rather than assuming default sizing is representative.
+- **Validation:** the user reports the full `go test ./... -json -timeout=300s` suite passed on the parent revision containing Increment 4531. This new test is committed but pending execution. This GitHub-only session cannot run Go tests or `go vet` locally.
+- Next: run `go test ./render -run 'TestSelectedVectorPagesPreserve(FractionalNegativeHiResGeometry|HiResGeometryWithExplicitOutputSizing)' -count=1`, then the full suite and `go vet ./...`. If any case differs, inspect the SVG viewport and PDF content streams before modifying renderer behavior.
