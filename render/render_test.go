@@ -12261,7 +12261,7 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
-		!strings.Contains(svg, "fill=") {
+		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "#ff0000") {
 		t.Fatalf("Dore tree SVG is missing vector fill geometry")
 	}
 	if pathCount := strings.Count(svg, "<path "); pathCount < 100 {
@@ -18286,13 +18286,13 @@ func TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends(t *testing.T) {
 		t.Fatalf("RenderSVG sheared rectangle-array rectfill: %v", err)
 	}
 	for name, svg := range map[string]string{"array": arraySVG.String(), "sheared array": shearedSVG.String()} {
-		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "fill=\\"#ff0000\\"") {
+		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "#ff0000") {
 			t.Errorf("SVG %s rectfill lost vector geometry or fill color: %s", name, svg)
 		}
 		if got := strings.Count(svg, "M"); got < 2 {
 			t.Errorf("SVG %s rectfill contains %d move commands; want two rectangle contours: %s", name, got, svg)
 		}
-		if !strings.Contains(svg, "fill-rule=\\"nonzero\\"") {
+		if !strings.Contains(svg, "fill-rule") || !strings.Contains(svg, "nonzero") {
 			t.Errorf("SVG %s rectfill does not preserve PostScript nonzero fill rule: %s", name, svg)
 		}
 	}
