@@ -1,3 +1,13 @@
+## Increment 4511 — combine extreme rectstroke factors without intermediate overflow (2026-12-26)
+
+- **Status:** IMPLEMENTED WITH REGRESSION TEST; LOCAL VALIDATION BLOCKED BY USER BUILD-CACHE DISK EXHAUSTION; GITHUB ACTIONS QUEUED.
+- Follow-up analysis found a remaining edge case in Increment 4510: even after normalizing the determinant, restoring the matrix scale before multiplying by line width could overflow although the final pen width was finite.
+- Compute the geometric-mean pen width from binary mantissas/exponents using `math.Frexp` and `math.Ldexp`, avoiding an unrepresentable standalone scale intermediate. Reject only when the final width is non-finite.
+- Added `TestRectStrokeManyWithMatrixCombinesExtremeScaleWithWidth`: matrix coefficients near `1.7e308` produce a geometric scale greater than `MaxFloat64`, while a `1e-308` line width yields a finite expected width near 2.404.
+- **Commits:** `9046f2e9377b6b4da52ea0a74ed3223b5396709a` (implementation), `f037308376b26f00799e411fae969478eb4e1045` (regression test).
+- **Validation:** the user's latest `go test ./... -json -timeout=300s` still stops during compilation because `E:\\go-build` has insufficient space (zero failed test cases). GitHub Actions run `51949954013` for the implementation commit is queued, not completed; do not claim CI success.
+- **Next:** obtain a completed CI result and restore local build-cache capacity; run focused graphics rectstroke tests, the full Go suite, and `go vet ./...`. Then resume SVG/PDF affine stroke fidelity; current geometric-mean scalar width remains approximate for anisotropic transforms and shear.
+
 ## Increment 4510 — stabilize rectstroke scale calculation for large finite matrices (2026-12-26)
 
 - **Status:** IMPLEMENTED WITH REGRESSION TEST; LOCAL VALIDATION BLOCKED BY BUILD-CACHE DISK EXHAUSTION.
