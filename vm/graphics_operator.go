@@ -1243,6 +1243,8 @@ func operatorImageMask(context *ExecutionContext) error {
 	}
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil { return err }
+	matrix, err = invertPostScriptImageMatrix(matrix)
+	if err != nil { return err }
 	if width > raster.DefaultMaxPixels/height {
 		return postScriptLanguageError(ErrLimitCheck, "imagemask dimensions exceed the raster pixel limit")
 	}
@@ -1853,6 +1855,8 @@ func matrixPointOperator(context *ExecutionContext, name string, delta, inverse 
 	y, yOK := numeric(yObject)
 	if !xOK || !yOK { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric coordinates", name)) }
 	matrix, _, err := matrixFromArray(matrixObject)
+	if err != nil { return err }
+	matrix, err = invertPostScriptImageMatrix(matrix)
 	if err != nil { return err }
 	if inverse {
 		matrix, err = inverseGraphicsMatrix(matrix)
