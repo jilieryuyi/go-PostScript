@@ -1766,3 +1766,7 @@ Increment 4565 strengthens the real affine EPS raster integration test with pixe
 ## Latest P0 increment — 2026-12-26
 
 Increment 4566 adds real-fixture vector geometry checks: the SVG red stroke path must contain multiple independent dash runs, the PDF stroke content must contain corresponding move/line subpaths, and both serializers must agree on the run count. The EPS fixture supplies a non-zero dash phase; the count assertion validates segmentation, not exact phase placement. Validation of these new assertions is pending. Next compare rendered vector output and investigate reproducible placement or clipping mismatches.
+
+## Latest regression correction — Increment 4567
+
+The affine dashed EPS test now expects the page-space transform produced after the output backend's vertical-axis conversion, and the parser corpus inventory test expects both repository-authored integration fixtures already listed in the manifest. These are test-expectation corrections only; no production code changed. Run focused tests, the full suite, and vet before treating the correction as validated. Once green, continue with independent rendered-reference comparison of SVG/PDF dash placement and clipping.
