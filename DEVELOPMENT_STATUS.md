@@ -3491,3 +3491,21 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `c0eadd191e889f7006860520d1edc5539f15c899`.
 - No production code changed.
 - **Validation:** pending focused and full Go tests on this HEAD.
+
+
+## Validation update — Increment 4405 (2026-12-26)
+
+- **Status:** full-suite validation passed, as reported by the user.
+- Command: `go test ./... -json -timeout=300s`.
+- **Validated HEAD:** `09504781e6678548017faf898900b5c9fe89c7ab`.
+- This confirms the Increment 4405 PDF image/SoftMask dictionary assertions and the preceding decoded RGB/alpha stream regression on that revision.
+
+## Increment 4406 — raster PDF page image placement matrix fidelity (2026-12-26)
+
+- **Status:** regression committed; validation pending.
+- Extend `TestBuildRasterPagesPDFStreamsPreserveRGBAndAlphaSamples` to build a 200×100 page with a 2×2 source raster at non-zero origin.
+- Resolve the page's actual `/Contents` reference and assert the exact content stream: save graphics state, apply the 200×100 image placement matrix, invoke `/Im1 Do`, and restore graphics state.
+- Assert the page MediaBox is 200×100 independently of the image XObject's 2×2 pixel dimensions.
+- **Commit:** `4ed1a9542f19d93a1afacc5a0b05991b9b86111a`.
+- No production code changed.
+- **Validation:** pending focused and full Go tests on the resulting HEAD.
