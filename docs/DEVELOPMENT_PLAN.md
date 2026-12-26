@@ -12296,7 +12296,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Record the user-reported full-suite pass for Increment 4714 (invalid custom Writer byte counts).
 - [x] Ensure `writeSVGDocumentWithViewport` returns a previously recorded writer failure even when a later paint event also fails validation.
 - [x] Add a regression where the SVG header write fails and a subsequent invalid text event would otherwise mask that I/O error with `ErrInvalidOptions`.
-- [ ] Run gofmt on `render/svg.go` and `render/render_test.go`.
-- [ ] Run focused `TestWriteSVGDocumentPreservesWriterErrorOverLaterValidationError` and related SVG writer tests.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported passing suite predates Increment 4715; no test result is claimed for this change.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt on `render/svg.go` and `render/render_test.go`, focused SVG writer tests, and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
