@@ -1,3 +1,14 @@
+## Increment 4225 — chunky RGB colorimage row-order parity across backends (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing Increment 4224.
+- Added `TestRenderEPSChunkyColorImageRowsAcrossBackends` using a real two-row EPS `colorimage` with interleaved (chunky) 8-bit RGB samples and six distinct primary/secondary-color pixels.
+- The test verifies the decoded raster PNG uses top-down row order, the SVG-embedded PNG retains PostScript image-space sample order under its image transform, and the PDF DeviceRGB FlateDecode stream preserves the exact source image-space bytes.
+- This complements the existing planar 8-bit and planar 1/2/4-bit multi-row tests by exercising the `false 3 colorimage` interleaved source path over multiple rows.
+- No renderer implementation change was made; this is missing source-driven cross-backend regression coverage.
+- Test commits: `9afe71cc10ad8960b566775a12237155c35e47a4` (test) and `5fb335c9b370c7b1f6385326b3639aac5fe8c487` (correct six-pixel fixture bytes after checking the RGB triplet boundaries).
+- **Validation:** the user's full-suite pass predates this new regression. The new focused test and the full suite have not been executed in the GitHub editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderEPSChunkyColorImageRowsAcrossBackends$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if the new fixture passes, continue with source-driven PostScript image edge cases (row padding and non-default Decode arrays) only where they are supported by the interpreter; if it fails, fix the underlying sample decoding or backend orientation rather than relaxing exact pixel assertions.
+
 ## Increment 4224 — correct multi-page PDF image-name assertions (2026-12-26)
 
 - Fixed the reported `TestRenderEPSDifferentImageResourcesAcrossShowPage` failure. The test incorrectly expected page two to use document-global `/Im2`; PDF XObject resource names are scoped to each page resource dictionary, so both pages may correctly use `/Im1`.
