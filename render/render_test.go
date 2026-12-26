@@ -16927,13 +16927,7 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Fatalf("PDF clip operations before image paint = %d; want 2", got)
 	}
-	var pdfMatrix [6]float64
-	found := false
-	for _, line := range strings.Split(pdf[:paint], "\n") {
-		if !strings.HasSuffix(line, " cm") { continue }
-		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err == nil && n == 6 { found = true }
-	}
-	if !found { t.Fatalf("PDF reflected image matrix missing: %s", pdf) }
+	pdfMatrix := accumulatedPDFMatrixBeforePaint(t, pdf[:paint])
 	if determinant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]; determinant >= -1e-9 {
 		t.Fatalf("PDF image matrix determinant = %v; want reflected (negative)", determinant)
 	}
@@ -16954,6 +16948,32 @@ func TestRenderVectorBackendsPreserveReflectedAffineNestedImageClips(t *testing.
 		if got != want { t.Errorf("SVG reflected image sample %d = %d; want %d", i, got, want) }
 	}
 }
+// accumulatedPDFMatrixBeforePaint composes every PDF cm operator in stream
+// order. The final image cm is local to the page/graphics CTM, unlike the
+// already-composed transform emitted on an SVG image element.
+func accumulatedPDFMatrixBeforePaint(t *testing.T, content string) [6]float64 {
+	t.Helper()
+	result := [6]float64{1, 0, 0, 1, 0, 0}
+	count := 0
+	for _, line := range strings.Split(content, "\n") {
+		if !strings.HasSuffix(line, " cm") { continue }
+		var next [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &next[0], &next[1], &next[2], &next[3], &next[4], &next[5]); err != nil || n != 6 { continue }
+		current := result
+		result = [6]float64{
+			current[0]*next[0] + current[2]*next[1],
+			current[1]*next[0] + current[3]*next[1],
+			current[0]*next[2] + current[2]*next[3],
+			current[1]*next[2] + current[3]*next[3],
+			current[0]*next[4] + current[2]*next[5] + current[4],
+			current[1]*next[4] + current[3]*next[5] + current[5],
+		}
+		count++
+	}
+	if count < 2 { t.Fatalf("PDF image content has %d cm operators before paint; want page and image transforms", count) }
+	return result
+}
+
 func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
 		"1 0.25 0.4 1 3 2 6 array astore concat\n" +
@@ -17028,20 +17048,7 @@ func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T)
 	if got := strings.Count(pdf[:paint], "W\nn\n") + strings.Count(pdf[:paint], "W*\nn\n"); got < 2 {
 		t.Errorf("PDF has %d clipping operations before image paint; want both nested clips", got)
 	}
-	var pdfMatrices [][6]float64
-	for _, line := range strings.Split(pdf[:paint], "\n") {
-		if !strings.HasSuffix(line, " cm") {
-			continue
-		}
-		var matrix [6]float64
-		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
-			pdfMatrices = append(pdfMatrices, matrix)
-		}
-	}
-	if len(pdfMatrices) == 0 {
-		t.Fatalf("PDF has no affine image matrix before paint: %s", pdf)
-	}
-	pdfMatrix := pdfMatrices[len(pdfMatrices)-1]
+	pdfMatrix := accumulatedPDFMatrixBeforePaint(t, pdf[:paint])
 	// PDF stores image-space basis vectors in sample-pixel units, whereas SVG
 	// keeps the normalized image-space basis. Their device-space transforms
 	// must therefore agree after scaling each basis vector by image size.
