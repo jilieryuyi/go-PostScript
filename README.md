@@ -545,3 +545,9 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; the previous user-reported full-suite pass predates this increment.
 - **Scope:** SVG path serialization preallocation only. Output path commands, numeric precision, and geometry semantics are unchanged. Benchmark results are required before claiming a measured performance improvement.
+
+
+## Increment 4717 — DOS EPS cross-backend paint assertions (2026-12-27)
+
+- Strengthened the existing all-backend DOS EPS integration test to assert actual red raster pixels in PNG/JPEG, native red vector paint and 8×8 viewBox in SVG, and red PDF fill plus 8×8 MediaBox.
+- Validation is pending on this increment; run the focused regression and full Go suite before treating it as verified.
