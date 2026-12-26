@@ -17753,3 +17753,5 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the fixture in the existing render integration test file.
 - Recorded prior user-reported full-suite pass; the new nested clipping assertions require a fresh focused and full test run.
 - No production renderer change was made in this increment; this is an observable-output regression expansion targeting remaining P0 behavior.
+
+- Follow-up correction: changed the nested SVG clip-chain assertion to match the literal XML attribute rather than a backslash-escaped quote. New test remains pending execution.
