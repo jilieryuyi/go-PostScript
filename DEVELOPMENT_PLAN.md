@@ -31336,3 +31336,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: FIXED TEST FIXTURE / VALIDATION PENDING.**
 - **Triage:** The failure was caused by incomplete test metadata, not by the fallback calculation under a valid parsed-document metadata contract. No production behavior was weakened to make the test pass.
+
+
+## 2026-12-27 — Increment 4748 effective raster bounds
+
+- [x] Re-triage the repeated user-reported failure in `TestDocumentRasterGeometryFallsBackForInvalidPageBounds`. The prior fixture correction was present on `main`, but the same error was reported again.
+- [x] Remove the fragile two-step sizing fallback. Add `rasterDimensionsForPage`, which overlays the already validated effective page/document bounds on a shallow `document.Info` copy before calling `RasterDimensionsAt`.
+- [x] Apply the same effective-bounds sizing path to full-document geometry, selected-page scale calculation, and page-surface cropping, preventing invalid page-local DSC metadata from being re-read during dimension inference.
+- [ ] Run the focused invalid-bounds regression, selected-page raster regressions, and full `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Note:** The user's repeated failure report is recorded as evidence that the previous fixture-only correction was insufficient in their tested checkout. The current code change addresses the production sizing path directly; no test pass is claimed.
