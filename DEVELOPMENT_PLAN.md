@@ -2287,3 +2287,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The test seeds all three retained paint snapshot collections, resets them, checks the current CTM remains unchanged, and verifies the next recorded vector paint uses the preserved global sequence.
 - **Status: COMMITTED; VALIDATION PENDING** on the new HEAD.
 - Next: run the focused reset lifecycle test and full suite; continue auditing page-boundary snapshot lifecycle only against concrete behavioral gaps.
+
+
+## Increment 4632 correction — dash snapshot test semantics (2026-12-27)
+
+- A subsequent full-suite run reported a failure in `TestPaintOperationsPreserveVectorPathSnapshots`: the test expected dash settings on a fill operation.
+- Root cause: dash state is recorded by `Stroke`; the fill snapshot intentionally does not carry stroke dash settings. The implementation was not shown to be defective by this failure.
+- Corrected the regression by separating it into `TestPaintOperationsPreserveVectorDashSnapshots`, which creates a dashed path and calls `Stroke` before asserting pattern/phase recording and detached slice ownership.
+- The earlier user-reported pass is superseded by this later failure. **Increment 4632 validation: PENDING** until a full suite passes with the corrected test.
