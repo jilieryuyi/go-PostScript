@@ -17649,3 +17649,11 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the cross-`showpage` current-path integration test to JPEG output: decode both encoded pages, require the first page to remain white, and require non-white stroke pixels on the second page.
 - Increment 4638 commit: `b8fe7b3e54d9d0a20bf42821047a196c2107704b`.
 - **Increment 4638 validation: pending** a test run against this commit.
+
+
+## 2026-12-27 — Increment 4638 validation and Increment 4639
+
+- User reports `go test ./... -json -timeout=300s` passes with JPEG current-path assertions included. Marked Increment 4638 completed on that user-reported result; no independent test execution is claimed.
+- Added a two-page SVG integration regression that interleaves vector path, text, image, and vector path again on each page. It parses XML element order and checks page-specific glyphs to guard the merged operation sequence and page-local delivery.
+- Increment 4639 commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
+- **Increment 4639 validation: pending** a test run against this commit.
