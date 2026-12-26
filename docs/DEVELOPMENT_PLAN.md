@@ -11831,3 +11831,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Evaluate rendered pixel output against a stable expected image or additional independent renderer once the first Poppler-backed run exposes any backend differences.
 - **Implementation commits:** `b74a9b8f88a69056405ce1b80346447283e3a0b4`, `e894dbed6213d358f667db1d94a82964e1c55109`, `b2907c26d63c1be8237c2c93c4d137f7286f6602`, `d58ed0080dc38f6cefe66b890a61308b1544dfd8` (import formatting).
 - **Validation:** source and CI configuration were reviewed through GitHub. This editing environment cannot execute Go or Poppler; no local test pass is claimed.
+
+
+## Increment 4555 — correct affine matrix expectation in PDF regression (2026-12-27)
+
+- [x] Fix `TestRenderPDFEPSAffineDashedStrokePreservesNestedClipChain`: its previous assertion compared the emitted PDF matrix to the raw PostScript CTM, overlooking the page's initial Y-axis inversion.
+- [x] Assert the actual composed matrix emitted by the backend: source `[2 0.5 0.25 1 4 3]` composed with the page transform becomes `[2 -0.5 0.25 -1 4 57]` for the 80×60 EPS page.
+- [x] Keep the regression strict: it still checks the actual serialized matrix and the ordering of page transform, affine transform, both clips, and stroke.
+- [ ] Re-run the focused failing test and the full `go test ./... -json -timeout=300s` after this fix. No execution result is available from the GitHub file-editing environment.
+- **Fix commit:** `606e0f8fda22e23e68c9bb2573ab6ad197895e60`.
+- **Validation:** derived the expected matrix from the exact PDF operator sequence supplied in the failing test output; repository test execution remains pending.
