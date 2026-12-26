@@ -1786,3 +1786,7 @@ Increment 4570 adds end-to-end `setdash` phase equivalence checks through the Po
 ## Latest P0 increment — 2026-12-26
 
 Increment 4571 corrects the dash phase geometry test oracle: exact structural checks are retained, while floating-point coordinates use a (1e-9) absolute tolerance. The observed boundary discrepancy was (7.000000000000001) versus (7), not a demonstrated rendering defect. Validation is pending. Review any remaining failures after rerunning the complete suite.
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4572 adds exact geometry coverage for odd-length PostScript dash arrays. The test checks that `[2 1 3]` repeats as `[2 1 3 2 1 3]` and yields six expected on-runs over a 24-unit path. No production code changed. Validation is pending; the local checkout must first be synchronized to the current main revision.
