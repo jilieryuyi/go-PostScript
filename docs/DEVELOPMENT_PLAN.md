@@ -12048,5 +12048,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w graphics/state_test.go`.
 - [ ] Run `go test ./graphics -run '^TestAffineMiterVector(IsInvariantToSegmentScale|DegenerateAndNearReversal)$' -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: TEST ADDED / VALIDATION PENDING.** GitHub editing tools do not provide a Go runtime. The previously user-reported passing full suite applies to the preceding revision, not this new test.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this test.
+- **Status: COMPLETED (user-reported full-suite validation).** The Go test process was not independently executed through the GitHub editing connection.
 
+
+## Increment 4553 — inclusive affine miter-limit boundary
+
+- [x] Add a focused raster regression for a right-angle join whose miter ratio is exactly `sqrt(2)`.
+- [x] Verify the miter is retained when `MiterLimit == sqrt(2)` and bevel fallback occurs one representable float below that threshold.
+- [x] Assert an observable pixel in the miter tip that is outside the bevel wedge.
+- [ ] Run `gofmt -w graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^TestMiterLimitComparisonIsInclusiveAtExactRatio$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass predates this increment; no result is claimed for the new boundary test.
