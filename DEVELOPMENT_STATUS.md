@@ -2770,3 +2770,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Found that `cmd/gops` used `RenderPNGPages`, `RenderJPEGPages`, and `RenderSVGPages` for non-PDF output, then discarded unselected pages in the CLI. This defeated the selective raster renderer's MaxPixels and allocation benefits for normal CLI use.
 - Updated the CLI to parse page count from DSC metadata, call `RenderPNGPageSelection`, `RenderJPEGPageSelection`, and `RenderSVGPageSelection`, and preserve original page numbers in multi-file output names. Added a regression where selecting a small distant page succeeds despite an unselected 12,000×12,000 page that would exceed the default raster pixel limit if rendered.
 - The previous full-suite pass is user-reported. This increment's changes have not yet been run; gofmt and full tests are required.
+
+
+## Increment 4314 — preserve full-render raster scale in selected pages (2026-12-26)
+
+- The user reports a regression in `TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins/page_1`: selected PNG bytes differ from the corresponding full-render page.
+- Root cause: selected rendering derived its interpreter CTM scale from selected pages only, while full rendering derives one shared CTM from all document pages. Fractional page origins therefore used a different device-space sampling phase.
+- Restore the document-wide `pageRasterScale` for selected rendering, while retaining `expandedPageBoundsForSelection` and raster-grid alignment so the allocated interpreter canvas remains limited to selected page boxes.
+- Revalidate both fractional-origin byte parity and the distant-page `MaxPixels` regression. This change has not been run in a Go environment.

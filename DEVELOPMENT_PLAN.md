@@ -21,3 +21,10 @@
 - Keep original page numbers when naming multi-output files, and validate selected count against DSC page metadata before rendering.
 - Regression: selecting a small remote page must succeed when an unselected page would exceed the default raster pixel limit.
 - Acceptance: focused CLI tests and full Go test suite.
+
+
+## Increment 4314 — selected-page raster lattice parity
+
+- Selected raster execution must use the same document-wide CTM scale as full-document execution; per-selection scaling changes sampling phase for fractional page origins.
+- Continue restricting allocated surface bounds to selected page boxes and align them to the full document raster grid.
+- Regression acceptance: `TestSelectedRasterAndSVGPagesMatchFullRenderWithFractionalPageOrigins` passes byte-for-byte, and `TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes` still succeeds under its tight MaxPixels budget.
