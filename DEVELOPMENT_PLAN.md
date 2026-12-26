@@ -1,4 +1,4 @@
-## Increment 4676 — preserve native cubic dash gaps at affine closed seams (2026-12-27)
+## Increment 4677 — preserve closed native cubic topology with zero-length dash gaps (2026-12-27)\n\n- Add a direct native-geometry regression for a closed cubic contour dashed with a positive on interval and zero-length off entries.\n- Require zero-length gaps to remain continuous without splitting the run, preserve the closed flag, and retain both cubic pieces and the explicit closing line.\n- Verify the seam vertex remains unique in the returned point list.\n- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.\n\n## Increment 4676 — preserve native cubic dash gaps at affine closed seams (2026-12-27)
 
 - Add a negative seam-topology regression for a genuinely curved, single-cubic closed contour under a sheared CTM.
 - Arrange the dash phase and perimeter so the path origin lies inside an off interval on both sides; require the first and last visible runs to remain separate and neither to terminate at the seam.
