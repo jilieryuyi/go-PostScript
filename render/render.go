@@ -187,13 +187,18 @@ func renderWithPageDeliveryBounds(data []byte, options Options, pageHandler func
 // A final undelivered page is included when it contains visible pixels; if the
 // program never calls showpage, its final surface is returned as the sole page.
 func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info, error) {
-	if err := validateRenderOptions(options); err != nil {
-		return nil, document.Info{}, err
-	}
+	return renderPagesSelected(data, options, "")
+}
+
+// renderPagesSelected snapshots only pages requested by selection. The
+// interpreter still executes every page to preserve PostScript state and
+// showpage semantics, but skipped pages allocate no page-local raster surface.
+func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.Surface, document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil { return nil, document.Info{}, err }
+	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
 	metadata, err := document.Parse(data)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return nil, metadata, err }
 	documentBounds, ok := metadata.PageBounds()
 	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
 		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
@@ -201,41 +206,40 @@ func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info
 	}
 	surfaceBounds := expandedPageBounds(metadata, documentBounds)
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
-	if err != nil {
-		return nil, metadata, err
-	}
+	if err != nil { return nil, metadata, err }
 
 	var pages []*raster.Surface
+	deliveredPages := 0
 	surface, info, _, err := renderWithPageDeliveryBounds(data, options, func(state *graphics.State) error {
+		pageIndex := deliveredPages
+		deliveredPages++
 		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
-		pageBounds, found := metadata.PageBoundsAt(len(pages))
-		if !found {
-			pageBounds = documentBounds
+		if selection.contains(pageIndex) {
+			pageBounds, found := metadata.PageBoundsAt(pageIndex)
+			if !found { pageBounds = documentBounds }
+			snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, pageIndex, scaleX, scaleY)
+			if snapshotErr != nil { return snapshotErr }
+			pages = append(pages, snapshot)
 		}
-		snapshot, snapshotErr := clonePageSurface(state.Surface(), surfaceBounds, pageBounds, metadata, options, len(pages), scaleX, scaleY)
-		if snapshotErr != nil {
-			return snapshotErr
-		}
-		pages = append(pages, snapshot)
 		state.Surface().Fill(color.Transparent)
 		return nil
 	}, true)
-	if err != nil {
-		return nil, info, err
-	}
-	if len(pages) == 0 || hasVisiblePixels(surface) {
-		pageBounds, found := metadata.PageBoundsAt(len(pages))
-		if !found {
-			pageBounds = documentBounds
+	if err != nil { return nil, info, err }
+	finalPage := deliveredPages
+	hasFinalPage := len(pages)==0 || hasVisiblePixels(surface)
+	if hasFinalPage {
+		deliveredPages++
+		if selection.contains(finalPage) {
+			pageBounds, found := metadata.PageBoundsAt(finalPage)
+			if !found { pageBounds = documentBounds }
+			snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, finalPage, scaleX, scaleY)
+			if snapshotErr != nil { return nil, info, snapshotErr }
+			pages = append(pages, snapshot)
 		}
-		snapshot, snapshotErr := clonePageSurface(surface, surfaceBounds, pageBounds, metadata, options, len(pages), scaleX, scaleY)
-		if snapshotErr != nil {
-			return nil, info, snapshotErr
-		}
-		pages = append(pages, snapshot)
 	}
+	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
 	info.Pages = len(pages)
 	return pages, info, nil
 }
