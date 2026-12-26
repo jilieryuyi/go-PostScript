@@ -11598,3 +11598,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** code committed; Go tests were not executable in this GitHub editing session.
 - **Commit:** `941ade7ba2a9a1c9c5a4115432429282807d65bd`.
 - **Next:** run the focused short-write test and full suite, then continue measured multi-page PDF resource-memory optimization.
+
+
+### Increment 4324 — make PNG short-write detection sticky
+
+- [x] Revisit Increment 4323 after the user confirmed `RenderPNG` still returned nil for a short-writing destination.
+- [x] Change the PNG destination adapter to retain a short-write flag independently of the encoder's returned error.
+- [x] After `png.Encode` returns, report `io.ErrShortWrite` if any destination write returned a short count with nil error, even if an encoder path swallowed that write error.
+- [x] Keep explicit encoder/writer errors as the primary returned error and preserve the existing render-level regression test.
+- [ ] Run `go test ./render -run TestRenderRasterBackendsReportShortWrites -count=1` and `go test ./... -json -timeout=300s` in a Go-enabled checkout.
+- **Validation:** source committed; execution of Go tests remains pending.
+- **Commit:** `bdc1d4109c9b3abb66b5a2b017745e7883d3eb00`.
