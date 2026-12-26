@@ -24117,3 +24117,99 @@ func BenchmarkWriteSVGPNGDataURI(b *testing.B) {
 		}
 	})
 }
+
+func TestRenderPageTrailerBoundsAtEndAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: -10 -10 40 50
+%%HiResBoundingBox: -10 -10 40 50
+%%EndComments
+%%Page: first 1
+%%PageBoundingBox: (atend)
+%%PageHiResBoundingBox: (atend)
+1 0 0 setrgbcolor
+newpath -2.5 -1.5 moveto 7.5 -1.5 lineto 7.5 8.5 lineto -2.5 8.5 lineto closepath fill
+showpage
+%%PageTrailer
+%%PageBoundingBox: -3 -2 8 9
+%%PageHiResBoundingBox: -2.5 -1.5 7.5 8.5
+%%Page: second 2
+%%PageBoundingBox: (atend)
+%%PageHiResBoundingBox: (atend)
+0 0 1 setrgbcolor
+newpath 20.25 30.5 moveto 32.75 30.5 lineto 32.75 42.5 lineto 20.25 42.5 lineto closepath fill
+showpage
+%%PageTrailer
+%%PageBoundingBox: 20 30 33 43
+%%PageHiResBoundingBox: 20.25 30.5 32.75 42.5
+%%Trailer
+%%EOF
+`)
+	metadata, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("document.Parse: %v", err)
+	}
+	wantBounds := []document.Box{
+		{LLX: -2.5, LLY: -1.5, URX: 7.5, URY: 8.5},
+		{LLX: 20.25, LLY: 30.5, URX: 32.75, URY: 42.5},
+	}
+	for index, want := range wantBounds {
+		got, ok := metadata.PageBoundsAt(index)
+		if !ok || got != want {
+			t.Fatalf("page %d bounds = %+v, %t; want %+v", index+1, got, ok, want)
+		}
+	}
+
+	rasterPages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages: %v", err)
+	}
+	wantSizes := []image.Point{{X: 10, Y: 10}, {X: 13, Y: 12}}
+	wantColors := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+	if info.Pages != 2 || len(rasterPages) != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(rasterPages), info.Pages)
+	}
+	for index, page := range rasterPages {
+		if got := page.Bounds().Size(); got != wantSizes[index] {
+			t.Errorf("raster page %d size = %v; want %v", index+1, got, wantSizes[index])
+			continue
+		}
+		if got := page.RGBA().RGBAAt(page.Bounds().Dx()/2, page.Bounds().Dy()/2); got != wantColors[index] {
+			t.Errorf("raster page %d center pixel = %+v; want %+v", index+1, got, wantColors[index])
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if svgInfo.Pages != 2 || len(svgPages) != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	for index, page := range svgPages {
+		output := string(page)
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Fatalf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+		if !strings.Contains(output, `viewBox="0 0 `+strconv.FormatFloat(wantBounds[index].Width(), 'f', -1, 64)+` `+strconv.FormatFloat(wantBounds[index].Height(), 'f', -1, 64)+`"`) {
+			t.Errorf("SVG page %d does not use its deferred HiRes bounds: %s", index+1, output)
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	for _, mediaBox := range []string{
+		"/MediaBox [0 0 10.000000 10.000000]",
+		"/MediaBox [0 0 12.500000 12.000000]",
+	} {
+		if !strings.Contains(pdf.String(), mediaBox) {
+			t.Errorf("PDF is missing page-trailer MediaBox %q", mediaBox)
+		}
+	}
+}
