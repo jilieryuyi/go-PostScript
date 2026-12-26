@@ -17781,8 +17781,8 @@ func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
 					}
 					pages[pageIndex] = pdfVectorPage{
 						content: []byte("/Im001 Do\n"),
-						width:   width,
-						height:  height,
+						width:   float64(width),
+						height:  float64(height),
 						images: []pdfImageResource{{
 							Name: "Im001", Width: width, Height: height,
 							RGB: samples, ColorSpace: graphics.ImageColorSpaceRGB,
