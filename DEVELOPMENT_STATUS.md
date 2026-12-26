@@ -3254,3 +3254,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** committed; awaiting user test run.
 - A second run still reports `vector=-1` and `text=-1` even though the diagnostic stream visibly includes the `f` and `BT` PDF operators. To eliminate newline and whitespace assumptions entirely, both assertions now search for the distinctive tokens `f`, `/Im1 Do`, and `BT` directly, then compare their byte offsets.
 - No production renderer changes were made. Full test suite status remains unverified after this commit.
+
+## Increment 4373 — DSC declared count under-reporting coverage (2026-12-26)
+
+- **Status:** regression test committed; awaiting execution.
+- The user reported the complete suite passing after Increment 4372.
+- Added a fixture whose DSC header declares one page and has two `%%Page` sections, while the PostScript execution actually delivers three pages (two `showpage` calls plus a painted final page).
+- The test verifies `document.Parse` retains the declared DSC count and page-section metadata, while raster, PNG, JPEG, SVG, and PDF APIs report the three actual output pages. Page 3 selection is checked for all encoded formats and its content is isolated from pages 1 and 2.
+- No production code changed; this increment probes whether metadata counts accidentally cap execution-derived page output. Full-suite validation is pending.
