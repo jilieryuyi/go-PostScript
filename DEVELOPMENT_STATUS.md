@@ -3758,3 +3758,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Covers exact pixel edges, fractional expansion, negative absolute origins, invalid geometry, and integer-coordinate overflow rejection.
 - Test commit: `a96ff14757968c46f9f908e4657b2c9c319bf52f`; corrected fractional expectation commit: `32b394ed2ead57be45f62815233f8eee68dfba12`.
 - The user's full-suite pass applies to Increment 4534, not these new regressions. Focused/full tests and `go vet ./...` remain pending.
+
+## Validation update — Increment 4535
+
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+- User reports `go test ./... -json -timeout=300s` passed after the device-bound rounding and invalid-geometry regression tests were committed.
+- This is user-reported; no independent Go test or vet run was performed in this GitHub-only session.
+
+## Increment 4536 — compact selected raster canvas pixel-budget boundary
+
+- **Status: REGRESSION TEST COMMITTED; VALIDATION PENDING.**
+- Added `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary` to `render/render_test.go`.
+- Tests exact compact-canvas pixel budget success, expected selected dimensions, and `raster.ErrImageTooLarge` one pixel below the limit while the full document canvas exceeds the budget.
+- Commit: `f24cb5d0ca214c4a2ac70ab8e07525ad37095399`.
+- The user's full-suite pass applies to the parent revision (Increment 4535), not this new test. Focused/full tests and `go vet ./...` remain pending.
