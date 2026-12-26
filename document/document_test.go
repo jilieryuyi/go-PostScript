@@ -773,3 +773,34 @@ func TestParseDSCRejectsUnbalancedEmbeddedDocumentSections(t *testing.T) {
 		})
 	}
 }
+
+
+func TestExtractPostScriptSupportsOutOfOrderDOSSections(t *testing.T) {
+	wmf := []byte("WMF preview bytes")
+	tiff := []byte("TIFF preview bytes")
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 12 12\\nshowpage\\n")
+
+	wmfOffset := uint32(dosEPSHeaderSize)
+	tiffOffset := wmfOffset + uint32(len(wmf))
+	psOffset := tiffOffset + uint32(len(tiff))
+	data := make([]byte, int(psOffset)+len(ps))
+	binary.LittleEndian.PutUint32(data[0:4], dosEPSMagic)
+	binary.LittleEndian.PutUint32(data[4:8], psOffset)
+	binary.LittleEndian.PutUint32(data[8:12], uint32(len(ps)))
+	binary.LittleEndian.PutUint32(data[12:16], wmfOffset)
+	binary.LittleEndian.PutUint32(data[16:20], uint32(len(wmf)))
+	binary.LittleEndian.PutUint32(data[20:24], tiffOffset)
+	binary.LittleEndian.PutUint32(data[24:28], uint32(len(tiff)))
+	copy(data[int(wmfOffset):], wmf)
+	copy(data[int(tiffOffset):], tiff)
+	copy(data[int(psOffset):], ps)
+	setDOSChecksum(data)
+
+	got, err := ExtractPostScript(data)
+	if err != nil {
+		t.Fatalf("ExtractPostScript() with previews before PostScript: %v", err)
+	}
+	if string(got) != string(ps) {
+		t.Fatalf("ExtractPostScript() = %q, want only embedded PostScript %q", got, ps)
+	}
+}
