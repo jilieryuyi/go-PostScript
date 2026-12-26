@@ -3,7 +3,7 @@
 - Added regression coverage for array-form rectstroke with negative dimensions, optional matrix, and an outer affine CTM (shear and rotation).
 - Compares raster pixels and vector path coordinates in SVG/PDF against normalized positive-rectangle equivalents.
 - User-reported full Go suite passed before this test-only increment; no local execution in this editing environment.
-- Commit: pending.
+- Commit: `cf1ae6101b21e75c63247328a5618bb505abc123` (`test(render): cover rectstroke array affine geometry`).
 
 ## 2026-12-26 — Increment 4477: stage RectStrokeMany path atomically
 
