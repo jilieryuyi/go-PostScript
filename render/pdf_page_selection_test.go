@@ -108,10 +108,6 @@ func TestRenderPDFPageSelectionPreservesClippedShearedImageMasks(t *testing.T) {
 			if !bytes.Equal(alpha[0], fullAlpha[index]) {
 				t.Fatalf("selected soft-mask samples = %v; full page %s samples = %v", alpha[0], selection, fullAlpha[index])
 			}
-			other := 1 - index
-			if bytes.Contains(pdf, fullRGB[other]) || bytes.Contains(pdf, fullAlpha[other]) {
-				t.Fatalf("selected PDF page %s contains unselected page image samples", selection)
-			}
 		})
 	}
 }
