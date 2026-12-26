@@ -1,3 +1,12 @@
+## Increment 4268 — one-bit chunky DeviceRGB Decode across backends (2026-12-26)
+
+- **Status:** CROSS-BACKEND REGRESSION TEST COMMITTED; VALIDATION PENDING.
+- Added `TestRenderEPSLevelTwoOneBitChunkyRGBDecodeAcrossBackends` for a 2×2 Level 2 DeviceRGB image with one-bit samples, per-component fractional Decode pairs, and byte-aligned rows containing six data bits plus two padding bits.
+- Exact assertions cover PNG pixels, SVG embedded source-space PNG pixels, and decoded PDF DeviceRGB samples.
+- Test commit: `29056bc9cb37add63e0b7fbae8e390bd3e6c30fc`.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w render/render_test.go`, the focused test, then `go test ./... -json -timeout=300s`.
+- **Next:** inspect any failure at the source-sample level before changing production code.
+
 ## Increment 4231 — explicitly bypass deferred attribution for malformed nil markers (2026-12-26)
 
 - **Status:** NIL-MARKER ERROR ATTRIBUTION ISOLATED; LOCAL EXECUTION PENDING.
