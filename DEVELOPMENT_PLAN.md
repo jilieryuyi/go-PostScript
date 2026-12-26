@@ -2166,3 +2166,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user reports `go test ./... -json -timeout=300s` passes on the prior HEAD `f366baf7c140d0ca43122ac14e1810c8ca488ead`, validating Increment 4621.
 - **Status: IMPLEMENTED; VALIDATION PENDING** for the newly added Increment 4622 test.
 - Next: validate this regression, then deepen cross-backend image-mask sample/polarity parity and add explicit reflected transparent RGB-image coverage.
+
+
+## Increment 4623 — inverse-polarity reflected imagemask clipping
+
+- Added `TestRenderEPSReflectedShearedInverseImageMaskPreservesClipAcrossBackends`, the inverse-polarity companion to Increment 4622. It uses the same negative-determinant reflected/sheared transform and active clip, changing only the imagemask polarity from `true` to `false`.
+- The companion independently checks PNG opaque/transparent output and painted color, SVG clip-path plus embedded alpha-bearing PNG, and PDF clipping order plus grayscale soft-mask resources.
+- User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `7b1648a61434a81d89a5a7d5c9103c008f887ba1`, validating Increment 4622.
+- **Status: IMPLEMENTED; VALIDATION PENDING** for Increment 4623.
+- Next: verify both mask polarities on current HEAD; then add exact alpha sample/polarity assertions for PDF soft-mask streams and compare PNG/SVG decoded alpha maps.
