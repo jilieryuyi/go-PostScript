@@ -584,3 +584,11 @@
 - Check the exact integer unpremultiplication rounding used by the PDF serializer, so the test protects byte-for-byte stream fidelity rather than approximate visual similarity.
 - No production behavior change unless the regression reveals a serializer defect.
 - **Validation baseline:** user reports `go test ./... -json -timeout=300s` passed on `main` revision `0e9eaca28aab74805f8743d4639d78c6116e69fa`. The Increment 4404 test update is committed afterward and requires a fresh focused and full-suite run.
+
+
+## Increment 4405 — PDF image and soft-mask dimension dictionary integrity
+
+- Extend the decoded-stream regression to verify both the DeviceRGB image XObject and DeviceGray SoftMask declare the exact 2×2 dimensions and 8-bit sample depth matching their decoded payloads.
+- Use a non-zero source raster origin to ensure PDF XObject dimensions describe the compact image extent, not its device-space origin.
+- Record and guard the integer unpremultiplication behavior in the decoded RGB samples.
+- No production change unless these serializer contract assertions expose a mismatch.
