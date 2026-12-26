@@ -1431,5 +1431,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Added `TestRenderVectorPagesUseFractionalNegativeHiResBounds` to the existing render integration test file.
 - The fixture declares a document-level 10×10 HiRes canvas, a broader integer page box, and a fractional negative-origin `PageHiResBoundingBox`. This verifies that the page-local HiRes box takes precedence over the integer page box.
 - SVG assertions check the fractional viewport dimensions and translation. PDF assertions check the fractional `/MediaBox` and page-normalization CTM, exercising both size and origin rather than only container validity.
-- **Status: COMMITTED; VALIDATION PENDING.** This GitHub editing session cannot execute Go tests locally. Run the focused test and full suite on this exact `main` revision before treating the assertions as verified.
+- **Status: USER-REPORTED TEST PASS.** The user reports `go test ./... -json -timeout=300s` passed after this regression was committed. This result is attributed to the user's local run; `go vet ./...` and independent visual checks remain unverified.
 - Next: validate the focused vector geometry regression; then continue with page-local HiRes bounds under explicit DPI/size and selected-page rendering across vector backends.
+
+
+## Increment 4531 — selected vector pages retain fractional negative HiRes geometry
+
+- Added `TestSelectedVectorPagesPreserveFractionalNegativeHiResGeometry` to `render/render_test.go`.
+- The fixture selects page 2 from a two-page document where page 2 has a fractional negative-origin `PageHiResBoundingBox` that overrides its integer `PageBoundingBox`.
+- SVG selection is compared byte-for-byte with page 2 of the full SVG render and checks its fractional viewport.
+- PDF selection is checked for a single page and the fractional `/MediaBox`; its page content stream is compared with page 2 of the full PDF, ensuring selection does not alter page normalization or paint content.
+- **Status: COMMITTED; VALIDATION PENDING.** The preceding user-reported full-suite pass predates this new regression. This GitHub-only session cannot execute Go tests locally.
+- Next: run the focused regression, full suite, and `go vet ./...`; then investigate any discrepancy using the serialized SVG/PDF output rather than weakening geometry assertions.
