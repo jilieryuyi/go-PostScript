@@ -11618,3 +11618,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Confirm existing benchmarks already cover repeated versus unique multi-page image resources, large image payloads, shared/unique fonts and CMAPs, and combined resources; avoid duplicating benchmark coverage.
 - [ ] Obtain fresh benchmark output from a Go-enabled checkout before changing serializer buffering or validation strategy.
 - **Next:** run `go test ./render -run '^$' -bench 'Benchmark(RenderPDFMultipageImageResources|BuildVectorPagesPDFCombinedResources|BuildVectorPagesPDFFontResources|BuildVectorPagesPDFImageResourceIndex)$' -benchmem -count=3`; use allocs/op, B/op, and PDF bytes/op to select a measurable optimization.
+
+
+### Increment 4326 — preallocate per-page PDF resource references
+
+- [x] Preallocate each page's font-reference slice from its known font count.
+- [x] Compute alpha resource keys once and preallocate the page-local alpha-reference slice to the exact key count.
+- [x] Preallocate page-local image references from the page image count.
+- [x] Keep canonical image/font payload ownership in the existing shared object indexes; this change only removes append-growth reallocations for page-local reference metadata.
+- [ ] Run focused PDF resource-sharing tests and the full Go suite after this source change.
+- [ ] Measure existing PDF resource benchmarks with `-benchmem -count=3` to quantify allocation impact.
+- **Validation:** implementation committed; post-change Go tests and benchmarks are pending.
+- **Commit:** `8c4d1d5c4f3a65c8e8439f75917ae2432312545d`.
