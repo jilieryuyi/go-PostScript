@@ -2210,3 +2210,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Expected samples continue to be derived from the stored RGBA pixels through `color.NRGBAModel`, so comparisons account for Go's premultiplied RGBA storage and its actual round-trip precision rather than assuming the original unassociated values survive exactly.
 - The reported package compile failure occurred on parent HEAD `c4436a709876a0040845402007b7bb389d1b6948`; this correction is committed afterward.
 - **Status: FIX COMMITTED; VALIDATION PENDING**. Re-run the focused regression and full suite before treating Increment 4626 as validated.
+
+
+## Increment 4628 — make fixture type explicit and diagnose repeated compile report
+
+- Changed the fixture declaration to the explicit static type `var pixels *image.RGBA = image.NewRGBA(...)`; the assignment to `graphics.ImageOperation.Pixels` can no longer depend on inference or an accidentally retained NRGBA declaration.
+- Re-read the current `main` source at HEAD `ea5f8a6d6c50530ae5367708fc5e1f08d5a480db`: line 5280 already declared `image.NewRGBA`, while the reported error says the compiler saw `*image.NRGBA`. This means the repeated report does not match the source at that HEAD (most likely an older local checkout or a different uncommitted copy); the report alone cannot establish that the explicit RGBA correction failed.
+- **Status: EXPLICIT-TYPE FIX COMMITTED; VALIDATION PENDING**. Confirm the test is run against the new main revision before diagnosing any subsequent failure.
