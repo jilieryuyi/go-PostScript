@@ -4891,3 +4891,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Expanded the inverse-mapped per-pixel oracle to all three PostScript cap styles (butt, round, square) across non-uniform scale, shear, and reflected shear.
 - This adds exact endpoint-footprint checks to the prior width/side-boundary checks.
 - **Status: COMMITTED; VALIDATION PENDING.** The previously reported full-suite pass predates both new oracle increments.
+
+
+## Increment 4711 — DOS EPS end-to-end backend coverage
+
+- Added a DOS EPS fixture builder and a regression that exercises the PNG, JPEG, SVG, and PDF public render entry points from the same binary EPS container.
+- Checks EPS classification in returned metadata, raster output dimensions, SVG document output, and PDF file signature.
+- Validation pending: gofmt, focused regression, full Go test suite, and go vet.
