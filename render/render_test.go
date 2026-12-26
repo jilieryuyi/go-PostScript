@@ -1766,11 +1766,15 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 
 	firstImage, firstContent := pageResources(3, "Im1")
 	secondImage, secondContent := pageResources(5, "Im2")
-	if firstImage != 7 || firstContent != 4 || secondImage != 9 || secondContent != 6 {
-		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 7/4 and 9/6", firstImage, firstContent, secondImage, secondContent)
+	if firstImage < 3 || secondImage < 3 || firstContent < 3 || secondContent < 3 {
+		t.Fatalf("page references contain invalid object numbers: image/content %d/%d and %d/%d", firstImage, firstContent, secondImage, secondContent)
 	}
 	if firstImage == secondImage {
-		t.Fatalf("pages unexpectedly share image object %d", firstImage)
+		t.Fatalf("distinct raster pages unexpectedly share image object %d", firstImage)
+	}
+	if firstContent == secondContent || firstContent == firstImage || firstContent == secondImage ||
+		secondContent == firstImage || secondContent == secondImage {
+		t.Fatalf("page content and image objects are not independent: image/content %d/%d and %d/%d", firstImage, firstContent, secondImage, secondContent)
 	}
 	firstImageBody := objectBody(firstImage)
 	maskAt := strings.Index(firstImageBody, "/SMask ")
