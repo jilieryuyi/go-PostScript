@@ -153,3 +153,37 @@ func TestSurfaceEncodingRejectsInvalidPixelStorage(t *testing.T) {
 		})
 	}
 }
+
+func TestSurfaceFillIgnoresInvalidPixelStorage(t *testing.T) {
+	tests := []struct {
+		name   string
+		pixels *image.RGBA
+	}{
+		{
+			name: "undersized stride",
+			pixels: &image.RGBA{
+				Pix:    []byte{1, 2, 3, 4},
+				Stride: 3,
+				Rect:   image.Rect(0, 0, 1, 1),
+			},
+		},
+		{
+			name: "truncated storage",
+			pixels: &image.RGBA{
+				Pix:    []byte{1, 2, 3, 4},
+				Stride: 8,
+				Rect:   image.Rect(0, 0, 2, 1),
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			before := append([]byte(nil), tt.pixels.Pix...)
+			surface := &Surface{image: tt.pixels}
+			surface.Fill(color.White)
+			if !bytes.Equal(tt.pixels.Pix, before) {
+				t.Fatalf("Fill modified invalid pixel storage: got %v, want %v", tt.pixels.Pix, before)
+			}
+		})
+	}
+}
