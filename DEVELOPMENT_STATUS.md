@@ -3083,3 +3083,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The existing `graphics.State.ClipRect` implementation already checks finite operands, endpoint sums, and all four CTM-transformed corners before appending a clip region. This increment locks down that atomic validation contract rather than changing stable production code without evidence of a defect.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed before these tests were added. The new tests require focused execution and a subsequent full-suite run.
 - **Next:** verify whether `rectclip` errors leave the VM graphics-state stack and current path unchanged when nested under `gsave`; then add equivalent finite-number overflow tests for `rectfill`/ `rectstroke` only where shared helper behavior is not already covered.
+
+
+## Increment 4347 — make rectangle painting validation atomic (2026-12-26)
+
+- **Status:** IMPLEMENTATION, REGRESSION TEST, AND PLAN COMMITTED; local execution of the new test is not available in this session.
+- Added a shared `transformedRectCorners` validator in `graphics.State`. It validates finite rectangle operands, finite endpoint sums, and all four CTM-transformed corners before callers mutate graphics state.
+- Reused the validator in `ClipRect`, `RectFill`, and `RectStroke` to keep their coordinate validation consistent.
+- Fixed a concrete failure mode in `RectFill` and `RectStroke`: a CTM overflow on a later vertex previously could occur after `NewPath` had already discarded the caller's current path. The methods now reject the rectangle before path mutation.
+- Added `TestRectFillAndStrokeRejectTransformedOverflowWithoutMutatingPath`, covering both operators, retained path, unchanged paint-operation count, and no raster paint on failure.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been run here; do not treat the earlier result as validation of this commit.
+- **Next:** review VM `rectfill`/`rectstroke` operand-stack behavior on graphics range errors, then extend overflow tests to negative dimensions and translated/sheared CTMs without duplicating existing coverage.
