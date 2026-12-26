@@ -24,6 +24,7 @@ var ErrInvalidImageDimensions = errors.New("graphics: image dimensions must be p
 var ErrInvalidImageData = errors.New("graphics: image data is shorter than the required samples")
 var ErrUnsupportedImageBits = errors.New("graphics: image bits per component must be 1, 2, 4, or 8")
 var ErrInvalidImageMatrix = errors.New("graphics: image matrix must be finite and invertible")
+var ErrInvalidImageDecode = errors.New("graphics: image Decode array must contain finite low/high pairs for every component")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
 type Point struct { X, Y float64 }
@@ -512,7 +513,13 @@ func (s *State) ClosePath() error {
 // imageMatrix maps user-space coordinates to image sample space; samples are
 // packed MSB-first and each row is padded to a byte boundary.
 func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, nil)
+}
+
+// DrawImageWithDecode paints a grayscale image after applying its PostScript
+// Decode pair to each normalized sample.
+func (s *State) DrawImageWithDecode(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, decode)
 }
 
 // DrawImageMask paints the current fill color through a one-bit image mask.
@@ -598,10 +605,16 @@ func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byt
 // DrawColorImageBits paints an interleaved RGB image using packed 1-, 2-, 4-,
 // or 8-bit samples. Each scanline is independently byte-aligned.
 func (s *State) DrawColorImageBits(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil)
 }
 
-func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int) error {
+// DrawColorImageBitsWithDecode paints interleaved RGB samples after applying
+// the corresponding PostScript Decode pair to each color component.
+func (s *State) DrawColorImageBitsWithDecode(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, decode)
+}
+
+func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -610,6 +623,16 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	}
 	if bitsPerComponent != 1 && bitsPerComponent != 2 && bitsPerComponent != 4 && bitsPerComponent != 8 {
 		return ErrUnsupportedImageBits
+	}
+	if decode != nil {
+		if len(decode) != channels*2 {
+			return ErrInvalidImageDecode
+		}
+		for _, value := range decode {
+			if math.IsNaN(value) || math.IsInf(value, 0) {
+				return ErrInvalidImageDecode
+			}
+		}
 	}
 	rowBits := int64(width) * int64(bitsPerComponent) * int64(channels)
 	if rowBits > int64(^uint64(0)>>1)-7 {
@@ -645,7 +668,13 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				byteIndex := int64(y)*rowBytes + offset/8
 				shift := uint(8 - bitsPerComponent - int(offset%8))
 				sample := int((data[byteIndex] >> shift) & byte(maxSample))
-				return uint8((sample*255 + maxSample/2) / maxSample)
+				if decode == nil {
+					return uint8((sample*255 + maxSample/2) / maxSample)
+				}
+				low, high := decode[channel*2], decode[channel*2+1]
+				decoded := low + float64(sample)/float64(maxSample)*(high-low)
+				decoded = math.Max(0, math.Min(1, decoded))
+				return uint8(math.Round(decoded * 255))
 			}
 			if channels == 1 {
 				value := sampleAt(0)
