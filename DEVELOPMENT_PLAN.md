@@ -2322,3 +2322,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This validates the interaction between page-local completed-paint snapshot reset and the interpreter's live current path at the actual SVG/PDF page-delivery boundary.
 - Commits: `12383d852c112c707f9e8fbee1b08ecc10149f14` (test), `4bcf93e62aab09e3ce94438b32a80e067c4cdf4d` (PDF stream delimiter correction).
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4634 and 4635 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after the active-path reset regression and SVG/PDF `showpage` integration regression were committed.
+- **Increment 4634: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- **Increment 4635: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- This is a user-reported result; no independent test execution is claimed.
