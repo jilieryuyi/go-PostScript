@@ -3,7 +3,7 @@
 - Add a rank-one affine transform that collapses a nonzero user-space segment to one device-space point while preserving the following segment.
 - Compare raster output with an equivalent explicitly degenerate device-space segment followed by the same visible segment.
 - Cover butt, round, and square caps to exercise zero-length segment behavior and ensure subsequent geometry remains intact.
-- **Validation pending:** focused regression and full `go test ./... -json -timeout=300s` on the updated main revision.
+- **Validation: COMPLETED (user-reported full suite, 2026-12-27)** — user confirms `go test ./... -json -timeout=300s` passes with this increment present on `main`. Focused test execution, `go vet ./...`, and visual-oracle validation were not independently reported.
 
 ## Increment 4681 — verify singular-CTM collinear joins and device-space clipping (2026-12-27)
 
