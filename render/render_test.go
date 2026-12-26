@@ -13192,7 +13192,7 @@ func TestRenderEPSLevelTwoGrayProcedureImageAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
-		"dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 		"dup /ColorSpace /DeviceGray put dup /DataSource { <20c0> } put " +
 		"dup /Decode [0 1] put image\n%%EOF\n")
 	want := []uint8{32, 192}
