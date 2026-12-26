@@ -3177,3 +3177,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `FuzzParseDSCBinaryPayloadIsolation`, a property-style fuzz target that wraps arbitrary payload bytes (capped at 4 KiB per case) in a correctly sized `%%BeginBinary` section and varies LF/CRLF line endings.
 - The invariant checks that the outer BoundingBox is preserved and the Title after the payload is parsed, regardless of DSC-looking bytes inside the payload. Added seeds for fake DSC metadata, binary control bytes, and an empty payload.
 - Corrected Go escape sequences in the fuzz fixture. User reports `go test ./... -json -timeout=300s` passed before this increment; new fuzz seeds have not been executed in this session.
+
+
+## Increment 4468 — PDF alpha resource range validation
+
+- **Status:** SOURCE AND REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+- Reject three-digit alpha resource names whose numeric value exceeds 255 before narrowing to `uint8`; this fixes the `/GS256` wraparound that caused the reported render test failures.
+- Added `/GS999` cases to parser, validator, and discovery coverage.
+- Commits: `c292adf8a63a1836bc59fb98d7fac0fbd3455863`, `031ae5e3d7c83d07e16f10a791ba477760e5dafe`.
+- The focused render regressions and full `go test ./...` remain to be executed.
