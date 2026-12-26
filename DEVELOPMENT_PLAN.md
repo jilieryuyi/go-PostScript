@@ -1,3 +1,12 @@
+## Increment 4595 — affine mixed-rule three-level clipping (2026-12-27)
+
+- [x] Extend the existing sheared-EPS cross-backend regression from two clipping levels to three: nonzero `clip`, compound even-odd `eoclip`, then a second nonzero `rectclip`.
+- [x] Require three SVG clipPath definitions and two clip-chain references.
+- [x] Require two PDF nonzero `W n` clips and one even-odd `W* n` clip.
+- [x] Retain raster validation that output is nonempty, constrained by all active clips.
+- [ ] Re-run focused and full Go tests after this increment. The user-reported full-suite pass predates this new three-level assertion.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Increment 4594 — nested clip regression formatting and validation checkpoint (2026-12-27)
 
 - [x] Fix the nested SVG clip assertion indentation to conform to the repository's gofmt check.
