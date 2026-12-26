@@ -3961,3 +3961,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - The common one-reference-per-digest path now stores its canonical sample reference directly in the map value; collision overflow storage is lazy. Exact byte comparison and collision-safe behavior remain covered by a deterministic regression test.
 - **Validation:** not executed for this revision. User-reported full-suite pass applies to parent 7d06f1b; targeted tests, full tests, benchmarks, and vet remain pending.
+
+
+## 2026-12-26 — PDF sample-plane dimension identity regression
+
+- Added a grouped render-package regression for identical Gray bytes stored with different image dimensions. The canonical sample-plane index must retain two buffers because dimensions are part of image identity, even when the byte payload matches.
+- No production code changed; this locks down an existing correctness invariant in the PDF resource-sharing optimization.
+- Validation pending: GitHub-only editing did not execute the focused test, full Go suite, benchmark, or vet. Do not infer a pass from the previous revision's result.

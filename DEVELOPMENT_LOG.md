@@ -17051,3 +17051,11 @@ The initial inventory note overstated the object package production-file count. 
 - Fixed `TestSelectedRasterPagesEnforcesCompactCanvasPixelBudgetAtBoundary`: `RenderPNGPageSelection` returns encoded PNG byte slices (`[][]byte`), not `image.Image` values. The regression now uses `png.DecodeConfig` on the returned bytes and checks the encoded dimensions against the selected compact device bounds.
 - This preserves the exact pixel-budget boundary assertion and validates the externally observable PNG output dimensions without changing production rendering code.
 - GitHub `main` commit: f2353edb80cb02c911e8d10ccbb80310a4ef13a8. The GitHub editing environment does not provide a Go execution runtime; focused and full-suite validation must be recorded only after an actual Go test run.
+
+
+## Increment 4555 — preserve image dimensions in sample-plane identity
+
+- Added a render-package regression proving that byte-identical Gray sample planes with different width/height layouts must not share backing storage.
+- The test verifies that dimensions and sample bytes remain unchanged and that both dimension-distinct canonical planes remain indexed independently. This protects the image-resource identity invariant used by PDF image serialization.
+- **Validation pending:** this GitHub-only session cannot execute Go commands. The latest user-reported full-suite pass predates this increment; run the focused regression and `go test ./... -json -timeout=300s` on the new commit before treating it as verified.
+- Next: resume the P0 affine-stroke cross-backend reconciliation, then validate the existing PDF sample-sharing benchmarks with `-benchmem`.

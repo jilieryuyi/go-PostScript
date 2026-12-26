@@ -1710,3 +1710,8 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Updated sample-index accounting tests for the inline-plus-overflow representation.
 - **Validation pending:** user reports the full test suite passed on parent commit 7d06f1b. No Go tests, benchmarks, or vet were executed in this GitHub-only session.
 - Next: benchmark allocation/heap impact on unique and repeated sample workloads; verify map-value size and escape behavior with the target Go toolchain.
+
+
+## Latest incremental verification note — 2026-12-26
+
+Increment 4555 adds a regression for dimension-aware PDF sample-plane sharing: identical bytes with different image dimensions must remain distinct canonical buffers. This is test hardening only; production conversion status is unchanged. Validation is pending on the resulting commit because the GitHub editing session has no Go execution runtime. The next feature priority remains the P0 affine-stroke reconciliation across Graphics, SVG and PDF; benchmark the existing sample-plane sharing cases separately.

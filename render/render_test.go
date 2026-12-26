@@ -20059,6 +20059,37 @@ func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *te
 	}
 }
 
+func TestPDFImageSampleSharingKeepsDimensionsInPlaneIdentity(t *testing.T) {
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Small", Width: 1, Height: 2, Gray: []byte{17, 34},
+		ColorSpace: graphics.ImageColorSpaceGray,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Wide", Width: 2, Height: 1, Gray: []byte{17, 34},
+		ColorSpace: graphics.ImageColorSpaceGray,
+	}}}
+
+	set := newPDFPageImageSampleSet()
+	set.sharePage(&first)
+	set.sharePage(&second)
+	if &first.images[0].Gray[0] == &second.images[0].Gray[0] {
+		t.Fatal("identical bytes with different dimensions unexpectedly share a sample buffer")
+	}
+	if first.images[0].Width != 1 || first.images[0].Height != 2 ||
+		second.images[0].Width != 2 || second.images[0].Height != 1 {
+		t.Fatalf("image dimensions changed during sharing: first=%dx%d second=%dx%d",
+			first.images[0].Width, first.images[0].Height,
+			second.images[0].Width, second.images[0].Height)
+	}
+	if !bytes.Equal(first.images[0].Gray, []byte{17, 34}) ||
+		!bytes.Equal(second.images[0].Gray, []byte{17, 34}) {
+		t.Fatal("sample bytes changed during dimension-aware sharing")
+	}
+	if got := samplePlaneReferenceCount(set.grayPlanes); got != 2 {
+		t.Fatalf("canonical Gray plane count = %d; want 2", got)
+	}
+}
+
 func BenchmarkSharePDFPageImageSamplesDistinctAlpha(b *testing.B) {
 	for _, pageCount := range []int{4, 64, 256} {
 		b.Run(fmt.Sprintf("pages-%d/shared-rgb-distinct-alpha", pageCount), func(b *testing.B) {
