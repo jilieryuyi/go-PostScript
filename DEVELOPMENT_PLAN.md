@@ -653,3 +653,11 @@
 - Add a positive two-page fixture proving identical image and soft-mask objects remain shareable while page and content objects stay distinct.
 - Add negative cases for changed RGB samples, dimensions, color space, alpha samples, and soft-mask references under one reused image object number.
 - Test-only regression coverage; no production behavior or format-support claims change. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
+
+
+## Increment 4414 — reject cross-role PDF resource aliases
+
+- Add table-driven allocator tests proving image XObjects and SoftMask XObjects cannot reuse indirect object numbers owned by ExtGState, font, or ToUnicode resources.
+- Verify ExtGState objects cannot alias image, SoftMask, font, or ToUnicode objects, and font dictionaries cannot alias their ToUnicode CMaps.
+- Keep the cases at the object-ownership validator boundary so future resource deduplication cannot silently merge distinct PDF object types.
+- Test-only regression coverage; no production behavior or format-support claims change. The user reports the full Go test suite passed before this increment; this increment has not been run locally in the available GitHub editing environment.
