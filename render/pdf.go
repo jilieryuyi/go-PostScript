@@ -1570,8 +1570,27 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
 				expectedSamples = image.Gray
 			}
-			if decodeErr != nil || !bytes.Equal(decodedSamples, expectedSamples) {
-				return fmt.Errorf("image object %d decoded samples do not match source samples: %w", image.ObjectNumber, ErrInvalidOptions)
+			if decodeErr != nil {
+				return fmt.Errorf("image object %d decoded samples: %v: %w", image.ObjectNumber, decodeErr, ErrInvalidOptions)
+			}
+			if !bytes.Equal(decodedSamples, expectedSamples) {
+				mismatch := 0
+				limit := len(decodedSamples)
+				if len(expectedSamples) < limit {
+					limit = len(expectedSamples)
+				}
+				for mismatch < limit && decodedSamples[mismatch] == expectedSamples[mismatch] {
+					mismatch++
+				}
+				var decodedByte, expectedByte any = "<end>", "<end>"
+				if mismatch < len(decodedSamples) {
+					decodedByte = fmt.Sprintf("%02x", decodedSamples[mismatch])
+				}
+				if mismatch < len(expectedSamples) {
+					expectedByte = fmt.Sprintf("%02x", expectedSamples[mismatch])
+				}
+				return fmt.Errorf("image object %d decoded samples do not match source samples (decoded=%d bytes, source=%d bytes, first mismatch at byte %d: decoded=%v source=%v): %w",
+					image.ObjectNumber, len(decodedSamples), len(expectedSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
 			}
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
