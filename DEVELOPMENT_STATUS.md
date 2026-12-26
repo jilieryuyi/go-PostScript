@@ -4411,3 +4411,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Evidence: user-reported result; this session did not independently execute Go tests.
 - **Increment 4630: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
 - Next: audit adjacent retained paint-operation snapshot paths for correct RGBA backing storage, non-zero bounds, row stride, and detached ownership. Keep any new tests grouped in existing module test files.
+
+
+## Increment 4631 — detached clipping snapshots across paint backends (2026-12-27)
+
+- Added a table-like regression in `graphics/state_test.go` covering detached nested clip snapshots from vector, text, and image paint-operation accessors.
+- It mutates returned winding rules, path points, cubic control points, and segment endpoints, then verifies fresh snapshots retain the original geometry.
+- This validates the defensive-copy contract consumed by SVG/PDF vector and image serialization paths.
+- **Status: COMMITTED; VALIDATION PENDING**. This session did not run Go tests.
+- Next: execute the focused graphics test and the full `go test ./... -json -timeout=300s` suite; after validation, investigate cross-backend image placement and alpha parity.
