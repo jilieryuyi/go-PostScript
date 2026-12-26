@@ -13795,6 +13795,41 @@ func TestRenderPDFPageSelectionEmitsOnlyRequestedPage(t *testing.T) {
 	if strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") { t.Fatal("selected PDF unexpectedly contains page-one red content") }
 }
 
+func TestRenderPDFPageSelectionPreservesSelectedPageBounds(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 16 12
+%%EndComments
+%%Page: small 1
+%%PageBoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+%%Page: large 2
+%%PageBoundingBox: 0 0 16 12
+0 0 1 setrgbcolor 1 1 15 11 rectfill showpage
+%%EOF
+`)
+	for _, selection := range []struct {
+		page string
+		box  string
+		color string
+		unselected string
+	}{
+		{page: "1", box: "/MediaBox [0 0 8.000000 8.000000]", color: "1.000000 0.000000 0.000000 rg", unselected: "0.000000 0.000000 1.000000 rg"},
+		{page: "2", box: "/MediaBox [0 0 16.000000 12.000000]", color: "0.000000 0.000000 1.000000 rg", unselected: "1.000000 0.000000 0.000000 rg"},
+	} {
+		t.Run(selection.page, func(t *testing.T) {
+			var output bytes.Buffer
+			info, err := RenderPDFPageSelection(source, &output, Options{}, selection.page)
+			if err != nil { t.Fatal(err) }
+			if info.Pages != 1 { t.Fatalf("selected page count = %d, want 1", info.Pages) }
+			pdf := output.String()
+			if !strings.Contains(pdf, selection.box) { t.Fatalf("selected page has incorrect MediaBox; want %q", selection.box) }
+			if !strings.Contains(pdf, selection.color) { t.Fatalf("selected page is missing its own paint content %q", selection.color) }
+			if strings.Contains(pdf, selection.unselected) { t.Fatalf("selected PDF contains unselected page paint %q", selection.unselected) }
+		})
+	}
+}
+
 func TestRenderPDFPageSelectionRejectsInvalidSelectionWithoutWriting(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 8 8

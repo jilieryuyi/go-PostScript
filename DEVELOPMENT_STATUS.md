@@ -1,4 +1,4 @@
-## Increment 4276 — fix page-selection test coordinate assumption
+## Increment 4277 — selected PDF page-local bounds coverage\n\n- **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.\n- Added a two-page PDF selection test with distinct page-local DSC bounding boxes (8×8 and 16×12 points). It checks the selected page MediaBox, selected paint content, and exclusion of the other page content for both selections.\n- Code inspection confirms `buildVectorPagesPDF` writes each page dimensions independently and page resource dictionaries are serialized per page; shared resource objects are deduplicated by content identity.\n- Validation not run here. Run gofmt, focused render tests, and `go test ./... -json -timeout=300s`.\n- Next: exercise selected pages with independent image and font resources.\n\n## Increment 4276 — fix page-selection test coordinate assumption
 
 - **Status:** TEST ASSERTION FIX COMMITTED; LOCAL VALIDATION PENDING.
 - User reported one full-suite failure in `TestRunSelectsRequestedPage`: sampled PNG pixel `(15,15)` was transparent.
