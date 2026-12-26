@@ -9853,12 +9853,12 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 
 
 func TestRenderVectorBackendsPreserveNestedImageClips(t *testing.T) {
-	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+	source := []byte(\`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
 newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath clip
 newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
 2 2 8 [1 0 0 -1 3 7] <ff000080> image
-`)
+\`)
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
 		t.Fatalf("RenderPDF nested image clips: %v", err)
@@ -9868,9 +9868,7 @@ newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
 	if paint < 0 {
 		t.Fatalf("PDF image paint operation is missing: %s", pdf)
 	}
-	if got := strings.Count(pdf[:paint], "W
-n
-"); got < 2 {
+	if got := strings.Count(pdf[:paint], "W\nn\n"); got < 2 {
 		t.Fatalf("PDF image has %d clipping operations before paint; want both nested clips: %s", got, pdf)
 	}
 
@@ -9883,12 +9881,12 @@ n
 		t.Fatalf("nested-clip SVG is not well-formed XML: %v; SVG: %s", err, svg)
 	}
 	for _, fragment := range []string{
-		`<clipPath id="image-clip-0-0"`,
-		`<clipPath id="image-clip-0-1"`,
-		`d="M 1.000000 1.000000 L 9.000000 1.000000 L 9.000000 9.000000 L 1.000000 9.000000 Z"`,
-		`d="M 2.000000 2.000000 L 8.000000 2.000000 L 8.000000 8.000000 L 2.000000 8.000000 Z"`,
-		`clip-path="url(#image-clip-0-0)"`,
-		`clip-path="url(#image-clip-0-1)"`/>`,
+		\`<clipPath id="image-clip-0-0"\`,
+		\`<clipPath id="image-clip-0-1"\`,
+		\`d="M 1.000000 1.000000 L 9.000000 1.000000 L 9.000000 9.000000 L 1.000000 9.000000 Z"\`,
+		\`d="M 2.000000 2.000000 L 8.000000 2.000000 L 8.000000 8.000000 L 2.000000 8.000000 Z"\`,
+		\`clip-path="url(#image-clip-0-0)"\`,
+		\`clip-path="url(#image-clip-0-1)"/>\`,
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG nested image clipping is missing %q: %s", fragment, svg)
