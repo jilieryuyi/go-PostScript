@@ -1175,3 +1175,12 @@
 - Acceptance: focused graphics tests, complete go test ./... -json -timeout=300s, and go vet ./....
 - Local execution remains pending; do not mark verified until the updated main revision passes.
 
+
+
+## Increment 4494 — VM rectfill failure atomicity
+
+- Add VM integration regressions for malformed array element types and finite user-space rectangles that overflow after CTM transformation.
+- Verify PostScript error categories, operand-stack preservation, current-path preservation, and unchanged paint-operation history on failure.
+- Acceptance: gofmt on vm/graphics_operator_test.go, focused rectfill VM tests, full go test ./... -json -timeout=300s, and go vet ./....
+- Validation is pending local execution; this increment must not be marked verified until the updated main revision passes.
+
