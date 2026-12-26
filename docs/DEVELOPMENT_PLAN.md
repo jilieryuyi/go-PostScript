@@ -11406,5 +11406,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Assert that the SVG image references its generated clip path and that the corresponding clip-path definition is present.
 - [x] Keep the PDF page-CTM and image-matrix numeric assertions, so the same fixture exercises PDF's explicit matrix composition alongside SVG's image transform serialization.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed before these changes. This session did not execute Go tests; the new cross-backend assertions still require a fresh run.
-- **Commits:** `320e079548253c71890d84ae7617c19d421dd173` (initial SVG assertions), `bb7e8a46faf5b1d8cb1d0d7cf12b2c60ef2984b0` (avoid assuming a backend-specific coordinate convention).
+- **Commits:** `320e079548253c71890d84ae7617c19d421dd173` (initial SVG assertions), `bb7e8a46faf5b1d8cb1d0d7cf12b2c60ef2984b0` (avoid assuming a backend-specific coordinate convention), `6b988b06bde33936c7be0f60d0c4aac60b84e815` (correct clip-path assertion escaping).
 - **Next:** run focused image/clip tests and the full suite; then strengthen SVG/PDF geometry comparison by composing each backend's viewport and image transforms into a shared device-space matrix, and cover nested image clipping and rotated image samples.
