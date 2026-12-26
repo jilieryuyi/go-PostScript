@@ -6,13 +6,13 @@ The subtest `TestMiterLimitComparisonIsInclusiveAtExactRatio/one_representable_s
 
 ## Root cause
 
-The original path used diagonal perpendicular segments. Their normalized components were rounded before `affineMiterVector` calculated the ratio, producing `1.414213562373095`, one ULP below `math.Sqrt2` (`1.4142135623730951`). Therefore `math.Nextafter(math.Sqrt2, 0)` equaled the actual computed ratio. The production comparison `ratio <= MiterLimit` correctly retained the miter.
+The first correction fixed that one-ULP mismatch but still sampled a full stroked path. The two stroke legs independently covered the chosen pixel, so the pixel could not distinguish the miter triangle from the bevel triangle.
 
 ## Correction
 
-- Use axis-aligned perpendicular segments so normalized directions are exactly `(1, 0)` and `(0, -1)`.
-- Their normalized miter vector is exactly `(1, 1)`, whose `math.Hypot` is `math.Sqrt2`.
-- Sample pixel `(9, 9)`, inside the miter extension and outside the bevel wedge for the revised geometry.
+- Use axis-aligned perpendicular segments so normalized directions are exactly `(1, 0)` and `(0, -1)`, giving an exact `sqrt(2)` ratio.
+- Invoke `drawJoinAffine` directly on a blank surface instead of stroking the full path; this prevents the two stroke legs from masking the join geometry.
+- Sample pixel `(9, 9)`, inside the miter triangle and outside the bevel triangle.
 - Keep production rendering code unchanged.
 
 ## Validation
@@ -23,5 +23,5 @@ go test ./graphics -run '^TestMiterLimitComparisonIsInclusiveAtExactRatio$' -cou
 go test ./... -json -timeout=300s
 ```
 
-Validation is pending; the previous failure is not represented as a passing test.
+The second correction is implemented. Formatting and Go test execution remain pending; no passing result is claimed.
 
