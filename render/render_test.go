@@ -182,11 +182,8 @@ newpath 0 5 moveto 20 5 lineto stroke
 	if !strings.Contains(svg, "clip-rule=\"evenodd\"") {
 		t.Fatalf("SVG omitted even-odd rule for the inner EPS clip: %s", svg)
 	}
-	if got := strings.Count(svg, "clip-path=\"url(#clip-"); got != 2 {
-		t.Fatalf("SVG clip-chain reference count = %d; want two references linking three clips: %s", got, svg)
-	}
-	if !strings.Contains(svg, "clip-path=\"url(#clip-") {
-		t.Fatalf("SVG did not chain the inner clip to the outer clip: %s", svg)
+	if got := strings.Count(svg, "clip-path=\"url(#clip-"); got != 3 {
+		t.Fatalf("SVG clip reference count = %d; want two nested clip links plus the paint path reference: %s", got, svg)
 	}
 	if !strings.Contains(svg, "stroke-linecap=\"round\"") || strings.Contains(svg, "stroke-dasharray=") {
 		t.Fatalf("SVG did not preserve round caps with explicit affine dash runs: %s", svg)
