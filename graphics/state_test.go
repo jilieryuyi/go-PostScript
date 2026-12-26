@@ -5105,9 +5105,14 @@ func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
 						dx, dy := b.X-a.X, b.Y-a.Y
 						lengthSquared := dx*dx + dy*dy
 						projection := ((user.X-a.X)*dx + (user.Y-a.Y)*dy) / lengthSquared
-						if projection < 0 || projection > 1 {
+						// Match the renderer's documented endpoint-rounding
+						// tolerance: inverse mapping can put an exact endpoint
+						// sample a few ULPs beyond the segment parameter range.
+						const endpointTolerance = 32 * 2.220446049250313e-16
+						if projection < -endpointTolerance || projection > 1+endpointTolerance {
 							continue
 						}
+						projection = math.Max(0, math.Min(1, projection))
 						nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
 						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
 						if offsetX*offsetX+offsetY*offsetY <= coverageLimit {
