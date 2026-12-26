@@ -1091,9 +1091,24 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	if pdfDashRuns < 3 || pdfDashLines != pdfDashRuns {
 		t.Fatalf("PDF dashed stroke has %d move and %d line segments; want at least three paired dash runs: %v", pdfDashRuns, pdfDashLines, pdfOperators[strokeStart:strokePaint])
 	}
-	expectedPDFDashPath := strings.Fields("0.000000 4.000000 m 2.500000 4.000000 l 4.500000 4.000000 m 7.500000 4.000000 l 9.500000 4.000000 m 12.500000 4.000000 l 14.500000 4.000000 m 17.500000 4.000000 l 19.500000 4.000000 m 22.500000 4.000000 l 24.500000 4.000000 m 25.000000 4.000000 l")
-	if !reflect.DeepEqual(pdfOperators[strokeStart:strokePaint], expectedPDFDashPath) {
-		t.Fatalf("PDF dashed stroke path = %v; want exact phase-expanded geometry %v", pdfOperators[strokeStart:strokePaint], expectedPDFDashPath)
+	expectedPDFDashPath := strings.Fields("0 4 m 2.5 4 l 4.5 4 m 7.5 4 l 9.5 4 m 12.5 4 l 14.5 4 m 17.5 4 l 19.5 4 m 22.5 4 l 24.5 4 m 25 4 l")
+	gotPDFDashPath := pdfOperators[strokeStart:strokePaint]
+	if len(gotPDFDashPath) != len(expectedPDFDashPath) {
+		t.Fatalf("PDF dashed stroke path has %d tokens; want %d: got %v want %v", len(gotPDFDashPath), len(expectedPDFDashPath), gotPDFDashPath, expectedPDFDashPath)
+	}
+	for index, wantToken := range expectedPDFDashPath {
+		gotToken := gotPDFDashPath[index]
+		wantNumber, wantErr := strconv.ParseFloat(wantToken, 64)
+		gotNumber, gotErr := strconv.ParseFloat(gotToken, 64)
+		if wantErr == nil {
+			if gotErr != nil || math.Abs(gotNumber-wantNumber) > 1e-9 {
+				t.Fatalf("PDF dashed stroke path token %d = %q; want numeric value %v: got %v", index, gotToken, wantNumber, gotPDFDashPath)
+			}
+			continue
+		}
+		if gotToken != wantToken {
+			t.Fatalf("PDF dashed stroke path operator %d = %q; want %q: got %v", index, gotToken, wantToken, gotPDFDashPath)
+		}
 	}
 	if pdfDashRuns != svgDashRuns {
 		t.Fatalf("SVG/PDF dash-run counts differ: SVG=%d PDF=%d", svgDashRuns, pdfDashRuns)
