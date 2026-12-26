@@ -31436,3 +31436,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the previously failing state-preservation tests, `TestRenderFinalUndeliveredPageAcrossBackends`, invalid-bounds regression, selected-page raster tests, and full Go suite on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Regression attribution:** The 11 failures were reported after the Increment 4749 sizing optimization. This revision changes only the temporary metadata used by the shared sizing helper; the reported test result on `29687ac` remains scoped to that earlier revision.
+
+
+## Increment 4751 — preserve sub-micro PDF vector path geometry (2026-12-27)
+
+- [x] Reuse the existing round-trip-safe PDF numeric formatter for path move, line, and cubic-curve coordinates instead of truncating all path geometry to six decimal places.
+- [x] Preserve the established six-decimal spelling for values that round-trip within the formatter's decimal-noise tolerance; emit additional fixed-point precision only when required to preserve the actual float64 geometry.
+- [x] Add a focused regression covering sub-micro move points, line endpoints, and all six cubic-curve coordinates.
+- [ ] Run gofmt on render/pdf.go and render/render_test.go, the focused PDF path regression and related PDF vector tests, go test ./... -json -timeout=300s, and go vet ./... on this exact HEAD.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass predates this increment and is not claimed as validation of these changes.
+- **Rationale:** PDF text and image matrices already preserve meaningful sub-micro precision, but vector path coordinates still used unconditional six-decimal formatting. Tiny translations, narrow geometry, and small control-point offsets could therefore collapse or visibly shift in PDF output despite the interpreter retaining the original values.
