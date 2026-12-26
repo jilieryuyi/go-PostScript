@@ -11585,4 +11585,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Replace token-search filter detection with the existing top-level dictionary-key parser.
 - [x] Keep EOL-inclusive compatibility limited to streams without a top-level `/Filter` key.
 - [x] Record why Increment 4424 did not resolve the user's reproduced soft-mask failures.
-- [ ] Re-run both focused PDF resource tests and the full Go suite on this revision; execution remains unavailable locally.
+- [x] User reports the full Go suite passes on this revision (`de26037a3efc5cf0a56615d900bee5cb1929e70f`).
+
+### Increment 4426 — exercise top-level PDF stream filter detection
+
+- [x] Add a nested-dictionary `/Filter` case proving it does not disable unfiltered-stream EOL compatibility.
+- [x] Add a top-level `/Filter` case proving filtered streams reject EOL-inclusive `/Length` values.
+- [x] Keep fixture object offsets coherent after dictionary-size mutations.
+- [ ] Run `go test ./render -run '^TestValidatePDFResourceObjectTypes -count=1` and the full suite on this revision.
