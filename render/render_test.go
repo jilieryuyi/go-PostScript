@@ -11251,3 +11251,64 @@ func BenchmarkResizePageRegionScenarios(b *testing.B) {
 	}
 }
 
+
+
+func TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments(t *testing.T) {
+	renderPage := func(sample color.NRGBA) ([]byte, color.NRGBA) {
+		t.Helper()
+		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		pixels.Set(0, 0, sample)
+		operation := graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1},
+		}
+		svg, err := renderSVGDocumentWithViewport(
+			[]paintEvent{{sequence: 1, image: &operation}}, 1, 1, "", 1,
+		)
+		if err != nil {
+			t.Fatalf("render SVG image resource: %v", err)
+		}
+		if err := xml.Unmarshal(svg, new(struct{})); err != nil {
+			t.Fatalf("SVG document is not well-formed XML: %v", err)
+		}
+
+		const marker = `href="data:image/png;base64,`
+		start := strings.Index(string(svg), marker)
+		if start < 0 {
+			t.Fatalf("SVG has no embedded PNG image: %s", svg)
+		}
+		start += len(marker)
+		end := strings.IndexByte(string(svg[start:]), '"')
+		if end < 0 {
+			t.Fatalf("SVG embedded PNG data URI is unterminated: %s", svg)
+		}
+		payload, err := base64.StdEncoding.DecodeString(string(svg[start : start+end]))
+		if err != nil {
+			t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+		}
+		embedded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG embedded PNG: %v", err)
+		}
+		if got := embedded.Bounds().Size(); got != (image.Point{X: 1, Y: 1}) {
+			t.Fatalf("embedded PNG size = %v; want 1x1", got)
+		}
+		got := color.NRGBAModel.Convert(embedded.At(0, 0)).(color.NRGBA)
+		return payload, got
+	}
+
+	first := color.NRGBA{R: 220, G: 90, B: 30, A: 128}
+	second := color.NRGBA{R: 20, G: 170, B: 230, A: 64}
+	firstPayload, firstGot := renderPage(first)
+	secondPayload, secondGot := renderPage(second)
+
+	if firstGot != first {
+		t.Errorf("first page embedded pixel = %+v; want original unassociated RGBA %+v", firstGot, first)
+	}
+	if secondGot != second {
+		t.Errorf("second page embedded pixel = %+v; want original unassociated RGBA %+v", secondGot, second)
+	}
+	if bytes.Equal(firstPayload, secondPayload) {
+		t.Fatal("different page-local RGBA image samples produced identical embedded PNG resources")
+	}
+}
