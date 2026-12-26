@@ -1,3 +1,10 @@
+## Increment 4187 — exercise negative and fractional page origins
+
+- Add raster page-delivery regressions for a page whose integer DSC box begins left/below the document origin and for a HiRes page box with fractional negative coordinates.
+- Assert the page-local snapshot dimensions after outward pixel-edge rounding and verify that the rendered center remains covered; this checks both crop geometry and that the expanded shared canvas retains the page content.
+- The user reports the complete `go test ./... -json -timeout=300s` suite passed before this increment. The newly added test has not yet been run in this editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderPagesCropNegativeAndFractionalPageOriginsOutward -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: align page-local output sizing with the existing `document.Info.RasterDimensionsAt` contract. Preserve one interpreter CTM per document unless a page-boundary execution strategy can safely change it without altering PostScript state semantics; add explicit DPI/Width/Height tests before changing behavior.
+
 ## Increment 4186 — verify encoded PNG/JPEG page-local dimensions
 
 - Exercise the public multi-page encoding APIs, not only the intermediate raster surfaces: decode every returned PNG and JPEG and assert that each encoded page retains its own DSC-derived dimensions.
