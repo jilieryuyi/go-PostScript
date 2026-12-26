@@ -13843,7 +13843,7 @@ showpage
 			contentEnd := bytes.Index(pdf[contentStart+len(contentHeader):], []byte("\nendstream"))
 			if contentEnd < 0 { t.Fatal("selected page content stream is unterminated") }
 			content := string(pdf[contentStart+len(contentHeader):contentStart+len(contentHeader)+contentEnd])
-			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "/F1 Tf") { t.Fatalf("selected page content lost image/font paint operations: %s", content) }
+			if !strings.Contains(content, "/Im1 Do") || !strings.Contains(content, "/F1 ") || !strings.Contains(content, " Tf") { t.Fatalf("selected page content lost image/font paint operations: %s", content) }
 			if !strings.Contains(content, "("+test.glyph+") Tj") { t.Fatalf("selected page content does not contain glyph %q: %s", test.glyph, content) }
 			otherGlyph := "A"
 			if test.glyph == "A" { otherGlyph = "B" }
