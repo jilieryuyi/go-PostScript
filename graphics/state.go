@@ -1985,7 +1985,12 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 			}
 			nx, ny := a.X+projection*dx, a.Y+projection*dy
 			ox, oy := p.X-nx, p.Y-ny
-			if ox*ox+oy*oy <= coverageRadius*coverageRadius {
+			// Inverse-mapping a device pixel center can move an exact
+			// user-space stroke boundary a few ULPs outside its radius.
+			// Keep the raster inclusion test stable at that boundary.
+			radiusSquared := coverageRadius * coverageRadius
+			radiusTolerance := 1e-12 * math.Max(1, radiusSquared)
+			if ox*ox+oy*oy <= radiusSquared+radiusTolerance {
 				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
 			}
 		}
@@ -2056,7 +2061,11 @@ func (s *State) drawJoinDiskAffine(bounds image.Rectangle, center Point, radius 
 		if !s.clipContains(px,py) { continue }
 		p:=inverse.Transform(Point{px,py})
 		dx,dy:=p.X-center.X,p.Y-center.Y
-		if finite(dx,dy)&&dx*dx+dy*dy<=radius*radius { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
+		// The inverse transform can introduce a few ULPs of error at
+		// the circular boundary; use a scale-aware inclusive comparison.
+		radiusSquared := radius * radius
+		radiusTolerance := 1e-12 * math.Max(1, radiusSquared)
+		if finite(dx,dy)&&dx*dx+dy*dy<=radiusSquared+radiusTolerance { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
 	} }
 }
 
