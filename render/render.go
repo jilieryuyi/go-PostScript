@@ -519,18 +519,10 @@ func clonePageSurface(source *raster.Surface, surfaceBounds, pageBounds document
 		maxPixels = raster.DefaultMaxPixels
 	}
 	crop := image.Rect(left, top, right, bottom)
-	// At the natural DPI, preserve the outward-rounded crop dimensions.
-	// A fractional page origin can legitimately add an edge pixel beyond
-	// ceil(page width/height * scale); resampling back to RasterDimensionsAt
-	// would silently discard that pixel.
-	if options.Width == 0 && options.Height == 0 {
-		snapshot, err := raster.NewSurfaceWithLimit(crop.Dx(), crop.Dy(), maxPixels)
-		if err != nil {
-			return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
-		}
-		draw.Draw(snapshot.RGBA(), snapshot.RGBA().Bounds(), source.RGBA(), crop.Min, draw.Src)
-		return snapshot, nil
-	}
+	// The outward-rounded crop is an intermediate sampling region, not the
+	// page's output size. Fractional page origins can add an edge pixel to
+	// that region; every page must still honor its own RasterDimensionsAt
+	// contract at the default DPI as well as for explicit dimensions.
 	target := image.Pt(targetSize.Width, targetSize.Height)
 	if crop.Size() == target {
 		snapshot, err := raster.NewSurfaceWithLimit(crop.Dx(), crop.Dy(), maxPixels)
