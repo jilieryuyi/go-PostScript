@@ -27,7 +27,7 @@ func TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks(t *testing.
 		t.Run(selection, func(t *testing.T) {
 			selected, info, err := RenderSVGPageSelection(source, Options{}, selection)
 			if err != nil {
-				t.Fatalf("renderSVGPagesSelected(%s): %v", selection, err)
+				t.Fatalf("RenderSVGPageSelection(%s): %v", selection, err)
 			}
 			if len(selected) != 1 || info.Pages != 1 {
 				t.Fatalf("selected SVG pages = %d, info.Pages = %d; want 1", len(selected), info.Pages)
