@@ -3204,3 +3204,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Next:** run the focused regression and full suite; if passing, continue to selected-page behavior around explicit blank pages and trailing undelivered content.
 
 - PDF stream parsing is scoped to the selected page's content object, avoiding accidental inspection of an earlier compressed image XObject stream.
+- Follow-up source review corrected escaped PDF object and stream delimiters in the regression test; execution remains pending.
