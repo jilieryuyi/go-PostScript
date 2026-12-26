@@ -2604,3 +2604,13 @@ The development plan has advanced beyond the older increment history above. The 
 The user reports go test ./... -json -timeout=300s passes on the preceding main revision. Increment 4296 is newly committed and still requires formatting plus focused and full-suite execution. No local Go execution is available in this GitHub editing session, so no new test pass is claimed here.
 
 Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next product-facing work should return to real PS/EPS rendering compatibility after the Increment 4296 tests are validated; code coverage remains a long-term target, not a feature gate.
+## Increment 4297 — embedded-document DSC isolation (2026-12-26)
+
+- **Implemented on main:** DSC parsing now tracks nested BeginDocument/EndDocument boundaries and prevents embedded EPS metadata from changing the outer document's title, page count, page labels, or bounding boxes.
+- **Payload safety:** BeginBinary and BeginData byte sections are still skipped while inside embedded documents, including payloads containing bytes that resemble EndDocument and other DSC metadata.
+- **Malformed structure:** unmatched EndDocument and unterminated embedded-document sections return ErrInvalidDSC.
+- **Regression tests:** nested and doubly nested metadata isolation, binary/data payload skipping, and unbalanced delimiters are added to document/document_test.go.
+- **Commits:** implementation `8d39fb5cfc65345c1e61c0370bb5a07f77067c78`, `d95efefb23e89c15277cfea4adc8af74b93df92f`; tests `c540e2f76a414e2a53d17d06e5f96dd8998c2944`, `2430eee73f4873c1de6558099f703df8a578a254`.
+- **Validation:** the user reports the full suite passed on the preceding main revision. The new Increment 4297 code and tests are not yet executed; no new pass is claimed.
+- **Conversion status:** PNG, JPEG, SVG, and PDF remain PARTIAL; this increment improves input metadata isolation rather than claiming a new output format capability.
+- **Next:** validate Increment 4297 locally, then prioritize DSC page-selection semantics and real multi-page PS/EPS compatibility.
