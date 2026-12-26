@@ -1,3 +1,11 @@
+## Increment 4779 — allow .notdef text through PostScript show and PDF conversion (2026-12-27)
+
+- The user reported one full-suite failure in the new `TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode`: PostScript execution rejected Helvetica byte 0x41 mapped to `/.notdef` before PDF serialization.
+- Root cause: `Font.StringWidth` treated both empty Encoding entries and the explicit `/.notdef` glyph name as unsupported metrics, and `State.Show` required every character to have a rasterizable outline. As a result, a valid non-painting glyph prevented text-operation capture and blocked PDF conversion.
+- Change: treat empty Encoding entries and explicit `/.notdef` as non-painting glyphs with zero advance in the built-in Core 14 metrics model. `State.Show` now records the original source byte as a text operation without rasterizing it, while preserving all-or-nothing validation for other unsupported glyph names. `ShowWithDisplacements` accepts the same no-paint glyph semantics.
+- Update graphics tests to assert zero advance and non-painting behavior for .notdef while retaining rejection of unknown non-.notdef glyph names. The existing end-to-end render regression verifies PDF keeps the Differences entry and source byte without inventing ToUnicode data.
+- **Validation:** production and test changes committed to `main`; this GitHub editing session cannot run Go or gofmt. The user's reported failing full-suite run is the starting evidence; the fix and revised tests have not yet been executed. Run `gofmt -w graphics/font.go graphics/state.go graphics/state_test.go` then `go test ./graphics -run 'TestShowTreatsNotdefAsNonPaintingZeroAdvanceGlyph|TestStandardFontMetricsTreatNotdefEncodingAsZeroAdvance|TestCourierStringWidthTreatsNotdefAsZeroAdvance' -count=1`, `go test ./render -run 'TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode|TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Status: RUNTIME FIX AND REGRESSION UPDATES COMMITTED / EXECUTION PENDING.**
 ## Increment 4778 — define unknown custom glyph behavior across PDF and SVG (2026-12-27)
 
 - Record the user's report that `go test ./... -json -timeout=300s` passes on the revision before this increment.
