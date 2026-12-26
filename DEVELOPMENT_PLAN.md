@@ -2,7 +2,7 @@
 
 - Add direct regression coverage for right-angle miter ratio, straight continuation, exact reversal, zero-length segments, and non-finite endpoints.
 - Exercise both sides of the near-reversal denominator threshold so unstable/undefined miter vectors fall back safely while finite large ratios remain available for the configured miter-limit comparison.
-- **Validation: pending.** Await `go test ./... -json -timeout=300s` after this test-only increment.
+- **Validation: passed (user-reported, 2026-12-27).** The user confirms `go test ./... -json -timeout=300s` completed with all tests passing after this increment. This is a user-reported local result; this GitHub editing session did not execute Go tests or `go vet ./...`.
 
 ## Increment 4693 — share the exact affine miter calculation with its boundary test (2026-12-27)
 
