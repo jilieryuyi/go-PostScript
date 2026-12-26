@@ -31220,3 +31220,22 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the full suite, gofmt, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / BENCHMARK AND VALIDATION PENDING.**
 - **Scope:** Benchmark-only change; parser and rendering behavior are unchanged.
+
+
+## 2026-12-27 — Increment 4740 validation recorded
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main at `ba6a35d620eb8c779323d5a5512ea87f078e4aa1`, validating the prior descending-range benchmark and preceding page-selection tests.
+- [x] Record the full-suite result as user-reported for that revision.
+- [ ] Execute parser benchmarks and `go vet ./...`.
+
+
+## Increment 4741 — sparse selected-page bounds traversal
+
+- [x] Change explicit page selections to traverse only requested page ranges when computing the selected raster canvas bounds.
+- [x] Preserve full-document traversal for all-pages rendering.
+- [x] Preserve document-bounds fallback when a selected page lacks local bounds or exceeds available page metadata.
+- [x] Add coverage for unordered sparse ranges and out-of-range fallback.
+- [x] Add a 100,000-page sparse-versus-all bounds benchmark.
+- [ ] Run focused bounds tests/benchmarks, the full suite, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Expected complexity:** Explicit selection metadata traversal is proportional to selected pages (plus range count), rather than total document page count.
