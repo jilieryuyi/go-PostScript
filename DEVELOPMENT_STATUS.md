@@ -1,3 +1,10 @@
+## Increment 4660 — affine dashed closed-seam raster join geometry (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4659.
+- Added `TestRasterAffineDashedClosedSeamPreservesJoinGeometry`. It first asserts the closed contour's dash run merges continuously across its starting seam, then rasterizes that dashed closed contour with miter, round, and bevel joins.
+- Exercises both non-uniform shear and reflected shear CTMs. The three raster outputs must be pairwise different, proving join geometry affects actual pixel coverage at the affine dashed seam rather than only backend style metadata.
+- New regression pending validation; no Go test, gofmt, race, fuzz, or vet execution was performed in this GitHub-only session.
+
 ## Increment 4659 — closed dash-seam join-style coverage (2026-12-27)
 
 - User reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4658.
