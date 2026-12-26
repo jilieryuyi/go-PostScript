@@ -3,7 +3,7 @@
 - Replaced incremental path mutation with prevalidated device-space contour staging, including finite checks after CTM transformation.
 - Added a CTM overflow regression to the existing graphics state test; it asserts both current path and operation history remain unchanged on failure.
 - User-reported full Go suite passed before this change; no local execution in this editing environment.
-- Commit: pending.
+- Commit: `b52374f7530e68f575ae0963b13d709aac701423` (`fix(graphics): stage rectstroke paths atomically`).
 
 ## 2026-12-26 — Increment 4476: fix malformed rectstroke array classification
 
