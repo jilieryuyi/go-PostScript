@@ -1204,9 +1204,17 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		if executeErr != nil && handlingError {
 			var alreadyWrapped *errorHandlerFailure
 			if !errors.As(executeErr, &alreadyWrapped) {
+				handlerErr := executeErr
+				// Malformed internal execution markers (notably a typed nil
+				// marker) must never enter runtime-object attribution. The
+				// ordinary attribution guard below also protects this path,
+				// but error-handler wrapping runs before that guard.
+				if hasCurrentObject && !skipCurrentObjectAttribution {
+					handlerErr = withRuntimeObject(currentObject, handlerErr)
+				}
 				executeErr = &errorHandlerFailure{
 					original: originalLanguageError,
-					handler:  withRuntimeObject(currentObject, executeErr),
+					handler:  handlerErr,
 				}
 			}
 			handlingError = false
