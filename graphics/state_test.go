@@ -5328,7 +5328,7 @@ func TestRasterAffineMiterAndBevelJoinCoverage(t *testing.T) {
 					if err := state.Stroke(); err != nil {
 						t.Fatal(err)
 					}
-	
+
 					inverse, ok := transform.matrix.Inverse()
 					if !ok {
 						t.Fatal("test matrix unexpectedly has no inverse")
