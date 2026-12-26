@@ -1,3 +1,12 @@
+## Increment 4484 — confirm full-suite validation on the current main revision
+
+- **Status:** USER-REPORTED FULL TEST SUITE PASSED; BENCHMARK BASELINE STILL PENDING.
+- The user reran `go test ./... -json -timeout=300s` after Increment 4483 and reports that every package and test passed. This is the latest validation signal for the current main revision, including the ToUnicode collision-safety regression and the shared-font Encoding Differences fixture.
+- Rechecked the conversion test inventory: the repository already exercises the provenance-tracked public-domain EPS fixture across PNG/JPEG/SVG/PDF, high-resolution raster output, non-square and non-zero-origin EPS geometry, and the public-domain DoreTree PS document across backends. The two-page fixture also verifies page isolation across the output backends.
+- No conversion behavior was changed in this increment; the existing real-document integration coverage is retained rather than adding duplicate fixtures without a demonstrated gap.
+- **Validation:** `go test ./... -json -timeout=300s` passed according to the user. No benchmark numbers were supplied, and no local benchmark execution is available in the GitHub editing environment.
+- **Next:** collect the previously requested 4/64/256-page shared/unique PDF resource baseline. Do not make further PDF memory-layout changes until B/op and allocs/op show a measurable target. Then use the existing real EPS/PS corpus for any conversion-fidelity regression uncovered by those results.
+
 ## Increment 4483 — record successful full-suite validation and benchmark gate
 
 - **Status:** USER-REPORTED FULL TEST SUITE PASSED; RESOURCE-SHARING BENCHMARKS READY; PERFORMANCE MEASUREMENTS PENDING.
