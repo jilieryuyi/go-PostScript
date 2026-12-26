@@ -53,12 +53,12 @@ Next action: run the focused SVG dash, compound page-local clipping, and non-zer
 
 ## Increment 4520 — reconcile SVG affine geometry and page-local clip IDs
 
-- Preserve stable page-local clip identifiers for fill-only and stroke-only SVG paints; namespace IDs separately only when a combined fill/stroke operation emits distinct clip chains.
+- Preserve the established short page-local clip identifiers for fill-only SVG paints, the existing stroke namespace for stroke paints, and separate namespaces when a combined fill/stroke operation emits distinct clip chains.
 - Treat inverse-mapped SVG stroke paths and their affine transform as one geometry contract. Dash assertions must validate the local path and matrix together.
 - Validate non-zero-origin EPS normalization through the page affine matrix and viewport, not by requiring the source path to be rewritten into device coordinates.
 - Fix the three reported SVG assertions/clip-ID issues while retaining the independent linker-cache failure as an environment blocker.
 - Acceptance: focused `TestVectorDashRunsRespectNonUniformCTM`, `TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage`, `TestRenderRepositoryEPSFixturePreservesVectorPageGeometry`; full `go test ./... -json -timeout=300s`; `go vet ./...`.
-- Commits: `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`.
+- Commits: `c1a4a70308f74bbb07aacc2602194a3e60c13334`, `818c4e8ec112003f5e0e6e77b0e1f155b67dfcc0`, `b0ae6867c4940ac9c2e1c86662b41f92877ae84f`.
 - Validation pending. Eight user-reported failures were supplied, but only three logs are present; the other five remain unclassified. The `object.test` linker failure under `E:\\go-build` is separate and no test pass is claimed.
 
 ## Historical implementation increments
