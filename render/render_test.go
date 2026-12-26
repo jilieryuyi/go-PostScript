@@ -1624,10 +1624,15 @@ newpath 1 10 moveto 38 10 lineto 38 27 lineto stroke
 		t.Fatalf("PDF did not apply the affine CTM before both nested clips and the stroke: %v", operators)
 	}
 	// PDF content is already in page coordinates after the initial Y-flip.
-	// The source CTM is therefore composed with that page transform:
-	// [2 0.5 0.25 1 4 3] -> [2 -0.5 0.25 -1 4 57].
-	if !containsOperatorSequence(operators, "2.000000", "-0.500000", "0.250000", "-1.000000", "4.000000", "57.000000", "cm") {
-		t.Fatalf("PDF omitted the page-composed source affine stroke matrix: %v", operators)
+	// Inspect the six operands immediately preceding the source CTM's cm
+	// operator rather than searching the complete token stream.
+	wantStrokeMatrix := []string{"2.000000", "-0.500000", "0.250000", "-1.000000", "4.000000", "57.000000"}
+	if strokeMatrixIndex < 6 || strings.Join(operators[strokeMatrixIndex-6:strokeMatrixIndex], " ") != strings.Join(wantStrokeMatrix, " ") {
+		var got []string
+		if strokeMatrixIndex >= 6 {
+			got = operators[strokeMatrixIndex-6:strokeMatrixIndex]
+		}
+		t.Fatalf("PDF emitted unexpected page-composed source affine matrix: got %v, want %v; operators: %v", got, wantStrokeMatrix, operators)
 	}
 	if !containsOperatorSequence(operators, "[]", "0", "d") {
 		t.Fatalf("PDF did not serialize expanded dash runs with a solid stroke state: %v", operators)
