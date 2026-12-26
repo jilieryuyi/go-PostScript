@@ -123,6 +123,28 @@ type pdfFontResourceShareKey struct {
 	toUnicodeDigest  [32]byte
 }
 
+type pdfSoftMaskReference struct {
+	width  int
+	height int
+	alpha  []byte
+	object int
+}
+
+func pdfImageResourcesEqual(left, right pdfImageResource) bool {
+	if left.Width != right.Width || left.Height != right.Height || left.ColorSpace != right.ColorSpace {
+		return false
+	}
+	leftSamples, rightSamples := left.RGB, right.RGB
+	if left.ColorSpace == graphics.ImageColorSpaceGray {
+		leftSamples, rightSamples = left.Gray, right.Gray
+	}
+	return bytes.Equal(leftSamples, rightSamples) && bytes.Equal(left.Alpha, right.Alpha)
+}
+
+func pdfSoftMaskResourcesEqual(left pdfSoftMaskReference, width, height int, alpha []byte) bool {
+	return left.width == width && left.height == height && bytes.Equal(left.alpha, alpha)
+}
+
 type pdfAlphaReference struct {
 	value  uint8
 	object int
@@ -2174,8 +2196,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	nextObject := 3 + 2*len(pages)
 	serializedPages := make([]pdfVectorPage, len(pages))
 	copy(serializedPages, pages)
-	sharedImages := make(map[[32]byte]pdfImageResource)
-	sharedSoftMasks := make(map[[32]byte]int)
+	sharedImages := make(map[[32]byte][]pdfImageResource)
+	sharedSoftMasks := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
 	for pageIndex, page := range pages {
@@ -2257,9 +2279,18 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				samples = image.Gray
 			}
 			digest := pdfImageResourceDigestWithColorSpace(image.Width, image.Height, image.ColorSpace, samples, image.Alpha)
-			if existing, ok := sharedImages[digest]; ok {
-				image.ObjectNumber = existing.ObjectNumber
-				image.SoftMaskObjectNumber = existing.SoftMaskObjectNumber
+			var existingImage pdfImageResource
+			imageShared := false
+			for _, candidate := range sharedImages[digest] {
+				if pdfImageResourcesEqual(candidate, *image) {
+					existingImage = candidate
+					imageShared = true
+					break
+				}
+			}
+			if imageShared {
+				image.ObjectNumber = existingImage.ObjectNumber
+				image.SoftMaskObjectNumber = existingImage.SoftMaskObjectNumber
 				continue
 			}
 			image.ObjectNumber = nextObject
@@ -2268,15 +2299,23 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				alphaDigest := pdfImageResourceDigestParts(
 					image.Width, image.Height, true, sha256.Sum256(nil), sha256.Sum256(image.Alpha),
 				)
-				if maskObject, exists := sharedSoftMasks[alphaDigest]; exists {
-					image.SoftMaskObjectNumber = maskObject
-				} else {
+				maskShared := false
+				for _, candidate := range sharedSoftMasks[alphaDigest] {
+					if pdfSoftMaskResourcesEqual(candidate, image.Width, image.Height, image.Alpha) {
+						image.SoftMaskObjectNumber = candidate.object
+						maskShared = true
+						break
+					}
+				}
+				if !maskShared {
 					image.SoftMaskObjectNumber = nextObject
 					nextObject++
-					sharedSoftMasks[alphaDigest] = image.SoftMaskObjectNumber
+					sharedSoftMasks[alphaDigest] = append(sharedSoftMasks[alphaDigest], pdfSoftMaskReference{
+						width: image.Width, height: image.Height, alpha: image.Alpha, object: image.SoftMaskObjectNumber,
+					})
 				}
 			}
-			sharedImages[digest] = *image
+			sharedImages[digest] = append(sharedImages[digest], *image)
 		}
 	}
 	objectCount := nextObject - 1
