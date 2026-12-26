@@ -1633,11 +1633,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
 		for _, image := range page.images {
-			body, err := objectBody(image.ObjectNumber)
+			sourceSamples := image.RGB
 			colorSpace := "/DeviceRGB"
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				sourceSamples = image.Gray
 				colorSpace = "/DeviceGray"
 			}
+			body, err := objectBody(image.ObjectNumber)
 			if err != nil ||
 				countPDFDictionaryKeys(body, "Type") != 1 ||
 				countPDFDictionaryKeys(body, "Subtype") != 1 ||
@@ -1650,32 +1652,28 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
-			expectedSamples := image.RGB
-			if image.ColorSpace == graphics.ImageColorSpaceGray {
-				expectedSamples = image.Gray
-			}
-			decodedSamples, decodeErr := decodeFlateStream(body, len(expectedSamples))
+			decodedSamples, decodeErr := decodeFlateStream(body, len(sourceSamples))
 			if decodeErr != nil {
 				return fmt.Errorf("image object %d decoded samples: %v: %w", image.ObjectNumber, decodeErr, ErrInvalidOptions)
 			}
-			if !bytes.Equal(decodedSamples, expectedSamples) {
+			if !bytes.Equal(decodedSamples, sourceSamples) {
 				mismatch := 0
 				limit := len(decodedSamples)
-				if len(expectedSamples) < limit {
-					limit = len(expectedSamples)
+				if len(sourceSamples) < limit {
+					limit = len(sourceSamples)
 				}
-				for mismatch < limit && decodedSamples[mismatch] == expectedSamples[mismatch] {
+				for mismatch < limit && decodedSamples[mismatch] == sourceSamples[mismatch] {
 					mismatch++
 				}
 				var decodedByte, expectedByte any = "<end>", "<end>"
 				if mismatch < len(decodedSamples) {
 					decodedByte = fmt.Sprintf("%02x", decodedSamples[mismatch])
 				}
-				if mismatch < len(expectedSamples) {
-					expectedByte = fmt.Sprintf("%02x", expectedSamples[mismatch])
+				if mismatch < len(sourceSamples) {
+					expectedByte = fmt.Sprintf("%02x", sourceSamples[mismatch])
 				}
 				return fmt.Errorf("image object %d decoded samples do not match source samples (decoded=%d bytes, source=%d bytes, first mismatch at byte %d: decoded=%v source=%v): %w",
-					image.ObjectNumber, len(decodedSamples), len(expectedSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
+					image.ObjectNumber, len(decodedSamples), len(sourceSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
 			}
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
