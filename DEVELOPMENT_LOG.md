@@ -16890,3 +16890,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added focused regression cases for the three supported values and malformed/conflicting declarations.
 - Validation remains pending because this session has no local Go execution environment; the user's reported full-suite pass predates this increment.
 - Corrected the PageOrder regression fixture to use actual DSC line terminators rather than literal backslash sequences; execution remains pending.
+
+## Increment 4462 — keep embedded DSC trailers inside their own scope
+
+- Fixed DSC trailer handling so an embedded document's `%%Trailer` does not reset the containing document's active page index. Only a top-level trailer closes the outer page metadata scope.
+- Added a regression test ensuring page-local bounds appearing after an embedded document still attach to the correct outer page.
+- Corrected the fixture to use actual LF line endings. Validation of this increment remains pending; the user-reported full-suite pass predates the change.
