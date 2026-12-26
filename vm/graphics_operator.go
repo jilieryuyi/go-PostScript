@@ -992,13 +992,22 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	sourceObject, found, err := get("DataSource")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
 	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /DataSource") }
-	if sourceObject.Kind != psobject.StringKind {
-		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string")
+	var data []byte
+	if sourceObject.Kind == psobject.StringKind {
+		source, valid := sourceObject.Value.(*psobject.String)
+		if !valid || source == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource is malformed") }
+		data, err = source.Bytes()
+		if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	} else if sourceObject.Kind == psobject.ProcedureKind {
+		if sourceObject.Children == nil {
+			return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource procedure is malformed")
+		}
+		if procedureAccess(sourceObject) == psobject.NoAccess {
+			return postScriptLanguageError(ErrInvalidAccess, "image dictionary /DataSource procedure is not executable")
+		}
+	} else {
+		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string or procedure")
 	}
-	source, valid := sourceObject.Value.(*psobject.String)
-	if !valid || source == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource is malformed") }
-	data, err := source.Bytes()
-	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
 	var decode []float64
 	decodeObject, hasDecode, err := get("Decode")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
@@ -1018,6 +1027,26 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	state, err := graphicsState(context, "image")
 	if err != nil { return err }
+	if sourceObject.Kind == psobject.ProcedureKind {
+		rowBits := width * bits * int64(channels)
+		rowBytes := (rowBits + 7) / 8
+		required := rowBytes * height
+		if required <= 0 || required > int64(raster.DefaultMaxPixels) {
+			return postScriptLanguageError(ErrLimitCheck, "image dictionary data source exceeds the raster byte limit")
+		}
+		marker := &executionMarker{
+			kind: markerImageSource, procedure: sourceObject,
+			imageWidth: int(width), imageHeight: int(height), imageBits: int(bits), imageChannels: channels,
+			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
+			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageDecode: append([]float64(nil), decode...),
+		}
+		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
+			return err
+		}
+		_, _ = context.OperandStack.Pop()
+		return nil
+	}
 	var drawErr error
 	if channels == 1 {
 		drawErr = state.DrawImageWithDecode(int(width), int(height), int(bits), matrix, data, decode)
@@ -1123,6 +1152,10 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if marker.imageMask {
 		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
 		drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
+	} else if marker.imageDecode != nil && marker.imageChannels == 3 {
+		drawErr = state.DrawColorImageBitsWithDecode(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode)
+	} else if marker.imageDecode != nil {
+		drawErr = state.DrawImageWithDecode(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode)
 	} else if marker.imageChannels == 3 {
 		drawErr = state.DrawColorImageBits(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
 	} else {
@@ -1130,7 +1163,7 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	}
 	if drawErr != nil {
 		switch {
-		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits), errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix):
+		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits), errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix), errors.Is(drawErr, graphics.ErrInvalidImageDecode):
 			return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
 		default:
 			return drawErr
