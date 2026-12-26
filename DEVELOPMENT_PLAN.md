@@ -608,3 +608,10 @@
 - Verify page-to-device scaling is emitted before the clip, the clip is applied before the image transform, the image XObject is painted inside a saved graphics state, and the graphics state is restored.
 - Verify the image resource retains the exact alpha samples required for its PDF SoftMask.
 - Cover clipping, affine placement, and transparency together to guard their interaction.
+
+
+## Increment 4408 — interleaved PDF vector and image paint ordering
+
+- Add a focused PDF content regression with a vector fill, an image XObject paint, and a second vector fill in increasing operation sequence.
+- Assert the serialized content stream retains vector → image → vector paint order, ensuring resource deduplication does not reorder or eliminate image paint events.
+- Keep this as a serializer-level integration test over the same ordered event stream consumed by PDF page generation.
