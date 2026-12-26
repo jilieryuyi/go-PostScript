@@ -1,3 +1,11 @@
+## Increment 4215 — multiple partial-alpha images compared across SVG/PDF (2026-12-26)
+
+- **Status:** TESTS COMMITTED; POST-CHANGE VALIDATION PENDING.
+- Added an SVG/PDF parity regression with two independent partially transparent image operations in one page. It decodes SVG embedded PNGs and checks their unassociated RGB/alpha against the PDF image RGB and soft-mask resource samples.
+- Corrected the preceding SVG test's expected values to account for Go's premultiplied `image.RGBA` storage and its possible 8-bit quantization when converting arbitrary NRGBA input. The test now compares against the actual source buffer's representable color.
+- The user's full-suite pass was reported before these new tests; no post-change test pass is claimed.
+- **Next:** run the full Go suite, then continue PS/EPS-driven image fidelity and resource-ordering coverage.
+
 ## Increment 4214 — SVG embedded image partial-alpha regression (2026-12-26)
 
 - **Status:** TEST COMMITTED; POST-CHANGE VALIDATION PENDING.
