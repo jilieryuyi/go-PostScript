@@ -11440,3 +11440,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** the user reported a compile-stage failure before this repair. Go tests have not been executed after the repair in this session; run `go test ./render -run '^TestValidatePDFResourceObjectTypes' -count=1` and the full suite.
 - **Commit:** `06cd02f283720542f71009c903d09205d3259a23`.
 - **Next:** confirm the render test package compiles, then validate the nested-image-clipping regression from Increment 4131 and proceed with non-axis-aligned image transform coverage.
+
+### Increment 4133 — disambiguate PDF fixture offset scope (2026-12-26)
+- [x] Re-examined the repeated user-reported `undefined: offsets` compiler failure against GitHub `main`. The preceding repair commit already contained a local `offsets` declaration in `TestValidatePDFResourceObjectTypes`, confirming the reported diagnostics came from a checkout that did not include that repair.
+- [x] Renamed the fixture-local offset table and all of its references to `objectOffsets` to make its scope explicit and avoid accidental confusion with the separate SoftMask fixture's freshly rebuilt offsets.
+- [x] Re-fetched the source and verified the renamed declaration and references in the target test.
+- **Validation:** no Go test run is available in this session. The repeated compiler output predates the current `main` source; update the local checkout to the latest commit before rerunning.
+- **Commit:** `42ac9ffc899065d62852f68b3df930925f6c6a53`.
+- **Next:** run the focused PDF resource validation test after syncing `main`, then the full suite; only proceed to image-transform work once the package compiles.
