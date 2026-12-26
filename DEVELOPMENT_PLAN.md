@@ -368,3 +368,11 @@
 - The user's rerun still reports the two PDF order assertions failing at the vector/text offsets, although the stream dump visibly contains `f` and `BT` operators. The previous newline-delimited matching did not resolve the environment discrepancy.
 - Reworked both assertions to locate the distinctive PDF operator tokens `f`, `/Im1 Do`, and `BT` without requiring surrounding whitespace or a particular line-ending convention. The relative byte-offset order remains enforced.
 - This remains a test-only robustness fix; the reported stream itself shows the intended vector → image → text serialization.
+
+## Increment 4373 — declared DSC count versus delivered pages
+
+- Record the user's full-suite pass after Increment 4372.
+- Add `TestDeclaredDSCPageCountDoesNotLimitDeliveredPages`: the fixture declares `%%Pages: 1`, contains two `%%Page` sections, and actually delivers two explicit pages plus a painted implicit final page.
+- Assert parsed metadata preserves the declaration (`Pages == 1`) and the two DSC page sections, while `RenderPages`, PNG, JPEG, SVG, and PDF report three actual pages.
+- Select page 3 through all four encoded backends and verify parity with the third full-render page for raster/SVG; verify PDF page count and trailing-page glyph isolation.
+- This is regression coverage for the separation between DSC metadata and execution-derived output counts. Validation is pending on this exact revision.
