@@ -4973,3 +4973,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reports `go test ./... -json -timeout=300s` passes on the revision containing Increment 4736's parser fuzz target. This exercises the target's seed corpus as ordinary tests; it does not establish that a time-bounded fuzz campaign has been run.
 - Extended the fuzz target after that report to verify bounded caller-order index expansion and page-count validation boundaries (maximum valid total versus one-less-than-required total).
 - The added properties are new since the reported run and remain pending fresh test execution. The full fuzz campaign, gofmt, and vet are also pending.
+
+
+## 2026-12-27 — user-reported page-selection test validation and benchmarks
+
+- The user reports `go test ./... -json -timeout=300s` passes on main at `2098ecf35aa0817c5e68b5623b7bdff02c760396`. This validates the prior bounded expansion and page-count fuzz properties on that revision.
+- Added parse and containment benchmarks for 16, 256, and 4096 disjoint ranges. The containment benchmark pre-parses its selection so lookup cost is measured independently.
+- Benchmark execution and all validation on the benchmark commit remain pending; no performance figures are claimed.
