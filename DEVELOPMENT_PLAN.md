@@ -474,3 +474,11 @@
 - Add a valid DOS EPS fixture where WMF and TIFF previews precede the PostScript payload in physical file order.
 - Verify extraction honors all header offsets and returns only the embedded PostScript section, with a valid header checksum.
 - Run the focused document regression and complete Go suite before closing.
+
+
+## Increment 4391 — lock down SVG/PDF affine coordinate conversion
+
+- The reported reflected-image failure (SVG image matrix determinant = +0.181818...; want negative) came from checking the SVG matrix as if its page Y axis pointed upward.
+- The current main already contains the corrective test comparison from the Increment 4390 follow-up commit 7fb7811: convert the SVG matrix into PDF page coordinates before asserting reflection and comparing image-local matrices. The SVG page coordinate system is downward-positive, so its linear determinant has the opposite sign from the corresponding PDF-coordinate matrix.
+- Add a focused table-driven regression for svgImageMatrixInPDFCoordinates, covering a sheared matrix and a reflected matrix, all six affine coefficients, page-height translation, and determinant sign inversion.
+- This is test hardening only; no rendering backend behavior is changed. Run the focused test and go test ./... -json -timeout=300s on the exact resulting main revision before recording validation as passed.

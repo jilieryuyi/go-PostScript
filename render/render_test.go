@@ -16983,6 +16983,43 @@ func svgImageMatrixInPDFCoordinates(matrix [6]float64, pageHeight float64) [6]fl
 	return [6]float64{matrix[0], -matrix[1], matrix[2], -matrix[3], matrix[4], pageHeight - matrix[5]}
 }
 
+// TestSVGImageMatrixPDFCoordinateConversion keeps SVG's downward-positive
+// page coordinate convention distinct from PDF's upward-positive convention.
+// A vertical-axis inversion must reverse the linear determinant while only
+// translating the origin by the page height.
+func TestSVGImageMatrixPDFCoordinateConversion(t *testing.T) {
+	cases := []struct {
+		name   string
+		matrix [6]float64
+		want   [6]float64
+	}{
+		{
+			name:   "sheared",
+			matrix: [6]float64{1, 2, 3, 4, 5, 6},
+			want:   [6]float64{1, -2, 3, -4, 5, 24},
+		},
+		{
+			name:   "reflected",
+			matrix: [6]float64{2, 0.5, 1, -3, 7, 9},
+			want:   [6]float64{2, -0.5, 1, 3, 7, 21},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := svgImageMatrixInPDFCoordinates(tc.matrix, 30)
+			for i := range tc.want {
+				if math.Abs(got[i]-tc.want[i]) > 1e-12 {
+					t.Errorf("converted matrix component %d = %v; want %v", i, got[i], tc.want[i])
+				}
+			}
+			svgDet := tc.matrix[0]*tc.matrix[3] - tc.matrix[1]*tc.matrix[2]
+			pdfDet := got[0]*got[3] - got[1]*got[2]
+			if math.Abs(pdfDet+svgDet) > 1e-12 {
+				t.Errorf("PDF determinant = %v; want sign-reversed SVG determinant %v", pdfDet, -svgDet)
+			}
+		})
+	}
+}
 func TestRenderVectorBackendsPreserveAffineNestedImageClipGeometry(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 30 30\n" +
 		"1 0.25 0.4 1 3 2 6 array astore concat\n" +
