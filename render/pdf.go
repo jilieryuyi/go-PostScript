@@ -2499,28 +2499,38 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 	}
 	bounds := pixels.Bounds()
 	rgbHash, alphaHash := sha256.New(), sha256.New()
-	// Batch hash writes by scanline instead of making two hash.Hash.Write
-	// calls per pixel. The scratch space is bounded by the image width.
-	rgbRow := make([]byte, bounds.Dx()*3)
+	// Hash the exact samples written to the PDF. DeviceGray stores only the
+	// normalized red component, while DeviceRGB stores all three components.
+	// Batch writes by scanline to keep scratch memory bounded by image width.
+	sampleRowSize := bounds.Dx() * 3
+	if colorSpace == graphics.ImageColorSpaceGray {
+		sampleRowSize = bounds.Dx()
+	}
+	sampleRow := make([]byte, sampleRowSize)
 	alphaRow := make([]byte, bounds.Dx())
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
-			offset := (x - bounds.Min.X) * 3
-			rgbRow[offset], rgbRow[offset+1], rgbRow[offset+2] = pixel.R, pixel.G, pixel.B
-			alphaRow[x-bounds.Min.X] = pixel.A
+			column := x - bounds.Min.X
+			if colorSpace == graphics.ImageColorSpaceGray {
+				sampleRow[column] = pixel.R
+			} else {
+				offset := column * 3
+				sampleRow[offset], sampleRow[offset+1], sampleRow[offset+2] = pixel.R, pixel.G, pixel.B
+			}
+			alphaRow[column] = pixel.A
 			if pixel.A != 255 {
 				hasAlpha = true
 			}
 		}
-		_, _ = rgbHash.Write(rgbRow)
+		_, _ = rgbHash.Write(sampleRow)
 		_, _ = alphaHash.Write(alphaRow)
 	}
-	var rgbDigest, alphaDigest [32]byte
-	copy(rgbDigest[:], rgbHash.Sum(nil))
+	var sampleDigest, alphaDigest [32]byte
+	copy(sampleDigest[:], rgbHash.Sum(nil))
 	copy(alphaDigest[:], alphaHash.Sum(nil))
-	digest := pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, rgbDigest, alphaDigest)
+	digest := pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, sampleDigest, alphaDigest)
 	if colorSpace != graphics.ImageColorSpaceRGB {
 		hash := sha256.New()
 		_, _ = hash.Write([]byte{byte(colorSpace)})
