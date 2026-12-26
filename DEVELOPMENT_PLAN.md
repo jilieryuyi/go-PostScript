@@ -71,7 +71,7 @@ Increments 4526–4527 add observable page-local content assertions for encoded 
 
 Increment 4528 records the user's successful `go test ./... -json -timeout=300s` run after Increments 4526–4527. This is user-reported validation for the current working revision; it is not an independently executed result in this GitHub-only editing session. `go vet ./...` and independent PDF/SVG visual checks remain outstanding.
 
-Next action: extend multi-page document/page-local HiResBoundingBox fallback assertions across SVG and PDF page geometry, preserving per-page precedence and validating serialized page dimensions/transforms.
+Next action: execute `go test ./render -run TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...` against this exact `main` revision. If the focused assertion fails, inspect actual SVG transforms/PDF MediaBox values before changing implementation or expectations.
 
 ## Increment 4524 — affine transform expectation corrections
 
