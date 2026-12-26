@@ -130,11 +130,13 @@ func validRGBAStorage(pixels *image.RGBA) bool {
 // io.ErrShortWrite, as required by the io.Writer contract.
 type shortWriteDetectingWriter struct {
 	io.Writer
+	shortWrite bool
 }
 
-func (w shortWriteDetectingWriter) Write(p []byte) (int, error) {
+func (w *shortWriteDetectingWriter) Write(p []byte) (int, error) {
 	n, err := w.Writer.Write(p)
 	if n < len(p) && err == nil {
+		w.shortWrite = true
 		err = io.ErrShortWrite
 	}
 	return n, err
@@ -154,8 +156,15 @@ func (s *Surface) EncodePNG(w io.Writer) error {
 	// The PNG encoder may issue writes that a non-conforming destination
 	// reports as short (n < len(p), err == nil). Enforce the io.Writer
 	// contract here so callers never mistake a truncated PNG for success.
-	if err := png.Encode(shortWriteDetectingWriter{Writer: w}, s.image); err != nil {
+	destination := &shortWriteDetectingWriter{Writer: w}
+	if err := png.Encode(destination, s.image); err != nil {
 		return fmt.Errorf("raster: encode PNG: %w", err)
+	}
+	// Some encoder write paths may not propagate a destination's invalid
+	// short count. Retain the observation independently of the returned
+	// error so a truncated stream can never be reported as successful.
+	if destination.shortWrite {
+		return fmt.Errorf("raster: encode PNG: %w", io.ErrShortWrite)
 	}
 	return nil
 }
