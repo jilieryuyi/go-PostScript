@@ -437,3 +437,8 @@
 - Document that CLI page numbers follow execution-delivered pages, including an implicit final page, rather than relying only on DSC declarations.
 - Restore standard-library import ordering in the CLI after the selection fix.
 - Run gofmt verification and the complete Go suite before closing.
+
+
+## Validation update — Increment 4380
+
+- User confirmed `go test ./... -json -timeout=300s` passed on main revision `1b97d75cd8fdabf12e06f30c2ba9bd39258223db`.
