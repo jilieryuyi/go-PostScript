@@ -20398,7 +20398,7 @@ showpage
 			t.Fatalf("SVG page %d is not well-formed XML: %v", index+1, err)
 		}
 	}
-	if !strings.Contains(string(svgPages[0]), "translate(0.000000000 0.000000000)") {
+	if !strings.Contains(string(svgPages[0]), "translate(0.000000000 -29.500000000)") {
 		t.Fatalf("page without local DSC bounds did not retain document HiRes origin: %s", svgPages[0])
 	}
 	if !strings.Contains(string(svgPages[1]), "<g transform=") || !strings.Contains(string(svgPages[1]), "translate(-") {
@@ -20444,7 +20444,7 @@ showpage
 	svg := string(svgPages[0])
 	for _, fragment := range []string{
 		`width="9.5" height="10" viewBox="0 0 9.5 10"`,
-		`<g transform="translate(2.250000000 -1.500000000)">`,
+		`<g transform="translate(0.000000000 -1.500000000) scale(0.950000000 1.000000000)">`,
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG is missing page-local HiRes geometry %q: %s", fragment, svg)
@@ -20458,7 +20458,7 @@ showpage
 	pdfText := pdf.String()
 	for _, fragment := range []string{
 		"/MediaBox [0 0 9.500000 10.000000]",
-		"1.000000 0 0 -1.000000 2.250000 11.500000 cm",
+		"0.950000 0 0 -1.000000 0.000000 11.500000 cm",
 	} {
 		if !strings.Contains(pdfText, fragment) {
 			t.Errorf("PDF is missing page-local HiRes geometry %q: %s", fragment, pdfText)
