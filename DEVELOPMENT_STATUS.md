@@ -2917,3 +2917,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Duplicate positive `%%Page` ordinals now return `ErrInvalidDSC`; distinct non-sequential ordinals remain accepted.
+
+## Increment 4460 — isolate DSC page bounds from trailer
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- `%%Trailer` now closes the active DSC page metadata scope; page-level bounding-box comments in the trailer no longer mutate the final page.
+- Added a regression test covering both integer and high-resolution page bounds.
+- User reports `go test ./... -json -timeout=300s` passed before this increment; this new test has not been run in this session.
