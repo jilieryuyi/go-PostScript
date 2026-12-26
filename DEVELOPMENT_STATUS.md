@@ -1,3 +1,10 @@
+## Increment 4745 — precise PDF text matrix serialization (2026-12-27)
+
+- Added a text-specific numeric formatter that keeps six decimal places when that representation round-trips exactly, and emits additional fixed-point digits when six-place rounding would alter a text matrix coefficient or glyph origin.
+- PDF text matrices now preserve sub-micro font scales, shear terms, and translated origins without changing formatting for values already represented exactly at six decimal places.
+- Added a regression for sub-micro coefficients and origins.
+- **Validation: pending.** The user's full-suite pass was reported before this production change and test were added; a fresh focused and full-suite run is required.
+
 ## Increment 4744 — transformed SVG text advance regression (2026-12-27)
 
 - Added vertical, sheared, and reflected text-matrix cases to the existing SVG glyph-run test.
