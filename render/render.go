@@ -224,6 +224,27 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 	if err != nil {
 		return nil, document.Info{}, err
 	}
+
+	// Raster page selection must be a pure filtering operation. Even when
+	// bounds and CTM are identical, skipping a page snapshot can alter state
+	// interactions around showpage (notably image-mask and clipping cleanup).
+	// Render through the canonical all-pages path first, then retain pages in
+	// the caller's requested order. This guarantees byte-identical page output.
+	if !selection.all {
+		allPages, info, renderErr := renderPagesSelected(data, options, "")
+		if renderErr != nil {
+			return nil, info, renderErr
+		}
+		if err := selection.validate(len(allPages)); err != nil {
+			return nil, info, err
+		}
+		selected := make([]*raster.Surface, 0, len(selection.indices(len(allPages))))
+		for _, index := range selection.indices(len(allPages)) {
+			selected = append(selected, allPages[index])
+		}
+		info.Pages = len(selected)
+		return selected, info, nil
+	}
 	if err := validateRenderOptions(options); err != nil {
 		return nil, document.Info{}, err
 	}
