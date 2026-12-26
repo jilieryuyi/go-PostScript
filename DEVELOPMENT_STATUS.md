@@ -1,3 +1,11 @@
+## Increment 4231 — explicitly bypass deferred attribution for malformed nil markers (2026-12-26)
+
+- **Status:** NIL-MARKER ERROR ATTRIBUTION ISOLATED; LOCAL EXECUTION PENDING.
+- **Follow-up report:** the same nil-marker test still panicked after Increment 4230. The prior change cleared the current object and reset its presence flag, but left malformed-marker handling coupled to the generic deferred object-attribution logic.
+- **Change:** introduced an explicit per-execution skip flag. A typed nil execution marker sets this flag before returning its validation error; the deferred cleanup now exits before inspecting or wrapping the malformed current object. The execution-stack clear and context-stack restoration defers remain active.
+- **Validation:** not run in the GitHub editing environment. Run `gofmt -w vm/execution.go`, then `go test ./vm -run 'TestInterpreterRejectsNilExecutionMarkerAndRestoresContext|TestExecutionStackNilMarkerPayloadIsIgnoredSafely' -count=1`, followed by `go test ./... -json -timeout=300s`.
+- **Next:** if the panic persists, compare the locally tested `git rev-parse HEAD` with this increment and capture the exact source lines around the reported panic before making another behavioral change.
+
 ## Increment 4230 — bypass object attribution for typed nil execution markers (2026-12-26)
 
 - **Status:** NIL-MARKER DEFERRED-ERROR PATH HARDENED; LOCAL EXECUTION PENDING.
