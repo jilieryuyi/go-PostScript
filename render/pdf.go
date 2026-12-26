@@ -545,12 +545,7 @@ func validatePDFAlphaReferenceTokens(tokens []string) error {
 		if index == 0 || !strings.HasPrefix(tokens[index-1], "/") {
 			return ErrInvalidOptions
 		}
-		name := strings.TrimPrefix(tokens[index-1], "/")
-		if len(name) != 5 || !strings.HasPrefix(name, "GS") {
-			return ErrInvalidOptions
-		}
-		value, err := strconv.Atoi(name[2:])
-		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+		if _, ok := parsePDFAlphaResourceName(tokens[index-1]); !ok {
 			return ErrInvalidOptions
 		}
 	}
