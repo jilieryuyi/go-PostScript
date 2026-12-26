@@ -33,6 +33,38 @@ func TestFillClosedRectangle(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(0,0);got.R!=0||got.G!=0||got.B!=0{t.Fatalf("exterior pixel = %+v",got)}
 }
 
+func TestMatrixInverseRoundTripsAffinePoints(t *testing.T) {
+	matrix := Matrix{A: 2, B: 1, C: 0.5, D: 3, TX: 7, TY: -4}
+	inverse, ok := matrix.Inverse()
+	if !ok {
+		t.Fatal("Inverse rejected a finite nonsingular affine matrix")
+	}
+	point := Point{X: 3.25, Y: -8.5}
+	got := inverse.Transform(matrix.Transform(point))
+	if math.Abs(got.X-point.X) > 1e-12 || math.Abs(got.Y-point.Y) > 1e-12 {
+		t.Fatalf("inverse round trip = %+v; want %+v", got, point)
+	}
+}
+
+func TestMatrixInverseRejectsSingularAndNonFiniteMatrices(t *testing.T) {
+	tests := []struct {
+		name string
+		matrix Matrix
+	}{
+		{name: "zero", matrix: Matrix{}},
+		{name: "singular", matrix: Matrix{A: 1, B: 2, C: 2, D: 4}},
+		{name: "non-finite translation", matrix: Matrix{A: 1, D: 1, TX: math.Inf(1)}},
+		{name: "non-finite linear coefficient", matrix: Matrix{A: math.NaN(), D: 1}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if inverse, ok := test.matrix.Inverse(); ok {
+				t.Fatalf("Inverse = %+v, true; want false", inverse)
+			}
+		})
+	}
+}
+
 func TestGraphicsTransformAndErrors(t *testing.T) {
 	surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
