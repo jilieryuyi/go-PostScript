@@ -2877,3 +2877,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Added explicit nonzero/even-odd conversion and invalid-enum rejection for vector fills and clipping rules across vector, text, and image events.
 - The user's reported full-suite pass predates this change. Focused and complete tests remain to be run.
+
+
+## Increment 4454 — SVG text and image clip-rule coverage
+
+- **Status:** TESTS COMMITTED; VALIDATION PENDING.
+- Added document-level regression cases proving invalid clipping rules fail for text and image events as well as vector paint.
+- The user's reported full-suite pass covers Increment 4453; this new coverage remains unexecuted here.
