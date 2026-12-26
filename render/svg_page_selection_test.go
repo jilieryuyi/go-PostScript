@@ -6,22 +6,6 @@ import (
 	"testing"
 )
 
-func finalUndeliveredSelectionFixture() []byte {
-	return []byte(`%!PS-Adobe-3.0
-%%Pages: 2
-%%BoundingBox: 0 0 40 30
-%%EndComments
-%%Page: delivered 1
-1 0 0 setrgbcolor
-newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill
-showpage
-%%Page: final 2
-0 0 1 setrgbcolor
-newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill
-%%EOF
-`)
-}
-
 func TestSelectedSVGPagesMatchFullRenderWithClippedShearedImageMasks(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
 		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
