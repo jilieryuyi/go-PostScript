@@ -15031,7 +15031,9 @@ func TestRenderEPSAtEndHiResBoundingBoxAcrossBackends(t *testing.T) {
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
 	pdf := pdfOutput.String()
-	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") || !strings.Contains(pdf, "1.000000 0.000000 0.000000 rg") || !strings.Contains(pdf, "f") { t.Fatalf("PDF did not use trailer HiResBoundingBox or preserve red fill: %s", pdf) }
+	operators, err := pdfContentOperators(pdf)
+	if err != nil { t.Fatalf("parse PDF content operators: %v", err) }
+	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") || !containsOperatorSequence(operators, "1.000000", "0.000000", "0.000000", "rg") || !containsString(operators, "f") { t.Fatalf("PDF did not use trailer HiResBoundingBox or preserve red fill: %s", pdf) }
 }
 
 // TestRenderRepositoryEPSFixtureAcrossBackends exercises a provenance-tracked
