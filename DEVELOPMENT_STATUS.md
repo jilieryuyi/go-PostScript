@@ -2424,3 +2424,12 @@
 - **Isolation:** each page must contain both opaque and transparent mask samples; comparison is page-index-local to detect cross-page image leakage.
 - **Validation:** not run in this GitHub-only session. Run gofmt -w render/render_test.go, go test ./render -run '^TestRenderJPEGPagesCompositeTransparencyIndependently$' -count=1 -v, then go test ./... -json -timeout=300s.
 - **Next:** use the focused and full-suite results to decide whether any JPEG production fix is needed; otherwise continue to uncovered conversion contracts.
+
+
+## Increment 4259 — partial-alpha JPEG matte blending
+
+- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Coverage:** raster-level JPEG encoding for alpha 0, 128, and 255, all against a non-white opaque background; decoded RGB is compared with expected source-over-matte blending.
+- **Purpose:** distinguish correct partial-alpha compositing from implementations that only handle fully transparent or fully opaque pixels.
+- **Validation:** not run in this GitHub-only session. Run gofmt -w raster/surface_test.go, go test ./raster -run '^TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground$' -count=1 -v, then the focused RenderJPEGPages test and full suite.
+- **Next:** if these tests pass, proceed to a different conversion-format gap.
