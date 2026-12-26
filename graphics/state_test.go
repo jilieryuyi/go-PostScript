@@ -3852,6 +3852,13 @@ func TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence
 	state.operations = []PaintOperation{{Sequence: 14}}
 	state.textOperations = []TextOperation{{Sequence: 15, Text: "stale"}}
 	state.imageOperations = []ImageOperation{{Sequence: 16, Pixels: image.NewRGBA(image.Rect(0, 0, 1, 1))}}
+	if err := state.MoveTo(2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(4, 2); err != nil {
+		t.Fatal(err)
+	}
+	pathBeforeReset := state.Path()
 
 	state.ResetPaintOperations()
 
@@ -3867,10 +3874,10 @@ func TestResetPaintOperationsClearsSnapshotsAndPreservesGraphicsStateAndSequence
 	if got, want := state.CTM(), (Matrix{A: 1, D: 1, TX: 2, TY: 3}); got != want {
 		t.Fatalf("CTM after reset = %+v; want %+v", got, want)
 	}
-
-	if err := state.MoveTo(1, 1); err != nil {
-		t.Fatal(err)
+	if got := state.Path(); !reflect.DeepEqual(got, pathBeforeReset) {
+		t.Fatalf("current path after reset = %#v; want preserved path %#v", got, pathBeforeReset)
 	}
+
 	if err := state.LineTo(8, 1); err != nil {
 		t.Fatal(err)
 	}
