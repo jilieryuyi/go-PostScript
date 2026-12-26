@@ -1913,3 +1913,8 @@ Extend the selected page-bound union acceptance to embedded images and page-loca
 ## Increment 4592 — selected vector page coordinate-grid parity
 
 Selected SVG/PDF rendering must preserve the expanded full-document execution bounds, absolute device origin, and document-wide scale used by full rendering. Page selection may compact the allocated device window under MaxPixels, but must not redefine the CTM or vector-event origin. Keep SVG clip-coordinate height and PDF world-to-page transforms anchored to the full grid. Validate explicit width/height parity and compact distant-page selection.
+
+
+## Increment 4593 — test compilation hygiene
+
+Keep SVG image/clip regression assertions valid Go source and require the render package to compile before evaluating backend behavior. Re-run focused and full tests after the literal correction.
