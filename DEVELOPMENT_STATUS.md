@@ -4393,3 +4393,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `905cb74fc5571b57abe4cdfd8d809a70f828423d` (Increment 4628).
 - **Status: COMMITTED; VALIDATION PENDING** for Increment 4629.
 - Next: run the focused graphics test and full suite, then continue image ownership and backend consistency coverage.
+
+
+## Increment 4630 — preserve RGBA bounds and padded stride (2026-12-27)
+
+- `State.ImageOperations` now copies the full `Pix` buffer and preserves the original `Rect` and `Stride`, instead of allocating a tightly packed image and then overwriting its stride.
+- Added a regression using non-zero bounds, two padded rows, sentinel padding bytes, and mutation checks to verify exact layout preservation and detached ownership.
+- User-reported full-suite pass validates parent revision `df64712fddd44e6b71f867f67b8df020d6945f09` (Increment 4629).
+- **Status: COMMITTED; VALIDATION PENDING** for Increment 4630.
+- Next: run focused graphics tests and the full suite, then audit adjacent snapshot-copy paths.
