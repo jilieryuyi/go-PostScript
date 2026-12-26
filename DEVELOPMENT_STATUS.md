@@ -1,3 +1,12 @@
+## Increment 4495 — cross-backend rectangle-array fill fidelity
+
+- **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
+- Add an EPS integration regression for a two-contour PostScript rectfill array and the same geometry under a sheared CTM.
+- Raster assertions verify both filled regions, the gap between them, and that the CTM changes output pixels.
+- SVG assertions verify vector path output, two contours, red fill, nonzero winding, and changed geometry under shear.
+- PDF assertions verify two move-to contours, a fill operator, red fill color, and changed output under shear.
+- User reports Increment 4494's full go test ./... -json -timeout=300s passed. This newly added cross-backend regression still needs a fresh run.
+
 ## Increment 4494 — VM rectfill failure atomicity regressions
 
 - **Status:** TEST ADDED; LOCAL VALIDATION PENDING.
