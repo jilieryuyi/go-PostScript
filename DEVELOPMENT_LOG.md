@@ -16656,3 +16656,12 @@ The initial inventory note overstated the object package production-file count. 
 - The test checks the page-specific Differences entries, UTF-16BE multi-scalar ToUnicode mappings, and independent font/CMap resources.
 - Commit: cbe1efa332c601ecdfee1a9055111ac2a2c3e842.
 - New test awaits user execution; prior full-suite pass does not include this commit.
+
+
+## 2026-12-26 — Increment 4263: packed DeviceGray Decode across output backends
+
+- User reported the full Go suite passes after Increment 4262, validating the inverted DeviceGray Decode integration regression.
+- Added a two-row, three-pixel, 2-bit DeviceGray ImageType 1 EPS fixture. Each scanline is byte-aligned independently; the packed bytes are `18 e4`.
+- Applied fractional Decode mapping `[0.25 0.75]` and asserted all six expected decoded gray samples in PNG, SVG's embedded PNG, and PDF. JPEG uses a lossy-encoding tolerance.
+- Test commit: `27f83bf754cbbc73cb33cf60602101b409e9235c`.
+- The new test has not been executed in a Go runtime; the user's pass predates this test commit.
