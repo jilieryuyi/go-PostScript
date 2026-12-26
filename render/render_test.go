@@ -7324,6 +7324,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(nestedLengthFlateStream, nestedLengthFlateOffsets, resources, len(nestedLengthFlateStream)); err != nil {
 		t.Fatalf("Flate image stream with a nested metadata /Length key was rejected: %v", err)
 	}
+	missingTopLevelLengthStream, missingTopLevelLengthOffsets := mutateObject(
+		7,
+		fmt.Sprintf("/Length %d", len(rgbSamples)),
+		"/Metadata << /Length 1 >>",
+	)
+	if err := validatePDFResourceObjectTypes(missingTopLevelLengthStream, missingTopLevelLengthOffsets, resources, len(missingTopLevelLengthStream)); err == nil {
+		t.Fatal("Flate image stream with only a nested metadata /Length key was accepted")
+	}
 	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
 		t.Fatal("font object with duplicate /Type keys was accepted")
