@@ -2980,3 +2980,19 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended `TestRasterPixelEdgesSnapOnlyFloatingPointNoise` with direct `scaledRasterDimension` assertions for `10.000000000000002` (10 pixels) and `10.25` (11 pixels).
 - **Validation:** not run. This environment cannot resolve github.com for cloning and has no local checkout. Required: `go test ./render -run 'TestRasterPixelEdgesSnapOnlyFloatingPointNoise|TestRenderMultiPageClippedShearedImageMasksRemainPageLocal|TestSelectedRasterPagesMatchFullRenderWithExplicitDimensions' -count=1`; then `go test ./... -json -timeout=300s`.
 - **Next:** rerun the focused parity tests. If the imagemask mismatch persists, capture decoded PNG dimensions and pixel diffs, then compare selected surface origin, crop rectangle, and image operation device bounds before changing the image sampler.
+
+
+## Increment 4336 — snap reconstructed raster dimensions at integer pixel edges (2026-12-26)
+
+- **Status:** IMPLEMENTED, COMMITTED, AND FULL-SUITE VERIFIED BY USER.
+- Updated `scaledRasterDimension` to apply the existing `rasterPixelEdge` ULP normalization before ceiling, preventing integer-aligned extents represented as `10.000000000000002` from allocating an extra pixel while preserving outward rounding for genuine fractional extents.
+- Added direct dimension assertions for integer noise and a true fractional extent.
+- **Validation:** user reported `go test ./... -json -timeout=300s` completed with all tests passing.
+
+## Increment 4337 — PostScript rectangle clipping operator (2026-12-26)
+
+- **Status:** IMPLEMENTED AND COMMITTED; TESTS NOT YET RUN.
+- Added `graphics.State.ClipRect`, which transforms rectangle corners through the active CTM and intersects the existing clipping stack without mutating the current path.
+- Registered VM `rectclip` with four finite numeric operands and range-check error mapping. Added graphics-level transformed/path-preservation coverage and a VM integration fixture proving paint is restricted to the rectangle.
+- **Validation required:** `gofmt -w graphics/state.go graphics/state_test.go vm/graphics_operator.go vm/graphics_operator_test.go`; `go test ./graphics ./vm -run 'TestClipRectPreservesCurrentPathAndAppliesCurrentTransform|TestGraphicsOperatorRectClipPreservesPathAndRestrictsPaint' -count=1`; then `go test ./... -json -timeout=300s`.
+- **Next:** fix any test failures before starting another feature; after passing, document `rectclip` in the supported graphics operator matrix and add a PS/EPS conversion fixture.
