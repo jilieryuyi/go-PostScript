@@ -4950,3 +4950,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added `TestPageSelectionIndicesHandlesMaximumPageWithoutIntegerWrap`, checking the expected zero-based index and that capacity remains one for the sparse selection.
 - The user reports `go test ./... -json -timeout=300s` passed before this increment. **That result does not validate the newly added implementation or regression test.**
 - The GitHub editing session cannot execute Go commands; focused/full test, gofmt, and vet validation remain pending.
+
+
+## Increment 4735 — invalid page-index boundary guard (2026-12-27)
+
+- Hardened `pageSelection.contains`: negative indexes and MaxInt are rejected before one-based conversion, including for all-pages selections.
+- Extended the existing page-selection containment test to cover both invalid boundaries.
+- The user reports `go test ./... -json -timeout=300s` passed on the prior revision, including Increment 4734. That result does not validate this new guard and its regression assertions.
+- Go tests, gofmt, and vet remain pending on the exact latest revision because this GitHub editing session has no Go execution environment.
