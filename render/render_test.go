@@ -8409,12 +8409,32 @@ func TestSharePDFPageImageSamples(t *testing.T) {
 	}
 }
 
-func samplePlaneReferenceCount(index map[[32]byte][]pdfImageSamplePlaneReference) int {
-	count := 0
-	for _, bucket := range index {
+func samplePlaneReferenceCount(index pdfImageSamplePlaneIndex) int {
+	count := len(index.canonical)
+	for _, bucket := range index.collisions {
 		count += len(bucket)
 	}
 	return count
+}
+
+func TestPDFImageSamplePlaneIndexHandlesDigestCollisions(t *testing.T) {
+	firstSamples := []byte{1, 2, 3}
+	secondSamples := []byte{4, 5, 6}
+	digest := pdfImageResourceDigestParts(1, 1, false, sha256.Sum256(firstSamples), [32]byte{})
+	index := pdfImageSamplePlaneIndex{
+		canonical: map[[32]byte]pdfImageSamplePlaneReference{
+			digest: {width: 1, height: 1, samples: []byte{9, 9, 9}},
+		},
+	}
+	if got := sharePDFImageSamplePlane(&index, 1, 1, firstSamples); &got[0] != &firstSamples[0] {
+		t.Fatal("digest collision unexpectedly reused different samples")
+	}
+	if got := sharePDFImageSamplePlane(&index, 1, 1, firstSamples); &got[0] != &index.collisions[digest][0].samples[0] {
+		t.Fatal("collision sample was not canonicalized")
+	}
+	if got := sharePDFImageSamplePlane(&index, 1, 1, secondSamples); &got[0] != &secondSamples[0] {
+		t.Fatal("distinct collision samples unexpectedly shared a buffer")
+	}
 }
 
 func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {

@@ -3954,3 +3954,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Removed redundant complete-image digest/reference storage; RGB, Gray, and Alpha plane indexes now provide all required canonical-buffer sharing. This avoids duplicate per-image index metadata and redundant full-resource comparisons.
 - Regression assertions now measure canonical plane entries; page-local names and object numbers remain unchanged.
 - **Validation:** not executed in this GitHub-only session. The user's reported full-suite pass applies to parent commit 08028135; tests, benchmarks, and `go vet ./...` remain pending for this revision.
+
+
+
+## Increment 4554 — reduce per-digest sample index allocations
+
+- The common one-reference-per-digest path now stores its canonical sample reference directly in the map value; collision overflow storage is lazy. Exact byte comparison and collision-safe behavior remain covered by a deterministic regression test.
+- **Validation:** not executed for this revision. User-reported full-suite pass applies to parent 7d06f1b; targeted tests, full tests, benchmarks, and vet remain pending.

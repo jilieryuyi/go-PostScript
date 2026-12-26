@@ -1700,3 +1700,13 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Updated regression assertions to count canonical plane references rather than obsolete complete-image entries; page-local names and object numbers remain unchanged.
 - **Validation pending:** user reports `go test ./... -json -timeout=300s` passed on parent commit 08028135. No Go tests or benchmarks were executed in this GitHub-only session.
 - Next: run allocation benchmarks before/after and profile retained heap on large documents; consider compact digest bucket storage if metadata remains material.
+
+
+
+## Increment 4554 — inline the common sample-index entry
+
+- Replaced per-digest slice buckets with a direct canonical reference stored in the map value. The collision overflow map and its slice are created only if a digest collision occurs.
+- Preserved dimensions and byte equality checks for primary and overflow references. Added a deterministic collision-path regression test by pre-seeding a digest with a deliberately different sample payload.
+- Updated sample-index accounting tests for the inline-plus-overflow representation.
+- **Validation pending:** user reports the full test suite passed on parent commit 7d06f1b. No Go tests, benchmarks, or vet were executed in this GitHub-only session.
+- Next: benchmark allocation/heap impact on unique and repeated sample workloads; verify map-value size and escape behavior with the target Go toolchain.
