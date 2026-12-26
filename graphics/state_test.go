@@ -2608,3 +2608,49 @@ func TestImageOperationsRetainSourceColorSpace(t *testing.T) {
 		t.Fatalf("mutating returned image metadata changed stored operation to %v", got)
 	}
 }
+
+
+func TestImageDecodeMapsGrayAndRGBSamples(t *testing.T) {
+	matrix := Identity()
+	graySurface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	gray, err := NewState(graySurface)
+	if err != nil { t.Fatal(err) }
+	if err := gray.DrawImageWithDecode(1, 1, 8, matrix, []byte{0}, []float64{1, 0}); err != nil {
+		t.Fatal(err)
+	}
+	if got := graySurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 255 || got.A != 255 {
+		t.Fatalf("inverted grayscale pixel = %+v; want opaque white", got)
+	}
+
+	rgbSurface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	rgb, err := NewState(rgbSurface)
+	if err != nil { t.Fatal(err) }
+	decode := []float64{1, 0, 0, 1, 0.25, 0.75}
+	if err := rgb.DrawColorImageBitsWithDecode(1, 1, 8, matrix, []byte{0, 255, 128}, decode); err != nil {
+		t.Fatal(err)
+	}
+	if got := rgbSurface.RGBA().RGBAAt(0, 0); got.R != 255 || got.G != 255 || got.B != 159 || got.A != 255 {
+		t.Fatalf("decoded RGB pixel = %+v; want {255 255 159 255}", got)
+	}
+}
+
+func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
+	for _, decode := range [][]float64{
+		{0, 1, 0, 1},
+		{0, math.NaN()},
+		{0, math.Inf(1)},
+	} {
+		surface, err := raster.NewSurface(1, 1)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		if err := state.DrawImageWithDecode(1, 1, 8, Identity(), []byte{0x80}, decode); !errors.Is(err, ErrInvalidImageDecode) {
+			t.Fatalf("Decode %v error = %v; want ErrInvalidImageDecode", decode, err)
+		}
+		if got := len(state.ImageOperations()); got != 0 {
+			t.Fatalf("invalid Decode recorded %d image operations; want none", got)
+		}
+	}
+}
