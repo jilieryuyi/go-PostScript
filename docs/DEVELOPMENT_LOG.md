@@ -10551,3 +10551,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `writePDFObjectString` and replaced the vector-page serializer's local byte-slice object writer for catalog, page-tree, page, font, and alpha dictionaries. String bodies now go directly through `bytes.Buffer.WriteString`, avoiding the intermediate `[]byte(body)` allocation and copy.
 - Added exact serialization and xref-offset tests plus invalid-argument checks.
 - Validation pending; no local Go commands were run in this GitHub-only session.
+
+
+## 2026-12-27 — Increment 4742 formatting follow-up
+
+- Normalized the new string-backed object writer comment and expanded error-handling blocks to standard gofmt-style layout. No behavior changed.
+- This is a source-format cleanup only; validation remains pending.
