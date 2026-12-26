@@ -1478,3 +1478,16 @@ Keep integration assertions tied to documented output contracts rather than inci
 - PNG and JPEG selected-page bytes must match the corresponding full-render page exactly. This specifically combines the compact absolute-origin path with explicit output sizing, which the existing compact-origin regression covered only at default sizing.
 - **Validation pending:** the user's full-suite pass applies to the parent revision containing Increment 4533. This session cannot execute Go tests or `go vet` locally.
 - Next: run the focused compact-origin tests, full suite, and `go vet ./...`. If they differ, inspect device bounds, clone/crop offsets, and the page resampling path.
+
+## Validation update — Increment 4534
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after Increment 4534 was committed, including the compact absolute-origin selected raster parity test with explicit dimensions.
+- This is attributed to the user's local run; Go tests and `go vet` were not independently executed in this GitHub-only session.
+
+## Increment 4535 — device-space page bounds rounding and validation
+
+- Added `TestPageBoundsToDeviceRectRoundsOutwardAtPixelEdges` for exact pixel-aligned bounds, fractional edges, and negative fractional origins.
+- Added `TestPageBoundsToDeviceRectRejectsInvalidAndOverflowingGeometry` for zero-area bounds, non-finite coordinates, non-positive scale, and device coordinates that exceed the integer range.
+- These tests pin the compact selected-page canvas contract: floor minimum edges, ceil maximum edges, retain negative absolute device coordinates, and reject unsafe rectangles before allocation.
+- **Validation pending:** the user's full-suite pass applies to Increment 4534, not these new tests. This session cannot execute Go tests or `go vet` locally.
+- Next: run the two focused tests, the full suite, and `go vet ./...`; investigate any mismatch in floating-point edge conversion without relaxing outward-rounding guarantees.
