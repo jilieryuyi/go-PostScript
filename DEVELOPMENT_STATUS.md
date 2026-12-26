@@ -4472,3 +4472,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended the reset lifecycle regression to ensure an unfinished current path survives `ResetPaintOperations` and can be continued and stroked afterward.
 - Commit: `c4ee3cee85cf234e75c11365b5a1761997fb91fb`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4635 — current path across actual page delivery
+
+- Added a multi-page PostScript regression proving that a current path begun before `showpage` remains live, is continued and stroked on the following page, and is not emitted as a completed paint on the earlier page.
+- Coverage checks both SVG and PDF page output.
+- Commits: `12383d852c112c707f9e8fbee1b08ecc10149f14`, `4bcf93e62aab09e3ce94438b32a80e067c4cdf4d`.
+- **Status: COMMITTED; VALIDATION PENDING.**
+- Increment 4634's extended unit regression also remains pending a user-reported test run after its commit.
