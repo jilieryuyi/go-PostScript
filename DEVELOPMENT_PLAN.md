@@ -2140,3 +2140,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Reworked the affine matrix to `[-0.5 0.125 0.25 0.75 2 -2.5]`. Its linear part retains reflection (negative determinant), shear, and non-uniform scale, while the inverse-mapped image corners occupy a multi-pixel region inside the 8×8 EPS page. This targets the actual sampling geometry rather than weakening the color assertion.
 - Source RGB samples remain unchanged. No production renderer code changed.
 - **Status: FIX COMMITTED; VALIDATION PENDING.** Run the focused reflected RGB tests and full suite on the latest `main`.
+
+## Increment 4620 — derive reflected-image fixture from device sampling coordinates
+
+- Increment 4619 still failed: enlarging the image-space footprint did not guarantee that the device pixel centers sampled all four source texels. The fixture was therefore derived from the renderer's actual mapping, `deviceToImage = imageMatrix × inverse(CTM)`, rather than guessing image-matrix coefficients.
+- The EPS page CTM for the 8×8 fixture is `[1 0 0 -1 0 8]`. The new PostScript image matrix `[0.5 0.125 -0.25 -0.75 1 5]` yields device-to-image mapping `[0.5 0.125 0.25 0.75 -1 -1]`.
+- Enumerating the 8×8 device pixel centers under the same floor-based sampling rule reaches all four source texels (red, green, blue, yellow). The source image transform retains negative determinant, shear, and non-uniform scale; its device-space image transform has positive determinant after the PostScript-to-raster Y inversion.
+- The PNG multi-color assertion remains unchanged. No production code changed.
+- **Status: FIX COMMITTED; TEST VALIDATION PENDING.**
