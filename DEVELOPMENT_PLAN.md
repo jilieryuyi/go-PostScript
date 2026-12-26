@@ -297,3 +297,13 @@
 - Clarify the paintEvent documentation: images are first-class events alongside text and vector operations; grouping by paint type would alter compositing semantics.
 - Keep production rendering behavior unchanged unless the regression exposes an actual ordering mismatch.
 - Validation: pending execution of the focused test and go test ./... -json -timeout=300s on this exact main revision. The user-reported pass before this increment is not validation of these changes.
+
+
+## Increment 4365 — multi-page mixed paint order and resource isolation
+
+- Record the user's report that the complete Go test suite passed after Increment 4364.
+- Add a two-page PostScript fixture whose pages deliberately use different image/text/vector paint orders: image → text → vector on page one, and vector → image → text on page two.
+- Verify RenderSVGPages emits two independent SVG documents and preserves each page's exact element order and page-local glyph.
+- Verify RenderPDF emits two pages, keeps one image XObject and the font/image resources on each page, preserves each page's own glyph, and does not leak the other page's text into its content stream.
+- This is an externally observable showpage lifecycle regression across both vector backends; production code remains unchanged unless execution exposes a defect.
+- Validation: the user-reported full-suite pass is the pre-change baseline. Run the focused test and go test ./... -json -timeout=300s on this increment before treating the new regression as verified.
