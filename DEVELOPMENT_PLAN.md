@@ -6437,3 +6437,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: the user-reported full-suite pass applies to the prior HEAD; this new paint-order test has not yet been executed.
 - Status: test-only coverage; no graphics or renderer implementation changed.
 - Next: use focused/full results to decide whether any paint-event sequencing fix is needed, then resume source-driven PS/EPS conversion fidelity work.
+
+
+## Increment 4261 — verify Level 2 DeviceGray procedure images across backends (2026-12-26)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on main `efc15e7141a2077a2666a770a206716c8f07c44e`, validating increment 4260's multi-page xshow/yshow paint-order regression.
+- [x] Identified an asymmetry in Level 2 image integration coverage: RGB Decode is tested across PNG/JPEG/SVG/PDF, while DeviceGray lacked equivalent multi-sample procedure-backed coverage.
+- [x] Add a two-sample DeviceGray ImageType 1 procedure DataSource fixture and assert exact grayscale pixels in PNG/SVG, lossy-tolerant JPEG pixels, and exact DeviceGray samples in PDF.
+- [ ] Run gofmt, focused regression, and full suite.
+- Validation: this test-only increment has not been executed in this GitHub-only session; prior user-reported full-suite pass applies to the preceding HEAD.
+- Status: coverage only; production image decoding remains unchanged.
+- Next: validate cross-backend gray image conversion, then inspect additional EPS Level 2 color-space and image Decode edge cases.
