@@ -1,3 +1,10 @@
+## Increment 4748 — ULP-aware PDF matrix number formatting (2026-12-27)
+
+- Fixed the remaining precision-formatting issue: shortest-round-trip decimals exposed harmless binary arithmetic noise in coordinates and scale factors.
+- Six-decimal output is now retained when the difference is at most eight ULPs; meaningful precision beyond six decimals remains intact.
+- Added coverage for `26.340000000000003`, `0.9500000000000001`, and tiny values that must not be rounded away.
+- **Validation: pending.** The seven failures reported by the user apply to the parent revision. Focused and full-suite tests are still required.
+
 ## Increment 4747 — compact round-trip PDF matrix decimals (2026-12-27)
 
 - Fixed the Increment 4746 regression where fixed-point formatting exposed binary floating-point tails in PDF matrices (for example, `26.340000000000003`).
