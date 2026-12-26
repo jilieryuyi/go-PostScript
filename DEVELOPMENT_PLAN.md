@@ -115,3 +115,10 @@
 - Add an EPS conversion regression for a zero-width rectangle followed by a full-page paint.
 - Assert that the raster result remains fully transparent and that SVG/PDF preserve the empty clipping operation without leaking paint.
 - Acceptance: focused zero-width clipping test and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4344 — define zero-height rectclip behavior across backends
+
+- Add an EPS conversion regression for a zero-height rectangle followed by a full-page paint.
+- Assert that PNG output remains fully transparent and SVG/PDF retain the empty clipping operation without allowing paint to escape.
+- Acceptance: focused zero-height clipping test and `go test ./... -json -timeout=300s`.
