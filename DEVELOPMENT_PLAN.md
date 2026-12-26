@@ -6923,3 +6923,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Follow-up correctness commits: 9de3d8d76d6cf9c86c345ee11902f9cdd78da9e9 (10x10 remote-page fixture and blue pixel assertion), 8735e821715221906ae5bd3d8e8eeed44761100e (select page 2 in bounds test), 7ea62b5d9b9ea6844d58ba421ff177839f4eb77b (apply selected-page scale to the actual shared allocation), a9495f7b284858241051a181b3b484d616fb87d7 (verify unselected high-resolution page does not raise selected canvas scale).
 - Benchmark fixture follow-up: c2d458204fc56bfede45a4ad88fc629169fed90a changes the 12-page PNG benchmark to use widely separated page boxes, making all-page versus last-page-only canvas allocation differences measurable.
 - Next: verify selected raster output parity for negative/fractional remote page origins and inherited clipping/CTM across skipped pages.
+
+
+## Increment 4302 — restore legacy full-document raster delivery path (2026-12-26)
+
+- Fixed the reported `TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage` regression. The failure was the assertion that the two full-render PNG pages must differ; the selected-canvas implementation had routed even an empty/all-pages selection through the new explicit-surface override path.
+- `renderPagesSelected` now uses the established `renderWithPageDeliveryBounds` path when selection is empty/all pages. The reduced shared canvas and selected-page-only scale are used only for explicit page selections. This keeps full-document CTM, canvas sizing, and scale selection on the legacy path while preserving the memory optimization for requests such as page `2`.
+- Fix commit: d8a7384dfa3c36ec3e87f752787dcd8edcb7c4ea.
+- Validation: user-reported failure was from the prior revision. This fix has not been executed with `go test` in this environment; no passing result is claimed. Run `gofmt -w render/render.go`, `go test ./render -run 'TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage|PageSelection|ExpandedPageBoundsForSelection|PageRasterScaleForSelection' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if the regression passes, add parity coverage for explicit selection under inherited CTM/clipping, negative/fractional page origins, and JPEG output; if it fails, compare the shared-surface CTM and page-local crop against the full-render path before further memory changes.
