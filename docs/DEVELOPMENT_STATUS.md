@@ -11226,3 +11226,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing byte-slice helper functions remain as wrappers, preserving their API and direct test coverage.
 - Commit: `efd08f7c97963e63aa293268b8263c28166ec8a8`.
 - Focused tests, full suite, and `-benchmem` measurements after this commit are pending.
+
+
+## Increment 4329 — direct PDF alpha-reference append implemented; validation pending
+- Page alpha references are now appended directly from content tokens, avoiding the intermediate alpha-key slice during serialization.
+- Alpha ordering and cross-page ExtGState sharing remain deterministic.
+- Commits: `7b3e186dfef099670fba2061f1d8a68b953fe642`, `f568e936cb493e02ecb9999ec437064d3e6c7a8b`.
+- Post-change focused tests, full suite, and `-benchmem` measurements remain pending.
