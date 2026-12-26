@@ -1,3 +1,13 @@
+## Increment 4782 — align xshow preflight with unknown-glyph preservation (2026-12-27)
+
+- [x] Fix `State.ShowWithDisplacements` so an unmapped or unknown glyph name is not rejected by its preflight validation when its metric policy is zero-advance/nonpainting.
+- [x] Keep strict raster-glyph validation for known, positively metered glyphs that cannot be painted, preserving existing error behavior for genuinely unsupported drawable glyphs.
+- [x] Add a graphics regression for `xshow` with a custom unknown middle glyph in `ABC`, checking source-byte event retention, exact per-character displacement origins, zero glyph advance, final text position, and pixel equivalence with explicitly placed known glyphs.
+- [ ] Run `gofmt -w graphics/state.go graphics/state_test.go`.
+- [ ] Run `go test ./graphics -run '^TestShowWithDisplacementsPreservesUnknownGlyphAsZeroAdvance$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: CODE AND REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub editing environment does not expose a Go execution environment. No test pass is claimed. The change closes a policy mismatch: ordinary `show` already records unknown names as nonpainting zero-advance events, but the `xshow` preflight previously rejected them before `Show` could preserve the source event.
+
 ## Increment 4781 — verify unknown glyphs are nonpainting within mixed text runs (2026-12-27)
 
 - [x] Add a graphics regression with a custom Encoding that maps the middle byte of `ABC` to an unknown glyph name.
