@@ -1618,7 +1618,9 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	sort.Slice(objects, func(i, j int) bool {
 		return objects[i].offset < objects[j].offset
 	})
-	referencesByObject := make(map[int][]int, len(objects))
+	references := make([]int, 0, len(objects))
+	referenceStarts := make([]int, len(offsets))
+	referenceEnds := make([]int, len(offsets))
 	for index, object := range objects {
 		start := object.offset
 		end := xrefOffset
@@ -1632,6 +1634,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			return fmt.Errorf("object %d has invalid reference-scan extent [%d,%d): %w", object.number, start, end, ErrInvalidOptions)
 		}
 		number := object.number
+		referenceStarts[number] = len(references)
 		body := output[start:end]
 		// Keep token spans as slices into the PDF buffer. Converting every
 		// token to string copied names and keywords that are never parsed as
@@ -1734,26 +1737,28 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				}
 				return fmt.Errorf("render: PDF object %d references unavailable object %d generation %d (offset=%d, object count=%d): %w", number, target, generation, offset, len(offsets)-1, ErrInvalidOptions)
 			}
-			referencesByObject[number] = append(referencesByObject[number], target)
+			references = append(references, target)
 		}
+		referenceEnds[number] = len(references)
 	}
 	// A valid generated PDF must not contain unreachable indirect objects.
 	// Start from the trailer's /Root object (fixed to object 1 by this writer)
 	// and follow parsed references, allowing legitimate shared resources and
 	// cycles while rejecting isolated objects or disconnected object groups.
-	reachable := make(map[int]struct{}, len(objects))
-	pending := []int{1}
+	reachable := make([]bool, len(offsets))
+	pending := make([]int, 1, len(objects))
+	pending[0] = 1
 	for len(pending) > 0 {
 		object := pending[len(pending)-1]
 		pending = pending[:len(pending)-1]
-		if _, visited := reachable[object]; visited {
+		if reachable[object] {
 			continue
 		}
-		reachable[object] = struct{}{}
-		pending = append(pending, referencesByObject[object]...)
+		reachable[object] = true
+		pending = append(pending, references[referenceStarts[object]:referenceEnds[object]]...)
 	}
 	for _, object := range objects {
-		if _, ok := reachable[object.number]; !ok {
+		if !reachable[object.number] {
 			return fmt.Errorf("render: PDF object %d is unreachable from catalog root: %w", object.number, ErrInvalidOptions)
 		}
 	}
