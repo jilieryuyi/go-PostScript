@@ -1,3 +1,10 @@
+## Increment 4205 — page-region resize benchmarks (2026-12-26)
+
+- **Status:** BENCHMARKS ADDED; post-change validation pending.
+- Added three `BenchmarkResizePageRegion` workloads: full downsample, offset crop downsample, and fractional-ratio upscale. Source allocation and initialization are excluded from timed measurements; `ReportAllocs` and output throughput are enabled.
+- User reported the full Go test suite passed on the preceding revision. No post-change test or benchmark result is claimed.
+- **Next:** run `go test ./render -run '^$' -bench '^BenchmarkResizePageRegion$' -benchmem`, then `go test ./... -json -timeout=300s`; optimize only after obtaining a baseline.
+
 ## Increment 4204 — PDF page-local SoftMask sample isolation (2026-12-26)
 
 - **Status:** TEST STRENGTHENED; post-change runtime validation pending.
