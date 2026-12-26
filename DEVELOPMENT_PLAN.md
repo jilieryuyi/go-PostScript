@@ -80,3 +80,10 @@
 - Record `rectclip` in the public conversion/VM capability description, including its transformed rectangle and current-path preservation semantics.
 - Add an end-to-end EPS-to-PNG regression proving a subsequent full-page fill is restricted to the rectangle and pixels outside the clip remain transparent.
 - Acceptance: focused render conversion test and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4339 — verify intersecting rectclip regions in raster and vector output
+
+- Add a conversion regression that applies two successive `rectclip` operators and paints a full-page rectangle.
+- Verify PNG pixels are constrained to the intersection, SVG emits and chains both clip paths, and PDF emits both nonzero clipping operators.
+- Acceptance: focused EPS conversion test and `go test ./... -json -timeout=300s`.
