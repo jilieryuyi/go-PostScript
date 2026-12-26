@@ -12288,7 +12288,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add byte-writer regressions for negative and over-length write counts.
 - [x] Add `io.StringWriter` regressions for negative and over-length string-write counts.
 - [x] Assert invalid counts become sticky `io.ErrShortWrite` errors and the underlying writer is not called again.
-- [ ] Run gofmt on `render/render_test.go`.
-- [ ] Run focused `TestSVGOutputWriterRejectsInvalidWriteCounts` and `TestSVGOutputWriterRejectsInvalidStringWriteCounts` tests.
-- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
-- **Status: TESTS ADDED / VALIDATION PENDING.** The previously reported passing suite predates Increment 4714; no test result is claimed for these new cases.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt on `render/render_test.go`, both focused regression tests, and `go vet ./...`.
+- **Status: FULL SUITE PASSED (user-reported); formatting, focused tests, and vet not independently verified.**
