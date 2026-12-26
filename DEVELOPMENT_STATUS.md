@@ -1,3 +1,19 @@
+## Increment 4495 — cross-backend rectangle-array fill fidelity
+
+- **Status:** USER-REPORTED FULL-SUITE PASS.
+- Added `TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends` for two-contour array-form `rectfill` in raster, SVG, and PDF, including a sheared CTM.
+- User reports `go test ./... -json -timeout=300s` passed after this regression was committed.
+- This result is user-reported and applies to the tested main revision.
+
+## Increment 4496 — negative dimensions and rotated CTM
+
+- **Status:** TEST COMMITTED; VALIDATION PENDING.
+- Added `TestRenderRectFillNegativeDimensionsAndRotatedCTMAcrossBackends`.
+- Requires equivalent raster/SVG/PDF output for geometrically equivalent positive and negative rectangle dimensions.
+- Requires all three backends to change their output when a 90-degree CTM rotation is applied.
+- Checks vector path and fill color preservation in SVG and fill/color operators in PDF.
+- Run gofmt, focused tests, full suite, and go vet before marking verified.
+
 ## Validation update — Increment 4494
 
 - **Status:** USER-REPORTED FULL-SUITE PASS.
