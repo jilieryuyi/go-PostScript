@@ -1,3 +1,13 @@
+## Increment 4223 — end-to-end reuse of identical transparent PS images across PDF pages (2026-12-26)
+
+- Added `TestRenderPDFReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage` using a two-page PostScript source that paints the same RGB `imagemask` with identical color, dimensions, transform, and mask samples on both pages.
+- The test drives the public `RenderPDF` path and verifies both page dictionaries point to the same image XObject, that the image points to one shared DeviceGray soft-mask XObject, and that only one RGB stream and one soft-mask stream are serialized.
+- Checks decoded RGB and alpha samples, rather than relying only on object counts or file existence.
+- Complements the existing different-mask page-local test: distinct alpha content must remain isolated, while identical image-plus-alpha content may be deduplicated across pages.
+- **Validation:** committed regression test has not been executed in this GitHub editing environment. Run `go test ./render -run 'TestRenderPDF(ReusesIdenticalImageAndSoftMaskResourcesAcrossShowPage|KeepsImageSoftMasksPageLocalAcrossShowPage)$' -count=1`, then `go test ./... -json -timeout=300s`.
+- No production code changed: current PDF resource fingerprinting already includes color space, dimensions, sample data, and alpha data; this increment adds missing public-path regression evidence.
+- Next: after focused and full-suite validation, investigate PS/EPS conversion gaps surfaced by real samples; prioritize only a reproducible rendering or resource-lifecycle defect.
+
 ## Increment 4222 — fix nested SVG image assertions in multi-page EPS tests (2026-12-26)
 
 - User-reported full-suite failures showed both cross-page EPS image-resource tests received empty XML image slices even though the emitted SVG visibly contained an embedded `<image>` with a PNG data URI.
