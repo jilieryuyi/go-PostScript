@@ -21726,18 +21726,18 @@ func TestRenderEPSAffineDashedCornerClipAcrossBackends(t *testing.T) {
 	makeSource := func(withClip bool) []byte {
 		clip := ""
 		if withClip {
-			clip = "newpath 0 0 moveto 11 0 lineto 11 9 lineto 0 9 lineto closepath clip\\n"
+			clip = "newpath 0 0 moveto 11 0 lineto 11 9 lineto 0 9 lineto closepath clip\n"
 		}
-		return []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-			"%%BoundingBox: 0 0 24 20\\n" +
+		return []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+			"%%BoundingBox: 0 0 24 20\n" +
 			clip +
-			"[1 0.25 0.5 1 1 0] concat\\n" +
-			"2 setlinewidth\\n" +
-			"0 setlinecap\\n" +
-			"0 setlinejoin\\n" +
-			"[15 4] 0 setdash\\n" +
-			"newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke\\n" +
-			"%%EOF\\n")
+			"[1 0.25 0.5 1 1 0] concat\n" +
+			"2 setlinewidth\n" +
+			"0 setlinecap\n" +
+			"0 setlinejoin\n" +
+			"[15 4] 0 setdash\n" +
+			"newpath 2 8 moveto 10 8 lineto 10 2 lineto stroke\n" +
+			"%%EOF\n")
 	}
 
 	clippedSource, unclippedSource := makeSource(true), makeSource(false)
@@ -21778,7 +21778,7 @@ func TestRenderEPSAffineDashedCornerClipAcrossBackends(t *testing.T) {
 	}
 	svgText := svg.String()
 	if !strings.Contains(svgText, "<clipPath") || !strings.Contains(svgText, "clip-path=") ||
-		!strings.Contains(svgText, "stroke-linejoin=\\"miter\\"") {
+		!strings.Contains(svgText, "stroke-linejoin=\"miter\"") {
 		t.Fatalf("SVG omitted the clipped affine dashed-corner geometry: %s", svgText)
 	}
 	if strings.Contains(svgText, "stroke-dasharray=") {
