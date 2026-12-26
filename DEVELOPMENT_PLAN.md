@@ -2125,3 +2125,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Corrected the reflected RGB SVG/PDF assertions to require positive device-space orientation and corrected the combined reflected/sheared test's corresponding expectations. No renderer production code changed.
 - **Status: FIX COMMITTED; VALIDATION PENDING.** The user-provided failure output is from the parent revision; the corrected assertions still need focused and full-suite execution.
 - **Next:** run both reflected RGB tests and the full suite; if green, proceed to reflected affine image clipping coverage.
+
+## Increment 4618 — keep reflected/sheared raster fixture inside the EPS page
+
+- The latest user run still reported the old negative-determinant assertion messages. Remote `main` was rechecked and contains positive device-space determinant assertions in both reflected RGB tests; the reported output therefore came from a checkout predating commit `45cf91f`.
+- The same run exposed a separate fixture issue in the reflected + sheared + non-uniformly scaled test: its image transform translated the image partly outside the EPS bounding box, leaving only one visible raster color.
+- Adjusted only the image-matrix Y translation from `0` to `3`, keeping the transformed image footprint within the declared `0 0 8 8` page bounds. The source pixel data and affine linear terms remain unchanged, so the reflection/shear/non-uniform-scale coverage is preserved.
+- **Status: FIX COMMITTED; VALIDATION PENDING.** Focused and full-suite tests have not been executed by this assistant.
+- **Next:** synchronize to the latest `main`, rerun the two reflected RGB tests and full suite, then proceed with reflected affine image clipping.
