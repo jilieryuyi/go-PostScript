@@ -2419,3 +2419,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Corrected both affected assertions to recognize a path start (`m` or `re`) followed later by the fill operator `f`, while retaining exact `/Im1 Do` pairing and vector → image → text ordering.
 - Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b`.
 - **Status: CORRECTED; VALIDATION PENDING.** Re-run the two reported subtests and full suite.
+
+
+## Increment 4642 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after synchronizing the checkout with the corrected PDF path-operator assertions.
+- **Increment 4642: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- The corrected multi-page and selected-page PDF checks recognize both `m` and `re` path starts and require a subsequent `f` fill operator, matching the emitted PDF streams.
+- Validation provenance: user-reported; this session did not independently execute Go tests.
+- P0 affine-stroke acceptance remains open pending `go vet ./...` and continued cross-backend visual/reference validation.
+- Next: resume the P0/P1 fidelity audit with concrete PS/EPS fixtures; avoid adding redundant operator-presence tests where the current suite already verifies observable page content and paint order.

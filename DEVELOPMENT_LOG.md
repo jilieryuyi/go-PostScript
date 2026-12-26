@@ -17690,3 +17690,11 @@ The initial inventory note overstated the object package production-file count. 
 - Updated the multi-page and selected-page PDF checks to accept either `m` or `re` as the path start and require a later exact `f` token. Kept exact `/Im1 Do` token pairing and relative vector → image → text ordering.
 - Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b` (`test(render): accept PDF path construction operators`).
 - **Validation: PENDING** rerun of the two failing subtests and full suite.
+
+
+## 2026-12-27 — Increment 4642 validation
+
+- User reports `go test ./... -json -timeout=300s` passes after the local checkout was synchronized with the corrected PDF path-operator assertions.
+- Marked Increment 4642 complete: multi-page and selected-page PDF mixed-paint-order assertions now accept the renderer's actual `m/l/h/f` path construction as well as compact `re` paths.
+- Validation provenance is user-reported; this GitHub-only session did not independently execute Go tests.
+- `go vet ./...` and independent visual/reference comparisons remain outstanding; P0 affine-stroke fidelity is not declared complete.

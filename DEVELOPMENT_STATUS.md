@@ -4587,3 +4587,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Exact image invocation (`/Im1 Do`) and text operator checks remain in place.
 - Correction commit: `4370255b21d5340f05b0ffcc48ad15f3e4340d5b`.
 - **Status: CORRECTED; VALIDATION PENDING.**
+
+
+## Increment 4642 — PDF path-operator assertion correction (2026-12-27)
+
+- Corrected multi-page and selected-page PDF mixed-paint-order checks to identify path starts using exact `m` or `re` tokens and require a later exact `f` fill token.
+- Preserved exact image invocation pairing (`/Im1 Do`) and relative vector/image/text paint-order checks.
+- User reports `go test ./... -json -timeout=300s` passes after synchronizing the checkout with the corrected revision.
+- **Status: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent Go test execution is claimed.
+- Remaining P0 acceptance: `go vet ./...` plus continued cross-backend visual/reference validation.
