@@ -9790,4 +9790,10 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	if err := validatePDFResourceObjectTypes(wrongStreamLength, offsets, resources, len(wrongStreamLength)); err == nil || !strings.Contains(err.Error(), "stream error=") {
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
 	}
+
+	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(wrongXObjectReference, offsets, resources, len(wrongXObjectReference)); err == nil ||
+		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
+		t.Fatalf("wrong page XObject diagnostic = %v; want exact page, resource, actual, and expected object context", err)
+	}
 }
