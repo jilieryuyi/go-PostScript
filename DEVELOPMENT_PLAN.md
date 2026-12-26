@@ -1,9 +1,16 @@
+## Increment 4690 — test the inclusive miter-limit boundary (2026-12-27)
+
+- Extend the affine 90-degree miter-limit regression to test the exact theoretical ratio sqrt(2) and its immediately adjacent representable float values.
+- Require the immediately smaller limit to bevel, while the exact limit and immediately larger limit permit the miter; run under both non-uniform shear and reflected shear fixtures.
+- This locks down the inclusive comparison and confirms that the public limit is expressed in stroke half-widths.
+- **Validation: pending.** Await a full go test ./... -json -timeout=300s run after this test-only change.
+
 ## Increment 4689 — clarify PostScript miter-limit units (2026-12-27)
 
 - Correct the public `SetMiterLimit` documentation: the miter ratio is measured against stroke half-width, not full line width.
 - Preserve the implementation, which already computes the miter extension in half-width units and compares that ratio with the configured limit.
 - Existing affine 90-degree miter regression covers a ratio of sqrt(2), with a 1.2 limit beveling and a 2.0 limit permitting the miter.
-- **Validation: pending.** Documentation-only API clarification; rerun the full Go suite as part of the next validation cycle.
+- **Validation: passed.** User-reported go test ./... -json -timeout=300s completed successfully on 2026-12-27.
 
 ## Increment 4688 — keep affine round-join oracle faithful to butt caps (2026-12-27)
 
