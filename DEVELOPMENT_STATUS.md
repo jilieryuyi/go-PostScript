@@ -1,3 +1,13 @@
+## Increment 4477 — compact canonical PDF image sample index
+
+- **Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; USER-REPORTED FULL TEST BASELINE PASSED BEFORE THIS CHANGE; NEW CHANGE REQUIRES VALIDATION.
+- Replaced the document-wide digest index's `[]pdfImageResource` buckets with a compact `[]pdfImageSampleReference` containing only dimensions, color space, and RGB/Gray/Alpha sample slices.
+- The index no longer retains page-local image names or PDF object/soft-mask numbers for every unique payload. These fields are not needed for digest collision confirmation or sample-plane reuse.
+- Preserved collision safety: matching digest entries are still checked against dimensions, color space, and all three sample planes before sharing.
+- Extended `TestPDFPageImageSampleSetSharesSamplesIncrementally` to verify that identical samples share RGB/alpha backing arrays while the second page retains its own resource name and object number.
+- The user reports `go test ./... -json -timeout=300s` passed on the synchronized baseline before this increment. This GitHub editing environment cannot run Go tests, gofmt, or benchmarks; the new change has not been locally validated.
+- **Next:** run the full suite, then benchmark `BenchmarkSharePDFPageImageSamples` and `BenchmarkBuildVectorPagesPDFCombinedResources` with `-benchmem` to quantify the index metadata reduction; continue reviewing PDF serialization peak allocations only after validation.
+
 ## Increment 4476 — verify repeated PDF test compile report against main
 
 - **Status:** REMOTE MAIN RECHECKED; REPORTED COMPILE ERROR IS NOT PRESENT IN CURRENT FILE; LOCAL CHECKOUT SYNCHRONIZATION REQUIRED.
