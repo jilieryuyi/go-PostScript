@@ -1,3 +1,10 @@
+## Increment 4687 — bound affine stroke tolerance to floating-point ULPs (2026-12-27)
+
+- Replace the fixed `1e-12 * max(1, radius²)` expansion in affine segment and round-join coverage with a shared 32-ULP inclusive squared-radius predicate.
+- Avoid disproportionately enlarging tiny user-space strokes while retaining coverage for exact boundaries perturbed by inverse affine mapping.
+- Add focused unit coverage for 16-ULP inclusion, 64-ULP exclusion, and zero-radius behavior.
+- **Validation: pending.** The execution environment currently cannot resolve `github.com`; run the focused graphics regression and full Go suite when repository access is available.
+
 ## Increment 4686 — stabilize affine round-join boundary coverage (2026-12-27)
 
 - Fix inverse-mapped affine stroke coverage at exact radius boundaries by applying a scale-aware floating-point tolerance to the squared-distance inclusion test. Apply the same inclusive boundary policy to affine round-join disks.
