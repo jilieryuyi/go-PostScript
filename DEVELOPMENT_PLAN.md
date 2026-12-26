@@ -1113,3 +1113,10 @@
 - Added graphics and VM regression coverage for multiple outlines, translated array rendering, empty arrays, malformed tuple lengths/types, and all-or-nothing input validation.
 - Validation: not run in the GitHub editing environment. Run gofmt on the four changed Go files, focused graphics/VM tests, then go test ./... -json -timeout=300s and go vet ./.... Do not treat this increment as verified until local commands pass.
 - Next: validate rectstroke array semantics and matrix operand ordering against representative PS/EPS files; then add cross-backend SVG/PDF assertions for multi-rectangle strokes.
+
+## Increment 4471 — correct rectstroke matrix operand order and verify vector backends
+
+- Corrected the array-plus-matrix operand order to the PostScript form `rectangleArray matrix rectstroke`; the matrix is the top operand, matching the established scalar form `x y width height matrix rectstroke`.
+- Added vector-backend integration coverage for multiple rectangle contours in SVG and PDF, including matrix-transformed arrays. Assertions check multiple path starts, a single combined stroke paint, stroke color, and changed geometry when the matrix is applied.
+- The user reported that `go test ./... -json -timeout=300s` passed after Increment 4470. This increment has not yet been run locally; run gofmt and focused render/VM tests followed by the full suite.
+- Next: test array-plus-matrix operand preservation on malformed/inaccessible arrays, and compare raster pixels with SVG/PDF geometry for negative dimensions and non-orthogonal CTMs.

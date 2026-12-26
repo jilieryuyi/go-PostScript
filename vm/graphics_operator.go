@@ -1656,29 +1656,68 @@ func operatorRectStroke(context *ExecutionContext) error {
 	useMatrix := false
 	operandCount := 1
 
-	// Preserve the scalar-plus-matrix signature: four numeric operands are
-	// followed by a six-element matrix on the operand stack.
+	// rectstroke accepts x y width height matrix as well as
+	// rectangleArray matrix. The matrix is the top operand in both forms.
 	scalarMatrixForm := false
-	if top.Kind == psobject.ArrayKind && stack.Len() >= 5 {
-		if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil {
-			allNumeric := true
-			for depth := 1; depth <= 4; depth++ {
-				value, _ := stack.Peek(depth)
-				if _, ok := numeric(value); !ok {
-					allNumeric = false
-					break
-				}
-			}
-			if allNumeric {
+	arrayMatrixForm := false
+	if top.Kind == psobject.ArrayKind {
+		if candidateMatrix, _, matrixErr := matrixFromArray(top); matrixErr == nil && stack.Len() >= 2 {
+			previous, _ := stack.Peek(1)
+			if previous.Kind == psobject.ArrayKind {
 				matrix = candidateMatrix
 				useMatrix = true
-				operandCount = 5
-				scalarMatrixForm = true
+				operandCount = 2
+				arrayMatrixForm = true
+			} else if stack.Len() >= 5 {
+				allNumeric := true
+				for depth := 1; depth <= 4; depth++ {
+					value, _ := stack.Peek(depth)
+					if _, ok := numeric(value); !ok {
+						allNumeric = false
+						break
+					}
+				}
+				if allNumeric {
+					matrix = candidateMatrix
+					useMatrix = true
+					operandCount = 5
+					scalarMatrixForm = true
+				}
 			}
 		}
 	}
 
-	if scalarMatrixForm {
+	readRectangles := func(arrayObject psobject.Object) ([][4]float64, error) {
+		var values []psobject.Object
+		if arrayObject.Children != nil {
+			values = append([]psobject.Object(nil), arrayObject.Children...)
+		} else {
+			array, ok := arrayObject.Value.(*psobject.Array)
+			if !ok || array == nil {
+				return nil, postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires a readable rectangle array")
+			}
+			var err error
+			values, err = array.Values()
+			if err != nil {
+				return nil, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectstroke: %v", err))
+			}
+		}
+		if len(values)%4 != 0 {
+			return nil, postScriptLanguageError(ErrRangeCheck, "vm: rectstroke array length must be a multiple of four")
+		}
+		result := make([][4]float64, len(values)/4)
+		for index, value := range values {
+			number, ok := numeric(value)
+			if !ok {
+				return nil, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: rectstroke array element %d must be a finite number", index))
+			}
+			result[index/4][index%4] = number
+		}
+		return result, nil
+	}
+
+	switch {
+	case scalarMatrixForm:
 		xObject, _ := stack.Peek(4)
 		yObject, _ := stack.Peek(3)
 		widthObject, _ := stack.Peek(2)
@@ -1688,47 +1727,20 @@ func operatorRectStroke(context *ExecutionContext) error {
 		width, _ := numeric(widthObject)
 		height, _ := numeric(heightObject)
 		rectangles = [][4]float64{{x, y, width, height}}
-	} else if top.Kind == psobject.ArrayKind {
-		// Array form: a flat sequence of x/y/width/height tuples. An
-		// optional matrix precedes the rectangle array: matrix array rectstroke.
-		var values []psobject.Object
-		if top.Children != nil {
-			values = append([]psobject.Object(nil), top.Children...)
-		} else {
-			array, ok := top.Value.(*psobject.Array)
-			if !ok || array == nil {
-				return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires a readable rectangle array")
-			}
-			var err error
-			values, err = array.Values()
-			if err != nil {
-				return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: rectstroke: %v", err))
-			}
+	case arrayMatrixForm:
+		arrayObject, _ := stack.Peek(1)
+		var err error
+		rectangles, err = readRectangles(arrayObject)
+		if err != nil {
+			return err
 		}
-		if len(values)%4 != 0 {
-			return postScriptLanguageError(ErrRangeCheck, "vm: rectstroke array length must be a multiple of four")
+	case top.Kind == psobject.ArrayKind:
+		var err error
+		rectangles, err = readRectangles(top)
+		if err != nil {
+			return err
 		}
-		rectangles = make([][4]float64, len(values)/4)
-		for index, value := range values {
-			number, ok := numeric(value)
-			if !ok {
-				return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: rectstroke array element %d must be a finite number", index))
-			}
-			rectangles[index/4][index%4] = number
-		}
-		if stack.Len() >= 2 {
-			candidate, _ := stack.Peek(1)
-			if candidate.Kind == psobject.ArrayKind {
-				var err error
-				matrix, _, err = matrixFromArray(candidate)
-				if err != nil {
-					return err
-				}
-				useMatrix = true
-				operandCount = 2
-			}
-		}
-	} else {
+	default:
 		if stack.Len() < 4 {
 			return ErrStackUnderflow
 		}

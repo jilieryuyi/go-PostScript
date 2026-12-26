@@ -1,10 +1,20 @@
 ## 2026-12-26 — Increment 4470: implement array-form rectstroke
 
 - Added graphics.State.RectStrokeMany, with pre-validation of all rectangles and one combined stroke operation; retained scalar behavior by delegating RectStroke.
-- Added VM support for flat rectangle arrays and an optional matrix preceding the array, without changing the existing scalar or scalar-plus-matrix form.
-- Added focused tests for multiple rectangle outlines, matrix translation, empty arrays, malformed lengths and element types, operand preservation, and graphics-path atomicity.
-- Tests were not executable through the GitHub-only editing interface. Local formatting, focused tests, full tests, and vet remain required before marking the work verified.
+- Added VM support for flat rectangle arrays and the optional PostScript operand order `rectangleArray matrix rectstroke`, while preserving scalar and scalar-plus-matrix forms.
+- Added focused tests for multiple rectangle outlines, empty arrays, malformed lengths and element types, operand preservation, and graphics-path atomicity.
+- User subsequently reported `go test ./... -json -timeout=300s` passed on the revision containing this increment.
 - Commit: `9c0be1b360bc882cfb5d750f17813e7ead64d3c0` (`feat(vm): support array-form rectstroke`).
+
+## 2026-12-26 — Increment 4471: rectstroke matrix order and vector backend coverage
+
+- Corrected the optional array matrix form to `rectangleArray matrix rectstroke` (matrix on top of operand stack); retained scalar matrix form.
+- Updated the VM regression source to use the corrected operand order.
+- Added SVG/PDF integration tests checking two rectangle subpaths, one combined stroke operation, blue stroke color, and visible matrix effect.
+- User-reported validation for the preceding Increment 4470: `go test ./... -json -timeout=300s` passed. This new increment has not been executed in a Go runtime here.
+- Commit: pending.
+
+
 
 ## 2026-12-26 — Increment 4492: validate quiet consolidated test script
 

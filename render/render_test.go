@@ -18101,3 +18101,64 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 		}
 	}
 }
+
+func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
+	arraySource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+0 0 1 setrgbcolor 1 setlinewidth
+[1 1 4 4 8 1 4 4] rectstroke
+`)
+	matrixArraySource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+0 0 1 setrgbcolor 1 setlinewidth
+[1 1 4 4 8 1 4 4] [1 0 0 1 2 0] rectstroke
+`)
+
+	var arraySVG, matrixSVG bytes.Buffer
+	if _, err := RenderSVG(arraySource, &arraySVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG rectangle array rectstroke: %v", err)
+	}
+	if _, err := RenderSVG(matrixArraySource, &matrixSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG rectangle array with matrix: %v", err)
+	}
+	for name, svg := range map[string]string{"array": arraySVG.String(), "matrix array": matrixSVG.String()} {
+		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "stroke=\"#0000ff\"") {
+			t.Errorf("SVG %s rectstroke lost vector path or stroke color: %s", name, svg)
+		}
+		if got := strings.Count(svg, "M"); got < 2 {
+			t.Errorf("SVG %s rectstroke contains %d move commands; want two rectangle contours: %s", name, got, svg)
+		}
+	}
+	if bytes.Equal(arraySVG.Bytes(), matrixSVG.Bytes()) {
+		t.Fatal("SVG output did not apply rectangle-array matrix")
+	}
+
+	var arrayPDF, matrixPDF bytes.Buffer
+	if _, err := RenderPDF(arraySource, &arrayPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF rectangle array rectstroke: %v", err)
+	}
+	if _, err := RenderPDF(matrixArraySource, &matrixPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF rectangle array with matrix: %v", err)
+	}
+	for name, pdf := range map[string]string{"array": arrayPDF.String(), "matrix array": matrixPDF.String()} {
+		tokens := strings.Fields(pdf)
+		moveCount, strokeCount := 0, 0
+		for _, token := range tokens {
+			switch token {
+			case "m":
+				moveCount++
+			case "S":
+				strokeCount++
+			}
+		}
+		if moveCount < 2 || strokeCount != 1 {
+			t.Errorf("PDF %s rectstroke has %d move operators and %d stroke operators; want at least two contours in one stroke: %s", name, moveCount, strokeCount, pdf)
+		}
+		if !strings.Contains(pdf, "0.000000 0.000000 1.000000 RG") {
+			t.Errorf("PDF %s rectstroke lost blue stroke color: %s", name, pdf)
+		}
+	}
+	if bytes.Equal(arrayPDF.Bytes(), matrixPDF.Bytes()) {
+		t.Fatal("PDF output did not apply rectangle-array matrix")
+	}
+}

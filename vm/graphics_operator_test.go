@@ -2886,7 +2886,7 @@ func TestRectFillOperatorArrayFillsAllRectangles(t *testing.T) {
 
 
 // TestRectStrokeOperatorArraySupportsOptionalMatrix verifies array-form
-// rectstroke paints every rectangle, applies an optional leading matrix, and
+// rectstroke paints every rectangle, applies the optional top-of-stack matrix, and
 // preserves operands on malformed arrays.
 func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 	for _, test := range []struct {
@@ -2909,7 +2909,7 @@ func TestRectStrokeOperatorArraySupportsOptionalMatrix(t *testing.T) {
 		},
 		{
 			name: "optional matrix",
-			source: "[1 0 0 1 2 0] [1 1 4 4 8 1 4 4] rectstroke",
+			source: "[1 1 4 4 8 1 4 4] [1 0 0 1 2 0] rectstroke",
 			check: func(t *testing.T, surface *raster.Surface) {
 				if got := surface.RGBA().RGBAAt(3, 3).A; got != 255 { t.Errorf("translated stroke alpha = %d; want 255", got) }
 				if got := surface.RGBA().RGBAAt(1, 3).A; got != 0 { t.Errorf("untranslated stroke alpha = %d; want 0", got) }
