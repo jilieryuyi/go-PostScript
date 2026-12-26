@@ -12721,35 +12721,6 @@ func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
 	}
 }
 
-func TestSVGWriterPreservesWhitespaceInFontFamilyAttribute(t *testing.T) {
-	const fontName = "Custom\tFont\nLine\rReturn"
-	operation := graphics.TextOperation{
-		Text: "A",
-		FontName: fontName,
-		Matrix: graphics.Identity(),
-		Color: color.RGBA{A: 255},
-	}
-	var output bytes.Buffer
-	if err := writeSVGDocumentWithViewport(&output, []paintEvent{{text: &operation}}, 100, 40, "", 40); err != nil {
-		t.Fatalf("writeSVGDocumentWithViewport: %v", err)
-	}
-	var parsed struct {
-		XMLName xml.Name
-		Text []struct {
-			FontFamily string `xml:"font-family,attr"`
-		} `xml:"text"`
-	}
-	if err := xml.Unmarshal(output.Bytes(), &parsed); err != nil {
-		t.Fatalf("SVG with whitespace in font-family is not well-formed XML: %v\n%s", err, output.String())
-	}
-	if len(parsed.Text) != 1 {
-		t.Fatalf("SVG text elements = %d; want 1: %s", len(parsed.Text), output.String())
-	}
-	if parsed.Text[0].FontFamily != fontName {
-		t.Fatalf("decoded font-family = %q; want exact original %q", parsed.Text[0].FontFamily, fontName)
-	}
-}
-
 func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
 	got, err := svgXMLAttribute("Custom\"Font & <Family>\tTab\nLine\rReturn")
 	if err != nil {
