@@ -7242,12 +7242,28 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	mutateObject := func(objectNumber int, oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
-		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
-		if bytes.Equal(mutated, output.Bytes()) {
-			t.Fatalf("object %d mutation %q did not apply", objectNumber, oldValue)
+		if objectNumber <= 0 || objectNumber >= len(objectOffsets) {
+			t.Fatalf("invalid object number %d for fixture mutation", objectNumber)
 		}
+		start := objectOffsets[objectNumber]
+		end := output.Len()
+		if objectNumber+1 < len(objectOffsets) {
+			end = objectOffsets[objectNumber+1]
+		}
+		if start < 0 || end < start || end > output.Len() {
+			t.Fatalf("invalid byte extent for object %d: [%d:%d]", objectNumber, start, end)
+		}
+		objectBytes := output.Bytes()[start:end]
+		mutatedObject := bytes.Replace(objectBytes, []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutatedObject, objectBytes) {
+			t.Fatalf("object %d mutation %q did not apply within its object body", objectNumber, oldValue)
+		}
+		mutated := make([]byte, 0, output.Len()+len(mutatedObject)-len(objectBytes))
+		mutated = append(mutated, output.Bytes()[:start]...)
+		mutated = append(mutated, mutatedObject...)
+		mutated = append(mutated, output.Bytes()[end:]...)
 		updatedOffsets := append([]int(nil), objectOffsets...)
-		delta := len(mutated) - output.Len()
+		delta := len(mutatedObject) - len(objectBytes)
 		for number := objectNumber + 1; number < len(updatedOffsets); number++ {
 			updatedOffsets[number] += delta
 		}
@@ -7256,7 +7272,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	trailingRGB := append(append([]byte(nil), rgbSamples...), 0x00)
 	trailingRGBStream, trailingRGBOffsets := mutateObject(
 		7,
-		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
+		fmt.Sprintf("/Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
 		fmt.Sprintf("/Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(trailingRGB), string(trailingRGB)),
 	)
 	if err := validatePDFResourceObjectTypes(trailingRGBStream, trailingRGBOffsets, resources, len(trailingRGBStream)); err == nil {
