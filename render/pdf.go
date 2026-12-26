@@ -70,6 +70,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	pixelBounds := surface.Bounds()
 	if pixelBounds.Empty() { return info, ErrInvalidOptions }
 	pages := make([]pdfVectorPage, 0, len(pagesByIndex))
+	imageSamples := newPDFPageImageSampleSet()
 	for _, pageIndex := range parsedSelection.indices(deliveredPages) {
 		page, exists := pagesByIndex[pageIndex]
 		if !exists { continue }
@@ -93,9 +94,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		// keep full source RGBA buffers alive throughout PDF serialization.
 		page.events = nil
 		delete(pagesByIndex, pageIndex)
+		imageSamples.sharePage(&page)
 		pages = append(pages, page)
 	}
-	sharePDFPageImageSamples(pages)
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
