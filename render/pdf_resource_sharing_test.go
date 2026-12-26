@@ -1379,3 +1379,46 @@ func TestBuildVectorPagesPDFSerializesExactExtGStateOpacity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDecodePDFFlateSamplesEnforcesExpectedLength(t *testing.T) {
+	compress := func(t *testing.T, samples []byte, trailing []byte) []byte {
+		t.Helper()
+		var output bytes.Buffer
+		writer := zlib.NewWriter(&output)
+		if _, err := writer.Write(samples); err != nil {
+			t.Fatalf("write zlib samples: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("close zlib writer: %v", err)
+		}
+		return append(output.Bytes(), trailing...)
+	}
+
+	t.Run("exact sample length", func(t *testing.T) {
+		want := []byte{0, 64, 128, 255}
+		got, err := decodePDFFlateSamples(compress(t, want, nil), len(want))
+		if err != nil {
+			t.Fatalf("decodePDFFlateSamples: %v", err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Fatalf("decoded samples = %v, want %v", got, want)
+		}
+	})
+	t.Run("reject expanded payload", func(t *testing.T) {
+		payload := bytes.Repeat([]byte{0x5a}, 1<<20)
+		if _, err := decodePDFFlateSamples(compress(t, payload, nil), 4); err != ErrInvalidOptions {
+			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("reject truncated sample output", func(t *testing.T) {
+		if _, err := decodePDFFlateSamples(compress(t, []byte{1, 2}, nil), 3); err != ErrInvalidOptions {
+			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
+		}
+	})
+	t.Run("reject trailing compressed data", func(t *testing.T) {
+		if _, err := decodePDFFlateSamples(compress(t, []byte{1, 2}, []byte{0, 1}), 2); err != ErrInvalidOptions {
+			t.Fatalf("decodePDFFlateSamples error = %v, want ErrInvalidOptions", err)
+		}
+	})
+}
