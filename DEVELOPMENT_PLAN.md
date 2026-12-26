@@ -1519,3 +1519,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Run the compact explicit-sizing test together with the pixel-budget boundary test and device-rectangle rounding tests.
 - If the focused tests pass, run `go test ./... -json -timeout=300s` and `go vet ./...`.
 - Do not change renderer allocation semantics to accommodate an undersized test budget; preserve outward rounding and the MaxPixels safety contract.
+
+## Validation reconciliation — Increment 4537
+
+- The latest user-reported failures do not match the current `main` file contents retrieved from GitHub.
+- Current `render/render_test.go` on `main` sets `selectedOptions.MaxPixels = 45 * 45` (2,025), not 1,024, in `TestSelectedRasterPagesPreserveExplicitSizingWithCompactAbsoluteOrigin`.
+- The same current file expects `image.Rect(10, 49, 31, 71)` for the fractional-edge case. This is consistent with the implementation formula `floor((LLX-grid.LLX)*scaleX)`: `floor((-4.75-(-10))*2)=10`. An expected x-coordinate of 5 does not match the stated fixture geometry.
+- Therefore, the two reported failures appear to come from a local checkout/test file that is not synchronized with the current `main` revision (or has local edits). Do not modify renderer geometry or weaken its pixel budget based on these contradictory expectations.
+- Ask for the exact local `git rev-parse HEAD` and the current snippets around both failing assertions if the failures persist after syncing.
+- **Validation remains pending:** GitHub API inspection is not a substitute for running Go tests; no tests or vet were executed in this session.
