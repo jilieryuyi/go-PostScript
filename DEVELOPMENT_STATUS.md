@@ -3232,3 +3232,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reported that both tests still failed with `imageIndex=0` after the prior exact-token check had been committed. The failure's printed stream visibly places `/Im1 Do` after the vector fill.
 - Replaced token-index calculations in both tests with direct byte offsets into the extracted PDF content stream using `strings.Index`; this avoids depending on tokenization or suffix-scan index semantics.
 - **Validation:** no post-change test result is available yet.
+
+## Increment 4370 — combined blank and trailing-page lifecycle coverage (2026-12-26)
+
+- **Status:** two cross-backend regression tests committed; awaiting execution.
+- Added coverage for two consecutive explicit blank pages (including one page with state-only operators) followed by a painted final page that has no explicit `showpage`.
+- Full and selected PNG/JPEG/SVG/PDF outputs are checked for three-page counts and selected/full page parity, including PDF content streams.
+- Added a state-only tail after a delivered page and asserted it does not become an extra page; raster, SVG, and PDF page 2 selections must fail.
+- **Validation:** the user reported the complete suite passing before these additions. No post-change execution has been reported.
+- **Next:** run the focused new tests and the complete Go suite. If they pass, continue with DSC page-count mismatches and page metadata versus actually delivered page boundaries.
