@@ -510,10 +510,16 @@ func parseDSC(source []byte, info *Info) error {
 		case "Pages":
 			if value != "(atend)" {
 				fields := strings.Fields(value)
-				if len(fields) == 0 { return fmt.Errorf("%w: Pages: missing count", ErrInvalidDSC) }
+				if len(fields) != 1 {
+					return fmt.Errorf("%w: Pages: expected one non-negative count, got %q", ErrInvalidDSC, value)
+				}
 				n, err := strconv.Atoi(fields[0])
-				if err != nil || n < 0 { return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value) }
-				if info.Pages == 0 { info.Pages = n }
+				if err != nil || n < 0 {
+					return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value)
+				}
+				if info.Pages == 0 {
+					info.Pages = n
+				}
 			}
 		case "PageOrder":
 			if info.PageOrder == "" { info.PageOrder = value }
