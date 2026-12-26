@@ -47,6 +47,26 @@ func TestRenderPNGAndJPEG(t *testing.T) {
 	if len(jpegBytes.Bytes())<2||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:2])}
 }
 
+func TestRenderEPSRectClipToPNG(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n0 0 4 4 rectclip\n1 0 0 setrgbcolor\n0 0 8 8 rectfill\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	inside := color.RGBAModel.Convert(decoded.At(2, 6)).(color.RGBA)
+	if inside != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("pixel inside rectclip = %+v; want opaque red", inside)
+	}
+	outside := color.RGBAModel.Convert(decoded.At(6, 6)).(color.RGBA)
+	if outside.A != 0 {
+		t.Fatalf("pixel outside rectclip = %+v; want transparent", outside)
+	}
+}
+
 func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
