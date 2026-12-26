@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
+	"image"
 	"image/color"
 	"image/png"
 	"io"
@@ -51,12 +52,25 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
-	// Match raster page rendering: execute on the union of the selected
-	// page boxes, not only the document-level box. Otherwise paint outside
-	// %%BoundingBox but inside %%PageBoundingBox is clipped before SVG capture.
-	surfaceBounds := expandedPageBoundsForSelection(metadata, deviceBounds, selection)
+	// Use the same absolute device grid and origin as full-document rendering.
+	// Selection limits retained pages and, when necessary, the allocated device
+	// window; it must not redefine the CTM or page-local vector coordinates.
+	surfaceBounds := expandedPageBounds(metadata, deviceBounds)
+	selectedBounds := expandedPageBoundsForSelection(metadata, deviceBounds, selection)
 	scaleX, scaleY, err := pageRasterScale(metadata, deviceBounds, options)
 	if err != nil { return nil, metadata, err }
+	fullWidth, err := scaledRasterDimension(surfaceBounds.Width() * scaleX)
+	if err != nil { return nil, metadata, err }
+	fullHeight, err := scaledRasterDimension(surfaceBounds.Height() * scaleY)
+	if err != nil { return nil, metadata, err }
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
+	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
+	deviceBounds := image.Rect(0, 0, fullWidth, fullHeight)
+	if !fullFitsBudget {
+		deviceBounds, err = pageBoundsToDeviceRect(selectedBounds, surfaceBounds, scaleX, scaleY)
+		if err != nil { return nil, metadata, err }
+	}
 	requestedScale := [2]float64{scaleX, scaleY}
 	selectedPages := make(map[int][]byte)
 	deliveredPages := 0
@@ -71,14 +85,14 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := pageState.Surface().Bounds()
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(bounds.Dy()), surfaceBounds, pageBounds)
+			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
 			if err != nil { return err }
 			selectedPages[pageIndex] = svg
 		}
 		pageState.ResetPaintOperations()
 		pageState.Surface().Fill(color.Transparent)
 		return nil
-	}, true, &surfaceBounds, &requestedScale, nil)
+	}, true, &surfaceBounds, &requestedScale, &deviceBounds)
 	if err != nil { return nil, info, err }
 	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
@@ -89,7 +103,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := surface.Bounds()
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(bounds.Dy()), surfaceBounds, pageBounds)
+			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
 			selectedPages[finalIndex] = svg
 		}
