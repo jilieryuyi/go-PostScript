@@ -2428,7 +2428,7 @@
 
 ## Increment 4259 — partial-alpha JPEG matte blending
 
-- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Status:** PASSED in the user's latest full-suite run (the sole reported failure was Increment 4264).
 - **Coverage:** raster-level JPEG encoding for alpha 0, 128, and 255, all against a non-white opaque background; decoded RGB is compared with expected source-over-matte blending.
 - **Purpose:** distinguish correct partial-alpha compositing from implementations that only handle fully transparent or fully opaque pixels.
 - **Validation:** not run in this GitHub-only session. Run gofmt -w raster/surface_test.go, go test ./raster -run '^TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground$' -count=1 -v, then the focused RenderJPEGPages test and full suite.
@@ -2465,25 +2465,22 @@
 
 ## Increment 4263 — packed DeviceGray Decode across output backends
 
-- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
-- **Baseline:** user reports `go test ./... -json -timeout=300s` passes after Increment 4262.
+- **Status:** VALIDATED by user-reported full-suite execution; the reported failure was isolated to Increment 4264.
 - **Coverage:** 2-bit ImageType 1 DeviceGray samples across two independently padded rows, using fractional `/Decode [0.25 0.75]`.
 - **Backends:** PNG/SVG exact decoded pixels, JPEG lossy-tolerant pixels, and exact PDF DeviceGray image samples.
 - **Commit:** `27f83bf754cbbc73cb33cf60602101b409e9235c`.
-- **Validation:** not run in the GitHub editing environment. Run gofmt, the focused test, and the full Go suite.
-- **Next:** verify packed grayscale decoding, then inspect packed RGB Decode coverage for equivalent row-padding and component handling.
+- **Next:** preserve packed gray coverage while correcting RGB fractional quantization and SVG source-coordinate assertions.
 
 
 
 ## Increment 4264 — packed DeviceRGB Decode across output backends
 
-- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
-- **Baseline:** user-reported full-suite pass applies to Increment 4262 only; it does not include the Increment 4263/4264 test additions.
+- **Status:** FAILED in the user's latest full-suite run; follow-up fixes committed, rerun pending.
+- **Baseline:** user-reported run reached the test and exposed the exact 1-LSB fractional blue Decode rounding issue plus invalid SVG embedded-image sampling coordinates.
 - **Coverage:** 2-bit interleaved DeviceRGB samples across two independently byte-aligned rows, with distinct fractional Decode pairs for R, G, and B.
 - **Backends:** exact PNG/SVG sampled pixels, JPEG tolerance, and exact PDF DeviceRGB stream bytes.
 - **Commit:** `75e78898ed8fc407ef0cf1b8f14e324465e73d88`.
-- **Validation:** user reports the full Go suite passes after Increments 4263–4264. The result is user-reported; no independent local Go execution was available in this editing session.
-- **Next:** validate both packed Decode regressions before changing production image decoding code.
+- **Validation:** the latest user-reported run failed this test only. Follow-up commits `b991f5c3f00fd04ea76e2786b76d000a1644d86e`, `1f4af2e24af1b89cf65a33a8ee78ead5359856aa`, and `6ffc632b7ce7b7b42a4fce115a60adeb0ba55a61` correct quantization and SVG source-coordinate assertions; test execution remains pending.
 
 
 ## Increment 4265 — 4-bit DeviceRGB odd-width row padding
@@ -2492,5 +2489,4 @@
 - **Coverage:** 3×2 DeviceRGB, 4-bit samples, nine nibbles per row, independent byte-aligned rows, and distinct channel Decode intervals (including reversed blue).
 - **Backends:** exact PNG/SVG pixels, JPEG tolerance, and exact PDF DeviceRGB decoded samples.
 - **Commit:** `8292e6aed32c6ffe611419e119bde877389638b7`.
-- **Validation:** not run here. Run gofmt, focused test, and full suite.
-- **Baseline:** user reports Increments 4263–4264 pass with `go test ./... -json -timeout=300s`.
+- **Validation:** not listed among failures in the user's latest full-suite run; rerun after the shared rounding change for final confirmation.
