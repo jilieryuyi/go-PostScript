@@ -25594,3 +25594,71 @@ func BenchmarkExpandedPageBoundsSparseSelection(b *testing.B) {
 }
 
 var pageBoundsBenchmarkSink document.Box
+
+
+func TestRenderPageSelectionIgnoresUnselectedPageResolution(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 10 10
+%%EndComments
+%%Page: selected 1
+%%PageBoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 0 0 10 10 rectfill showpage
+%%Page: unselected 2
+%%PageBoundingBox: 100 100 101 101
+0 0 1 setrgbcolor 100 100 1 1 rectfill showpage
+%%EOF
+`)
+	pages, info, err := RenderPNGPageSelection(source, Options{Width: 100, MaxPixels: 500}, "1")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection(1) with a high-resolution unselected page: %v", err)
+	}
+	if len(pages) != 1 || info.Pages != 1 {
+		t.Fatalf("selected PNG pages = %d, info.Pages = %d; want 1", len(pages), info.Pages)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pages[0]))
+	if err != nil {
+		t.Fatalf("decode selected PNG: %v", err)
+	}
+	if decoded.Bounds().Dx() != 100 || decoded.Bounds().Dy() != 100 {
+		t.Fatalf("selected PNG size = %v, want 100x100", decoded.Bounds())
+	}
+}
+
+func BenchmarkPageRasterScaleSparseSelection(b *testing.B) {
+	const pageCount = 100_000
+	info := document.Info{PageDetails: make([]document.Page, pageCount)}
+	for index := range info.PageDetails {
+		box := document.Box{LLX: float64(index), LLY: 0, URX: float64(index + 1), URY: 1}
+		info.PageDetails[index].BoundingBox = &box
+	}
+	documentBounds := document.Box{LLX: 0, LLY: 0, URX: float64(pageCount), URY: 1}
+	sparse, err := parsePageSelection("1,50000,100000")
+	if err != nil {
+		b.Fatal(err)
+	}
+	all, err := parsePageSelection("")
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Run("sparse-3-of-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageRasterScaleBenchmarkSinkX, pageRasterScaleBenchmarkSinkY, pageRasterScaleBenchmarkSinkErr = pageRasterScaleForSelection(info, documentBounds, Options{}, sparse)
+		}
+	})
+	b.Run("all-100000", func(b *testing.B) {
+		b.ReportAllocs()
+		b.ResetTimer()
+		for iteration := 0; iteration < b.N; iteration++ {
+			pageRasterScaleBenchmarkSinkX, pageRasterScaleBenchmarkSinkY, pageRasterScaleBenchmarkSinkErr = pageRasterScaleForSelection(info, documentBounds, Options{}, all)
+		}
+	})
+}
+
+var (
+	pageRasterScaleBenchmarkSinkX float64
+	pageRasterScaleBenchmarkSinkY float64
+	pageRasterScaleBenchmarkSinkErr error
+)
