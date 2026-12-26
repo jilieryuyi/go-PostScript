@@ -20000,3 +20000,33 @@ func TestBuildVectorPagesPDFKeepsIdenticalRGBWithDifferentAlphaDistinct(t *testi
 		t.Fatalf("soft-mask streams = %v; want [[64] [192]]", alphaStreams)
 	}
 }
+
+func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *testing.T) {
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "GrayA", Width: 1, Height: 1, Gray: []byte{31}, Alpha: []byte{200},
+		ColorSpace: graphics.ImageColorSpaceGray,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "GrayB", Width: 1, Height: 1, Gray: []byte{47}, Alpha: []byte{200},
+		ColorSpace: graphics.ImageColorSpaceGray,
+	}}}
+
+	set := newPDFPageImageSampleSet()
+	set.sharePage(&first)
+	set.sharePage(&second)
+	if &first.images[0].Gray[0] == &second.images[0].Gray[0] {
+		t.Fatal("different Gray planes unexpectedly share a buffer")
+	}
+	if &first.images[0].Alpha[0] != &second.images[0].Alpha[0] {
+		t.Fatal("identical alpha planes were not shared across distinct Gray images")
+	}
+	if first.images[0].Gray[0] != 31 || second.images[0].Gray[0] != 47 {
+		t.Fatalf("Gray samples changed during sharing: %d and %d", first.images[0].Gray[0], second.images[0].Gray[0])
+	}
+	if first.images[0].Alpha[0] != 200 || second.images[0].Alpha[0] != 200 {
+		t.Fatal("shared alpha samples changed")
+	}
+	if len(set.shared) != 2 {
+		t.Fatalf("distinct Gray image resources = %d; want 2", len(set.shared))
+	}
+}
