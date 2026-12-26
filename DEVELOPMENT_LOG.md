@@ -16852,3 +16852,11 @@ The initial inventory note overstated the object package production-file count. 
 - Preserve an explicit `%%Pages: 0`; infer from `%%Page` sections only when the count is absent or marked `(atend)` without a numeric trailer value.
 - Added regression coverage for numeric trailer values, inferred `(atend)` values, and explicit zero.
 - Validation pending; the user's reported full-suite pass applies to the parent revision.
+
+
+## Increment 4457 — reject conflicting DSC Pages declarations
+
+- Repeated numeric `%%Pages` declarations must agree; conflicting values now return `ErrInvalidDSC` rather than silently retaining the first count.
+- A leading `(atend)` remains a placeholder and does not conflict with the later numeric trailer value.
+- Added regression cases for matching duplicates, conflicting duplicates, and both matching/conflicting values following `(atend)`.
+- Validation pending; the user's reported full-suite pass applies to the parent revision.
