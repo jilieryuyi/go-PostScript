@@ -11417,3 +11417,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Run gofmt, focused SVG serialization/origin regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Validation: pending.** The reported full-suite run failed before this expectation-only correction; no new pass is claimed.
 - **Scope:** test expectation synchronization only; production code and conversion behavior are unchanged from Increment 4703.
+
+
+## Increment 4705 — fix image clip transform precision (2026-12-27)
+
+- [x] Fixed both SVG image clip-path matrix serializers: clip-height translation now uses nine fractional digits, matching SVG path and image transform precision.
+- [x] This addresses the exact mismatch in nested image clipping and page-local clipped-image tests: emitted clip matrix translation now matches `10.000000000` / `40.000000000` expectations.
+- [ ] gofmt and targeted/full Go tests plus `go vet ./...` remain pending.
+- **Validation: pending.** The latest user-reported run had 12 failures before this source correction. No post-fix test pass is claimed.
