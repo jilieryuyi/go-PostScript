@@ -37,9 +37,6 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	parsedSelection, err := parsePageSelection(selection)
 	if err != nil { return document.Info{}, err }
 	if err := validateRenderOptions(options); err != nil { return document.Info{}, err }
-	// Keep the shared interpreter canvas large enough for the selected
-	// page boxes. A page-local DSC box may extend beyond the document box;
-	// clipping it here would silently discard vector paint before PDF encoding.
 	metadata, err := document.Parse(data)
 	if err != nil { return document.Info{}, err }
 	documentBounds, ok := metadata.PageBounds()
@@ -68,21 +65,45 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	}
 	requestedScale := [2]float64{scaleX, scaleY}
 	pagesByIndex := make(map[int]pdfVectorPage)
+	imageSamples := newPDFPageImageSampleSet()
+	capturePage := func(pageIndex int, state *graphics.State) error {
+		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
+			return fmt.Errorf("render: page %d has no graphics surface", pageIndex+1)
+		}
+		if !parsedSelection.contains(pageIndex) { return nil }
+		pageBounds := documentBounds
+		if pageIndex < len(metadata.PageDetails) {
+			if selected, exists := metadata.PageBoundsAt(pageIndex); exists { pageBounds = selected }
+		}
+		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+			return ErrMissingPageBounds
+		}
+		// Convert the page's paint graph immediately. This lets the interpreter
+		// discard image/text/path operation snapshots at showpage instead of
+		// retaining every page's source event graph until the document ends.
+		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+			orderedPaintEvents(state), 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
+		)
+		if contentErr != nil { return contentErr }
+		page := pdfVectorPage{
+			content: content, fonts: fonts, images: images,
+			width: pageBounds.Width(), height: pageBounds.Height(),
+		}
+		imageSamples.sharePage(&page)
+		pagesByIndex[pageIndex] = page
+		return nil
+	}
 	deliveredPages := 0
 	surface, info, state, err := renderWithPageDeliveryBoundsForSurface(
 		data, options, func(state *graphics.State) error {
-		pageIndex := deliveredPages
-		deliveredPages++
-		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
-			return fmt.Errorf("render: showpage has no graphics surface")
-		}
-		if parsedSelection.contains(pageIndex) {
-			pagesByIndex[pageIndex] = pdfVectorPage{events: orderedPaintEvents(state)}
-		}
-		state.ResetPaintOperations()
-		state.Surface().Fill(color.Transparent)
-		return nil
-	}, true, &surfaceBounds, &requestedScale, &deviceBounds)
+			pageIndex := deliveredPages
+			deliveredPages++
+			if err := capturePage(pageIndex, state); err != nil { return err }
+			state.ResetPaintOperations()
+			state.Surface().Fill(color.Transparent)
+			return nil
+		}, true, &surfaceBounds, &requestedScale, &deviceBounds)
 	if err != nil { return info, err }
 	if surface == nil || surface.RGBA() == nil || state == nil { return info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
@@ -90,39 +111,32 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		finalIndex := deliveredPages
 		deliveredPages++
 		if parsedSelection.contains(finalIndex) {
-			pagesByIndex[finalIndex] = pdfVectorPage{events: finalEvents}
+			// Reuse the already collected final event slice so the last page is
+			// converted exactly once and its source graph becomes unreachable.
+			pageBounds := documentBounds
+			if finalIndex < len(metadata.PageDetails) {
+				if selected, exists := metadata.PageBoundsAt(finalIndex); exists { pageBounds = selected }
+			}
+			if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+				return info, ErrMissingPageBounds
+			}
+			content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+				finalEvents, 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
+			)
+			if contentErr != nil { return info, contentErr }
+			page := pdfVectorPage{
+				content: content, fonts: fonts, images: images,
+				width: pageBounds.Width(), height: pageBounds.Height(),
+			}
+			imageSamples.sharePage(&page)
+			pagesByIndex[finalIndex] = page
 		}
 	}
 	if err := parsedSelection.validate(deliveredPages); err != nil { return info, err }
-	pixelBounds := surface.Bounds()
-	if pixelBounds.Empty() { return info, ErrInvalidOptions }
 	pages := make([]pdfVectorPage, 0, len(pagesByIndex))
-	imageSamples := newPDFPageImageSampleSet()
 	for _, pageIndex := range parsedSelection.indices(deliveredPages) {
-		page, exists := pagesByIndex[pageIndex]
-		if !exists { continue }
-		pageBounds := documentBounds
-		if pageIndex < len(info.PageDetails) {
-			if selected, exists := info.PageBoundsAt(pageIndex); exists { pageBounds = selected }
-		}
-		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
-			return info, ErrMissingPageBounds
-		}
-		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
-			page.events, 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
-		)
-		if contentErr != nil { return info, contentErr }
-		page.content, page.fonts, page.images = content, fonts, images
-		page.width, page.height = pageBounds.Width(), pageBounds.Height()
-		// The content stream and resource tables now own the serialized page
-		// data. Drop the original paint-event graph before retaining the page
-		// alongside every other page's PDF output; image events can otherwise
-		// keep full source RGBA buffers alive throughout PDF serialization.
-		page.events = nil
-		delete(pagesByIndex, pageIndex)
-		imageSamples.sharePage(&page)
-		pages = append(pages, page)
+		if page, exists := pagesByIndex[pageIndex]; exists { pages = append(pages, page) }
 	}
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
