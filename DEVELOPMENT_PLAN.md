@@ -2092,11 +2092,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Follow-up code commit: `75a7923b0c31bac7d977ab95394554efe0cdfdef`. Full-suite validation remains pending.
 
 
-## Increment 4614 — JPEG chroma fidelity for small transformed graphics
+## Increment 4614 follow-up — correct JPEG fidelity assumptions and tiny-image regression
 
-- User-reported full-suite result on the prior main revision: only `TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends` failed. The JPEG pixel at device coordinate (0,3) differed substantially from the PNG reference ({R:233,G:234,B:170} versus yellow {R:255,G:255,B:0}).
-- Root cause identified in the shared raster encoder: passing RGBA directly to Go's JPEG encoder selects its 4:2:0 YCbCr conversion, averaging chroma over 2x2 blocks. This smears saturated neighboring PostScript graphic pixels even at quality 100; it is a codec sampling artifact, not a mismatch in the PS image matrix.
-- Changed JPEG encoding to composite transparency as before, then explicitly convert to full-resolution YCbCr 4:4:4 before encoding. Lossy DCT remains, but chroma is no longer spatially averaged across adjacent pixels.
-- Added a raster-level 4x4 high-chroma checker regression that checks decoded pixel colors within a lossy-JPEG tolerance.
-- **Status: IMPLEMENTED; VALIDATION PENDING.** This GitHub-only workflow cannot execute Go tests; do not treat the code or test commit as passing until the focused regression and full suite run locally.
-- **Next:** run `go test ./raster -run 'TestEncodeJPEGPreservesSmallHighChromaGraphics|TestEncodeJPEGComposites' -count=1`, the sheared EPS integration test, `go test ./... -json -timeout=300s`, and `go vet ./...`. If the color tolerance still fails, inspect decoded 4:4:4 pixels before changing the test.
+- Rechecked the Go 1.23 standard library implementation: `image/jpeg.Encode` writes baseline JPEG 4:2:0 and does not honor a supplied `image.YCbCrSubsampleRatio444` as an output sampling mode. The prior full-resolution-chroma claim was incorrect.
+- Reverted the ineffective RGBA-to-YCbCr 4:4:4 pre-conversion; JPEG now passes the already alpha-composited RGBA surface directly to the standard encoder, avoiding an unnecessary full-frame allocation and conversion.
+- Replaced the raster 4x4 alternating-pixel JPEG test with 16x16 quadrant regions aligned to 8x8 DCT blocks. It samples the interior of each saturated region, where lossy JPEG fidelity can be meaningfully asserted.
+- Updated the 4x4 sheared EPS integration test: it still requires successful JPEG decoding and matching dimensions, but no longer compares individual lossy JPEG pixels against lossless PNG. Exact source-order samples remain asserted for SVG/PDF resources.
+- README now documents the standard encoder's 4:2:0 behavior.
+- **Status: IMPLEMENTED; VALIDATION PENDING.** The 16x16 JPEG fixture was independently checked against Go 1.23's standard JPEG encoder and decoded with maximum sampled-channel error of 1. The repository test suite has not been run against the latest main revision.
+- **Next:** run the focused raster and sheared EPS tests, then `go test ./... -json -timeout=300s` and `go vet ./...`. Continue reflected/non-uniform RGB transform coverage after regressions are green.
