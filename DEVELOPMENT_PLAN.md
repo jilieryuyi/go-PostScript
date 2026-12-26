@@ -67,7 +67,9 @@ Increment 4525 records the user's successful full-suite run after synchronizing 
 
 Increment 4526 extends the multi-page BoundingBox workstream: decoded PNG and JPEG page outputs now assert page-local center-pixel colors in addition to dimensions. The test-only change is committed but unvalidated.
 
-Next action: run the focused encoded-page regression, full Go suite, and `go vet ./...`; then continue multi-page HiResBoundingBox and fallback coverage.
+Increments 4526–4527 add observable page-local content assertions for encoded PNG/JPEG output and explicit document-HiRes fallback coverage for pages without local DSC bounds. Both are committed but unvalidated.
+
+Next action: run the focused encoded-page and page-bounds tests, full Go suite, and `go vet ./...`; then continue cross-backend multi-page HiResBoundingBox validation.
 
 ## Increment 4524 — affine transform expectation corrections
 
@@ -1396,3 +1398,10 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Assert page 1 retains red paint and page 2 retains blue paint, so a backend cannot pass by returning correctly sized but incorrectly associated page images.
 - Acceptance: focused `TestRenderEncodedPagesPreservePageLocalDimensions`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - User-reported full-suite success applies to the parent revision; this new test remains unvalidated.
+
+## Increment 4527 — document HiRes fallback for pages
+
+- Cover a page without page-local DSC bounds falling back to document `HiResBoundingBox` when both document integer and high-resolution boxes are present.
+- Verify fractional bounds feed `RasterDimensionsAt`, while a sibling page's explicit integer `PageBoundingBox` retains precedence over document-level bounds.
+- Acceptance: focused `TestPageBoundsAtFallsBackToDocumentHiResBounds`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- Test committed; validation pending.
