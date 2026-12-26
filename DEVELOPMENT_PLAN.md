@@ -31069,3 +31069,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run both focused regressions, render package tests, full Go suite, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported failures are the baseline; this GitHub editing session cannot execute Go tests.
 - **Root cause:** Increment 4727 incorrectly equated sequential interpreter page delivery with requested output order, removing the source-index lookup needed for reordered selections.
+
+
+## Increment 4730 — make PDF page ordering explicit and fail closed
+
+- [x] Replace indirect `pageSelection.indices` assembly with a dedicated PDF page-order helper that iterates the original one-based ranges in caller order.
+- [x] Preserve document order for an empty/all-pages selection while preserving arbitrary explicit range order such as `2,1` and `3,2,1`.
+- [x] Return an explicit error if any requested page was not captured instead of silently omitting it.
+- [x] Add focused unit coverage for reversed lists, descending multi-page lists, mixed ranges, all-pages selection, and missing captured pages.
+- [ ] Rerun the two user-reported integration regressions, focused helper tests, full Go suite, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** This environment cannot execute Go tests; do not treat prior test output as validation of this increment.
+- **Diagnostic note:** The previous index-map restoration did not resolve the reported output ordering, so this increment removes ambiguity by assembling directly from the parser's ordered range list and checking every selected page is present.
