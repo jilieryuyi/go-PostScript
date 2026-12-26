@@ -3916,3 +3916,28 @@ func TestRasterStrokeWidthFollowsNonUniformCTM(t *testing.T) {
 		t.Fatalf("affine stroke painted outside its transformed width: alpha=%d", got)
 	}
 }
+
+
+func TestRasterStrokeJoinsFollowNonUniformCTM(t *testing.T) {
+	for _, join := range []int{0, 1, 2} {
+		t.Run(fmt.Sprintf("join-%d", join), func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 40)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetCTM(Matrix{A:2, D:3}); err != nil { t.Fatal(err) }
+			if err := state.SetLineWidth(2); err != nil { t.Fatal(err) }
+			if err := state.SetLineCap(0); err != nil { t.Fatal(err) }
+			if err := state.SetLineJoin(join); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(4, 8); err != nil { t.Fatal(err) }
+			if err := state.LineTo(10, 8); err != nil { t.Fatal(err) }
+			if err := state.LineTo(10, 14); err != nil { t.Fatal(err) }
+			if err := state.Stroke(); err != nil { t.Fatal(err) }
+			// This pixel lies in the outer join wedge, beyond both butt-capped
+			// segment ends. Its coverage must follow the transformed user-space join.
+			if got := surface.RGBA().RGBAAt(21, 22).A; got == 0 {
+				t.Fatalf("join style %d omitted transformed outer join pixel", join)
+			}
+		})
+	}
+}
