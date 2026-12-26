@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4468: cap declared DSC page counts
+
+- Follow-up review found that the parser bounded actual `%%Page` records but still accepted arbitrarily large numeric `%%Pages` declarations.
+- Applied the same `maxDSCPages = 100000` ceiling to numeric declarations and reject larger values with `ErrInvalidDSC`. Existing `strconv.Atoi` validation continues to reject values outside the platform integer range.
+- Added regression coverage for exactly 100,000, 100,001, and an overflowing decimal declaration. Corrected the fixture line-ending escapes after inspecting the committed source.
+- Parser commit: `cdec3c10b5718283e06cb16c96698fcdc1268e19`; test commits: `9917e1b1d12358d87e704c1eb5933345cb47b8a2`, `5134cc72292e58ee447cb62693b8806a52528695`.
+- User reports the full suite passed after Increment 4467. No Go test or gofmt execution is claimed after these Increment 4468 changes; validation remains pending.
+
 ## 2026-12-26 — Increment 4467: bound DSC page metadata allocations
 
 - Reviewed the DSC parser's resource guards. It already limits individual lines to 1 MiB and embedded-document nesting to 256 levels, but each accepted top-level `%%Page` also allocates a page record and an ordinal-map entry without an aggregate limit.
