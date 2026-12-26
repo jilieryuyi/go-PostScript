@@ -3202,3 +3202,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - PDF selection checks one-page output, only one selected-page image XObject, glyph isolation from pages 1 and 3, and ordered vector/image/text content operators.
 - **Validation:** user reported the full suite passing before this increment; that does not verify this new test.
 - **Next:** run the focused regression and full suite; if passing, continue to selected-page behavior around explicit blank pages and trailing undelivered content.
+
+- PDF stream parsing is scoped to the selected page's content object, avoiding accidental inspection of an earlier compressed image XObject stream.
