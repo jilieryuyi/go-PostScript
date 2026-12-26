@@ -2485,7 +2485,7 @@
 
 ## Increment 4265 — 4-bit DeviceRGB odd-width row padding
 
-- **Status:** REGRESSION TEST ADDED; EXECUTION PENDING.
+- **Status:** PASSED in the user's latest full-suite run; the only reported failure was Increment 4264.
 - **Coverage:** 3×2 DeviceRGB, 4-bit samples, nine nibbles per row, independent byte-aligned rows, and distinct channel Decode intervals (including reversed blue).
 - **Backends:** exact PNG/SVG pixels, JPEG tolerance, and exact PDF DeviceRGB decoded samples.
 - **Commit:** `8292e6aed32c6ffe611419e119bde877389638b7`.
