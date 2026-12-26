@@ -1,3 +1,11 @@
+## Increment 4214 — SVG embedded image partial-alpha regression (2026-12-26)
+
+- Added `TestSVGImageResourcesPreservePartialAlphaAcrossPageDocuments` to the existing render test suite.
+- The regression constructs two independent SVG page documents from graphics `ImageOperation` values carrying different partially transparent RGBA samples. It decodes each embedded PNG and checks exact unassociated RGBA preservation, valid SVG XML, image dimensions, and that distinct page samples do not leak into identical resources.
+- This is a direct graphics-to-SVG backend test, not a claim that arbitrary alpha can be expressed by the current PostScript language subset.
+- User reported `go test ./... -json -timeout=300s` passed on the preceding revision. The GitHub connector cannot run Go locally; this new test is committed but its post-change execution remains pending.
+- Next: have the user run the full suite; if it passes, add a source-driven regression only for alpha behavior supported by actual PS operators, then continue SVG/PDF/raster cross-backend parity.
+
 ## Increment 4213 — multi-page transparency parity review (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the current `main` checkout before this documentation update.
