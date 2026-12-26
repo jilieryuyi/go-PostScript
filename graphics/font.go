@@ -304,8 +304,9 @@ func rasterAccentMask(glyphName string) [7]byte {
 // StringWidth returns the advance vector using Adobe Core 14 AFM metrics
 // for printable ASCII. Unicode-mappable glyphs outside the bitmap repertoire
 // use the '?' advance as a raster placeholder while preserving their encoding
-// for vector/text extraction. Common Arial, Times New Roman, and Courier New
-// names use explicit Core 14 metric substitutions; other fonts are rejected.
+// for vector/text extraction. .notdef entries are non-painting and contribute
+// zero advance because their source-font metrics are unavailable. Common Arial,
+// Times New Roman, and Courier New names use Core 14 metric substitutions.
 func (f Font) StringWidth(data []byte) (Point, error) {
 	if _, err := NewFont(f.Name, f.Matrix); err != nil {
 		return Point{}, err
