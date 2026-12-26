@@ -17698,3 +17698,12 @@ The initial inventory note overstated the object package production-file count. 
 - Marked Increment 4642 complete: multi-page and selected-page PDF mixed-paint-order assertions now accept the renderer's actual `m/l/h/f` path construction as well as compact `re` paths.
 - Validation provenance is user-reported; this GitHub-only session did not independently execute Go tests.
 - `go vet ./...` and independent visual/reference comparisons remain outstanding; P0 affine-stroke fidelity is not declared complete.
+
+
+## 2026-12-27 — Affine raster-stroke fidelity audit
+
+- Audited `graphics.State.Stroke`, `strokeSubpath`, and `drawSegment`: paths are transformed into device coordinates, but raster segment coverage still uses the original scalar user-space line width. This makes raster stroke thickness potentially inconsistent with the affine transformation for scaled/sheared EPS paths.
+- Confirmed that SVG/PDF already inverse-map vector paths and emit the active affine transform when the matrix is invertible; existing tests cover singular-CTM fallback and affine dashed strokes.
+- No renderer code was changed in this audit: a scalar width multiplier cannot correctly represent direction-dependent width and transformed cap/join geometry under a general affine matrix. Avoided shipping an incomplete approximation.
+- Next implementation target: affine-aware raster stroke coverage with correct caps, joins, and clip evaluation, followed by pixel-level EPS regression tests.
+- Validation: source audit only; no Go tests were executed in this GitHub-only session.

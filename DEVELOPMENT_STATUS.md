@@ -4596,3 +4596,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reports `go test ./... -json -timeout=300s` passes after synchronizing the checkout with the corrected revision.
 - **Status: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.** No independent Go test execution is claimed.
 - Remaining P0 acceptance: `go vet ./...` plus continued cross-backend visual/reference validation.
+
+
+## 2026-12-27 — Newly identified P0 issue
+
+- **Open:** raster backend affine stroke width/shape fidelity. The path is device-transformed, while raster coverage uses an untransformed scalar line width in `drawSegment` / `drawJoin`; non-identity CTMs can therefore diverge from SVG/PDF and PostScript stroke semantics.
+- Existing vector backend tests cover affine strokes and singular fallback, but do not resolve raster affine stroke coverage.
+- No code fix or test-pass claim is made in this audit. Implement full affine-aware raster stroke geometry (caps/joins/clips) before marking this P0 item complete.

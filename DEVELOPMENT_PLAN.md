@@ -2429,3 +2429,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Validation provenance: user-reported; this session did not independently execute Go tests.
 - P0 affine-stroke acceptance remains open pending `go vet ./...` and continued cross-backend visual/reference validation.
 - Next: resume the P0/P1 fidelity audit with concrete PS/EPS fixtures; avoid adding redundant operator-presence tests where the current suite already verifies observable page content and paint order.
+
+
+## Affine raster-stroke fidelity audit — 2026-12-27
+
+- [ ] **P0: raster stroke width under affine CTMs.** The current raster stroke path is stored in device coordinates, but `graphics.State.Stroke` calls `strokeSubpath` while `drawSegment` and `drawJoin` use the untransformed scalar `State.lineWidth`. This is correct for identity CTM, but does not generally reproduce a PostScript stroke transformed by a uniform/non-uniform scale or shear.
+- [ ] Implement affine-aware raster stroke coverage (including caps, joins, and clipping) rather than applying a single guessed scale factor; preserve existing user-space dash metric and vector backend behavior.
+- [ ] Add end-to-end EPS fixtures that compare raster output against the same affine stroke geometry serialized by SVG/PDF, including uniform scale, non-uniform scale, shear, and singular CTM fallback.
+- Acceptance: pixel-level geometry checks for stroke width and cap/join extent; `go test ./...`, `go vet ./...`, and visual/reference validation.
