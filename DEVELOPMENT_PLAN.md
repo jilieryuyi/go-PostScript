@@ -6717,3 +6717,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: 06a43e3ed01d36dd3769bd0ec04be5cb2a99b1f7.
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. This new regression test has not been run in the GitHub editing environment; run gofmt and the focused digest tests plus the full suite on this commit.
 - Next: collect the four PDF multi-page benchmark variants before changing the digest/sample traversal strategy. Avoid a one-pass implementation until its duplicate-page allocation and peak-memory trade-offs are measured.
+
+
+## Increment 4290 — add large opaque raster PDF benchmarks (2026-12-26)
+
+- Added `BenchmarkBuildRasterPagesPDFLargeOpaquePages` with four 1024x1024 opaque raster pages and repeated/unique content sub-cases.
+- The existing 256x256 four-case benchmark isolates alpha and page-deduplication dimensions. The new larger workload complements it by exposing allocation and throughput behavior at a more memory-intensive page size, while comparing the repeated-resource path against unique image resources.
+- Both sub-cases report allocations, input bytes processed, and generated PDF bytes per operation. No benchmark numbers or performance improvement are claimed because the Go benchmark has not been executed here.
+- Commit: ae57fd6f0e942f57e3d49050fe2c2ebdacea7c4a.
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the immediately preceding main revision. The new benchmark has not been gofmt'd or executed in this environment. Run gofmt and the full test suite, then run both `BenchmarkBuildRasterPagesPDFMultiPage` and `BenchmarkBuildRasterPagesPDFLargeOpaquePages` with `-benchmem -count=3`.
+- Next: use actual benchmark results to decide whether the repeated/unique page paths merit a one-pass digest/sample implementation; include memory and output-size trade-offs rather than optimizing solely for CPU time.
