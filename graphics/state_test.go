@@ -5036,3 +5036,92 @@ func TestRasterAffineStrokeJoinsRespectDeviceSpaceClip(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterAffineRoundJoinMatchesInverseMappedCoverage checks the complete
+// pixel footprint of affine round joins against an independent user-space
+// geometry oracle, including both butt-capped segments meeting at the join.
+func TestRasterAffineRoundJoinMatchesInverseMappedCoverage(t *testing.T) {
+	transforms := []struct {
+		name   string
+		matrix Matrix
+	}{
+		{name: "non-uniform scale", matrix: Matrix{A: 2, D: 3, TX: 4, TY: 3}},
+		{name: "shear", matrix: Matrix{A: 1.5, B: 0.5, C: 0.75, D: 1.25, TX: 4, TY: 3}},
+		{name: "reflected shear", matrix: Matrix{A: -1.5, B: 0.5, C: 0.75, D: 1.25, TX: 48, TY: 3}},
+	}
+	points := []Point{{X: 8, Y: 12}, {X: 24, Y: 12}, {X: 24, Y: 28}}
+	const halfWidth = 2.0
+
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(80, 80)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetCTM(transform.matrix); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineWidth(2 * halfWidth); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineCap(0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineJoin(1); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(points[0].X, points[0].Y); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(points[1].X, points[1].Y); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(points[2].X, points[2].Y); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
+
+			inverse, ok := transform.matrix.Inverse()
+			if !ok {
+				t.Fatal("test matrix unexpectedly has no inverse")
+			}
+			for y := 0; y < 80; y++ {
+				for x := 0; x < 80; x++ {
+					user := inverse.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
+					want := false
+					for i := 0; i < len(points)-1; i++ {
+						a, b := points[i], points[i+1]
+						dx, dy := b.X-a.X, b.Y-a.Y
+						lengthSquared := dx*dx + dy*dy
+						projection := ((user.X-a.X)*dx + (user.Y-a.Y)*dy) / lengthSquared
+						if projection < 0 || projection > 1 {
+							continue
+						}
+						nearest := Point{X: a.X + projection*dx, Y: a.Y + projection*dy}
+						offsetX, offsetY := user.X-nearest.X, user.Y-nearest.Y
+						if offsetX*offsetX+offsetY*offsetY <= halfWidth*halfWidth {
+							want = true
+							break
+						}
+					}
+					if !want {
+						dx, dy := user.X-points[1].X, user.Y-points[1].Y
+						want = dx*dx+dy*dy <= halfWidth*halfWidth
+					}
+					got := surface.RGBA().RGBAAt(x, y).A != 0
+					if got != want {
+						t.Fatalf("round-join pixel (%d,%d) coverage = %t; inverse-mapped geometry wants %t (user=(%.17g,%.17g))",
+							x, y, got, want, user.X, user.Y)
+					}
+				}
+			}
+		})
+	}
+}

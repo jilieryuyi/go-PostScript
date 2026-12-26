@@ -30729,3 +30729,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The independent oracle now checks endpoint geometry as well as stroke width under non-uniform scale, shear, and reflected shear.
 - Round caps are checked against endpoint disks; square caps extend by the original user-space half-width; butt caps remain bounded at the endpoints.
 - **Validation pending:** the user's previous full-suite pass predates Increments 4651 and 4652. Rerun the focused regression and full suite in a Go-capable checkout.
+
+
+## Increment 4654 — affine round-join coverage oracle (2026-12-27)
+
+- Added a full pixel-mask regression for round joins under non-uniform scale, shear, and reflected shear.
+- The independent oracle inverse-maps each device pixel and evaluates the union of the two butt-capped user-space segment strips and the circular join disk.
+- This validates the complete join footprint and both adjoining segment boundaries rather than relying on a handful of sample pixels.
+- Validation is pending until the focused graphics test, full Go suite, gofmt, and go vet run against this commit.

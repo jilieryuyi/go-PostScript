@@ -17875,3 +17875,12 @@ The initial inventory note overstated the object package production-file count. 
 - No production renderer behavior or stroke width threshold was changed. The full per-pixel coverage comparison remains intact.
 - Commit: `81bbfc9d8bcec01dc72fce32730e205f34b2c5f3`.
 - Validation is pending. A local clone attempt was blocked because this execution environment cannot resolve github.com; no Go tests or gofmt are claimed. Re-run the focused graphics regression, full Go suite, and `go vet ./...` in the project checkout.
+
+
+## 2026-12-27 — Increment 4654: affine round-join pixel oracle
+
+- Added TestRasterAffineRoundJoinMatchesInverseMappedCoverage to graphics/state_test.go.
+- The test checks every output pixel for a round join formed by two butt-capped segments under non-uniform scaling, shear, and reflected shear.
+- Expected coverage is calculated independently in user space from the finite segment projections and the round-join disk.
+- No production code changed; this increment strengthens the raster geometry acceptance oracle before expanding miter/bevel and dashed-join cases.
+- Validation is pending; this GitHub editing session cannot execute Go tests or gofmt.
