@@ -801,6 +801,13 @@ func TestBuildRasterPagesPDFSharesSoftMasksAcrossDifferentImages(t *testing.T) {
 	}
 }
 
+func TestValidatePDFObjectAllocationsRejectsObjectCountOverflow(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	if err := validatePDFObjectAllocations(nil, maxInt); err != ErrInvalidOptions {
+		t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestValidatePDFObjectAllocationsRequiresAlphaSoftMaskPair(t *testing.T) {
 	page := func(alpha []byte, maskObject int, objectCount int) error {
 		resources := pdfVectorPageResources{
