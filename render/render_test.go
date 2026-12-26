@@ -49,6 +49,98 @@ func TestRenderPNGAndJPEG(t *testing.T) {
 	if len(jpegBytes.Bytes())<2||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:2])}
 }
 
+// TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends exercises
+// an actual EPS program with a sheared CTM, intersecting nonzero/even-odd clips,
+// and an expanded dashed stroke through raster and vector renderers.
+func TestRenderEPSAffineDashedStrokePreservesNestedClipChainsAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+[1 0.5 0.25 1 2 1] concat
+newpath 0 0 moveto 20 0 lineto 20 10 lineto 0 10 lineto closepath clip
+newpath 2 2 moveto 18 2 lineto 10 8 lineto closepath eoclip
+1 0 0 setrgbcolor
+2 setlinewidth
+1 setlinecap
+[3 2] 0 setdash
+newpath 0 5 moveto 20 5 lineto stroke
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG nested affine dashed EPS: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode nested affine dashed EPS PNG: %v", err)
+	}
+	painted := 0
+	for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+		for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+			pixel := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+			if pixel.A == 0 {
+				continue
+			}
+			painted++
+			if pixel.R != 255 || pixel.G != 0 || pixel.B != 0 {
+				t.Fatalf("unexpected non-red pixel at (%d,%d): %+v", x, y, pixel)
+			}
+		}
+	}
+	if painted == 0 || painted >= decoded.Bounds().Dx()*decoded.Bounds().Dy() {
+		t.Fatalf("raster painted pixel count = %d; want nonempty output constrained by both clips", painted)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG nested affine dashed EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if got := strings.Count(svg, "<clipPath id="); got != 2 {
+		t.Fatalf("SVG clip path count = %d; want two chained affine clip regions: %s", got, svg)
+	}
+	if !strings.Contains(svg, "clip-rule=\"evenodd\"") {
+		t.Fatalf("SVG omitted even-odd rule for the inner EPS clip: %s", svg)
+	}
+	if !strings.Contains(svg, "clip-path=\"url(#clip-") {
+		t.Fatalf("SVG did not chain the inner clip to the outer clip: %s", svg)
+	}
+	if !strings.Contains(svg, "stroke-linecap=\"round\"") || strings.Contains(svg, "stroke-dasharray=") {
+		t.Fatalf("SVG did not preserve round caps with explicit affine dash runs: %s", svg)
+	}
+	if !strings.Contains(svg, "matrix(1.000000000 0.500000000 0.250000000 -1.000000000") {
+		t.Fatalf("SVG omitted the EPS/page-composed affine transform: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF nested affine dashed EPS: %v", err)
+	}
+	pdf := pdfOutput.String()
+	operators, err := pdfContentOperators(pdf)
+	if err != nil {
+		t.Fatalf("read nested affine dashed EPS PDF operators: %v", err)
+	}
+	nonzeroClips, evenOddClips := 0, 0
+	for _, operator := range operators {
+		switch operator {
+		case "W":
+			nonzeroClips++
+		case "W*":
+			evenOddClips++
+		}
+	}
+	if nonzeroClips != 1 || evenOddClips != 1 {
+		t.Fatalf("PDF clip operators W/W* = %d/%d; want one of each: %v", nonzeroClips, evenOddClips, operators)
+	}
+	if !containsString(operators, "cm") || !containsString(operators, "S") {
+		t.Fatalf("PDF omitted affine transform or explicit dashed stroke path: %v", operators)
+	}
+	if strings.Contains(pdf, "[3.000000 2.000000] 0.000000 d") {
+		t.Fatalf("PDF emitted native dash styling instead of expanded affine dash geometry: %s", pdf)
+	}
+}
+
 func TestRenderEPSRectClipToPNG(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n0 0 4 4 rectclip\n1 0 0 setrgbcolor\n0 0 8 8 rectfill\n%%EOF\n")
 	var output bytes.Buffer
