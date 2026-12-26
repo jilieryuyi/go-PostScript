@@ -325,8 +325,12 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 			continue
 		}
 		advanceForGlyph := glyphNameAdvance(baseFont, glyphName)
+		// Unknown glyph names have no metrics in the built-in Core 14
+		// tables. Preserve the text byte at zero advance; vector backends
+		// can retain the glyph name, while text backends decide if they can
+		// decode it.
 		if advanceForGlyph <= 0 {
-			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
+			continue
 		}
 		advance += advanceForGlyph
 	}
