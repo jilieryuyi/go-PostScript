@@ -1,3 +1,14 @@
+## Increment 4230 — clean image DataSource procedure operands on every abort (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4229.
+- Confirmed that Level 2 ImageType 1 procedure DataSource continuations are already implemented; the plan's prior next-step note was stale and no duplicate implementation was added.
+- Found an error-cleanup gap: the deferred interpreter cleanup restored the image-source caller operand boundary only for `ErrExecutionLimit`. A type/runtime error inside a DataSource procedure could leave its temporary operands on the caller's operand stack.
+- Extended pending/current image-source cleanup to every non-nil execution error. The cleanup remains scoped to the continuation's recorded `imageOperandDepth`, preserving caller operands.
+- Added `TestImageDictionaryProcedureDataSourceErrorRestoresCallerOperands`, which seeds a caller operand, leaves a procedure temporary, triggers a division error, and verifies the caller value survives with no image operation recorded.
+- Commits: `b4f092a1e3aa837be58228cbe512e14551fcd85a` (implementation), `4969fed31914d71572cfeac52098a9e7c60b0994` (regression test).
+- Validation: user-reported full-suite pass applies to the baseline before this increment. New regression and full suite have not been executed in the GitHub editing environment; run `gofmt -w vm/execution.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestImageDictionaryProcedureDataSourceErrorRestoresCallerOperands$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: after validation, exercise procedure DataSource errors at continuation resume (wrong type/malformed string), then resume source-driven PS/EPS vector/text fidelity work.
+
 ## Increment 4229 — guard malformed execution-marker error attribution (2026-12-26)
 
 - Fixed the `ExecuteWithOptions` deferred error-handler wrapping path: it previously called `withRuntimeObject` before checking `skipCurrentObjectAttribution`, so a typed-nil execution marker could still be dereferenced while an error handler was active.
