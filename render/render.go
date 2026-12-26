@@ -496,7 +496,7 @@ func rasterDimensionsForPage(_ document.Info, bounds document.Box, options Optio
 	// same page-specific sizing contract without copying the source document's
 	// potentially large PageDetails slice or re-reading invalid DSC metadata.
 	pageInfo := document.Info{
-			BoundingBox: &bounds,
+		BoundingBox: &bounds,
 		PageDetails: []document.Page{{BoundingBox: &bounds}},
 	}
 	return pageInfo.RasterDimensionsAt(0, options.DPI, options.Width, options.Height)
