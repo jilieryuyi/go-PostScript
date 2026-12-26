@@ -2924,3 +2924,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - `%%Trailer` now closes the active DSC page metadata scope; page-level bounding-box comments in the trailer no longer mutate the final page.
 - Added a regression test covering both integer and high-resolution page bounds.
 - User reports `go test ./... -json -timeout=300s` passed before this increment; this new test has not been run in this session.
+
+## Increment 4461 — strict DSC PageOrder validation
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- `%%PageOrder` now accepts only `Ascend`, `Descend`, or `Special`; conflicting repeated declarations return `ErrInvalidDSC`, while matching duplicates remain valid.
+- Added tests for all valid values, matching/conflicting duplicates, empty/unknown/wrong-case values, and extra tokens.
+- The user reported a full-suite pass before this increment; this increment's tests have not been executed in this session.
