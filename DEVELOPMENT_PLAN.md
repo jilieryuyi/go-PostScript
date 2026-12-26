@@ -878,3 +878,13 @@
 - Commit: `44961dd1d0f6bd17c28be63780e33c769be59b35` (`test(render): use valid HiRes DSC bounds for compact page fixture`).
 - Validation: reviewed the committed fixture and parser contract through GitHub source. Go execution is not available in this editing environment; focused and full tests remain unverified.
 - Next: run the focused selected-page parity test, then the full suite. Only after it passes, resume PDF resource serialization profiling.
+
+
+## Increment 4442 — isolate fractional page bounds in compact-selection regression
+
+- The latest reported failure identifies the document-level `%%HiResBoundingBox` value as being reinterpreted as an integer `BoundingBox` on the renderer's program-loading path, despite the standalone metadata assertion accepting it. Avoid relying on document-level HiRes metadata in this particular renderer regression fixture.
+- Retain an outward-rounded integer document `%%BoundingBox`, while keeping fractional `%%PageHiResBoundingBox` values on both pages (including the selected second page). The selected-page fractional origin, sheared mask, distant first page, compact-surface constraint, and PNG/JPEG parity checks remain in place.
+- The metadata precondition now asserts integer document bounds and the selected page's fractional high-resolution bounds. This narrows the fixture to the actual page-local HiRes behavior required by the regression.
+- Commit: `81586d36d203acf1ad94c44ff54f1ceadf309157` (`test(render): keep document box integer in compact selection fixture`).
+- Validation: source reviewed; focused and full Go tests not run in this environment. This is a fixture isolation attempt, not a claim that the underlying document-level HiRes discrepancy is resolved.
+- Next: run the focused test. If it advances, diagnose any subsequent failure. Separately add a document-level HiRes load-program regression to locate the metadata/program-loading discrepancy instead of hiding it.
