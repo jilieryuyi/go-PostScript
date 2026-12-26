@@ -108,3 +108,10 @@
 - Add an EPS conversion regression applying a quarter-turn rotation and translation before `rectclip`.
 - Verify a pixel within the transformed rectangle and a pixel outside it in PNG, and ensure SVG/PDF retain the rotated clipping geometry.
 - Acceptance: focused rotated-rectclip regression and `go test ./... -json -timeout=300s`.
+
+
+## Increment 4343 — define zero-width rectclip behavior across backends
+
+- Add an EPS conversion regression for a zero-width rectangle followed by a full-page paint.
+- Assert that the raster result remains fully transparent and that SVG/PDF preserve the empty clipping operation without leaking paint.
+- Acceptance: focused zero-width clipping test and `go test ./... -json -timeout=300s`.
