@@ -15481,18 +15481,29 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	// quantization is tolerated while large paint/order or page-content
 	// differences between the encoders are caught.
 	var totalChannelError uint64
+	largeDifferenceSamples := 0
 	comparedSamples := 0
 	for y := 0; y < 612; y += 4 {
 		for x := 0; x < 612; x += 4 {
 			pr, pg, pb, _ := pngImage.At(x, y).RGBA()
 			jr, jg, jb, _ := jpegImage.At(x, y).RGBA()
+			var sampleChannelError uint64
 			for _, pair := range [][2]uint32{{pr >> 8, jr >> 8}, {pg >> 8, jg >> 8}, {pb >> 8, jb >> 8}} {
 				a, b := int64(pair[0]), int64(pair[1])
 				if a > b {
-					totalChannelError += uint64(a - b)
+					difference := uint64(a - b)
+					totalChannelError += difference
+					sampleChannelError += difference
 				} else {
-					totalChannelError += uint64(b - a)
+					difference := uint64(b - a)
+					totalChannelError += difference
+					sampleChannelError += difference
 				}
+			}
+			// A global mean can hide a localized backend mismatch. Count
+			// conspicuously different samples separately from JPEG edge noise.
+			if sampleChannelError > 3*64 {
+				largeDifferenceSamples++
 			}
 			comparedSamples++
 		}
@@ -15500,6 +15511,9 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	meanChannelError := float64(totalChannelError) / float64(comparedSamples*3)
 	if meanChannelError > 20 {
 		t.Fatalf("Dore tree PNG/JPEG sampled mean channel error = %.2f; want <= 20", meanChannelError)
+	}
+	if largeDifferenceSamples > comparedSamples/20 {
+		t.Fatalf("Dore tree PNG/JPEG has %d/%d samples with mean channel error > 64; want at most 5%%", largeDifferenceSamples, comparedSamples)
 	}
 
 	var svgOutput bytes.Buffer
