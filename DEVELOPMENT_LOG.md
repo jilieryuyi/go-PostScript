@@ -16748,3 +16748,11 @@ The initial inventory note overstated the object package production-file count. 
 
 - Added a direct `document.LoadProgram(source)` precondition to the compact selected-page test so the complete loader path is validated before PNG/JPEG rendering.
 - Commit: e87a6e9ab47648de6315bb4ab5aec8189739a281. Go tests not run in this environment.
+
+
+## 2026-12-26 — Increment 4444: PDF font/CMap resource scale coverage
+
+- User confirmed `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added 128-page repeated and unique font/ToUnicode serializer regressions, preserving page-local resource names and asserting correct object sharing boundaries.
+- Added 4/64/256-page repeated-versus-unique font/CMap allocation benchmark.
+- Test commit: 631d9fb620eb8cdb6673903b5bc265868741002b. New tests/benchmark await execution; the prior full-suite pass does not include this commit.
