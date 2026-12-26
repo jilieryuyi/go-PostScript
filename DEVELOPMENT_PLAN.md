@@ -49,23 +49,29 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 
 Increment 4520 updated SVG clip IDs and affine SVG assertions. Fill-only clips use established short page-local IDs; stroke-only and combined fill/stroke clips retain distinct namespaces. Dash and non-zero-origin EPS SVG checks pair local path geometry with affine matrices. Execution remains pending.
 
-Increment 4521 changed CI concurrency to one group per branch with `cancel-in-progress: false`, allowing an active run to finish while retaining only the newest pending revision. This addresses unbounded pending-run creation but does not itself guarantee hosted runner capacity.
+Increment 4521 changed CI concurrency to one group per branch with `cancel-in-progress: false`, allowing an active run to finish while retaining only the newest pending revision.
 
-Increment 4522 updated PDF regression expectations to reflect the emitted nested CTM model: path operands remain in user coordinates, while page normalization and stroke transforms are expressed with PDF `cm` operators. The non-uniform stroke-width, non-uniform dash and non-zero-origin EPS tests check path operands together with the corresponding matrices. Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
+Increment 4522 updated PDF regression expectations to reflect the emitted nested CTM model: path operands remain in user coordinates, while page normalization and stroke transforms are expressed with PDF `cm` operators. Commit: `9383216bc3d969832e5cfa18f967525e88db1a22`.
 
-Increment 4523 diagnosed the latest supplied failure excerpt as stale relative to current `main`: it contains the old stroke test's `4 5` / `36 5` expected points, the old dash failure diagnostic, and old EPS `0 50` / `100 0` expected points. Current `main` has the updated source-coordinate + CTM assertions. Sync the test worktree to `origin/main` before treating these results as a regression. The report omits three of its six failures.
+Increment 4523 diagnosed the preceding failure excerpt as stale relative to current `main`; the subsequent user report now contains three current failures with complete logs.
 
-The previous `object.test` linker error under `E:\\go-build` is a separate cache artifact issue. No local Go tests or vet have been run in this environment. GitHub Actions run `51953441747` for `9383216b` remains pending; queued/pending runs are not test results.
+Increment 4524 corrected three current test expectation errors:
+- PDF page `cm` assertion now checks all six affine coefficients in the correct order (`2 0 0 -2 10 60 cm`), and retains the page-before-stroke nesting check.
+- SVG rectstroke assertion checks the composed page/rectstroke matrix and unchanged user-space width.
+- Multi-page SVG dash assertions check local PostScript Y coordinates, leaving page Y inversion to the SVG matrix.
+No renderer implementation changed in this increment. Validation remains pending.
 
-Next action: verify local `HEAD` and test source against `origin/main`, rerun the three focused PDF regressions and the full suite using a stable writable `GOCACHE`, then inspect the omitted failure logs.
+The earlier `object.test` linker error under `E:\\go-build` remains a separate cache artifact issue. No local Go tests or vet have been run in this environment. Do not treat pending/queued Actions runs as test results.
 
-## Increment 4523 — stale test-output diagnosis
+Next action: execute the three focused regressions and full `go test ./... -json -timeout=300s` on the exact latest main revision, then inspect actual vector appearance and any new failure logs.
 
-- Compare reported assertions and diagnostics with current `render/render_test.go`; they match the pre-Increment-4522 version.
-- Do not change implementation or revert the updated tests based on stale output.
-- Sync the test worktree to current `origin/main` after preserving local changes.
-- Acceptance remains focused PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
-- Validation pending; no pass is claimed.
+## Increment 4524 — affine transform expectation corrections
+
+- Verify six-operand PDF CTM serialization and transform nesting.
+- Verify SVG rectstroke composed matrix with unscaled user-space line width.
+- Verify showpage SVG dash paths stay in source user space and page transform performs Y inversion.
+- Acceptance: focused tests `TestPDFAffineStrokeComposesWithPageTransform`, `TestRenderVectorBackendsPreserveRectStrokeMatrix`, `TestVectorBackendsPreserveStrokeDashAcrossShowPage`; full suite and vet.
+- Validation pending; no pass claimed.
 
 ## Historical implementation increments
 
