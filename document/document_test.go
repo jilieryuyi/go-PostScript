@@ -670,8 +670,9 @@ func FuzzExtractPostScriptDOSHeader(f *testing.F) {
 		if err == nil && !bytes.HasPrefix(source, []byte("%!PS")) {
 			t.Fatalf("successful extraction returned a non-PostScript prefix: %x", source[:min(len(source), 16)])
 		}
-		if _, err := Parse(data); err == nil && err != nil {
-			t.Fatalf("unreachable parse error state: %v", err)
+		info, parseErr := Parse(data)
+		if parseErr == nil && info.Format == FormatUnknown {
+			t.Fatal("Parse succeeded with unknown document format")
 		}
 	})
 }
