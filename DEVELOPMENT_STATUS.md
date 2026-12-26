@@ -2762,3 +2762,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Changed the selected renderer to derive its working raster scale from selected pages only, rather than allowing an unselected page's requested resolution to inflate the selected canvas. The selected bounds remain aligned outward to the full document origin at that selected scale, and output dimensions remain page-local.
 - This is a targeted resource-budget correction. It may expose parity differences when unselected pages require a higher common interpreter scale; the fractional-origin parity regression is therefore an explicit required check alongside the 1,024-pixel distant-page test.
 - Not executed in a Go environment in this session.
+
+
+## Increment 4313 — route CLI page selection through selective renderers (2026-12-26)
+
+- The user reports the complete `go test ./... -json -timeout=300s` suite passes on the previous main revision.
+- Found that `cmd/gops` used `RenderPNGPages`, `RenderJPEGPages`, and `RenderSVGPages` for non-PDF output, then discarded unselected pages in the CLI. This defeated the selective raster renderer's MaxPixels and allocation benefits for normal CLI use.
+- Updated the CLI to parse page count from DSC metadata, call `RenderPNGPageSelection`, `RenderJPEGPageSelection`, and `RenderSVGPageSelection`, and preserve original page numbers in multi-file output names. Added a regression where selecting a small distant page succeeds despite an unselected 12,000×12,000 page that would exceed the default raster pixel limit if rendered.
+- The previous full-suite pass is user-reported. This increment's changes have not yet been run; gofmt and full tests are required.
