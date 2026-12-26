@@ -12130,3 +12130,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Focused regression included in the user's reported passing full-suite run.
 - [x] User reports `go test ./... -json -timeout=300s` passed.
 - **Status: COMPLETED (user-reported full-suite validation).**
+
+## Increment 4560 — descending DSC page order preserves declaration order
+- [x] Add a three-page DSC document with `PageOrder: Descend` and ordinals `3, 2, 1`.
+- [x] Give each page a distinct page-local bounding box.
+- [x] Assert `PageOrder`, page ordinal order, and `PageBoundsAt(index)` all follow the source declaration order.
+- [ ] Run `gofmt -w document/document_test.go`.
+- [ ] Run `go test ./document -run '^TestParseDSCDescendingPageOrderPreservesDeclarationOrderAndBounds$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: TEST ADDED / VALIDATION PENDING.**
