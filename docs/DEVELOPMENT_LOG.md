@@ -10268,3 +10268,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The latest reported failures were caused by fixtures conflating escaped letters with physical line continuations. In PostScript, `\\n` and `\\r` produce LF and CR data; only a backslash immediately followed by physical LF/CR/CRLF continues the source line.
 - Updated `TestLexStringLineContinuationPreservesSourcePositions` and `TestLexerLineEndingPositionInvariants` accordingly, including CRLF continuation followed by an independent LF.
 - Code commit: `e32401c0ad17d25316e119888e571250295fbfe8`. Tests not run here; awaiting local full-suite verification.
+
+
+## 2026-12-26 — Increment 4322 JPEG streaming output
+
+- `RenderJPEG` now calls `surface.EncodeJPEG(writer, ...)` directly instead of encoding into a full-size `bytes.Buffer` and copying the result to the destination.
+- This removes one complete encoded-JPEG staging buffer from the single-page writer API; raster surface memory and JPEG encoder working memory are unchanged.
+- Existing render tests already cover writer errors, short writes, and JPEG decoding; no redundant test file or duplicate fixture was added.
+- Commit: `befb9f252072196681d85e60b4d759a69e46d755`.
+- Validation not run in this editing environment (no Go execution); request a fresh local focused test and full-suite run. CI ignored.
