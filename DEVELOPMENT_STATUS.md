@@ -2746,3 +2746,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Removed selection-dependent snapshot creation: every delivered page is now snapshotted using the same execution and crop path as `RenderPages`; the selection is applied only when assembling the returned page slice. This makes the selected API reuse the canonical per-page snapshots rather than allowing selection to affect snapshot timing or allocation.
 - Correctness is prioritized over the prior memory optimization: selected raster calls currently allocate snapshots for unselected pages too. Encoding still occurs only for returned pages. Reintroduce skipped snapshot allocation only after a proven parity-preserving delivery design is available.
 - The change has not been executed in a Go environment in this session. Run gofmt, the focused fractional-origin test, and the full suite.
+
+
+## Increment 4311 — implement rectclip and stabilize selected sheared-mask raster grid (2026-12-26)
+
+- **Status:** SOURCE, REGRESSION TESTS, AND PLAN COMMITTED; LOCAL VALIDATION PENDING.
+- Implemented the graphics-state RectClip primitive. It transforms the rectangle through the active CTM, intersects the clipping regions, and preserves the current path.
+- Registered the PostScript rectclip operator. It validates four finite numeric operands, reports type/range errors without consuming operands on failure, and consumes all four operands on success.
+- Added VM regression tests proving rectclip preserves and clips the existing current path, rejects invalid operands without stack mutation, and is registered in the standard operator set. Zero-width/zero-height rectangles naturally produce an empty clipping region.
+- Fixed selected raster rendering to use the same document-wide canvas origin and pixel grid as a full-document render. Selected-page cropping therefore uses identical device coordinates for sheared image masks instead of changing the device origin to the selected page union.
+- Extended TestRenderMultiPageClippedShearedImageMasksRemainPageLocal to compare a single selected PNG/JPEG page with its full-render counterpart as well as the reordered multi-page selection.
+- **Validation:** the user supplied the pre-change full-suite failure report (9 failures, with 3 shown). The GitHub editing environment cannot resolve github.com for a local clone, so gofmt, focused tests, and go test ./... -json -timeout=300s have not been run after these changes. No passing result is claimed. Run gofmt -w graphics/state.go vm/graphics_operator.go vm/graphics_operator_test.go render/render.go render/render_test.go, focused rectclip and sheared-mask tests, then the full suite.
+- **Commits:** 933635d0eaec9cd50c9839059929889e69a1d9ed (graphics RectClip primitive), 2f01c2808ec82b1ac4b2a0bf13dfaac623466c14 (VM operator), f94661a443b137c138758e14bda3417bffe37a84 (VM tests), 4f154acaf475a68aa4f7f3fc51d8ad090b9f1790 (canonical selected-page canvas), 0851d99899eddd89834606485cb95e3ee66f6994 (raster parity regression).
+- **Next:** run focused rectclip and TestRenderMultiPageClippedShearedImageMasksRemainPageLocal tests first. If mask parity persists, compare selected and full-render page surface pixels before PNG/JPEG encoding and inspect clonePageSurface crop coordinates and the image-mask inverse transform.
+
