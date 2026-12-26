@@ -11737,3 +11737,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Add cross-backend regression cases for anisotropic scale, shear, rotation, dashed strokes, and clipping; run focused tests, full Go tests, and go vet ./....
 - **Validation:** source and regression test committed; local Go validation remains blocked by the user's full E:\\go-build cache volume (zero test cases executed/failed). GitHub Actions for Increment 4511 remains queued.
 - **Scope:** this is a reusable mathematical foundation only; it does not yet claim exact affine stroke output.
+
+
+### Increment 4513 — add validated affine path transformation primitive
+
+- [x] Add graphics.TransformSubpaths to deep-copy and transform device-space points plus native line/cubic segment coordinates.
+- [x] Preserve contour closure and source immutability; reject invalid segment commands, non-finite matrices, and coordinate overflow.
+- [ ] Apply inverse StrokeCTM to stroke paths and clip geometry in SVG/PDF, then apply the matching CTM at the vector paint site.
+- [ ] Add backend regressions for anisotropic scale, shear, rotation, dashes, and clips; run focused/full tests and go vet.
+- **Validation:** implementation and unit tests committed; local Go tests remain blocked by insufficient space on E:\\go-build (zero cases executed). CI state must be checked before claiming validation.
+- **Scope:** reusable geometry primitive only; backend serialization is not yet changed.
