@@ -6768,3 +6768,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 63b181222778130a1f70ebbf39d8a0293c24a2be.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the immediately preceding main revision. The new Fill guard and regression test have not been run here; run gofmt, `go test ./raster`, and the full suite on this revision.
 - Next: audit raster surface lifecycle and mutation APIs for consistent nil/invalid-state behavior, then return to end-to-end PS/EPS conversion gaps.
+
+
+## Increment 4295 — reject RGBA byte-size overflow before surface allocation (2026-12-26)
+
+- Hardened `NewSurfaceWithLimit` beyond its existing pixel-count budget: it now checks the RGBA row byte count and complete backing-store byte count against the platform `int` limit before calling `image.NewRGBA`.
+- This prevents dimensions whose pixel count fits `int64` and a caller-supplied large pixel budget, but whose four-byte-per-pixel allocation or row-offset arithmetic overflows `int`, from reaching the allocator.
+- Added constructor regression cases for row-byte overflow and total backing-store byte overflow. Existing pixel-count overflow and max-pixel budget cases remain.
+- Implementation commit: cd40517b509d4ea1fb354536ce5ce2dc4e87f43b.
+- Test commit: 100ede9a460a5572fd4ce371328306253dadea1a.
+- Validation: no Go execution was performed here. User reports the full suite passed on the immediately preceding main revision; run gofmt, `go test ./raster`, and `go test ./... -json -timeout=300s` on this revision.
+- Next: audit integer and allocation limits at other raster/document conversion boundaries, then prioritize remaining end-to-end PS/EPS conversion gaps.
