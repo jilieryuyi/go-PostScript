@@ -1,3 +1,14 @@
+## Increment 4472 — share PDF image sample buffers incrementally
+
+- **Status:** INCREMENTAL CROSS-PAGE SAMPLE SHARING AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING.
+- Replaced the end-of-document-only cross-page image sample sharing pass in `RenderPDFPageSelection` with a per-render `pdfPageImageSampleSet`. Each page's RGB/Gray/Alpha sample buffers are now fingerprinted and compared against canonical samples immediately after that page is converted, before the page is retained for PDF serialization.
+- Identical image sample planes across pages now reuse the first page's backing arrays as conversion proceeds. This reduces the transient peak in which multiple full-size copies of repeated image samples remain live until every selected page has been converted.
+- Preserved collision safety: digest matches are confirmed by dimensions, color space, and byte-for-byte equality of RGB, Gray, and Alpha planes. Only unique payloads remain in each digest bucket.
+- Kept `sharePDFPageImageSamples` as a batch wrapper for existing tests and added `TestPDFPageImageSampleSetSharesSamplesIncrementally` to verify immediate RGB/Alpha reuse and separation of distinct payloads.
+- PDF content, resource names, image object sharing, and page ordering are unchanged by this lifetime optimization.
+- The user reports `go test ./... -json -timeout=300s` passed before this increment. This GitHub editing environment cannot execute Go tests, gofmt, or allocation benchmarks; current changes remain pending local validation.
+- **Next:** run the full suite and `BenchmarkRenderPDFMultipageImageResources -benchmem`; compare repeated-image and unique-image allocations, then inspect CPU/heap profiles before further optimization.
+
 ## Increment 4471 — benchmark large multi-page PDF image selection
 
 - **Status:** MEMORY-LIFETIME CLEANUP AND PERFORMANCE BENCHMARKS COMMITTED; LOCAL VALIDATION PENDING.
