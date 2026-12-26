@@ -8099,7 +8099,7 @@ func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.
 	}
 }
 
-func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
+func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) {
 	font, err := graphics.NewFont("Helvetica", graphics.Identity())
 	if err != nil {
 		t.Fatal(err)
@@ -8118,25 +8118,22 @@ func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
 	if !ok {
 		t.Fatal("svgTextRuns rejected valid ligature encoding")
 	}
-	if len(runs) != 3 {
-		t.Fatalf("SVG text run count = %d; want 3: %#v", len(runs), runs)
+	if len(runs) != 4 {
+		t.Fatalf("SVG text run count = %d; want 4 independently positioned glyphs: %#v", len(runs), runs)
 	}
-	for i, want := range []string{"ffi", "ffl", "CD"} {
+	for i, want := range []string{"ffi", "ffl", "C", "D"} {
 		if runs[i].text != want {
 			t.Errorf("SVG text run %d = %q; want %q", i, runs[i].text, want)
 		}
 	}
-	firstWidth, err := font.StringWidth([]byte{65})
-	if err != nil {
-		t.Fatal(err)
+	advances := make([]float64, len(operation.Text))
+	for i, code := range []byte(operation.Text) {
+		width, err := font.StringWidth([]byte{code})
+		if err != nil { t.Fatal(err) }
+		advances[i] = operation.Matrix.A*width.X + operation.Matrix.C*width.Y
 	}
-	secondWidth, err := font.StringWidth([]byte{66})
-	if err != nil {
-		t.Fatal(err)
-	}
-	firstAdvance := operation.Matrix.A*firstWidth.X + operation.Matrix.C*firstWidth.Y
-	secondAdvance := operation.Matrix.A*secondWidth.X + operation.Matrix.C*secondWidth.Y
-	for i, want := range []float64{5, 5 + firstAdvance, 5 + firstAdvance + secondAdvance} {
+	position := 5.0
+	for i, want := range []float64{position, position + advances[0], position + advances[0] + advances[1], position + advances[0] + advances[1] + advances[2]} {
 		if math.Abs(runs[i].origin.X-want) > 1e-9 {
 			t.Errorf("SVG text run %d origin X = %.9f; want %.9f", i, runs[i].origin.X, want)
 		}
@@ -8150,8 +8147,8 @@ func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
 		Origin: graphics.Point{X: 2, Y: 3},
 		Matrix: graphics.Matrix{A: 0.01, D: 0.01},
 	})
-	if !ok || len(standardRuns) != 1 || standardRuns[0].text != "fi" {
-		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want one \"fi\" run", standardRuns, ok)
+	if !ok || len(standardRuns) != 2 || standardRuns[0].text != "f" || standardRuns[1].text != "i" {
+		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want two independently positioned glyphs", standardRuns, ok)
 	}
 
 	invalid := operation
