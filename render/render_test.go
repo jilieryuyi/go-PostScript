@@ -297,6 +297,26 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 		if !strings.Contains(svg, fragment) { t.Errorf("SVG fixture output omitted %q: %s", fragment, svg) }
 	}
 
+	// Parse the actual SVG XML and locate its red stroke path. Dash runs must
+	// remain separate subpaths instead of collapsing into a continuous stroke.
+	var svgDashPath string
+	svgDecoder := xml.NewDecoder(strings.NewReader(svg))
+	for {
+		token, decodeErr := svgDecoder.Token()
+		if decodeErr == io.EOF { break }
+		if decodeErr != nil { t.Fatalf("decode SVG fixture: %v", decodeErr) }
+		start, ok := token.(xml.StartElement)
+		if !ok || start.Name.Local != "path" { continue }
+		attributes := make(map[string]string, len(start.Attr))
+		for _, attribute := range start.Attr { attributes[attribute.Name.Local] = attribute.Value }
+		if attributes["stroke"] == "#ff0000" { svgDashPath = attributes["d"] }
+	}
+	if svgDashPath == "" { t.Fatalf("SVG fixture has no red stroke path: %s", svg) }
+	svgDashRuns := strings.Count(svgDashPath, "M ")
+	if svgDashRuns < 3 || strings.Count(svgDashPath, "L ") != svgDashRuns {
+		t.Fatalf("SVG dashed stroke path = %q; want at least three independent move/line dash runs", svgDashPath)
+	}
+
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
 	pdf := pdfOutput.String()
@@ -306,6 +326,28 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 		"S\n",
 	} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF fixture output omitted %q: %s", fragment, pdf) }
+	}
+	pdfOperators, err := pdfContentOperators(pdf)
+	if err != nil { t.Fatalf("read PDF fixture operators: %v", err) }
+	lastClip, strokePaint := -1, -1
+	for index, operator := range pdfOperators {
+		if operator == "W" { lastClip = index }
+		if operator == "S" { strokePaint = index }
+	}
+	if lastClip < 0 || strokePaint <= lastClip+1 {
+		t.Fatalf("PDF fixture has no clipped stroke path: %v", pdfOperators)
+	}
+	strokeStart := lastClip + 2 // the token immediately after W n
+	pdfDashRuns, pdfDashLines := 0, 0
+	for _, operator := range pdfOperators[strokeStart:strokePaint] {
+		if operator == "m" { pdfDashRuns++ }
+		if operator == "l" { pdfDashLines++ }
+	}
+	if pdfDashRuns < 3 || pdfDashLines != pdfDashRuns {
+		t.Fatalf("PDF dashed stroke has %d move and %d line segments; want at least three paired dash runs: %v", pdfDashRuns, pdfDashLines, pdfOperators[strokeStart:strokePaint])
+	}
+	if pdfDashRuns != svgDashRuns {
+		t.Fatalf("SVG/PDF dash-run counts differ: SVG=%d PDF=%d", svgDashRuns, pdfDashRuns)
 	}
 }
 
