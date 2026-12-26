@@ -89,6 +89,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		page.width, page.height = pageBounds.Width(), pageBounds.Height()
 		pages = append(pages, page)
 	}
+	sharePDFPageImageSamples(pages)
 	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
