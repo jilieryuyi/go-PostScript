@@ -111,7 +111,7 @@ The affine dashed-stroke regression now checks the exact SVG path data and PDF c
 
 ## test-simple.eps rendering regression
 
-- The pinned public-domain TeX Live EPS fixture is exercised end-to-end by `render.TestRenderPublicDomainSimpleEPSAcrossBackends`.
-- PNG and JPEG checks decode the actual raster output, assert the 100×100 page size, and require painted pixels along the diagonal stroke.
+- The pinned public-domain TeX Live EPS fixture is exercised end-to-end by `render.TestRenderRepositoryEPSFixtureAcrossBackends`.
+- PNG and JPEG checks decode the actual raster output, assert the 100×100 page size, and require painted pixels for the diagonal stroke.
 - SVG checks page geometry and the native black vector stroke; PDF checks its MediaBox and vector stroke operators.
 - The source bytes and provenance are unchanged. The manifest records the render test and its observable assertions.
