@@ -16,6 +16,8 @@ import (
 	"math"
 	"os"
 	"reflect"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -15548,6 +15550,44 @@ func TestRenderNegativeDimensionRectanglesAcrossBackends(t *testing.T) {
 }
 
 
+
+func vectorPathCoordinateValues(tokens []string) ([]float64, error) {
+	var values []float64
+	for index, token := range tokens {
+		count := 0
+		switch token {
+		case "M", "L", "m", "l":
+			count = 2
+		case "C", "c":
+			count = 6
+		}
+		if count == 0 { continue }
+		if index < count { return nil, fmt.Errorf("path operator %q has only %d preceding values", token, index) }
+		for _, raw := range tokens[index-count:index] {
+			value, err := strconv.ParseFloat(raw, 64)
+			if err != nil { return nil, fmt.Errorf("parse path coordinate %q: %w", raw, err) }
+			values = append(values, value)
+		}
+	}
+	sort.Float64s(values)
+	return values, nil
+}
+
+func svgFirstPathCoordinates(source string) ([]float64, error) {
+	start := strings.Index(source, "<path d=\"")
+	if start < 0 { return nil, fmt.Errorf("SVG path data not found") }
+	start += len("<path d=\"")
+	end := strings.Index(source[start:], "\"")
+	if end < 0 { return nil, fmt.Errorf("SVG path data terminator not found") }
+	return vectorPathCoordinateValues(strings.Fields(source[start:start+end]))
+}
+
+func pdfPathCoordinates(source string) ([]float64, error) {
+	operators, err := pdfContentOperators(source)
+	if err != nil { return nil, err }
+	return vectorPathCoordinateValues(operators)
+}
+
 func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 	transforms := []struct {
 		name   string
@@ -15556,6 +15596,7 @@ func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 		{name: "translated", matrix: "1 0 0 1 3 2 concat"},
 		{name: "rotated", matrix: "0 1 -1 0 12 0 concat"},
 		{name: "sheared", matrix: "1 0.5 0.25 1 2 1 concat"},
+		{name: "reflected", matrix: "-1 0 0 1 14 0 concat"},
 	}
 	rectangles := []struct {
 		name       string
@@ -15595,6 +15636,14 @@ func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 					t.Fatalf("SVG omitted %s path under %s CTM", rectangle.name, transform.name)
 				}
 
+				negativeSVGCoordinates, err := svgFirstPathCoordinates(negativeSVG.String())
+				if err != nil { t.Fatalf("negative SVG path coordinates: %v", err) }
+				normalizedSVGCoordinates, err := svgFirstPathCoordinates(normalizedSVG.String())
+				if err != nil { t.Fatalf("normalized SVG path coordinates: %v", err) }
+				if !reflect.DeepEqual(negativeSVGCoordinates, normalizedSVGCoordinates) {
+					t.Fatalf("SVG path coordinates differ under %s CTM: negative=%v normalized=%v", transform.name, negativeSVGCoordinates, normalizedSVGCoordinates)
+				}
+
 				var negativePDF, normalizedPDF bytes.Buffer
 				if _, err := RenderPDF(negativeSource, &negativePDF, Options{}); err != nil {
 					t.Fatalf("RenderPDF(negative): %v", err)
@@ -15610,6 +15659,14 @@ func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 					if !containsString(ops, rectangle.paint) || !containsString(ops, "m") || !containsString(ops, "l") || !containsString(ops, "h") {
 						t.Fatalf("PDF omitted expected %s closed path under %s CTM: %v", rectangle.name, transform.name, ops)
 					}
+				}
+
+				negativePDFCoordinates, err := pdfPathCoordinates(negativePDF.String())
+				if err != nil { t.Fatalf("negative PDF path coordinates: %v", err) }
+				normalizedPDFCoordinates, err := pdfPathCoordinates(normalizedPDF.String())
+				if err != nil { t.Fatalf("normalized PDF path coordinates: %v", err) }
+				if !reflect.DeepEqual(negativePDFCoordinates, normalizedPDFCoordinates) {
+					t.Fatalf("PDF path coordinates differ under %s CTM: negative=%v normalized=%v", transform.name, negativePDFCoordinates, normalizedPDFCoordinates)
 				}
 			})
 		}
