@@ -9781,10 +9781,8 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
 		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
-	offsets := make([]int, len(objects)+1)
 	for index, body := range objects {
 		number := index + 1
-		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
 	resources := []pdfVectorPageResources{{
