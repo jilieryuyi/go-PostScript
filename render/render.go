@@ -220,15 +220,15 @@ func renderPagesSelected(data []byte, options Options, spec string) ([]*raster.S
 		return nil, metadata, ErrMissingPageBounds
 	}
 
-	// Bound the shared execution canvas to selected pages. Unselected pages
-	// are still executed, but cannot force large raster allocations.
+	// Use the same document-wide device canvas as RenderPages. Restricting
+	// the canvas to selected page boxes changes the image rasterizer's device
+	// origin for sheared masks and can produce different edge samples even
+	// when the cropped page bounds are aligned to the same pixel grid.
 	fullBounds := expandedPageBounds(metadata, documentBounds)
-	surfaceBounds := expandedPageBoundsForSelection(metadata, documentBounds, selection)
-	// Preserve the exact full-render device-pixel grid. A fractional page
-	// origin must not shift the raster origin when a subset is rendered.
+	surfaceBounds := fullBounds
+	// Preserve the exact full-render device-pixel grid for every page.
 	scaleX, scaleY, err := pageRasterScale(metadata, documentBounds, options)
 	if err != nil { return nil, metadata, err }
-	surfaceBounds = alignPageBoundsToRasterGrid(surfaceBounds, fullBounds, scaleX, scaleY)
 	requestedScale := [2]float64{scaleX, scaleY}
 
 	selectedPages := make(map[int]*raster.Surface)
