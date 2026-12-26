@@ -17534,3 +17534,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commit: `0969b94aca77b865e1c6e7856ada7a37071985a8`.
 - **Validation: PENDING** on current HEAD; no local Go test execution is claimed.
 - Next: validate the focused graphics regression and full suite; continue auditing image snapshot ownership and sample parity.
+
+
+## 2026-12-27 — Increment 4630: preserve RGBA bounds and padded stride
+
+- Fixed `State.ImageOperations` snapshot cloning to preserve `image.RGBA.Rect`, `Stride`, and the complete backing `Pix` bytes. This avoids constructing a tightly packed allocation and subsequently assigning a larger stride than its storage supports.
+- Added `TestImageOperationsPreserveNonZeroBoundsAndPaddedStride`, covering non-zero image origin, padded row layout, sentinel bytes, exact visible pixels, and independent backing storage.
+- User-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `df64712fddd44e6b71f867f67b8df020d6945f09` (Increment 4629); the new implementation and regression were committed afterward.
+- Code commit: `2dba68de2b7e5c4a4ea725e513efdbb32c534678`.
+- **Validation: PENDING** on current HEAD; no local Go test execution is claimed.
+- Next: run focused graphics tests and the full suite, then audit related snapshot-copy paths.
