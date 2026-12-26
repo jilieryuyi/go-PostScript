@@ -1166,7 +1166,40 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 	if err := pushExecutionObjects(executionStack, program.Objects); err != nil {
 		return err
 	}
+	cleanupImageSourceOperands := func(marker *executionMarker) {
+		if marker == nil || marker.kind != markerImageSource {
+			return
+		}
+		// A data-source procedure may leave intermediate operands before its
+		// final string. Once its execution is aborted, discard every value
+		// above the caller boundary, not merely the most recent chunk.
+		for operandStack.Len() > marker.imageOperandDepth {
+			if _, err := operandStack.Pop(); err != nil {
+				break
+			}
+		}
+	}
 	defer func() {
+		if executeErr != nil && errors.Is(executeErr, ErrExecutionLimit) {
+			if marker, ok := currentObject.Value.(*executionMarker); hasCurrentObject && currentObject.Kind == object.InvalidKind && ok {
+				cleanupImageSourceOperands(marker)
+			} else {
+				// If budget exhaustion occurs inside the procedure body (for
+				// example while charging an operator or literal), its image
+				// continuation is still pending below the current work item.
+				for index := executionStack.Len() - 1; index >= 0; index-- {
+					pending := executionStack.values[index]
+					if pending.Kind != object.InvalidKind {
+						continue
+					}
+					marker, ok := pending.Value.(*executionMarker)
+					if ok && marker != nil && marker.kind == markerImageSource {
+						cleanupImageSourceOperands(marker)
+						break
+					}
+				}
+			}
+		}
 		if executeErr != nil && handlingError {
 			var alreadyWrapped *errorHandlerFailure
 			if !errors.As(executeErr, &alreadyWrapped) {
@@ -1235,9 +1268,8 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					// this point. If charging it exhausts the budget, the source
 					// procedure's returned string is still on the operand stack;
 					// remove only that continuation-owned value before returning.
-					if marker.kind == markerImageSource && errors.Is(err, ErrExecutionLimit) &&
-						operandStack.Len() > marker.imageOperandDepth {
-						_, _ = operandStack.Pop()
+					if errors.Is(err, ErrExecutionLimit) {
+						cleanupImageSourceOperands(marker)
 					}
 					return err
 				}
