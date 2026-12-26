@@ -2855,3 +2855,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commit:** `99564904`.
 - **Next:** run `go test ./render -run '^TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin$' -count=1 -v`, then the full suite. If parity fails, capture first differing raw pixel and surface bounds before changing compact-surface raster behavior.
 
+
+
+## Increment 4451 — combined PDF resource allocation benchmark
+
+- **Status:** BENCHMARK COMMITTED; VALIDATION PENDING.
+- Added a combined workload covering page-local resource names with cross-page shared/unique font, ToUnicode, RGB image, soft-mask, and alpha resources at 4/64/256 pages.
+- User reports the parent revision passes `go test ./... -json -timeout=300s`; the new benchmark has not been compiled or executed in this environment.
+- Next: execute `go test ./render -run '^$' -bench '^BenchmarkBuildVectorPagesPDFCombinedResources$' -benchmem`, then the full suite. Use measured results to decide whether PDF allocation work has further value.

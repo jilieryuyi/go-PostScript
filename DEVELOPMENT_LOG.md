@@ -16803,3 +16803,12 @@ The initial inventory note overstated the object package production-file count. 
 - User confirmed full-suite success after Increment 4449.
 - Combined four dense boolean write-tracking slices into one byte-per-object state table with independent image, soft-mask, font, and alpha flags. This reduces auxiliary tracking storage while retaining each resource kind's write-once check.
 - Commits: 5788ec97953371837f510cfa403a28126a688ee1 and 95b05fb5ff074723394c8bd0410ef3b456bdff8b. Focused and full tests await execution on this revision.
+
+
+## Increment 4451 — benchmark combined cross-page PDF resource sharing
+
+- Added `BenchmarkBuildVectorPagesPDFCombinedResources` for 4, 64, and 256 pages, with both repeated and page-unique font/ToUnicode, RGB image/soft-mask, and alpha graphics-state resources.
+- Unlike the existing isolated font and image-index benchmarks, this workload exercises the combined allocation and serialization path, including the compact per-object write-state table introduced in Increment 4450.
+- Reports allocations and serialized PDF bytes per operation. It deliberately makes no performance claim until run with `-benchmem` on a Go runtime.
+- User reports `go test ./... -json -timeout=300s` passes on the parent revision. New benchmark compilation/execution and the full suite remain pending because this GitHub editing session has no Go execution environment.
+- Next: run the new benchmark with `-benchmem`, compare repeated versus unique resource workloads, then return to production conversion compatibility work rather than continuing serializer-only optimization without measured evidence.
