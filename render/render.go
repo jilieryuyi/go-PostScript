@@ -282,10 +282,11 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 	// selection-local scale instead of allowing that page to exhaust memory.
 	if !selection.all {
 		fullScaleX, fullScaleY, scaleErr := pageRasterScale(metadata, documentBounds, options)
-		if scaleErr != nil { return metadata, scaleErr }
-		fullSelectionBounds, boundsErr := pageBoundsToDeviceRect(selectedBounds, fullBounds, fullScaleX, fullScaleY)
-		if boundsErr == nil && int64(fullSelectionBounds.Dx()) <= maxPixels/int64(fullSelectionBounds.Dy()) {
-			scaleX, scaleY = fullScaleX, fullScaleY
+		if scaleErr == nil {
+			fullSelectionBounds, boundsErr := pageBoundsToDeviceRect(selectedBounds, fullBounds, fullScaleX, fullScaleY)
+			if boundsErr == nil && int64(fullSelectionBounds.Dx()) <= maxPixels/int64(fullSelectionBounds.Dy()) {
+				scaleX, scaleY = fullScaleX, fullScaleY
+			}
 		}
 	}
 
