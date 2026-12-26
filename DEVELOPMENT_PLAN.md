@@ -6642,3 +6642,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Regression-test commit: 7483943b7c094eceb3b618b7683269e8ad95acd7.
 - Validation: this GitHub-only session did not run gofmt or Go tests. Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run '^TestBuildRasterPagesPDF(SharesIdenticalImageAndSoftMaskAcrossPages|PreservesAlphaWithSoftMasks|PreservesPageLocalImageReferences|ContentStreamLengthMatchesPayload)$' -count=1 -v`, then `go test ./... -json -timeout=300s`. Also compare `BenchmarkBuildRasterPagesPDFMultiPage` with `-benchmem` using repeated-page and unique-page fixtures before making further memory/performance claims.
 - Next: consider a benchmark fixture with repeated raster pages and inspect whether digest scanning cost is offset by reduced Flate compression and output size; do not broaden sharing beyond byte-identical normalized samples.
+
+
+## Increment 4284 — benchmark repeated versus unique raster PDF pages (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passes after Increment 4283.
+- Expanded `BenchmarkBuildRasterPagesPDFMultiPage` into `repeated-pages` and `unique-pages` sub-benchmarks using the same four-page 256x256 workload and deterministic premultiplied RGBA samples.
+- Both sub-benchmarks report allocations, input throughput, and `pdf-bytes/op`, allowing local `-benchmem` runs to quantify the benefit and the cost of digesting distinct pages. The repeated fixture includes alpha/soft-mask data so the comparison covers both shared image and mask streams.
+- Benchmark commit: 7bf716d7b25e71fdcdf7e20c1f760182928d41ef.
+- Validation: this GitHub-only session did not run gofmt, Go tests, or benchmarks. Run `gofmt -w render/render_test.go`, `go test ./...`, and `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3`. Compare both sub-benchmark outputs before asserting measured speed or allocation improvements.
+- Next: use the benchmark data to decide whether digesting all pages before serialization is worthwhile for unique-page workloads; if unique-page overhead is material, investigate a streaming one-pass design without retaining converted sample buffers.
