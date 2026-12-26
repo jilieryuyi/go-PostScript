@@ -10428,3 +10428,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Kept partial-write retry and error semantics, and changed byte writes to use stack storage.
 - Added regression coverage asserting the string-writer interface is exercised.
 - Formatting and test execution are pending; no benchmark result is claimed.
+
+## 2026-12-27 — Increment 4697 SVG path formatting
+- Replaced repeated fmt-based path coordinate formatting with append-based `strconv.AppendFloat` serialization.
+- Retained the established six-decimal SVG path representation and validation of all coordinates and control points.
+- Added exact-output and invalid-coordinate tests plus an observable allocation benchmark.
+- No performance figures are claimed; benchmark and Go test execution are pending.

@@ -23589,6 +23589,45 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 	}
 }
 
+var svgPathDataBenchmarkSink string
+
+func TestSVGPathDataPreservesCommandsAndFormatting(t *testing.T) {
+	path := []graphics.Subpath{
+		{
+			Points: []graphics.Point{{X: 1, Y: 2}, {X: 3, Y: 4}},
+			Segments: []graphics.PathSegment{
+				{Command: graphics.PathSegmentLine, End: graphics.Point{X: 3, Y: 4}},
+				{Command: graphics.PathSegmentCubic, Control1: graphics.Point{X: 5, Y: 6}, Control2: graphics.Point{X: 7, Y: 8}, End: graphics.Point{X: 9, Y: 10}},
+			},
+			Closed: true,
+		},
+		{Points: []graphics.Point{{X: -1.25, Y: 0.5}}},
+	}
+	got, err := svgPathData(path)
+	if err != nil { t.Fatalf("svgPathData() error = %v", err) }
+	want := "M 1.000000 2.000000 L 3.000000 4.000000 C 5.000000 6.000000 7.000000 8.000000 9.000000 10.000000 Z M -1.250000 0.500000"
+	if got != want { t.Fatalf("svgPathData() = %q, want %q", got, want) }
+}
+
+func TestSVGPathDataRejectsNonFiniteCoordinates(t *testing.T) {
+	_, err := svgPathData([]graphics.Subpath{{Points: []graphics.Point{{X: math.NaN(), Y: 1}}}})
+	if !errors.Is(err, ErrInvalidOptions) { t.Fatalf("svgPathData() error = %v, want ErrInvalidOptions", err) }
+}
+
+func BenchmarkSVGPathData(b *testing.B) {
+	path := make([]graphics.Subpath, 128)
+	for i := range path {
+		path[i] = graphics.Subpath{Points: []graphics.Point{{X: float64(i), Y: 1}, {X: float64(i)+0.5, Y: 2}, {X: float64(i)+1, Y: 3}, {X: float64(i)+1.5, Y: 4}}, Closed: i%2 == 0}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		value, err := svgPathData(path)
+		if err != nil { b.Fatal(err) }
+		svgPathDataBenchmarkSink = value
+	}
+}
+
 func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	data := []byte("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 1 1 moveto 9 9 lineto stroke\nshowpage\n")
 	var got bytes.Buffer

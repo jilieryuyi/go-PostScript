@@ -12020,3 +12020,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a test writer that confirms the StringWriter path is used and output remains complete.
 - [ ] Run gofmt, focused SVG tests, and the full Go test suite.
 - **Purpose:** avoid repeated string-to-byte-slice conversions when the destination supports `io.StringWriter`; no performance gain is claimed until benchmarked.
+
+## Increment 4697 — reduce SVG path formatting overhead (2026-12-27)
+
+- [x] Replace per-command `fmt.Fprintf` calls in SVG path serialization with append-based fixed-point formatting.
+- [x] Preserve six-decimal formatting, command spacing, subpath boundaries, cubic segments, and close-path markers.
+- [x] Add regression tests for exact path output and non-finite coordinate rejection.
+- [x] Add an allocation-reporting `BenchmarkSVGPathData` with an observable result sink.
+- [ ] Run gofmt, focused SVG path tests, full test suite, and benchmark.
+- **Purpose:** reduce formatting overhead and temporary allocations; performance improvement remains unmeasured until the benchmark is run.

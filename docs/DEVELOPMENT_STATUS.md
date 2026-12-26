@@ -11317,3 +11317,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added test coverage for StringWriter use and complete output.
 - [ ] Run gofmt, focused SVG tests, and full test suite.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+## Increment 4697 — IMPLEMENTED / VALIDATION PENDING
+- [x] Append-based SVG path coordinate formatting implemented.
+- [x] Exact-format and invalid-coordinate regression tests added.
+- [x] Allocation benchmark added; execution pending.
+- [ ] Run gofmt, focused tests, full suite, and benchmark.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**

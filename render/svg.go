@@ -10,6 +10,7 @@ import (
 	"io"
 	"math"
 	"strings"
+	"strconv"
 
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -543,35 +544,75 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 	return nil
 }
 
+func appendSVGPathFloat(dst []byte, value float64) []byte {
+	return strconv.AppendFloat(dst, value, 'f', 6, 64)
+}
+
+func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
+	dst = append(dst, ' ', command, ' ')
+	dst = appendSVGPathFloat(dst, point.X)
+	dst = append(dst, ' ')
+	return appendSVGPathFloat(dst, point.Y)
+}
+
 func svgPathData(subpaths []graphics.Subpath) (string, error) {
-	var path strings.Builder
+	var path []byte
 	for _, subpath := range subpaths {
-		if len(subpath.Points) == 0 { continue }
-		if !finite(subpath.Points[0].X, subpath.Points[0].Y) { return "", ErrInvalidOptions }
+		if len(subpath.Points) == 0 {
+			continue
+		}
+		if !finite(subpath.Points[0].X, subpath.Points[0].Y) {
+			return "", ErrInvalidOptions
+		}
 		// Keep explicit dash-run move boundaries distinct in generated path data.
-		if path.Len() > 0 { path.WriteByte(' ') }
-		fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
+		if len(path) > 0 {
+			path = append(path, ' ')
+		}
+		path = append(path, 'M', ' ')
+		path = appendSVGPathFloat(path, subpath.Points[0].X)
+		path = append(path, ' ')
+		path = appendSVGPathFloat(path, subpath.Points[0].Y)
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
 				switch segment.Command {
 				case graphics.PathSegmentLine:
-					if !finite(segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
-					fmt.Fprintf(&path, " L %.6f %.6f", segment.End.X, segment.End.Y)
+					if !finite(segment.End.X, segment.End.Y) {
+						return "", ErrInvalidOptions
+					}
+					path = appendSVGPathPoint(path, 'L', segment.End)
 				case graphics.PathSegmentCubic:
-					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return "", ErrInvalidOptions }
-					fmt.Fprintf(&path, " C %.6f %.6f %.6f %.6f %.6f %.6f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
-				default: return "", ErrInvalidOptions
+					if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) {
+						return "", ErrInvalidOptions
+					}
+					path = append(path, " C "...)
+					path = appendSVGPathFloat(path, segment.Control1.X)
+					path = append(path, ' ')
+					path = appendSVGPathFloat(path, segment.Control1.Y)
+					path = append(path, ' ')
+					path = appendSVGPathFloat(path, segment.Control2.X)
+					path = append(path, ' ')
+					path = appendSVGPathFloat(path, segment.Control2.Y)
+					path = append(path, ' ')
+					path = appendSVGPathFloat(path, segment.End.X)
+					path = append(path, ' ')
+					path = appendSVGPathFloat(path, segment.End.Y)
+				default:
+					return "", ErrInvalidOptions
 				}
 			}
 		} else {
 			for _, point := range subpath.Points[1:] {
-				if !finite(point.X, point.Y) { return "", ErrInvalidOptions }
-				fmt.Fprintf(&path, " L %.6f %.6f", point.X, point.Y)
+				if !finite(point.X, point.Y) {
+					return "", ErrInvalidOptions
+				}
+				path = appendSVGPathPoint(path, 'L', point)
 			}
 		}
-		if subpath.Closed { path.WriteString(" Z") }
+		if subpath.Closed {
+			path = append(path, " Z"...)
+		}
 	}
-	return path.String(), nil
+	return string(path), nil
 }
 
 func svgPaintColor(value color.RGBA) (string, float64) {
