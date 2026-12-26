@@ -490,7 +490,7 @@ All four output backends are **PARTIAL**, not production-complete. Raster output
 
 ### EPS metadata and page geometry
 
-DSC parsing recognizes `%%BoundingBox` and `%%HiResBoundingBox`; the higher-resolution box takes precedence when available. Raster dimensions can be selected with DPI and/or explicit width and height. PNG preserves the raster surface alpha; JPEG composites onto the requested background (white when nil). PDF serializes multiple showpage-delimited pages into one document. RenderSVG writes one page; RenderSVGPages returns independent SVG documents per page.
+DSC parsing recognizes `%%BoundingBox` and `%%HiResBoundingBox`; the higher-resolution box takes precedence when available. Raster dimensions can be selected with DPI and/or explicit width and height. PNG preserves the raster surface alpha; JPEG composites onto the requested background (white when nil). PDF serializes multiple showpage-delimited pages into one document. Each selected page's ordered paint events are converted to PDF content and page-local resources at its `showpage` boundary, allowing original path/text/image event snapshots to be released before later pages execute; reusable image sample planes are canonicalized incrementally across pages. RenderSVG writes one page; RenderSVGPages returns independent SVG documents per page.
 
 Do not interpret a successfully encoded file as proof of full visual fidelity. Consult the conversion support matrix near the beginning of this README and `DEVELOPMENT_PLAN.md` for verified feature boundaries and remaining compatibility work.
 
