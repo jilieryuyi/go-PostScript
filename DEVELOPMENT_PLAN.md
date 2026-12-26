@@ -820,3 +820,11 @@
 - Moved the helper into the dedicated, package-level source file `render/pdf_image_sharing.go`, rather than leaving it embedded among PDF serialization helpers. This makes the definition independently visible to the Go package compiler and easy to verify in the repository tree.
 - Kept the full byte-for-byte equality check and added no build constraints.
 - Validation: latest GitHub main already contains the helper in `pdf.go`, while the user still reports the same compiler error. This indicates their test checkout is not compiling the exact latest main tree or is using a stale workspace. The dedicated-file move is committed for an unambiguous source-tree check. Go tests cannot be executed in this GitHub editing environment; rerun after confirming checkout commit.
+
+
+## Increment 4435 — restore missing PDF page-content test helper
+
+- Fixed the current package compile failure: seven selection/render regression assertions referenced `pdfPageContentForSelectionTest`, but no definition existed in `render/render_test.go`.
+- Added a test-only extractor that locates the exact generation-zero indirect object, verifies its stream delimiters, and returns a copy of the payload without the serializer's trailing newline.
+- The helper fails with focused diagnostics for invalid object numbers, missing objects, or malformed stream boundaries rather than silently comparing empty content.
+- Validation: inspected the current main source and confirmed the seven call sites and missing definition; this GitHub editing environment cannot execute Go tests. Run the focused selection tests and `go test ./... -json -timeout=300s` in the checkout at the committed HEAD.
