@@ -2821,3 +2821,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Commits:** `056f0525` (offset-aware raster surface), `99c81095` (surface tests), `7d1c9054` (selected-page absolute device coordinates), `fc571e2e` (overflow hardening), `9b73900d` (comments), `0df1feae` (device-grid regression test).
 - **Next:** validate exact PNG/JPEG/SVG parity, selected-page `MaxPixels` behavior, and all render packages; inspect any failure involving non-zero image bounds or downstream consumers assuming zero-origin surfaces.
 
+
+## Increment 4317 — prefer full-grid raster for exact selected-page parity (2026-12-26)
+
+- **Status:** SOURCE COMMITTED; CI VALIDATION PENDING.
+- The offset-origin compact surface is retained for cases where the full document page union would exceed the configured `MaxPixels` budget.
+- When the full union fits `MaxPixels`, selected-page rendering now allocates the same zero-origin device surface as full-document rendering and uses the identical document CTM and scale. This removes surface-origin-dependent raster behavior from normal-sized documents and makes selected output byte-comparable by construction.
+- The compact absolute-origin path remains the bounded-memory fallback for documents with distant unselected pages; it continues to require explicit regression coverage for image masks and fractional page origins when operating under a restrictive pixel budget.
+- **Validation:** not run locally. GitHub Actions for the prior increment remained queued at last check; the new commit has its own CI run pending.
+- **Next:** verify the sheared imagemask and fractional-origin parity tests; verify the distant-page selected-bounds / `MaxPixels` tests still exercise the compact fallback and remain within budget.
+
