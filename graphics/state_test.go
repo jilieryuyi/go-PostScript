@@ -890,6 +890,34 @@ func TestDashedClosedPathAndOddPattern(t *testing.T) {
 	if len(runs)<2{t.Fatalf("odd dash pattern produced %d runs; want alternating on runs",len(runs))}
 }
 
+func TestDashPathExpandsOddLengthPatternAsRepeatedAlternation(t *testing.T) {
+	path := []Subpath{{Points: []Point{{X: 0, Y: 2}, {X: 24, Y: 2}}}}
+	got := DashPath(path, []float64{2, 1, 3}, 0, Identity())
+	want := []Subpath{
+		{Points: []Point{{0, 2}, {2, 2}}},
+		{Points: []Point{{3, 2}, {6, 2}}},
+		{Points: []Point{{8, 2}, {9, 2}}},
+		{Points: []Point{{12, 2}, {14, 2}}},
+		{Points: []Point{{15, 2}, {18, 2}}},
+		{Points: []Point{{20, 2}, {21, 2}}},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("odd-length dash pattern produced %d runs; want %d: %#v", len(got), len(want), got)
+	}
+	const tolerance = 1e-9
+	for run := range want {
+		if len(got[run].Points) != 2 {
+			t.Fatalf("odd-length dash run %d has %d points; want 2: %#v", run, len(got[run].Points), got[run])
+		}
+		for point := range want[run].Points {
+			actual, expected := got[run].Points[point], want[run].Points[point]
+			if math.Abs(actual.X-expected.X) > tolerance || math.Abs(actual.Y-expected.Y) > tolerance {
+				t.Fatalf("odd-length dash run %d point %d = %#v; want %#v", run, point, actual, expected)
+			}
+		}
+	}
+}
+
 func TestDashPatternZeroLengthGapsRemainContinuous(t *testing.T) {
 	surface,err:=raster.NewSurface(16,8);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
