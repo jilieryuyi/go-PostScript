@@ -17415,14 +17415,14 @@ func TestPageBoundsToDeviceRectUsesDocumentPixelOrigin(t *testing.T) {
 
 
 func TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n" +
-		"%%Pages: 2\\n%%BoundingBox: -10.25 -5.25 1030.25 35.25\\n%%EndComments\\n" +
-		"%%Page: distant 1\\n%%PageBoundingBox: 1004.75 -2.25 1025.25 18.25\\n" +
-		"gsave\\nnewpath 1006 8 moveto 1018 8 lineto 1018 19 lineto 1006 19 lineto closepath clip\\n" +
-		"1 0 0 setrgbcolor 2 2 true [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 994.1538461538462 3.6923076923076925] <8040> imagemask\\ngrestore\\nshowpage\\n" +
-		"%%Page: selected 2\\n%%PageBoundingBox: -5.25 -2.25 15.25 18.25\\n" +
-		"gsave\\nnewpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\\n" +
-		"0 0 1 setrgbcolor 2 2 false [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 0.15384615384615385 2.6923076923076925] <8040> imagemask\\ngrestore\\nshowpage\\n%%EOF\\n")
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n%%BoundingBox: -10.25 -5.25 1030.25 35.25\n%%EndComments\n" +
+		"%%Page: distant 1\n%%PageBoundingBox: 1004.75 -2.25 1025.25 18.25\n" +
+		"gsave\nnewpath 1006 8 moveto 1018 8 lineto 1018 19 lineto 1006 19 lineto closepath clip\n" +
+		"1 0 0 setrgbcolor 2 2 true [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 994.1538461538462 3.6923076923076925] <8040> imagemask\ngrestore\nshowpage\n" +
+		"%%Page: selected 2\n%%PageBoundingBox: -5.25 -2.25 15.25 18.25\n" +
+		"gsave\nnewpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
+		"0 0 1 setrgbcolor 2 2 false [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 0.15384615384615385 2.6923076923076925] <8040> imagemask\ngrestore\nshowpage\n%%EOF\n")
 
 	// The distant first page forces the selected renderer onto its compact,
 	// non-zero-origin device surface while the unrestricted render remains
