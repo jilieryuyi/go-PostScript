@@ -110,4 +110,35 @@ func TestRenderPDFPageSelectionPreservesClippedShearedImageMasks(t *testing.T) {
 			}
 		})
 	}
+	var reordered bytes.Buffer
+	reorderedInfo, err := RenderPDFPageSelection(source, &reordered, Options{}, "2,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(2,1): %v", err)
+	}
+	if reorderedInfo.Pages != 2 {
+		t.Fatalf("reordered PDF pages = %d; want 2", reorderedInfo.Pages)
+	}
+	reorderedPDF := reordered.Bytes()
+	for outputIndex, sourceIndex := range []int{1, 0} {
+		if !bytes.Equal(
+			pdfPageContentForSelectionTest(t, full.Bytes(), 3+2*sourceIndex),
+			pdfPageContentForSelectionTest(t, reorderedPDF, 3+2*outputIndex),
+		) {
+			t.Fatalf("reordered PDF output page %d does not match full-document page %d", outputIndex+1, sourceIndex+1)
+		}
+	}
+	reorderedRGB := decodePDFFlateImageStreams(t, reorderedPDF, "/DeviceRGB")
+	reorderedAlpha := decodePDFFlateImageStreams(t, reorderedPDF, "/DeviceGray")
+	if len(reorderedRGB) != 2 || len(reorderedAlpha) != 2 {
+		t.Fatalf("reordered PDF RGB/soft-mask streams = %d/%d; want 2/2", len(reorderedRGB), len(reorderedAlpha))
+	}
+	for outputIndex, sourceIndex := range []int{1, 0} {
+		if !bytes.Equal(reorderedRGB[outputIndex], fullRGB[sourceIndex]) {
+			t.Errorf("reordered RGB stream %d = %v; want source page %d samples %v", outputIndex+1, reorderedRGB[outputIndex], sourceIndex+1, fullRGB[sourceIndex])
+		}
+		if !bytes.Equal(reorderedAlpha[outputIndex], fullAlpha[sourceIndex]) {
+			t.Errorf("reordered soft-mask stream %d = %v; want source page %d samples %v", outputIndex+1, reorderedAlpha[outputIndex], sourceIndex+1, fullAlpha[sourceIndex])
+		}
+	}
+
 }
