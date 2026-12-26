@@ -1,3 +1,12 @@
+## Increment 4766 — make the large-coordinate precision contract explicit (2026-12-27)
+
+- The latest user report still expects `1000000000000.0008` for the `.0009` input, while the current main test table from Increment 4765 expects `.0009` for both inputs. The reported failure therefore indicates the test source being executed does not yet match the current main revision (or the test expectation was locally restored).
+- Keep the canonical serialization contract: these decimal literals convert to the same float64 at this magnitude, and the formatter cannot recover which spelling was originally written. Do not add a value-specific formatter exception: that would misrepresent the actual float64 and could make output depend on an impossible-to-know original literal.
+- Add an explicit `math.Float64bits` assertion proving the two literals are identical in the test environment, alongside the table expectations that both serialize to `1000000000000.0009`.
+- Correct the formatter's stale comment to describe its ULP-based fixed-point branch rather than shortest-round-trip formatting.
+- **Validation:** source and commit contents checked on main; Go tests not run in this GitHub editing session. Confirm the local checkout is updated to the latest main HEAD before rerunning.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4765 — define representable float64 output for large PDF coordinates (2026-12-27)
 
 - Investigated the reported `1000000000000.0009` versus expected `1000000000000.0008` failure. At magnitude 1e12, float64 ULP is approximately 0.0001220703125; the decimal literals ending in .0008 and .0009 convert to the same float64 value (approximately 1e12 + 0.0008544921875).
