@@ -1031,3 +1031,69 @@ func TestBuildVectorPagesPDFSharesRepeatedImageObjectsWithinPage(t *testing.T) {
 		t.Fatalf("serialized image and soft-mask objects = %d, want 2", got)
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsRejectsCrossRoleImageAliases(t *testing.T) {
+	base := pdfVectorPageResources{
+		pageObject: 3,
+		contentObject: 4,
+		images: []pdfImageResource{{
+			Name: "Im1", Width: 2, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{10, 20, 30, 40, 50, 60},
+			Alpha: []byte{128, 255},
+			ObjectNumber: 5, SoftMaskObjectNumber: 6,
+		}},
+	}
+	tests := []struct {
+		name string
+		mutate func(*pdfVectorPageResources)
+		objectCount int
+	}{
+		{
+			name: "image aliases its soft mask",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.images[0].ObjectNumber
+			},
+			objectCount: 5,
+		},
+		{
+			name: "image aliases page dictionary",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].ObjectNumber = page.pageObject
+			},
+			objectCount: 6,
+		},
+		{
+			name: "image aliases content stream",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].ObjectNumber = page.contentObject
+			},
+			objectCount: 6,
+		},
+		{
+			name: "soft mask aliases page dictionary",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.pageObject
+			},
+			objectCount: 5,
+		},
+		{
+			name: "soft mask aliases content stream",
+			mutate: func(page *pdfVectorPageResources) {
+				page.images[0].SoftMaskObjectNumber = page.contentObject
+			},
+			objectCount: 5,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			page := base
+			page.images = append([]pdfImageResource(nil), base.images...)
+			test.mutate(&page)
+			if err := validatePDFObjectAllocations([]pdfVectorPageResources{page}, test.objectCount); err != ErrInvalidOptions {
+				t.Fatalf("validatePDFObjectAllocations error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
