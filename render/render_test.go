@@ -1926,6 +1926,38 @@ showpage
 		t.Fatalf("second SVG page lost the current path continued across showpage: %s", svgPages[1])
 	}
 
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages preserving current path: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	countPaintedPixels := func(data []byte) int {
+		t.Helper()
+		decoded, decodeErr := png.Decode(bytes.NewReader(data))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page: %v", decodeErr)
+		}
+		painted := 0
+		bounds := decoded.Bounds()
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				_, _, _, alpha := decoded.At(x, y).RGBA()
+				if alpha != 0 {
+					painted++
+				}
+			}
+		}
+		return painted
+	}
+	if got := countPaintedPixels(pngPages[0]); got != 0 {
+		t.Fatalf("first PNG page contains %d painted pixels from an unfinished path; want 0", got)
+	}
+	if got := countPaintedPixels(pngPages[1]); got == 0 {
+		t.Fatal("second PNG page contains no painted pixels after continuing the current path across showpage")
+	}
+
 	var pdfOutput bytes.Buffer
 	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
 	if err != nil {
