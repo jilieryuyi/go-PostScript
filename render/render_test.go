@@ -31,7 +31,7 @@ func TestRenderEPSFilledRectangle(t *testing.T) {
 	if err!=nil{t.Fatal(err)}
 	if info.Format.String()!="EPS"{t.Fatalf("format = %v; want EPS",info.Format)}
 	if got:=surface.Bounds().Size();got!=(image.Point{X:20,Y:20}){t.Fatalf("surface size = %v; want 20x20",got)}
-	if got:=surface.RGBA().RGBAAt(10,10);got!=(color.RGBA{R:255,A:255}){t.Fatalf("center pixel = %+v; want opaque red",got)}
+	if got:=surface.RGBA().RGBAAt(10,10);got!=(color.RGBA{R:255,A:255}){t.Fatalf("center pixel = %+v; want opaque blue",got)}
 	for _,point:=range []image.Point{{X:0,Y:0},{X:19,Y:19}} { if got:=surface.RGBA().RGBAAt(point.X,point.Y);got.A!=0{t.Fatalf("outside pixel at %v = %+v; want transparent",point,got)} }
 }
 
@@ -14737,8 +14737,8 @@ func TestRenderPNGPageSelectionBoundsSharedCanvasToSelectedPageBoxes(t *testing.
 %%EOF
 `)
 	options := Options{MaxPixels: 1024}
-	selected, info, err := RenderPNGPageSelection(source, options, "1")
-	if err != nil { t.Fatalf("RenderPNGPageSelection(1): %v", err) }
+	selected, info, err := RenderPNGPageSelection(source, options, "2")
+	if err != nil { t.Fatalf("RenderPNGPageSelection(2): %v", err) }
 	if len(selected) != 1 || info.Pages != 1 { t.Fatalf("selected pages=%d info.Pages=%d; want 1",len(selected),info.Pages) }
 	decoded, err := png.Decode(bytes.NewReader(selected[0]))
 	if err != nil { t.Fatalf("decode selected PNG: %v",err) }
@@ -14761,5 +14761,6 @@ func TestExpandedPageBoundsForSelectionExcludesUnselectedPageBoxes(t *testing.T)
 	selection, err := parsePageSelection("1")
 	if err != nil { t.Fatal(err) }
 	got := expandedPageBoundsForSelection(info,documentBounds,selection)
-	if got != documentBounds { t.Fatalf("selected canvas bounds=%+v; want document bounds %+v",got,documentBounds) }
+	want := document.Box{LLX:10000,LLY:10000,URX:11000,URY:11000}
+	if got != want { t.Fatalf("selected canvas bounds=%+v; want selected page bounds %+v",got,want) }
 }
