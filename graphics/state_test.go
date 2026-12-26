@@ -3208,3 +3208,35 @@ func TestRectStrokeManyWithMatrixScalesRasterPen(t *testing.T) {
 		t.Fatalf("rectstroke changed caller line width to %v; want 4", got)
 	}
 }
+
+
+// TestRectStrokeManyWithMatrixHandlesLargeFiniteScale verifies that computing
+// the geometric-mean pen scale does not overflow in the intermediate
+// determinant when the resulting stroke width is still representable.
+func TestRectStrokeManyWithMatrixHandlesLargeFiniteScale(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(1e-200); err != nil {
+		t.Fatal(err)
+	}
+	matrix := Matrix{A: 1e200, D: 1e200}
+	if err := state.RectStrokeManyWithMatrix([][4]float64{{2, 2, 8, 8}}, matrix); err != nil {
+		t.Fatalf("RectStrokeManyWithMatrix with large finite scale: %v", err)
+	}
+	operations := state.Operations()
+	if len(operations) != 1 {
+		t.Fatalf("paint operation count = %d; want 1", len(operations))
+	}
+	if operations[0].LineWidth != 1 {
+		t.Fatalf("recorded stroke width = %g; want 1", operations[0].LineWidth)
+	}
+	if state.lineWidth != 1e-200 {
+		t.Fatalf("rectstroke changed caller line width to %g", state.lineWidth)
+	}
+}
