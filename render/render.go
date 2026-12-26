@@ -798,12 +798,10 @@ func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Col
 	if err != nil {
 		return info, err
 	}
-	var encoded bytes.Buffer
-	if err := surface.EncodeJPEG(&encoded, quality, background); err != nil {
+	// Encode directly to the caller's writer. Keeping a complete encoded JPEG
+	// in an intermediate buffer duplicates the compressed image in memory.
+	if err := surface.EncodeJPEG(writer, quality, background); err != nil {
 		return info, fmt.Errorf("render: encode JPEG: %w", err)
-	}
-	if _, err := io.Copy(writer, bytes.NewReader(encoded.Bytes())); err != nil {
-		return info, fmt.Errorf("render: write JPEG: %w", err)
 	}
 	return info, nil
 }
