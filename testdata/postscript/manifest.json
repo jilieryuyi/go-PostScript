@@ -143,7 +143,10 @@
         "PNG contains nonempty clipped raster output",
         "JPEG has valid SOI and EOI markers",
         "SVG retains clip and affine stroke transform",
-        "PDF retains clip and affine stroke CTM"
+        "PDF retains clip and affine stroke CTM",
+        "PNG interior samples match two expected red dash runs",
+        "PNG sample inside the dash gap remains transparent",
+        "PNG stroke continuation beyond the transformed clipping edge remains transparent"
       ]
     }
   ],
