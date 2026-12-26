@@ -1,3 +1,11 @@
+## Increment 4750 — align shared-font PDF test with compact zero operands (2026-12-27)
+
+- The user reports only one remaining failing test: `TestRenderPDFSharesFontResourceAcrossFontSizes`.
+- Inspection shows both requested text matrix scales are correctly present (`0.012000` and `0.024000`), but the test searches for the obsolete spelling `0.000000` for zero matrix operands. The serializer intentionally emits zero as `0`.
+- Updated the assertion to check the actual six-operand matrix sequences, including both scale values and their negative vertical counterparts. No production behavior changed.
+- **Validation: pending.** User-reported result for the preceding revision: 1 failing test. This test adjustment has not yet been run.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4749 — tolerance-based PDF decimal normalization (2026-12-27)
 
 - Broaden the PDF serializer's normalization of arithmetic representation noise from an ULP count to a small relative decimal tolerance (`max(1e-12, abs(value)*1e-12)`). This handles accumulated floating-point operations while remaining far below the sub-micro precision exercised by the formatter tests.
