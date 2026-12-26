@@ -515,15 +515,13 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 
 func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
-		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
 		ClipPaths: []graphics.ClipRegion{{
 			Path: []graphics.Subpath{{Points: []graphics.Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8}}, Closed: true}},
 			Rule: graphics.ClipNonZero,
 		}},
 		Stroke: true,
-		Fill: true,
 		StrokeColor: color.RGBA{B: 255, A: 255},
-		FillColor: color.RGBA{R: 255, A: 255},
 		LineWidth: math.Sqrt2,
 		VectorLineWidth: 1,
 		StrokeCTM: graphics.Matrix{A: 2, D: 1},
@@ -548,13 +546,15 @@ func TestSVGStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 
 func TestPDFStrokeUsesInverseMappedGeometryAndClip(t *testing.T) {
 	operation := graphics.PaintOperation{
-		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 8}, {X: 2, Y: 8}}, Closed: true}},
 		ClipPaths: []graphics.ClipRegion{{
 			Path: []graphics.Subpath{{Points: []graphics.Point{{X: 0, Y: 0}, {X: 10, Y: 0}, {X: 10, Y: 8}}, Closed: true}},
 			Rule: graphics.ClipNonZero,
 		}},
 		Stroke: true,
+		Fill: true,
 		StrokeColor: color.RGBA{B: 255, A: 255},
+		FillColor: color.RGBA{R: 255, A: 255},
 		LineWidth: math.Sqrt2,
 		VectorLineWidth: 1,
 		StrokeCTM: graphics.Matrix{A: 2, D: 1},
