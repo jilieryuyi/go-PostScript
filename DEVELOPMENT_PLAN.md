@@ -1570,3 +1570,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Verify selecting page 2 retains exactly one PDF font object and a page-local `/F1` resource, includes page two's glyph B, and excludes page one's glyph A.
 - The same fixture continues to compare selected PNG/JPEG/SVG output with full-render page 2 and checks PDF image XObject isolation.
 - **Validation pending:** run the focused regression, full suite, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4541
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed after the selected PDF font-resource isolation assertions were committed.
+- This is the user's local result; this GitHub-only session did not independently execute Go tests. `go vet ./...` remains unverified.
+
+## Increment 4542 — selected PDF custom font encoding and ToUnicode
+
+- Add a page-selection regression using two pages that redefine Helvetica encoding slot 65 differently (`Aacute` versus `Aring`).
+- Select each page independently and require exactly one font object and one ToUnicode CMap reference, the selected page's Differences entry and Unicode mapping, and no mapping from the unselected page.
+- This extends existing full-document page-local encoding coverage to the PDF page-selection path.
+- **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
