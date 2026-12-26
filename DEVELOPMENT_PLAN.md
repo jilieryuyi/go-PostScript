@@ -773,3 +773,10 @@
 - Add a boundary regression test that passes the maximum platform int and expects ErrInvalidOptions without attempting allocation.
 - This is defensive validation of malformed internal allocation metadata and does not change valid PDF object numbering or sharing behavior.
 - The user reports the full Go suite passed before this increment. Run the focused regression and full suite on the resulting main revision; no test pass is claimed for the new change until then.
+
+
+## Increment 4429 — repair PDF allocation test fixture after alpha/soft-mask invariant
+
+- The reported full-suite regression was in TestValidatePDFObjectAllocations's synthetic "complete allocation" fixture: it assigned a soft-mask object number without supplying the corresponding alpha sample plane.
+- Updated that fixture with a representative alpha sample so it describes a valid image/soft-mask pair under the new invariant. Production validation remains unchanged.
+- The user's failure report identifies this test as the only failing case. Re-run the focused allocation tests and full suite on this revision; no new pass is claimed until reported.
