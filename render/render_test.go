@@ -13735,6 +13735,33 @@ func TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox(t *testing.T
 		}
 	}
 
+	// Fractional page origins add pixels to the shared outward-rounded crop.
+	// The public raster contract must nevertheless return each page's exact
+	// requested dimensions at both higher DPI and explicit output sizing.
+	for _, testCase := range []struct {
+		name    string
+		options Options
+		want    image.Point
+	}{
+		{name: "higher DPI", options: Options{DPI: 144}, want: image.Pt(40, 40)},
+		{name: "explicit dimensions", options: Options{Width: 40, Height: 40}, want: image.Pt(40, 40)},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			gotPages, gotInfo, renderErr := RenderPages(source, testCase.options)
+			if renderErr != nil {
+				t.Fatalf("RenderPages: %v", renderErr)
+			}
+			if gotInfo.Pages != 2 || len(gotPages) != 2 {
+				t.Fatalf("pages = %d, info.Pages = %d; want 2", len(gotPages), gotInfo.Pages)
+			}
+			for index, page := range gotPages {
+				if got := page.Bounds().Size(); got != testCase.want {
+					t.Errorf("raster page %d size = %v; want %v", index+1, got, testCase.want)
+				}
+			}
+		})
+	}
+
 	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
 	if err != nil {
 		t.Fatalf("RenderPNGPages: %v", err)
