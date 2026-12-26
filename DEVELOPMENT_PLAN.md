@@ -757,3 +757,11 @@
 - Add focused validator-level cases for valid RGB/Gray samples and optional alpha data, invalid or duplicate resource names, zero/negative dimensions, mismatched RGB/Gray/alpha sample lengths, conflicting color-space buffers, unsupported color spaces, and dimension/sample-count overflow.
 - Exercise validatePDFImageResources directly so invalid image metadata is rejected before PDF object serialization or allocation.
 - Test-only coverage; no production validation behavior is weakened or changed. The user reports the full Go suite passed before this increment; run the focused test and full suite on the updated main revision before treating this increment as verified.
+
+
+## Increment 4427 — enforce PDF alpha and soft-mask reference pairing
+
+- Harden validatePDFObjectAllocations so an image with an alpha sample plane must reference a soft-mask object, and an image without alpha samples must not reference one.
+- Add focused positive and negative allocation tests for alpha-without-mask, mask-without-alpha, and the valid paired case.
+- This closes a structural consistency gap: the image's /SMask reference and the allocated grayscale mask stream must describe the same alpha plane; accepting either half alone can produce incomplete or orphaned transparency resources.
+- The user reports the full Go suite passed before this increment. The production change and new tests require focused and full-suite execution on the resulting main revision; no new test pass is claimed yet.
