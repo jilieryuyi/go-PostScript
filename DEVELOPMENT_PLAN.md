@@ -1244,3 +1244,11 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Preserve the existing explicit-run vector backend strategy; do not emit native SVG `stroke-dasharray` or PDF dash operators for transformed paths.
 - Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokePreservesDashPatternAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
 - The user-reported full-suite pass predates this test-only increment; validation is pending.
+
+
+## Increment 4500 — matrix-transformed rectstroke dash fidelity
+
+- Combine an optional rectstroke rotation matrix with an active dash pattern.
+- Compare dashed and solid raster coverage and require SVG/PDF to expand the transformed dash into multiple path runs without native dash operators.
+- Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
+- Increment 4499 full-suite success is user-reported; this new increment remains unvalidated pending execution.
