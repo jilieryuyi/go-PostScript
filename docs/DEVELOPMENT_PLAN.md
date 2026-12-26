@@ -11758,3 +11758,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Apply the same split fill/stroke coordinate treatment to PDF content streams and validate PDF cm/clip ordering.
 - [ ] Run focused tests, full Go tests, and go vet ./...; current local cache disk-space failure prevents test execution.
 - **Scope:** SVG integration only; PDF serialization remains unchanged in this increment.
+
+
+### Increment 4515 — serialize affine stroke geometry in PDF
+
+- [x] PDF content streams inverse-map stroke paths and clip regions through StrokeCTM after device-space dash expansion.
+- [x] Apply the original StrokeCTM with a nested `cm` while emitting the stroke, using the original vector user-space line width.
+- [x] Separate fill and stroke into independent saved graphics-state scopes so fill geometry/clips remain in device space while stroke geometry/clips use local coordinates.
+- [x] Add a PDF content-stream regression for anisotropic scaling, local clip geometry, and original stroke width.
+- [ ] Validate PDF matrix concatenation and clipping behavior with an independent PDF renderer; add shear/rotation and combined fill/stroke integration coverage.
+- [ ] Run focused tests, full Go tests, and go vet ./...; local Go cache remains blocked by insufficient space on E:\\go-build.
+- **Scope:** PDF vector serialization now follows the SVG affine stroke model; independent renderer validation remains pending.
