@@ -1761,3 +1761,8 @@ Increment 4564 strengthens the real EPS raster integration test with per-pixel c
 ## Latest P0 increment — 2026-12-26
 
 Increment 4565 strengthens the real affine EPS raster integration test with pixel-level checks for painted dash segments, a dash gap, and stroke geometry removed by the transformed clip. This is validation coverage, not a production behavior change. Focused/full Go tests and vet are pending on the new revision. Next compare serialized SVG/PDF dash geometry and phase against the same source fixture.
+
+
+## Latest P0 increment — 2026-12-26
+
+Increment 4566 adds real-fixture vector geometry checks: the SVG red stroke path must contain multiple independent dash runs, the PDF stroke content must contain corresponding move/line subpaths, and both serializers must agree on the run count. The EPS fixture includes a non-zero dash phase. Validation of these new assertions is pending. Next compare rendered vector output and investigate reproducible placement or clipping mismatches.
