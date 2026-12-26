@@ -10,8 +10,8 @@ import (
 	"image/png"
 	"io"
 	"math"
-	"strings"
 	"strconv"
+	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
