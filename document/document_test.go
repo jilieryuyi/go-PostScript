@@ -157,6 +157,29 @@ func TestParseDSCAcceptsDistinctNonSequentialPageOrdinals(t *testing.T) {
 	}
 }
 
+func TestParseDSCIgnoresPageBoundsInTrailer(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\\n" +
+		"%%Pages: 1\\n" +
+		"%%Page: only 1\\n" +
+		"%%PageBoundingBox: 1 2 30 40\\n" +
+		"%%PageHiResBoundingBox: 1.5 2.5 30.5 40.5\\n" +
+		"showpage\\n" +
+		"%%Trailer\\n" +
+		"%%PageBoundingBox: 100 200 300 400\\n" +
+		"%%PageHiResBoundingBox: 100.5 200.5 300.5 400.5\\n")
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := info.PageDetails[0]
+	if page.BoundingBox == nil || *page.BoundingBox != (Box{1, 2, 30, 40}) {
+		t.Fatalf("page BoundingBox = %+v, want page-section bounds", page.BoundingBox)
+	}
+	if page.HiResBoundingBox == nil || *page.HiResBoundingBox != (Box{1.5, 2.5, 30.5, 40.5}) {
+		t.Fatalf("page HiResBoundingBox = %+v, want page-section bounds", page.HiResBoundingBox)
+	}
+}
+
 func TestParseDSCPagesRejectsMalformedCounts(t *testing.T) {
 	for _, value := range []string{"", "1 extra", "1.5", "-1", "NaN", "two"} {
 		t.Run("pages_"+strconv.Quote(value), func(t *testing.T) {
