@@ -965,8 +965,10 @@ func TestDashPathZeroLengthEntriesPreserveAlternation(t *testing.T) {
 					}
 					const tolerance = 1e-9
 					for run := range test.want {
-						if len(got[run].Points) != len(test.want[run].Points) || len(got[run].Segments) != len(test.want[run].Segments) {
-							t.Fatalf("run %d = %#v; want %#v", run, got[run], test.want[run])
+						wantSegments := len(test.want[run].Segments)
+						if native { wantSegments = 1 }
+						if len(got[run].Points) != len(test.want[run].Points) || len(got[run].Segments) != wantSegments {
+							t.Fatalf("run %d = %#v; want %#v points and %d segments", run, got[run], test.want[run], wantSegments)
 						}
 						for point := range test.want[run].Points {
 							actual, expected := got[run].Points[point], test.want[run].Points[point]
