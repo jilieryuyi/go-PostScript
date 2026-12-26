@@ -591,7 +591,9 @@ func (i *Interpreter) Execute(program *object.Program) error {
 // procedure in the same execution transaction and implies operand recovery.
 func (i *Interpreter) ExecuteWithOptions(program *object.Program, options ExecuteOptions) (executeErr error) {
 	if options.Context != nil {
-		if err := options.Context.Err(); err != nil { return err }
+		if err := options.Context.Err(); err != nil {
+			return err
+		}
 	}
 	if i == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
