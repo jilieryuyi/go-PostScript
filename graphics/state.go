@@ -1920,10 +1920,86 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 	}
 }
 
+// drawJoinAffine constructs the join in user space, where line width and
+// miter limits are defined, then transforms the resulting geometry to device
+// space. Round joins are evaluated by inverse-mapping device pixel centers.
+func (s *State) drawJoinAffine(bounds image.Rectangle, deviceA, deviceVertex, deviceB Point, matrix, inverse Matrix) {
+	a, vertex, b := inverse.Transform(deviceA), inverse.Transform(deviceVertex), inverse.Transform(deviceB)
+	if !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
+	d1x,d1y:=vertex.X-a.X,vertex.Y-a.Y
+	d2x,d2y:=b.X-vertex.X,b.Y-vertex.Y
+	l1,l2:=math.Hypot(d1x,d1y),math.Hypot(d2x,d2y)
+	if l1==0 || l2==0 { return }
+	d1x,d1y=d1x/l1,d1y/l1
+	d2x,d2y=d2x/l2,d2y/l2
+	cross:=d1x*d2y-d1y*d2x
+	if math.Abs(cross)<1e-12 { return }
+	r:=s.lineWidth/2
+	if r==0 { r=0.5 }
+	if s.lineJoin==1 {
+		s.drawJoinDiskAffine(bounds,vertex,r,inverse)
+		return
+	}
+	sign:=1.0
+	if cross>0 { sign=-1 }
+	n1x,n1y:=sign*-d1y,sign*d1x
+	n2x,n2y:=sign*-d2y,sign*d2x
+	p1:=matrix.Transform(Point{vertex.X+n1x*r,vertex.Y+n1y*r})
+	p2:=matrix.Transform(Point{vertex.X+n2x*r,vertex.Y+n2y*r})
+	p3:=matrix.Transform(vertex)
+	if s.lineJoin==0 {
+		dot:=n1x*n2x+n1y*n2y
+		denom:=1+dot
+		if denom>1e-12 {
+			mx,my:=(n1x+n2x)/denom,(n1y+n2y)/denom
+			if math.Hypot(mx,my)<=s.MiterLimit() {
+				p3=matrix.Transform(Point{vertex.X+mx*r,vertex.Y+my*r})
+			}
+		}
+	}
+	if finite(p1.X,p1.Y,p2.X,p2.Y,p3.X,p3.Y) { s.fillJoinTriangle(bounds,p1,p2,p3) }
+}
+
+func (s *State) drawJoinDiskAffine(bounds image.Rectangle, center Point, radius float64, inverse Matrix) {
+	matrix:=s.ctm
+	corners:=[4]Point{
+		matrix.Transform(Point{center.X-radius,center.Y-radius}),
+		matrix.Transform(Point{center.X+radius,center.Y-radius}),
+		matrix.Transform(Point{center.X+radius,center.Y+radius}),
+		matrix.Transform(Point{center.X-radius,center.Y+radius}),
+	}
+	minX,minY,maxX,maxY:=math.Inf(1),math.Inf(1),math.Inf(-1),math.Inf(-1)
+	for _,p:=range corners {
+		if !finite(p.X,p.Y) { return }
+		minX,minY=math.Min(minX,p.X),math.Min(minY,p.Y)
+		maxX,maxY=math.Max(maxX,p.X),math.Max(maxY,p.Y)
+	}
+	if maxX<float64(bounds.Min.X)||minX>float64(bounds.Max.X-1)||maxY<float64(bounds.Min.Y)||minY>float64(bounds.Max.Y-1){return}
+	left:=int(math.Max(float64(bounds.Min.X),math.Floor(minX)))
+	right:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)))
+	top:=int(math.Max(float64(bounds.Min.Y),math.Floor(minY)))
+	bottom:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)))
+	for y:=top;y<=bottom;y++ { for x:=left;x<=right;x++ {
+		px,py:=float64(x)+0.5,float64(y)+0.5
+		if !s.clipContains(px,py) { continue }
+		p:=inverse.Transform(Point{px,py})
+		dx,dy:=p.X-center.X,p.Y-center.Y
+		if finite(dx,dy)&&dx*dx+dy*dy<=radius*radius { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
+	} }
+}
+
 // drawJoin paints the outer join wedge at a connected pair of segments.
 // The PostScript miter limit defaults to 10, with over-limit miters beveling.
 func (s *State) drawJoin(bounds image.Rectangle, a, vertex, b Point) {
 	if s.lineWidth <= 0 || !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
+	matrix := s.ctm
+	if matrix == (Matrix{}) { matrix = Identity() }
+	if matrix != Identity() {
+		if inverse, ok := matrix.Inverse(); ok {
+			s.drawJoinAffine(bounds, a, vertex, b, matrix, inverse)
+			return
+		}
+	}
 	d1x,d1y:=vertex.X-a.X,vertex.Y-a.Y
 	d2x,d2y:=b.X-vertex.X,b.Y-vertex.Y
 	l1,l2:=math.Hypot(d1x,d1y),math.Hypot(d2x,d2y)
