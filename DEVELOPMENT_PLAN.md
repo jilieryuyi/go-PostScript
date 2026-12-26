@@ -1,3 +1,10 @@
+## Increment 4202 — construct a genuinely reversed image rectangle
+
+- Fixed `TestResizePageRegionRejectsInvalidRegionsAndLimits`: `image.Rect(2, 1, 1, 2)` normalizes its endpoints, producing the valid rectangle `(1,1)-(2,2)` rather than an invalid/reversed rectangle. This overlaps the separate single-pixel acceptance regression and correctly returns nil from `resizePageRegion`.
+- Changed only the invalid test fixture to an explicit `image.Rectangle{Min: image.Pt(2, 1), Max: image.Pt(1, 2)}`, which preserves reversed endpoints and exercises the intended validation path. Production behavior remains unchanged.
+- User reports one failing test on current code; this GitHub editing workflow cannot run Go tests. Run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` after syncing.
+- Next: after the suite passes, run the region benchmark and continue PDF/SVG page-local image-resource regression coverage.
+
 ## Increment 4201 — remove repeated trailing test declarations
 
 - Re-inspected the complete `render/render_test.go` tail after the repeated package-scope errors. Found that three complete test functions had been appended twice: `TestResizePageSurfacePreservesPremultipliedAlphaEdges`, `TestResizePageSurfaceEnforcesMaxPixels`, and `TestRenderPagesEnforcesMaxPixelsOnSharedCanvas`.
