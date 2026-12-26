@@ -3312,6 +3312,12 @@ func pdfFormatTextNumber(value float64) string {
 	if value == 0 {
 		return "0"
 	}
+	// Retain the established six-decimal spelling whenever it round-trips
+	// exactly; emit additional digits only when rounding would change a value.
+	formatted := fmt.Sprintf("%.6f", value)
+	if rounded, err := strconv.ParseFloat(formatted, 64); err == nil && rounded == value {
+		return formatted
+	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
 }
 
