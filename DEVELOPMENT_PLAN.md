@@ -2202,3 +2202,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The user-reported `go test ./... -json -timeout=300s` pass applies to parent HEAD `23197b9a26b730aabd7e5557adb6d23603737dd7`, validating Increment 4625. Increment 4626 was added afterward.
 - **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD.
 - Next: validate the serialized-stream regression; then trace a public EPS/PS raster path for alpha-capable source content before adding a meaningful end-to-end PNG comparison (PostScript `colorimage` itself has no per-pixel alpha channel).
+
+
+## Increment 4627 — fix partial-alpha fixture pixel type
+
+- Fixed the compile-time type mismatch in `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`: `graphics.ImageOperation.Pixels` is `*image.RGBA`, so the fixture now creates an `image.RGBA` and populates it with `Set` from each `color.NRGBA` sample.
+- Expected samples continue to be derived from the stored RGBA pixels through `color.NRGBAModel`, so comparisons account for Go's premultiplied RGBA storage and its actual round-trip precision rather than assuming the original unassociated values survive exactly.
+- The reported package compile failure occurred on parent HEAD `c4436a709876a0040845402007b7bb389d1b6948`; this correction is committed afterward.
+- **Status: FIX COMMITTED; VALIDATION PENDING**. Re-run the focused regression and full suite before treating Increment 4626 as validated.
