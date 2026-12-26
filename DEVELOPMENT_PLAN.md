@@ -1067,3 +1067,9 @@
 - Extend embedded-document payload regression coverage to `%%BeginData` line-count mode, including payload lines containing DSC-looking `%%EndDocument` and `%%Page` records.
 - Exercise mixed CR, LF, and CRLF boundaries and verify the real matching `%%EndDocument` closes the embedded scope while outer metadata remains intact.
 - Acceptance: regression passes alongside the focused document tests and full Go suite.
+
+## Increment 4465 — fuzz embedded DSC payload parsing
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Add a Go fuzz target around `document.Parse` seeded with nested-document binary byte counts, line-counted data, mixed CR/LF/CRLF, malformed and overflowing declarations, truncated payloads, and unmatched terminators.
+- Acceptance: seed corpus runs in ordinary `go test`; sustained fuzzing produces no panic or unexpected process failure; full Go suite passes.
