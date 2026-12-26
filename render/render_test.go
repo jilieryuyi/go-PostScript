@@ -10028,11 +10028,13 @@ func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 	const width, height, pageCount = 256, 256, 4
 	for _, test := range []struct {
-		name       string
-		uniquePage bool
+		name        string
+		uniquePage  bool
+		opaquePages bool
 	}{
 		{name: "repeated-pages"},
 		{name: "unique-pages", uniquePage: true},
+		{name: "opaque-pages", opaquePages: true},
 	} {
 		b.Run(test.name, func(b *testing.B) {
 			surfaces := make([]*raster.Surface, pageCount)
@@ -10050,7 +10052,7 @@ func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 					for x := 0; x < width; x++ {
 						offset := y*surface.RGBA().Stride + x*4
 						alpha := byte(255)
-						if (x+y+variant)%3 == 0 {
+						if !test.opaquePages && (x+y+variant)%3 == 0 {
 							alpha = byte(160 + (x+y+variant)%96)
 						}
 						pixels[offset] = byte((x*17 + variant*13) % (int(alpha) + 1))
