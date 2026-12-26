@@ -3180,6 +3180,35 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	}
 	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 10}, "page")
 	assertMatrix(matrices[1], [6]float64{2, 0, 0, 2, -3, 3}, "image")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG image clip and transform: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Transform string `xml:"transform,attr"`
+			ClipPath  string `xml:"clip-path,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("parse SVG image geometry: %v; SVG: %s", err, svgOutput.String())
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if count, err := fmt.Sscanf(svgDocument.Images[0].Transform, "matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || count != len(svgMatrix) {
+		t.Fatalf("parse SVG image transform %q: read %d values, %v", svgDocument.Images[0].Transform, count, err)
+	}
+	// SVG stores the complete image-to-device transform directly. PDF emits
+	// the same transform as page CTM followed by the image-space matrix.
+	assertMatrix(svgMatrix, [6]float64{2, 0, 0, -2, -3, 7}, "SVG image-to-device")
+	if svgDocument.Images[0].ClipPath != "url(#image-clip-0-0)" ||
+		!strings.Contains(svgOutput.String(), "<clipPath id=\\"image-clip-0-0\\"") {
+		t.Fatalf("SVG image clipping reference/definition is missing: %s", svgOutput.String())
+	}
 }
 
 
