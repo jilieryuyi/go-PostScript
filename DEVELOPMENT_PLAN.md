@@ -1965,3 +1965,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Extend the out-of-document multi-page regression to verify that fractional page origins do not leak outward-rounded edge pixels into the public page dimensions at 144 DPI or with explicit 40×40 output sizing.
 - Keep the existing default-DPI pixel/color checks and add page-count and exact-size assertions for both additional sizing modes.
 - Validation pending: run the focused multi-page regression, the full test suite, and vet locally; no test pass is claimed from the GitHub editing environment.
+
+
+## Increment 4600 — align SVG viewports with explicit raster dimensions
+
+- SVG page documents now use each page's RasterDimensionsAt result as their viewport size, matching the explicit sizing contract already used by raster, PNG, and JPEG page APIs.
+- Convert shared-device paint coordinates directly into the page-local output viewport. This preserves non-uniform explicit dimensions (such as 16×8 for an 8×8 PostScript page) without distorting the underlying page geometry.
+- Update the fractional-origin raster regression to assert the exact page-local output dimensions rather than the outward-rounded intermediate crop dimensions.
+- Validation pending: run the two reported focused regressions, SVG/vector integration tests, the full test suite, and go vet locally.
