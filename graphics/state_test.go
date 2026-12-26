@@ -3376,8 +3376,8 @@ func TestAffineMiterVectorIsInvariantToSegmentScale(t *testing.T) {
 
 func TestMiterLimitComparisonIsInclusiveAtExactRatio(t *testing.T) {
 	limits := []struct {
-		name string
-		value float64
+		name      string
+		value     float64
 		wantMiter bool
 	}{
 		{name: "exact ratio remains miter", value: math.Sqrt2, wantMiter: true},
@@ -3386,20 +3386,40 @@ func TestMiterLimitComparisonIsInclusiveAtExactRatio(t *testing.T) {
 
 	for _, tc := range limits {
 		t.Run(tc.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(17, 12)
-			if err != nil { t.Fatal(err) }
+			surface, err := raster.NewSurface(17, 17)
+			if err != nil {
+				t.Fatal(err)
+			}
 			state, err := NewState(surface)
-			if err != nil { t.Fatal(err) }
-			if err := state.SetLineWidth(4); err != nil { t.Fatal(err) }
-			if err := state.SetLineJoin(0); err != nil { t.Fatal(err) }
-			if err := state.SetMiterLimit(tc.value); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(3, 8); err != nil { t.Fatal(err) }
-			if err := state.LineTo(8, 3); err != nil { t.Fatal(err) }
-			if err := state.LineTo(13, 8); err != nil { t.Fatal(err) }
-			if err := state.Stroke(); err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineWidth(4); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetLineJoin(0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.SetMiterLimit(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			// Axis-aligned perpendicular segments produce an exactly representable
+			// normalized miter vector (1, 1), whose ratio is exactly sqrt(2).
+			if err := state.MoveTo(3, 8); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(8, 8); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(8, 3); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
 
-			// This pixel lies inside the miter tip but outside the bevel wedge.
-			gotMiterTip := surface.RGBA().RGBAAt(7, 1).A != 0
+			// Pixel (9, 9) is inside the miter tip but outside the bevel wedge.
+			gotMiterTip := surface.RGBA().RGBAAt(9, 9).A != 0
 			if gotMiterTip != tc.wantMiter {
 				t.Fatalf("miter-tip pixel coverage = %t with limit %.17g; want %t", gotMiterTip, tc.value, tc.wantMiter)
 			}
