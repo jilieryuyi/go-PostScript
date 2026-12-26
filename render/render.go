@@ -150,8 +150,8 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 		offsetX := math.Round(requestedMatrix.TX - matrix.TX)
 		offsetY := math.Round(requestedMatrix.TY - matrix.TY)
 		if !finite(offsetX, offsetY) || offsetX < float64(-int(^uint(0)>>1)-1) ||
-			offsetX > float64(int(^uint(0)>>1)) || offsetY < float64(-int(^uint(0)>>1)-1) ||
-			offsetY > float64(int(^uint(0)>>1)) {
+			offsetX >= float64(int(^uint(0)>>1)) || offsetY < float64(-int(^uint(0)>>1)-1) ||
+			offsetY >= float64(int(^uint(0)>>1)) {
 			return nil, info, nil, ErrInvalidOptions
 		}
 		surfaceOrigin = image.Pt(int(offsetX), int(offsetY))
