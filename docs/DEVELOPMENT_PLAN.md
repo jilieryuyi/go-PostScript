@@ -12219,3 +12219,20 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Kept PDF dash coordinate expectations at six fractional digits; PDF serialization is unchanged.
 - [ ] Run focused showpage dash test, full Go test suite, and go vet.
 - **Status: VALIDATION PENDING.** The latest user-reported failure is an SVG test expectation mismatch, not evidence of lost dash phase: the emitted first dash segment is present with the correct geometry.
+
+
+## Increment 4708 — SVG showpage dash precision validation (2026-12-27)
+
+- [x] Corrected the SVG path Y-coordinate expectations in `TestVectorBackendsPreserveStrokeDashAcrossShowPage` to nine fractional digits.
+- [x] Kept PDF path coordinate expectations at six fractional digits; PDF serialization is unchanged.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the resulting `main` revision.
+- **Status: COMPLETED (user-reported full-suite validation).** The reported run validates the showpage dash regression and the preceding SVG precision updates on the tested checkout.
+
+## Increment 4709 — SVG path invalid-segment boundary coverage (2026-12-27)
+
+- [x] Added table-driven regression coverage for non-finite line endpoints, each cubic control point, cubic endpoints, and unknown segment command values.
+- [x] Added a regression confirming empty subpaths are ignored without introducing spurious SVG move commands.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run focused `TestSVGPathDataRejectsInvalidSegmentCoordinates` and `TestSVGPathDataSkipsEmptySubpaths` tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: TEST ADDED / VALIDATION PENDING.** The user's passing full-suite result predates this new regression addition; it is not claimed to validate Increment 4709.
