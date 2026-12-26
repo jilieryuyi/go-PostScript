@@ -11895,3 +11895,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run `TestRenderPDFEPSAffineDashedStrokeWithPoppler` and `go test ./... -json -timeout=300s`; the geometry correction has not yet been executed here.
 - **Implementation commit:** `0dcb575a35b3c1e5b721f7a0956e62b5d5a7ca76`.
 - **Validation:** source-coordinate intersection analysis based on CTM `[0 1 -1 0 40 5]`; no test execution is claimed.
+
+## Increment 4683 — parse raw PDF content in singular-affine clip regression (2026-12-27)
+
+- [x] Correct the singular-affine device-clip regression to pass the raw bytes returned by `pdfContent` directly to the existing `pdfContentTokens` tokenizer.
+- [x] Keep assertions for clip-before-stroke ordering, device-space clip coordinates, device-space dash path, and scalar stroke width.
+- [x] Confirm the rotated Poppler fixture correction from Increment 4561 is present on `main` (pre-CTM clip begins at X=25 for the rotated case).
+- [ ] Run the focused regressions and `go test ./... -json -timeout=300s`; execution is not available through the GitHub file-editing connection, so no passing test result is claimed.
+- **Implementation scope:** test-only correction; no PDF serialization or renderer behavior changed.
