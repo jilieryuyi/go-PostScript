@@ -2066,3 +2066,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This extends transformed-image coverage from grayscale-only shear/non-uniform fixtures and quarter-turn RGB fixtures to a colored, sheared, non-uniform image.
 - User-reported `go test ./... -json -timeout=300s` passed on main at `59421a9fa436ff812f213b94ee6f0c2d33890c84`, validating Increment 4610. The new regression and latest full suite remain unvalidated.
 - Next: use the new fixture's test result to correct any mismatched matrix or sample mapping, then cover reflected/non-uniform RGB image transforms.
+
+
+## Increment 4612 — correct rotated RGB regression fixture
+
+- The user-reported full-suite run on `49248e8d06deda0567fd80da6c0f9d3e4156ce19` exposed one failing test: `TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends`.
+- Diagnosis: the fixture bytes encoded red, green, black, and white (`ff0000 00ff00 000000 ffffff`), while its expected pixels were red, green, blue, and yellow. PNG, SVG, and PDF all consistently preserved the actual black/white source samples; the evidence points to incorrect fixture data, not a backend transform defect.
+- Corrected the source bytes to `ff0000 00ff00 0000ff ffff00`; retained the coordinate mapping and all three backend assertions.
+- The correction is committed; rerun `go test ./... -json -timeout=300s` on the latest main before treating Increment 4610 as validated.
+- Next: confirm the corrected rotation test and the sheared/non-uniform RGB regression together pass, then cover reflected/non-uniform RGB transforms.
