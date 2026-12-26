@@ -2851,3 +2851,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Both vector-backend tests cover selections `1`, `2`, and `2,1`; compare selected output pages against full-render counterparts, verify page counts/order, and check SVG XML or PDF page content streams. This ensures the final undelivered page survives page selection in all four output families (PNG, JPEG, SVG, PDF).
 - No production behavior change was necessary: this increment adds regression coverage around the existing final-page delivery path.
 - The new SVG/PDF tests have not been run in this environment. Validate with `go test ./render -run 'TestSelected(SVG|PDF)PagesMatchFullRenderWithFinalUndeliveredPage' -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4324 — explicit blank-page delivery parity across selected backends (2026-12-26)
+
+- The user reports `go test ./... -json -timeout=300s` passes on the previous main revision, including selected SVG/PDF parity for a final page delivered at interpreter exit.
+- Added `TestSelectedBackendsPreserveConsecutiveExplicitBlankPages`: a three-page PostScript fixture has two consecutive blank pages delivered by explicit `showpage`; the second page changes graphics state but paints no pixels, followed by a visible third page.
+- The test verifies full PNG/JPEG/SVG/PDF page counts, confirms the blank raster pages remain transparent (PNG) or white (JPEG), validates blank SVG XML and absence of painted paths/images, then checks selections `1`, `2`, `1-2`, and reversed `3,2,1` against full-render page outputs for all four backends. PDF page content streams and page-object counts are checked independently.
+- This is regression coverage only; explicit `showpage` delivery already snapshots pages regardless of pixel visibility, while the implicit final-page rule intentionally remains separate.
+- The new test has not been run in this environment. Validate with `go test ./render -run '^TestSelectedBackendsPreserveConsecutiveExplicitBlankPages$' -count=1`, then `go test ./... -json -timeout=300s`.
