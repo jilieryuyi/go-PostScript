@@ -2445,3 +2445,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add a non-uniform-scale regression: a horizontal two-unit stroke under a Y scale of three must occupy the corresponding six-device-pixel band.
 - [ ] Extend the same affine treatment to joins (miter/bevel/round) and verify dashed-run endpoints, clipping, singular fallback, and zero-width hairlines.
 - **Status: PARTIAL IMPLEMENTATION; NOT VALIDATED.** The GitHub-only workflow cannot execute Go tests or gofmt. User's full-suite pass predates this code change and must not be treated as validation of this increment.
+
+
+## Increment 4644 — affine raster joins (2026-12-27)
+
+- [x] Construct miter/bevel join geometry in user space and transform the resulting wedge through the active CTM.
+- [x] Evaluate round-join coverage by inverse-mapping device pixel centers, preserving circular user-space joins under non-uniform scale and shear.
+- [x] Add a regression covering all three join styles under non-uniform scaling.
+- [ ] Continue validating affine clipping, dashed endpoints, singular transforms, and zero-width hairline behavior.
+- **Validation pending:** user reported the full suite passing before this increment; this GitHub-only session did not execute Go tests or gofmt.

@@ -17715,3 +17715,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRasterStrokeWidthFollowsNonUniformCTM`, checking the expected transformed thickness under `Matrix{A:2,D:3}`.
 - Scope is intentionally partial: `drawJoin` still uses its legacy device-space scalar width, so joins can remain inconsistent under affine transforms. Hairline behavior and clipping/dash edge cases need further review.
 - No Go tests or gofmt were run in this GitHub-only session. The previously reported full-suite pass predates these changes and does not validate this increment.
+
+
+## 2026-12-27 — Increment 4644 affine joins
+
+- Added affine-aware join rasterization. Miter/bevel wedges are calculated from user-space segment directions and line width, then transformed to device coordinates. Round joins test inverse-mapped pixel centers against the user-space radius.
+- Added `TestRasterStrokeJoinsFollowNonUniformCTM` for miter, round, and bevel joins under a non-uniform scale.
+- Remaining validation: clipping, dashed endpoints, singular CTMs, and zero-width hairlines. No Go test or gofmt execution was available in this session; the user's reported full-suite pass predates these edits.

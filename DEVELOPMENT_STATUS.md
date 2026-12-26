@@ -4610,3 +4610,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added affine-aware segment rasterization for invertible non-identity CTMs and a non-uniform-scale width regression test.
 - **Not complete:** join geometry still uses legacy scalar device-space width; clipping/dash/hairline edge cases remain to be verified.
 - **Validation pending:** no test run or gofmt was available in this GitHub-only session. The user's earlier full-suite pass is not evidence for this new change.
+
+
+## Increment 4644 — affine join implementation
+
+- Raster joins now derive geometry in user space and apply the CTM; round joins use inverse-mapped pixel coverage.
+- Regression test added for miter, round, and bevel joins under non-uniform scale.
+- **Not yet validated by execution:** full Go tests and gofmt remain pending in a Go-capable environment. User's previous full-suite pass predates this change.
