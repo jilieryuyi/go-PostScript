@@ -2296,38 +2296,54 @@ showpage
 	if got := strings.Count(pdf, "/Subtype /Image"); got != 2 {
 		t.Fatalf("PDF image XObject count = %d; want separate resources for different samples", got)
 	}
-	for _, name := range []string{"/Im1 Do", "/Im2 Do"} {
-		if got := strings.Count(pdf, name); got != 1 {
-			t.Errorf("PDF paint command %q count = %d; want 1", name, got)
-		}
+	// XObject resource names are page-local. Both pages legitimately call
+	// their sole image /Im1 even though the referenced image objects differ.
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF /Im1 paint command count = %d; want one placement on each page", got)
 	}
-	readImageReference := func(objectNumber int, resourceName string) int {
+	if strings.Contains(pdf, "/Im2 Do") {
+		t.Fatalf("PDF unexpectedly uses a document-global /Im2 resource name: %s", pdf)
+	}
+	readObjectBody := func(objectNumber int) string {
 		t.Helper()
 		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
 		start := bytes.Index(pdfOutput.Bytes(), header)
 		if start < 0 {
-			t.Fatalf("PDF page object %d is missing", objectNumber)
+			t.Fatalf("PDF object %d is missing", objectNumber)
 		}
 		start += len(header)
 		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
 		if end < 0 {
-			t.Fatalf("PDF page object %d has no endobj", objectNumber)
+			t.Fatalf("PDF object %d has no endobj", objectNumber)
 		}
-		body := pdf[start : start+end]
-		reference := strings.Index(body, resourceName+" ")
+		return pdf[start : start+end]
+	}
+	readImageReference := func(pageObject int) int {
+		t.Helper()
+		body := readObjectBody(pageObject)
+		reference := strings.Index(body, "/Im1 ")
 		if reference < 0 {
-			t.Fatalf("PDF page object %d has no %s resource: %s", objectNumber, resourceName, body)
+			t.Fatalf("PDF page object %d has no page-local /Im1 resource: %s", pageObject, body)
 		}
 		var imageObject int
-		if _, err := fmt.Sscanf(string(body[reference:]), resourceName+" %d 0 R", &imageObject); err != nil {
-			t.Fatalf("parse PDF page %d %s reference: %v", objectNumber, resourceName, err)
+		if _, err := fmt.Sscanf(body[reference:], "/Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse PDF page %d /Im1 reference: %v", pageObject, err)
 		}
 		return imageObject
 	}
-	firstImageObject := readImageReference(3, "/Im1")
-	secondImageObject := readImageReference(5, "/Im2")
+	firstImageObject := readImageReference(3)
+	secondImageObject := readImageReference(5)
 	if firstImageObject == secondImageObject {
 		t.Fatalf("different image samples on separate pages share image object %d", firstImageObject)
+	}
+	for _, contentObject := range []int{4, 6} {
+		if got := strings.Count(readObjectBody(contentObject), "/Im1 Do"); got != 1 {
+			t.Fatalf("PDF content object %d /Im1 paint count = %d; want 1", contentObject, got)
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 2 || !bytes.Equal(grayStreams[0], []byte{128}) || !bytes.Equal(grayStreams[1], []byte{64}) {
+		t.Fatalf("PDF grayscale image samples = %v; want separate [128] and [64] streams", grayStreams)
 	}
 }
 
