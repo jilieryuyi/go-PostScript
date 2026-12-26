@@ -49,6 +49,15 @@ See README.md for the detailed, implementation-specific capability boundary. Do 
 9. Keep README.md, DEVELOPMENT_STATUS.md and this plan consistent with actual implementation.
 10. Treat hosted CI as informational; do not wait for CI to continue independent development.
 
+## Increment 4551 — affine stroke raster regression fixes
+
+- Correct the graphics-state restore regression's distant-pixel sample: the restored 2x CTM makes a 3-unit user-space stroke 6 device pixels wide, so the prior sample was still inside the expected stroke.
+- Give affine raster strokes a half-device-pixel minimum radius in the segment-normal direction when the transformed width is subpixel. This is a deliberate binary-raster fallback because the current raster backend does not calculate fractional pixel coverage; vector backends retain the original user-space width.
+- Increase the reflected/nonuniform EPS cap-and-join fixture's line width so round-vs-butt behavior is observable at its native pixel grid rather than asserting a difference that may fall between pixel centers.
+- Preserve exact dash lengths and vector output assertions.
+
+Validation: pending. Run the three reported focused tests, then the full suite and vet. Do not claim success until executed.
+
 ## Current verification checkpoint
 
 Increment 4520 updated SVG clip IDs and affine SVG assertions. Fill-only clips use established short page-local IDs; stroke-only and combined fill/stroke clips retain distinct namespaces. Dash and non-zero-origin EPS SVG checks pair local path geometry with affine matrices. Execution remains pending.

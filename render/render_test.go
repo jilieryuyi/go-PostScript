@@ -21347,7 +21347,7 @@ func TestRenderEPSRoundDashedStrokeUnderReflectedNonUniformCTMAcrossBackends(t *
 		return []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 24 12
 [-1 0 0 0.5 24 0] concat
-2 setlinewidth
+4 setlinewidth
 %d setlinecap
 %d setlinejoin
 [15 4] 0 setdash

@@ -186,7 +186,7 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
 	if err := state.Stroke(); err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(5, 6); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("restored stroke color = %+v; want opaque red", got) }
-	if got := surface.RGBA().RGBAAt(5, 8); got.A != 0 { t.Fatalf("restored line width painted distant pixel: %+v", got) }
+	if got := surface.RGBA().RGBAAt(5, 9); got.A != 0 { t.Fatalf("restored line width painted distant pixel: %+v", got) }
 	state.NewPath()
 	for i, point := range []Point{{3, 3}, {4, 3}, {4, 4}, {3, 4}} {
 		if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }

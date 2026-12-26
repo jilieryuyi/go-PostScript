@@ -1866,6 +1866,17 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 	dx, dy := b.X-a.X, b.Y-a.Y
 	lengthSquared := dx*dx + dy*dy
 	radius := s.lineWidth / 2
+	// This backend samples one point per device pixel and has no coverage
+	// antialiasing. Preserve very thin affine strokes with a half-pixel
+	// minimum radius in the segment's device-space normal direction.
+	if lengthSquared > 0 && radius > 0 {
+		length := math.Sqrt(lengthSquared)
+		normalX, normalY := -dy/length, dx/length
+		normalScale := math.Hypot(matrix.A*normalX+matrix.C*normalY, matrix.B*normalX+matrix.D*normalY)
+		if normalScale > 0 && finite(normalScale) && radius*normalScale < 0.5 {
+			radius = 0.5000001 / normalScale
+		}
+	}
 	extension := 0.0
 	if s.lineCap != 0 { extension = radius }
 	margin := radius + extension
