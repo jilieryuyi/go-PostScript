@@ -1,3 +1,10 @@
+## Validation update — user-reported full-suite pass (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing for the Increment 4591 combined affine stroke/clip regression.
+- This report predates the additional pixel-containment assertion in Increment 4592; that new assertion remains pending validation.
+- A hosted CI run associated with the earlier test-fixture commit is marked cancelled; it is not evidence of a passing or failing Go test run.
+- `go vet ./...` and independent SVG/PDF visual/reference checks remain outstanding.
+
 ## Increment 4592 — affine clip containment assertion strengthened (2026-12-27)
 
 - Raster validation now checks pixel-set containment: no pixel may be painted by the clipped rendering unless it is also painted by the otherwise identical unclipped rendering.
