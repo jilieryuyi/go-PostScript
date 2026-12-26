@@ -4383,6 +4383,157 @@ func TestRenderEPSShearedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderMultiPageShearedImageMatricesRemainPageLocal(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n%%Pages: 2\n%%BoundingBox: 0 0 4 4\n" +
+		"%%Page: 1 1\n2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\nshowpage\n" +
+		"%%Page: 2 2\n2 2 8 [2 0.5 1 3 1 0] <14283c50> image\nshowpage\n%%EOF\n")
+
+	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNGPages: %v", err)
+	}
+	if len(pngPages) != 2 || pngInfo.Pages != 2 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 2", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if decoded.Bounds().Empty() {
+			t.Errorf("PNG page %d has empty bounds", index+1)
+		}
+	}
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 100, color.White, Options{})
+	if err != nil {
+		t.Fatalf("RenderJPEGPages: %v", err)
+	}
+	if len(jpegPages) != 2 || jpegInfo.Pages != 2 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 2", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if decoded.Bounds().Empty() {
+			t.Errorf("JPEG page %d has empty bounds", index+1)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	wantSVG := [][6]float64{
+		{6.0 / 11, 1.0 / 11, -2.0 / 11, -4.0 / 11, 0, 4},
+		{6.0 / 11, 1.0 / 11, -2.0 / 11, -4.0 / 11, -6.0 / 11, 43.0 / 11},
+	}
+	wantSamples := [][]byte{{10, 80, 160, 240}, {20, 40, 60, 80}}
+	const prefix = "data:image/png;base64,"
+	for pageIndex, page := range svgPages {
+		var document struct {
+			Images []struct {
+				Transform string `xml:"transform,attr"`
+				Href      string `xml:"href,attr"`
+			} `xml:"g>image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("parse SVG page %d: %v", pageIndex+1, err)
+		}
+		if len(document.Images) != 1 {
+			t.Fatalf("SVG page %d images = %d; want 1: %s", pageIndex+1, len(document.Images), page)
+		}
+		var matrix [6]float64
+		if n, scanErr := fmt.Sscanf(document.Images[0].Transform,
+			"matrix(%f %f %f %f %f %f)",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); scanErr != nil || n != len(matrix) {
+			t.Fatalf("parse SVG page %d matrix (%d values, %v): %q",
+				pageIndex+1, n, scanErr, document.Images[0].Transform)
+		}
+		for component, want := range wantSVG[pageIndex] {
+			if math.Abs(matrix[component]-want) > 1e-8 {
+				t.Errorf("SVG page %d matrix = %v; want %v", pageIndex+1, matrix, wantSVG[pageIndex])
+			}
+		}
+		if !strings.HasPrefix(document.Images[0].Href, prefix) {
+			t.Fatalf("SVG page %d image href = %q; want embedded PNG", pageIndex+1, document.Images[0].Href)
+		}
+		payload, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(document.Images[0].Href, prefix))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG page %d image payload: %v", pageIndex+1, decodeErr)
+		}
+		embedded, decodeErr := png.Decode(bytes.NewReader(payload))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG page %d embedded PNG: %v", pageIndex+1, decodeErr)
+		}
+		var samples []byte
+		for y := 0; y < embedded.Bounds().Dy(); y++ {
+			for x := 0; x < embedded.Bounds().Dx(); x++ {
+				pixel := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+				samples = append(samples, pixel.R)
+			}
+		}
+		if !bytes.Equal(samples, wantSamples[pageIndex]) {
+			t.Errorf("SVG page %d source samples = %v; want %v",
+				pageIndex+1, samples, wantSamples[pageIndex])
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want 2 page-local resources", got)
+	}
+	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
+		t.Fatalf("PDF page-local /Im1 paint count = %d; want 2", got)
+	}
+	var imageMatrices [][6]float64
+	for _, line := range strings.Split(pdf, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, scanErr := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); scanErr == nil && n == len(matrix) {
+			imageMatrices = append(imageMatrices, matrix)
+		}
+	}
+	wantPDF := [][6]float64{
+		{12.0 / 11, 2.0 / 11, -4.0 / 11, -8.0 / 11, 0, 4},
+		{12.0 / 11, 2.0 / 11, -4.0 / 11, -8.0 / 11, -6.0 / 11, 43.0 / 11},
+	}
+	if len(imageMatrices) != 4 {
+		t.Fatalf("PDF transformation matrices = %v; want two page and two image matrices", imageMatrices)
+	}
+	// Each page starts with its page transform; the following matrix places
+	// its page-local image XObject. Compare the latter in page order.
+	for pageIndex, want := range wantPDF {
+		got := imageMatrices[pageIndex*2+1]
+		for component := range want {
+			if math.Abs(got[component]-want[component]) > 1e-6 {
+				t.Errorf("PDF page %d image matrix = %v; want %v", pageIndex+1, got, want)
+			}
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 2 ||
+		!bytes.Equal(grayStreams[0], wantSamples[0]) ||
+		!bytes.Equal(grayStreams[1], wantSamples[1]) {
+		t.Errorf("PDF page-local grayscale samples = %v; want %v", grayStreams, wantSamples)
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
