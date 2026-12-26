@@ -2244,3 +2244,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - Evidence classification: user-reported full-suite pass; no independent Go execution is claimed by this editing session.
 - **Increment 4630 status: COMPLETED (user-reported full-suite validation).**
 - Next priority: inspect other retained paint-operation snapshot/copy paths for the same backing-buffer, bounds, stride, and detached-ownership invariants; add focused regressions in the existing module test files before changing production code.
+
+
+## Increment 4631 — detached clipping snapshots across paint backends (2026-12-27)
+
+- Added `TestPaintOperationAccessorsDetachNestedClipSnapshots` to the existing graphics state test file.
+- The regression exercises all three public paint-snapshot accessors: vector `Operations`, `TextOperations`, and `ImageOperations`.
+- Each returned snapshot is mutated at the nested clip-region level (winding rule, path point, cubic control point, and segment endpoint); a fresh accessor call must still expose the original retained clipping geometry.
+- This protects the common SVG/PDF backend input boundary against accidental mutation through nested clip slices, complementing the image pixel-buffer ownership tests.
+- **Status: IMPLEMENTED; VALIDATION PENDING** on the new HEAD. No test execution is claimed by this GitHub-only editing session.
+- Next: run the focused graphics regression and `go test ./... -json -timeout=300s`; then compare image placement and alpha handling across SVG/PDF with rendered fixtures.
