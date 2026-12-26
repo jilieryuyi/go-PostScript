@@ -3179,3 +3179,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Clarified the shared event-stream comment to include images, preventing the contract from being described as path/text-only.
 - **Validation:** the user-reported full-suite pass predates this increment. No independent Go test execution is available through the GitHub source-editing session; run the focused regression and go test ./... -json -timeout=300s on the resulting main commit.
 - **Next:** extend the same paint-order fixture to multi-page PS delivery and assert page-local image/text/vector ordering is preserved after each ResetPaintOperations boundary; only change backend logic if a failing observable case demonstrates a defect.
+
+
+- **Increment 4364 environment follow-up:** attempted a fresh shallow clone of main and the requested full Go test command. Clone failed before checkout because this runtime cannot resolve github.com (DNS: could not resolve host). Consequently no tests ran on Increment 4364; the earlier user-reported pass remains a pre-change result only.
