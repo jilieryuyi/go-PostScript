@@ -6679,3 +6679,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Replaced exact object-number expectations with structural assertions: all referenced IDs are valid, each page has a distinct image and content stream, and page content/image objects do not alias. Existing checks still verify RGB image dictionaries, dynamically resolve the soft-mask object, validate DeviceGray mask type, and confirm each content stream paints its local resource name.
 - Test commit: a18295eda8ecb571000aa08eda88b5ec789081ae.
 - Validation: not run in this GitHub-only session. Pull latest main and run gofmt, the targeted test, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4286 — avoid alpha-plane hashing for opaque raster PDF resources
+
+- Optimized pdfImagePixelsDigestWithColorSpace: opaque pages no longer allocate a scanline alpha buffer or instantiate/hash an alpha digest. The alpha plane is created lazily only when the first non-opaque pixel is encountered; preceding rows are represented as fully opaque samples, and the current row is initialized before the first transparent column.
+- RGB/gray sample hashing, dimensions, transparency identity, and the serialized PDF resource format remain unchanged. This targets the common opaque-image path without changing output semantics.
+- Added TestPDFImagePixelsDigestLazilyBuildsAlphaPlane, with fully opaque leading rows and opaque leading pixels before the first transparent sample, comparing the digest against the exact serialized RGB/alpha sample digest.
+- Commits: 1a4290214d0d23c387919f398437362b7bef7e23 (initial optimization), 78eb21756fe017a0c09fc3b601b1536642c3537d (hash interface and alpha-row initialization), 46c86d2762264d8eb46e5058658dd3e38f7c0fcd (correct full-row initialization), 0d93600fe9bfdce29260f66b4a4784f044bf6b98 (regression test).
+- Validation: not run in the GitHub editing environment. The user's reported full-suite pass predates these commits. Run gofmt -w render/pdf.go render/render_test.go, the focused digest tests, go test ./... -json -timeout=300s, and go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem -count=3 before treating the optimization as validated.
+- Next: compare repeated/unique page benchmark results and inspect large-page peak allocations before considering a streaming serializer redesign. Do not claim a measured performance improvement until benchmark data is available.
