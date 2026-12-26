@@ -4402,3 +4402,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported full-suite pass validates parent revision `df64712fddd44e6b71f867f67b8df020d6945f09` (Increment 4629).
 - **Status: COMMITTED; VALIDATION PENDING** for Increment 4630.
 - Next: run focused graphics tests and the full suite, then audit adjacent snapshot-copy paths.
+
+
+## Validation checkpoint — Increment 4630 (2026-12-27)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on current `main` HEAD `97e89a2ec181f152a100407f3f02e222a9ad6bc2`.
+- [x] The full suite includes the Increment 4630 padded-stride/non-zero-bounds snapshot regression.
+- Evidence: user-reported result; this session did not independently execute Go tests.
+- **Increment 4630: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- Next: audit adjacent retained paint-operation snapshot paths for correct RGBA backing storage, non-zero bounds, row stride, and detached ownership. Keep any new tests grouped in existing module test files.
