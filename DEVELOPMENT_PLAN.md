@@ -1002,3 +1002,10 @@
 - **Status:** TESTS ADDED; VALIDATION PENDING.
 - Verify invalid clip winding rules are rejected for text and embedded-image events, in addition to vector paints.
 - Acceptance: focused winding-rule regression and full Go test suite pass.
+
+
+## Increment 4455 — strict DSC Pages declaration parsing
+
+- **Status:** IMPLEMENTED; VALIDATION PENDING.
+- Require one non-negative integer for `%%Pages`, while preserving `(atend)`; reject trailing tokens and malformed counts.
+- Acceptance: focused parser regression and full Go test suite pass.
