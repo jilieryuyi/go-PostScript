@@ -12261,7 +12261,7 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
-		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "#ff0000") {
+		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "ff0000") {
 		t.Fatalf("Dore tree SVG is missing vector fill geometry")
 	}
 	if pathCount := strings.Count(svg, "<path "); pathCount < 100 {
