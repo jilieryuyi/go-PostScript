@@ -1,3 +1,10 @@
+## Increment 4186 — verify encoded PNG/JPEG page-local dimensions
+
+- Exercise the public multi-page encoding APIs, not only the intermediate raster surfaces: decode every returned PNG and JPEG and assert that each encoded page retains its own DSC-derived dimensions.
+- Reuse the two-page regression geometry from Increment 4185, including a second page completely outside the document-level BoundingBox. Assert page count and the independent 20×20 / 30×30 encoded dimensions for both formats.
+- Validation: user reports `go test ./... -json -timeout=300s` passed before this increment. The new encoder integration test has not yet been run in this editing environment; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderEncodedPagesPreservePageLocalDimensions -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: cover fractional and negative page origins at raster pixel boundaries; then decide and document the semantics of page-specific DPI/Width/Height while preserving the legacy shared interpreter CTM.
+
 ## Increment 4185 — size raster page snapshots from page-local DSC bounds
 
 - Route multi-page raster delivery through a page-aware shared canvas while preserving the existing single-page Render behavior and the PDF/SVG-specific page serializers.
