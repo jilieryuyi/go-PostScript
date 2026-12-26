@@ -19996,6 +19996,36 @@ showpage
 			if !strings.Contains(content, glyphText) && !strings.Contains(content, glyphHex) {
 				t.Fatalf("PDF page %d content is missing glyph %q: %s", test.pageObject, test.glyph, content)
 			}
+			// Check the actual PDF operator sequence, not merely the presence of
+			// each paint category. The two pages deliberately use opposite orders.
+			tokens := strings.Fields(content)
+			indexToken := func(want string) int {
+				for index, token := range tokens {
+					if token == want {
+						return index
+					}
+				}
+				return -1
+			}
+			imageIndex := indexToken("/Im1")
+			imageDoIndex := indexToken("Do")
+			textIndex := indexToken("BT")
+			pathIndex := indexToken("re")
+			fillIndex := indexToken("f")
+			if imageIndex < 0 || imageDoIndex != imageIndex+1 || textIndex < 0 ||
+				pathIndex < 0 || fillIndex != pathIndex+1 {
+				t.Fatalf("PDF page %d has incomplete image/text/vector operators: image=%d Do=%d text=%d path=%d fill=%d; stream=%q",
+					test.pageObject, imageIndex, imageDoIndex, textIndex, pathIndex, fillIndex, content)
+			}
+			if test.name == "image-text-vector" {
+				if !(imageIndex < textIndex && textIndex < pathIndex) {
+					t.Fatalf("PDF page %d paint order image/text/vector = %d/%d/%d; stream=%q",
+						test.pageObject, imageIndex, textIndex, pathIndex, content)
+				}
+			} else if !(pathIndex < imageIndex && imageIndex < textIndex) {
+				t.Fatalf("PDF page %d paint order vector/image/text = %d/%d/%d; stream=%q",
+					test.pageObject, pathIndex, imageIndex, textIndex, content)
+			}
 			otherGlyph := "A"
 			if test.glyph == "A" {
 				otherGlyph = "B"
