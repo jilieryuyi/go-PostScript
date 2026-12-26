@@ -1261,3 +1261,12 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Retain the existing dash-on coverage and explicit vector dash-run assertions, including the prohibition on native dash operators.
 - Acceptance: gofmt render/render_test.go; focused TestRenderRectStrokeDashPatternWithOptionalMatrixAcrossBackends; full go test ./... -json -timeout=300s; go vet ./....
 - Increment 4500 full-suite pass is user-reported for the pre-strengthening revision. This regression strengthening is committed but awaits execution.
+
+
+## Increment 4502 — successful rectstroke matrix state restoration
+
+- Extend the existing table-driven VM array-form rectstroke test to assert that the CTM after every successful execution equals the CTM captured before execution.
+- This explicitly covers the optional matrix case on the success path, complementing the existing CTM-preservation assertion for malformed operands.
+- The regression protects following drawing operations from a temporary rectstroke matrix leaking into the caller's graphics state.
+- Acceptance: gofmt vm/graphics_operator_test.go; focused TestRectStrokeOperatorArraySupportsOptionalMatrix; full go test ./... -json -timeout=300s; go vet ./....
+- Validation is pending execution on the updated main revision.
