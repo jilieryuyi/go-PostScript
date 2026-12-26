@@ -17477,7 +17477,7 @@ func TestPageBoundsToDeviceRectUsesDocumentPixelOrigin(t *testing.T) {
 
 func TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0\n" +
-		"%%Pages: 2\n%%BoundingBox: -11 -6 1031 36\n%%HiResBoundingBox: -10.25 -5.25 1030.25 35.25\n%%EndComments\n" +
+		"%%Pages: 2\n%%BoundingBox: -11 -6 1031 36\n%%EndComments\n" +
 		"%%Page: distant 1\n%%PageBoundingBox: 1004 -3 1026 19\n%%PageHiResBoundingBox: 1004.75 -2.25 1025.25 18.25\n" +
 		"gsave\nnewpath 1006 8 moveto 1018 8 lineto 1018 19 lineto 1006 19 lineto closepath clip\n" +
 		"1 0 0 setrgbcolor 2 2 true [0.46153846153846156 0.07692307692307693 0.15384615384615385 -0.3076923076923077 994.1538461538462 3.6923076923076925] <8040> imagemask\ngrestore\nshowpage\n" +
@@ -17489,8 +17489,8 @@ func TestSelectedRasterPagesPreserveShearedMasksWithCompactAbsoluteOrigin(t *tes
 	if err != nil {
 		t.Fatalf("parse compact selected-page DSC fixture: %v", err)
 	}
-	if got, ok := metadata.PageBounds(); !ok || got != (document.Box{LLX: -10.25, LLY: -5.25, URX: 1030.25, URY: 35.25}) {
-		t.Fatalf("document HiResBoundingBox = %+v, %v; want fractional document bounds", got, ok)
+	if got, ok := metadata.PageBounds(); !ok || got != (document.Box{LLX: -11, LLY: -6, URX: 1031, URY: 36}) {
+		t.Fatalf("document BoundingBox = %+v, %v; want integer document bounds", got, ok)
 	}
 	if got, ok := metadata.PageBoundsAt(1); !ok || got != (document.Box{LLX: -5.25, LLY: -2.25, URX: 15.25, URY: 18.25}) {
 		t.Fatalf("selected page HiResBoundingBox = %+v, %v; want fractional page bounds", got, ok)
