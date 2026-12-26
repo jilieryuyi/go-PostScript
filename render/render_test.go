@@ -14670,12 +14670,16 @@ func TestSelectedRasterAndSVGPagesMatchFullRenderAfterSkippedImagePage(t *testin
 %%BoundingBox: 0 0 16 16
 %%EndComments
 %%Page: image-one 1
+gsave
 newpath 0 0 moveto 8 0 lineto 8 8 lineto 0 8 lineto closepath clip
 2 2 8 [4 0 0 -4 0 8] <ff00008000ff00ff0000ffff> false 3 colorimage
+grestore
 showpage
 %%Page: image-two 2
+gsave
 newpath 8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath clip
 2 2 8 [4 0 0 -4 8 16] <0000ffff00ff00ffff000080> false 3 colorimage
+grestore
 showpage
 %%EOF
 `)
@@ -14685,6 +14689,7 @@ showpage
 	if err != nil { t.Fatalf("RenderPNGPageSelection: %v", err) }
 	if len(allPNG) != 2 || len(selectedPNG) != 1 { t.Fatalf("PNG pages full=%d selected=%d",len(allPNG),len(selectedPNG)) }
 	if !bytes.Equal(selectedPNG[0], allPNG[1]) { t.Fatal("selected PNG differs from page 2 of full render") }
+	if bytes.Equal(allPNG[0], allPNG[1]) { t.Fatal("test pages unexpectedly produced identical PNG output") }
 
 	allSVG, _, err := RenderSVGPages(source, Options{})
 	if err != nil { t.Fatalf("RenderSVGPages: %v", err) }
@@ -14692,6 +14697,7 @@ showpage
 	if err != nil { t.Fatalf("RenderSVGPageSelection: %v", err) }
 	if len(allSVG) != 2 || len(selectedSVG) != 1 { t.Fatalf("SVG pages full=%d selected=%d",len(allSVG),len(selectedSVG)) }
 	if !bytes.Equal(selectedSVG[0], allSVG[1]) { t.Fatal("selected SVG differs from page 2 of full render") }
+	if bytes.Equal(allSVG[0], allSVG[1]) { t.Fatal("test pages unexpectedly produced identical SVG output") }
 }
 
 func BenchmarkRenderPNGPageSelectionMultiPage(b *testing.B) {
