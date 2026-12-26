@@ -7310,8 +7310,8 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}
 	commentedLengthFlateStream, commentedLengthFlateOffsets := mutateObject(
 		7,
-		"7 0 obj\n",
-		"7 0 obj\n% /Length 1 is a comment, not a stream dictionary key\n",
+		"7 0 obj\n<< ",
+		"7 0 obj\n<< % /Length 1 is a comment, not a stream dictionary key\n ",
 	)
 	if err := validatePDFResourceObjectTypes(commentedLengthFlateStream, commentedLengthFlateOffsets, resources, len(commentedLengthFlateStream)); err != nil {
 		t.Fatalf("Flate image stream with a commented-out decoy /Length was rejected: %v", err)
