@@ -2713,7 +2713,7 @@ func TestRenderEPSChunkyColorImageRowsAcrossBackends(t *testing.T) {
 	// sample order and express that orientation in their image transforms.
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 3 2\n" +
-		"3 2 8 [1 0 0 1 0 0] <ff000000ff00000000ffff0000ffffff00ff> false 3 colorimage\n" +
+		"3 2 8 [1 0 0 1 0 0] <ff000000ff000000ffffff0000ffffff00ff> false 3 colorimage\n" +
 		"%%EOF\n")
 
 	sourceRows := [][]color.RGBA{
