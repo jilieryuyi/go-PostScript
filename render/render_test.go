@@ -18237,3 +18237,95 @@ func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
 		t.Fatal("PDF output did not apply rectangle-array matrix")
 	}
 }
+
+
+// TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends verifies that
+// rectfill's multiple rectangle contours survive rasterization and both vector
+// serializers, including a non-axis-aligned current transformation matrix.
+func TestRenderVectorBackendsPreserveRectFillArrayAcrossBackends(t *testing.T) {
+	arraySource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+1 0 0 setrgbcolor
+[1 1 4 4 8 1 4 4] rectfill
+%%EOF
+`)
+	shearedSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 16
+[1 0.5 0.5 1 2 0] concat
+1 0 0 setrgbcolor
+[1 1 4 4 8 1 4 4] rectfill
+%%EOF
+`)
+
+	arrayRaster, _, err := Render(arraySource, Options{})
+	if err != nil {
+		t.Fatalf("Render rectangle-array rectfill: %v", err)
+	}
+	shearedRaster, _, err := Render(shearedSource, Options{})
+	if err != nil {
+		t.Fatalf("Render sheared rectangle-array rectfill: %v", err)
+	}
+	for _, point := range []image.Point{{X: 2, Y: 12}, {X: 9, Y: 12}} {
+		got := arrayRaster.RGBA().RGBAAt(point.X, point.Y)
+		if got != (color.RGBA{R: 255, A: 255}) {
+			t.Errorf("raster pixel inside rectangle at %v = %+v; want opaque red", point, got)
+		}
+	}
+	if got := arrayRaster.RGBA().RGBAAt(6, 12); got.A != 0 {
+		t.Fatalf("raster pixel between rectangles = %+v; want transparent", got)
+	}
+	if bytes.Equal(arrayRaster.RGBA().Pix, shearedRaster.RGBA().Pix) {
+		t.Fatal("raster output did not apply the sheared current transformation matrix")
+	}
+
+	var arraySVG, shearedSVG bytes.Buffer
+	if _, err := RenderSVG(arraySource, &arraySVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG rectangle-array rectfill: %v", err)
+	}
+	if _, err := RenderSVG(shearedSource, &shearedSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG sheared rectangle-array rectfill: %v", err)
+	}
+	for name, svg := range map[string]string{"array": arraySVG.String(), "sheared array": shearedSVG.String()} {
+		if !strings.Contains(svg, "<path ") || !strings.Contains(svg, "fill=\\"#ff0000\\"") {
+			t.Errorf("SVG %s rectfill lost vector geometry or fill color: %s", name, svg)
+		}
+		if got := strings.Count(svg, "M"); got < 2 {
+			t.Errorf("SVG %s rectfill contains %d move commands; want two rectangle contours: %s", name, got, svg)
+		}
+		if !strings.Contains(svg, "fill-rule=\\"nonzero\\"") {
+			t.Errorf("SVG %s rectfill does not preserve PostScript nonzero fill rule: %s", name, svg)
+		}
+	}
+	if bytes.Equal(arraySVG.Bytes(), shearedSVG.Bytes()) {
+		t.Fatal("SVG output did not apply the sheared current transformation matrix")
+	}
+
+	var arrayPDF, shearedPDF bytes.Buffer
+	if _, err := RenderPDF(arraySource, &arrayPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF rectangle-array rectfill: %v", err)
+	}
+	if _, err := RenderPDF(shearedSource, &shearedPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF sheared rectangle-array rectfill: %v", err)
+	}
+	for name, pdf := range map[string]string{"array": arrayPDF.String(), "sheared array": shearedPDF.String()} {
+		operators, err := pdfContentOperators(pdf)
+		if err != nil {
+			t.Fatalf("read PDF %s rectfill operators: %v", name, err)
+		}
+		moveCount := 0
+		for _, operator := range operators {
+			if operator == "m" {
+				moveCount++
+			}
+		}
+		if moveCount < 2 || !containsString(operators, "f") {
+			t.Errorf("PDF %s rectfill has %d move operators and fill operator present=%v; want two contours and one fill: %v", name, moveCount, containsString(operators, "f"), operators)
+		}
+		if !containsOperatorSequence(operators, "1.000000", "0.000000", "0.000000", "rg") {
+			t.Errorf("PDF %s rectfill lost red fill color: %v", name, operators)
+		}
+	}
+	if bytes.Equal(arrayPDF.Bytes(), shearedPDF.Bytes()) {
+		t.Fatal("PDF output did not apply the sheared current transformation matrix")
+	}
+}
