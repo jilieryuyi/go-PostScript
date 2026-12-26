@@ -146,8 +146,8 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
             for clipIndex, clip := range operation.ClipPaths {
                 clipData, err := svgImageClipPathData(clip.Path, clipHeight)
                 if err != nil { return nil, err }
-                rule := "nonzero"
-                if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
+                rule, err := svgClipRule(clip.Rule)
+                if err != nil { return nil, err }
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
                 output.WriteString("<defs>\n")
                 if clipIndex == 0 {
@@ -179,10 +179,8 @@ func renderSVGDocumentWithViewport(events []paintEvent, width, height float64, t
 				if err != nil {
 					return nil, err
 				}
-				rule := "nonzero"
-				if clip.Rule == graphics.ClipEvenOdd {
-					rule = "evenodd"
-				}
+				rule, err := svgClipRule(clip.Rule)
+				if err != nil { return nil, err }
 				id := fmt.Sprintf("text-clip-%d-%d", eventIndex, clipIndex)
 				output.WriteString("<defs>\n")
 				if clipIndex == 0 {
@@ -265,6 +263,20 @@ func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, 
     return svgPathData(flipped)
 }
 
+
+// svgClipRule converts the supported graphics winding rules to SVG keywords.
+// Unknown values are rejected instead of silently changing document geometry.
+func svgClipRule(rule graphics.ClipRule) (string, error) {
+	switch rule {
+	case graphics.ClipNonZero:
+		return "nonzero", nil
+	case graphics.ClipEvenOdd:
+		return "evenodd", nil
+	default:
+		return "", ErrInvalidOptions
+	}
+}
+
 // writeSVGPaintOperation emits a paint snapshot. Fill and stroke are separate
 // elements so each retains its own color; dashed strokes use dashed geometry
 // without changing the original path used by the fill.
@@ -289,8 +301,8 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	for clipIndex, clip := range operation.ClipPaths {
 		clipData, err := svgPathData(clip.Path)
 		if err != nil { return err }
-		rule := "nonzero"
-		if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
+		rule, err := svgClipRule(clip.Rule)
+		if err != nil { return err }
 		id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
 		output.WriteString("<defs>\n")
 		if clipIndex == 0 {
@@ -305,8 +317,8 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	clipAttribute := ""
 	if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
 	if operation.Fill && fillPathData != "" {
-		fillRule := "nonzero"
-		if operation.FillRule == graphics.ClipEvenOdd { fillRule = "evenodd" }
+		fillRule, err := svgClipRule(operation.FillRule)
+		if err != nil { return err }
 		fillColor, fillOpacity := svgPaintColor(operation.FillColor)
 		opacityAttribute := ""
 		if fillOpacity < 1 { opacityAttribute = fmt.Sprintf(" fill-opacity=\"%.6f\"", fillOpacity) }
