@@ -1,3 +1,16 @@
+## Increment 4544 — selected PDF cross-reference integrity (2026-12-26)
+
+- Added `TestRenderPDFPageSelectionWritesValidXrefOffsets`.
+- Covers selecting only page 2 and selecting noncontiguous pages 1 and 3 from a three-page PS document.
+- Asserts selected page-tree structure/count, a valid `startxref` pointer, a complete xref subsection, and that every in-use xref offset points to the matching numbered PDF object header.
+- **Status: COMMITTED; VALIDATION PENDING.** Increment 4543's full-suite pass is user-reported and predates this test.
+- **Next:** run the focused test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4543
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with selected-page ligature ToUnicode isolation coverage present.
+- This is attributed to the user's local execution; no independent test execution occurred in this GitHub-only session.
+
 ## Increment 4543 — selected PDF ligature ToUnicode isolation (2026-12-26)
 
 - Added `TestRenderPDFPageSelectionPreservesLigatureToUnicode`.
