@@ -6482,7 +6482,7 @@ func TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends(t *testing.T) {
 	// A quarter-turn makes the raster's device-space pixel order differ
 	// from the source-order image resource embedded by SVG and PDF.
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
-		"2 2 8 [0 -1 1 0 0 2] <ff000000ff00000000ffffff00> false 3 colorimage\n%%EOF\n")
+		"2 2 8 [0 -1 1 0 0 2] <ff000000ff000000ffffff0000> false 3 colorimage\n%%EOF\n")
 	sourceRows := [][]color.NRGBA{
 		{{R: 255, A: 255}, {G: 255, A: 255}},
 		{{B: 255, A: 255}, {R: 255, G: 255, A: 255}},
@@ -6571,7 +6571,7 @@ func TestRenderEPSRotatedChunkyColorImageSamplesAcrossBackends(t *testing.T) {
 
 func TestRenderEPSShearedNonUniformChunkyRGBImageSamplesAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
-		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff00000000ffffff> false 3 colorimage\n%%EOF\n")
+		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff000000ffffff00> false 3 colorimage\n%%EOF\n")
 	wantSamples := []byte{
 		255, 0, 0, 0, 255, 0,
 		0, 0, 255, 255, 255, 0,
