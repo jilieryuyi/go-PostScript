@@ -13887,7 +13887,7 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 		output := string(page)
 		if !strings.Contains(output, "data:image/png;base64,") ||
 			!strings.Contains(output, "image-clip-0-0") ||
-			!strings.Contains(output, "clip-path=\\"url(#image-clip-0-0)\\"") {
+			!strings.Contains(output, `clip-path="url(#image-clip-0-0)"`) {
 			t.Errorf("SVG page %d lost its clipped image resource: %s", index+1, output)
 		}
 	}
