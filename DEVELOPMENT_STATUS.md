@@ -4784,3 +4784,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The oracle verifies the entire raster mask, not selected sample points, and isolates geometric correctness from subpixel minimum-coverage compensation.
 - The previous full-suite pass is recorded as user-reported and does not validate this newly added test.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+## Increment 4652 — affine raster cap-footprint oracle
+
+- Expanded the inverse-mapped per-pixel oracle to all three PostScript cap styles (butt, round, square) across non-uniform scale, shear, and reflected shear.
+- This adds exact endpoint-footprint checks to the prior width/side-boundary checks.
+- **Status: COMMITTED; VALIDATION PENDING.** The previously reported full-suite pass predates both new oracle increments.
