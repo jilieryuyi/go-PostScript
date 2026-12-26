@@ -8079,6 +8079,32 @@ func TestSharePDFPageImageSamplesSharesManyRepeatedPages(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
+	original := pdfFontResource{
+		BaseFont: "Helvetica",
+		ToUnicode: []byte("begincmap\nendcmap"),
+		ToUnicodeObjectNumber: 900,
+		Encoding: map[byte]string{65: "A"},
+		EncodingSet: true,
+	}
+	pages := []pdfVectorPage{{
+		fonts: map[string]pdfFontResource{"F1": original},
+	}}
+	if _, err := buildVectorPagesPDF(pages, 100, 100); err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+	got := pages[0].fonts["F1"]
+	if got.ToUnicodeObjectNumber != original.ToUnicodeObjectNumber {
+		t.Fatalf("caller ToUnicode object number = %d, want unchanged %d", got.ToUnicodeObjectNumber, original.ToUnicodeObjectNumber)
+	}
+	if !bytes.Equal(got.ToUnicode, original.ToUnicode) {
+		t.Fatal("caller ToUnicode bytes were modified")
+	}
+	if got.EncodingSet != original.EncodingSet || got.Encoding[65] != original.Encoding[65] {
+		t.Fatal("caller font encoding was modified")
+	}
+}
+
 func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.T) {
 	pixels := []byte{12, 34, 56}
 	alpha := []byte{128}
