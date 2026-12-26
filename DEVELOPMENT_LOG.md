@@ -17977,3 +17977,10 @@ The initial inventory note overstated the object package production-file count. 
 - The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`f7cbf13`), before this regression was added.
 - Added render-level regression coverage for an invalid DOS EPS checksum across the raster surface API, PNG/JPEG/SVG/PDF writer APIs, PDF page selection, and multi-page PNG/JPEG/SVG APIs. Writer APIs are checked for zero bytes written on parse failure.
 - No production code changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new test remains pending.
+
+
+## 2026-12-27 — Increment 4716: destination writer failure propagation
+
+- The user reported `go test ./... -json -timeout=300s` passed on the preceding main revision (`7de9a80`), before this increment.
+- Added writer-error and short-write tests for PNG, JPEG, and PDF. Existing SVG tests already exercise both writer failure modes, so the coverage now spans all four streaming writer backends.
+- No production code changed. This GitHub editing session cannot execute gofmt, Go tests, or go vet; validation of the new tests remains pending.
