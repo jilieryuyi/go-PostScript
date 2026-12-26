@@ -949,16 +949,26 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return ErrInvalidOptions
 		}
 		remainder := body[payloadEnd:]
-		if bytes.HasPrefix(remainder, []byte("\r\nendstream")) ||
-			bytes.HasPrefix(remainder, []byte("\nendstream")) {
+		// PDF end-of-line markers may be CR, LF, or CRLF. Require the
+		// endstream keyword to be a complete token, not a valid-looking prefix
+		// followed by arbitrary bytes.
+		endstreamFollows := func(prefix []byte) bool {
+			keywordEnd := len(prefix) + len("endstream")
+			return len(remainder) >= keywordEnd &&
+				bytes.HasPrefix(remainder, prefix) &&
+				bytes.HasPrefix(remainder[len(prefix):], []byte("endstream")) &&
+				(keywordEnd == len(remainder) || isPDFDelimiter(remainder[keywordEnd]))
+		}
+		if endstreamFollows([]byte("\r\n")) ||
+			endstreamFollows([]byte("\n")) ||
+			endstreamFollows([]byte("\r")) {
 			return nil
 		}
 		// The raster-page writer emits content that already ends in an EOL
 		// and places endstream directly at /Length. Accept that representation
 		// only when the declared payload itself supplies the required EOL.
 		if declared > 1 && countPDFDictionaryKeys(body, "Filter") == 0 &&
-			len(remainder) >= len("endstream") &&
-			bytes.HasPrefix(remainder, []byte("endstream")) &&
+			endstreamFollows(nil) &&
 			(payloadEnd > streamStart && (body[payloadEnd-1] == '\n' || body[payloadEnd-1] == '\r')) &&
 			body[streamStart] != '\n' && body[streamStart] != '\r' {
 			return nil
