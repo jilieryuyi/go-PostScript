@@ -533,7 +533,7 @@ func validatePDFAlphaReferences(content []byte) error {
 	return nil
 }
 
-func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
+func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int, imagePayloadMaps ...map[int]pdfImageResource) error {
 	// The ownership table needs one sentinel slot beyond the highest object
 	// number. Reject the only int value for which that size would overflow.
 	if objectCount < 2 || objectCount == int(^uint(0)>>1) {
@@ -543,6 +543,15 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	// least one resource reference. Count references before allocating the
 	// ownership table so a sparse, attacker-controlled objectCount cannot
 	// trigger an allocation disproportionate to the supplied resource graph.
+	var imagePayloads map[int]pdfImageResource
+	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
+	resolveImage := func(reference pdfImageResource) (pdfImageResource, bool) {
+		if imagePayloads == nil { return reference, true }
+		image, ok := imagePayloads[reference.ObjectNumber]
+		if !ok { return pdfImageResource{}, false }
+		image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
+		return image, true
+	}
 	maxInt := int(^uint(0) >> 1)
 	referenceCount := 0
 	addReferences := func(count int) bool {
@@ -566,7 +575,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				return ErrInvalidOptions
 			}
 		}
-		for _, image := range page.images {
+		for _, imageReference := range page.images {
+			image, ok := resolveImage(imageReference)
+			if !ok { return ErrInvalidOptions }
 			if image.SoftMaskObjectNumber != 0 && !addReferences(1) {
 				return ErrInvalidOptions
 			}
@@ -665,7 +676,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				alphaValues[alpha.object] = alpha.value
 			}
 		}
-		for _, image := range page.images {
+		for _, imageReference := range page.images {
+			image, ok := resolveImage(imageReference)
+			if !ok { return ErrInvalidOptions }
 			// A soft-mask object is the serialized representation of the
 			// image's alpha plane. Neither side may exist independently.
 			if (len(image.Alpha) == 0) != (image.SoftMaskObjectNumber == 0) {
@@ -800,7 +813,16 @@ func boolPDFTokenCount(present bool) int {
 	return 0
 }
 
-func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int) (validationErr error) {
+func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) (validationErr error) {
+	var imagePayloads map[int]pdfImageResource
+	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
+	resolveImage := func(reference pdfImageResource) (pdfImageResource, bool) {
+		if imagePayloads == nil { return reference, true }
+		image, ok := imagePayloads[reference.ObjectNumber]
+		if !ok { return pdfImageResource{}, false }
+		image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
+		return image, true
+	}
 	validationStage := "initial PDF object table validation"
 	defer func() {
 		if validationErr != nil {
@@ -1710,7 +1732,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 		}
 		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
-		for _, image := range page.images {
+		for _, imageReference := range page.images {
+			image, ok := resolveImage(imageReference)
+			if !ok { return fmt.Errorf("page %d image object %d has no canonical payload: %w", page.pageObject, imageReference.ObjectNumber, ErrInvalidOptions) }
 			sourceSamples := image.RGB
 			colorSpace := "/DeviceRGB"
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
@@ -2358,7 +2382,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 	}
 	objectCount := nextObject - 1
-	if err := validatePDFObjectAllocations(resources, objectCount); err != nil {
+	if err := validatePDFObjectAllocations(resources, objectCount, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object allocation: %w", err)
 	}
 	var output bytes.Buffer
@@ -2499,7 +2523,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
-	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset); err != nil {
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
