@@ -2263,3 +2263,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - The test covers vector, text, and image snapshot accessors and verifies detached ownership of nested clip rules, points, cubic controls, and endpoints.
 - Validation provenance: user-reported; this session did not independently execute Go tests.
 - Next priority: audit vector snapshot accessors for complete detachment of both retained path geometry and dash-array slices; add any missing focused regression to the existing graphics state test file.
+ 
+
+## Increment 4632 — vector paint dash snapshot ownership (2026-12-27)
+
+- Extended the existing `TestPaintOperationsPreserveVectorPathSnapshots` regression in `graphics/state_test.go`.
+- The test now records a nontrivial dash pattern and phase, mutates the returned `PaintOperation.DashArray`, and verifies a fresh `Operations()` snapshot retains the original pattern.
+- This complements existing path-point and cubic-control-point detachment checks and directly covers the additional mutable slice copied by the vector accessor.
+- **Status: COMMITTED; VALIDATION PENDING** on the new HEAD. The user-reported full-suite pass predates this additional test and is not attributed to it.
+- Next: run the focused graphics regression and full suite; then continue renderer-level parity work only where existing fixtures expose a concrete gap.
