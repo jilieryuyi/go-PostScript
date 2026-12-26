@@ -973,3 +973,11 @@
 - Commits: `5788ec97953371837f510cfa403a28126a688ee1` (compact state), `95b05fb5ff074723394c8bd0410ef3b456bdff8b` (condition formatting).
 - Validation: the user's full-suite pass applies to the parent revision before this change. Focused PDF sharing tests and full suite await execution. No runtime performance claim is made; the deterministic reduction is limited to auxiliary state-table size.
 - Next: run multi-page image/font/soft-mask sharing and PDF object validation tests, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 4451 — combined PDF resource allocation measurement
+
+- **Status:** BENCHMARK ADDED; EXECUTION PENDING.
+- Measure cross-page serialization with fonts, ToUnicode streams, RGB images, soft masks, and alpha states together for repeated and unique resource payloads at 4/64/256 pages.
+- Acceptance: benchmark compiles and runs with `-benchmem`; record allocs/op, bytes/op, and PDF bytes/op. Do not claim optimization from source inspection alone.
+- After measurement, prioritize remaining real PS/EPS conversion compatibility gaps over further speculative serializer micro-optimization.

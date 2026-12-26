@@ -17800,3 +17800,53 @@ func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
 		}
 	}
 }
+
+// BenchmarkBuildVectorPagesPDFCombinedResources measures cross-page allocation
+// when font, ToUnicode, image, soft-mask, and alpha resources are shared or unique.
+func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
+	for _, pageCount := range []int{4, 64, 256} {
+		for _, unique := range []bool{false, true} {
+			name := "shared"
+			if unique {
+				name = "unique"
+			}
+			b.Run(fmt.Sprintf("pages-%03d/%s", pageCount, name), func(b *testing.B) {
+				pages := make([]pdfVectorPage, pageCount)
+				for pageIndex := range pages {
+					fontName := fmt.Sprintf("F%03d", pageIndex+1)
+					imageName := fmt.Sprintf("Im%03d", pageIndex+1)
+					alpha := byte(128)
+					cmap := []byte("begincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\nendcmap")
+				rgb := []byte{32, 96, 160}
+				if unique {
+					alpha = byte(64 + pageIndex%192)
+					cmap = []byte(fmt.Sprintf("begincmap\n%% page-%03d\nendcmap", pageIndex))
+					rgb = []byte{byte(pageIndex), byte(pageIndex >> 1), byte(pageIndex >> 2)}
+				}
+				pages[pageIndex] = pdfVectorPage{
+					content: []byte(fmt.Sprintf("q\n/GS%03d gs\nBT /%s 12 Tf <41> Tj ET\n/%s Do\nQ\n", alpha, fontName, imageName)),
+					fonts: map[string]pdfFontResource{
+						fontName: {BaseFont: "Helvetica", ToUnicode: cmap},
+					},
+					images: []pdfImageResource{{
+						Name: imageName, Width: 1, Height: 1,
+						RGB: rgb, Alpha: []byte{alpha},
+						ColorSpace: graphics.ImageColorSpaceRGB,
+					}},
+				}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				var outputBytes int
+				for iteration := 0; iteration < b.N; iteration++ {
+					pdf, err := buildVectorPagesPDF(pages, 612, 792)
+					if err != nil {
+						b.Fatalf("buildVectorPagesPDF: %v", err)
+					}
+					outputBytes = len(pdf)
+				}
+				b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
+			})
+		}
+	}
+}
