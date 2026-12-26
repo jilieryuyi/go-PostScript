@@ -347,11 +347,12 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	}
 	fillClipID := ""
 	strokeClipID := ""
-	fillClipSuffix, strokeClipSuffix := "", ""
+	fillClipSuffix, strokeClipSuffix := "", "stroke"
 	if operation.Fill && operation.Stroke {
 		// Combined paints need distinct IDs because inverse-mapped stroke clips
-		// can differ from the device-space fill clips.
-		fillClipSuffix, strokeClipSuffix = "fill", "stroke"
+		// can differ from the device-space fill clips. Keep the established
+		// stroke namespace for stroke-only and combined stroke passes.
+		fillClipSuffix = "fill"
 	}
 	if operation.Fill {
 		fillClipID, err = emitClips(operation.ClipPaths, fillClipSuffix)
