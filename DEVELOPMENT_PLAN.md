@@ -2369,3 +2369,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - This covers the lossy encoded raster API as well as PNG, SVG, and PDF.
 - Commit: `b8fe7b3e54d9d0a20bf42821047a196c2107704b`.
 - **Status: COMMITTED; VALIDATION PENDING.**
+
+
+## Increment 4638 validation — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` passes with JPEG page-delivery assertions included in the cross-`showpage` current-path regression.
+- **Increment 4638: COMPLETED / VALIDATED BY USER-REPORTED FULL SUITE.**
+- No independent Go test execution is claimed.
+
+## Increment 4639 — interleaved paint order across SVG pages (2026-12-27)
+
+- Added a two-page PostScript regression interleaving vector path, text, image, and another vector path on each page.
+- Parse each emitted SVG page and assert element paint order is exactly `path,text,image,path`, while verifying page-one glyph A and page-two glyph B remain on their respective pages.
+- This targets the shared sequence merge of path, text, and image operations and checks page-local delivery rather than only single-page ordering.
+- Commit: `91310d2fa9e50daa7dcf632ead3a254cfde2d992`.
+- **Status: COMMITTED; VALIDATION PENDING.**
