@@ -1606,3 +1606,15 @@ Keep integration assertions tied to documented output contracts rather than inci
 - Validate the selected page-tree count/order, `startxref` target, xref subsection bounds, and every in-use object offset against its actual object header.
 - This extends existing full-document xref validation to the page-selection serialization path.
 - **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
+
+## Validation update — Increment 4544
+
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user reports `go test ./... -json -timeout=300s` passed with selected-page PDF xref-offset validation present.
+- This is the user's local result; this GitHub-only session did not independently execute Go tests. `go vet ./...` remains unverified.
+
+## Increment 4545 — selected PDF stream length integrity
+
+- Add page-selection coverage for a single middle page and a noncontiguous selection from a three-page document containing text and image resources.
+- For every emitted PDF stream, verify the direct `/Length` equals the exact payload byte count by checking that the declared endpoint is immediately followed by `endstream` and `endobj`.
+- This covers content, image, and font/ToUnicode streams in selected-page serialization.
+- **Validation pending:** run the focused test, full suite, and `go vet ./...` on this revision.
