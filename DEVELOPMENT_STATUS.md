@@ -1,3 +1,10 @@
+## Increment 4655 — affine square-cap mismatch diagnostics (2026-12-27)
+
+- The latest user-reported regression still fails only in square-cap subtests for non-uniform scale, shear, and reflected shear.
+- Source inspection confirms the intended production square-cap predicate is a longitudinal projection interval extended by the user-space half-width plus a perpendicular-distance check. The current failing pixels should satisfy that geometry under the test's authored endpoints, so another tolerance increase or changing expected coverage would be unjustified.
+- Enhanced the existing pixel mismatch failure message to report inverse-mapped user coordinates, projection, cap extension, perpendicular distance, and radius. This will distinguish endpoint-round-trip, path-coordinate, loop-bounds, and clipping failures from one another on the next focused run.
+- **Status: IN_PROGRESS; root cause not yet isolated.** Go execution remains unavailable in this GitHub connector environment; no test result is claimed.
+
 ## Increment 4654 — affine square-cap geometry and endpoint stability (2026-12-27)
 
 - Production change: affine square caps now use a longitudinal extension plus perpendicular-distance width test, preventing rounded-corner coverage.
