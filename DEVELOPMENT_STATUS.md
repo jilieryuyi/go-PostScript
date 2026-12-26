@@ -2915,3 +2915,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Next:** inspect CI for the focused regression. If clipped/sheared parity still fails, compare selected-vs-full page pixel buffers and their global pixel origins; do not switch back to whole-document allocation because that violates MaxPixels isolation.
 
 - **Follow-up correction:** after the selected-bounds change was committed, source inspection caught two stale transform references to the former `fullBounds` local. Updated the raster matrix translation to use the now-aligned `surfaceBounds` on both axes in commit `da9e9f4`. This was a source-review correction; no test execution is claimed.
+
+
+## Increment 4330 — diagnose selected raster allocation geometry (2026-12-26)
+
+- **Status:** DIAGNOSTIC COMMIT; ROOT CAUSE NOT YET CONFIRMED; TESTS NOT RUN LOCALLY.
+- The user reran the two MaxPixels regressions after the selected-bounds restoration and reported the same failures. Source inspection confirms the selection path computes a selected-page union and selected-page scale, passes both to `renderWithPageDeliveryBoundsForSurface`, and that function uses the requested bounds/scale when computing the raster allocation size. The repeated failure means assumptions about the resulting allocation geometry must be verified rather than changed speculatively.
+- Added allocation-failure context to the renderer error: attempted surface width/height, effective bounds, X/Y scale, and configured MaxPixels. This will identify whether the metadata/selection calculation is still including the oversized page, whether scale is unexpectedly large, or whether the surface allocator is enforcing a different limit.
+- **Validation:** no local Go test execution. CI status is not treated as a pass. Next action is to use the exact geometry in the next failure report to fix the responsible metadata/selection/allocation stage, then rerun the two focused tests and full suite.
