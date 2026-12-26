@@ -11777,5 +11777,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add SVG regression for the same dashed affine path, retaining separate move boundaries between dash runs.
 - [x] Add PDF singular-CTM regression proving fallback retains device-space geometry and the legacy scalar line width.
 - [ ] Validate the new tests in CI and locally after resolving the Go build-cache disk-space error.
-- [ ] Add a non-identity page-transform PDF test and verify output with an independent PDF renderer.
+- [x] Add a non-identity page-transform PDF content-stream test to assert page `cm` precedes stroke `cm`.
+- [ ] Verify the combined transform and clipping output with an independent PDF renderer.
 - **Scope:** regression coverage only; production serialization is unchanged in this increment.
