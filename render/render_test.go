@@ -15933,3 +15933,76 @@ func TestRenderNegativeDimensionRectanglesUnderAffineCTMs(t *testing.T) {
 		}
 	}
 }
+
+
+// TestOrderedPaintEventsPreserveImageTextAndVectorOrder protects the shared
+// event stream consumed by SVG and PDF serializers. Image, text, and vector
+// paints must retain their original PostScript order when merged from the
+// graphics state's independent snapshot collections.
+func TestOrderedPaintEventsPreserveImageTextAndVectorOrder(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.DrawImage(1, 1, 8, graphics.Identity(), []byte{0xFF}); err != nil {
+		t.Fatal(err)
+	}
+	font, err := graphics.NewFont("Helvetica", graphics.Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(8, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatal(err)
+	}
+
+	events := orderedPaintEvents(state)
+	if len(events) != 3 {
+		t.Fatalf("ordered paint event count = %d; want image, text, and vector events", len(events))
+	}
+	if events[0].image == nil || events[1].text == nil || events[2].paint == nil {
+		t.Fatalf("event types are not in PostScript paint order: %#v", events)
+	}
+	for i := 1; i < len(events); i++ {
+		if events[i-1].sequence >= events[i].sequence {
+			t.Fatalf("event sequence is not strictly increasing: %d then %d", events[i-1].sequence, events[i].sequence)
+		}
+	}
+
+	svg, err := renderSVGDocument(events, 16, 16)
+	if err != nil {
+		t.Fatalf("renderSVGDocument: %v", err)
+	}
+	source := string(svg)
+	imageIndex := strings.Index(source, "<image ")
+	textIndex := strings.Index(source, "<text ")
+	pathIndex := strings.Index(source, "<path ")
+	if imageIndex < 0 || textIndex < 0 || pathIndex < 0 {
+		t.Fatalf("SVG omitted a paint event: image=%d text=%d path=%d; SVG=%s", imageIndex, textIndex, pathIndex, source)
+	}
+	if !(imageIndex < textIndex && textIndex < pathIndex) {
+		t.Fatalf("SVG paint order changed: image=%d text=%d path=%d", imageIndex, textIndex, pathIndex)
+	}
+
+	if got := orderedPaintEvents(nil); got != nil {
+		t.Fatalf("orderedPaintEvents(nil) = %#v; want nil", got)
+	}
+}
