@@ -290,8 +290,7 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	strokePath := operation.Path
 	strokeClips := operation.ClipPaths
 	strokeTransform := graphics.Identity()
-	strokeWidth := operation.VectorLineWidth
-	if strokeWidth == 0 && operation.LineWidth != 0 { strokeWidth = operation.LineWidth }
+	strokeWidth := operation.LineWidth
 	if operation.Stroke {
 		if len(operation.DashArray) > 0 {
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
@@ -309,6 +308,8 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 				}
 				if valid {
 					strokePath, strokeClips, strokeTransform = localPath, localClips, matrix
+					strokeWidth = operation.VectorLineWidth
+					if strokeWidth == 0 && operation.LineWidth != 0 { strokeWidth = operation.LineWidth }
 				}
 			}
 		}
