@@ -4342,3 +4342,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User-reported full-suite pass applies to parent HEAD `7b1648a61434a81d89a5a7d5c9103c008f887ba1`, confirming Increment 4622.
 - **Status: COMMITTED; VALIDATION PENDING** for the new false-polarity regression.
 - Next: run focused true/false polarity tests and full suite; then assert exact decoded soft-mask alpha samples.
+
+
+## Increment 4624 — exact reflected imagemask alpha parity (2026-12-27)
+
+- Added a PDF soft-mask Flate stream decoder for test assertions.
+- Both reflected/sheared clipped imagemask polarity tests now compare all four PDF DeviceGray alpha samples byte-for-byte with the SVG embedded PNG alpha samples.
+- The user's reported full-suite pass applies to parent HEAD `351915f74a736678c10474dcb0dcbd25d0aa82e6` (Increment 4623).
+- **Status: COMMITTED; VALIDATION PENDING** for Increment 4624.
+- Next: validate both focused polarity cases and run the full Go test suite; then extend exact sample checks to reflected chunky RGB images with partial alpha.
