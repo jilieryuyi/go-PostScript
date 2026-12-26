@@ -51,9 +51,17 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
 		return nil, metadata, ErrMissingPageBounds
 	}
+	// Match raster page rendering: execute on the union of the selected
+	// page boxes, not only the document-level box. Otherwise paint outside
+	// %%BoundingBox but inside %%PageBoundingBox is clipped before SVG capture.
+	surfaceBounds := expandedPageBoundsForSelection(metadata, deviceBounds, selection)
+	scaleX, scaleY, err := pageRasterScale(metadata, deviceBounds, options)
+	if err != nil { return nil, metadata, err }
+	requestedScale := [2]float64{scaleX, scaleY}
 	selectedPages := make(map[int][]byte)
 	deliveredPages := 0
-	surface, info, state, err := renderWithPageDelivery(data, options, func(pageState *graphics.State) error {
+	surface, info, state, err := renderWithPageDeliveryBoundsForSurface(
+		data, options, func(pageState *graphics.State) error {
 		pageIndex := deliveredPages
 		deliveredPages++
 		if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
@@ -63,14 +71,14 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := pageState.Surface().Bounds()
 			pageBounds, found := metadata.PageBoundsAt(pageIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
+			svg, err := renderSVGDocumentForPage(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy(), surfaceBounds, pageBounds)
 			if err != nil { return err }
 			selectedPages[pageIndex] = svg
 		}
 		pageState.ResetPaintOperations()
 		pageState.Surface().Fill(color.Transparent)
 		return nil
-	})
+	}, true, &surfaceBounds, &requestedScale, nil)
 	if err != nil { return nil, info, err }
 	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
 	finalEvents := orderedPaintEvents(state)
@@ -81,7 +89,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 			bounds := surface.Bounds()
 			pageBounds, found := metadata.PageBoundsAt(finalIndex)
 			if !found { pageBounds = deviceBounds }
-			svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), deviceBounds, pageBounds)
+			svg, svgErr := renderSVGDocumentForPage(finalEvents, bounds.Dx(), bounds.Dy(), surfaceBounds, pageBounds)
 			if svgErr != nil { return nil, info, svgErr }
 			selectedPages[finalIndex] = svg
 		}
