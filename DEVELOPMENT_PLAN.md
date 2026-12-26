@@ -31485,3 +31485,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Reconfirm the inverse-mapped stroke regression in current `main` uses numeric path-coordinate assertions rather than the fixed-decimal fragment shown in the user's stale failure log.
 - [ ] Run the affine dashed EPS fixture and affine stroke tests, adjacent PDF dash/clip regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
 - **Status: ASSERTION UPDATE COMMITTED / VALIDATION PENDING.** The reported PDF path has the expected coordinates and operators; its only shown difference is the valid serialization of zero as `0` instead of `0.000000`. The current-main affine-stroke test no longer contains the obsolete fixed-decimal path fragment, so that reported failure indicates the test checkout predates the earlier assertion fix.
+
+
+## Increment 4756 — honor cancellation around selected-page delivery (2026-12-27)
+
+- [x] Centralize the render-option context check so page-delivery boundaries can reuse the same cancellation semantics as render preflight.
+- [x] Check cancellation before cloning a selected `showpage` snapshot and before delivering the final undelivered page.
+- [x] Check cancellation immediately after each selected-page callback, so a caller that cancels during page encoding or delivery receives `context.Canceled` instead of a successful partial result.
+- [x] Add regressions for cancellation from both explicit `showpage` delivery and final-page delivery callbacks.
+- [ ] Run the focused cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass validates the preceding Increment 4755 revision, not these new cancellation-boundary changes.
+- **Rationale:** VM execution already observes context cancellation between PostScript operations, but selected-page callbacks may perform expensive surface cloning and raster encoding. Checking only before parsing and during VM execution can allow a cancellation triggered inside a page-delivery callback to be reported as success. The new checks make cancellation observable at both page-delivery paths without changing nil-context behavior.
