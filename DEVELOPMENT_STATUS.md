@@ -2905,3 +2905,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Status:** SOURCE COMMITTED; VALIDATION PENDING.
 - Repeated numeric `%%Pages` declarations now reject conflicting values; `(atend)` placeholders remain supported.
 - Added regression tests for matching and conflicting declarations, including trailer values.
+
+
+## Increment 4458 — conflicting DSC bounding boxes
+
+- **Status:** SOURCE COMMITTED; VALIDATION PENDING.
+- Conflicting repeated numeric document-level and page-level BoundingBox/HiResBoundingBox declarations now return `ErrInvalidDSC`; matching duplicates and `(atend)` trailer resolution remain valid.
