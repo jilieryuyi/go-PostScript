@@ -5697,3 +5697,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `5b67ae5e832dfd516d39a717d2dbb9cde53281f3`.
 - Validation status: the new PDF test has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: inspect the focused test output. If PDF page resource references or clip operators differ from the assumed serialization, refine the test against the actual valid PDF object graph; if it exposes a real backend mismatch, fix the serializer and add a structural regression without relaxing page isolation checks.
+
+
+## Increment 4191 — strengthen PDF clipped-image page isolation assertions
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed before the current assertion-strengthening change.
+- Tightened the Increment 4190 regression so each page's clipping operator must precede its image paint operator, rather than merely appearing somewhere in the content stream.
+- Added FlateDecode inspection of the two DeviceGray image streams and asserted their decoded samples differ, proving the distinct page XObjects contain distinct image data rather than only distinct object numbers.
+- No renderer implementation changes were made; this increment makes the PDF regression more resistant to false positives.
+- Commits: `655c6b07089e28adf580ad55858281796e4ba4c5` (stronger assertions); the original fixture is in `5b67ae5e832dfd516d39a717d2dbb9cde53281f3`.
+- Validation status: the strengthened regression has not been run in a Go runtime. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: extend the paired PDF/SVG page-local image fixture to alpha-bearing image data and verify the PDF soft-mask XObject is page-local, correctly referenced, and preserves decoded alpha samples across `showpage`.
