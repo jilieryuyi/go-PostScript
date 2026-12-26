@@ -82,7 +82,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	// pages actually delivered by executing the PostScript program. Let the
 	// renderer validate explicit selectors against its execution-derived page
 	// count instead of rejecting valid trailing pages from metadata alone.
- 	// Use the renderer's page-selection entry points instead of rendering and
+	// Use the renderer's page-selection entry points instead of rendering and
 	// encoding every page before discarding unrequested output. This keeps
 	// distant or high-resolution unselected pages out of the raster budget.
 	var pages [][]byte
