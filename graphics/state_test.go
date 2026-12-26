@@ -3081,3 +3081,48 @@ func TestCore14StrokedGlyphRasterAliasesKeepAFMMetrics(t *testing.T) {
 		}
 	}
 }
+
+
+func TestClipRectRejectsOverflowWithoutMutatingState(t *testing.T) {
+	tests := []struct {
+		name string
+		ctm  Matrix
+		x, y, width, height float64
+	}{
+		{
+			name: "endpoint overflow",
+			ctm: Identity(),
+			x: math.MaxFloat64, y: 0, width: math.MaxFloat64, height: 1,
+		},
+		{
+			name: "transformed corner overflow",
+			ctm: Matrix{A: math.MaxFloat64, D: 1},
+			x: 2, y: 0, width: 1, height: 1,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+			if err := state.LineTo(6, 1); err != nil { t.Fatal(err) }
+			beforePath := state.Path()
+			if err := state.SetCTM(test.ctm); err != nil { t.Fatalf("SetCTM: %v", err) }
+
+			if err := state.ClipRect(test.x, test.y, test.width, test.height); !errors.Is(err, ErrInvalidNumber) {
+				t.Fatalf("ClipRect error = %v, want ErrInvalidNumber", err)
+			}
+			if got := state.Path(); !reflect.DeepEqual(got, beforePath) {
+				t.Fatalf("ClipRect changed current path on error: got %#v, want %#v", got, beforePath)
+			}
+			if err := state.SetCTM(Identity()); err != nil { t.Fatal(err) }
+			if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
+			if err := state.RectFill(0, 0, 8, 8); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+				t.Fatalf("failed ClipRect left a partial clip; center pixel = %+v", got)
+			}
+		})
+	}
+}
