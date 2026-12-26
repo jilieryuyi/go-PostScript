@@ -77,24 +77,62 @@ func selectPageIndices(spec string,total int)([]int,error){
 
 // RenderPNGPageSelection renders and encodes only selected pages. Unselected
 // page snapshots and PNG encodings are skipped.
-func RenderPNGPageSelection(data []byte, options Options, selection string) ([][]byte, document.Info, error) {
-	surfaces,info,err:=renderPagesSelected(data,options,selection)
-	if err!=nil{return nil,info,err}
-	pages:=make([][]byte,0,len(surfaces))
-	for i,surface:=range surfaces { var output bytes.Buffer; if err:=surface.EncodePNG(&output);err!=nil{return nil,info,fmt.Errorf("render: encode PNG page %d: %w",i+1,err)};pages=append(pages,output.Bytes()) }
-	return pages,info,nil
+func RenderPNGPageSelection(data []byte, options Options, spec string) ([][]byte, document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil { return nil, document.Info{}, err }
+	encoded := make(map[int][]byte)
+	info, err := renderPagesSelectedWithCallback(data, options, spec, func(pageIndex int, surface *raster.Surface) error {
+		var output bytes.Buffer
+		if err := surface.EncodePNG(&output); err != nil {
+			return fmt.Errorf("render: encode PNG page %d: %w", pageIndex+1, err)
+		}
+		encoded[pageIndex] = output.Bytes()
+		return nil
+	})
+	if err != nil { return nil, info, err }
+	indices := make([]int, 0, len(encoded))
+	if selection.all {
+		for index := range encoded { indices = append(indices, index) }
+		sort.Ints(indices)
+	} else {
+		indices = selection.indices(selection.max)
+	}
+	pages := make([][]byte, 0, len(indices))
+	for _, index := range indices {
+		if page, ok := encoded[index]; ok { pages = append(pages, page) }
+	}
+	return pages, info, nil
 }
 
 // RenderJPEGPageSelection renders and encodes only selected pages. A nil
 // background selects opaque white for transparent source pixels.
-func RenderJPEGPageSelection(data []byte, quality int, background color.Color, options Options, selection string) ([][]byte, document.Info, error) {
-	if quality<1||quality>100{return nil,document.Info{},raster.ErrInvalidJPEGQuality}
-	if background==nil{background=color.White}
-	surfaces,info,err:=renderPagesSelected(data,options,selection)
-	if err!=nil{return nil,info,err}
-	pages:=make([][]byte,0,len(surfaces))
-	for i,surface:=range surfaces { var output bytes.Buffer; if err:=surface.EncodeJPEG(&output,quality,background);err!=nil{return nil,info,fmt.Errorf("render: encode JPEG page %d: %w",i+1,err)};pages=append(pages,output.Bytes()) }
-	return pages,info,nil
+func RenderJPEGPageSelection(data []byte, quality int, background color.Color, options Options, spec string) ([][]byte, document.Info, error) {
+	if quality < 1 || quality > 100 { return nil, document.Info{}, raster.ErrInvalidJPEGQuality }
+	if background == nil { background = color.White }
+	selection, err := parsePageSelection(spec)
+	if err != nil { return nil, document.Info{}, err }
+	encoded := make(map[int][]byte)
+	info, err := renderPagesSelectedWithCallback(data, options, spec, func(pageIndex int, surface *raster.Surface) error {
+		var output bytes.Buffer
+		if err := surface.EncodeJPEG(&output, quality, background); err != nil {
+			return fmt.Errorf("render: encode JPEG page %d: %w", pageIndex+1, err)
+		}
+		encoded[pageIndex] = output.Bytes()
+		return nil
+	})
+	if err != nil { return nil, info, err }
+	indices := make([]int, 0, len(encoded))
+	if selection.all {
+		for index := range encoded { indices = append(indices, index) }
+		sort.Ints(indices)
+	} else {
+		indices = selection.indices(selection.max)
+	}
+	pages := make([][]byte, 0, len(indices))
+	for _, index := range indices {
+		if page, ok := encoded[index]; ok { pages = append(pages, page) }
+	}
+	return pages, info, nil
 }
 
 // RenderSVGPageSelection serializes only selected pages; paint events from
