@@ -5778,8 +5778,10 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			// decoded embedded resource, so compare identical pixel coordinates.
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
-					pagePixel := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
-					got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+					// NRGBAModel preserves alpha; RGBAModel would make transparent
+					// and opaque pixels indistinguishable in this cross-backend check.
+					pagePixel := color.NRGBAModel.Convert(rasterImage.At(x, y)).(color.NRGBA)
+					got := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
 					if got != pagePixel {
 						t.Errorf("embedded SVG source pixel (%d,%d) = %+v; corresponding PNG raster pixel (%d,%d) = %+v", x, y, got, x, y, pagePixel)
 					}
