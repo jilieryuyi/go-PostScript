@@ -115,3 +115,11 @@ The affine dashed-stroke regression now checks the exact SVG path data and PDF c
 - PNG and JPEG checks decode the actual raster output, assert the 100×100 page size, and require painted pixels for the diagonal stroke.
 - SVG checks page geometry and the native black vector stroke; PDF checks its MediaBox and vector stroke operators.
 - The source bytes and provenance are unchanged. The manifest records the render test and its observable assertions.
+
+
+## doretree.ps render regression
+
+- The public-domain Level 1 sample is exercised by `render.TestRenderPublicDomainDoreTreeAcrossBackends` through PNG, JPEG, SVG, and PDF.
+- PNG and JPEG decode to 612×612 and must retain sampled color diversity and substantial painted content outside the dominant background; the JPEG check uses lossy-safe sampled thresholds.
+- SVG must retain at least 100 vector paths. PDF must retain a page, fill operation, and at least 100 path-construction operators.
+- The source bytes and upstream provenance are unchanged; manifest.json records the render test and its assertions.
