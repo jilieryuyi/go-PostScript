@@ -15450,6 +15450,32 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
 		t.Fatalf("Dore tree JPEG dimensions = %v; want 612x612", got)
 	}
+	// JPEG is lossy, so compare sampled color diversity and dominant-color
+	// coverage rather than expecting exact source RGB values. This ensures the
+	// complex tree geometry survives JPEG encoding instead of only producing a
+	// correctly sized image.
+	jpegColorFrequency := make(map[[3]uint8]int)
+	jpegSampledPixels := 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y += 4 {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x += 4 {
+			r, g, b, _ := jpegImage.At(x, y).RGBA()
+			key := [3]uint8{uint8(r >> 8), uint8(g >> 8), uint8(b >> 8)}
+			jpegColorFrequency[key]++
+			jpegSampledPixels++
+		}
+	}
+	jpegBackgroundSamples := 0
+	for _, frequency := range jpegColorFrequency {
+		if frequency > jpegBackgroundSamples {
+			jpegBackgroundSamples = frequency
+		}
+	}
+	if len(jpegColorFrequency) < 8 {
+		t.Fatalf("Dore tree JPEG contains only %d sampled colors; want at least 8", len(jpegColorFrequency))
+	}
+	if paintedSamples := jpegSampledPixels - jpegBackgroundSamples; paintedSamples < 100 {
+		t.Fatalf("Dore tree JPEG has only %d samples outside its dominant background color; want at least 100", paintedSamples)
+	}
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
