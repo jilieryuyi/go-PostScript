@@ -3125,3 +3125,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - No production code change was needed for this increment.
 - **Validation:** source-level API checks confirm the reported compile errors are fixed on current main. The new nested VM test has not been run in this session. The user-provided failed build was from the earlier intermediate revision; no local Go execution is available here.
 - **Next:** compare negative-dimension rectangle geometry through actual PostScript source execution and raster/SVG/PDF backends, then inspect any backend-specific path-orientation differences.
+
+
+## Increment 4351 — negative-dimension rectangle parity across backends (2026-12-26)
+
+- **Baseline validation:** user reported `go test ./... -json -timeout=300s` passed before this increment.
+- Added `TestRenderNegativeDimensionRectanglesAcrossBackends` in `render/render_test.go`.
+- Covers `rectfill` and `rectstroke` with negative width, negative height, and both dimensions negative.
+- For each case, compares raster pixels against the equivalent positive-dimension rectangle with the same geometric bounds. It also verifies SVG emits a vector path with the expected fill/stroke paint attribute and PDF emits a closed path plus the correct fill (`f`) or stroke (`S`) operator.
+- No production code change: this increment adds parity regression coverage for the signed rectangle geometry already preserved by the graphics state implementation.
+- **Validation:** the user-reported full-suite pass is a pre-change baseline. The six new backend parity subtests have not been executed in this session; no local Go runtime is available here.
+- **Next:** add source-interpreter coverage that drives negative-dimension rectangles through VM operators under translated/rotated/sheared CTMs, then compare page-local vector output and inspect any real discrepancy before changing production code.
