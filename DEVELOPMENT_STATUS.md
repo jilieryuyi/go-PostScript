@@ -2647,5 +2647,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - **Regression:** added a two-page clipped RGB-image case. PNG and SVG output selected from page 2 must byte-match page 2 in an unfiltered full render, proving the skipped first page does not leak image/clip state.
 - **Benchmark:** added `BenchmarkRenderPNGPageSelectionMultiPage` for all 12 pages versus only page 12, with allocation reporting.
 - **Existing coverage:** PDF selection tests continue to check selected page-specific image/font resources, glyph paint, and DSC page bounds for either page.
+- **Commits:** PDF early filtering 08706d33c1f39ddfcb0b7c23b48737afa4899b71; regression and benchmark 302c2bcc3b5743b76e6e9458e86320f3d921a8f6; clipping-fixture correction e94a6008ad0eb4b150dda7936d5a2be559b7796b; plan a0152909c4bf78e0947eae12021573e16233ebbb; status f83da84abe5f7359c067c56dda32cacee5da0d10.
 - **Validation:** user reports the full suite passed on the preceding revision. Increment 4300 is not yet tested; no new pass is claimed.
 - **Next:** measure shared-canvas memory overhead and explore page-local allocation while preserving global PostScript execution and coordinate transforms.
