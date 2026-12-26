@@ -17222,3 +17222,12 @@ The initial inventory note overstated the object package production-file count. 
 - The test asserts the documented fallback behavior: when the CTM has no inverse, dash traversal uses device-space lengths consistently rather than allowing path representation to change the result.
 - Validation: the user reported `go test ./... -json -timeout=300s` passed on the current workflow. The newly added regression itself has not been independently executed in this environment.
 - Next: continue with concrete vector-backend parity defects (dash, clipping, and affine stroke semantics), using rendered output/structure tests rather than operator registration as completion evidence.
+
+
+## Increment 4577 — singular affine stroke parity across vector backends
+
+- Added `TestVectorBackendsSingularAffineStrokeFallbackAgree` in the existing render test suite.
+- Exercises one singular StrokeCTM through both SVG and PDF serialization. It checks that both retain device-space path coordinates and the scalar line width, and that SVG does not emit the non-invertible matrix as a transform while PDF does not inverse-map the path.
+- This complements the existing PDF-only singular fallback regression and the graphics-level flattened/native dash fallback test.
+- Validation: the user reported the full `go test ./... -json -timeout=300s` suite passed before this increment. The new regression has not been independently executed in this environment; do not treat that earlier pass as validation of this commit.
+- Next: extend backend parity coverage to singular-CTM dashed strokes and verify phase/geometry fallback consistently for SVG and PDF.
