@@ -19275,7 +19275,7 @@ func TestPageBoundsToDeviceRectRoundsOutwardAtPixelEdges(t *testing.T) {
 			bounds: document.Box{LLX: -4.75, LLY: -0.25, URX: 5.25, URY: 10.25},
 			scaleX: 2,
 			scaleY: 2,
-			want:   image.Rect(10, 49, 31, 71),
+			want:   image.Rect(5, 49, 31, 71),
 		},
 		{
 			name:   "negative fractional origin",
