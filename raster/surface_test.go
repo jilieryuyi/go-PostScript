@@ -3,6 +3,7 @@ package raster
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -60,5 +61,52 @@ func TestSurfaceEncodingValidation(t *testing.T) {
 	if err := surface.EncodeJPEG(nil, 80, nil); err == nil { t.Fatal("nil JPEG writer accepted") }
 	for _, quality := range []int{0, 101} {
 		if err := surface.EncodeJPEG(&bytes.Buffer{}, quality, color.Black); !errors.Is(err, ErrInvalidJPEGQuality) { t.Fatalf("quality %d error = %v", quality, err) }
+	}
+}
+
+
+func TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground(t *testing.T) {
+	background := color.RGBA{R: 19, G: 207, B: 91, A: 255}
+	foreground := color.NRGBA{R: 231, G: 43, B: 117}
+	abs := func(value int) int {
+		if value < 0 {
+			return -value
+		}
+		return value
+	}
+
+	for _, alpha := range []uint8{0, 128, 255} {
+		t.Run(fmt.Sprintf("alpha_%d", alpha), func(t *testing.T) {
+			surface, err := NewSurface(16, 16)
+			if err != nil {
+				t.Fatalf("NewSurface: %v", err)
+			}
+			foreground.A = alpha
+			surface.Fill(foreground)
+
+			var encoded bytes.Buffer
+			if err := surface.EncodeJPEG(&encoded, 100, background); err != nil {
+				t.Fatalf("EncodeJPEG: %v", err)
+			}
+			decoded, err := jpeg.Decode(bytes.NewReader(encoded.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+
+			blend := func(source, backdrop uint8) uint8 {
+				return uint8((int(source)*int(alpha) + int(backdrop)*(255-int(alpha)) + 127) / 255)
+			}
+			want := color.RGBA{
+				R: blend(foreground.R, background.R),
+				G: blend(foreground.G, background.G),
+				B: blend(foreground.B, background.B),
+				A: 255,
+			}
+			got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+			if got.A != 255 || abs(int(got.R)-int(want.R)) > 4 ||
+				abs(int(got.G)-int(want.G)) > 4 || abs(int(got.B)-int(want.B)) > 4 {
+				t.Fatalf("JPEG pixel = %+v; want composite %+v (tolerance 4)", got, want)
+			}
+		})
 	}
 }

@@ -6416,3 +6416,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: test added from the existing two-page imagemask transparency fixture; this GitHub-only session cannot execute Go tests. User-reported full-suite success applies to the prior HEAD, not this new test.
 - Status: regression coverage added; no production rendering behavior changed. JPEG output remains intentionally opaque; PNG/SVG/PDF retain alpha.
 - Next: use focused/full test results to assess whether JPEG flattening is correct for all page snapshots, then prioritize the next uncovered conversion contract.
+
+
+## Increment 4259 — exercise partial-alpha JPEG matte blending (2026-12-26)
+
+- [x] Extend raster encoder unit coverage beyond fully transparent pixels: test source alpha 0, 128, and 255 against a non-white opaque matte.
+- [x] Decode the JPEG and compare its center pixel with the mathematically expected source-over-matte result, using a small tolerance for lossy encoding.
+- [ ] Run gofmt, focused raster and render regressions, then the full Go suite.
+- Validation: regression source added; no Go test execution available in this GitHub-only session. The preceding user-reported full-suite pass predates increments 4258 and 4259.
+- Status: test-only coverage; JPEG encoder implementation unchanged.
+- Next: validate both new JPEG regression tests together; if green, move to a separate format-conversion contract.
