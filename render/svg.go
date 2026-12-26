@@ -738,7 +738,7 @@ func svgXMLAttribute(value string) (string, error) {
 	if err := xml.EscapeText(&escaped, []byte(value)); err != nil {
 		return "", err
 	}
-	return strings.ReplaceAll(escaped.String(), "\"", "&quot;"), nil
+	return strings.NewReplacer("\"", "&quot;", "\t", "&#x9;", "\n", "&#xA;", "\r", "&#xD;").Replace(escaped.String()), nil
 }
 
 func svgFontStyle(fontName string) (family, weight, style string) {

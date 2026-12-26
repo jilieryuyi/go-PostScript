@@ -1,3 +1,10 @@
+## Increment 4698 — preserve whitespace in SVG XML attributes (2026-12-27)
+
+- Extend `svgXMLAttribute` to encode tab, line-feed, and carriage-return characters as numeric XML character references, preventing XML attribute whitespace normalization from changing valid PostScript font names.
+- Strengthen `TestSVGXMLAttributeEscapesQuotesAndMarkup` with quote, markup, tab, LF, and CR characters and verify exact round-trip decoding through `encoding/xml`.
+- **Validation: pending.** The user reports `go test ./... -json -timeout=300s` passed on the parent revision; this follow-up requires a fresh run.
+- This GitHub editing session did not execute Go tests, `gofmt`, or `go vet ./...`.
+
 ## Increment 4697 — escape SVG font-family as an XML attribute (2026-12-27)
 
 - Add `svgXMLAttribute` so arbitrary PostScript font-family names are escaped for a double-quoted XML attribute, including embedded quotes as well as XML markup characters.

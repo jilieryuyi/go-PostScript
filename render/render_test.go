@@ -12722,7 +12722,7 @@ func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
 }
 
 func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
-	got, err := svgXMLAttribute("Custom\"Font & <Family>")
+	got, err := svgXMLAttribute("Custom\"Font & <Family>\tTab\nLine\rReturn")
 	if err != nil {
 		t.Fatalf("svgXMLAttribute: %v", err)
 	}
@@ -12734,7 +12734,7 @@ func TestSVGXMLAttributeEscapesQuotesAndMarkup(t *testing.T) {
 	if err := xml.Unmarshal([]byte(document), &parsed); err != nil {
 		t.Fatalf("escaped SVG font-family attribute is not well-formed XML: %v; %s", err, document)
 	}
-	if parsed.FontFamily != "Custom\"Font & <Family>" {
+	if parsed.FontFamily != "Custom\"Font & <Family>\tTab\nLine\rReturn" {
 		t.Fatalf("decoded font-family = %q; want original font name", parsed.FontFamily)
 	}
 }
