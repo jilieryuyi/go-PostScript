@@ -4036,5 +4036,5 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - The affine dashed EPS integration test parses SVG XML and inspects the actual red stroke path for multiple independent dash subpaths.
 - It also inspects PDF content operators after clipping and before stroke paint, requiring paired move/line dash runs and matching the SVG segment count.
-- This checks serialized vector geometry for the source fixture's non-zero dash phase, not just presence of clip, transform, or stroke operators.
+- This checks serialized vector segmentation for a source fixture that supplies a non-zero dash phase, not just presence of clip, transform, or stroke operators. Exact phase placement still needs rendered-reference comparison.
 - No production rendering code changed in this increment. Go test and vet execution remain pending in the GitHub editing environment.
