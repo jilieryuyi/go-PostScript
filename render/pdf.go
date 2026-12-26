@@ -2416,7 +2416,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	writtenObjects := make([]uint8, objectCount+1)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
-			if (writtenObjects[fontRef.object]&writtenFont != 0) {
+			if writtenObjects[fontRef.object]&writtenFont != 0 {
 				continue
 			}
 			writtenObjects[fontRef.object] |= writtenFont
@@ -2442,7 +2442,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 		}
 		for _, alpha := range resources[index].alphas {
-			if (writtenObjects[alpha.object]&writtenAlpha != 0) {
+			if writtenObjects[alpha.object]&writtenAlpha != 0 {
 				continue
 			}
 			writtenObjects[alpha.object] |= writtenAlpha
@@ -2451,7 +2451,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			writeObject(alpha.object, body)
 		}
 		for _, image := range resources[index].images {
-			if (writtenObjects[image.ObjectNumber]&writtenImage != 0) {
+			if writtenObjects[image.ObjectNumber]&writtenImage != 0 {
 				continue
 			}
 			writtenObjects[image.ObjectNumber] |= writtenImage
@@ -2469,7 +2469,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
-			if image.SoftMaskObjectNumber != 0 && (writtenObjects[image.SoftMaskObjectNumber]&writtenSoftMask == 0) {
+			if image.SoftMaskObjectNumber != 0 && writtenObjects[image.SoftMaskObjectNumber]&writtenSoftMask == 0 {
 				writtenObjects[image.SoftMaskObjectNumber] |= writtenSoftMask
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
 				if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
