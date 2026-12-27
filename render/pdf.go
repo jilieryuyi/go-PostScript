@@ -3560,6 +3560,11 @@ func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]by
 			if pixels.Pix[offset+3] != 255 && alpha == nil {
 				alpha = make([]byte, pixelCount)
 				for index := 0; index < alphaOffset; index++ {
+					if ctx != nil && index > 0 && index%4096 == 0 {
+						if err := ctx.Err(); err != nil {
+							return nil, nil, err
+						}
+					}
 					alpha[index] = 255
 				}
 			}
