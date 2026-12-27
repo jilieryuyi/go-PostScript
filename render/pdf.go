@@ -3368,7 +3368,7 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 			target, objectOK := parsePDFReferenceIntegerToken(tokenWindow[0])
 			generation, generationOK := parsePDFReferenceIntegerToken(tokenWindow[1])
 			if !objectOK || !generationOK {
-				continue
+				return fmt.Errorf("object %d contains an indirect reference with an invalid or overflowing integer operand: %w", number, ErrInvalidOptions)
 			}
 			// This writer emits a single, generation-zero object for every
 			// object number. A reference to another generation is therefore
