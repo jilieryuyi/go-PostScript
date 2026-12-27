@@ -1705,6 +1705,71 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		return count
 	}
+	isPDFTopLevelDictionaryKeyPosition := func(body []byte, target int) bool {
+		if target < 0 || target >= len(body) || body[target] != '/' {
+			return false
+		}
+		depth, arrayDepth := 0, 0
+		expectingKey := true
+		first := skipPDFTrivia(body, 0, len(body))
+		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
+			depth = 1
+		}
+		for index := 0; index < target; {
+			switch body[index] {
+			case 0, '\t', '\n', '\f', '\r', ' ':
+				index++
+			case '%':
+				for index < target && body[index] != '\n' && body[index] != '\r' { index++ }
+			case '(':
+				nesting := 1
+				index++
+				for index < target && nesting > 0 {
+					switch body[index] {
+					case '\\':
+						index++
+						if index < target && body[index] == '\r' && index+1 < target && body[index+1] == '\n' { index++ }
+					case '(': nesting++
+					case ')': nesting--
+					}
+					index++
+				}
+				if nesting > 0 { return false }
+				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+			case '<':
+				if index+1 < target && body[index+1] == '<' {
+					depth++; index += 2
+				} else {
+					index++
+					for index < target && body[index] != '>' { index++ }
+					if index >= target { return false }; index++
+					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				}
+			case '>':
+				if index+1 < target && body[index+1] == '>' {
+					depth--; index += 2
+					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				} else { index++ }
+			case '[': arrayDepth++; index++
+			case ']':
+				if arrayDepth > 0 { arrayDepth-- }; index++
+				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+			case '/':
+				index++
+				for index < target && !isPDFDelimiter(body[index]) { index++ }
+				if depth == 1 && arrayDepth == 0 {
+					if expectingKey { expectingKey = false } else { expectingKey = true }
+				}
+			default:
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					for index < target && !isPDFDelimiter(body[index]) { index++ }
+					expectingKey = true
+				} else { index++ }
+			}
+		}
+		return depth == 1 && arrayDepth == 0 && expectingKey
+	}
+
 	findPDFDictionaryKey := func(body []byte, key string) int {
 		for candidate := 0; candidate < len(body); candidate++ {
 			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
@@ -1722,6 +1787,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				continue
 			}
 			if !isPDFSyntaxPosition(body, candidate) {
+				continue
+			}
+			if !isPDFTopLevelDictionaryKeyPosition(body, candidate) {
 				continue
 			}
 			if countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
