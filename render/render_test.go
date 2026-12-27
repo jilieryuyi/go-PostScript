@@ -29859,8 +29859,8 @@ func TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 80 30
 /Helvetica findfont dup /Encoding get
-dup 66 /uni0301 put pop
-12 scalefont setfont 5 15 moveto (ABC) show
+dup 67 /uni0301 put pop
+12 scalefont setfont 5 15 moveto (ACB) show
 %%EOF
 `)
 
@@ -29906,13 +29906,13 @@ dup 66 /uni0301 put pop
 		t.Fatalf("PDF page count = %d; want 1", info.Pages)
 	}
 	for _, expected := range []string{
-		"/Differences [ 66 /uni0301 ]",
+		"/Differences [ 67 /uni0301 ]",
 		"<41> Tj",
-		"<42> Tj",
 		"<43> Tj",
+		"<42> Tj",
 		"<41> <0041>",
-		"<42> <0301>",
-		"<43> <0042>",
+		"<43> <0301>",
+		"<42> <0042>",
 		"5.000000 15.000000 Tm",
 		"13.004000 15.000000 Tm",
 	} {
@@ -29931,27 +29931,27 @@ func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
 	}{
 		{
 			name: "ashow",
-			show: "1 0 (ABC) ashow",
+			show: "1 0 (ACB) ashow",
 			want: []string{" 5 15)", " 14.004 15)", " 15.004 15)"},
 		},
 		{
 			name: "widthshow",
-			show: "1 0 66 (ABC) widthshow",
+			show: "1 0 67 (ACB) widthshow",
 			want: []string{" 5 15)", " 13.004 15)", " 14.004 15)"},
 		},
 		{
 			name: "xshow",
-			show: "(ABC) [1 2 3] xshow",
+			show: "(ACB) [1 2 3] xshow",
 			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
 		},
 		{
 			name: "yshow",
-			show: "(ABC) [1 2 3] yshow",
+			show: "(ACB) [1 2 3] yshow",
 			want: []string{" 5 15)", " 13.004 16)", " 13.004 18)"},
 		},
 		{
 			name: "xyshow",
-			show: "(ABC) [1 0 2 0 3 0] xyshow",
+			show: "(ACB) [1 0 2 0 3 0] xyshow",
 			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
 		},
 	}
@@ -29959,7 +29959,7 @@ func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n" +
-				"/Helvetica findfont dup /Encoding get dup 66 /uni0301 put pop " +
+				"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop " +
 				"12 scalefont setfont 5 15 moveto " + test.show + "\n%%EOF\n")
 			var output bytes.Buffer
 			if _, err := RenderSVG(source, &output, Options{}); err != nil {
