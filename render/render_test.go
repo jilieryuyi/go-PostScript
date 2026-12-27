@@ -10778,6 +10778,30 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("page dictionary with a nested dictionary /Type key was rejected: %v", err)
 	}
 
+	nestedFontCategory, nestedFontCategoryOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom << /Font << /Decoy 99 0 R >> >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedFontCategory, nestedFontCategoryOffsets, resources, len(nestedFontCategory)); err != nil {
+		t.Fatalf("nested /Font key was mistaken for a page resource category: %v", err)
+	}
+
+	duplicateFontCategory, duplicateFontCategoryOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Font << /F2 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(duplicateFontCategory, duplicateFontCategoryOffsets, resources, len(duplicateFontCategory)); err == nil {
+		t.Fatal("page resource dictionary with duplicate top-level /Font categories was accepted")
+	}
+
+	duplicateFontName, duplicateFontNameOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(duplicateFontName, duplicateFontNameOffsets, resources, len(duplicateFontName)); err == nil {
+		t.Fatal("page /Font dictionary with a duplicate resource name was accepted")
+	}
+
 	badParent, badParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 1 0 R")
 	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
 		t.Fatal("page with an incorrect /Parent reference was accepted")
