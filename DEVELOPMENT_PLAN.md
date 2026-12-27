@@ -19,7 +19,8 @@
 - [x] Extend each soft-mask reuse benchmark case to report serialized image XObject count as `Image-XObjects/op`.
 - [x] Report serialized DeviceGray soft-mask XObject count as `SoftMask-XObjects/op`, alongside PDF bytes, allocations, and input throughput.
 - [x] Project owner reports `go test ./... -json -timeout=300s` passing after the benchmark metrics change.
-- [ ] Run `go test ./render -run '^
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measured resource counts and performance.
+- **Status: TESTED (owner-reported full suite); benchmark measurements pending.**
 
 ## Increment 5108 — keep raster resources dimension-specific
 
