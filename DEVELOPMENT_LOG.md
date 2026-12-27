@@ -1,3 +1,12 @@
+## Increment 4890 — preserve even-odd clipping holes across backends
+
+- [x] Add an EPS integration fixture with two same-direction nested contours and apply PostScript `eoclip`.
+- [x] Verify PNG paints the outer ring, leaves the inner hole transparent, and excludes the exterior.
+- [x] Verify SVG serializes the `evenodd` clip rule.
+- [x] Verify PDF uses the even-odd clipping operator `W*`.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSEvenOddClipHoleAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the complete test suite passed on the immediately preceding HEAD; this new regression has not yet been executed.
+
 ## Increment 4889 — nested rectangular clipping across backends
 
 - [x] Add an EPS integration fixture with two sequential `rectclip` operations whose intersection is smaller than either input region.
