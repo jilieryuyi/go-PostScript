@@ -1,3 +1,12 @@
+## Increment 4829 — verify escaped names in page resource dictionaries
+
+- [x] Add an integration regression for escaped top-level `/Resources` and nested `/Font` keys.
+- [x] Exercise the resource-object validator with escaped dictionary category names, not only page-tree keys.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4828).
+- [ ] Run focused PDF resource validation tests, full Go tests, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / ADDITIONAL VALIDATION PENDING.** The starting revision's full-suite pass is user-reported; this new regression has not been independently executed.
+- **Rationale:** Escaped-name support must be consistent in resource dictionaries as well as catalog and page-tree dictionaries. A regression at the resource validator boundary checks the full extraction and validation path.
+
 ## Increment 4828 — decode escaped PDF dictionary names
 
 - [x] Decode `#xx` escapes when comparing PDF dictionary keys.
