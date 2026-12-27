@@ -11009,6 +11009,22 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page resource dictionary with a stray single closing angle bracket was accepted")
 	}
 
+	unterminatedResourceArray, unterminatedResourceArrayOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom [1 2",
+	)
+	if err := validatePDFResourceObjectTypes(unterminatedResourceArray, unterminatedResourceArrayOffsets, resources, len(unterminatedResourceArray)); err == nil {
+		t.Fatal("page resource dictionary with an unterminated array was accepted")
+	}
+
+	unmatchedResourceArrayClose, unmatchedResourceArrayCloseOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> ]",
+	)
+	if err := validatePDFResourceObjectTypes(unmatchedResourceArrayClose, unmatchedResourceArrayCloseOffsets, resources, len(unmatchedResourceArrayClose)); err == nil {
+		t.Fatal("page resource dictionary with an unmatched array closer was accepted")
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
