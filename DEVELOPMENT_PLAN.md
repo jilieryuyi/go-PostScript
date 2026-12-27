@@ -1,3 +1,12 @@
+## Increment 5124 — nested clipping and font-encoding restoration
+
+- [x] Save a base font, then establish a distinct outer font with a custom encoding and clipping region.
+- [x] Add an inner font and clipping region, restore once, and verify the outer font/encoding and clip are active.
+- [x] Restore again and verify the base font and unclipped device region are active.
+- [x] Assert raster pixels inside and outside each restored clip boundary.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5123 — graphics-state stack boundaries and underflow safety
 
 - [x] Verify graphics-state depth through nested Save/Restore transitions (0 → 1 → 2 → 1 → 0).
