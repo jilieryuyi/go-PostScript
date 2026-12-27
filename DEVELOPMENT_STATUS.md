@@ -1,3 +1,11 @@
+## Increment 5114 — PostScript currentrgbcolor and currentgray
+
+- Added current-fill RGB extraction and weighted gray conversion using the PostScript 0.3/0.59/0.11 coefficients.
+- Registered `currentrgbcolor` (three real operands, red/green/blue order) and `currentgray` (one real operand).
+- Added graphics and VM source tests covering primary colors, quantized gray, result order, and stack depth.
+- **Validation:** the owner-reported full-suite pass preceded this increment; exact-revision validation is pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5113 — PostScript currenthsbcolor support
 
 - Added `graphics.State.CurrentHSBColor` to convert the current fill color from its stored 8-bit RGB representation into normalized hue, saturation, and brightness. Achromatic colors return hue zero; black returns all zeroes.
