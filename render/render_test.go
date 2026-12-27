@@ -30624,3 +30624,45 @@ func TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators(t *testing.T)
 		})
 	}
 }
+
+// TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs verifies a .notdef
+// byte does not erase valid neighboring PDF extraction mappings or acquire
+// an invented Unicode value of its own.
+func TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 66 /.notdef put pop
+12 scalefont setfont 5 20 moveto (ABC) show
+%%EOF
+`)
+
+	var pdfOutput bytes.Buffer
+	info, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF mixed .notdef and Unicode glyphs: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := pdfOutput.String()
+	for _, fragment := range []string{
+		"/Differences [ 66 /.notdef ]",
+		"<414243> Tj",
+		"<41> <0041>",
+		"<43> <0043>",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF mixed .notdef output missing %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Contains(pdf, "<42> <0000>") || strings.Contains(pdf, "<42> <0042>") {
+		t.Fatalf("PDF invented a Unicode mapping for .notdef byte 0x42: %s", pdf)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); !errors.Is(err, ErrUnsupportedGlyph) {
+		t.Fatalf("RenderSVG mixed .notdef text error = %v; want ErrUnsupportedGlyph", err)
+	} else if !strings.Contains(err.Error(), "Helvetica") || !strings.Contains(err.Error(), ".notdef") {
+		t.Fatalf("RenderSVG .notdef error lacks font/glyph context: %v", err)
+	}
+}
