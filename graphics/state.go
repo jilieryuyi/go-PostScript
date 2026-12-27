@@ -873,14 +873,26 @@ func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoi
 			candidates:=outgoing[edge.to]
 			best,bestRank:=-1,5
 			incoming:=direction(edge)
+			// At a diagonal-only contact, the turn that preserves each
+			// component depends on which pair of opposite cells is occupied.
+			// Prefer right at a NW/SE contact and left at a SW/NE contact.
+			vertex := edge.to
+			preferredTurn := 1
+			northWestSouthEast := ink(6-vertex.y, vertex.x-1) && ink(7-vertex.y, vertex.x)
+			southWestNorthEast := ink(7-vertex.y, vertex.x-1) && ink(6-vertex.y, vertex.x)
+			if northWestSouthEast {
+				preferredTurn = 3
+			} else if southWestNorthEast {
+				preferredTurn = 1
+			}
 			for _,candidate:=range candidates {
 				// Distinct contours may share a diagonal vertex. Close only when
 				// traversal selects the exact first directed edge, not just its
 				// starting coordinate.
 				if used[candidate] && candidate != first { continue }
 				turn:=(direction(edges[candidate])-incoming+4)%4
-				rank:=1
-				switch turn { case 1:rank=0; case 0:rank=1; case 3:rank=2; case 2:rank=3 }
+				rank:=2
+				switch turn { case preferredTurn:rank=0; case 0:rank=1; case 2:rank=3 }
 				if rank<bestRank { best,bestRank=candidate,rank }
 			}
 			if best<0 { break }
