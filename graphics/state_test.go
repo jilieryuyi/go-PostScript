@@ -2704,6 +2704,31 @@ func TestAShowAppliesCharacterDisplacementBetweenGlyphs(t *testing.T) {
 	}
 }
 
+func TestAWidthShowCombinesUniformAndSelectedCharacterSpacing(t *testing.T) {
+	surface, err := raster.NewSurface(80, 48)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(10, 20); err != nil { t.Fatal(err) }
+	if err := state.AWidthShow([]byte("ABA"), 2, 1, 'A', 3, 4); err != nil { t.Fatal(err) }
+	operations := state.TextOperations()
+	want := []Point{{X: 10, Y: 20}, {X: 21.67, Y: 25}, {X: 31.34, Y: 29}}
+	if len(operations) != len(want) { t.Fatalf("awidthshow operations = %+v; want %d glyphs", operations, len(want)) }
+	for i := range want {
+		if math.Abs(operations[i].Origin.X-want[i].X) > 1e-9 || math.Abs(operations[i].Origin.Y-want[i].Y) > 1e-9 {
+			t.Errorf("glyph %d origin = %+v; want %+v", i, operations[i].Origin, want[i])
+		}
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-43.01) > 1e-9 || math.Abs(position.Y-34) > 1e-9 {
+		t.Fatalf("awidthshow final position = %+v; want (43.01,34)", position)
+	}
+}
+
 func TestSpacingShowRejectsOverflowBeforePainting(t *testing.T) {
 	tests := []struct {
 		name string
