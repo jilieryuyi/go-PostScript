@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(-operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -830,10 +830,14 @@ func svgFormatFloat(value float64) string {
 // components. The underlying formatter preserves meaningful sub-nanounit
 // values, so trimming only removes zeros introduced by fixed precision.
 func svgFormatTextFloat(value float64) string {
-	// Normalize both signs of exact zero. Affine composition can produce
-	// negative zero, which is numerically equivalent but destabilizes SVG
-	// serialization and precision-sensitive regression output.
+	// Preserve the sign of exact zero: it records the orientation of
+	// transformed basis vectors (for example, the SVG glyph-space Y axis).
+	// Returning fixed precision also prevents trimming "-0" into an
+	// ambiguous representation.
 	if value == 0 {
+		if math.Signbit(value) {
+			return "-0.000000000"
+		}
 		return "0.000000000"
 	}
 	formatted := svgFormatFloat(value)
