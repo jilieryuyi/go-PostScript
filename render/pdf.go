@@ -280,6 +280,12 @@ type pdfFontResourceShareKey struct {
 	toUnicodeDigest  [32]byte
 }
 
+type pdfSharedFontIndexEntry struct {
+	object          int
+	toUnicodeObject int
+	toUnicode       []byte
+}
+
 type pdfToUnicodeReference struct {
 	object  int
 	payload []byte
@@ -3978,7 +3984,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 	imageObjects := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[[32]byte]pdfSoftMaskReference)
 	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
-	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
+	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
 	// across otherwise distinct font dictionaries when their exact payloads
 	// match; the digest is only a bucket key, never an equality proof.
@@ -4031,7 +4037,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			key := pdfFontResourceSerializationKey(font)
 			digest := sha256.Sum256(font.ToUnicode)
 			shareKey := pdfFontResourceShareKey{serializationKey: key, toUnicodeDigest: digest}
-			var existing pdfFontReference
+			var existing pdfSharedFontIndexEntry
 			shared := false
 			for candidateIndex, candidate := range sharedFonts[shareKey] {
 				if candidateIndex > 0 && candidateIndex&63 == 0 && ctx != nil {
@@ -4049,8 +4055,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			}
 			if shared {
 				font.ToUnicodeObjectNumber = existing.toUnicodeObject
-				resources[pageIndex].fonts = append(resources[pageIndex].fonts, existing)
-				resources[pageIndex].fonts[len(resources[pageIndex].fonts)-1].name = name
+				resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{
+					name: name, baseFont: font.BaseFont, encoding: font.Encoding, encodingSet: font.EncodingSet,
+					object: existing.object, toUnicodeObject: existing.toUnicodeObject,
+					serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
+				})
 				continue
 			}
 			fontObject := nextObject
@@ -4086,7 +4095,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
 				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
 			}
-			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
+			sharedFonts[shareKey] = append(sharedFonts[shareKey], pdfSharedFontIndexEntry{
+				object: fontRef.object, toUnicodeObject: fontRef.toUnicodeObject, toUnicode: font.ToUnicode,
+			})
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
 		resources[pageIndex].alphas, tokenErr = appendPDFAlphaReferencesContext(
