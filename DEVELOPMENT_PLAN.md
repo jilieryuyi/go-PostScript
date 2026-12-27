@@ -1,3 +1,11 @@
+## Increment 5007 — reduce SVG text-run allocation overhead
+
+- [x] Iterate PostScript text bytes directly from the immutable source string instead of allocating a duplicate `[]byte` slice.
+- [x] Preallocate the SVG glyph-run slice to the maximum possible run count (one per source byte); preserve per-byte glyph-name lookup, multi-scalar glyph grouping, advance calculations, and cancellation checks.
+- [x] Keep the production change confined to SVG text-run construction; no font mapping or output semantics changed.
+- [ ] Run gofmt, focused SVG text-run/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / VALIDATION PENDING.** The user reported the full test suite passed before this increment; that result is a baseline, not verification of this new commit.
+
 ## Increment 5006 — fix PDF output-limit test compilation
 
 - [x] Convert `fullLength / 2` explicitly to `int64` when initializing `pdfOutputBuffer.limit`; keep the production field type and production implementation unchanged.
