@@ -12147,6 +12147,53 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page with duplicate image resource names was accepted")
 	}
 
+	imageSampleShapeCases := []struct {
+		name   string
+		mutate func([]pdfVectorPageResources)
+	}{
+		{
+			name: "zero width",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].Width = 0
+			},
+		},
+		{
+			name: "negative height",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].Height = -1
+			},
+		},
+		{
+			name: "RGB sample count mismatch",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].RGB = items[0].images[0].RGB[:len(items[0].images[0].RGB)-1]
+			},
+		},
+		{
+			name: "gray sample count mismatch",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].ColorSpace = graphics.ImageColorSpaceGray
+				items[0].images[0].Gray = nil
+			},
+		},
+		{
+			name: "alpha sample count mismatch",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].Alpha = []byte{1, 2}
+			},
+		},
+	}
+	for _, testCase := range imageSampleShapeCases {
+		t.Run("image sample shape "+testCase.name, func(t *testing.T) {
+			mutatedResources := append([]pdfVectorPageResources(nil), resources...)
+			mutatedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
+			testCase.mutate(mutatedResources)
+			if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, mutatedResources, output.Len()); err == nil {
+				t.Fatalf("invalid image sample shape was accepted")
+			}
+		})
+	}
+
 	crossRoleCases := []struct {
 		name   string
 		mutate func([]pdfVectorPageResources)
