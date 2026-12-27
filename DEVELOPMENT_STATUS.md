@@ -1,3 +1,10 @@
+## Increment 5094
+
+- Added a three-page vector-PDF regression proving identical alpha planes are serialized as one canonical DeviceGray soft-mask object across distinct RGB images, while different alpha planes remain separate.
+- Verified object references, image-XObject counts, DeviceGray dictionaries, and decoded compressed alpha samples in the regression.
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on exact main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
 ## Increment 5060
 
 - `pdfSharedFontIndexEntry` now retains only font and ToUnicode object numbers; payload comparison resolves the canonical bytes from `fontObjects`.
