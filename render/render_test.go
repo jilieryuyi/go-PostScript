@@ -28130,6 +28130,53 @@ func (w *svgPNGFailAfterWriter) Write(data []byte) (int, error) {
 	return n, err
 }
 
+
+func TestWriteSVGPNGDataURIPropagatesMidstreamShortWrites(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 64, 64))
+	for y := 0; y < 64; y++ {
+		for x := 0; x < 64; x++ {
+			pixels.SetNRGBA(x, y, color.NRGBA{
+				R: uint8(x * 7), G: uint8(y * 11), B: uint8(x + y*3), A: uint8(x*y + 1),
+			})
+		}
+	}
+
+	const prefix = `href="data:image/png;base64,`
+	writer := &svgPNGShortAfterWriter{remaining: len(prefix) + 19}
+	err := writeSVGPNGDataURI(writer, pixels)
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("writeSVGPNGDataURI() error = %v; want %v", err, io.ErrShortWrite)
+	}
+	if !strings.HasPrefix(writer.output.String(), prefix) {
+		t.Fatalf("partial SVG PNG output does not contain data URI prefix: %q", writer.output.String())
+	}
+	if writer.output.Len() != len(prefix)+19 {
+		t.Fatalf("partial SVG PNG output length = %d; want %d", writer.output.Len(), len(prefix)+19)
+	}
+	if strings.HasSuffix(writer.output.String(), `"`) {
+		t.Fatal("short SVG PNG write unexpectedly contains its closing quote")
+	}
+}
+
+type svgPNGShortAfterWriter struct {
+	output    bytes.Buffer
+	remaining int
+}
+
+func (w *svgPNGShortAfterWriter) Write(data []byte) (int, error) {
+	if w.remaining <= 0 {
+		return 0, nil
+	}
+	if len(data) > w.remaining {
+		n, _ := w.output.Write(data[:w.remaining])
+		w.remaining -= n
+		return n, nil
+	}
+	n, err := w.output.Write(data)
+	w.remaining -= n
+	return n, err
+}
+
 func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 	pixels := image.NewNRGBA(image.Rect(0, 0, 2, 1))
 	pixels.SetNRGBA(0, 0, color.NRGBA{R: 240, G: 30, B: 60, A: 255})
