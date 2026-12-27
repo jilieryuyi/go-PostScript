@@ -32454,6 +32454,29 @@ func TestRenderEPSCharPathCombiningMarksReachRasterAndVectorPaintBackends(t *tes
 	}
 }
 
+func TestPDFUnpremultiplyRGBAUsesNearestRounding(t *testing.T) {
+	tests := []struct {
+		name       string
+		channel    byte
+		alpha      byte
+		want       byte
+	}{
+		{name: "zero alpha", channel: 0, alpha: 0, want: 0},
+		{name: "opaque", channel: 37, alpha: 255, want: 37},
+		{name: "halfway rounds up", channel: 32, alpha: 64, want: 128},
+		{name: "fraction rounds to nearest", channel: 31, alpha: 64, want: 124},
+		{name: "small alpha", channel: 1, alpha: 2, want: 128},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, _, _ := pdfUnpremultiplyRGBA(tt.channel, 0, 0, tt.alpha)
+			if got != tt.want {
+				t.Fatalf("unpremultiplied channel = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
 	source.SetRGBA(0, 0, color.RGBA{R: 64, A: 128})
