@@ -10871,3 +10871,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a VM-level regression proving callers can match both `ErrInvalidFont` and `graphics.ErrUnsupportedFontMetrics`, while failed `show` leaves operands and text operations unchanged.
 - The original render tests continue to assert `errors.Is` directly; no string matching or weakened assertions were introduced.
 - Full test execution for this revision remains pending.
+
+## 2026-12-27 — Increment 4966: repair font test setup and isolate Zapf round-trip
+
+- The unknown-font integration fixture used `/UnbundledPostScriptFont findfont`, but the VM intentionally limits `findfont` to registered Core 14 and known aliases. The test therefore failed at font lookup before reaching the intended unsupported-metrics behavior. Replaced it with a PostScript dictionary font carrying a custom FontName and FontMatrix, which the existing `setfont` path accepts.
+- Added a VM-level regression using the same ZapfDingbats `findfont/scalefont/setfont/show` sequence as the render test, checking both the retained `a1` glyph name and its scaled 974-unit AFM advance.
+- The reported ZapfDingbats failure has not yet been proven fixed. Exact-revision test execution remains pending; if the VM regression fails, the font dictionary encoding round-trip is the next point to isolate.
