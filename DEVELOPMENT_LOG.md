@@ -18748,3 +18748,11 @@ The initial inventory note overstated the object package production-file count. 
 - Cloned both mapping tables per subtest to prevent cross-case mutation.
 - The user's reported full-suite pass predates Increment 4915/4916 and is not treated as validation of these commits.
 - gofmt, focused test, full suite, and go vet remain pending because Go tooling is unavailable in the connected GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4951: broaden decomposed Latin AFM metric regression
+
+- Added one table-driven graphics regression covering all 12 Courier, Helvetica, and Times Core 14 faces.
+- Each face checks uppercase A acute and lowercase e acute: a decomposed `uniXXXX0301` glyph must retain the same nominal advance as its explicit precomposed Adobe glyph (`Aacute` / `eacute`).
+- Reused `graphics/state_test.go`; no test-file proliferation and no production behavior change.
+- Validation is pending on this exact commit. The user's prior full-suite pass predates this added regression; the GitHub editing connector cannot run `gofmt`, `go test`, or `go vet`.
