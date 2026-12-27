@@ -1,3 +1,11 @@
+## Increment 5126 — nested clip geometry snapshot isolation (2026-12-28)
+
+- Added a two-level Save/Restore regression using a clip region with flattened points and a native cubic segment.
+- Mutated nested point slices, both Bézier control points, and segment endpoints between saves/restores to verify deep-copy boundaries.
+- Verified inner restore recovers the outer modified snapshot, outer restore recovers the untouched original, and mutations to the popped saved frame cannot affect restored live state.
+- **Validation:** user reports the preceding full suite passed. This increment's test, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5125 — mutable graphics-state snapshot isolation (2026-12-28)
 
 - Added a regression that mutates caller-owned dash slices after SetDash, snapshots returned by Dash, caller-side font values, and values returned by CurrentFont.
