@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4849: preserve cancellation during PDF stream sample validation
+
+- Replaced non-cancellable full-buffer comparisons for ToUnicode stream payloads, decoded image samples, and decoded soft-mask samples with `pdfBytesEqualContext`.
+- Propagated context cancellation/deadline errors from interrupted Flate decoding instead of wrapping them as `ErrInvalidOptions`.
+- Added periodic context checks to the potentially long first-mismatch diagnostic scan for image samples.
+- Added a regression proving cancellation is observed before a deliberately late payload mismatch.
+- **Validation pending:** this GitHub-only editing pass did not run gofmt, focused tests, full tests, or vet.
+
 ## 2026-12-27 — Increment 4848: preserve cancellation precedence in payload comparisons
 
 - Fixed an edge case in `pdfBytesEqualContext`: it previously returned immediately for unequal payload lengths without first observing an already-cancelled context.
