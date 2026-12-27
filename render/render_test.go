@@ -12291,6 +12291,23 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badPageCount, badPageCountOffsets, resources, len(badPageCount)); err == nil {
 		t.Fatal("page tree with an incorrect /Count was accepted")
 	}
+
+	for _, malformedCount := range []struct {
+		name  string
+		value string
+	}{
+		{name: "adjacent keyword", value: "/Count 1junk"},
+		{name: "decimal number", value: "/Count 1.0"},
+		{name: "signed integer", value: "/Count +1"},
+		{name: "missing integer", value: "/Count /One"},
+	} {
+		t.Run("page tree malformed Count "+malformedCount.name, func(t *testing.T) {
+			pdf, offsets := mutatePageTree("/Count 1", malformedCount.value)
+			if err := validatePDFResourceObjectTypes(pdf, offsets, resources, len(pdf)); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("malformed page-tree /Count %q error = %v; want ErrInvalidOptions", malformedCount.value, err)
+			}
+		})
+	}
 	duplicatePageCount, duplicatePageCountOffsets := mutatePageTree("/Count 1", "/Count 1 /Count 1")
 	if err := validatePDFResourceObjectTypes(duplicatePageCount, duplicatePageCountOffsets, resources, len(duplicatePageCount)); err == nil {
 		t.Fatal("page tree with duplicate /Count keys was accepted")
