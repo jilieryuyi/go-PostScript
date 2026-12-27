@@ -13494,3 +13494,9 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Update the unknown-font regression to use a genuinely unsupported font name rather than Symbol, which is now supported.
 - [ ] Run gofmt, focused graphics/render tests, and the full Go test suite on this increment.
 - **Status: IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED / VALIDATION PENDING.** The user's reported all-pass result applies to the parent revision.
+
+## Increment 4964 validation context (2026-12-27)
+
+- The user reported `go test ./... -json -timeout=300s` passed completely on the parent revision (Increment 4963).
+- Increment 4964 adds new Symbol/ZapfDingbats metrics and vector-backend tests after that report; those changes require their own gofmt and test run.
+- **Status: PARENT REVISION TESTS REPORTED PASS / CURRENT INCREMENT VALIDATION PENDING.**
