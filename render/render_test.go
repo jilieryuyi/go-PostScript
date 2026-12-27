@@ -10505,6 +10505,30 @@ func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
 	}
 }
 
+func TestPDFContentTokensIgnoreArrayOperands(t *testing.T) {
+	content := []byte(\`[ /Ghost Do /Ghost 12 Tf /GS999 gs [ /Nested Do ] << /Property (literal ] /Hidden Do (nested) \) text) /Hex <5D> >> % ] /Comment Do
+] /Im1 Do /F1 12 Tf /GS128 gs\`)
+	want := []string{"/Im1", "Do", "/F1", "12", "Tf", "/GS128", "gs"}
+	got := pdfContentTokens(content)
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+	if err := validatePDFImageReferences(content, []pdfImageResource{{Name: "Im1"}}); err != nil {
+		t.Fatalf("array operands were treated as image operations: %v", err)
+	}
+	if err := validatePDFFontReferences(content, map[string]pdfFontResource{"F1": {}}); err != nil {
+		t.Fatalf("array operands were treated as font operations: %v", err)
+	}
+	if err := validatePDFAlphaReferences(content); err != nil {
+		t.Fatalf("array operands were treated as ExtGState operations: %v", err)
+	}
+}
+
 func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
 	if err := validatePDFImageReferences([]byte("/Im#31 Do"), []pdfImageResource{{Name: "Im1"}}); err != nil {
 		t.Fatalf("escaped image resource name was rejected: %v", err)
