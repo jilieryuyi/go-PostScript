@@ -1,10 +1,18 @@
+## Increment 4997 — correct encoding-difference regression fixture
+
+- [x] Correct the cross-page encoding-isolation test fixture to start from a complete StandardEncoding vector before overriding a nonstandard code.
+- [x] Assert the emitted Differences entries at code 66, where the two fixture glyph names intentionally differ from the base encoding.
+- [x] Preserve the assertion that the two page resources resolve to distinct font objects.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The reported failure was caused by an invalid test fixture that treated zero-value encoding slots as intentional glyph mappings; production PDF serialization was not changed in this increment.
+
 ## Increment 4996 — cover PDF font sharing with absent ToUnicode streams
 
 - [x] Add a three-page integration regression: two identical fonts without ToUnicode must share one font object, while an otherwise identical font with a CMap must remain separate.
 - [x] Verify unmapped fonts do not acquire a dangling or zero-valued ToUnicode reference.
 - [x] Verify the mapped font points to a distinct, nonzero CMap object containing the expected payload.
 - [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4995, before this increment.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The subsequent user-reported failure was in the Increment 4995 encoding-vector assertion; Increment 4996 has not been independently validated.
 
 ## Increment 4995 — isolate cross-page fonts with distinct encoding vectors
 
