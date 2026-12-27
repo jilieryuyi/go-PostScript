@@ -1,9 +1,9 @@
 package render
 
 import (
-	"image/color"
 	"errors"
 	"fmt"
+	"image/color"
 	"io"
 
 	"github.com/jilieryuyi/go-PostScript/document"
