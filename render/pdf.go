@@ -5133,11 +5133,11 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	}
 	pageResources.images = images
 	validationResources := []pdfVectorPageResources{pageResources}
-	if err := validatePDFWrittenObjectsContext(ctx, output.Bytes(), offsets); err != nil {
+	if err := validatePDFWrittenObjectsContext(nil, output.Bytes(), offsets); err != nil {
 		return nil, err
 	}
 	xrefOffset := output.Len()
-	if err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFObjectReferencesContext(nil, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, err
 	}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, validationResources, xrefOffset); err != nil {
@@ -5146,7 +5146,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
-	if err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFCrossReferenceContext(nil, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, err
 	}
 	return output.Bytes(), nil
