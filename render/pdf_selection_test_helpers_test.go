@@ -124,3 +124,18 @@ func TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects(t *testing
 		t.Fatalf("validatePDFWrittenObjects wrapper rejected valid out-of-order objects: %v", err)
 	}
 }
+
+func TestPDFObjectReferenceExtentsAllowZeroBasedFragments(t *testing.T) {
+	objects, err := pdfObjectReferenceExtents([]int{0, 0, 40, 80}, 120)
+	if err != nil {
+		t.Fatalf("pdfObjectReferenceExtents rejected a zero-based object fragment: %v", err)
+	}
+	if len(objects) != 3 || objects[0] != (pdfObjectExtent{number: 1, offset: 0}) ||
+		objects[1] != (pdfObjectExtent{number: 2, offset: 40}) ||
+		objects[2] != (pdfObjectExtent{number: 3, offset: 80}) {
+		t.Fatalf("unexpected zero-based reference extents: %+v", objects)
+	}
+	if _, err := pdfObjectExtents([]int{0, 0, 40, 80}, 120); err == nil {
+		t.Fatal("pdfObjectExtents accepted a zero offset for a complete serialized PDF")
+	}
+}
