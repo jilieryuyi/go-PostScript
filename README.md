@@ -608,3 +608,5 @@ Glyph-name Unicode extraction additionally covers common mathematical operators 
 Glyph-name decoding also covers logical operators, quantifiers, and directional arrow symbols, with cross-format SVG/PDF regression coverage.
 
 Mathematical glyph-name decoding includes gradient (nabla) and suchthat (contains-as-member), with EPS-to-SVG/PDF regressions.
+
+Mathematical glyph-name decoding also supports nabla and the subset/superset family, including negated and equality variants, with SVG/PDF regression coverage.
