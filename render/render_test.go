@@ -25334,6 +25334,29 @@ func payloadForDecodeFixture(name string, payload []byte) []byte {
 	return payload
 }
 
+func TestDecodePDFFlateSamplesContextStopsDuringExpansion(t *testing.T) {
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	payload := bytes.Repeat([]byte("pdf-flate-validation-"), 1<<15)
+	if _, err := writer.Write(payload); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	decoded, err := decodePDFFlateSamplesContext(ctx, compressed.Bytes(), len(payload))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Flate sample decode error = %v; want context.Canceled", err)
+	}
+	if decoded != nil {
+		t.Fatalf("canceled Flate decode returned %d bytes", len(decoded))
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation during decompression", ctx.checks)
+	}
+}
+
 func TestValidatePDFImageResourcesRejectsInvalidSampleLayouts(t *testing.T) {
 	validRGB := pdfImageResource{
 		Name: "ImRGB", Width: 2, Height: 1,
