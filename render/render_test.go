@@ -33673,7 +33673,7 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ff
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			_, _, state, err := renderWithState(tc.source, Options{Width: 12, Height: 12})
+			surface, _, state, err := renderWithState(tc.source, Options{Width: 12, Height: 12})
 			if err != nil {
 				t.Fatalf("renderWithState: %v", err)
 			}
@@ -33694,10 +33694,23 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ff
 				minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
 				minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
 			}
-			wide := maxX-minX > maxY-minY
-			if wide != tc.wantWide {
-				t.Fatalf("device image extents = %.2fx%.2f, want wide=%v", maxX-minX, maxY-minY, tc.wantWide)
+			if tc.wantWide {
+				if math.Abs(matrix.A) <= math.Abs(matrix.B) || math.Abs(matrix.D) <= math.Abs(matrix.C) {
+					t.Fatalf("unrotated image axes are not aligned with device axes: %+v", matrix)
+				}
+			} else if math.Abs(matrix.B) <= math.Abs(matrix.A) || math.Abs(matrix.C) <= math.Abs(matrix.D) {
+				t.Fatalf("rotated image axes did not swap device orientation: %+v", matrix)
 			}
+			if maxX <= minX || maxY <= minY {
+				t.Fatalf("image has empty device extents: %.2fx%.2f", maxX-minX, maxY-minY)
+			}
+			painted := 0
+			for y := surface.RGBA().Bounds().Min.Y; y < surface.RGBA().Bounds().Max.Y; y++ {
+				for x := surface.RGBA().Bounds().Min.X; x < surface.RGBA().Bounds().Max.X; x++ {
+					if surface.RGBA().RGBAAt(x, y).A != 0 { painted++ }
+				}
+			}
+			if painted == 0 { t.Fatal("rotated image produced no raster coverage") }
 			if got := operations[0].Pixels.Bounds().Size(); got.X != 3 || got.Y != 2 {
 				t.Fatalf("source raster bounds = %v, want 3x2", got)
 			}
@@ -33714,7 +33727,7 @@ func TestRenderShearedEPSImagePreservesRasterCoverage(t *testing.T) {
 [1 0 0.5 1 0 0] concat
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
-dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffffffff00> put image
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put image
 %%EOF
 `)
 	_, _, state, err := renderWithState(source, Options{Width: 12, Height: 8})
