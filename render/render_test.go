@@ -11480,6 +11480,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 	truncatedNameOffsets := []int{0, bytes.Index(truncatedNameEscape, []byte("1 0 obj")), bytes.Index(truncatedNameEscape, []byte("2 0 obj")), bytes.Index(truncatedNameEscape, []byte("3 0 obj"))}
 	validEscapedName := []byte("1 0 obj\n<< /A#20B 0 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	validEscapedNameOffsets := []int{0, bytes.Index(validEscapedName, []byte("1 0 obj")), bytes.Index(validEscapedName, []byte("2 0 obj")), bytes.Index(validEscapedName, []byte("3 0 obj"))}
+	escapedDelimiterName := []byte("1 0 obj\n<< /A#2FB#25C#5BD#5D#28E#29#7BF#7D 0 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	escapedDelimiterNameOffsets := []int{0, bytes.Index(escapedDelimiterName, []byte("1 0 obj")), bytes.Index(escapedDelimiterName, []byte("2 0 obj")), bytes.Index(escapedDelimiterName, []byte("3 0 obj"))}
 	nestedHexOffsets := []int{
 		0,
 		bytes.Index(nestedHexOpener, []byte("1 0 obj")),
@@ -11522,6 +11524,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "malformed name hex escape is rejected", output: malformedNameEscape, offsets: malformedNameOffsets, wantErr: true},
 		{name: "truncated name hex escape is rejected", output: truncatedNameEscape, offsets: truncatedNameOffsets, wantErr: true},
 		{name: "valid escaped name remains accepted", output: validEscapedName, offsets: validEscapedNameOffsets},
+		{name: "escaped PDF delimiters remain inside names", output: escapedDelimiterName, offsets: escapedDelimiterNameOffsets},
 		{name: "unterminated array is rejected", output: unterminatedArray, offsets: unterminatedArrayOffsets, wantErr: true},
 		{name: "unmatched array closer is rejected", output: unmatchedArrayCloser, offsets: unmatchedArrayOffsets, wantErr: true},
 		{name: "unterminated nested dictionary is rejected", output: unterminatedDictionary, offsets: unterminatedDictionaryOffsets, wantErr: true},
