@@ -1,3 +1,12 @@
+## Increment 4891 — mixed nonzero/even-odd clip order across backends
+
+- [x] Add both PostScript clipping sequences: `clip` then `eoclip`, and `eoclip` then `clip`.
+- [x] Verify PNG pixels for the retained overlap, the even-odd hole, and the excluded exterior in both sequences.
+- [x] Verify SVG chains both clip regions and retains their order and winding rules.
+- [x] Verify PDF preserves the corresponding `W`/`W*` operator order.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSMixedClipRuleOrderAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full suite passed on the prior HEAD; this new test has not yet been executed.
+
 ## Increment 4890 — preserve even-odd clipping holes across backends
 
 - [x] Add an EPS integration fixture with two same-direction nested contours and apply PostScript `eoclip`.
