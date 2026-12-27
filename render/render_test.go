@@ -3012,6 +3012,47 @@ func TestMultiPageBackendsEnforceCumulativeMaxOutputBytes(t *testing.T) {
 	}
 }
 
+func TestStreamingMultiPageBackendsEnforceCumulativeMaxOutputBytes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	options := Options{MaxOutputBytes: 1}
+	cases := []struct {
+		name string
+		render func(func(int, []byte) error) error
+	}{
+		{name: "PNG", render: func(deliver func(int, []byte) error) error {
+			_, err := RenderPNGPagesEach(source, options, deliver)
+			return err
+		}},
+		{name: "JPEG", render: func(deliver func(int, []byte) error) error {
+			_, err := RenderJPEGPagesEach(source, 90, color.White, options, deliver)
+			return err
+		}},
+		{name: "SVG", render: func(deliver func(int, []byte) error) error {
+			_, err := RenderSVGPagesEach(source, options, deliver)
+			return err
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			delivered := 0
+			err := tc.render(func(int, []byte) error {
+				delivered++
+				return nil
+			})
+			if !errors.Is(err, ErrOutputTooLarge) {
+				t.Fatalf("streaming render error = %v; want ErrOutputTooLarge", err)
+			}
+			if delivered != 0 {
+				t.Fatalf("delivered %d pages before rejecting one-byte budget; want 0", delivered)
+			}
+		})
+	}
+}
+
 func TestRenderOptionsRejectNegativeMaxOutputBytesBeforeParsing(t *testing.T) {
 	options := Options{MaxOutputBytes: -1}
 	malformed := []byte("%!PS-Adobe-3.0\nthis is not valid PostScript")
