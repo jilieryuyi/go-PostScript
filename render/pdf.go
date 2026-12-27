@@ -631,7 +631,8 @@ func skipPDFInlineImage(content []byte, start int) int {
 			} else {
 				index++
 			}
-			for candidate := index + 1; candidate+1 < len(content); candidate++ {
+			// The data may be empty; in that case EI begins immediately after the ID separator.
+			for candidate := index; candidate+1 < len(content); candidate++ {
 				if content[candidate] != 'E' || content[candidate+1] != 'I' {
 					continue
 				}
