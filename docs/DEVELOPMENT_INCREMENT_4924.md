@@ -10,6 +10,7 @@ The shared `skipPDFContentCompositeContext` scanner already tracked nested array
 - Make dangling literal-string escapes and unterminated nested literal strings return errors wrapping `ErrInvalidOptions`.
 - Validate hexadecimal string characters and reject nested openers and missing terminators.
 - Reject mismatched array/dictionary closers and unclosed composite operands.
+- Preserve the legacy integer-only skip helper contract by consuming the remaining input on malformed operands; context-aware tokenization still receives the detailed error.
 - Retain periodic context-cancellation checks during large scans.
 - Extend the existing PDF tokenizer test section in `render/render_test.go` with malformed nested dictionary/array strings and delimiter cases. Tests assert that malformed content yields no executable tokens.
 
