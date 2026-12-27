@@ -186,7 +186,7 @@ func renderSVGPageSelectionEach(data []byte, options Options, selection pageSele
 		if err != nil {
 			return err
 		}
-		encoded, err := renderSVGDocumentForPageAtScale(events, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
+		encoded, err := renderSVGDocumentForPageAtScaleContext(options.Context, events, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
 		if err != nil {
 			return err
 		}
@@ -340,11 +340,20 @@ func svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight 
 }
 
 func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
+	return renderSVGDocumentForPageAtScaleContext(nil, events, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds, pageBounds)
+}
+
+func renderSVGDocumentForPageAtScaleContext(ctx context.Context, events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
 	width, height, transform, err := svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds, pageBounds)
 	if err != nil {
 		return nil, err
 	}
-	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
+	var output strings.Builder
+	writer := svgContextWriter{ctx: ctx, writer: &output}
+	if err := writeSVGDocumentWithViewport(writer, events, width, height, transform, clipHeight); err != nil {
+		return nil, err
+	}
+	return []byte(output.String()), nil
 }
 
 func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) error {
