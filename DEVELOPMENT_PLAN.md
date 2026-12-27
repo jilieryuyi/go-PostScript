@@ -1,3 +1,12 @@
+## Increment 5139 — restore SVG text affine basis and sub-nanounit fidelity
+
+- [x] Reconcile the current failing SVG matrix output against the PostScript-to-SVG coordinate mapping: SVG flips the glyph-space Y input axis, so serialize the affine coefficients as `[A, B, -C, -D]`.
+- [x] Preserve the X/Y origin precision formatter and compact matrix-number formatting; do not round meaningful sub-nanounit values.
+- [x] Reuse the existing regression coverage for sub-nanounit matrix/origin values, CTM × FontMatrix composition, and scaled/sheared makefont text across SVG/PDF.
+- [ ] Run the three focused SVG regressions, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED; EXACT-REVISION VALIDATION PENDING.** The user-reported failures motivated this correction; this GitHub editing environment cannot execute Go tests.
+- **Production commit:** `769dbe98824b2e02de8c820c80e1de88d0b8fedc`.
+
 ## Increment 5138 — scaled and sheared makefont text parity
 
 - [x] Add a composite affine case combining non-uniform scaling, shear, and translation after `makefont`.
