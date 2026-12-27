@@ -1,3 +1,12 @@
+## Increment 5028 — recognize PDF indirect references as single dictionary values
+
+- [x] Parse object-number, generation-number, and `R` sequences as one dictionary value instead of three independent tokens.
+- [x] Permit PDF whitespace and comments between indirect-reference components.
+- [x] Preserve cancellation checks while scanning reference separators and tokens.
+- [x] Add valid-reference regressions, including comment-separated syntax, and reject an incomplete reference.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `64fd848` revision; the Increment 5028 changes require a fresh run.
+
 ## Increment 5027 — validate PDF composite dictionary key-value structure
 
 - [x] Track nested dictionary frames and require dictionary keys to be PDF name objects.
