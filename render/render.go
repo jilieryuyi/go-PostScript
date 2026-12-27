@@ -25,6 +25,7 @@ var (
 	// ErrUnsupportedGlyph reports text glyphs that cannot be represented as Unicode in SVG output.
 	ErrUnsupportedGlyph = errors.New("render: unsupported text glyph")
 	ErrInputTooLarge     = errors.New("render: input exceeds configured maximum size")
+	ErrTooManyPages      = errors.New("render: page count exceeds configured maximum")
 	// ErrUnsupportedImageOutput is retained for source compatibility; PDF image alpha is serialized with SMask resources.
 	ErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
 )
@@ -40,6 +41,8 @@ type Options struct {
 	Width                int
 	Height               int
 	MaxPixels            int64
+	// MaxPages limits the number of selected pages retained or delivered by multi-page APIs; zero is unlimited.
+	MaxPages int
 	// MaxInputBytes limits reader-based APIs; zero leaves input size unlimited.
 	MaxInputBytes         int64
 	OperandStackLimit    int
@@ -70,7 +73,7 @@ func validateRenderOptions(options Options) error {
 		return err
 	}
 	if !finite(options.DPI) || options.DPI < 0 ||
-		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 || options.MaxInputBytes < 0 ||
+		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 || options.MaxPages < 0 || options.MaxInputBytes < 0 ||
 		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
 		options.ExecutionStackLimit < 0 {
 		return ErrInvalidOptions
@@ -321,6 +324,9 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 			return fmt.Errorf("render: showpage has no raster surface")
 		}
 		if selection.contains(pageIndex) {
+			if options.MaxPages > 0 && selectedPageCount >= options.MaxPages {
+				return fmt.Errorf("%w: limit %d", ErrTooManyPages, options.MaxPages)
+			}
 			if err := renderContextError(options); err != nil {
 				return err
 			}
@@ -353,6 +359,9 @@ func renderPagesSelectedWithCallback(data []byte, options Options, selection pag
 	if hasFinalPage {
 		deliveredPages++
 		if selection.contains(finalPage) {
+			if options.MaxPages > 0 && selectedPageCount >= options.MaxPages {
+				return info, fmt.Errorf("%w: limit %d", ErrTooManyPages, options.MaxPages)
+			}
 			if err := renderContextError(options); err != nil {
 				return info, err
 			}
