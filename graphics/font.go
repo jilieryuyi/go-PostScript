@@ -232,6 +232,18 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0, 0, 0, 0b01110, 0b01110, 0, 0}
 	case "ellipsis":
 		return [7]byte{0, 0, 0, 0, 0, 0b10101, 0}
+	case "degree":
+		return [7]byte{0b00110, 0b01001, 0b01001, 0b00110}
+	case "plusminus":
+		return [7]byte{0, 0b00100, 0b00100, 0b11111, 0b00100, 0b11111, 0}
+	case "multiply":
+		return [7]byte{0b10001, 0b01010, 0b00100, 0b01010, 0b10001}
+	case "divide":
+		return [7]byte{0b00100, 0, 0b11111, 0, 0b00100}
+	case "lessequal":
+		return [7]byte{0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b11111}
+	case "greaterequal":
+		return [7]byte{0b00010, 0b00100, 0b01000, 0b00100, 0b00010, 0b11111}
 	default:
 		return [7]byte{}
 	}
@@ -258,6 +270,18 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '*', true
 	case "ellipsis":
 		return '.', true
+	case "degree":
+		return 'o', true
+	case "plusminus":
+		return '+', true
+	case "multiply":
+		return 'x', true
+	case "divide":
+		return '/', true
+	case "lessequal":
+		return '<', true
+	case "greaterequal":
+		return '>', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
