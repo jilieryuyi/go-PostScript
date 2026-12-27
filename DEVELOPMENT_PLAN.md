@@ -806,3 +806,19 @@
 - [x] Preserve early release of private page image/content references after their data is consumed.
 - [ ] Re-run the two reported regressions and the full Go test suite on this exact revision.
 - **Status: DEFENSIVE INPUT-ISOLATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5070 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on current `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`.
+- This validates the PDF serializer's private page-record and per-page image-resource copies together with the existing output-budget and caller-input non-mutation regressions.
+- No separate `go vet`, benchmark, or race-detector result was reported; those checks remain unclaimed.
+- **Status: FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+## Next priority — Increment 5071: strengthen PDF caller-input immutability coverage
+
+- [ ] Inspect the existing caller-resource regression and ensure it verifies all page records, image metadata, and RGB/gray/alpha payload bytes remain unchanged after repeated serialization.
+- [ ] Add only missing assertions to the existing PDF rendering test file; avoid a new test file unless the existing organization requires it.
+- [ ] Verify deterministic output across repeated builds with and without output budgets.
+- [ ] Run focused PDF regressions and the full Go test suite on the resulting revision.
+- **Status: TODO.**
