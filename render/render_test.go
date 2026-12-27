@@ -28120,6 +28120,41 @@ func TestWriteSVGPNGDataURIPropagatesFinalBase64FlushErrors(t *testing.T) {
 	}
 }
 
+func TestWriteSVGPNGDataURIPropagatesFinalBase64FlushShortWrites(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+	pixels.SetNRGBA(0, 0, color.NRGBA{R: 73, G: 121, B: 207, A: 139})
+
+	var encodedPNG bytes.Buffer
+	if err := png.Encode(&encodedPNG, pixels); err != nil {
+		t.Fatalf("png.Encode() fixture error = %v", err)
+	}
+	if encodedPNG.Len()%3 == 0 {
+		t.Fatalf("PNG fixture length = %d; want a partial final base64 quantum", encodedPNG.Len())
+	}
+	finalBase64Bytes := base64.StdEncoding.EncodedLen(encodedPNG.Len()) - encodedPNG.Len()/3*4
+	if finalBase64Bytes == 0 {
+		t.Fatal("PNG fixture has no final base64 bytes to flush")
+	}
+
+	const prefix = `href="data:image/png;base64,`
+	wantOutputBytes := len(prefix) + base64.StdEncoding.EncodedLen(encodedPNG.Len()) - finalBase64Bytes
+	writer := &svgPNGShortAfterWriter{remaining: wantOutputBytes}
+	err := writeSVGPNGDataURI(writer, pixels)
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("writeSVGPNGDataURI() error = %v; want %v from final base64 flush", err, io.ErrShortWrite)
+	}
+	if !strings.HasPrefix(writer.output.String(), prefix) {
+		t.Fatalf("partial SVG PNG output does not contain data URI prefix: %q", writer.output.String())
+	}
+	if writer.output.Len() != wantOutputBytes || writer.remaining != 0 {
+		t.Fatalf("partial SVG PNG output length/remaining = %d/%d; want %d/0",
+			writer.output.Len(), writer.remaining, wantOutputBytes)
+	}
+	if strings.HasSuffix(writer.output.String(), `"`) {
+		t.Fatal("failed final base64 flush unexpectedly appended the closing quote")
+	}
+}
+
 func TestWriteSVGPNGDataURIPropagatesMidstreamWriterErrors(t *testing.T) {
 	pixels := image.NewNRGBA(image.Rect(0, 0, 64, 64))
 	for y := 0; y < 64; y++ {
