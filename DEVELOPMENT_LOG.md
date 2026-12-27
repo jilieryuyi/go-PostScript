@@ -18968,3 +18968,11 @@ The initial inventory note overstated the object package production-file count. 
 - The regression had these two probes reversed: its "right" neighbor used `5-column` and its "left" neighbor used `3-column`. Consequently adjacent ink cells were misclassified as exposed edges, causing false failures such as 36 edges for 9 ink cells.
 - Swapped the test's horizontal-neighbor probes to match the production mask layout. This is a test-oracle correction; no production geometry code was changed.
 - The exact-revision focused/full Go tests remain pending.
+
+
+## 2026-12-28 — Increment 4973: preserve complete contour cycles at diagonal junctions
+
+- Fixed boundary-loop termination so a contour ends only when its next directed edge is the exact first edge. Returning to the starting coordinate alone is not sufficient at a diagonal-contact vertex, where another independent contour may share that coordinate.
+- Restored the all-glyph edge-count oracle's correct horizontal probes: left adjacency checks bit `5-column` (left boundary at column 0), and right adjacency checks bit `3-column` (right boundary at column 4). The prior follow-up had swapped the boundary conditions without swapping the corresponding bit indices.
+- Strengthened the diagonal-contact fixture to require both independent loops and all eight exposed cell edges.
+- No claim is made that the full 59 reported failures are resolved until exact-revision tests are run. Focused/full tests, gofmt, and vet remain pending in this environment.
