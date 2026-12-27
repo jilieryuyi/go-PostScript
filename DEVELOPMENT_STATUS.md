@@ -1,3 +1,9 @@
+## Increment 4981
+
+- Expanded the CLI integration test to exercise `-max-pixels 100` against PNG, JPEG, SVG, and PDF conversions using the same 20×20 EPS fixture.
+- Each backend must fail with a pixel-related error and leave the requested output path absent, guarding against future backend-specific option propagation regressions.
+- Exact-revision Go test execution, gofmt, and vet remain pending; the GitHub editing connector does not provide a Go execution environment.
+
 ## Increment 4980
 
 - Added the CLI `-max-pixels` option and propagated it to `render.Options.MaxPixels`, exposing the renderer's existing allocation ceiling across all output backends.
