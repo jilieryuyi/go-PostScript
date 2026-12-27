@@ -5661,3 +5661,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - SVG must preserve the U+00C1 + U+0301 sequence; PDF must retain the source glyph name and complete ToUnicode sequence.
 - No production code changed; this is an integration-level regression for the AFM behavior covered by Increment 4950/4951.
 - **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this test was committed. `go vet ./...` remains pending.
+
+ 
+## Increment 4953 — lowercase decomposed Latin glyphs
+
+- Extended the SVG/PDF PostScript integration regression to cover both `uni00C10301` and `uni00E90301`.
+- Checks source Encoding Differences and complete UTF-16BE ToUnicode mappings in PDF, plus ordered Unicode text in SVG.
+- Test-only change; production behavior unchanged.
+- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass preceded this expansion.
