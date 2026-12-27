@@ -921,9 +921,9 @@
 - [x] Add an EPS integration regression for a DeviceGray ImageType 1 image backed by a PostScript string, with interpolation enabled and a non-unit scale plus translation.
 - [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
 - [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
-- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
-- **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
-- **Scope:** Covers grayscale string-backed raster interpolation and the default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
+- [ ] Re-run the focused grayscale string-source, default-nearest-neighbor, and procedure-backed RGB interpolation regressions after correcting the PostScript ImageMatrix fixtures; then run `go test ./... -json -timeout=300s`.
+- **Status: FIXTURE CORRECTED / VALIDATION PENDING.** The reported transparent samples came from test matrices that incorrectly encoded the image-to-user scale. PostScript ImageMatrix maps user space to image space; the fixtures now use the corresponding inverse-scale coefficients. No pass is claimed until rerun.
+- **Scope:** Covers grayscale string-backed raster interpolation and default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
 
 
 ## Increment 5082 — multi-page PDF interpolation resource isolation
@@ -941,7 +941,7 @@
 - [x] Render the same image with and without a 90-degree PostScript graphics-state rotation and compare decoded raster samples.
 - [x] Assert that rotation preserves the complete source color histogram while changing pixel placement, detecting clipped samples, unexpected resampling, or ignored CTM rotation.
 - [ ] Run `gofmt -w render/render_test.go`, the focused rotated-image regression, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The owner-reported full-suite pass applies to the preceding interpolation regressions, not this newly added rotated-image test.
+- **Status: IMAGE MATRIX FIXTURE CORRECTED / VALIDATION PENDING.** The initial test matrix used image-to-user coefficients where the PostScript operator expects user-to-image coefficients. The fixture now uses `[1 0 0 -1 0 2]`; the corrected test has not yet been executed.
 - **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
 
 ## Next priority — Increment 5084: shear and non-square rotated image placement
@@ -951,3 +951,12 @@
 - Extend vector-backend checks to SVG transform/image placement and PDF image transformation matrices.
 - Run focused and full Go tests on the exact revision.
 - **Status: TODO.**
+
+### Increment 5083 follow-up — correct PostScript ImageMatrix fixtures
+
+- [x] Correct the grayscale string-source interpolation fixture to map its 2×1 image into the intended translated 40×4 page-space rectangle.
+- [x] Correct the default-nearest-neighbor and procedure-backed RGB fixtures to map the 2×1 image across the intended 40×4 rectangle.
+- [x] Correct the 2×2 rotation fixture to use a user-space-to-image-space matrix consistent with PostScript image semantics.
+- [x] Trace the transparent output to the test fixtures: ImageMatrix maps user coordinates to image coordinates; the renderer inverts it to obtain image-to-device placement.
+- [ ] Re-run the four focused raster regressions and full `go test ./... -json -timeout=300s`.
+- **Status: FIXTURE CORRECTION COMMITTED / VALIDATION PENDING.** The reported full-suite failure is addressed at its source; no new test pass is claimed.
