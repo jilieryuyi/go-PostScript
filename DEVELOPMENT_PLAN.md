@@ -1,3 +1,11 @@
+## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
+
+- [x] Recheck current `main`: the shared PDF helper uses the Go NRGBA 16-bit truncation formula in all raster and vector encoding paths.
+- [x] Compare the current helper against `color.NRGBAModel.Convert` with a standalone Go check for the exact failing sample families; outputs agree with the checked-in expectations, while the reported outputs match the superseded nearest-rounding implementation.
+- [x] Extend the table-driven helper regression to compare each result directly with `color.NRGBAModel.Convert`, not only a duplicated numeric expectation.
+- [ ] Confirm the user's test workspace is at or beyond commit `daea2beb621822ddc70c81c2f1976b869e03a6cf`, then run the focused and full test suites.
+- **Status: REGRESSION GUARD COMMITTED / REPORTED FAILURE REQUIRES REVISION-SYNC VERIFICATION.** The repository cannot be cloned in this execution environment and GitHub Actions has no run attached to the current main commit; no repository test pass is claimed.
+
 ## Increment 5044 — restore Go NRGBA-compatible PDF sample quantization
 
 - [x] Trace the 9 reported regressions to the nearest-rounding change in the shared PDF RGBA unpremultiplication helper.
