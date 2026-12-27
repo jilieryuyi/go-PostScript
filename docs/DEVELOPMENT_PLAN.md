@@ -1,3 +1,14 @@
+## Increment 4935 — draw bullet and ellipsis with dedicated raster masks (2026-12-27)
+
+- [x] Add a centered, compact bitmap mask for the StandardEncoding bullet glyph.
+- [x] Add a three-dot bitmap mask for ellipsis instead of painting a single period.
+- [x] Integrate dedicated punctuation masks into the existing glyph raster loop without changing advances or source glyph names.
+- [x] Add regression coverage for both exact masks and the empty-mask fallback for unrelated glyphs.
+- [x] Clarify README capability notes to distinguish ASCII punctuation approximations from dedicated bullet/ellipsis bitmaps.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports the parent revision's full test suite passes; this editing connection has not executed Go tests on these commits.
+- **Rationale:** A bullet rendered as an asterisk and an ellipsis rendered as one period are readable fallbacks but not faithful enough for common document typography. Dedicated masks improve recognition while preserving the compact raster backend and the existing text metrics.
+
 ## Increment 4934 — improve raster fallback for common typographic punctuation (2026-12-27)
 
 - [x] Map StandardEncoding en/em dashes and minus to a readable hyphen bitmap in the compact raster backend.
