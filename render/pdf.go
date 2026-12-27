@@ -1527,7 +1527,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return err
 	}
 	extractPDFDictionary := func(parent []byte, key string) ([]byte, error) {
-		marker := []byte("/" + key)
 		keyCount := countPDFDictionaryKeys(parent, key)
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
