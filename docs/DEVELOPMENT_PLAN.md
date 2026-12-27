@@ -2,11 +2,12 @@
 
 - [x] Record the user's full-suite pass for Increment 4863; the report applies to the bounded-write, partial-error, and invalid-count regressions.
 - [x] Re-check all PDF compression entry points and confirm that the context writer itself now owns the maximum write size and cancellation checkpoint policy.
-- [ ] Remove redundant second-level chunk loops from the byte-slice PDF stream compression path, delegating chunk boundaries to `pdfContextWriter`.
-- [ ] Add a regression that verifies the stream helper preserves compressed output and propagates cancellation/error behavior through the single chunking layer.
+- [x] Remove the redundant second-level chunk loop from `writeCompressedPDFStreamObjectContext`; `pdfContextWriter` is now the single owner of bounded write sizes and cancellation checks.
+- [x] Add a large compressed-stream round-trip regression that verifies the FlateDecode payload is byte-for-byte preserved across multiple chunks.
+- [x] Add a pre-canceled-context regression asserting that no PDF stream bytes are emitted.
 - [ ] Run focused PDF stream tests and `go test ./... -json -timeout=300s` on this exact revision.
 - [ ] Run `gofmt` and `go vet ./...`.
-- **Status: CHUNKING POLICY AUDIT IN PROGRESS.**
+- **Status: CENTRALIZED PDF STREAM CHUNKING AND ROUND-TRIP REGRESSIONS COMMITTED / VALIDATION PENDING.**
 - **Rationale:** After Increment 4862, both `writeCompressedPDFStreamObjectContext` and `pdfContextWriter.Write` split payloads into the same 32 KiB chunks. The inner writer is now the canonical boundary; retaining the outer loop duplicates policy and makes future chunk-size changes easier to apply inconsistently.
 
 ## Increment 4863 — verify bounded PDF writer contracts and failure propagation
