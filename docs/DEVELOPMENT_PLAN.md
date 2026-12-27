@@ -1,3 +1,14 @@
+## Increment 4859 — restore stable fractional SVG decimals while preserving tiny offsets
+
+- [x] Trace the three remaining failures to a formatter policy gap: normal fractional values such as `0.9545454545454545` were emitted with shortest-round-trip digits, although SVG's established representation and tests expect nine decimal places.
+- [x] Keep ordinary fractional geometry at its configured fixed precision.
+- [x] For values within half a precision unit of an integer, collapse only values within 32 ULPs of the integer; preserve meaningful sub-precision offsets such as `0.0000000004` and `1.0000000004`.
+- [x] Add formatter regressions for ordinary fractional rounding and near-integer affine noise, retaining the existing tiny-offset coverage.
+- [ ] Re-run the three reported failures: `TestRenderSVGPreservesFractionalHiResBoundingBox`, `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride`, and `TestRenderEPSAffineDashedStrokeClipAcrossBackends`.
+- [ ] Re-run all 15 previously reported failures and execute `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FORMATTER POLICY FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** No passing test result is claimed for this revision.
+- **Rationale:** A single ULP-only rule incorrectly treats normal decimal fractions as values requiring arbitrary precision. The revised rule preserves fixed-decimal output for ordinary fractions, canonicalizes only near-integer arithmetic noise, and retains meaningful sub-precision offsets near integers.
+
 ## Increment 4858 — cover accumulated affine ULP drift and fractional page scales
 
 - [x] Re-examine the follow-up failures: fractional HiRes page scaling exposed one-ULP decimal drift, while affine clip vertices accumulated up to sixteen ULPs from repeated matrix operations.
