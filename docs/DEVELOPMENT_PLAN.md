@@ -1,3 +1,12 @@
+## Increment 4910 — preserve xref offsets in PDF dictionary mutation regressions
+
+- [x] Update the literal-string and comment mutation cases to adjust every later indirect-object offset after the inserted bytes.
+- [x] Keep the regression focused on the mutated font dictionary instead of accidentally presenting stale xref offsets.
+- [x] Verify the test helper and both call sites in the committed source.
+- [ ] Run \`gofmt\`, \`go test ./render -run TestValidatePDFResourceObjectTypes -count=1\`, and \`go test ./... -json -timeout=300s\`.
+- **Status: TEST FIX COMMITTED / EXECUTION PENDING.** The available GitHub-only environment cannot execute Go tests.
+- **Rationale:** The earlier test mutation enlarged the font dictionary but reused the original xref offsets. Updating subsequent offsets ensures the validator receives a structurally addressable PDF and the assertion measures literal-string/comment token handling.
+
 ## Increment 4909 — harden PDF literal-string candidate detection
 
 - [x] Scan complete PDF literal strings and record whether a candidate token lies inside the full string extent.
