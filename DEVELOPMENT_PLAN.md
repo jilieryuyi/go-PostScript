@@ -1,7 +1,7 @@
 ## Increment 5153 — correct PDF C-axis mapping and makefont orientation fixtures
 
-- [x] Serialize PDF C directly from the composed PostScript glyph matrix; PDF page y-axis conversion does not require negating this coefficient in the text matrix.
-- [x] Correct PDF/SVG orientation unit-test fixtures to distinguish the reflected/sheared CTM (`A=-0.02, B=0.005, C=0.0025, D=0.03`, negative determinant) from the composed makefont matrix (`A=0.00275, B=0.0015, C=-0.001875, D=0.0059375`, positive determinant).
+- [x] Preserve PDF text-matrix vertical-basis conversion by serializing C as `-operation.Matrix.C`; both reflected/sheared CTM and makefont regressions require this mapping.
+- [x] Keep the reflected/sheared CTM and composed makefont orientation fixtures distinct; B/D use determinant-aware correction, while PDF C retains the independent vertical-basis negation.
 - [x] Keep reflected/sheared CTM orientation-reversing cases separate; their B/D basis correction remains determinant-aware.
 - [ ] Run reflected/sheared array-show and makefont regressions plus full Go tests on this exact revision.
 - **Status: SOURCE AND REGRESSION FIXES COMMITTED; RUNTIME VALIDATION PENDING.**
