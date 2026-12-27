@@ -596,8 +596,8 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
-					svgFormatFloat(run.origin.X), svgFormatFloat(run.origin.Y), clipAttribute, escapedText)
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(-operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
+					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
 		}
@@ -842,6 +842,21 @@ func svgFormatTextFloat(value float64) string {
 
 // svgFormatFloatPrecision preserves the historical fixed-decimal output when
 // it round-trips exactly, falling back to a lossless decimal only when needed.
+// svgFormatTextOriginFloat keeps text origins in the established fixed-nine-decimal
+// representation. Exact zero is normalized to avoid noisy negative-zero offsets;
+// values that cannot round-trip at nine decimals retain their shortest exact form.
+func svgFormatTextOriginFloat(value float64) string {
+	if value == 0 {
+		return "0.000000000"
+	}
+	fixed := strconv.FormatFloat(value, 'f', 9, 64)
+	parsed, err := strconv.ParseFloat(fixed, 64)
+	if err == nil && parsed == value {
+		return fixed
+	}
+	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
 func svgFormatFloatPrecision(value float64, precision int) string {
 	fixed := strconv.FormatFloat(value, 'f', precision, 64)
 	if _, err := strconv.ParseFloat(fixed, 64); err != nil {
