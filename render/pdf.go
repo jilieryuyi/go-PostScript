@@ -1526,6 +1526,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		start := index + 2
 		depth := 1
+		arrayDepth := 0
 		for index = start; index < len(parent); {
 			switch parent[index] {
 			case '%':
@@ -1562,8 +1563,20 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						index++
 					}
 				}
+			case '[':
+				arrayDepth++
+				index++
+			case ']':
+				if arrayDepth == 0 {
+					return nil, ErrInvalidOptions
+				}
+				arrayDepth--
+				index++
 			case '>':
 				if index+1 < len(parent) && parent[index+1] == '>' {
+					if depth == 1 && arrayDepth != 0 {
+						return nil, ErrInvalidOptions
+					}
 					depth--
 					if depth == 0 {
 						return parent[start:index], nil
