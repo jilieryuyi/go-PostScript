@@ -334,7 +334,7 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 	}
 	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%.9f %.9f)", transformScaleX, transformScaleY)
+		transform += fmt.Sprintf(" scale(%s %s)", svgFormatFloat(transformScaleX), svgFormatFloat(transformScaleY))
 	}
 	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
@@ -365,7 +365,7 @@ func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scale
 	}
 	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%.9f %.9f)", transformScaleX, transformScaleY)
+		transform += fmt.Sprintf(" scale(%s %s)", svgFormatFloat(transformScaleX), svgFormatFloat(transformScaleY))
 	}
 	return writeSVGDocumentWithViewport(writer, events, width, height, transform, clipHeight)
 }
@@ -424,9 +424,9 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
             clipAttribute := ""
             if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
 			matrix := operation.Matrix
-			fmt.Fprintf(output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" ",
+			fmt.Fprintf(output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%s %s %s %s %s %s)\" ",
 				operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
-				matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY)
+				svgFormatFloat(matrix.A), svgFormatFloat(matrix.B), svgFormatFloat(matrix.C), svgFormatFloat(matrix.D), svgFormatFloat(matrix.TX), svgFormatFloat(matrix.TY))
 			if err := writeSVGPNGDataURI(output, operation.Pixels); err != nil {
 				return err
 			}
@@ -486,10 +486,10 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				if err != nil {
 					return err
 				}
-				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"%s>%s</text>\n",
+				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
-					run.origin.X, run.origin.Y, clipAttribute, escapedText)
+					svgFormatFloat(operation.Matrix.A), svgFormatFloat(operation.Matrix.B), svgFormatFloat(-operation.Matrix.C), svgFormatFloat(-operation.Matrix.D),
+					svgFormatFloat(run.origin.X), svgFormatFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
 		}
@@ -667,12 +667,12 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 			if !finite(strokeTransform.A, strokeTransform.B, strokeTransform.C, strokeTransform.D, strokeTransform.TX, strokeTransform.TY) {
 				return ErrInvalidOptions
 			}
-			transformAttribute = fmt.Sprintf(" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\"",
-				strokeTransform.A, strokeTransform.B, strokeTransform.C, strokeTransform.D, strokeTransform.TX, strokeTransform.TY)
+			transformAttribute = fmt.Sprintf(" transform=\"matrix(%s %s %s %s %s %s)\"",
+				svgFormatFloat(strokeTransform.A), svgFormatFloat(strokeTransform.B), svgFormatFloat(strokeTransform.C), svgFormatFloat(strokeTransform.D), svgFormatFloat(strokeTransform.TX), svgFormatFloat(strokeTransform.TY))
 		}
-		fmt.Fprintf(output, "<path d=\"%s\"%s%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%.6f\"/>\n",
-			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, width,
-			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], miterLimit)
+		fmt.Fprintf(output, "<path d=\"%s\"%s%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%s\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%s\"/>\n",
+			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, svgFormatFloat(width),
+			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], svgFormatFloat(miterLimit))
 	}
 	return nil
 }
