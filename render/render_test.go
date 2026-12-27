@@ -30488,3 +30488,32 @@ func TestSymbolAndZapfDingbatsPreserveCore14FontIdentity(t *testing.T) {
 		}
 	}
 }
+
+
+func TestZapfDingbatsEPSPreservesUnicodeInSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 30
+/ZapfDingbats findfont 12 scalefont setfont
+5 15 moveto (!) show
+%%EOF
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG ZapfDingbats: %v", err)
+	}
+	if !strings.Contains(svg.String(), `font-family="ZapfDingbats"`) ||
+		!strings.Contains(svg.String(), ">✁</text>") {
+		t.Errorf("ZapfDingbats SVG did not preserve a1 as U+2701: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF ZapfDingbats: %v", err)
+	}
+	for _, expected := range []string{"/BaseFont /ZapfDingbats", "/a1", "<21> <2701>"} {
+		if !strings.Contains(pdf.String(), expected) {
+			t.Errorf("ZapfDingbats PDF missing %q", expected)
+		}
+	}
+}
