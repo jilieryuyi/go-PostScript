@@ -607,8 +607,10 @@ func skipPDFInlineImage(content []byte, start int) int {
 			continue
 		}
 		if content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
-			index++
-			continue
+			// These closers cannot appear at the top level of an inline-image
+			// dictionary. Treat malformed dictionary syntax as opaque rather
+			// than searching onward for an ID marker in attacker-controlled data.
+			return len(content)
 		}
 		tokenStart := index
 		for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
