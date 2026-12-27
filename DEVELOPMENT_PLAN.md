@@ -32516,3 +32516,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Extend the standard graphics-operator registration regression to require both `arc` and `arcn`.
 - [ ] Run gofmt, focused arc tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The prior implementation test verified behavior through the interpreter; this follow-up makes registry discoverability an explicit assertion.
+
+
+## Increment 4876 — native PostScript arcto path construction
+
+- [x] Register `arcto` as a standard graphics operator.
+- [x] Resolve the current point back into user space and calculate tangent points from the corner angle and radius.
+- [x] Append the tangent line and a native cubic Bézier circular arc; return the two tangent points on the operand stack.
+- [x] Handle zero-radius and collinear joins without inventing an arc; reject negative radii and undefined zero-length input vectors.
+- [x] Add tests for right-angle and mirrored turns, zero radius, collinear geometry, CTM handling, operand results, invalid types, negative radius, stack underflow, and missing current point.
+- [ ] Run gofmt, focused arcto tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported full-suite pass applies to the previous HEAD; this increment has not yet been executed by a local Go toolchain.

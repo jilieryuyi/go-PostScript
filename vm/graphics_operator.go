@@ -57,6 +57,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"curveto", operatorCurveTo},
 		{"arc", operatorArc},
 		{"arcn", operatorArcNegative},
+		{"arcto", operatorArcTo},
 		{"closepath", operatorClosePath},
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
@@ -737,6 +738,156 @@ func operatorCircularArc(context *ExecutionContext, name string, clockwise bool)
 		}
 	}
 	stack.values = stack.values[:stack.Len()-5]
+	return nil
+}
+
+// operatorArcTo implements PostScript arcto. It replaces the five input
+// operands with the two tangent points and appends the connecting line and
+// circular arc to the current path.
+func operatorArcTo(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: arcto requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 5 {
+		return ErrStackUnderflow
+	}
+	values := make([]float64, 5)
+	for i := range values {
+		value, _ := stack.Peek(4-i)
+		number, ok := numeric(value)
+		if !ok {
+			return postScriptLanguageError(ErrTypeCheck, "vm: arcto requires five finite numeric operands")
+		}
+		values[i] = number
+	}
+	x1, y1, x2, y2, radius := values[0], values[1], values[2], values[3], values[4]
+	if radius < 0 {
+		return postScriptLanguageError(ErrRangeCheck, "vm: arcto radius must not be negative")
+	}
+	state, err := graphicsState(context, "arcto")
+	if err != nil {
+		return err
+	}
+	currentDevice, err := state.CurrentPoint()
+	if err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "vm: arcto: no current point")
+		}
+		return err
+	}
+	inverse, err := inverseGraphicsMatrix(state.CTM())
+	if err != nil {
+		return err
+	}
+	currentX, currentY, err := transformPoint(inverse, currentDevice.X, currentDevice.Y, false)
+	if err != nil {
+		return err
+	}
+	if !finiteGraphicsArcValues(currentX, currentY, x1, y1, x2, y2, radius) {
+		return postScriptLanguageError(ErrRangeCheck, "vm: arcto coordinates exceed the supported range")
+	}
+
+	// Unit vectors point from the corner toward the current point and the
+	// second line endpoint respectively.
+	ax, ay := currentX-x1, currentY-y1
+	bx, by := x2-x1, y2-y1
+	aLength, bLength := math.Hypot(ax, ay), math.Hypot(bx, by)
+	if !finiteGraphicsArcValues(aLength, bLength) {
+		return postScriptLanguageError(ErrRangeCheck, "vm: arcto vector length exceeds the supported range")
+	}
+	if aLength == 0 || bLength == 0 {
+		return postScriptLanguageError(ErrUndefinedResult, "vm: arcto cannot construct a tangent from a zero-length line")
+	}
+	ux, uy := ax/aLength, ay/aLength
+	vx, vy := bx/bLength, by/bLength
+	dot := ux*vx + uy*vy
+	dot = math.Max(-1, math.Min(1, dot))
+	cross := ux*vy - uy*vx
+	angle := math.Acos(dot)
+
+	// A zero radius or collinear lines reduce to a corner join without a
+	// circular segment. The two returned tangent points are the corner.
+	tangent1X, tangent1Y := x1, y1
+	tangent2X, tangent2Y := x1, y1
+	var curves [][6]float64
+	if radius > 0 && math.Abs(cross) > 1e-12 && angle > 1e-12 && math.Abs(math.Pi-angle) > 1e-12 {
+		distance := radius / math.Tan(angle/2)
+		tangent1X, tangent1Y = x1+ux*distance, y1+uy*distance
+		tangent2X, tangent2Y = x1+vx*distance, y1+vy*distance
+		direction := 1.0
+		if cross < 0 {
+			direction = -1
+		}
+		normalX, normalY := -uy*direction, ux*direction
+		centerX, centerY := tangent1X+normalX*radius, tangent1Y+normalY*radius
+		startAngle := math.Atan2(tangent1Y-centerY, tangent1X-centerX)
+		endAngle := math.Atan2(tangent2Y-centerY, tangent2X-centerX)
+		delta := endAngle-startAngle
+		if direction > 0 && delta < 0 {
+			delta += 2*math.Pi
+		} else if direction < 0 && delta > 0 {
+			delta -= 2*math.Pi
+		}
+		segments := int(math.Ceil(math.Abs(delta)/(math.Pi/2)))
+		if segments > 4 {
+			return postScriptLanguageError(ErrRangeCheck, "vm: arcto generated an invalid circular sweep")
+		}
+		curves = make([][6]float64, segments)
+		for i := 0; i < segments; i++ {
+			a0 := startAngle+delta*float64(i)/float64(segments)
+			a1 := startAngle+delta*float64(i+1)/float64(segments)
+			step := a1-a0
+			k := (4.0/3.0)*math.Tan(step/4)
+			p0x, p0y := centerX+radius*math.Cos(a0), centerY+radius*math.Sin(a0)
+			p3x, p3y := centerX+radius*math.Cos(a1), centerY+radius*math.Sin(a1)
+			curves[i] = [6]float64{
+				p0x-k*radius*math.Sin(a0), p0y+k*radius*math.Cos(a0),
+				p3x+k*radius*math.Sin(a1), p3y-k*radius*math.Cos(a1),
+				p3x, p3y,
+			}
+		}
+	}
+	if !finiteGraphicsArcValues(tangent1X, tangent1Y, tangent2X, tangent2Y) {
+		return postScriptLanguageError(ErrRangeCheck, "vm: arcto tangent coordinates exceed the supported range")
+	}
+	ctm := state.CTM()
+	for _, point := range [][2]float64{{tangent1X,tangent1Y},{tangent2X,tangent2Y}} {
+		device := ctm.Transform(graphics.Point{X:point[0],Y:point[1]})
+		if !finiteGraphicsArcValues(device.X,device.Y) {
+			return postScriptLanguageError(ErrRangeCheck, "vm: arcto transformed tangent coordinates exceed the supported range")
+		}
+	}
+	for _, curve := range curves {
+		for i:=0;i<6;i+=2 {
+			if !finiteGraphicsArcValues(curve[i],curve[i+1]) {
+				return postScriptLanguageError(ErrRangeCheck, "vm: arcto curve coordinates exceed the supported range")
+			}
+			device:=ctm.Transform(graphics.Point{X:curve[i],Y:curve[i+1]})
+			if !finiteGraphicsArcValues(device.X,device.Y) {
+				return postScriptLanguageError(ErrRangeCheck, "vm: arcto transformed curve coordinates exceed the supported range")
+			}
+		}
+	}
+
+	if err := state.LineTo(tangent1X,tangent1Y); err != nil {
+		if errors.Is(err,graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint,"vm: arcto: no current point")
+		}
+		return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("vm: arcto: %v",err))
+	}
+	for _, curve := range curves {
+		if err := state.CurveTo(curve[0],curve[1],curve[2],curve[3],curve[4],curve[5]); err != nil {
+			return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("vm: arcto: %v",err))
+		}
+	}
+	stack.values = stack.values[:stack.Len()-5]
+	stack.values = append(stack.values,
+		psobject.Object{Kind:psobject.RealKind,Value:tangent1X},
+		psobject.Object{Kind:psobject.RealKind,Value:tangent1Y},
+		psobject.Object{Kind:psobject.RealKind,Value:tangent2X},
+		psobject.Object{Kind:psobject.RealKind,Value:tangent2Y},
+	)
 	return nil
 }
 

@@ -72,7 +72,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","arcto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -169,6 +169,78 @@ func TestGraphicsArcOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
 			if got := context.OperandStack.Len(); got != wantDepth {
 				t.Fatalf("failed arc operand depth = %d; want %d", got, wantDepth)
 			}
+		})
+	}
+}
+
+func TestGraphicsArcToOperatorBuildsTangentArcAndReturnsPoints(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		want [4]float64
+		wantCurve bool
+	}{
+		{name:"right angle",source:"newpath 0 0 moveto 10 0 10 10 2 arcto",want:[4]float64{8,0,10,2},wantCurve:true},
+		{name:"mirrored turn",source:"newpath 0 0 moveto 10 0 10 -10 2 arcto",want:[4]float64{8,0,10,-2},wantCurve:true},
+		{name:"zero radius",source:"newpath 0 0 moveto 10 0 10 10 0 arcto",want:[4]float64{10,0,10,0}},
+		{name:"collinear",source:"newpath 0 0 moveto 10 0 20 0 2 arcto",want:[4]float64{10,0,10,0}},
+	} {
+		t.Run(tc.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(32,32);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(32,16,1000);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),64);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(tc.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+			if context.OperandStack.Len()!=4{t.Fatalf("operand depth=%d; want four tangent coordinates",context.OperandStack.Len())}
+			for i,want:=range tc.want{
+				gotObject,_:=context.OperandStack.Peek(3-i)
+				got,ok:=numeric(gotObject)
+				if !ok||math.Abs(got-want)>1e-8{t.Errorf("tangent coordinate %d=%v; want %v",i,gotObject.Value,want)}
+			}
+			path:=state.Path()
+			if len(path)!=1||len(path[0].Segments)==0||path[0].Segments[0].Command!=graphics.PathSegmentLine{
+				t.Fatalf("arcto did not append tangent line: %+v",path)
+			}
+			hasCurve:=false
+			for _,segment:=range path[0].Segments{if segment.Command==graphics.PathSegmentCubic{hasCurve=true}}
+			if hasCurve!=tc.wantCurve{t.Fatalf("curve present=%v; want %v; path=%+v",hasCurve,tc.wantCurve,path)}
+		})
+	}
+}
+
+func TestGraphicsArcToOperatorUsesUserSpaceAndRejectsInvalidInputs(t *testing.T) {
+	surface,err:=raster.NewSurface(32,32);if err!=nil{t.Fatal(err)}
+	state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+	context,err:=NewExecutionContext(32,16,1000);if err!=nil{t.Fatal(err)}
+	if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),64);if err!=nil{t.Fatal(err)}
+	parsed,err:=parser.ParseSource([]byte("2 3 moveto 2 0 translate 10 0 10 10 2 arcto"));if err!=nil{t.Fatal(err)}
+	program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+	if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+	if context.OperandStack.Len()!=4{t.Fatalf("operand depth=%d; want four",context.OperandStack.Len())}
+	xObject,_:=context.OperandStack.Peek(3);x,ok:=numeric(xObject)
+	if !ok||math.Abs(x-8)>1e-8{t.Fatalf("first tangent x=%v; want 8",xObject.Value)}
+
+	for _,tc:=range []struct{name,source string;want error}{
+		{name:"negative radius",source:"newpath 0 0 moveto 10 0 10 10 -1 arcto",want:ErrRangeCheck},
+		{name:"wrong type",source:"newpath 0 0 moveto 10 0 10 10 (bad) arcto",want:ErrTypeCheck},
+		{name:"stack underflow",source:"newpath 0 0 moveto 10 0 10 10 arcto",want:ErrStackUnderflow},
+		{name:"missing current point",source:"10 0 10 10 2 arcto",want:ErrNoCurrentPoint},
+		{name:"zero first segment",source:"newpath 10 0 moveto 10 0 20 0 2 arcto",want:ErrUndefinedResult},
+	}{
+		t.Run(tc.name,func(t *testing.T){
+			c,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			st,err:=graphics.NewState(nil);if err==nil{_ = st}
+			_ = st
+			surf,err:=raster.NewSurface(16,16);if err!=nil{t.Fatal(err)}
+			st,err=graphics.NewState(surf);if err!=nil{t.Fatal(err)}
+			if err:=c.AttachGraphicsState(st);err!=nil{t.Fatal(err)}
+			vm,err:=NewInterpreter(c,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(tc.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=vm.Execute(program);!errors.Is(err,tc.want){t.Fatalf("arcto error=%v; want %v",err,tc.want)}
 		})
 	}
 }

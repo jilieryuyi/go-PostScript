@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4876: native PostScript arcto paths
+
+- Added standard `arcto` registration and geometry for its two tangent points.
+- The current point is converted from device to user coordinates using the inverse CTM; tangent geometry and returned operands therefore remain in PostScript user space.
+- Appended a line to the first tangent point and a native cubic Bézier arc to the second tangent point. The two tangent points replace the five input operands.
+- Added geometry, CTM, degeneracy, operand-stack, and error regressions.
+- Validation pending on this exact revision: gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+
 ## 2026-12-27 — Increment 4875: assert arc operator registration
 
 - Extended TestGraphicsOperatorNamesAreRegistered so the standard registry must expose both `arc` and `arcn`.
