@@ -18345,3 +18345,11 @@ The initial inventory note overstated the object package production-file count. 
 - Refactored `pdfDictionaryEntryMatches` to use a single trivia-aware expected-value matcher and added a fallback candidate scan for escaped dictionary keys. The fallback validates decoded key identity and requires the top-level key counter to increase by exactly one, retaining the existing structural constraints.
 - Reuses the existing regression case at `render/render_test.go`; no duplicate fixture was added.
 - Go tests and vet were not executed in this editing environment; validation is pending and no pass is claimed.
+
+
+## 2026-12-27 — Increment 4839: correct escaped PDF Font regression fixture
+
+- Re-examined the persistent `/Type /Font present=false` failure and decoded the test's PDF name escape. `/F#6Font` is `F` + byte `0x6F` (`o`) + `ont`, which decodes to `FFont`, not `Font`.
+- Corrected the fixture to `/F#6Fnt`, which decodes to `/Font` while preserving the comment and form-feed trivia between `/T#79pe` and the value.
+- Removed the speculative fallback scan introduced in Increment 4838. The standard decoded-name matcher remains authoritative; the Increment 4837 PDF-whitespace handling remains in the top-level key counter.
+- Confirmed the corrected fixture and cleaned matcher were committed to `main`. Go tests were not run in this environment; validation remains pending.
