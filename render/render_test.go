@@ -29109,6 +29109,22 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 // TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
 // cross-page image and soft-mask digest indexes compare full payloads even
 // after multiple distinct resources occupy the same digest collision bucket.
+func TestPDFSoftMaskCollisionLookupObservesContextCancellation(t *testing.T) {
+	candidates := make([]pdfSoftMaskReference, 65)
+	for index := range candidates {
+		candidates[index] = pdfSoftMaskReference{
+			width: 1, height: 1, alpha: []byte{byte(index)}, object: index + 10,
+		}
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	if _, found, err := findPDFSoftMaskResourceContext(ctx, candidates, 1, 1, []byte{255}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("findPDFSoftMaskResourceContext() error = %v, want context.Canceled (found=%t)", err, found)
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("context checked %d times, want cancellation during collision scan", ctx.checks)
+	}
+}
+
 func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 	collisionDigest := [32]byte{0xa5, 0x5a}
 	makePage := func(name string, rgb, alpha []byte) pdfVectorPage {
