@@ -32577,3 +32577,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Preserve all existing arcto edge-case coverage in the same VM test file.
 - [ ] Run gofmt, focused arcto tests, full Go test suite, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The new test expectations are based on the tangent-distance geometry; execution is still required.
+
+
+## Increment 4883 — rotated non-uniform CTM arcto regression
+
+- [x] Cover `arcto` with a rotated, non-uniform current transformation matrix.
+- [x] Verify the operator returns user-space tangent coordinates while path endpoints are stored in transformed device space.
+- [ ] Execute focused arcto tests, full Go suite, gofmt, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
