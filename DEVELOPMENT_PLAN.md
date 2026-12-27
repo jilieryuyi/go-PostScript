@@ -871,9 +871,21 @@
 ## Next priority — Increment 5077: resume conversion fidelity work
 
 - Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
-- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5d9186abf04c022afd4e13681b1f2433f2f38b5b`; this validates the documentation-only reprioritization.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `212f811e952c63cd5e7b90ecc8f963d46b2051f1`, validating the conversion-fidelity audit and planning baseline.
 - [x] Re-audit the ImageType 1 dictionary path: it consumes `Width`, `Height`, `BitsPerComponent`, `ImageMatrix`, `ColorSpace`, `DataSource`, and optional `Decode`, but does not read the standard optional `Interpolate` boolean.
-- [ ] Carry the optional `Interpolate` setting through the graphics image-operation snapshot and preserve it in PDF image XObject dictionaries; keep the default false when omitted.
-- [ ] Define and test the SVG/raster behavior explicitly rather than silently claiming identical interpolation semantics across backends.
-- [ ] Add malformed-type and end-to-end PS/EPS fixture coverage; run focused and full Go tests on the exact revision.
-- **Status: CONCRETE IMAGE-FIDELITY GAP IDENTIFIED / IMPLEMENTATION NOT STARTED.**
+- [x] Carry optional `Interpolate` through graphics image snapshots and deferred VM image-source continuations; omitted values default to false and non-boolean values fail with a PostScript typecheck.
+- [x] Apply bilinear sampling to the raster image paint path when interpolation is true; preserve nearest-neighbor sampling otherwise.
+- [x] Preserve true interpolation in SVG with `image-rendering="optimizeQuality"` and in PDF image XObjects with `/Interpolate true`.
+- [x] Include interpolation semantics in PDF image-resource equality and per-page resource naming so otherwise identical images with different interpolation settings are not incorrectly deduplicated.
+- [x] Add graphics sampling/snapshot tests, VM string/procedure/malformed dictionary tests, SVG/PDF end-to-end tests, default-false coverage, and PDF resource deduplication coverage.
+- [ ] Run focused and full Go tests on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION GO TEST EXECUTION PENDING.**
+
+
+## Next priority — Increment 5079: validate image interpolation across real documents
+
+- Validate the new ImageType 1 `Interpolate` handling against a small PS/EPS corpus with both string and procedure data sources, grayscale and RGB content, and non-unit affine transforms.
+- Compare raster sampling with the SVG/PDF output intent; document renderer-specific interpolation differences rather than assuming pixel-identical backend behavior.
+- Check resource deduplication and multi-page page-local resource retention when identical image samples have different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: NEXT CORPUS/FIDELITY VALIDATION TASK.**
