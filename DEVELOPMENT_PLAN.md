@@ -1,3 +1,11 @@
+## Increment 5008 — remove redundant byte copy from SVG text decoding
+
+- [x] Update `svgTextFromEncoding` to index PostScript character codes directly from the immutable source string, matching the allocation-free iteration already applied to `svgTextRunsContext`.
+- [x] Pre-grow the Unicode output builder by the source byte length as a lower-bound capacity hint; multi-scalar glyph mappings may still grow it as needed.
+- [x] Preserve StandardEncoding fallback, custom encoding lookup, multi-scalar Unicode expansion, supplementary-plane runes, and undefined-glyph failure behavior.
+- [ ] Run gofmt, focused SVG text mapping/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SECOND SVG TEXT ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user's passing full-suite result applies to the preceding revision only.
+
 ## Increment 5007 — reduce SVG text-run allocation overhead
 
 - [x] Iterate PostScript text bytes directly from the immutable source string instead of allocating a duplicate `[]byte` slice.
