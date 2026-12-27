@@ -1,3 +1,14 @@
+## Increment 4870 — propagate cancellation through PDF Flate validation
+
+- [x] Add a context-aware Flate sample decoder while preserving the existing context-free helper.
+- [x] Check context before decompression and between bounded reads from the zlib stream, so large decoded image/soft-mask payloads can stop promptly.
+- [x] Add a context-aware PDF resource-object validator and propagate the render context from vector and raster PDF assembly.
+- [x] Check cancellation while iterating resource pages and image objects before expensive structural and stream-payload validation.
+- [x] Add a deterministic regression that cancels while expanding a highly compressible PDF Flate payload.
+- [ ] Run gofmt, focused Flate/resource validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass was on the Increment 4869 baseline, before these Increment 4870 changes.
+- **Rationale:** PDF image validation inflated streams with a bounded output length but had no cancellation path during decompression. The context-aware reader now polls between zlib output reads without weakening the existing expansion limit or trailing-data checks.
+
 ## Increment 4869 — bound cancellation in PDF alpha backfill and digest hashing
 
 - [x] Poll the context while initializing opaque alpha prefixes in raster sample materialization, including very wide single-row images.
