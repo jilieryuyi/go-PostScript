@@ -1,3 +1,10 @@
+## Increment 5060
+
+- `pdfSharedFontIndexEntry` now retains only font and ToUnicode object numbers; payload comparison resolves the canonical bytes from `fontObjects`.
+- `pdfToUnicodeReference` now stores its canonical font object number instead of a redundant ToUnicode payload slice header. The deduplication lookup resolves bytes from the already-retained serialized font object.
+- SHA-256 bucket selection and exact Context-aware payload comparison are unchanged, preserving collision safety and cancellation behavior.
+- **Validation:** no Go test execution on this increment yet.
+
 ## Increment 5059
 
 - Font ToUnicode payload digest generation now uses `pdfResourceDigestContext`, hashing in 32 KiB chunks and observing cancellation before, during, and after the scan.
