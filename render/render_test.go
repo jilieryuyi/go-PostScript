@@ -4859,6 +4859,54 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
+	const (
+		pageCount = 8
+		width = 256
+		height = 256
+	)
+	for _, test := range []struct {
+		name string
+		shareAlpha bool
+	}{
+		{name: "shared-soft-mask", shareAlpha: true},
+		{name: "distinct-soft-masks", shareAlpha: false},
+	} {
+		b.Run(test.name, func(b *testing.B) {
+			surfaces := make([]*raster.Surface, pageCount)
+			for page := range surfaces {
+				surface, err := raster.NewSurface(width, height)
+				if err != nil {
+					b.Fatal(err)
+				}
+				alpha := uint8(128)
+				if !test.shareAlpha {
+					alpha += uint8(page)
+				}
+				surface.Fill(color.RGBA{
+					R: uint8(16 + page*8),
+					G: uint8(32 + page*8),
+					B: uint8(48 + page*8),
+					A: alpha,
+				})
+				surfaces[page] = surface
+			}
+			b.ReportAllocs()
+			b.SetBytes(int64(pageCount * width * height * 4))
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if len(pdf) == 0 {
+					b.Fatal("raster PDF builder returned an empty document")
+				}
+			}
+		})
+	}
+}
+
 func TestPDFRasterRGBSamplesContextOmitsAlphaPlane(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(-1, 2, 2, 3))
 	copy(pixels.Pix, []byte{
