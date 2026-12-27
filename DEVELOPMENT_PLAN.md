@@ -1,3 +1,11 @@
+## Regression follow-up — ToUnicode stream length fixture (2026-12-27)
+
+- [x] Investigated the reported `TestValidatePDFResourceObjectTypes` failure.
+- [x] Corrected the test fixture: its synthetic font now has a top-level `/ToUnicode 9 0 R` entry and its `pdfFontReference` declares object 9, the exact `cmap` payload, SHA-256 digest, and serialization key.
+- [x] The mismatched `/Length` mutation now targets a ToUnicode stream that is actually reachable from the page's font resource and therefore enters the validator's ToUnicode validation path.
+- [ ] Run `go test ./... -json -timeout=300s` and focused test on this revision; local execution is unavailable in the GitHub editing environment.
+- **Status: TEST FIX COMMITTED / EXECUTION PENDING.** The previous test was a false-positive fixture: object 9 was an orphan and the font reference did not request ToUnicode validation.
+
 ## Increment 4811 — bind PDF resource values to their top-level keys (2026-12-27)
 
 - [x] Extend scope-aware validation to ExtGState fill/stroke opacity values.
