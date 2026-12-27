@@ -1104,6 +1104,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		expectingKey := true
 		for index := 0; index < len(body); {
 			switch body[index] {
+			case 0, '\t', '\n', '\f', '\r', ' ':
+				// PDF whitespace separates a dictionary key from its value.
+				// Preserve expectingKey across trivia instead of treating the
+				// delimiter as an empty token.
+				index++
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
 					index++
