@@ -1,3 +1,15 @@
+## 2026-12-27 — Increment 4884 validation report
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing context-aware SVG path serialization and selected-page context propagation.
+- This is a user-reported full-suite result; no local Go execution is available in this GitHub editing session.
+
+## 2026-12-27 — Increment 4885: cancellable SVG image resource preparation
+
+- Added context-aware PNG data-URI encoding for SVG embedded raster images. Cancellation is observed through the encoder's output writes, avoiding a second full PNG payload buffer.
+- Added periodic cancellation checks while copying and flipping large SVG image clip geometries.
+- Added deterministic regressions for cancellation during PNG encoding and image clip geometry preparation.
+- These changes were made after the user's reported passing test run and remain unvalidated on the new HEAD. Run gofmt, focused SVG cancellation tests, the full Go suite, and go vet.
+
 ## 2026-12-27 — Increment 4884: cancellation-aware SVG path serialization
 
 - Added a context-aware SVG path serializer that checks cancellation periodically during native segment and flattened-point emission, as well as capacity estimation.
