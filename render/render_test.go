@@ -12636,6 +12636,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(arrayBoundarySeparator, []byte("2 0 obj")),
 		bytes.Index(arrayBoundarySeparator, []byte("3 0 obj")),
 	}
+	unmatchedLiteralCloser := []byte("1 0 obj\n<< /Note ) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	unmatchedLiteralCloserOffsets := []int{0, bytes.Index(unmatchedLiteralCloser, []byte("1 0 obj")), bytes.Index(unmatchedLiteralCloser, []byte("2 0 obj")), bytes.Index(unmatchedLiteralCloser, []byte("3 0 obj"))}
 	unterminatedLiteralString := []byte("1 0 obj\n<< /Note (unterminated /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	unterminatedLiteralOffsets := []int{
 		0,
@@ -12708,6 +12710,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "escaped nested literal strings cannot synthesize references", output: escapedLiteralSeparator, offsets: escapedLiteralOffsets},
 		{name: "hex strings cannot synthesize references", output: hexStringSeparator, offsets: hexStringOffsets},
 		{name: "array boundaries cannot synthesize references", output: arrayBoundarySeparator, offsets: arrayBoundaryOffsets},
+		{name: "unmatched literal string closer is rejected", output: unmatchedLiteralCloser, offsets: unmatchedLiteralCloserOffsets, wantErr: true},
 		{name: "unterminated literal string is rejected", output: unterminatedLiteralString, offsets: unterminatedLiteralOffsets, wantErr: true},
 		{name: "unterminated hexadecimal string is rejected", output: unterminatedHexString, offsets: unterminatedHexOffsets, wantErr: true},
 		{name: "non-hexadecimal data in hex string is rejected", output: malformedHexString, offsets: malformedHexOffsets, wantErr: true},
