@@ -11400,7 +11400,11 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
 	content := []byte("/Im1 Do /Im#32 Do % /Comment Do\n(Note /Literal Do (nested) and \\(escaped\\)) Tj <2F486578446F> << /Fake /GS001 gs /Image /ImGhost Do /Font /F1 12 Tf /Nested << /Alpha /GS002 gs >> >> /F#31 12 Tf /GS#31#32#38 gs")
 	want := []string{"/Im1", "Do", "/Im2", "Do", "Tj", "/F1", "12", "Tf", "/GS128", "gs"}
-	got := pdfContentTokens(content)
+	tokens, err := pdfContentTokensContext(nil, content)
+	if err != nil {
+		t.Fatalf("pdfContentTokensContext() rejected non-executable composite text: %v", err)
+	}
+	got := tokens
 	if len(got) != len(want) {
 		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
 	}
