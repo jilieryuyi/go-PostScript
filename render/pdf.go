@@ -3354,13 +3354,13 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		if tokenErr != nil {
 			return nil, fmt.Errorf("render: tokenize PDF content on page %d: %w", pageIndex+1, tokenErr)
 		}
-		if err := validatePDFImageReferenceTokens(contentTokens, page.images); err != nil {
+		if err := validatePDFImageReferenceTokensContext(ctx, contentTokens, page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image reference on page %d: %w", pageIndex+1, err)
 		}
-		if err := validatePDFFontReferenceTokens(contentTokens, page.fonts); err != nil {
+		if err := validatePDFFontReferenceTokensContext(ctx, contentTokens, page.fonts); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF font reference on page %d: %w", pageIndex+1, err)
 		}
-		if err := validatePDFAlphaReferenceTokens(contentTokens); err != nil {
+		if err := validatePDFAlphaReferenceTokensContext(ctx, contentTokens); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF ExtGState reference on page %d: %w", pageIndex+1, err)
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
@@ -3415,9 +3415,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
-		resources[pageIndex].alphas = appendPDFAlphaReferences(
-			contentTokens, resources[pageIndex].alphas, sharedAlphas, &nextObject,
+		resources[pageIndex].alphas, tokenErr = appendPDFAlphaReferencesContext(
+			ctx, contentTokens, resources[pageIndex].alphas, sharedAlphas, &nextObject,
 		)
+		if tokenErr != nil {
+			return nil, fmt.Errorf("render: collect PDF alpha resources on page %d: %w", pageIndex+1, tokenErr)
+		}
 		resources[pageIndex].imageReferences = make([]pdfImageReference, 0, len(page.images))
 		for imageIndex := range page.images {
 			// Keep only the page-local resource name and object number here.
@@ -5113,8 +5116,23 @@ func pdfAlphaKeysFromTokens(tokens []string) []uint8 {
 // page-local reference slice. This avoids allocating an intermediate key
 // slice during PDF serialization while preserving ascending resource order.
 func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, shared map[uint8]int, nextObject *int) []pdfAlphaReference {
+	result, _ := appendPDFAlphaReferencesContext(nil, tokens, references, shared, nextObject)
+	return result
+}
+
+func appendPDFAlphaReferencesContext(ctx context.Context, tokens []string, references []pdfAlphaReference, shared map[uint8]int, nextObject *int) ([]pdfAlphaReference, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	var seen [256]bool
 	for index := 0; index+1 < len(tokens); index++ {
+		if index > 0 && index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		if tokens[index+1] != "gs" {
 			continue
 		}
@@ -5148,7 +5166,7 @@ func appendPDFAlphaReferences(tokens []string, references []pdfAlphaReference, s
 		}
 		references = append(references, pdfAlphaReference{value: alpha, object: object})
 	}
-	return references
+	return references, nil
 }
 
 func buildPDFWithFontResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
