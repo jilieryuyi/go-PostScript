@@ -14675,9 +14675,16 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 			ToUnicodeSequences: map[byte][]rune{65: {'Á'}, 66: {'s', 's'}},
 			ToUnicodeObjectNumber: 71,
 		},
+		// A distinct font dictionary intentionally shares the exact same
+		// caller-owned CMap backing array. Serialization may deduplicate the
+		// stream, but must not mutate either font resource or the shared bytes.
+		"F2": {
+			BaseFont: "Courier", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 72,
+		},
 	}
 	pages := []pdfVectorPage{{
-		content: []byte("/F1 12 Tf\n"),
+		content: []byte("BT /F1 12 Tf <41> Tj /F2 10 Tf <41> Tj ET\n"),
 		fonts: fonts,
 	}}
 
@@ -14706,7 +14713,7 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	beforePages[0].content = append([]byte(nil), pages[0].content...)
 	beforePages[0].fonts = cloneFontMap(pages[0].fonts)
 
-	toUnicodeData := &fonts["F1"].ToUnicode[0]
+	toUnicodeData := &toUnicode[0]
 	sequenceData := &fonts["F1"].ToUnicodeSequences[66][0]
 	assertUnchanged := func(stage string) {
 		t.Helper()
@@ -14716,8 +14723,8 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 		if !reflect.DeepEqual(pages, beforePages) {
 			t.Fatalf("caller page/font records changed after %s:\n got: %#v\nwant: %#v", stage, pages, beforePages)
 		}
-		if &fonts["F1"].ToUnicode[0] != toUnicodeData {
-			t.Fatalf("caller ToUnicode backing storage changed after %s", stage)
+		if &fonts["F1"].ToUnicode[0] != toUnicodeData || &fonts["F2"].ToUnicode[0] != toUnicodeData {
+			t.Fatalf("shared caller ToUnicode backing storage changed after %s", stage)
 		}
 		if &fonts["F1"].ToUnicodeSequences[66][0] != sequenceData {
 			t.Fatalf("caller ToUnicode sequence backing storage changed after %s", stage)
