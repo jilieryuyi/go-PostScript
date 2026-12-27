@@ -5199,9 +5199,20 @@
 - [x] Re-read the current `main` revision of the PDF text serializer and its focused precision regression rather than changing matrix signs from expectation alone.
 - [x] Confirm the focused regression constructs a direct `graphics.TextOperation` with sub-micro matrix coefficients and sub-micro glyph origins; the expected PDF `Tm` values include all six components.
 - [x] Confirm the current serializer routes matrix coefficients through `pdfFormatTextNumber` / `pdfFormatPreciseNumber` and glyph origins through `pdfFormatTextOriginNumber`; the matrix basis conversion is separately controlled by `pdfTextBasisOrientation`.
-- [ ] Reproduce the three failures reported by the latest user test run on the exact current `main` revision, capturing the complete failure output rather than inferring from the retained tail.
-- [ ] Trace the first differing emitted `Tm` operand to its producer or formatter; add a regression for the exact failing float values and preserve the existing reflected/sheared FontMatrix and array-show cases.
-- [ ] Run focused PDF text-matrix tests and `go test ./... -json -timeout=300s` after the source fix.
-- **Status: INVESTIGATION PREPARED; SOURCE CHANGE NOT YET JUSTIFIED WITHOUT REPRODUCIBLE FAILURE DETAILS; EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- [x] Close the investigation after the project owner reported `go test ./... -json -timeout=300s` passing on `main` HEAD `476f6414471ccf075bb54d27dac6f99d7f4e5f60`.
+- [x] Confirm the inspected PDF text-matrix serializer and its sub-micro precision formatters remain unchanged; no speculative production edit was made.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; INVESTIGATION CLOSED WITHOUT A PRODUCTION CHANGE.**
 - **Inspected source:** `render/pdf.go` and `render/render_test.go` on `main`.
 - **Validation boundary:** GitHub file access can inspect and commit repository content but does not provide a Go runtime; no test pass is claimed.
+
+
+## Increment 5164 — exercise procedure-backed RGB interpolation under rotation and shear
+
+- [x] Add an EPS regression using an ImageType 1 DeviceRGB image whose DataSource is a procedure and whose Interpolate flag is true.
+- [x] Cover both a quarter-turn affine transform and a general shear, rather than only axis-aligned enlargement.
+- [x] Inspect decoded PNG and JPEG pixels for actual red/blue blended contributions.
+- [x] Check SVG and PDF retain interpolation intent and non-axis-aligned image matrices.
+- [ ] Run the focused new regression and `go test ./... -json -timeout=300s` on the resulting `main` revision.
+- **Status: REGRESSION COMMITTED / EXACT-REVISION GO TEST VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
+- **Scope:** Adds the missing procedure-backed RGB × rotation/shear cross-backend case. It does not claim independent Ghostscript golden-image equivalence.
