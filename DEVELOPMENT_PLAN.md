@@ -32853,3 +32853,15 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Replace that assertion with a plain `t.Error` string concatenation so the line contains no formatting directives and cannot trigger printf-format vet diagnostics.
 - [ ] Update the local checkout to the latest `main` commit and rerun `go test ./... -json -timeout=300s` plus `go vet ./...`.
 - **Status: ADDITIONAL SOURCE CHANGE COMMITTED / LOCAL REVISION AND TEST VALIDATION PENDING.** The repeated report still reflects the previous erroneous source text; current repository source was inspected and the new assertion no longer uses a format string.
+
+
+## Increment 4907 — propagate cancellation through PDF image sample-plane sharing
+
+- [x] Add context-aware per-plane digesting that checks cancellation at 32 KiB sample boundaries instead of hashing arbitrarily large image buffers in one uninterrupted call.
+- [x] Add context-aware equality checks for digest-collision candidates, with bounded cancellation checks during byte comparison.
+- [x] Preserve the existing context-free sharing helpers as compatibility wrappers.
+- [x] Propagate the render context through incremental page capture for both delivered pages and the final page.
+- [x] Add deterministic regressions for cancellation during a large sample hash and for preventing an incompletely processed page from being marked as having valid sample digests.
+- [ ] Run gofmt, focused PDF image-sharing tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full test suite passed immediately before this increment; that result does not include these new changes. The connected GitHub editing tools cannot execute Go commands.
+- **Rationale:** PDF sample-plane canonicalization occurred during page delivery before the context-aware PDF object builder. A large RGB, Gray, or Alpha plane could therefore spend substantial time in SHA-256 hashing or equality verification without observing cancellation, despite cancellation-aware validation and serialization downstream.
