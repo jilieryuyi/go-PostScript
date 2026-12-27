@@ -12231,6 +12231,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(streamDictionaryWithNextKey, streamDictionaryOffsets, resources, len(streamDictionaryWithNextKey)); err != nil {
 		t.Fatalf("stream dictionary with a valid following key was rejected: %v", err)
 	}
+	streamDictionaryMissingValue := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD true >>"), []byte("/ABCD      >>"), 1)
+	if bytes.Equal(streamDictionaryMissingValue, streamDictionaryWithNextKey) {
+		t.Fatal("stream dictionary missing-value fixture did not apply")
+	}
+	if err := validatePDFResourceObjectTypes(streamDictionaryMissingValue, streamDictionaryOffsets, resources, len(streamDictionaryMissingValue)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("stream dictionary with a key lacking a value after /Length error = %v; want ErrInvalidOptions", err)
+	}
 	malformedStreamDictionaryKey := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD"), []byte("/#GCD"), 1)
 	if bytes.Equal(malformedStreamDictionaryKey, streamDictionaryWithNextKey) {
 		t.Fatal("malformed escaped stream dictionary key fixture did not apply")
