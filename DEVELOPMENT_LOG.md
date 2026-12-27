@@ -18870,3 +18870,16 @@ The initial inventory note overstated the object package production-file count. 
 - Added and registered the VM `glyphshow` operator, validating name operands and preserving the operand on failure.
 - Added graphics and interpreter regressions for glyph identity in the display list, unchanged active Encoding, raster parity with the equivalent encoded glyph, operand consumption, and type-error stack preservation.
 - Tests, gofmt, and vet on the post-4967 revision remain pending.
+
+
+## 2026-12-28 — Increment 4967 validation
+
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed on exact main revision `af328077ccac77cb2c22ab517f9ca275425fe648`.
+
+## 2026-12-28 — Increment 4968: bounded `charpath`
+
+- Added `State.CharPath` to vectorize supported compact 5x7 glyph masks into closed, transformed cell contours appended to the current path. It advances the text position using AFM width and the active CTM/font matrix.
+- Registered the PostScript VM `charpath` operator with `string bool` operand order, type checking, and success-only operand consumption.
+- Added graphics tests for generated closed contours, expected text advance, and atomic failure for unsupported glyph outlines; added VM tests for interpreter execution and operand preservation on type errors.
+- Scope is intentionally explicit: these are vectorized approximations of the engine's compact raster glyphs, not native Type 1 outlines. Unsupported outlines fail rather than being represented by invented bounding boxes. The boolean stroke hint is accepted but not interpreted for Type 3 fonts.
+- Focused/full tests, gofmt, and vet have not been run on the post-4968 revision.
