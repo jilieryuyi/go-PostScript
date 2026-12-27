@@ -1,3 +1,13 @@
+## Increment 4984 — enforce PDF output budgets during serialization
+
+- [x] Replace the PDF vector serializer's unbounded final `bytes.Buffer` with a budget-aware buffer that rejects each write before it grows past `Options.MaxOutputBytes`.
+- [x] Route PDF object, uncompressed stream, and zlib-compressed stream writes through the same checked writer contract; propagate write errors immediately and preserve object offsets, stream lengths, xref validation, and deterministic bytes.
+- [x] Keep the zero-limit behavior unlimited and retain the public `ErrOutputTooLarge` contract.
+- [x] Add exact-budget byte-for-byte parity and one-byte-under-budget regression coverage.
+- [x] Update documentation to distinguish the bounded final PDF buffer from page/vector resources prepared before serialization.
+- [ ] Run gofmt, focused PDF/output-budget tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TEST, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported test success applies to the preceding revision only.
+
 ## Increment 4983 — cap cumulative encoded output bytes
 
 - [x] Add `render.Options.MaxOutputBytes` and `render.ErrOutputTooLarge`; reject negative limits during option validation.
