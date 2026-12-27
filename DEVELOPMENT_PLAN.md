@@ -1,3 +1,9 @@
+## Increment 5099 compile correction
+
+- The project owner reported a package compile failure: the raster PDF serializer still sized its written-object tracking maps from removed identifiers `resourceObjects` and `sharedSoftMasks`.
+- Updated those capacity hints to use the live candidate-bucket maps `resourceIndexesByDigest` and `sharedSoftMaskIndexes`. This changes allocation hints only; object ownership and serialization behavior are unchanged.
+- The corrected source is committed, but compilation and full-suite validation on that revision remain pending.
+
 ## Increment 5098 validation correction
 
 - A subsequent owner-reported full-suite run identified a failure in `TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples/exact_RGB_samples_and_alpha`.
@@ -11,8 +17,8 @@
 - [x] Replace single-value soft-mask digest lookup with candidate-index buckets and compare exact alpha samples before sharing a mask object.
 - [x] Keep comparisons Context-aware, checking cancellation during row and wide-row scans.
 - [x] Add regression coverage for exact raster equality, RGB mismatch, alpha-only mismatch, dimensions, and pre-canceled contexts.
-- [ ] Run focused raster PDF resource tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [ ] Re-run focused raster PDF resource tests and `go test ./... -json -timeout=300s` after fixing stale object-map capacity references that caused package compilation to fail.
+- **Status: IMPLEMENTED / COMPILATION FIX COMMITTED; VALIDATION PENDING.**
 
 ## Increment 5098 — collision-safe PDF image digest buckets
 
