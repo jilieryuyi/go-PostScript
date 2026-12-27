@@ -1,9 +1,16 @@
+## Increment 4877 — avoid redundant PDF dictionary prefix scans (2026-12-27)
+
+- [x] Reorder dictionary-key candidate filtering so PDF names are decoded and compared with the requested key before syntax-position and top-level dictionary scans.
+- [x] Preserve the existing syntax-position and uniqueness checks for matching names; unrelated name tokens now skip the more expensive prefix scans.
+- [ ] Run PDF resource-validation regression tests and the full `go test ./... -json -timeout=300s` suite on this revision.
+- **Status: OPTIMIZATION COMMITTED / VALIDATION PENDING.** This reduces unnecessary repeated prefix traversal when object dictionaries contain many unrelated names. The current environment cannot execute Go tests.
+
 ## Increment 4876 — make PDF extent sort assertion representation-independent (2026-12-27)
 
 - [x] Replace `reflect.DeepEqual` in the extent-sort table test with explicit length and element comparisons.
 - [x] Ensure empty input is accepted based on zero elements, regardless of nil versus non-nil empty-slice representation.
-- [ ] Re-run the empty subtest and the complete `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: ASSERTION SIMPLIFIED / VALIDATION PENDING.** The supplied repeat failure shows the previous expectation-only change did not resolve the assertion in the user's tested revision; this fix removes slice representation from the test contract entirely. Go execution is unavailable in this environment.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the repaired main revision.
+- **Status: USER-REPORTED FULL TEST SUITE PASS.** The empty-slice assertion no longer depends on nil versus non-nil representation.
 
 ## Increment 4875 — correct empty PDF extent sort test expectation (2026-12-27)
 
