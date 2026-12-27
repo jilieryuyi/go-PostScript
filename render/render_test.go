@@ -15401,8 +15401,8 @@ func TestPDFToUnicodeCMapSequencesCoversFullByteDomain(t *testing.T) {
 		t.Fatal("full-byte-domain CMap output depends on map insertion order")
 	}
 	cmap := string(got)
-	if strings.Count(cmap, "100 beginbfchar\\n") != 2 ||
-		strings.Count(cmap, "56 beginbfchar\\n") != 1 {
+	if strings.Count(cmap, "100 beginbfchar\n") != 2 ||
+		strings.Count(cmap, "56 beginbfchar\n") != 1 {
 		t.Fatalf("full-byte-domain CMap block sizes are incorrect: %s", cmap)
 	}
 
