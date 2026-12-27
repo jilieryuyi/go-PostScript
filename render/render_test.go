@@ -4219,6 +4219,22 @@ func TestPDFRasterPixelSamplesContextStopsWithinWideScanline(t *testing.T) {
 	}
 }
 
+func TestPDFImagePixelsDigestContextStopsDuringAlphaRowInitialization(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(pixels.Pix); offset += 4 {
+		pixels.Pix[offset] = 255
+	}
+	pixels.Pix[(8191*4)+3] = 127
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
+	_, _, err := pdfImagePixelsDigestWithColorSpaceContext(ctx, pixels, graphics.ImageColorSpaceRGB)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF image digest error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 4 {
+		t.Fatalf("context checked %d times; want cancellation during alpha row initialization", ctx.checks)
+	}
+}
+
 func TestPDFImagePixelsAlphaDigestContextStopsWithinWideScanline(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
 	for offset := 3; offset < len(pixels.Pix); offset += 4 {
