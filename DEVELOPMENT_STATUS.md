@@ -5543,3 +5543,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended `TestGlyphNameUnicodeSequenceSupportsFullScalarNames` to check the single-scalar API against every one-rune sequence case, including `u1234` and literal `u`.
 - Added the converse assertion that `GlyphNameUnicode` must not accept a multi-scalar composite glyph name.
 - This is a test-only contract check. The user confirmed the full `go test ./... -json -timeout=300s` suite passed on this exact HEAD (`b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`); `go vet` was not reported.
+
+
+## Increment 4923 — decode UTF-16 uni glyph names through scalar API
+
+- Fixed `GlyphNameUnicode` to decode Adobe `uniXXXX` UTF-16 sequences through the same validated decoder as `GlyphNameUnicodeSequence`. Valid surrogate pairs now yield their supplementary Unicode scalar when the sequence contains exactly one scalar.
+- Preserved scalar API semantics: multi-scalar names such as `uni00660069` and `uniD83DDE000061` remain rejected, and malformed/unpaired surrogate sequences are rejected by both APIs.
+- Added a suffixed supplementary-scalar positive case and direct malformed-name rejection checks for the scalar API.
+- The user-reported failure occurred on starting HEAD `b4a5794eef74a2423a67274cf2d8764b57aef82d`. Focused tests, the full Go suite, gofmt, and vet have not been executed on the fix revision.
