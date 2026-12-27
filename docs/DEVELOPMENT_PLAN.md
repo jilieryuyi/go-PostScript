@@ -12926,3 +12926,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; this repository editing environment does not execute Go commands.
 - **Rationale:** Font dictionary names pass through the same PDF name-decoding rules as resource keys. Malformed escapes must be rejected consistently for `/BaseFont`, not only for image and page-tree keys.
+## Increment 4917 — cover escaped ToUnicode dictionary keys (2026-12-27)
+
+- [x] Extend the PDF resource-object diagnostic regression group.
+- [x] Verify a valid hexadecimal escape in the font dictionary `/ToUnicode` key is decoded and accepted.
+- [x] Rebuild fixture object offsets after the length-changing name mutation so validation reaches the font/CMap relationship.
+- [ ] Run gofmt, focused PDF resource validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
+- **Rationale:** PDF names are semantically decoded before key comparison. This regression protects valid `#xx` escapes on a font's `/ToUnicode` entry and prevents a parser from relying on raw textual spelling.
