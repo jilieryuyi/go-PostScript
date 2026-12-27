@@ -18204,3 +18204,10 @@ The initial inventory note overstated the object package production-file count. 
 - Before consuming `>>`, reject when the innermost still-open array belongs to the dictionary being closed or a deeper scope. This preserves valid parent arrays containing nested dictionaries while detecting arrays that escape their own dictionary.
 - Added a regression for an unterminated array inside a nested resource dictionary contained in an outer array.
 - User reported `go test ./... -json -timeout=300s` passed after Increment 4819. No Go test command was run for this increment in the editing environment; validation remains pending.
+
+
+## 2026-12-27 — Increment 4821: validate resource hexadecimal strings
+
+- Hardened the hexadecimal-string branch of `extractPDFDictionary`: validate each byte as a hex digit or PDF whitespace, reject an unexpected `<`, and require a terminating `>`.
+- Added malformed resource dictionary tests for non-hex content and an unterminated hex string.
+- User reported `go test ./... -json -timeout=300s` passed after Increment 4820. No Go test command was run for Increment 4821 in the editing environment; validation remains pending.
