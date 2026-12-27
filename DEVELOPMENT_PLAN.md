@@ -894,3 +894,23 @@
 - Check resource deduplication and multi-page page-local resource retention when identical image samples have different interpolation flags.
 - Run focused and full Go tests on the exact revision.
 - **Status: NEXT CORPUS/FIDELITY VALIDATION TASK.**
+
+
+## Increment 5080 — procedure-backed RGB interpolation cross-backend regression
+
+- [x] Add an EPS integration regression using an ImageType 1 DeviceRGB image whose DataSource is a procedure, with `/Interpolate true` and a non-unit affine ImageMatrix that enlarges two contrasting source samples.
+- [x] Exercise PNG, JPEG, SVG, and PDF through their public conversion entry points in one focused regression.
+- [x] Decode PNG/JPEG output and assert that a sample at the enlarged source-pixel boundary contains both red and blue contributions, checking actual raster interpolation rather than encoded-file existence alone.
+- [x] Assert SVG image-rendering intent and PDF image XObject `/Interpolate true` metadata for the same source document.
+- [ ] Run `gofmt -w render/render_test.go`, the focused regression, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: CROSS-BACKEND REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session can commit source but cannot execute Go commands; no test pass is claimed for this increment.
+- **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
+
+
+## Next priority — Increment 5081: validate interpolation on a varied image corpus
+
+- Exercise grayscale and RGB ImageType 1 images from both string and procedure sources, with interpolation enabled and disabled, across translation, scale, rotation, and shear transforms.
+- Where a mature renderer is available in the development environment, compare raster output against an independent reference with documented tolerances; otherwise retain deterministic behavioral assertions and explicitly record the oracle limitation.
+- Confirm SVG/PDF interpolation intent and multi-page resource identity remain consistent for repeated image data with different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: TODO.**
