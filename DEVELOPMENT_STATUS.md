@@ -1,3 +1,11 @@
+## Increment 5123 — graphics-state stack boundaries (2026-12-28)
+
+- Added nested Save/Restore depth assertions (0 → 1 → 2 → 1 → 0) and raster-observed LIFO color restoration.
+- Added an empty-stack underflow regression that verifies the sentinel error and confirms depth, CTM, current path, and subsequent paint behavior remain unchanged.
+- Existing tests already verify that the current path is not saved/restored; retained that behavior as a covered PostScript semantic.
+- **Validation:** user reports the preceding full suite passed. This increment's tests, full suite, `gofmt`, and `go vet` have not been run against the exact current revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5122 — nested gsave/grestore restoration (2026-12-28)
 
 - Added a three-level nested EPS graphics-state regression with distinct inner, outer, and base fill colors.
