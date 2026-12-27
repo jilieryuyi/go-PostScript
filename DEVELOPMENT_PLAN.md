@@ -1,3 +1,11 @@
+## Increment 5122 — nested gsave/grestore LIFO restoration across backends
+
+- [x] Add a three-level EPS fixture that paints distinct colors in the innermost, outer, and base graphics states.
+- [x] Verify PNG pixels prove inner-to-outer-to-base restoration in LIFO order.
+- [x] Verify SVG and PDF preserve all three nested paint states.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; the new nested-state regression has not yet been executed.
+
 ## Increment 5121 — gsave/grestore restores stroke styles across backends
 
 - [x] Add an end-to-end EPS fixture that changes line width, cap, join, miter limit, dash pattern, and dash phase inside `gsave`, then strokes again after `grestore`.
