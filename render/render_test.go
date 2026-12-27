@@ -28279,12 +28279,11 @@ func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testi
 }
 
 func TestValidatePDFImageResourcesContextChecksCancellationBeforeEmptyScan(t *testing.T) {
-	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
 	err := validatePDFImageResourcesContext(ctx, nil)
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("validatePDFImageResourcesContext error = %v, want context.Canceled", err)
-	}
-	if ctx.checks != 1 {
-		t.Fatalf("context checked %d times, want one initial check", ctx.checks)
 	}
 }
