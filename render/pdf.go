@@ -1928,7 +1928,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
 				expectedReference := []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))
-				if toUnicodeKeys != 1 || !containsPDFTokens(fontBody, expectedReference) {
+				if toUnicodeKeys != 1 || !pdfDictionaryEntryMatches(fontBody, "ToUnicode", []string{strconv.Itoa(font.toUnicodeObject), "0", "R"}) {
 					return fmt.Errorf("font object %d has %d top-level /ToUnicode keys (want 1), expected reference present=%t: %w",
 						font.object, toUnicodeKeys, containsPDFTokens(fontBody, expectedReference), ErrInvalidOptions)
 				}
@@ -1976,8 +1976,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				countPDFDictionaryKeys(body, "ca") != 1 ||
 				countPDFDictionaryKeys(body, "CA") != 1 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/ExtGState"}) ||
-				!containsPDFTokens(body, []byte("/ca "+expectedOpacity)) ||
-				!containsPDFTokens(body, []byte("/CA "+expectedOpacity)) {
+				!pdfDictionaryEntryMatches(body, "ca", []string{expectedOpacity}) ||
+				!pdfDictionaryEntryMatches(body, "CA", []string{expectedOpacity}) {
 				return fmt.Errorf("ExtGState object %d does not encode expected fill/stroke opacity %s: %w",
 					alpha.object, expectedOpacity, ErrInvalidOptions)
 			}
@@ -1998,10 +1998,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				countPDFDictionaryKeys(body, "Subtype") != 1 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/XObject"}) ||
 				!pdfDictionaryEntryMatches(body, "Subtype", []string{"/Image"}) ||
-				!containsPDFTokens(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
-				!containsPDFTokens(body, []byte("/ColorSpace "+colorSpace)) ||
-				!containsPDFTokens(body, []byte("/BitsPerComponent 8")) ||
-				!containsPDFTokens(body, []byte("/Filter /FlateDecode")) ||
+				!pdfDictionaryEntryMatches(body, "Width", []string{strconv.Itoa(image.Width)}) ||
+				!pdfDictionaryEntryMatches(body, "Height", []string{strconv.Itoa(image.Height)}) ||
+				!pdfDictionaryEntryMatches(body, "ColorSpace", []string{colorSpace}) ||
+				!pdfDictionaryEntryMatches(body, "BitsPerComponent", []string{"8"}) ||
+				!pdfDictionaryEntryMatches(body, "Filter", []string{"/FlateDecode"}) ||
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
@@ -2031,7 +2032,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
 				softMaskReference := []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))
-				softMaskReferencePresent := containsPDFTokens(body, softMaskReference)
+				softMaskReferencePresent := pdfDictionaryEntryMatches(body, "SMask", []string{strconv.Itoa(image.SoftMaskObjectNumber), "0", "R"})
 				if softMaskKeys != 1 || !softMaskReferencePresent {
 					return fmt.Errorf("image object %d has %d top-level /SMask keys (want 1), expected reference to object %d present=%t: %w",
 						image.ObjectNumber, softMaskKeys, image.SoftMaskObjectNumber, softMaskReferencePresent, ErrInvalidOptions)
@@ -2045,10 +2046,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				maskTypeValid := pdfDictionaryEntryMatches(mask, "Type", []string{"/XObject"})
 				maskSubtypeKeys := countPDFDictionaryKeys(mask, "Subtype")
 				maskSubtypeValid := pdfDictionaryEntryMatches(mask, "Subtype", []string{"/Image"})
-				maskColorSpaceValid := containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray"))
-				maskBitsValid := containsPDFTokens(mask, []byte("/BitsPerComponent 8"))
-				maskFilterValid := containsPDFTokens(mask, []byte("/Filter /FlateDecode"))
-				maskDimensionsValid := containsPDFTokens(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height)))
+				maskColorSpaceValid := pdfDictionaryEntryMatches(mask, "ColorSpace", []string{"/DeviceGray"})
+				maskBitsValid := pdfDictionaryEntryMatches(mask, "BitsPerComponent", []string{"8"})
+				maskFilterValid := pdfDictionaryEntryMatches(mask, "Filter", []string{"/FlateDecode"})
+				maskDimensionsValid := pdfDictionaryEntryMatches(mask, "Width", []string{strconv.Itoa(image.Width)}) &&
+					pdfDictionaryEntryMatches(mask, "Height", []string{strconv.Itoa(image.Height)})
 				maskStreamErr := validateStreamLength(mask)
 				if maskTypeKeys != 1 || !maskTypeValid || maskSubtypeKeys != 1 || !maskSubtypeValid ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
