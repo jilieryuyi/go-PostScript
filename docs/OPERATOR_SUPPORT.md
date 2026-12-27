@@ -772,3 +772,12 @@ The preceding user-reported full-suite pass applies to Increment 3938, before th
 | `awidthshow` | 1 | Text / Font | implemented | Accepts `wx wy charcode ax ay string`; applies `(ax, ay)` after every byte, including the final byte, and additionally applies `(wx, wy)` after each selected byte. Both vectors are transformed by CTM; glyphs are serialized as independent positioned text operations. The VM validates operand types/range and consumes the six operands only after successful graphics execution. | Run focused graphics/VM and full tests on exact HEAD; audit all PLRM error/encoding semantics and broader font support before marking tested/conformant. |
 
 This implementation is bounded to the engine's existing single-byte font encoding and supported Core 14 metrics; it is not full text shaping or arbitrary-font conformance.
+
+
+## Increment 4967 — `glyphshow`
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+|---|---|---|---|---|---|
+| `glyphshow` | 2 | Text / Font | implemented | Accepts a glyph name and renders that glyph independent of the active Encoding vector. The implementation routes the name through a temporary private one-byte encoding, restores the selected font unchanged, and retains the glyph identity in the recorded text operation. VM accepts name/literal-name operands and consumes only on success. | Run focused and full tests on exact HEAD; verify unsupported glyph behavior and backend-specific extraction for broader font sets. |
+
+This implementation is bounded by the renderer's existing Core 14 metrics and raster/vector glyph repertoire; it does not add arbitrary font-program loading.
