@@ -5329,7 +5329,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				if name == "" {
 					continue
 				}
-				unicodeValues, ok := graphics.GlyphNameUnicodeSequence(name)
+				unicodeValues, ok := graphics.GlyphNameUnicodeSequenceForFont(operation.FontName, name)
 				// Glyph names outside the renderer's Unicode glyph list are still
 				// legal encoding names. Keep them in the font Differences array
 				// and text bytes, but leave them out of ToUnicode extraction data.
@@ -5557,7 +5557,7 @@ func validatePDFFontUnicodeMappings(resource pdfFontResource) error {
 			return ErrInvalidOptions
 		}
 		glyphName := resource.Encoding[int(code)]
-		expected, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+		expected, ok := graphics.GlyphNameUnicodeSequenceForFont(resource.BaseFont, glyphName)
 		if !ok || len(expected) != len(values) {
 			return ErrInvalidOptions
 		}
@@ -5577,7 +5577,7 @@ func validatePDFFontUnicodeMappings(resource pdfFontResource) error {
 			}
 		}
 		glyphName := resource.Encoding[int(code)]
-		expected, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+		expected, ok := graphics.GlyphNameUnicodeSequenceForFont(resource.BaseFont, glyphName)
 		if !ok || len(expected) == 0 || expected[0] != value {
 			return ErrInvalidOptions
 		}
