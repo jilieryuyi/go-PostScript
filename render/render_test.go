@@ -10069,6 +10069,40 @@ func TestPDFToUnicodeMapsMultiScalarGlyphNames(t *testing.T) {
 	}
 }
 
+func TestValidatePDFFontUnicodeMappingsMatchesEncodingGlyphs(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "f_f_i"
+	encoding[0x42] = "uni00660069"
+	resource := pdfFontResource{
+		Encoding: encoding,
+		ToUnicodeMap: map[byte]rune{0x41: 'f', 0x42: 'f'},
+		ToUnicodeSequences: map[byte][]rune{0x41: []rune("ffi"), 0x42: []rune("fi")},
+	}
+	if err := validatePDFFontUnicodeMappings(resource); err != nil {
+		t.Fatalf("valid multi-scalar Encoding/ToUnicode mapping rejected: %v", err)
+	}
+
+	wrongSequence := resource
+	wrongSequence.ToUnicodeSequences = clonePDFUnicodeSequences(resource.ToUnicodeSequences)
+	wrongSequence.ToUnicodeSequences[0x41] = []rune("ffl")
+	if err := validatePDFFontUnicodeMappings(wrongSequence); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("mismatched glyph sequence error = %v; want ErrInvalidOptions", err)
+	}
+
+	wrongFirstScalar := resource
+	wrongFirstScalar.ToUnicodeMap = clonePDFUnicodeMap(resource.ToUnicodeMap)
+	wrongFirstScalar.ToUnicodeMap[0x42] = 'x'
+	if err := validatePDFFontUnicodeMappings(wrongFirstScalar); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("mismatched first-scalar map error = %v; want ErrInvalidOptions", err)
+	}
+
+	missingGlyph := resource
+	missingGlyph.Encoding[0x41] = "unknownGlyphForThisTest"
+	if err := validatePDFFontUnicodeMappings(missingGlyph); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("unknown encoded glyph with extraction mapping error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 	var first, second, third [256]string
 	first[0] = "A:B"
