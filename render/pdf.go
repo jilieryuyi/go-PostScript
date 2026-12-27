@@ -2470,9 +2470,24 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			// while duplicate top-level /Type keys remain malformed.
 			fontTypeKeys := countPDFDictionaryKeys(fontBody, "Type")
 			fontTypeValid := pdfDictionaryEntryMatches(fontBody, "Type", []string{"/Font"})
-			if fontTypeKeys != 1 || !fontTypeValid {
-				return fmt.Errorf("font object %d has %d top-level /Type keys (want 1), /Type /Font present=%t: %w",
-					font.object, fontTypeKeys, fontTypeValid, ErrInvalidOptions)
+			fontSubtypeKeys := countPDFDictionaryKeys(fontBody, "Subtype")
+			fontSubtypeValid := pdfDictionaryEntryMatches(fontBody, "Subtype", []string{"/Type1"})
+			baseFontKeys := countPDFDictionaryKeys(fontBody, "BaseFont")
+			baseFontStart, baseFontFound := findPDFDictionaryValueStart(fontBody, "BaseFont")
+			baseFontValid := false
+			if baseFontFound && baseFontStart < len(fontBody) && fontBody[baseFontStart] == '/' {
+				baseFontEnd := baseFontStart + 1
+				for baseFontEnd < len(fontBody) && !isPDFDelimiter(fontBody[baseFontEnd]) {
+					baseFontEnd++
+				}
+				_, baseFontValid = decodePDFName(fontBody[baseFontStart+1 : baseFontEnd])
+				baseFontValid = baseFontValid && baseFontEnd > baseFontStart+1
+			}
+			if fontTypeKeys != 1 || !fontTypeValid || fontSubtypeKeys != 1 ||
+				!fontSubtypeValid || baseFontKeys != 1 || !baseFontValid {
+				return fmt.Errorf("font object %d has invalid Type1 font dictionary (Type keys=%d valid=%t, Subtype keys=%d valid=%t, BaseFont keys=%d valid-name=%t): %w",
+					font.object, fontTypeKeys, fontTypeValid, fontSubtypeKeys, fontSubtypeValid,
+					baseFontKeys, baseFontValid, ErrInvalidOptions)
 			}
 			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
