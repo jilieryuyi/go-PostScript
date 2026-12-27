@@ -1,3 +1,10 @@
+## Increment 4926 — mixed supplementary/combining glyph sequence
+
+- Added an EPS integration test covering a glyph decoded as U+10000 followed by U+0301, followed by a separate ampersand glyph.
+- SVG assertions verify ordered text, XML escaping, and well-formedness.
+- PDF assertions verify the Encoding Differences and exact UTF-16BE ToUnicode mappings (D800DC000301 and 0026).
+- **Validation pending on this increment.** User-reported full-suite success applies to starting HEAD 013b6decfc4b54608222e8950f5e5a84f65e434f, before this regression was added.
+
 ## Increment 4925 — consecutive UTF-16 glyph pairs across vector backends
 
 - Added an EPS integration regression with two glyph names, each encoding two supplementary Unicode scalars as consecutive UTF-16 surrogate pairs.
