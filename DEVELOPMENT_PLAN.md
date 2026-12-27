@@ -1,3 +1,12 @@
+## Increment 5141 — restore SVG text Y-basis inversion
+
+- [x] Restore the SVG text transform's documented glyph-space conversion to `[A, -B, -C, -D]`. The prior change incorrectly emitted the device-space B coefficient directly, reversing the expected SVG Y basis for interpreter-generated `makefont`/CTM text.
+- [x] Keep signed-zero normalization and the lossless sub-nanounit formatter intact.
+- [ ] Investigate the reflected/sheared array-show PDF matrix discrepancy independently. Current PDF serialization applies the page-space Y inversion, but the supplied output and expected coefficients disagree; do not change shared matrix signs without tracing the backend's initial CTM.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on the exact revision.
+- **Status: SVG BASIS FIX COMMITTED; PDF ARRAY-SHOW MATRIX ISSUE OPEN; VALIDATION PENDING.**
+- **Production commit:** `fce71850b74cb7b53d92a0448f85085005df5338`.
+
 ## Increment 5140 — normalize signed zero in SVG text transforms
 
 - [x] Normalize exact positive and negative zero in `svgFormatTextFloat` to the stable `0.000000000` representation. Affine composition can produce IEEE-754 negative zero, which must not leak into deterministic SVG output.
