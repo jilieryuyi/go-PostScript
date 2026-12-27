@@ -3878,7 +3878,7 @@ func TestMakeFontComposesAffineFontMatrixAndPreservesFontDictionary(t *testing.T
 	}
 	font, ok := state.CurrentFont()
 	if !ok { t.Fatal("makefont result was not selected") }
-	want := graphics.Matrix{A: 0.002, B: 0.0005, C: -0.00025, D: 0.003, TX: 0.004, TY: 0.006}
+	want := graphics.Matrix{A: 0.002, B: 0.0005, C: -0.00025, D: 0.003, TX: 4, TY: 6}
 	got := font.Matrix
 	for name, pair := range map[string][2]float64{
 		"A": {got.A, want.A}, "B": {got.B, want.B}, "C": {got.C, want.C},
