@@ -1558,8 +1558,8 @@ func TestStringWidthErrorsPreserveOperands(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			context, err := NewExecutionContext(8, 4, 50)
 			if err != nil { t.Fatal(err) }
-			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			test.setup(t, context, state)
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			before := context.OperandStack.Len()
 			err = NewStandardOperatorRegistry().Execute("stringwidth", context)
 			if !errors.Is(err, test.want) {
