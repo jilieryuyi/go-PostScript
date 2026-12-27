@@ -1,3 +1,14 @@
+## Increment 4939 — rasterize additional StandardEncoding Latin symbols (2026-12-27)
+
+- [x] Add dedicated compact bitmap masks for inverted exclamation/question marks, section and paragraph signs, and feminine/masculine ordinal indicators.
+- [x] Route these glyph names through readable ASCII base codes while keeping their original StandardEncoding names in text operations and vector/text extraction.
+- [x] Add regression coverage for exact masks, raster code selection, actual `Show()` pixel output, preserved Encoding metadata, and positive Core 14 advances.
+- [x] Assert face-specific AFM advances for Courier, Helvetica, Helvetica-Bold, Times-Roman, and Times-Bold.
+- [x] Update PNG/JPEG support descriptions.
+- [ ] Run focused graphics tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports that the parent revision (Increment 4938) passed the full `go test ./... -json -timeout=300s` suite; this editing connection has not executed Go tests on Increment 4939.
+- **Rationale:** These StandardEncoding glyphs already have explicit Core 14 AFM widths, but the compact raster backend previously substituted ordinary punctuation or letters. Dedicated masks improve visual recognition without changing font-specific advances or source glyph identity.
+
 ## Increment 4938 — add currency and fraction raster glyphs (2026-12-27)
 
 - [x] Add dedicated compact masks for cent, sterling, yen, generic currency, florin, fraction slash, and per-thousand glyphs.
