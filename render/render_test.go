@@ -30647,7 +30647,9 @@ func TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs(t *testing.T) {
 	pdf := pdfOutput.String()
 	for _, fragment := range []string{
 		"/Differences [ 66 /.notdef ]",
-		"<414243> Tj",
+		"<41> Tj",
+		"<42> Tj",
+		"<43> Tj",
 		"<41> <0041>",
 		"<43> <0043>",
 	} {
