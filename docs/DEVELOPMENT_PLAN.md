@@ -1,3 +1,13 @@
+## Increment 4914 — reject trailing operands in PDF resource dictionary values
+
+- [x] Tighten PDF resource dictionary scalar/name/reference value validation: after the expected value, require the next significant token to be a valid next dictionary key or the dictionary close.
+- [x] Preserve the existing writer-specific brace-delimiter handling while requiring a valid following key/close after the brace.
+- [x] Add table-driven regressions for trailing boolean, number, literal string, array, and nested-dictionary operands after a valid font `/Type /Font` value.
+- [x] Record the user's full-suite pass report on the parent revision before this increment: `go test ./... -json -timeout=300s` passed (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / NEW REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the reported full-suite pass predates this code change.
+- **Rationale:** The validator previously treated any delimiter after a matching scalar value as sufficient termination. This could silently accept malformed dictionaries such as `/Type /Font true`, despite the extra operand not being a valid next dictionary entry.
+
 ## Increment 4912 — expand PDF literal-string dictionary-token regressions
 
 - [x] Add a nested-parenthesis literal-string decoy containing `/Type /Font` while the actual top-level font type is invalid.
