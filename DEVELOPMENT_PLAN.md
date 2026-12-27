@@ -1,3 +1,11 @@
+## Increment 4988 — remove the SVG context-writer interface hop
+
+- [x] Fold context cancellation checks into `svgOutputBudgetWriter` for both byte and string writes.
+- [x] Pass the budget/context writer directly to SVG serialization so `io.StringWriter` capability is not dependent on forwarding through an intermediate wrapper.
+- [x] Preserve output-budget preflight, byte accounting, partial-progress semantics, and sticky errors.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 4987 — preserve io.StringWriter through SVG output budgeting
 
 - [x] Implement `WriteString` on `svgOutputBudgetWriter`, forwarding to the underlying `io.StringWriter` when available.
