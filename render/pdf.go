@@ -443,6 +443,18 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 		switch data[valueStart] {
 		case '>', ']', ')', '}':
 			return 0, valueStart, ErrInvalidOptions
+		case '/':
+			nameStart := valueStart + 1
+			nameEnd := nameStart
+			for nameEnd < limit && !isPDFTokenDelimiter(data[nameEnd]) {
+				nameEnd++
+			}
+			if nameEnd == nameStart {
+				return 0, nameEnd, ErrInvalidOptions
+			}
+			if _, valid := decodePDFName(data[nameStart:nameEnd]); !valid {
+				return 0, nameEnd, ErrInvalidOptions
+			}
 		}
 	} else if !(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
 		return 0, next, ErrInvalidOptions
