@@ -1,3 +1,12 @@
+## Increment 5148 — preserve PDF glyph-origin precision; isolate remaining SVG matrix regression
+
+- [x] PDF text matrix coefficients retain the compact decimal formatter, while glyph origins use the established fixed-precision formatter. This restores stable Tm origins such as `5.000000 15.000000` and `13.004000 15.000000`, including zero-advance combining-mark events.
+- [x] Recorded the remaining SVG makefont/sheared-makefont discrepancy as unresolved rather than applying another unverified sign heuristic.
+- [ ] Trace SVG's composed CTM × FontMatrix basis from PostScript operator construction through TextOperation, then fix the basis mapping at its source/serialization boundary with ordinary, reflected, and makefont regression coverage.
+- [ ] Run focused and full Go tests, gofmt, and go vet in a Go-enabled environment.
+- **Status: PDF ORIGIN PRECISION FIX COMMITTED; SVG MAKEFONT MATRIX REGRESSION STILL OPEN; RUNTIME VALIDATION PENDING.**
+- PDF commit: `0d8b19d3aec4873eb68029805d7134d7f7f88a04`.
+
 ## Increment 5147 — apply orientation only to backend-specific text basis axes
 
 - [x] SVG text serialization now keeps A/C mapping fixed and applies the normalized device-matrix determinant sign only to B and D. This preserves the existing negative glyph-space C mapping while selecting the correct Y/cross-axis orientation for ordinary versus reflected/sheared CTMs.
