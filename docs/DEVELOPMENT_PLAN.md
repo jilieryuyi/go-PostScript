@@ -1,3 +1,12 @@
+## Increment 4931 — correct truncated inline-image regression fixture
+
+- [x] Record the user's failure of `TestPDFContentTokensRejectTruncatedInlineImagePayload` on parent revision `b44caabc9f681241df26f99105fa5210db934252`.
+- [x] Correct the test payload: the prior phrase `without an EI marker` contained a whitespace-delimited `EI` token and therefore represented a valid inline-image terminator under the scanner's boundary rules.
+- [x] Replace it with payload text containing no `EI` marker, so the test actually exercises EOF truncation.
+- [ ] Run focused inline-image tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TEST FIX IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.**
+- **Root cause:** Test-fixture defect, not a parser regression. The parser correctly accepted the embedded, properly delimited `EI` operator.
+
 ## Increment 4930 — validate inline-image ID separators
 
 - [x] Record the user's full-suite pass report for parent revision `9ef84dd50e31da2bbd14854d2b4918eb08d31e45` (2026-12-27); this is a baseline only.
