@@ -11760,6 +11760,8 @@ func TestPDFInlineImageUnfilteredLength(t *testing.T) {
 		{name: "unsupported colorspace", values: map[string]string{"W": "1", "H": "1", "BPC": "8", "CS": "/Separation"}, wantOK: false},
 		{name: "missing dimensions", values: map[string]string{"W": "1", "BPC": "8", "CS": "/G"}, wantOK: false},
 		{name: "unsupported depth", values: map[string]string{"W": "1", "H": "1", "BPC": "3", "CS": "/G"}, wantOK: false},
+		{name: "null explicit depth", values: map[string]string{"W": "1", "H": "1", "BPC": "null", "CS": "/G"}, wantOK: false},
+		{name: "zero explicit depth", values: map[string]string{"W": "1", "H": "1", "BPC": "0", "CS": "/G"}, wantOK: false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
