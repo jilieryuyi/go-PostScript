@@ -13608,4 +13608,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Prototype loading the OTF/CFF glyph outlines by glyph name, map them through the existing ZapfDingbats encoding, and rasterize through the existing deterministic path with bounds/resource limits.
 - [ ] Add deterministic pixel regressions for representative glyphs and full encoding coverage; preserve existing AFM advances and SVG/PDF source glyph identity.
 - **Status: LICENSE/FORMAT CANDIDATE IDENTIFIED / NO FONT ASSET BUNDLED YET.** This is research only: the candidate's OFL distribution has a documented provenance chain but a stated residual rights-confirmation risk. Do not treat that as definitive legal clearance or copy the font into this repository until the provenance review is accepted.
-- **Implementation note:** The candidate is OpenType CFF, not TrueType outlines. Use a CFF-capable parser; do not assume `golang.org/x/image/font/sfnt` can supply these outlines. The Go CFF package API exposes `Parse`, `GlyphName`, and `LoadGlyph`, but integration still needs an OpenType table reader and an adapter from path segments to the renderer's coordinate/raster model.
+- **Implementation note:** The candidate is OpenType CFF, not TrueType outlines. Use a CFF-capable parser; do not assume `golang.org/x/image/font/sfnt` can supply these outlines. The Go CFF package API exposes `Parse`, `GlyphName`, and `LoadGlyph`; the same module's OpenType loader exposes `NewLoader` and `RawTable`, so the intended pipeline can extract the `CFF ` table without writing a second SFNT directory parser. Integration still needs a bounded adapter from the returned path segments to the renderer's coordinate/raster model. The module's own `go.mod` declares Go 1.22 and its CFF package is BSD-3-Clause.
+
+## Increment 4975 — narrow the CFF outline integration boundary (2026-12-28)
+
+- [x] Confirm the `github.com/go-text/typesetting` module declares Go 1.22, matching this repository's `go.mod`.
+- [x] Confirm its OpenType loader provides `NewLoader` and `RawTable`, while its CFF API provides `Parse`, `GlyphName`, and `LoadGlyph` returning path segments.
+- [x] Confirm the CFF package is documented as BSD-3-Clause/Unlicense; this is separate from the font asset's OFL licensing and provenance review.
+- [ ] Pin and review a tagged dependency version, including transitive dependencies and supported Go toolchain, before changing `go.mod`.
+- [ ] Prototype `D050000L.otf` loading and verify the CFF glyph names align with the existing ZapfDingbats glyph-name encoding before any rendering changes.
+- **Status: PARSER/LOADER API PATH IDENTIFIED / NO DEPENDENCY OR FONT ASSET ADDED.** This avoids a custom OpenType table-directory parser, but does not yet prove the candidate OTF can be loaded end-to-end by the chosen package version. Keep asset inclusion gated on the separate font licence-provenance review.
