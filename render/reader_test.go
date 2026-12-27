@@ -17,6 +17,17 @@ type emptyReader struct{}
 
 func (emptyReader) Read([]byte) (int, error) { return 0, nil }
 
+type cancelingReader struct {
+	cancel context.CancelFunc
+	data   []byte
+}
+
+func (r cancelingReader) Read(buffer []byte) (int, error) {
+	n := copy(buffer, r.data)
+	r.cancel()
+	return n, io.EOF
+}
+
 func TestReadDocumentLimitsAndPropagatesInputErrors(t *testing.T) {
 	const source = "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n%%EOF\n"
 	tests := []struct {
@@ -57,6 +68,19 @@ func TestReadDocumentObservesCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	got, err := readDocument(strings.NewReader("input"), Options{Context: ctx})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("readDocument error = %v, want context.Canceled", err)
+	}
+	if got != nil {
+		t.Fatalf("canceled read returned %d bytes", len(got))
+	}
+}
+
+
+func TestReadDocumentObservesCancellationDuringFinalRead(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	reader := cancelingReader{cancel: cancel, data: []byte("complete input")}
+	got, err := readDocument(reader, Options{Context: ctx})
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("readDocument error = %v, want context.Canceled", err)
 	}
