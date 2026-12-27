@@ -1,3 +1,12 @@
+## Increment 4843 — validate adjacent brace-delimited PDF names
+
+- [x] Preserve the byte immediately following the final expected value before trivia scanning.
+- [x] Explicitly handle opening/closing brace delimiters adjacent to a PDF name, then require a legal continuation (next name key, dictionary close, or end of the fragment).
+- [x] Reject arbitrary scalar content after a brace delimiter rather than treating every delimiter as an unconditional successful boundary.
+- [ ] Run `gofmt`, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failure has not been rerun here; no test pass is claimed.
+- **Rationale:** The prior generic boundary path still did not satisfy the brace regression in the user's run. This change validates the delimiter at the exact end of the matched value and checks the following structural token explicitly.
+
 ## Increment 4842 — preserve all PDF name delimiter boundaries
 
 - [x] Fix the regression reported by `TestValidatePDFResourceObjectTypes`: a valid `/Font` name followed by the PDF opening-brace delimiter is accepted.
