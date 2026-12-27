@@ -1,9 +1,16 @@
+## Increment 5049 — reject short writes inside SVG embedded-PNG streams
+
+- [x] Add a writer that accepts the SVG data-URI prefix and only a bounded portion of the subsequent base64 payload, then reports a short write with no explicit error.
+- [x] Verify the streaming PNG/base64 path surfaces `io.ErrShortWrite`, retains exactly the accepted bytes, and does not append a closing quote to the incomplete data URI.
+- [ ] Run the focused midstream short-write regression and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: SVG MIDSTREAM SHORT-WRITE REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5048 — preserve SVG embedded-PNG destination errors
 
 - [x] Add a writer that accepts a bounded prefix of the PNG data-URI stream and then returns a sentinel destination error.
 - [x] Verify the streaming base64/PNG encoder propagates the original writer error, retains only accepted bytes, and does not emit the closing SVG quote after failure.
-- [ ] Run the focused midstream writer-error test and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: SVG MIDSTREAM ERROR-PROPAGATION REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG destination-error regression was committed.
+- **Status: SVG MIDSTREAM ERROR-PROPAGATION REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5047 — verify every alpha sample in SVG embedded PNG resources
 
