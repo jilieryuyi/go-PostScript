@@ -1,3 +1,10 @@
+## Increment 5095
+
+- Added table-driven regression coverage for malformed and nonmatching canonical PDF soft-mask index entries.
+- Checks dimensions and exact alpha bytes, verifies collision-candidate traversal, and rejects missing image objects or entries without an allocated mask object.
+- **Validation:** awaiting focused and full-suite execution on this exact revision.
+- **Status: TEST ADDED / VALIDATION PENDING.**
+
 ## Increment 5094
 
 - Added a three-page vector-PDF regression proving identical alpha planes are serialized as one canonical DeviceGray soft-mask object across distinct RGB images, while different alpha planes remain separate.
