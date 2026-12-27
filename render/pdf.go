@@ -3740,7 +3740,7 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	output.WriteString("\nstream\n")
 	if err := pdfOutputWriteError(output); err != nil { return err }
 	streamOffset := output.Len()
-	compressor := zlib.NewWriter(output)
+	compressor := zlib.NewWriter(pdfContextWriter{ctx: ctx, writer: output})
 	if err := writeSamples(pdfContextWriter{ctx: ctx, writer: compressor}); err != nil {
 		// Do not close a failed stream: Close flushes zlib's pending bytes to
 		// output even after context cancellation or a downstream write error.
