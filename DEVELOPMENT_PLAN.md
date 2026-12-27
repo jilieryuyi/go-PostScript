@@ -32441,3 +32441,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF structural-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The previously reported full-suite passes predate this increment and do not validate this exact HEAD.
 - **Next priority:** apply the same bounded-cancellation discipline to long PDF content-stream scans, especially inline-image payload scanning, without changing the PDF resource-token interpretation.
+
+
+## Increment 4872 — cancellation-aware PDF content-stream tokenization (2026-12-27)
+
+- [x] Add a context-aware content tokenizer while preserving the existing context-free helper.
+- [x] Propagate cancellation checks through content token iteration, nested array/dictionary composites, comments, literal/hex strings, and inline-image dictionary/payload scans.
+- [x] Use the context-aware tokenizer in buildVectorPagesPDFContext so page serialization stops promptly when the render context is cancelled.
+- [x] Add a deterministic regression that cancels during a large inline-image payload scan.
+- [ ] Run gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session cannot run the repository's Go toolchain against a local checkout; no formatting or test pass is claimed.
+- **Rationale:** Structural PDF validation already observes cancellation, but content tokenization could still spend an unbounded interval scanning inline-image bytes. The context-aware path bounds cancellation latency without changing the existing token interpretation or compatibility entry points.
