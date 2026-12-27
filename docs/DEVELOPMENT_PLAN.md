@@ -1,3 +1,13 @@
+## Increment 4937 — extend raster coverage for StandardEncoding punctuation and symbols (2026-12-27)
+
+- [x] Add dedicated compact masks for centered dot, single/double guillemets, dagger, and double dagger.
+- [x] Keep readable ASCII base codes as the fallback lookup while letting the dedicated masks control the actual raster shape.
+- [x] Add regression checks for glyph codes, exact masks, positive Helvetica AFM advances, actual Show() pixel output, and preservation of the original StandardEncoding glyph mapping.
+- [x] Update raster helper comments and PNG/JPEG capability notes.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports the parent revision (Increment 4936) passes the full `go test ./... -json -timeout=300s` suite; this editing connection has not executed Go tests on Increment 4937.
+- **Rationale:** These StandardEncoding glyphs already have face-specific AFM advances, but raster output previously degraded them to generic ASCII approximations. Dedicated masks improve punctuation recognition while preserving byte-to-glyph Encoding semantics and text extraction metadata.
+
 ## Increment 4936 — add readable raster fallbacks for common mathematical symbols (2026-12-27)
 
 - [x] Add dedicated 5×7 bitmap masks for degree, plus/minus, multiplication, division, less-than-or-equal, and greater-than-or-equal symbols.
