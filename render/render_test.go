@@ -10770,6 +10770,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		return mutated, updatedOffsets
 	}
 
+	escapedPageResourceNames, escapedPageResourceNameOffsets := mutatePageObject(
+		"/Resources << /Font << /F1 5 0 R >>",
+		"/R#65sources << /F#6Fnt << /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(escapedPageResourceNames, escapedPageResourceNameOffsets, resources, len(escapedPageResourceNames)); err != nil {
+		t.Fatalf("page resource dictionary with escaped category names was rejected: %v", err)
+	}
+
 	commentedFontResource, commentedFontResourceOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
 		"/Font << /F1 % font object\n 5\t0\fR >>",
