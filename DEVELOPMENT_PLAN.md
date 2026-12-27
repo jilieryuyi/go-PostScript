@@ -1,3 +1,11 @@
+## Increment 4999 — use a genuinely nonstandard second-page font encoding
+
+- [x] Fix the cross-page font-isolation fixture: code 66 is `B` in StandardEncoding, so expecting `/B` in `Differences` was invalid and correctly serialized as an empty array.
+- [x] Change the second page's code-66 glyph to `/C`, ensuring both `/A` and `/C` are actual deviations from StandardEncoding.
+- [x] Retain assertions for distinct indirect font objects and each page's own serialized Differences entry.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** Production PDF serialization is unchanged; no local Go execution environment is available through the GitHub editing connection.
+
 ## Increment 4998 — make Differences assertions independent of leading .notdef runs
 
 - [x] Correct the cross-page encoding regression to search for the specific `66 /A` and `66 /B` entries anywhere inside the serialized Differences array, rather than requiring the array to begin at code 66.
