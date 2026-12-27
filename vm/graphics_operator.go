@@ -19,6 +19,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"gsave", operatorGSave},
 		{"findfont", operatorFindFont},
 		{"scalefont", operatorScaleFont},
+		{"makefont", operatorMakeFont},
 		{"setfont", operatorSetFont},
 		{"selectfont", operatorSelectFont},
 		{"currentfont", operatorCurrentFont},
@@ -154,10 +155,10 @@ func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 	return dictionary, nil
 }
 
-// scaledFontDictionary preserves font-specific dictionary entries while
-// replacing only FontMatrix, as required by scalefont's dictionary semantics.
-func scaledFontDictionary(source *psobject.Dictionary, matrix graphics.Matrix) (*psobject.Dictionary, error) {
-	if source == nil { return nil, postScriptLanguageError(ErrTypeCheck, "scalefont requires a font dictionary") }
+// fontDictionaryWithMatrix preserves font-specific dictionary entries while
+// replacing only FontMatrix for scalefont and makefont.
+func fontDictionaryWithMatrix(source *psobject.Dictionary, matrix graphics.Matrix) (*psobject.Dictionary, error) {
+	if source == nil { return nil, postScriptLanguageError(ErrTypeCheck, "font transformation requires a font dictionary") }
 	// Preserve spare capacity as well as entries so the result remains extensible.
 	dictionary, err := psobject.NewDictionary(source.Capacity())
 	if err != nil { return nil, err }
@@ -237,10 +238,56 @@ func operatorScaleFont(context *ExecutionContext) error {
 	scaled, err := font.Scale(scale); if err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
 	sourceDictionary, ok := dictionaryValue.Value.(*psobject.Dictionary)
 	if !ok || sourceDictionary == nil { return postScriptLanguageError(ErrTypeCheck, "scalefont requires a valid font dictionary") }
-	dictionary, err := scaledFontDictionary(sourceDictionary, scaled.Matrix); if err != nil { return err }
+	dictionary, err := fontDictionaryWithMatrix(sourceDictionary, scaled.Matrix); if err != nil { return err }
 	_, _ = context.OperandStack.Pop(); _, _ = context.OperandStack.Pop()
 	return context.OperandStack.Push(psobject.Object{Kind:psobject.DictionaryKind, Value:dictionary})
 }
+
+// operatorMakeFont applies an arbitrary affine transform to a font's
+// FontMatrix. The source dictionary is copied so custom entries and Encoding
+// remain available while the original font stays unchanged.
+func operatorMakeFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: makefont requires an operand stack")
+	}
+	if context.OperandStack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	dictionaryValue, _ := context.OperandStack.Peek(1)
+	matrixValue, _ := context.OperandStack.Peek(0)
+	font, err := fontFromDictionary(dictionaryValue)
+	if err != nil {
+		return err
+	}
+	matrix, _, err := matrixFromArray(matrixValue)
+	if err != nil {
+		return err
+	}
+	// FontMatrix maps glyph space into text space. Concatenating the
+	// makefont matrix on its right applies the requested affine transform
+	// in the font's coordinate system, matching PostScript matrix order.
+	combined := font.Matrix.Multiply(matrix)
+	transformed, err := graphics.NewFont(font.Name, combined)
+	if err != nil {
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	if font.EncodingSet {
+		transformed.Encoding = font.Encoding
+		transformed.EncodingSet = true
+	}
+	sourceDictionary, ok := dictionaryValue.Value.(*psobject.Dictionary)
+	if !ok || sourceDictionary == nil {
+		return postScriptLanguageError(ErrTypeCheck, "makefont requires a valid font dictionary")
+	}
+	dictionary, err := fontDictionaryWithMatrix(sourceDictionary, transformed.Matrix)
+	if err != nil {
+		return err
+	}
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
+	return context.OperandStack.Push(psobject.Object{Kind: psobject.DictionaryKind, Value: dictionary})
+}
+
 
 // operatorStringWidth implements PostScript stringwidth for fonts with
 // available metrics. It leaves the operand stack untouched on every error.
