@@ -884,6 +884,24 @@ func glyphNameAdvance(fontName, glyphName string) float64 {
 			return float64(width)
 		}
 	}
+	// A decomposed glyph name such as uni00410301 represents an ASCII
+	// base followed only by combining marks. Its nominal width is the base
+	// glyph's AFM width, not zero and not the generic '?' fallback width.
+	if sequence, ok := GlyphNameUnicodeSequenceForFont(fontName, glyphName); ok && len(sequence) > 1 {
+		base := sequence[0]
+		if base >= 32 && base <= 126 {
+			combiningTail := true
+			for _, scalar := range sequence[1:] {
+				if !unicode.Is(unicode.Categories["M"], scalar) {
+					combiningTail = false
+					break
+				}
+			}
+			if combiningTail {
+				return glyphAdvance(fontName, byte(base))
+			}
+		}
+	}
 	code := glyphMetricCode(glyphName)
 	if code == 0 {
 		return 0
