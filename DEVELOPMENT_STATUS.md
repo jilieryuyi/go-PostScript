@@ -5682,4 +5682,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Expanded zero-advance SVG positioning coverage to three combining marks across all five PostScript spacing display operators.
 - Checks Unicode text order and the expected per-glyph origins under character and per-character spacing.
 - Test-only change; production behavior unchanged.
-- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment.
+- **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this increment was committed. `go vet ./...` and gofmt remain pending.
