@@ -12952,3 +12952,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
 - **Rationale:** Resource validation must be bidirectional. Requiring a mask when alpha exists is insufficient if an opaque canonical image can still carry an untracked transparency reference.
+
+## Increment 4920 — reject PDF image decode overrides (2026-12-27)
+
+- [x] Reject top-level /Decode, /DecodeParms, and /Mask entries on canonical RGB image XObjects.
+- [x] Apply the same restrictions to canonical grayscale soft-mask XObjects.
+- [x] Add regressions for all three unsupported overrides on both image and soft-mask dictionaries.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; Go execution is unavailable in this repository editing environment.
+- **Rationale:** The validator compares Flate-decoded bytes with source samples, but PDF /Decode and /DecodeParms can change the samples a conforming viewer presents. The canonical serializer does not emit these overrides, so rejecting them prevents a structurally accepted PDF from rendering differently than the validated source image. /Mask is also outside the canonical soft-mask representation.
