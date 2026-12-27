@@ -2353,24 +2353,64 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnMalformedIntegerPayload(t *
 }
 
 func TestGraphicsCharPathOperatorBuildsPathAndConsumesOperands(t *testing.T) {
-	surface,err:=raster.NewSurface(64,48);if err!=nil{t.Fatal(err)}
-	state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
-	context,err:=NewExecutionContext(32,16,1000);if err!=nil{t.Fatal(err)}
-	if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
-	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),64);if err!=nil{t.Fatal(err)}
-	parsed,err:=parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 8 24 moveto (A) false charpath"));if err!=nil{t.Fatal(err)}
-	program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
-	if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
-	if context.OperandStack.Len()!=0{t.Fatalf("charpath left %d operands; want 0",context.OperandStack.Len())}
-	if len(state.Path())==0{t.Fatal("charpath did not append glyph contours")}
+	surface, err := raster.NewSurface(64, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 8 24 moveto (A) false charpath"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("charpath left %d operands; want 0", context.OperandStack.Len())
+	}
+	if len(state.Path()) == 0 {
+		t.Fatal("charpath did not append glyph contours")
+	}
 }
 
 func TestGraphicsCharPathOperatorPreservesOperandsOnTypeError(t *testing.T) {
-	context,err:=NewExecutionContext(8,4,100);if err!=nil{t.Fatal(err)}
-	for _,value:=range []object.Object{{Kind:object.StringKind,Value:object.StringFromText("A")},{Kind:object.IntegerKind,Value:int64(1)}} {if err:=context.OperandStack.Push(value);err!=nil{t.Fatal(err)}}
-	err=NewStandardOperatorRegistry().Execute("charpath",context)
-	if !errors.Is(err,ErrTypeCheck){t.Fatalf("charpath type error = %v; want ErrTypeCheck",err)}
-	if context.OperandStack.Len()!=2{t.Fatalf("charpath type error left %d operands; want 2",context.OperandStack.Len())}
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+		{Kind: object.IntegerKind, Value: int64(1)},
+	} {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err = NewStandardOperatorRegistry().Execute("charpath", context)
+	if !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("charpath type error = %v; want ErrTypeCheck", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("charpath type error left %d operands; want 2", context.OperandStack.Len())
+	}
 }
 
 func TestGraphicsGlyphShowOperatorUsesGlyphName(t *testing.T) {
