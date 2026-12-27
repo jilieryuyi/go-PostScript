@@ -10653,7 +10653,7 @@ func TestPDFContentTokensInlineImageTerminatorBoundary(t *testing.T) {
 
 
 func TestPDFContentTokensIgnoreIDInsideInlineImageCompositeValues(t *testing.T) {
-	content := "q BI /W [1 ID\\n/Hidden Do EI 2] /H 1 ID\\nraw EI Q"
+	content := "q BI /W [1 ID\n/Hidden Do EI 2] /H 1 ID\nraw EI Q"
 	want := []string{"q", "Q"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
