@@ -29745,3 +29745,40 @@ func TestPDFToUnicodeCMapSequencesCoversEntireByteCodeSpace(t *testing.T) {
 		t.Fatal("CMap byte codes are not emitted in ascending order at range boundaries")
 	}
 }
+
+
+func TestPDFToUnicodeCMapSequencesHandlesUnicodeScalarBoundaries(t *testing.T) {
+	mapping := map[byte][]rune{
+		0x00: {0x0000},
+		0x01: {0xD7FF},
+		0x02: {0xE000},
+		0x03: {0xFFFF},
+		0x04: {0x10000},
+		0x05: {0x10FFFF},
+		0x06: {-1},
+		0x07: {0xD800},
+		0x08: {0xDFFF},
+		0x09: {0x110000},
+	}
+	got := string(pdfToUnicodeCMapSequences(mapping))
+	for _, expected := range []string{
+		"<00> <0000>",
+		"<01> <D7FF>",
+		"<02> <E000>",
+		"<03> <FFFF>",
+		"<04> <D800DC00>",
+		"<05> <DBFFDFFF>",
+	} {
+		if !strings.Contains(got, expected+"\n") {
+			t.Errorf("CMap is missing valid Unicode scalar boundary mapping %q: %s", expected, got)
+		}
+	}
+	for _, invalidCode := range []string{"<06> ", "<07> ", "<08> ", "<09> "} {
+		if strings.Contains(got, invalidCode) {
+			t.Errorf("CMap emitted invalid Unicode scalar mapping for source %s: %s", invalidCode, got)
+		}
+	}
+	if count := strings.Count(got, "beginbfchar\n"); count != 1 {
+		t.Fatalf("beginbfchar sections = %d, want 1 for six valid scalar mappings", count)
+	}
+}
