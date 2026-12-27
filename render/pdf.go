@@ -2031,13 +2031,24 @@ type pdfObjectExtent struct {
 // pdfObjectExtents sorts the offset table once so object-boundary and
 // reference validators can share the same physical-order index.
 func pdfObjectExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
+	return pdfObjectExtentsWithZeroStart(offsets, limit, false)
+}
+
+// Reference validation is also used directly by tests and callers with
+// standalone object fragments, where object 1 may legitimately begin at byte
+// zero. Complete serialized PDFs still use the stricter positive-offset rule.
+func pdfObjectReferenceExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
+	return pdfObjectExtentsWithZeroStart(offsets, limit, true)
+}
+
+func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
 	if len(offsets) < 4 || limit <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	objects := make([]pdfObjectExtent, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
-		if offset <= 0 || offset >= limit {
+		if offset < 0 || (!allowZeroStart && offset == 0) || offset >= limit {
 			return nil, fmt.Errorf("object %d has invalid offset %d (limit %d): %w", number, offset, limit, ErrInvalidOptions)
 		}
 		objects = append(objects, pdfObjectExtent{number: number, offset: offset})
@@ -2054,7 +2065,7 @@ func pdfObjectExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
 }
 
 func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
-	objects, err := pdfObjectExtents(offsets, xrefOffset)
+	objects, err := pdfObjectReferenceExtents(offsets, xrefOffset)
 	if err != nil {
 		return err
 	}
