@@ -1,3 +1,12 @@
+## Increment 5012 — preallocate PDF font serialization keys exactly
+
+- [x] Calculate the decimal length-prefix width without allocating temporary strings.
+- [x] Precompute the complete key size for the BaseFont and, only when semantically custom, all 256 Encoding entries.
+- [x] Allocate the byte buffer once at the exact serialized size, then retain direct `strconv.AppendInt` writes and the immutable string map key.
+- [x] Preserve default/explicit StandardEncoding equivalence and custom encoding vector identity.
+- [ ] Run gofmt, focused font serialization-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: EXACT-CAPACITY FONT KEY SERIALIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5011 before this change.
+
 ## Increment 5011 — reduce transient allocations in PDF font sharing keys
 
 - [x] Replace per-field `strconv.Itoa` plus `strings.Builder.WriteString` calls with direct `strconv.AppendInt` length-prefix writes into one byte buffer.
