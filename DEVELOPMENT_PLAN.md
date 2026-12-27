@@ -1,3 +1,10 @@
+## Increment 5015 — preserve canonical encoding metadata for shared PDF fonts
+
+- [x] Fix shared-font page references to carry encoding metadata from the one canonical serialized font object, while keeping each page's resource name local.
+- [x] Add a regression assertion that the equivalent explicit/default StandardEncoding case shares one font object with a valid serialized font dictionary.
+- [ ] Run the reported focused test `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION ASSERTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's reported failure is directly addressed; this environment has not executed Go tests.
+
 ## Increment 5014 — cover the complete PDF ToUnicode source-byte domain
 
 - [x] Add one grouped renderer regression that exercises all 256 possible one-byte source codes with BMP, supplementary-plane, and multi-scalar Unicode sequences.
