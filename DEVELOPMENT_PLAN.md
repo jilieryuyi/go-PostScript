@@ -33000,3 +33000,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD `a4a5556d015c4631fa16e4c8810ecb541c4c4de3`; this new test has not yet been executed.
 - **Rationale:** The scalar `uXXXXX` convention follows a different parsing path from UTF-16-unit `uniXXXX` names. Boundary and compound-name coverage ensures both glyph-name forms feed identical Unicode sequences into the font Encoding and PDF ToUnicode pipeline.
 
+
+
+## Increment 4920 — reject truncating suffixes in composite glyph names
+
+- [x] Reproduce the silent truncation where `f.alt_i` was reduced to `f`, dropping the trailing component.
+- [x] Centralize suffix parsing for both `GlyphNameUnicode` and `GlyphNameUnicodeSequence`.
+- [x] Reject empty glyph names, empty suffixes, and suffix markers that appear before a composite-name separator.
+- [x] Preserve valid whole-name suffixes such as `f_i.alt` and `A_B.swash`.
+- [ ] Run gofmt, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD `2ddc655254fd2ca9bb85ea401de8d069ff6dd542`; that result predates this fix.
+- **Rationale:** Previously, suffix stripping occurred at the first dot before composite-name parsing. A suffix marker before a later underscore could cause trailing glyph components to be silently lost, producing incorrect SVG/PDF text extraction. Suffix validation now applies to the complete glyph name.
