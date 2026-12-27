@@ -6751,3 +6751,79 @@ func TestRasterAdditionalGreekGlyphs(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterUppercaseGreekGlyphs verifies that common uppercase Greek glyphs
+// rEtain their Unicode mappings and render dedicated masks instead of '?'.
+func TestRasterUppercaseGreekGlyphs(t *testing.T) {
+	tests := []struct {
+		name    string
+		unicode rune
+		mask    [7]byte
+	}{
+		{name: "Alpha", unicode: 913, mask: [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001}},
+		{name: "Beta", unicode: 914, mask: [7]byte{0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110}},
+		{name: "Gamma", unicode: 915, mask: [7]byte{0b11111, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000}},
+		{name: "Theta", unicode: 920, mask: [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b01110}},
+		{name: "Lambda", unicode: 923, mask: [7]byte{0b00100, 0b01010, 0b01010, 0b10001, 0b10001, 0b10001, 0b10001}},
+		{name: "Xi", unicode: 926, mask: [7]byte{0b11111, 0b00100, 0b00100, 0b01110, 0b00100, 0b00100, 0b11111}},
+		{name: "Pi", unicode: 928, mask: [7]byte{0b11111, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001}},
+		{name: "Sigma", unicode: 931, mask: [7]byte{0b11111, 0b10000, 0b01000, 0b00100, 0b01000, 0b10000, 0b11111}},
+		{name: "Upsilon", unicode: 933, mask: [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100}},
+		{name: "Phi", unicode: 934, mask: [7]byte{0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100}},
+		{name: "Psi", unicode: 936, mask: [7]byte{0b10101, 0b10101, 0b10101, 0b01110, 0b00100, 0b00100, 0b00100}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := rasterSpecialGlyphMask(test.name); got != test.mask {
+				t.Fatalf("mask(%q) = %07b; want %07b", test.name, got, test.mask)
+			}
+			values, ok := GlyphNameUnicodeSequence(test.name)
+			if !ok || !reflect.DeepEqual(values, []rune{test.unicode}) {
+				t.Fatalf("Unicode mapping for %q = %U, %v; want %U", test.name, values, ok, test.unicode)
+			}
+			if _, ok := rasterGlyphCode(test.name); !ok {
+				t.Fatalf("rasterGlyphCode(%q) rejected Unicode-mapped glyph", test.name)
+			}
+			if glyphNameAdvance("Helvetica", test.name) <= 0 {
+				t.Fatalf("glyphNameAdvance(%q) must be positive", test.name)
+			}
+
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil {
+				t.Fatal(err)
+			}
+			encoding := font.Encoding
+			encoding['X'] = test.name
+			if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(2, 26); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Show([]byte{'X'}); err != nil {
+				t.Fatalf("Show(%q): %v", test.name, err)
+			}
+
+			painted := false
+			for _, value := range surface.RGBA().Pix {
+				if value != 0 {
+					painted = true
+					break
+				}
+			}
+			if !painted {
+				t.Fatalf("%q produced no raster pixels", test.name)
+			}
+		})
+	}
+}
