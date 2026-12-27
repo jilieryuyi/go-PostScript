@@ -18916,3 +18916,10 @@ The initial inventory note overstated the object package production-file count. 
 - Kept mark advance at zero and retained transactional path updates: all contours are staged until the entire string succeeds.
 - Added graphics regressions for `A + U+0301 + B` and `U+0301 + A + B`, checking additional contours, above-em placement, and final text-position parity with `AB`.
 - Exact-revision gofmt, focused/full tests, and vet have not been executed in this GitHub editing session.
+
+
+## 2026-12-28 — Increment 4969 regression assertion correction
+
+- Corrected the new charpath regression to inspect all contours (the combining-mark contours are inserted between base-glyph contours, not necessarily at the end of the path).
+- Corrected the device-space above-em threshold for the test's 0.01 font matrix; the test now checks against the transformed 1000-unit em boundary rather than an unrelated fixed pixel value.
+- Test-only follow-up commit: `cf1bbc730c579fec70bbe4276a652e313bcc6846`. No Go test execution is claimed.
