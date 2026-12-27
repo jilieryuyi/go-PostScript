@@ -33659,12 +33659,12 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ff
 	cases := []struct {
 		name string
 		source []byte
-		wantWide bool
+		rotated bool
 	}{
 		{name: "unrotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 3 2
 ` + imageProgram + `%%EOF
-`), wantWide: true},
+`) },
 		{name: "rotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: -2 0 0 3
 90 rotate
@@ -33694,7 +33694,7 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ff
 				minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
 				minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
 			}
-			if tc.wantWide {
+			if !tc.rotated {
 				if math.Abs(matrix.A) <= math.Abs(matrix.B) || math.Abs(matrix.D) <= math.Abs(matrix.C) {
 					t.Fatalf("unrotated image axes are not aligned with device axes: %+v", matrix)
 				}
