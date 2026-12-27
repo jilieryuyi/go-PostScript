@@ -4984,7 +4984,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 				return nil, err
 			}
 		}
-		digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, surface.RGBA(), graphics.ImageColorSpaceRGB)
+		digest, hasTransparency, alphaDigest, digestErr := pdfImagePixelsDigestsContext(ctx, surface.RGBA(), graphics.ImageColorSpaceRGB)
 		if digestErr != nil {
 			return nil, fmt.Errorf("render: inspect PDF raster page %d digest: %w", i+1, digestErr)
 		}
@@ -4998,13 +4998,6 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		pages[i].imageObject = nextObject
 		nextObject++
 		if hasTransparency {
-			alphaDigest, ok, alphaErr := pdfImagePixelsAlphaDigestContext(ctx, surface.RGBA())
-			if alphaErr != nil {
-				return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, alphaErr)
-			}
-			if !ok {
-				return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, ErrInvalidOptions)
-			}
 			pages[i].maskDigest = alphaDigest
 			maskKey := pdfImageResourceDigestParts(pages[i].width, pages[i].height, true, sha256.Sum256(nil), alphaDigest)
 			if maskObject, exists := sharedSoftMasks[maskKey]; exists {
@@ -5304,13 +5297,18 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 }
 
 func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
+	digest, hasAlpha, _, err := pdfImagePixelsDigestsContext(ctx, pixels, colorSpace)
+	return digest, hasAlpha, err
+}
+
+func pdfImagePixelsDigestsContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, [32]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
-			return [32]byte{}, false, err
+			return [32]byte{}, false, [32]byte{}, err
 		}
 	}
 	if !validPDFRGBAPixelBuffer(pixels) {
-		return [32]byte{}, false, ErrInvalidOptions
+		return [32]byte{}, false, [32]byte{}, ErrInvalidOptions
 	}
 	bounds := pixels.Bounds()
 	rgbHash := sha256.New()
@@ -5328,14 +5326,14 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
-				return [32]byte{}, false, err
+				return [32]byte{}, false, [32]byte{}, err
 			}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			if ctx != nil && column > 0 && column%4096 == 0 {
 				if err := ctx.Err(); err != nil {
-					return [32]byte{}, false, err
+					return [32]byte{}, false, [32]byte{}, err
 				}
 			}
 			offset := rowOffset + column*4
@@ -5355,7 +5353,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 				for index := range alphaRow {
 					if ctx != nil && index > 0 && index%4096 == 0 {
 						if err := ctx.Err(); err != nil {
-							return [32]byte{}, false, err
+							return [32]byte{}, false, [32]byte{}, err
 						}
 					}
 					alphaRow[index] = 255
@@ -5364,7 +5362,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 					for start := 0; start < len(alphaRow); start += pdfContextWriteChunkSize {
 						if ctx != nil {
 							if err := ctx.Err(); err != nil {
-								return [32]byte{}, false, err
+								return [32]byte{}, false, [32]byte{}, err
 							}
 						}
 						end := start + pdfContextWriteChunkSize
@@ -5382,7 +5380,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 		for start := 0; start < len(sampleRow); start += pdfContextWriteChunkSize {
 			if ctx != nil {
 				if err := ctx.Err(); err != nil {
-					return [32]byte{}, false, err
+					return [32]byte{}, false, [32]byte{}, err
 				}
 			}
 			end := start + pdfContextWriteChunkSize
@@ -5395,7 +5393,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 			for start := 0; start < len(alphaRow); start += pdfContextWriteChunkSize {
 				if ctx != nil {
 					if err := ctx.Err(); err != nil {
-						return [32]byte{}, false, err
+						return [32]byte{}, false, [32]byte{}, err
 					}
 				}
 				end := start + pdfContextWriteChunkSize
@@ -5418,7 +5416,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 		_, _ = hash.Write(digest[:])
 		copy(digest[:], hash.Sum(nil))
 	}
-	return digest, hasAlpha, nil
+	return digest, hasAlpha, alphaDigest, nil
 }
 
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
