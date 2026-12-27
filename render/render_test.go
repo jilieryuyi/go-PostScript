@@ -29427,6 +29427,76 @@ func TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFSharesToUnicodeStreamsAcrossDistinctFonts(t *testing.T) {
+	cmap := []byte("begincmap\n% reusable-independent-cmap\nendcmap")
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+		}},
+		{content: []byte("BT /F2 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F2": {BaseFont: "Courier", ToUnicode: append([]byte(nil), cmap...)},
+		}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with distinct fonts and identical CMaps: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	reference := func(pageObject int, resourceName string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + resourceName + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no /%s reference: %s", pageObject, resourceName, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d /%s reference: %v", pageObject, resourceName, err)
+		}
+		return number
+	}
+	firstFont, secondFont := reference(3, "F1"), reference(5, "F2")
+	if firstFont == secondFont {
+		t.Fatalf("different BaseFont resources unexpectedly share font object %d", firstFont)
+	}
+	fontCMap := func(fontObject int) int {
+		t.Helper()
+		body := objectBody(fontObject)
+		at := strings.Index(body, "/ToUnicode ")
+		if at < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return number
+	}
+	firstCMap, secondCMap := fontCMap(firstFont), fontCMap(secondFont)
+	if firstCMap != secondCMap {
+		t.Fatalf("identical CMap payloads use separate objects %d and %d", firstCMap, secondCMap)
+	}
+	if got := strings.Count(string(pdf), "reusable-independent-cmap"); got != 1 {
+		t.Fatalf("identical CMap stream payload emitted %d times; want 1", got)
+	}
+	if got := objectBody(firstCMap); !strings.Contains(got, string(cmap)) {
+		t.Fatalf("shared CMap object %d has unexpected payload: %s", firstCMap, got)
+	}
+}
+
 func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *testing.T) {
 	cmap := []byte("begincmap\n% identical-cmap-different-encoding\nendcmap")
 	var firstEncoding, secondEncoding [256]string
