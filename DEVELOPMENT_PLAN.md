@@ -1,3 +1,12 @@
+## Increment 5041 — reuse raster PDF image and soft-mask digests
+
+- [x] Expose the alpha-plane digest produced during the existing row-wise image fingerprint pass through an internal combined-digest helper.
+- [x] Reuse that digest when assigning raster PDF soft-mask resources, removing a second full alpha-plane scan for each new translucent image.
+- [x] Preserve the existing image digest API as a compatibility wrapper and keep lazy alpha allocation for opaque images.
+- [x] Extend the serialized-sample digest test to verify the combined helper's alpha digest exactly matches SHA-256 of the emitted alpha samples.
+- [ ] Run gofmt, focused PDF image digest and raster soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SCAN-REUSE OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5040 — read validated RGBA pixels directly in vector PDF image encoding
 
 - [x] Replace per-pixel `image.RGBA.At` plus color-model interface conversion with direct stride-aware reads from the validated premultiplied RGBA pixel buffer.
