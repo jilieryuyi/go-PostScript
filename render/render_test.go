@@ -661,7 +661,7 @@ grestore
 		t.Fatalf("RenderSVG mixed-clip grestore EPS: %v", err)
 	}
 	svg := svgOutput.String()
-	if !strings.Contains(svg, "clip-rule=\\"evenodd\\"") || !strings.Contains(svg, "clip-rule=\\"nonzero\\"") {
+	if !strings.Contains(svg, `clip-rule="evenodd"`) || !strings.Contains(svg, `clip-rule="nonzero"`) {
 		t.Fatalf("SVG did not retain both clipping rules: %s", svg)
 	}
 	bluePaint := strings.Index(svg, `fill="#0000ff"`)
