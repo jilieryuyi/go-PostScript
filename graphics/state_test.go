@@ -6441,3 +6441,43 @@ func TestShowRasterizesDotlessI(t *testing.T) {
 		t.Fatalf("dotless-i fallback advance = %v; want lowercase-i advance %v", got, want)
 	}
 }
+
+
+// TestShowRasterizesEuroSymbol verifies that the Euro glyph keeps its Unicode
+// mapping while painting a dedicated bitmap instead of the generic fallback.
+func TestShowRasterizesEuroSymbol(t *testing.T) {
+	wantMask := [7]byte{0b01110, 0b10000, 0b11110, 0b11111, 0b11110, 0b10000, 0b01110}
+	if got := rasterSpecialGlyphMask("Euro"); got != wantMask {
+		t.Fatalf("Euro mask = %07b; want %07b", got, wantMask)
+	}
+	if got, ok := rasterGlyphCode("Euro"); !ok || got != 'E' {
+		t.Fatalf("rasterGlyphCode(Euro) = %q, %v; want E, true", got, ok)
+	}
+	if got, ok := GlyphNameUnicodeSequence("Euro"); !ok || string(got) != "\\u20ac" {
+		t.Fatalf("Euro Unicode mapping = %q, %v; want U+20AC", string(got), ok)
+	}
+	render := func(t *testing.T, glyphName string) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	euro, position := render(t, "Euro")
+	question, _ := render(t, "question")
+	if bytes.Equal(euro, question) { t.Fatal("Euro raster is identical to the question-mark fallback") }
+	wantX := 2 + glyphNameAdvance("Helvetica", "Euro")*0.02
+	if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-26) > 1e-9 {
+		t.Fatalf("text position after Euro = %+v; want (%.3f,26)", position, wantX)
+	}
+}
