@@ -35994,7 +35994,7 @@ func TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends(t *testing.T) 
 }
 
 
-// 
+
 // TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends verifies
 // every defined code in the built-in ZapfDingbats encoding, rather than only
 // the small representative subset used by the focused glyph-name tests.
@@ -36069,7 +36069,7 @@ func TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends(t *testing.
 	}
 }
 
-TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator verifies that
+// TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator verifies that
 // font-specific glyph-name decoding remains intact when PostScript advances
 // text through each supported spacing operator, not only plain show.
 func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
