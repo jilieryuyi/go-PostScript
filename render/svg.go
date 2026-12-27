@@ -685,8 +685,7 @@ func svgFormatFloat(value float64) string {
 // it round-trips exactly, falling back to a lossless decimal only when needed.
 func svgFormatFloatPrecision(value float64, precision int) string {
 	fixed := strconv.FormatFloat(value, 'f', precision, 64)
-	rounded, err := strconv.ParseFloat(fixed, 64)
-	if err != nil {
+	if _, err := strconv.ParseFloat(fixed, 64); err != nil {
 		return strconv.FormatFloat(value, 'f', -1, 64)
 	}
 
