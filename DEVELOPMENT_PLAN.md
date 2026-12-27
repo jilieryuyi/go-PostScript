@@ -957,8 +957,8 @@
 - [x] Grayscale EPS fixture now uses `2 2 translate 20 4 scale` with the conventional `[1 0 0 -1 0 1]` ImageMatrix.
 - [x] Procedure-backed RGB EPS fixture now uses `20 4 scale` with the same conventional ImageMatrix.
 - [x] Default-nearest-neighbor grayscale fixture now uses CTM scaling instead of embedding the enlargement in ImageMatrix.
-- [ ] Validate the exact latest commit with the focused tests and full Go test suite.
-- **Status: FIXTURE REWORK COMMITTED / VALIDATION PENDING.** The previous direct-coefficient correction still produced transparent samples, so this revision uses the same ImageMatrix convention as the existing passing Level 2 EPS image tests and places scaling in the graphics CTM.
+- [x] The project owner reports the focused interpolation/rotation regressions and full `go test ./... -json -timeout=300s` suite pass after this canonical fixture rework.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The previous direct-coefficient correction still produced transparent samples, so the final fixtures use the standard ImageMatrix convention from the existing Level 2 EPS image tests and place scaling in the graphics CTM.
 
 ### Increment 5083 follow-up — remove temporary raster transform diagnostics
 
