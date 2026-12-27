@@ -143,13 +143,13 @@ var unicodeByGlyphName = map[string]rune{
 		"Zacute": '\u0179', "zacute": '\u017a', "Zcaron": '\u017d', "zcaron": '\u017e',
 		"Alpha": '\u0391', "Beta": '\u0392', "Gamma": '\u0393', "Theta": '\u0398',
 		"Lambda": '\u039b', "Xi": '\u039e', "Pi": '\u03a0', "Sigma": '\u03a3',
-		"Upsilon": '\u03a5', "Phi": '\u03a6', "Psi": '\u03a8',
+		"Upsilon": '\u03a5', "Phi": '\u03a6', "Psi": '\u03a8', "Omicron": '\u039f',
 		"alpha": '\u03b1', "beta": '\u03b2', "gamma": '\u03b3', "delta": '\u03b4',
 		"epsilon": '\u03b5', "zeta": '\u03b6', "eta": '\u03b7', "theta": '\u03b8',
 		"iota": '\u03b9', "kappa": '\u03ba', "lambda": '\u03bb', "nu": '\u03bd',
 		"xi": '\u03be', "pi": '\u03c0', "rho": '\u03c1', "sigma": '\u03c3',
 		"tau": '\u03c4', "upsilon": '\u03c5', "phi": '\u03c6', "chi": '\u03c7',
-		"psi": '\u03c8', "omega": '\u03c9',
+		"psi": '\u03c8', "omega": '\u03c9', "omicron": '\u03bf',
 	}
 
 // GlyphNameUnicodeSequence resolves a glyph name to one or more Unicode scalars.
