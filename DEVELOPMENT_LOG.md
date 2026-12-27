@@ -18159,3 +18159,10 @@ The initial inventory note overstated the object package production-file count. 
 - The positive fixture preserves PDF's rule that comments are whitespace; the negative fixtures ensure opaque string/container syntax cannot create a synthetic object-graph reference.
 - No production behavior changed. No new test file was added.
 - Validation pending: gofmt, focused PDF reference test, `go test ./... -json -timeout=300s`, and `go vet ./...`. The GitHub editing environment cannot execute these Go commands.
+
+
+## 2026-12-27 — Increment 4815: reject unterminated PDF strings
+
+- Hardened `validatePDFObjectReferencesWithExtents`: reaching the end of an indirect-object scan while a literal string's nesting depth is nonzero now returns `ErrInvalidOptions`; a hexadecimal string without its closing `>` is rejected similarly.
+- Added focused regression cases for both malformed forms in the existing `render/render_test.go` table. Existing valid escaped/nested literal and hex-string fixtures remain in place.
+- Validation pending: gofmt, focused PDF reference tests, full Go suite, and `go vet ./...`. The GitHub editing connection cannot execute Go commands; no test pass is claimed.
