@@ -14,7 +14,7 @@ Corrected the literals to the standard Go escapes for tab, line feed, form feed,
 - Fix committed to remote `main`.
 - User's failure is the validation result for the previous revision, not this fix.
 - Required on this exact revision: `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
-- **Status: SOURCE PATCHED / REMOTE REVIEW PENDING / VALIDATION PENDING.**
+- **Status: SOURCE PATCHED / SOURCE REVIEWED / VALIDATION PENDING.**
 
 ## Next
 Run the focused tests and full suite on the corrected revision; then continue hardening inline-image parsing only after compilation and regressions are verified.
