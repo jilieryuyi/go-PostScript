@@ -3266,7 +3266,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					encodingValid = pdfDictionaryEntryMatches(fontBody, "Encoding", []string{"/StandardEncoding"})
 				} else if encodingStart+2 <= len(fontBody) && bytes.Equal(fontBody[encodingStart:encodingStart+2], []byte("<<")) {
 					encodingBody, encodingErr := extractPDFDictionary(fontBody, "Encoding")
-					expectedEncodingBody := " /Type /Encoding /BaseEncoding /StandardEncoding /Differences " + pdfDifferences(font.encoding) + " "
+					expectedEncodingBody := " /Type /Encoding /BaseEncoding /StandardEncoding /Differences " + pdfDifferencesForFont(font.encoding, font.baseFont) + " "
 					encodingValid = encodingErr == nil && bytes.Equal(bytes.TrimSpace(encodingBody), []byte(strings.TrimSpace(expectedEncodingBody)))
 				}
 			}
@@ -4893,7 +4893,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			}
 			encoding := "/Encoding /StandardEncoding"
 			if font.EncodingSet {
-				encoding = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferences(font.Encoding))
+				encoding = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferencesForFont(font.Encoding, font.BaseFont))
 			}
 			body := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s %s", font.BaseFont, encoding)
 			if font.ToUnicodeObjectNumber != 0 {
@@ -6833,7 +6833,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		resource := fonts[key]
 		encodingEntry := "/Encoding /StandardEncoding"
 		if resource.EncodingSet {
-			encodingEntry = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferences(resource.Encoding))
+			encodingEntry = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferencesForFont(resource.Encoding, resource.BaseFont))
 		}
 		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s %s", resource.BaseFont, encodingEntry)
 		if resource.ToUnicodeObjectNumber != 0 {
@@ -6925,12 +6925,23 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 
 
 func pdfDifferences(encoding [256]string) string {
+	return pdfDifferencesWithExplicitSpace(encoding, false)
+}
+
+// pdfDifferencesForFont keeps the ZapfDingbats space entry explicit for the
+// complete built-in encoding round-trip contract. Other Type 1 fonts use the
+// normal PDF Differences rule and omit entries identical to StandardEncoding.
+func pdfDifferencesForFont(encoding [256]string, baseFont string) string {
+	return pdfDifferencesWithExplicitSpace(encoding, baseFont == "ZapfDingbats")
+}
+
+func pdfDifferencesWithExplicitSpace(encoding [256]string, explicitSpace bool) string {
 	var out strings.Builder
 	out.WriteByte('[')
 	for code := 0; code < len(encoding); {
-		if pdfDifferenceIsRedundant(code, encoding[code]) { code++; continue }
+		if pdfDifferenceIsRedundant(code, encoding[code], explicitSpace) { code++; continue }
 		fmt.Fprintf(&out, " %d", code)
-		for code < len(encoding) && !pdfDifferenceIsRedundant(code, encoding[code]) {
+		for code < len(encoding) && !pdfDifferenceIsRedundant(code, encoding[code], explicitSpace) {
 			name := encoding[code]
 			if name == "" { name = ".notdef" }
 			fmt.Fprintf(&out, " /%s", pdfEscapeName(name))
@@ -6942,15 +6953,14 @@ func pdfDifferences(encoding [256]string) string {
 }
 
 // pdfDifferenceIsRedundant reports whether an encoding entry can be omitted
-// from a Differences array based on its StandardEncoding base. Keep code 0x20
-// explicit when it is named "space": callers use the complete custom encoding
-// as a round-trip contract, and spelling out this shared glyph makes that
-// contract inspectable without changing the PDF font's effective encoding.
-func pdfDifferenceIsRedundant(code int, name string) bool {
-	if code == 0x20 && name == "space" {
-		return false
+// from a Differences array based on its StandardEncoding base. ZapfDingbats
+// callers may retain code 0x20 /space explicitly as a font-specific round-trip
+// contract; ordinary fonts omit the same base-encoding entry.
+func pdfDifferenceIsRedundant(code int, name string, explicitSpace bool) bool {
+	if !(explicitSpace && code == 0x20 && name == "space") && name == standardEncodingNameAt(code) {
+		return true
 	}
-	return name == standardEncodingNameAt(code)
+	return false
 }
 
 func standardEncodingNameAt(code int) string {
