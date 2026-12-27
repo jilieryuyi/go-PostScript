@@ -10624,7 +10624,7 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 
 
 func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
-	content := "q BI /W 1 /H 1 /BPC 8 /CS /G ID\\r\\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
+	content := "q BI /W 1 /H 1 /BPC 8 /CS /G ID\r\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
 	want := []string{"q", "Q", "/Im1", "Do"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
@@ -10638,7 +10638,7 @@ func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
 }
 
 func TestPDFContentTokensInlineImageTerminatorBoundary(t *testing.T) {
-	content := "BI /W 1 /H 1 ID\\nraw EI-not-terminator /Ghost Do raw EI Q"
+	content := "BI /W 1 /H 1 ID\nraw EI-not-terminator /Ghost Do raw EI Q"
 	want := []string{"Q"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
@@ -10652,7 +10652,7 @@ func TestPDFContentTokensInlineImageTerminatorBoundary(t *testing.T) {
 }
 
 func TestPDFContentTokensUnterminatedInlineImageFailsClosed(t *testing.T) {
-	content := "BI /W 1 /H 1 ID\\n/Hidden Do /Im1 Do"
+	content := "BI /W 1 /H 1 ID\n/Hidden Do /Im1 Do"
 	if got := pdfContentTokens([]byte(content)); len(got) != 0 {
 		t.Fatalf("unterminated inline image exposed tokens: %#v", got)
 	}
@@ -11286,9 +11286,9 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}{
 		{name: "escaped parentheses", value: `/Custom (escaped \( and \) delimiters)`},
 		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
-		{name: "escaped LF continuation", value: "/Custom (line\\\ncontinued)"},
-		{name: "escaped CR continuation", value: "/Custom (line\\\rcontinued)"},
-		{name: "escaped CRLF continuation", value: "/Custom (line\\\r\ncontinued)"},
+		{name: "escaped LF continuation", value: "/Custom (line\\ncontinued)"},
+		{name: "escaped CR continuation", value: "/Custom (line\\rcontinued)"},
+		{name: "escaped CRLF continuation", value: "/Custom (line\\r\ncontinued)"},
 	}
 	for _, test := range validResourceLiterals {
 		t.Run("valid literal string "+test.name, func(t *testing.T) {
