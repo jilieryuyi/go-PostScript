@@ -1,3 +1,9 @@
+## Increment 5056 — PDF cancellation after zlib final flush
+
+- Added a post-`Close` context check to both compressed PDF stream-writing paths, before the fixed-width stream length is patched and before PDF terminators are emitted.
+- Added a test destination that detects the final zlib Adler-32 checksum, cancels immediately after accepting it, and verifies both slice-based and callback-based paths return `context.Canceled` without finalizing the object.
+- The user's full-suite pass on parent HEAD `330378541cd838661964dc1e1e424b30ab8ad3a1` validates Increment 5055. The new post-close guard and tests remain unverified by a Go test run.
+
 ## Increment 5055 — PDF compressed-output cancellation
 
 - `writeCompressedPDFStreamObjectContext` now guards the zlib destination with `pdfContextWriter`, extending context checks to compressed-output writes and finalization rather than checking only incoming sample chunks.
