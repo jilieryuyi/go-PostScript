@@ -25909,15 +25909,9 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 var svgPathDataBenchmarkSink string
 
 func TestSVGPathDataContextStopsDuringLargePathSerialization(t *testing.T) {
-	subpath := graphics.Subpath{
-		Points: []graphics.Point{{X: 0, Y: 0}},
-		Segments: make([]graphics.PathSegment, 1024),
-	}
-	for i := range subpath.Segments {
-		subpath.Segments[i] = graphics.PathSegment{
-			Command: graphics.PathSegmentLine,
-			End: graphics.Point{X: float64(i + 1), Y: float64(i % 17)},
-		}
+	subpath := graphics.Subpath{Points: make([]graphics.Point, 1025)}
+	for i := range subpath.Points {
+		subpath.Points[i] = graphics.Point{X: float64(i), Y: float64(i % 17)}
 	}
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
 	_, err := svgPathDataContext(ctx, []graphics.Subpath{subpath})
