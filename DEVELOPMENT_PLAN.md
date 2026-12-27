@@ -1014,8 +1014,8 @@
 - [x] Verify each transform's orientation using the SVG image-matrix determinant.
 - [x] Compare the complete PDF image placement matrix against SVG converted from downward-positive page coordinates to PDF's upward-positive coordinates, scaling the X/Y basis independently by 3 and 2.
 - [x] Verify the PDF determinant reflects both the page-axis inversion and the 3×2 source-pixel basis.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: AFFINE ORIENTATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The user reported the parent revision's full suite passes; this new regression has not been executed in a local Go workspace.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 
 ## Increment 5088 — affine ImageType 1 interpolation fidelity
@@ -1024,5 +1024,13 @@
 - [x] Decode PNG output and require both opaque coverage and actual intermediate gray samples, proving interpolation still runs after non-axis-aligned CTM transforms.
 - [x] Parse SVG image geometry and verify the interpolation rendering hint and non-axis-aligned image matrix survive serialization.
 - [x] Inspect PDF image XObject metadata and placement matrix to verify /Interpolate true and rotation/shear survive serialization.
-- [ ] Run the focused regression and go test ./... -json -timeout=300s on this exact revision.
-- **Status: AFFINE INTERPOLATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The project owner reported the previous main revision's full suite passing; the new regression awaits its own run.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5089 — verify affine interpolation in JPEG output
+
+- [x] Extend the rotated/sheared 2×2 DeviceGray EPS integration test to exercise JPEG in addition to PNG, SVG, and PDF.
+- [x] Decode JPEG output and require intermediate neutral-gray pixels, ensuring affine interpolation is observable after lossy encoding rather than only checking successful serialization.
+- [ ] Run the focused affine interpolation regression and `go test ./... -json -timeout=300s` on the exact revision containing this JPEG assertion.
+- **Status: JPEG INTERPOLATION ASSERTION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers the parent revision before this JPEG extension.
