@@ -7675,6 +7675,65 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 	}
 }
 
+
+func TestGlyphMaskBoundaryLoopsMatchExposedEdgesForAllThreeByThreeMasks(t *testing.T) {
+	for bits := 0; bits < 1<<9; bits++ {
+		var mask [7]byte
+		for row := 0; row < 3; row++ {
+			for column := 0; column < 3; column++ {
+				bit := row*3 + column
+				if bits&(1<<uint(bit)) != 0 {
+					mask[row+2] |= byte(1 << uint(4-(column+1)))
+				}
+			}
+		}
+
+		want := make(map[glyphGridEdge]bool)
+		ink := func(row, column int) bool {
+			return row >= 0 && row < 7 && column >= 0 && column < 5 &&
+				mask[row]&(byte(1<<uint(4-column))) != 0
+		}
+		for row := 0; row < 7; row++ {
+			for column := 0; column < 5; column++ {
+				if !ink(row, column) {
+					continue
+				}
+				y := 6 - row
+				if !ink(row+1, column) {
+					want[glyphGridEdge{glyphGridPoint{column, y}, glyphGridPoint{column + 1, y}}] = true
+				}
+				if !ink(row, column+1) {
+					want[glyphGridEdge{glyphGridPoint{column + 1, y}, glyphGridPoint{column + 1, y + 1}}] = true
+				}
+				if !ink(row-1, column) {
+					want[glyphGridEdge{glyphGridPoint{column + 1, y + 1}, glyphGridPoint{column, y + 1}}] = true
+				}
+				if !ink(row, column-1) {
+					want[glyphGridEdge{glyphGridPoint{column, y + 1}, glyphGridPoint{column, y}}] = true
+				}
+			}
+		}
+
+		loops := glyphMaskBoundaryLoops(mask, 0, 7)
+		got := make(map[glyphGridEdge]bool)
+		for _, loop := range loops {
+			if len(loop) < 4 || loop[0] != loop[len(loop)-1] {
+				t.Fatalf("mask %09b produced an open contour: %#v", bits, loop)
+			}
+			for index := 0; index+1 < len(loop); index++ {
+				edge := glyphGridEdge{from: loop[index], to: loop[index+1]}
+				if got[edge] {
+					t.Fatalf("mask %09b duplicated boundary edge: %#v", bits, edge)
+				}
+				got[edge] = true
+			}
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("mask %09b boundary mismatch: got %d directed edges, want %d", bits, len(got), len(want))
+		}
+	}
+}
+
 func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T) {
 	signedArea := func(loop []glyphGridPoint) int {
 		area := 0
