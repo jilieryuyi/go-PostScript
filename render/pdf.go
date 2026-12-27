@@ -74,13 +74,34 @@ type pdfContextWriter struct {
 	writer io.Writer
 }
 
+const pdfContextWriteChunkSize = 32 * 1024
+
 func (writer pdfContextWriter) Write(data []byte) (int, error) {
-	if writer.ctx != nil {
-		if err := writer.ctx.Err(); err != nil {
-			return 0, err
+	written := 0
+	for len(data) > 0 {
+		if writer.ctx != nil {
+			if err := writer.ctx.Err(); err != nil {
+				return written, err
+			}
+		}
+		chunk := data
+		if len(chunk) > pdfContextWriteChunkSize {
+			chunk = chunk[:pdfContextWriteChunkSize]
+		}
+		n, err := writer.writer.Write(chunk)
+		if n < 0 || n > len(chunk) {
+			return written, fmt.Errorf("render: PDF writer returned invalid write count %d for %d bytes", n, len(chunk))
+		}
+		written += n
+		data = data[n:]
+		if err != nil {
+			return written, err
+		}
+		if n != len(chunk) {
+			return written, io.ErrShortWrite
 		}
 	}
-	return writer.writer.Write(data)
+	return written, nil
 }
 
 // RenderPDF renders every page of a PostScript document as a vector PDF.
