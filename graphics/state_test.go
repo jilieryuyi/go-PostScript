@@ -6084,3 +6084,80 @@ func TestRasterStandardEncodingSymbolFallbacks(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterStandardEncodingCurrencyAndFractionSymbols(t *testing.T) {
+	tests := []struct {
+		glyph string
+		code  byte
+		mask  [7]byte
+	}{
+		{glyph: "cent", code: 'c', mask: [7]byte{0b00110, 0b01001, 0b01000, 0b11110, 0b01000, 0b01001, 0b00110}},
+		{glyph: "sterling", code: 'S', mask: [7]byte{0b00111, 0b01000, 0b01000, 0b11110, 0b01000, 0b01000, 0b11111}},
+		{glyph: "yen", code: 'Y', mask: [7]byte{0b10001, 0b01010, 0b00100, 0b11111, 0b00100, 0b11111, 0b00100}},
+		{glyph: "currency", code: 'o', mask: [7]byte{0b01110, 0b10001, 0b10101, 0b10101, 0b10101, 0b10001, 0b01110}},
+		{glyph: "florin", code: 'f', mask: [7]byte{0b00111, 0b01000, 0b01110, 0b01000, 0b01000, 0b01000, 0b01000}},
+		{glyph: "fraction", code: '/', mask: [7]byte{0b00001, 0b00010, 0b00010, 0b00100, 0b01000, 0b01000, 0b10000}},
+		{glyph: "perthousand", code: '%', mask: [7]byte{0b11001, 0b11010, 0b00100, 0b01000, 0b10110, 0b00110, 0}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			gotCode, ok := rasterGlyphCode(test.glyph)
+			if !ok || gotCode != test.code {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, gotCode, ok, test.code)
+			}
+			if gotMask := rasterSpecialGlyphMask(test.glyph); gotMask != test.mask {
+				t.Fatalf("rasterSpecialGlyphMask(%q) = %07b; want %07b", test.glyph, gotMask, test.mask)
+			}
+			for _, face := range []string{"Courier", "Helvetica", "Times-Roman"} {
+				if advance := glyphNameAdvance(face, test.glyph); advance <= 0 {
+					t.Errorf("glyphNameAdvance(%s, %q) = %v; want positive AFM advance", face, test.glyph, advance)
+				}
+			}
+
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			encodedByte, found := StandardEncodingCode(test.glyph)
+			if !found { t.Fatalf("StandardEncodingCode(%q) not found", test.glyph) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 25); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{encodedByte}); err != nil {
+				t.Fatalf("Show(StandardEncoding %q): %v", test.glyph, err)
+			}
+			painted := false
+			for _, value := range surface.RGBA().Pix {
+				if value != 0 { painted = true; break }
+			}
+			if !painted { t.Fatalf("StandardEncoding %q produced no raster pixels", test.glyph) }
+			operations := state.TextOperations()
+			if len(operations) != 1 || !operations[0].EncodingSet || operations[0].Encoding[encodedByte] != test.glyph {
+				t.Fatalf("text operation lost glyph mapping for %q: %+v", test.glyph, operations)
+			}
+		})
+	}
+}
+
+func TestStandardEncodingCurrencyAdvancesRemainFontSpecific(t *testing.T) {
+	tests := []struct {
+		face string
+		glyph string
+		want float64
+	}{
+		{"Courier", "cent", 600}, {"Courier", "fraction", 600}, {"Courier", "perthousand", 600},
+		{"Helvetica", "cent", 556}, {"Helvetica", "fraction", 167}, {"Helvetica", "perthousand", 1000},
+		{"Helvetica-Bold", "cent", 556}, {"Helvetica-Bold", "fraction", 167}, {"Helvetica-Bold", "perthousand", 1000},
+		{"Times-Roman", "cent", 500}, {"Times-Roman", "fraction", 167}, {"Times-Roman", "perthousand", 1000},
+		{"Times-Bold", "cent", 500}, {"Times-Bold", "fraction", 167}, {"Times-Bold", "perthousand", 1000},
+	}
+	for _, test := range tests {
+		t.Run(test.face+"/"+test.glyph, func(t *testing.T) {
+			if got := glyphNameAdvance(test.face, test.glyph); got != test.want {
+				t.Fatalf("glyphNameAdvance(%s, %s) = %v; want %v", test.face, test.glyph, got, test.want)
+			}
+		})
+	}
+}
