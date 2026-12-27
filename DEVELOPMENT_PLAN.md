@@ -1,3 +1,11 @@
+## Increment 5133 — makefont and current transformation composition
+
+- [x] Execute `findfont → makefont → setfont → concat → moveto → show` through the interpreter.
+- [x] Assert the recorded glyph matrix is the product of the page CTM and transformed FontMatrix across all four linear coefficients.
+- [x] Assert text-origin translation remains separately tracked rather than leaking into the glyph linear matrix.
+- [ ] Run focused VM font tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5132 — makefont to setfont/show integration
 
 - [x] Execute a complete PostScript font pipeline: `findfont → makefont → setfont → moveto → show`.
