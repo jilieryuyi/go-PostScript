@@ -32611,3 +32611,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Correct the `OperandStack.Peek` error handling in the CTM regression test.
 - [ ] Re-run focused arcto tests and the complete Go test suite on the resulting revision.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 4887 — implement PostScript initclip
+
+- [x] Add a graphics-state operation that restores the device's initial clipping region by clearing accumulated clip intersections.
+- [x] Preserve the current path; initclip changes clipping state only.
+- [x] Register the standard VM initclip operator.
+- [x] Add graphics-state and interpreter regressions proving painting is no longer restricted by a prior rectclip.
+- [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go runtime; no test or formatting pass is claimed.
+
