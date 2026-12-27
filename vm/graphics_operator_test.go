@@ -4049,3 +4049,50 @@ func TestMakeFontSelectedBySetFontRendersShowWithTransformedMatrix(t *testing.T)
 		}
 	}
 }
+
+
+func TestMakeFontShowComposesCurrentTransformationMatrix(t *testing.T) {
+	surface, err := raster.NewSurface(128, 64)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 32, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+
+	// The CTM is concatenated after makefont. show must record CTM × FontMatrix,
+	// not just the font's local transform or the page transform alone.
+	source := "/Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont 1.5 0.25 -0.5 2 7 9 concat 8 24 moveto (Hi) show"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute transformed-font CTM/show program: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("transformed-font CTM/show left %d operands; want 0", got)
+	}
+	operations := state.TextOperations()
+	if len(operations) != 1 {
+		t.Fatalf("text operations = %d; want exactly one show operation", len(operations))
+	}
+	operation := operations[0]
+	if operation.FontName != "Helvetica" || operation.Text != "Hi" {
+		t.Fatalf("show operation = %+v; want Helvetica text Hi", operation)
+	}
+	want := graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}
+	for name, pair := range map[string][2]float64{
+		"A": {operation.Matrix.A, want.A}, "B": {operation.Matrix.B, want.B},
+		"C": {operation.Matrix.C, want.C}, "D": {operation.Matrix.D, want.D},
+	} {
+		if math.Abs(pair[0]-pair[1]) > 1e-15 {
+			t.Errorf("recorded CTM × FontMatrix.%s = %.12g; want %.12g", name, pair[0], pair[1])
+		}
+	}
+	if operation.Matrix.TX != 0 || operation.Matrix.TY != 0 {
+		t.Errorf("recorded text glyph matrix translation = (%g,%g); want zero because text origin is tracked separately", operation.Matrix.TX, operation.Matrix.TY)
+	}
+}
