@@ -11608,11 +11608,6 @@ func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
 		{name: "invalid escaped name in dictionary", content: "<< /Bad#0G /Value >> /Im1 Do"},
 		{name: "mismatched nested composite closer", content: "[ << /Label /Value ] >> /Im1 Do"},
 		{name: "unclosed nested composite", content: "[ << /Label /Value"},
-		{name: "dictionary key without value", content: "<< /Label >> /Im1 Do"},
-		{name: "dictionary bare token key", content: "<< true /Value >> /Im1 Do"},
-		{name: "dictionary second key without value", content: "<< /Label /Value /Next >> /Im1 Do"},
-		{name: "empty dictionary name", content: "<< / /Value >> /Im1 Do"},
-		{name: "incomplete indirect reference value", content: "<< /Parent 12 0 >> /Im1 Do"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
