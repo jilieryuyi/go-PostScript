@@ -18252,3 +18252,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added strict `#xx` escape validation to indirect-object name scanning. Truncated and non-hexadecimal escapes are rejected, while valid encoded bytes remain part of the name and cannot affect delimiter or reference parsing.
 - Added two malformed-name cases and one valid escaped-name regression.
 - User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4825). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4827: cover escaped PDF name delimiters
+
+- Added a positive regression with encoded slash, percent, square brackets, parentheses, and braces inside one PDF name. This verifies that escaped delimiter bytes are consumed as name data and do not disturb reference scanning.
+- User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4826). This new regression, formatting, and vet have not been independently run in the GitHub editing environment.
