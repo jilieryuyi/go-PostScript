@@ -1,9 +1,16 @@
+## Increment 5096
+
+- Added entry-point cancellation checks to the three PDF image/soft-mask resource-index lookup helpers. This prevents canceled operations from bypassing cancellation when dimensions differ, candidate lists are empty, or a lookup can return before byte comparison.
+- Added table-driven tests for all three lookup paths, covering mismatched dimensions and empty candidate lists with a pre-canceled Context.
+- **Validation:** pending exact-revision focused and full Go test runs.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 5095
 
 - Added table-driven regression coverage for malformed and nonmatching canonical PDF soft-mask index entries.
 - Checks dimensions and exact alpha bytes, verifies collision-candidate traversal, and rejects missing image objects or entries without an allocated mask object.
-- **Validation:** awaiting focused and full-suite execution on this exact revision.
-- **Status: TEST ADDED / VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5094
 
