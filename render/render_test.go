@@ -21123,6 +21123,65 @@ func TestRenderEPSAccentedGlyphRasterizesDiacritic(t *testing.T) {
 	}
 }
 
+// TestRenderRasterCombiningMarksProduceVisibleInk checks that combining glyphs
+// contribute actual raster pixels rather than only Unicode extraction metadata.
+func TestRenderRasterCombiningMarksProduceVisibleInk(t *testing.T) {
+	marks := []struct {
+		name  string
+		glyph string
+	}{
+		{name: "acute", glyph: "uni0301"},
+		{name: "diaeresis", glyph: "uni0308"},
+		{name: "cedilla", glyph: "uni0327"},
+	}
+
+	render := func(show string) *raster.Surface {
+		t.Helper()
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 60 40\n" +
+			"/Helvetica findfont dup /Encoding get dup 67 /MARK put pop\n" +
+			"12 scalefont setfont 5 20 moveto SHOW\n%%EOF\n")
+		source = bytes.ReplaceAll(source, []byte("MARK"), []byte("uni0301"))
+		source = bytes.ReplaceAll(source, []byte("SHOW"), []byte(show))
+		surface, _, err := Render(source, Options{})
+		if err != nil {
+			t.Fatalf("Render %q: %v", show, err)
+		}
+		return surface
+	}
+
+	control := render("(AB) show")
+	for _, mark := range marks {
+		t.Run(mark.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 60 40\n" +
+				"/Helvetica findfont dup /Encoding get dup 67 /" + mark.glyph + " put pop\n" +
+				"12 scalefont setfont 5 20 moveto (ACB) show\n%%EOF\n")
+			withMark, _, err := Render(source, Options{})
+			if err != nil {
+				t.Fatalf("Render %s combining mark: %v", mark.name, err)
+			}
+			if withMark.Bounds() != control.Bounds() {
+				t.Fatalf("raster bounds differ: with mark %v, control %v", withMark.Bounds(), control.Bounds())
+			}
+			gotPixels, controlPixels := withMark.RGBA().Pix, control.RGBA().Pix
+			if len(gotPixels) != len(controlPixels) {
+				t.Fatalf("raster storage lengths differ: with mark %d, control %d", len(gotPixels), len(controlPixels))
+			}
+			differentPixels := 0
+			for i := 0; i < len(gotPixels); i += 4 {
+				if gotPixels[i] != controlPixels[i] ||
+					gotPixels[i+1] != controlPixels[i+1] ||
+					gotPixels[i+2] != controlPixels[i+2] ||
+					gotPixels[i+3] != controlPixels[i+3] {
+					differentPixels++
+				}
+			}
+			if differentPixels == 0 {
+				t.Fatalf("raster output contains no visible pixel difference for %s", mark.name)
+			}
+		})
+	}
+}
+
 func absInt(value int) int {
 	if value < 0 {
 		return -value
