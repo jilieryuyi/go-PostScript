@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4807: correct PDF resource dictionary parsing
+
+- Updated `parseResourceDictionary` to re-wrap the inner bytes returned by `extractPDFDictionary` as a complete `<< ... >>` dictionary before top-level key counting and entry parsing.
+- The generic `TestValidatePDFResourceObjectTypes` fixture now validates its Type1 font object without an unrelated ToUnicode reference; its orphan CMap object remains outside the declared font resource graph.
+- The soft-mask diagnostic fixture retains a real font resource and ToUnicode object with the matching `cmap` payload, so its wrong-payload mutation continues to exercise the payload identity check.
+- Awaiting focused and full Go test execution on the updated main revision.
+
 ## 2026-12-27 — Increment 4806: repair PDF resource-validation fixtures
 
 - Updated the valid resource-object fixture's `pdfFontReference` to carry the exact `cmap` payload allocated to object 9, matching the ToUnicode payload identity contract.
