@@ -10618,28 +10618,57 @@ func TestValidatePDFFontUnicodeMappingsMatchesEncodingGlyphs(t *testing.T) {
 		ToUnicodeMap: map[byte]rune{0x41: 'f', 0x42: 'f'},
 		ToUnicodeSequences: map[byte][]rune{0x41: []rune("ffi"), 0x42: []rune("fi")},
 	}
-	if err := validatePDFFontUnicodeMappings(resource); err != nil {
-		t.Fatalf("valid multi-scalar Encoding/ToUnicode mapping rejected: %v", err)
+	clone := func(source pdfFontResource) pdfFontResource {
+		copy := source
+		copy.ToUnicodeMap = clonePDFUnicodeMap(source.ToUnicodeMap)
+		copy.ToUnicodeSequences = clonePDFUnicodeSequences(source.ToUnicodeSequences)
+		return copy
 	}
-
-	wrongSequence := resource
-	wrongSequence.ToUnicodeSequences = clonePDFUnicodeSequences(resource.ToUnicodeSequences)
-	wrongSequence.ToUnicodeSequences[0x41] = []rune("ffl")
-	if err := validatePDFFontUnicodeMappings(wrongSequence); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("mismatched glyph sequence error = %v; want ErrInvalidOptions", err)
+	tests := []struct {
+		name string
+		mutate func(*pdfFontResource)
+		wantError bool
+	}{
+		{name: "valid multi-scalar mappings"},
+		{name: "mismatched glyph sequence", mutate: func(r *pdfFontResource) {
+			r.ToUnicodeSequences[0x41] = []rune("ffl")
+		}, wantError: true},
+		{name: "mismatched first scalar", mutate: func(r *pdfFontResource) {
+			r.ToUnicodeMap[0x42] = 'x'
+		}, wantError: true},
+		{name: "unknown encoded glyph", mutate: func(r *pdfFontResource) {
+			r.Encoding[0x41] = "unknownGlyphForThisTest"
+		}, wantError: true},
+		{name: "missing sequence for mapped code", mutate: func(r *pdfFontResource) {
+			delete(r.ToUnicodeSequences, 0x42)
+		}, wantError: true},
+		{name: "sequence without first-scalar entry", mutate: func(r *pdfFontResource) {
+			delete(r.ToUnicodeMap, 0x42)
+		}, wantError: true},
+		{name: "empty sequence", mutate: func(r *pdfFontResource) {
+			r.ToUnicodeSequences[0x41] = nil
+		}, wantError: true},
+		{name: "invalid Unicode scalar", mutate: func(r *pdfFontResource) {
+			r.ToUnicodeSequences[0x41] = []rune{0xD800}
+		}, wantError: true},
+		{name: "extra map entry without sequence", mutate: func(r *pdfFontResource) {
+			r.ToUnicodeMap[0x43] = 'A'
+		}, wantError: true},
 	}
-
-	wrongFirstScalar := resource
-	wrongFirstScalar.ToUnicodeMap = clonePDFUnicodeMap(resource.ToUnicodeMap)
-	wrongFirstScalar.ToUnicodeMap[0x42] = 'x'
-	if err := validatePDFFontUnicodeMappings(wrongFirstScalar); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("mismatched first-scalar map error = %v; want ErrInvalidOptions", err)
-	}
-
-	missingGlyph := resource
-	missingGlyph.Encoding[0x41] = "unknownGlyphForThisTest"
-	if err := validatePDFFontUnicodeMappings(missingGlyph); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("unknown encoded glyph with extraction mapping error = %v; want ErrInvalidOptions", err)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			resource := clone(resource)
+			if tt.mutate != nil {
+				tt.mutate(&resource)
+			}
+			err := validatePDFFontUnicodeMappings(resource)
+			if tt.wantError && !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("validation error = %v; want ErrInvalidOptions", err)
+			}
+			if !tt.wantError && err != nil {
+				t.Fatalf("valid mappings rejected: %v", err)
+			}
+		})
 	}
 }
 
