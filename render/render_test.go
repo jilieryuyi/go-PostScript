@@ -33763,19 +33763,19 @@ dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ffffff> put image
 `
 	cases := []struct {
-		name string
-		source []byte
+		name    string
+		source  []byte
 		rotated bool
 	}{
-		{name: "unrotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 3 2
-` + imageProgram + `%%EOF
-`),},
-		{name: "rotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: -2 0 0 3
-90 rotate
-` + imageProgram + `%%EOF
-`), rotated: true},
+		{
+			name:   "unrotated",
+			source: []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 2\n" + imageProgram + "%%EOF\n"),
+		},
+		{
+			name:    "rotated",
+			source:  []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -2 0 0 3\n90 rotate\n" + imageProgram + "%%EOF\n"),
+			rotated: true,
+		},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
