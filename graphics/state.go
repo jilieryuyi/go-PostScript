@@ -311,6 +311,44 @@ func (s *State) SetCMYK(cyan, magenta, yellow, black float64) error {
 	return s.SetRGB(convert(cyan), convert(magenta), convert(yellow))
 }
 
+// SetHSBColor converts PostScript hue, saturation, and brightness components
+// to RGB and applies the resulting opaque color to subsequent paint operations.
+func (s *State) SetHSBColor(hue, saturation, brightness float64) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if !finite(hue, saturation, brightness) ||
+		hue < 0 || hue > 1 || saturation < 0 || saturation > 1 ||
+		brightness < 0 || brightness > 1 {
+		return ErrInvalidNumber
+	}
+	if saturation == 0 {
+		return s.SetGray(brightness)
+	}
+	sectorPosition := math.Mod(hue, 1) * 6
+	sector := int(math.Floor(sectorPosition))
+	fraction := sectorPosition - float64(sector)
+	p := brightness * (1 - saturation)
+	q := brightness * (1 - saturation*fraction)
+	t := brightness * (1 - saturation*(1-fraction))
+	var red, green, blue float64
+	switch sector {
+	case 0:
+		red, green, blue = brightness, t, p
+	case 1:
+		red, green, blue = q, brightness, p
+	case 2:
+		red, green, blue = p, brightness, t
+	case 3:
+		red, green, blue = p, q, brightness
+	case 4:
+		red, green, blue = t, p, brightness
+	default:
+		red, green, blue = brightness, p, q
+	}
+	return s.SetRGB(red, green, blue)
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
