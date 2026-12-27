@@ -3828,7 +3828,7 @@ func validatePDFRasterPageSamples(page pdfRasterPage) error {
 // validatePDFRasterPages checks image payloads and the indirect-object graph
 // before the raster PDF serializer writes any objects.
 func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
-	if err := validatePDFRasterPageStructureContext(ctx, pages, objectCount); err != nil {
+	if err := validatePDFRasterPageStructure(pages, objectCount); err != nil {
 		return err
 	}
 	for _, page := range pages {
@@ -4034,7 +4034,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		resourceObjects[digest] = pages[i]
 	}
 	objectCount := nextObject - 1
-	if err := validatePDFRasterPageStructure(pages, objectCount); err != nil {
+	if err := validatePDFRasterPageStructureContext(ctx, pages, objectCount); err != nil {
 		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
 	}
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
