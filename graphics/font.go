@@ -258,6 +258,20 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00100, 0b00100}
 	case "daggerdbl":
 		return [7]byte{0b10101, 0b10101, 0b11111, 0b10101, 0b10101, 0b10101, 0b10101}
+	case "cent":
+		return [7]byte{0b00110, 0b01001, 0b01000, 0b11110, 0b01000, 0b01001, 0b00110}
+	case "sterling":
+		return [7]byte{0b00111, 0b01000, 0b01000, 0b11110, 0b01000, 0b01000, 0b11111}
+	case "yen":
+		return [7]byte{0b10001, 0b01010, 0b00100, 0b11111, 0b00100, 0b11111, 0b00100}
+	case "currency":
+		return [7]byte{0b01110, 0b10001, 0b10101, 0b10101, 0b10101, 0b10001, 0b01110}
+	case "florin":
+		return [7]byte{0b00111, 0b01000, 0b01110, 0b01000, 0b01000, 0b01000, 0b01000}
+	case "fraction":
+		return [7]byte{0b00001, 0b00010, 0b00010, 0b00100, 0b01000, 0b01000, 0b10000}
+	case "perthousand":
+		return [7]byte{0b11001, 0b11010, 0b00100, 0b01000, 0b10110, 0b00110, 0b00000}
 	default:
 		return [7]byte{}
 	}
@@ -304,6 +318,20 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '>', true
 	case "dagger", "daggerdbl":
 		return '+', true
+	case "cent":
+		return 'c', true
+	case "sterling":
+		return 'S', true
+	case "yen":
+		return 'Y', true
+	case "currency":
+		return 'o', true
+	case "florin":
+		return 'f', true
+	case "fraction":
+		return '/', true
+	case "perthousand":
+		return '%', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
