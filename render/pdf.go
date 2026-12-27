@@ -722,10 +722,10 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 				}
 				return candidate + 2, nil
 			}
-			return len(content)
+			return len(content), nil
 		}
 	}
-	return len(content)
+	return len(content), nil
 }
 
 func skipPDFInlineImage(content []byte, start int) int {
