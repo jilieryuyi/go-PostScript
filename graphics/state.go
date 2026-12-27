@@ -854,13 +854,16 @@ func (s *State) Show(data []byte) error {
 	}
 
 	type textRun struct {
-		data    []byte
-		advance Point
-		paint   bool
+		data          []byte
+		advance       Point
+		paint         bool
+		markMask      [7]byte
+		anchorAdvance float64
 	}
 	runs := make([]textRun, 0, len(data))
 	var ordinary textRun
 	position := s.textPosition
+	lastGlyphAdvance := 0.0
 
 	flushOrdinary := func() {
 		if len(ordinary.data) == 0 {
@@ -895,12 +898,35 @@ func (s *State) Show(data []byte) error {
 			continue
 		}
 		if glyphAdvance <= 0 {
-			// A Unicode-mapped glyph can legitimately have zero AFM
-			// advance (for example, a combining mark). Keep it as a
-			// vector text event without sending it through the bitmap
-			// rasterizer, which requires a positive glyph width.
+			// Standalone Unicode combining marks have zero advance but
+			// still need raster ink. Paint them over the preceding glyph
+			// without moving the text position or changing vector output.
 			flushOrdinary()
-			runs = append(runs, textRun{data: []byte{code}})
+			if sequence, ok := GlyphNameUnicodeSequenceForFont(fontName, glyphName); ok && len(sequence) > 0 {
+				combiningOnly := true
+				var markMask [7]byte
+				for _, scalar := range sequence {
+					if !unicode.Is(unicode.Categories["M"], scalar) {
+						combiningOnly = false
+						break
+					}
+					mask, supported := rasterCombiningMarkMask(scalar)
+					if !supported {
+						combiningOnly = false
+						break
+					}
+					for row := range markMask {
+						markMask[row] |= mask[row]
+					}
+				}
+				if combiningOnly && markMask != ([7]byte{}) {
+					runs = append(runs, textRun{data: []byte{code}, paint: true, markMask: markMask, anchorAdvance: lastGlyphAdvance})
+				} else {
+					runs = append(runs, textRun{data: []byte{code}})
+				}
+			} else {
+				runs = append(runs, textRun{data: []byte{code}})
+			}
 			continue
 		}
 		advance, err := s.font.StringWidth([]byte{code})
@@ -942,6 +968,7 @@ func (s *State) Show(data []byte) error {
 				}
 			}
 		}
+		lastGlyphAdvance = glyphAdvance
 		position.X += deviceAdvance.X
 		position.Y += deviceAdvance.Y
 		if !finite(position.X, position.Y) {
@@ -959,7 +986,12 @@ func (s *State) Show(data []byte) error {
 			return ErrInvalidNumber
 		}
 		if run.paint {
-			if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
+			if run.markMask != ([7]byte{}) {
+				anchor := Point{X: glyphOrigin.X - matrix.A*run.anchorAdvance, Y: glyphOrigin.Y - matrix.B*run.anchorAdvance}
+				if err := s.drawStandaloneCombiningMark(run.markMask, matrix, anchor, run.anchorAdvance, s.fillColor); err != nil {
+					return err
+				}
+			} else if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
 				return err
 			}
 		}
@@ -1073,6 +1105,63 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			if bold && column > 0 { ink = ink || glyph[row]&(mask<<1) != 0 }
 			if !ink { continue }
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) { image.SetRGBA(x, y, paint) }
+		}
+	}
+	return nil
+}
+
+ 
+// drawStandaloneCombiningMark paints a zero-advance combining glyph over the
+// preceding glyph cell. Its placement is raster-only: the original text event
+// and the PostScript text position remain unchanged.
+func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, origin Point, anchorAdvance float64, paint color.RGBA) error {
+	if markMask == ([7]byte{}) || anchorAdvance <= 0 {
+		return nil
+	}
+	determinant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(determinant) || determinant == 0 {
+		return ErrInvalidFontMatrix
+	}
+	corners := [4]Point{
+		origin,
+		{X: origin.X + matrix.A*anchorAdvance, Y: origin.Y + matrix.B*anchorAdvance},
+		{X: origin.X + matrix.C*1000, Y: origin.Y + matrix.D*1000},
+		{X: origin.X + matrix.A*anchorAdvance + matrix.C*1000, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*1000},
+	}
+	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
+	for _, point := range corners[1:] {
+		if !finite(point.X, point.Y) {
+			return ErrInvalidNumber
+		}
+		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
+		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
+	}
+	bounds := s.surface.RGBA().Bounds()
+	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
+	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
+	if left > right || top > bottom {
+		return nil
+	}
+	image := s.surface.RGBA()
+	for y := int(top); y <= int(bottom); y++ {
+		for x := int(left); x <= int(right); x++ {
+			dx, dy := float64(x)+0.5-origin.X, float64(y)+0.5-origin.Y
+			glyphX := (matrix.D*dx - matrix.C*dy) / determinant
+			glyphY := (-matrix.B*dx + matrix.A*dy) / determinant
+			if glyphX < 0 || glyphX >= anchorAdvance || glyphY < 0 || glyphY >= 1000 {
+				continue
+			}
+			column := int(glyphX / anchorAdvance * 5)
+			row := 6 - int(glyphY/1000*6)
+			if column < 0 || column >= 5 || row < 0 || row >= 7 {
+				continue
+			}
+			if markMask[row]&(1<<uint(4-column)) == 0 {
+				continue
+			}
+			if s.clipContains(float64(x)+0.5, float64(y)+0.5) {
+				image.SetRGBA(x, y, paint)
+			}
 		}
 	}
 	return nil
