@@ -32090,6 +32090,13 @@ func TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision(t *testing.
 		t.Fatalf("SVG page scale lost sub-nanounit precision: %s", page.String())
 	}
 
+	if got := svgFormatTextOriginFloat(16.003999999999998); got != "16.004000000" {
+		t.Fatalf("SVG text origin did not normalize glyph-advance roundoff: %s", got)
+	}
+	if got := svgFormatTextOriginFloat(0.0000000004); got != "0.0000000004" {
+		t.Fatalf("SVG text origin discarded meaningful sub-nanounit precision: %s", got)
+	}
+
 	textOperation := graphics.TextOperation{
 		FontName: "Helvetica", Text: "A",
 		Origin: graphics.Point{X: 0.0000000004, Y: 2},
@@ -35433,7 +35440,7 @@ func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
 		t.Fatalf("RenderSVG transformed font with CTM: %v", err)
 	}
 	svg := svgOutput.String()
-	// SVG flips glyph-space Y and therefore serializes -C and -D.
+	// SVG's glyph-space basis conversion serializes [A, -B, -C, -D].
 	svgMatrix := "matrix(0.00275 0.0015 0.001875 -0.0059375 "
 	if !strings.Contains(svg, svgMatrix) {
 		t.Fatalf("SVG text does not contain CTM × FontMatrix %q: %s", svgMatrix, svg)
