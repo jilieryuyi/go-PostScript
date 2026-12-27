@@ -856,5 +856,13 @@
 
 - [x] Extend `TestValidatePDFResourceObjectTypes` to reject duplicate `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode` keys, including duplicates whose values are identical.
 - [x] Reuse the object-scoped fixture mutator so all following object offsets are adjusted and validation reaches the intended font dictionary.
-- [ ] Run the focused PDF resource object-type regression and `go test ./... -json -timeout=300s` on this exact revision.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `c5e497aa191a68007b5c08093fd1e40516b343ba`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5076: reject ambiguous PDF font Type1 dictionary metadata
+
+- [x] Extend duplicate-key regression coverage to the top-level `/Type` key in addition to `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`.
+- [x] Keep duplicate values identical to demonstrate rejection is based on dictionary ambiguity, not merely conflicting values.
+- [ ] Run focused and full Go tests on the exact revision.
 - **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
