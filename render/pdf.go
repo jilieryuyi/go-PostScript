@@ -240,9 +240,8 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	state = nil
 	surface = nil
 
-	pdf, err := buildVectorPagesPDFContext(options.Context, pages, documentBounds.Width(), documentBounds.Height())
+	pdf, err := buildVectorPagesPDFWithOutputLimitContext(options.Context, pages, documentBounds.Width(), documentBounds.Height(), options.MaxOutputBytes)
 	if err != nil { return info, err }
-	if err := checkOutputBudget(options, new(int64), len(pdf)); err != nil { return info, err }
 	if _, err := io.Copy(pdfContextWriter{ctx: options.Context, writer: &outputBudgetWriter{writer: writer, limit: outputLimit(options)}}, bytes.NewReader(pdf)); err != nil {
 		return info, fmt.Errorf("render: write PDF: %w", err)
 	}
@@ -3672,11 +3671,43 @@ func validatePDFCrossReferenceContext(ctx context.Context, output []byte, offset
 
 // writeCompressedPDFStreamObjectFromWriter compresses samples incrementally,
 // keeping raster conversion buffers bounded to a single scanline.
-func writeCompressedPDFStreamObjectFromWriter(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
+type pdfOutputWriter interface {
+	io.Writer
+	Len() int
+	WriteString(string) (int, error)
+	Bytes() []byte
+}
+
+type pdfOutputBuffer struct {
+	bytes.Buffer
+	limit int64
+	writeErr error
+}
+
+func (output *pdfOutputBuffer) Write(data []byte) (int, error) {
+	if output.writeErr != nil {
+		return 0, output.writeErr
+	}
+	if output.limit > 0 && int64(len(data)) > output.limit-int64(output.Len()) {
+		output.writeErr = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, output.limit)
+		return 0, output.writeErr
+	}
+	return output.Buffer.Write(data)
+}
+
+func (output *pdfOutputBuffer) WriteString(value string) (int, error) {
+	return output.Write([]byte(value))
+}
+
+func (output *pdfOutputBuffer) Err() error {
+	return output.writeErr
+}
+
+func writeCompressedPDFStreamObjectFromWriter(output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
 	return writeCompressedPDFStreamObjectFromWriterContext(nil, output, offsets, number, dictionaryPrefix, dictionarySuffix, writeSamples)
 }
 
-func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
+func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
 	const lengthWidth = 20
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -3788,7 +3819,7 @@ func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number 
 	return writeCompressedPDFStreamObjectContext(nil, output, offsets, number, dictionaryPrefix, dictionarySuffix, samples)
 }
 
-func writeCompressedPDFStreamObjectContext(ctx context.Context, output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
+func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
 	const lengthWidth = 20
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -3834,7 +3865,7 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output *bytes.Bu
 
 // writePDFObjectString writes a string-backed object body directly to the
 // final PDF buffer, avoiding a temporary []byte conversion and second copy.
-func writePDFObjectString(output *bytes.Buffer, offsets []int, number int, body string) error {
+func writePDFObjectString(output pdfOutputWriter, offsets []int, number int, body string) error {
 	if output == nil || number <= 0 || number >= len(offsets) {
 		return ErrInvalidOptions
 	}
@@ -3847,7 +3878,7 @@ func writePDFObjectString(output *bytes.Buffer, offsets []int, number int, body 
 
 // writePDFStreamObject writes an uncompressed stream without constructing an
  // intermediate object buffer.
-func writePDFStreamObject(output *bytes.Buffer, offsets []int, number int, dictionary string, payload []byte) error {
+func writePDFStreamObject(output pdfOutputWriter, offsets []int, number int, dictionary string, payload []byte) error {
 	if output == nil || number <= 0 || number >= len(offsets) {
 		return ErrInvalidOptions
 	}
@@ -3891,6 +3922,10 @@ func sortedPDFFontNamesContext(ctx context.Context, fonts map[string]pdfFontReso
 }
 
 func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, width, height float64) ([]byte, error) {
+	return buildVectorPagesPDFWithOutputLimitContext(ctx, pages, width, height, 0)
+}
+
+func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfVectorPage, width, height float64, maxOutputBytes int64) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -4109,10 +4144,10 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	if err := validatePDFObjectAllocationsContext(ctx, resources, objectCount, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object allocation: %w", err)
 	}
-	var output bytes.Buffer
+	output := &pdfOutputBuffer{limit: maxOutputBytes}
 	output.Write([]byte("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"))
 	offsets := make([]int, objectCount+1)
-	if err := writePDFObjectString(&output, offsets, 1, "<< /Type /Catalog /Pages 2 0 R >>"); err != nil {
+	if err := writePDFObjectString(output, offsets, 1, "<< /Type /Catalog /Pages 2 0 R >>"); err != nil {
 		return nil, err
 	}
 	var kids strings.Builder
@@ -4126,7 +4161,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		fmt.Fprintf(&kids, " %d 0 R", resource.pageObject)
 	}
 	kids.WriteString(" ]")
-	if err := writePDFObjectString(&output, offsets, 2, fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))); err != nil {
+	if err := writePDFObjectString(output, offsets, 2, fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))); err != nil {
 		return nil, err
 	}
 	for index, page := range pages {
@@ -4179,11 +4214,11 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			return nil, fmt.Errorf("render: invalid PDF page dimensions on page %d", index+1)
 		}
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %s %s] /Resources <<%s >> /Contents %d 0 R >>", pdfFormatPreciseNumber(pageWidth), pdfFormatPreciseNumber(pageHeight), pageResources.String(), resources[index].contentObject)
-		if err := writePDFObjectString(&output, offsets, resources[index].pageObject, pageObject); err != nil {
+		if err := writePDFObjectString(output, offsets, resources[index].pageObject, pageObject); err != nil {
 			return nil, err
 		}
 		contentDictionary := fmt.Sprintf("<< /Length %d >>", len(page.content))
-		if err := writePDFStreamObject(&output, offsets, resources[index].contentObject, contentDictionary, page.content); err != nil {
+		if err := writePDFStreamObject(output, offsets, resources[index].contentObject, contentDictionary, page.content); err != nil {
 			return nil, fmt.Errorf("render: write PDF page content: %w", err)
 		}
 	}
@@ -4229,12 +4264,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			// never remove the trailing ">>" from a nested /Encoding dictionary
 			// when adding the /ToUnicode reference.
 			body += " >>"
-			if err := writePDFObjectString(&output, offsets, fontRef.object, body); err != nil {
+			if err := writePDFObjectString(output, offsets, fontRef.object, body); err != nil {
 				return nil, err
 			}
 			if font.ToUnicodeObjectNumber != 0 {
 				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode))
-				if err := writePDFStreamObject(&output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode); err != nil {
+				if err := writePDFStreamObject(output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode); err != nil {
 					return nil, fmt.Errorf("render: write PDF ToUnicode CMap: %w", err)
 				}
 			}
@@ -4251,7 +4286,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			writtenObjects[alpha.object] |= writtenAlpha
 			value := float64(alpha.value) / 255
 			body := fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value)
-			if err := writePDFObjectString(&output, offsets, alpha.object, body); err != nil {
+			if err := writePDFObjectString(output, offsets, alpha.object, body); err != nil {
 				return nil, err
 			}
 		}
@@ -4280,18 +4315,19 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
 			}
 			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
-			if err := writeCompressedPDFStreamObjectContext(ctx, &output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
+			if err := writeCompressedPDFStreamObjectContext(ctx, output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
 			if image.SoftMaskObjectNumber != 0 && writtenObjects[image.SoftMaskObjectNumber]&writtenSoftMask == 0 {
 				writtenObjects[image.SoftMaskObjectNumber] |= writtenSoftMask
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
-				if err := writeCompressedPDFStreamObjectContext(ctx, &output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
+				if err := writeCompressedPDFStreamObjectContext(ctx, output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF alpha: %w", err)
 				}
 			}
 		}
 	}
+	if err := output.Err(); err != nil { return nil, err }
 	xrefOffset := output.Len()
 	objectExtents, err := pdfObjectExtentsContext(ctx, offsets, xrefOffset)
 	if err != nil {
@@ -4306,16 +4342,17 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
-	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
+	fmt.Fprintf(output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		if number > 1 && number&255 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
 		}
-		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
+		fmt.Fprintf(output, "%010d 00000 n \n", offsets[number])
 	}
-	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	fmt.Fprintf(output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	if err := output.Err(); err != nil { return nil, err }
 	if err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF cross-reference table: %w", err)
 	}
