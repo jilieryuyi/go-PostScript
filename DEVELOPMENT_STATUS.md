@@ -6263,3 +6263,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `a85ed8553e68a02fc452d385db293746bf0dfe5a`, validating Increment 5076's duplicate top-level font `/Type` key regression.
 - The duplicate-key test now covers `/Type`, `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`, with identical duplicate values.
 - Increment 5077 reprioritizes work away from adjacent PDF dictionary-key tests and back toward an observable PS/EPS conversion fidelity improvement, grounded in the documented PARTIAL backend boundaries.
+
+
+## 2026-12-28 — Increment 5077 test validation and image fidelity audit
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5d9186abf04c022afd4e13681b1f2433f2f38b5b`, validating the Increment 5077 planning/documentation commit.
+- Re-audit of `operatorImageDictionary` found that the ImageType 1 dictionary path reads the required image dimensions, bit depth, matrix, color space and data source plus optional `Decode`, but does not consume the optional `Interpolate` boolean.
+- Increment 5078 is scoped to preserving this source image-rendering intent through the graphics operation model and PDF output, with explicit backend behavior and malformed-input coverage. This is a production conversion fidelity gap, not another PDF validator-only regression.
