@@ -13451,3 +13451,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
+
+
+## Increment 4960 — mathematical operator and negated set glyph mappings (2026-12-27)
+
+- [x] Add Adobe glyph-name mappings for `minusplus`, `circleplus`, `circleminus`, `circlemultiply`, `circledot`, `measuredangle`, `parallel`, `divides`, `notdivides`, `subsetneq`, `supersetneq`, `nsubseteq`, and `nsupseteq`.
+- [x] Extend graphics glyph-name unit coverage and add EPS-to-SVG/PDF regression coverage for visible Unicode text, PDF Encoding Differences, and ToUnicode CMap entries for all thirteen symbols.
+- [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
