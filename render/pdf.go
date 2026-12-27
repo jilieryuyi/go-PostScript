@@ -2746,6 +2746,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			if err != nil ||
 				countPDFDictionaryKeys(body, "Type") != 1 ||
 				countPDFDictionaryKeys(body, "Subtype") != 1 ||
+				countPDFDictionaryKeys(body, "Width") != 1 ||
+				countPDFDictionaryKeys(body, "Height") != 1 ||
+				countPDFDictionaryKeys(body, "ColorSpace") != 1 ||
+				countPDFDictionaryKeys(body, "BitsPerComponent") != 1 ||
+				countPDFDictionaryKeys(body, "Filter") != 1 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/XObject"}) ||
 				!pdfDictionaryEntryMatches(body, "Subtype", []string{"/Image"}) ||
 				!pdfDictionaryEntryMatches(body, "Width", []string{strconv.Itoa(image.Width)}) ||
@@ -2809,6 +2814,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskTypeValid := pdfDictionaryEntryMatches(mask, "Type", []string{"/XObject"})
 				maskSubtypeKeys := countPDFDictionaryKeys(mask, "Subtype")
 				maskSubtypeValid := pdfDictionaryEntryMatches(mask, "Subtype", []string{"/Image"})
+				maskWidthKeys := countPDFDictionaryKeys(mask, "Width")
+				maskHeightKeys := countPDFDictionaryKeys(mask, "Height")
+				maskColorSpaceKeys := countPDFDictionaryKeys(mask, "ColorSpace")
+				maskBitsKeys := countPDFDictionaryKeys(mask, "BitsPerComponent")
+				maskFilterKeys := countPDFDictionaryKeys(mask, "Filter")
 				maskColorSpaceValid := pdfDictionaryEntryMatches(mask, "ColorSpace", []string{"/DeviceGray"})
 				maskBitsValid := pdfDictionaryEntryMatches(mask, "BitsPerComponent", []string{"8"})
 				maskFilterValid := pdfDictionaryEntryMatches(mask, "Filter", []string{"/FlateDecode"})
@@ -2816,6 +2826,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					pdfDictionaryEntryMatches(mask, "Height", []string{strconv.Itoa(image.Height)})
 				maskStreamErr := validateStreamLength(mask)
 				if maskTypeKeys != 1 || !maskTypeValid || maskSubtypeKeys != 1 || !maskSubtypeValid ||
+					maskWidthKeys != 1 || maskHeightKeys != 1 || maskColorSpaceKeys != 1 ||
+					maskBitsKeys != 1 || maskFilterKeys != 1 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
 					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type keys=%d valid=%t, Subtype keys=%d valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
