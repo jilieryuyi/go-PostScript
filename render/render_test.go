@@ -30217,3 +30217,38 @@ pop
 	}
 }
 
+
+func TestRenderGradientAndSuchthatGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 60 30
+/Helvetica findfont dup /Encoding get dup 65 /gradient put dup 66 /suchthat put pop
+12 scalefont setfont
+5 15 moveto (AB) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with gradient/suchthat glyph names: %v", err)
+	}
+	for _, expected := range []string{">∇</text>", ">∋</text>"} {
+		if !strings.Contains(svgOutput.String(), expected) {
+			t.Errorf("SVG output is missing mathematical glyph %q: %s", expected, svgOutput.String())
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with gradient/suchthat glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /gradient /suchthat ]",
+		"<41> <2207>", "<42> <220B>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing mathematical glyph mapping %q", expected)
+		}
+	}
+}
+
