@@ -1,3 +1,10 @@
+## Increment 5120 — verify gsave/grestore restores fill and stroke colors
+
+- [x] Extend the existing cross-backend EPS regression to paint and stroke inside a saved graphics state, then repeat both operations after `grestore`.
+- [x] Assert temporary and restored paint colors independently in PNG pixels, SVG fill/stroke attributes, and PDF fill/stroke operators.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands.
+
 ## Increment 5119 — gsave/grestore fill-color restoration across backends
 
 - [x] Add an EPS fixture that temporarily switches fill color inside `gsave` and verifies `grestore` restores the previous color.
