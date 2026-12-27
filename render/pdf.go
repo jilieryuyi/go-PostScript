@@ -2244,6 +2244,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 		// numbers, creating avoidable allocations while scanning each object.
 		var tokenWindow [3][]byte
 		tokenCount := 0
+		var delimiters []byte
 		for index := 0; index < len(body); {
 			value := body[index]
 			if isWhiteSpace(value) {
@@ -2253,6 +2254,14 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 			if value == '[' || value == ']' || value == '{' || value == '}' {
 				// References cannot be assembled across container boundaries.
 				tokenCount = 0
+				if value == '[' {
+					delimiters = append(delimiters, value)
+				} else if value == ']' {
+					if len(delimiters) == 0 || delimiters[len(delimiters)-1] != '[' {
+						return fmt.Errorf("object %d contains an unmatched array delimiter: %w", number, ErrInvalidOptions)
+					}
+					delimiters = delimiters[:len(delimiters)-1]
+				}
 				index++
 				continue
 			}
@@ -2296,6 +2305,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 			if value == '<' {
 				tokenCount = 0
 				if index+1 < len(body) && body[index+1] == '<' {
+					delimiters = append(delimiters, '<')
 					index += 2
 					continue
 				}
@@ -2325,10 +2335,11 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 			}
 			if value == '>' {
 				tokenCount = 0
-				index++
-				if index < len(body) && body[index] == '>' {
-					index++
+				if index+1 >= len(body) || body[index+1] != '>' || len(delimiters) == 0 || delimiters[len(delimiters)-1] != '<' {
+					return fmt.Errorf("object %d contains an unmatched dictionary delimiter: %w", number, ErrInvalidOptions)
 				}
+				delimiters = delimiters[:len(delimiters)-1]
+				index += 2
 				continue
 			}
 			tokenStart := index
@@ -2371,6 +2382,9 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				return fmt.Errorf("render: PDF object %d references unavailable object %d generation %d (offset=%d, object count=%d): %w", number, target, generation, offset, len(offsets)-1, ErrInvalidOptions)
 			}
 			references = append(references, target)
+		}
+		if len(delimiters) != 0 {
+			return fmt.Errorf("object %d contains an unterminated container delimiter: %w", number, ErrInvalidOptions)
 		}
 		referenceEnds[number] = len(references)
 	}
