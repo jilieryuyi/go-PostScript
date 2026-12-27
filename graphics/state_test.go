@@ -465,6 +465,25 @@ func TestClipRestrictsPaintingAndIsSavedByGraphicsState(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(1, 1).A; got != 255 { t.Fatalf("pixel outside restored clip alpha = %d; want 255", got) }
 }
 
+func TestInitClipRestoresDeviceRegionAndPreservesCurrentPath(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.RectClip(2, 2, 4, 4); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(10, 10); err != nil { t.Fatal(err) }
+	before := state.Path()
+	if err := state.InitClip(); err != nil { t.Fatal(err) }
+	if !reflect.DeepEqual(state.Path(), before) { t.Fatal("initclip changed the current path") }
+	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
+	for _, point := range []struct{x, y int}{{1, 1}, {8, 8}} {
+		if got := surface.RGBA().RGBAAt(point.x, point.y).A; got != 255 {
+			t.Errorf("pixel (%d,%d) alpha after initclip = %d; want 255", point.x, point.y, got)
+		}
+	}
+}
+
 func TestClipEvenOddCreatesHoleForSameDirectionContours(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }
