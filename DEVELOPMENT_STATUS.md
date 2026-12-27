@@ -1,3 +1,11 @@
+## Increment 4984
+
+- Replaced the vector PDF serializer's unbounded final buffer with `pdfOutputBuffer`, which checks every write against `Options.MaxOutputBytes` before appending bytes. The PDF builder now receives the configured limit directly; the former post-build size check is no longer the primary enforcement point.
+- Routed object dictionaries, raw page/font streams, and zlib-compressed image/soft-mask streams through the checked output-writer contract. Serialization helpers surface budget errors immediately; xref and object-reference validation remains in place.
+- Added a regression proving exact-budget output is byte-identical to the unlimited PDF and a budget one byte smaller returns `ErrOutputTooLarge`.
+- Updated README and development records. The final PDF object buffer is now bounded, but page vector content and resource snapshots are still prepared before serialization; this does not bound all peak memory of the complete render.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed before this increment. This exact revision has not been run through gofmt, focused tests, the full suite, or go vet in the GitHub editing environment.
+
 ## Increment 4983
 
 - Added `Options.MaxOutputBytes` and `ErrOutputTooLarge`; zero remains unlimited, while negative values fail option validation.
