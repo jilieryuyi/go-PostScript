@@ -5482,3 +5482,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run gofmt, focused CMap tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4914 revision; that result does not validate this added test. Go tooling is unavailable in the connected GitHub editing environment.
 - **Rationale:** The PDF writer builds ToUnicode CMaps from one-byte source codes and Unicode sequences. Chunk boundaries, supplementary-plane UTF-16 encoding, and malformed destination filtering are important interoperability edges that need explicit regression coverage.
+
+
+## Increment 4915 — cross-format Unicode glyph sequence regression
+
+- [x] Add a PostScript fixture with custom Encoding entries for a supplementary-plane glyph (`uniD83DDE00`) and a multi-scalar ligature (`f_f_i`).
+- [x] Assert SVG text contains the decoded Unicode scalar sequence for both glyphs.
+- [x] Assert PDF retains the custom glyph names and emits the corresponding UTF-16BE ToUnicode destinations.
+- [ ] Run gofmt, the focused cross-format test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4915 revision. That result does not validate this test. Go tooling is unavailable in the connected GitHub editing environment.
+- **Rationale:** Unit tests for glyph-name decoding and CMap serialization do not alone prove the PostScript font Encoding path preserves the same Unicode sequence through both vector backends. This fixture connects those stages and checks SVG/PDF agreement.
