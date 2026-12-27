@@ -3742,7 +3742,10 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	streamOffset := output.Len()
 	compressor := zlib.NewWriter(output)
 	if err := writeSamples(pdfContextWriter{ctx: ctx, writer: compressor}); err != nil {
-		_ = compressor.Close()
+		// Do not close a failed stream: Close flushes zlib's pending bytes to
+		// output even after context cancellation or a downstream write error.
+		// The partial PDF is discarded by the caller, so abandoning this
+		// in-memory compressor is both safe and preserves prompt cancellation.
 		return fmt.Errorf("render: write PDF stream object %d samples: %w", number, err)
 	}
 	if err := compressor.Close(); err != nil {
