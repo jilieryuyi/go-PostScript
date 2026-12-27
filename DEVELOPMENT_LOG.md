@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4812: bind PDF field extraction to top-level keys
+
+- Added a reusable top-level dictionary-key locator and applied it to page-tree /Kids, page-tree /Count, and page /Resources extraction. This closes the gap where top-level uniqueness was checked but a later first textual token lookup could still select a nested decoy.
+- Added regressions with nested page-tree /Kids and /Count decoys before the real fields, plus a nested /Resources dictionary before the page's actual resource dictionary.
+- Source and tests committed; execution of gofmt, focused tests, full tests, and go vet remains pending because this session has no local Go runtime.
+
 ## 2026-12-27 — build fix: remove unused PDF helper
 
 - Removed the now-unreferenced `containsPDFTokens` local closure from `validatePDFResourceObjectTypes`, resolving the reported Go compiler error at the declaration.
