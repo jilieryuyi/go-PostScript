@@ -187,6 +187,16 @@ func (e *RuntimeError) Unwrap() error {
 	return e.Err
 }
 
+// Is makes the original cause discoverable even when callers inspect a
+// RuntimeError through additional execution and rendering wrappers. Keep the
+// Unwrap method as well so errors.As can still find typed causes.
+func (e *RuntimeError) Is(target error) bool {
+	if e == nil || e.Err == nil {
+		return false
+	}
+	return errors.Is(e.Err, target)
+}
+
 func withRuntimeObject(value object.Object, err error) error {
 	if err == nil {
 		return nil
