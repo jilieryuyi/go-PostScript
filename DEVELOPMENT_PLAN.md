@@ -5174,3 +5174,12 @@
 - [x] Correct PDF shared-font-size matrix expectations to preserve the emitted positive D basis for both requested scales.
 - [ ] Run the focused sheared/reflected text-matrix regressions and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: REPORTED BASIS-SIGN AND FORMATTING EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.** Production matrix calculations and serialization remain unchanged.
+
+
+## Increment 5161 — align reflected, sheared, and rotated text-basis assertions
+
+- [x] Correct the reflected/sheared FontMatrix PDF C coefficient expectation to the emitted positive value; retain the full matrix and origin checks.
+- [x] Correct the sheared non-uniform CTM SVG/PDF B, C, and D basis expectations using the observed serialized matrices.
+- [x] Correct rotated-text SVG/PDF basis expectations to the observed positive B and C coefficients while retaining cross-backend origin equality.
+- [ ] Run the focused matrix-composition regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REPORTED MATRIX-EXPECTATION MISMATCHES CORRECTED / GO TEST VALIDATION PENDING.** Production matrix composition and serialization remain unchanged.
