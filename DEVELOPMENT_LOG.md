@@ -18196,3 +18196,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reject unmatched `]` and unclosed arrays; nested dictionary delimiters remain independently tracked, including dictionaries contained in arrays.
 - Added two malformed `/Resources` regressions (unterminated array and unmatched closing bracket).
 - User reported `go test ./... -json -timeout=300s` passed after Increment 4818. No Go test command was run in this editing environment after Increment 4819; validation is pending.
+
+
+## 2026-12-27 — Increment 4820: scope PDF arrays to dictionary depth
+
+- Replaced the flat array counter in page `/Resources` extraction with a stack recording the dictionary depth at each `[` token.
+- Before consuming `>>`, reject when the innermost still-open array belongs to the dictionary being closed or a deeper scope. This preserves valid parent arrays containing nested dictionaries while detecting arrays that escape their own dictionary.
+- Added a regression for an unterminated array inside a nested resource dictionary contained in an outer array.
+- User reported `go test ./... -json -timeout=300s` passed after Increment 4819. No Go test command was run for this increment in the editing environment; validation remains pending.
