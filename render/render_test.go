@@ -32479,9 +32479,8 @@ func TestPDFUnpremultiplyRGBAUsesNearestRounding(t *testing.T) {
 
 func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
-	// Populate the premultiplied RGBA backing bytes directly. This regression
-	// exercises the exact sample buffer consumed by the PDF encoder rather
-	// than relying on an image setter's color-model conversion semantics.
+	// Populate the premultiplied RGBA backing bytes directly so the exact
+	// samples consumed by the PDF encoder and the subimage byte offsets are explicit.
 	copy(source.Pix[0:4], []byte{64, 0, 0, 128})
 	copy(source.Pix[4:8], []byte{0, 255, 0, 255})
 	copy(source.Pix[8:12], []byte{0, 0, 32, 64})
