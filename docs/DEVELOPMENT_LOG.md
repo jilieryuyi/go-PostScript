@@ -1,3 +1,13 @@
+## Increment 4866 — make PDF image hashing and sample conversion cancelable
+
+- [x] Add a context-aware PDF image digest path that checks cancellation between scanlines and during transparent-alpha backfill.
+- [x] Propagate the render context into vector-page image resource conversion without changing the existing context-free helper contracts.
+- [x] Check cancellation again while converting unique image pixels into serialized RGB/gray and alpha samples.
+- [x] Add a deterministic regression proving cancellation interrupts image hashing during a multi-row scan.
+- [ ] Run gofmt, focused PDF image digest tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported a full-suite pass on the parent revision before Increment 4866; no post-change test result is claimed.
+- **Rationale:** A single large image could spend substantial time in SHA-256 resource deduplication and sample materialization after its render context was canceled. The new checkpoints bound cancellation latency by a scanline for the vector PDF image conversion path.
+
 ## 2026-12-27 — Increment 4865: cancellation checkpoint before PDF stream finalization
 
 - Added a final context check after the last bounded sample write and before zlib finalization.
