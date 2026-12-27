@@ -3,8 +3,9 @@
 - [x] Add a nested-parenthesis literal-string decoy containing `/Type /Font` while the actual top-level font type is invalid.
 - [x] Add an escaped-parenthesis literal-string decoy to verify escaped delimiters do not terminate string scanning early.
 - [x] Preserve the original Encoding entry and update later xref offsets through the shared font-dictionary mutation helper.
-- [ ] Run gofmt, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, and go test ./... -json -timeout=300s.
-- **Status: REGRESSIONS COMMITTED / EXECUTION PENDING.** Go tests cannot be executed in the current GitHub-only environment.
+- [x] Record the user-reported `go test ./... -json -timeout=300s` pass on parent HEAD `83be9c243ede4d73e8031ef204743292dfbefbb9` (2026-12-27).
+- [ ] Run `gofmt`, the focused `TestValidatePDFResourceObjectTypes`, and `go vet ./...` on a local Go workspace; these checks are not claimed by the full-suite report.
+- **Status: FULL SUITE USER-REPORTED PASS; FORMATTING / FOCUSED / VET VALIDATION PENDING.** This GitHub-only editing session cannot execute Go commands.
 - **Rationale:** The existing regression covered a simple literal string. Nested and escaped parentheses are important lexical boundaries because name-like text inside those strings must remain opaque to dictionary-key matching.
 
 ## Increment 4911 — align PDF font dictionary mutation with fixture ordering
