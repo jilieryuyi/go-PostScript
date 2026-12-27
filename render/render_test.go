@@ -34049,3 +34049,92 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff000000ff
 		}
 	}
 }
+
+
+// TestRenderVectorBackendsPreserveAffineImageOrientationAcrossTransforms
+// checks that rotations, reflections, and general affine transforms preserve
+// the same image basis vectors in SVG and PDF. The PDF image matrix is expressed
+// in source-pixel units, so its two basis columns must scale independently by
+// the source width and height after converting SVG's page Y axis to PDF space.
+func TestRenderVectorBackendsPreserveAffineImageOrientationAcrossTransforms(t *testing.T) {
+	transforms := []struct {
+		name string
+		concat string
+		determinantSign float64
+	}{
+		{name: "quarter-turn", concat: "[0 1 -1 0 12 2] concat", determinantSign: 1},
+		{name: "horizontal-reflection", concat: "[-1 0 0 1 12 2] concat", determinantSign: -1},
+		{name: "rotated-shear", concat: "[0.5 1 -1 0.25 12 2] concat", determinantSign: 1.125},
+		{name: "negative-determinant-shear", concat: "[1 0.25 0.5 -1 4 8] concat", determinantSign: -1.125},
+	}
+	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff000000ffff00> put image
+`
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n" +
+				transform.concat + "\n" + imageProgram + "%%EOF\n")
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG image elements: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			svgImage := svgDocument.Images[0]
+			if svgImage.Width != 3 || svgImage.Height != 2 {
+				t.Fatalf("SVG image dimensions = %dx%d; want 3x2", svgImage.Width, svgImage.Height)
+			}
+			var svgMatrix [6]float64
+			if n, err := fmt.Sscanf(svgImage.Transform, "matrix(%f %f %f %f %f %f)",
+				&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+				&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+				t.Fatalf("parse SVG image transform (%d values, %v): %q", n, err, svgImage.Transform)
+			}
+			for i, value := range svgMatrix {
+				if !finite(value) {
+					t.Fatalf("SVG matrix component %d is not finite: %v", i, value)
+				}
+			}
+			svgDeterminant := svgMatrix[0]*svgMatrix[3] - svgMatrix[1]*svgMatrix[2]
+			if svgDeterminant*transform.determinantSign <= 0 {
+				t.Fatalf("SVG image orientation determinant = %v; expected sign %v",
+					svgDeterminant, transform.determinantSign)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdf := pdfOutput.String()
+			paint := strings.Index(pdf, "/Im1 Do")
+			if paint < 0 {
+				t.Fatalf("PDF image paint operation is missing")
+			}
+			pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
+			svgPDFMatrix := svgImageMatrixInPDFCoordinates(svgMatrix, 20)
+			wantPDFMatrix := [6]float64{
+				svgPDFMatrix[0] * 3, svgPDFMatrix[1] * 3,
+				svgPDFMatrix[2] * 2, svgPDFMatrix[3] * 2,
+				svgPDFMatrix[4], svgPDFMatrix[5],
+			}
+			for i, want := range wantPDFMatrix {
+				if math.Abs(pdfMatrix[i]-want) > 1e-6 {
+					t.Errorf("PDF/SVG affine matrix component %d = %v; want %v",
+						i, pdfMatrix[i], want)
+				}
+			}
+			pdfDeterminant := pdfMatrix[0]*pdfMatrix[3] - pdfMatrix[1]*pdfMatrix[2]
+			if math.Abs(pdfDeterminant+svgDeterminant*6) > 1e-5 {
+				t.Errorf("PDF image determinant = %v; want %v after Y inversion and 3x2 pixel scaling",
+					pdfDeterminant, -svgDeterminant*6)
+			}
+		})
+	}
+}
