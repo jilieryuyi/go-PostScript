@@ -26621,17 +26621,13 @@ func TestBuildVectorPagesPDFKeepsIdenticalRGBWithDifferentAlphaDistinct(t *testi
 		if start < 0 {
 			t.Fatalf("page object %d has no XObject resources: %s", pageObject, body)
 		}
+		fields := strings.Fields(body[start+len("/XObject << /Im"):])
+		if len(fields) < 2 {
+			t.Fatalf("page object %d has malformed image resources: %s", pageObject, body)
+		}
 		var number int
-		if _, err := fmt.Sscanf(body[start:], "/XObject << /Im%d %d 0 R", new(int), &number); err != nil {
-			// Resource names are page-local; parse the indirect reference
-			// independently of the numeric suffix in the resource name.
-			fields := strings.Fields(body[start+len("/XObject << /Im"):])
-			if len(fields) == 0 {
-				t.Fatalf("page object %d has malformed image resources: %s", pageObject, body)
-			}
-			if _, scanErr := fmt.Sscanf(fields[0], "%d", &number); scanErr != nil {
-				t.Fatalf("parse page object %d image reference: %v", pageObject, scanErr)
-			}
+		if _, err := fmt.Sscanf(fields[1], "%d", &number); err != nil {
+			t.Fatalf("parse page object %d image reference: %v", pageObject, err)
 		}
 		return number
 	}
