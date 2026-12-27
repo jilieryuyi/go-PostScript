@@ -5993,6 +5993,15 @@ func pdfFormatMatrixNumber(value float64) string {
 	return pdfFormatPreciseNumber(value)
 }
 
+// pdfTextBasisOrientation compensates for a device-space matrix whose
+// determinant already includes a reflected page/CTM basis.
+func pdfTextBasisOrientation(matrix graphics.Matrix) float64 {
+	if matrix.A*matrix.D-matrix.B*matrix.C < 0 {
+		return -1
+	}
+	return 1
+}
+
 func pdfFormatTextNumber(value float64) string {
 	return pdfFormatPreciseNumber(value)
 }
@@ -6217,8 +6226,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			content.WriteString("BT\n")
 			fmt.Fprintf(&content, "/%s 1000 Tf\n%s %s %s %s %s %s Tm\n<%s> Tj\nET\n",
 				resourceName,
-				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(-operation.Matrix.B),
-				pdfFormatTextNumber(operation.Matrix.C), pdfFormatTextNumber(-operation.Matrix.D),
+				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.B),
+				pdfFormatTextNumber(operation.Matrix.C), pdfFormatTextNumber(pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
 				pdfFormatTextNumber(operation.Origin.X), pdfFormatTextNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
