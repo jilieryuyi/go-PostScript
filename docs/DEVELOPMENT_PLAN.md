@@ -1,3 +1,13 @@
+## Increment 4932 — reject incomplete inline-image dictionaries
+
+- [x] Record the repeated failure of `TestPDFContentTokensRejectTruncatedInlineImagePayload` on parent revision `de950acf0817d3afc0bba30d3c7ef8d663123c20`.
+- [x] Change the inline-image dictionary scanner to return `ErrInvalidOptions` if EOF is reached before a top-level `ID` operator is found.
+- [x] Reject unexpected top-level closing/procedure delimiters in the inline-image dictionary instead of silently treating the remainder as successfully skipped.
+- [x] Add context-aware regressions for a dictionary ending before `ID`, an unmatched array closer, and an unexpected dictionary closer.
+- [ ] Run focused inline-image tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.**
+- **Rationale:** The repeated nil-error report exposed a second fail-open path: the scanner could finish dictionary scanning without ever entering the image-data state. Every `BI` must reach a valid top-level `ID` before the data/terminator scan can be considered complete.
+
 ## Increment 4931 — correct truncated inline-image regression fixture
 
 - [x] Record the user's failure of `TestPDFContentTokensRejectTruncatedInlineImagePayload` on parent revision `b44caabc9f681241df26f99105fa5210db934252`.
