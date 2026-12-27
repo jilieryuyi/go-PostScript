@@ -11724,6 +11724,7 @@ func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T)
 		"BI /W 1 /Bad#G1 /H 1 ID\n/Hidden Do EI Q",
 		"BI /W 1 /Dangling ID\n/Hidden Do EI Q",
 		"BI 1 /W 1 /H 1 ID\n/Hidden Do EI Q",
+		"BI /W bogus /H 1 ID\n/Hidden Do EI Q",
 	} {
 		got, err := pdfContentTokensContext(context.Background(), []byte(content))
 		if !errors.Is(err, ErrInvalidOptions) {
