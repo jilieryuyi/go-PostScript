@@ -3875,6 +3875,9 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
+			if ctx != nil && column > 0 && column%4096 == 0 {
+				if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+			}
 			offset := rowOffset + column*4
 			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
 			if colorSpace == graphics.ImageColorSpaceGray {
@@ -4104,6 +4107,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 						if err := ctx.Err(); err != nil { return nil, nil, nil, err }
 					}
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
+						if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
+							if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+						}
 						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
 						if colorSpace == graphics.ImageColorSpaceGray {
 							gray[offset/3] = pixel.R
