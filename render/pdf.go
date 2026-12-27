@@ -1228,56 +1228,40 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
 	pdfDictionaryEntryMatches := func(body []byte, key string, expected []string) bool {
-		candidate := findPDFDictionaryKey(body, key)
-		if candidate >= 0 {
-			end := candidate + 1
-			for end < len(body) && !isPDFDelimiter(body[end]) {
-				end++
-			}
-			{
-				position := skipPDFTrivia(body, end, len(body))
-				for _, want := range expected {
-					if position >= len(body) {
-						return false
-					}
-					start := position
-					if body[position] == '/' {
-						position++
-						for position < len(body) && !isPDFDelimiter(body[position]) {
-							position++
-						}
-					} else {
-						for position < len(body) && !isPDFDelimiter(body[position]) {
-							position++
-						}
-					}
-					actual := body[start:position]
-					if len(actual) > 0 && actual[0] == '/' {
-						decoded, valid := decodePDFName(actual[1:])
-						if !valid || "/"+string(decoded) != want {
-							return false
-						}
-					} else if string(actual) != want {
-						return false
-					}
-					position = skipPDFTrivia(body, position, len(body))
-				}
-				return true
-			}
+		position, found := findPDFDictionaryValueStart(body, key)
+		if !found {
+			return false
 		}
-		return false
+		for _, want := range expected {
+			if position >= len(body) {
+				return false
+			}
+			start := position
+			if body[position] == '/' {
+				position++
+				for position < len(body) && !isPDFDelimiter(body[position]) {
+					position++
+				}
+			} else {
+				for position < len(body) && !isPDFDelimiter(body[position]) {
+					position++
+				}
+			}
+			actual := body[start:position]
+			if len(actual) > 0 && actual[0] == '/' {
+				decoded, valid := decodePDFName(actual[1:])
+				if !valid || "/"+string(decoded) != want {
+					return false
+				}
+			} else if string(actual) != want {
+				return false
+			}
+			position = skipPDFTrivia(body, position, len(body))
+		}
+		return true
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
-		candidate := findPDFDictionaryKey(body, "Length")
-		if candidate < 0 {
-			return 0, false
-		}
-		keyEnd := candidate + 1
-		for keyEnd < len(body) && !isPDFDelimiter(body[keyEnd]) {
-			keyEnd++
-		}
-		valueStart := skipPDFTrivia(body, keyEnd, len(body))
-		return valueStart, valueStart < len(body)
+		return findPDFDictionaryValueStart(body, "Length")
 	}
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
