@@ -7317,8 +7317,6 @@ func TestRasterStandaloneCombiningMarksOverlayPreviousGlyphWithoutAdvance(t *tes
 	}
 }
 
-
-
 func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
 	render := func(t *testing.T, includeMark bool) ([]byte, Point) {
 		t.Helper()
