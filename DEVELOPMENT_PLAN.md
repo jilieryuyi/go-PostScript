@@ -1,3 +1,12 @@
+## Increment 5026 — reject malformed tokens inside PDF composite operands
+
+- [x] Reject unmatched literal-string closing parentheses and PostScript procedure delimiters inside nested PDF arrays and dictionaries.
+- [x] Validate hexadecimal escapes in PDF name objects encountered inside composite operands using the shared name decoder.
+- [x] Add regressions for unmatched `)`, `{`, `}`, and malformed `#` escapes in both array and dictionary composites.
+- [x] Preserve balanced nested arrays, dictionaries, literal strings, and hexadecimal strings.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `aeb8416` revision; the Increment 5026 changes require a fresh run.
+
 ## Increment 5025 — validate PDF name objects used as stream dictionary values
 
 - [x] When a dictionary key following `/Length` has a name object as its value, require a non-empty PDF name and validate hexadecimal escapes with `decodePDFName`.
