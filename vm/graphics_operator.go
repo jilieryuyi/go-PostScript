@@ -24,6 +24,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"currentfont", operatorCurrentFont},
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
+		{"glyphshow", operatorGlyphShow},
 		{"ashow", operatorAShow},
 		{"widthshow", operatorWidthShow},
 		{"awidthshow", operatorAWidthShow},
@@ -2641,6 +2642,38 @@ func operatorArrayShow(context *ExecutionContext, mode int) error {
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
 	}
 	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
+	return nil
+}
+
+func operatorGlyphShow(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: glyphshow requires an operand stack")
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if value.Kind != psobject.NameKind && value.Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "glyphshow requires a glyph name")
+	}
+	glyphName, ok := value.Value.(string)
+	if !ok || glyphName == "" {
+		return postScriptLanguageError(ErrTypeCheck, "glyphshow received a malformed glyph name")
+	}
+	state, err := graphicsState(context, "glyphshow")
+	if err != nil {
+		return err
+	}
+	if err := state.GlyphShow(glyphName); err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
+		}
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "glyphshow requires a current text position")
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
 	_, _ = context.OperandStack.Pop()
 	return nil
 }
