@@ -29495,6 +29495,51 @@ func TestBuildVectorPagesPDFSharesToUnicodeStreamsAcrossDistinctFonts(t *testing
 	if got := objectBody(firstCMap); !strings.Contains(got, string(cmap)) {
 		t.Fatalf("shared CMap object %d has unexpected payload: %s", firstCMap, got)
 	}
+
+	// A shared stream must still occupy exactly one live xref slot, and all
+	// page/font references must resolve through the serialized object table.
+	start := bytes.LastIndex(pdf, []byte("startxref\\n"))
+	if start < 0 {
+		t.Fatal("shared-CMap PDF has no startxref marker")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse shared-CMap PDF startxref: %v", err)
+	}
+	if xrefOffset <= 0 || xrefOffset >= len(pdf) {
+		t.Fatalf("shared-CMap PDF xref offset %d is out of range", xrefOffset)
+	}
+	xrefLines := strings.Split(string(pdf[xrefOffset:]), "\\n")
+	if len(xrefLines) < 4 || xrefLines[0] != "xref" {
+		t.Fatalf("shared-CMap PDF has malformed xref table: %q", xrefLines[:min(len(xrefLines), 4)])
+	}
+	var firstObject, objectCount int
+	if _, err := fmt.Sscanf(xrefLines[1], "%d %d", &firstObject, &objectCount); err != nil {
+		t.Fatalf("parse shared-CMap PDF xref subsection: %v", err)
+	}
+	if firstObject != 0 || objectCount < 2 || len(xrefLines) < objectCount+2 {
+		t.Fatalf("shared-CMap PDF xref subsection = %d %d with %d lines", firstObject, objectCount, len(xrefLines))
+	}
+	offsets := make([]int, objectCount)
+	for number := 1; number < objectCount; number++ {
+		var generation int
+		var state byte
+		if _, err := fmt.Sscanf(xrefLines[number+2], "%d %d %c", &offsets[number], &generation, &state); err != nil {
+			t.Fatalf("parse xref entry %d: %v", number, err)
+		}
+		if generation != 0 || state != 'n' {
+			t.Fatalf("xref entry %d = generation %d state %q; want live generation-zero object", number, generation, state)
+		}
+	}
+	if err := validatePDFCrossReference(pdf, offsets, xrefOffset); err != nil {
+		t.Fatalf("validate shared-CMap PDF cross-reference table: %v", err)
+	}
+	if err := validatePDFWrittenObjects(pdf[:xrefOffset], offsets); err != nil {
+		t.Fatalf("validate shared-CMap PDF written/reachable objects: %v", err)
+	}
+	if err := validatePDFObjectReferences(pdf, offsets, xrefOffset); err != nil {
+		t.Fatalf("validate shared-CMap PDF indirect references: %v", err)
+	}
 }
 
 func TestBuildVectorPagesPDFDoesNotShareDifferentToUnicodeStreamsAcrossFonts(t *testing.T) {
