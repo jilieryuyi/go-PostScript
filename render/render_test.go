@@ -1,8 +1,8 @@
 package render
 
 import (
-	"context"
 	"bytes"
+	"context"
 	"compress/zlib"
 	"crypto/sha256"
 	"encoding/base64"
