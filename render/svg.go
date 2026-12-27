@@ -677,8 +677,19 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 	return nil
 }
 
+func svgFormatFloat(value float64) string {
+	// Keep the established nine-decimal representation when it round-trips
+	// exactly, but emit the shortest round-trippable value when fixed precision
+	// would discard source geometry (notably sub-nanounit offsets).
+	fixed := strconv.FormatFloat(value, 'f', 9, 64)
+	if rounded, err := strconv.ParseFloat(fixed, 64); err == nil && rounded == value {
+		return fixed
+	}
+	return strconv.FormatFloat(value, 'f', -1, 64)
+}
+
 func appendSVGPathFloat(dst []byte, value float64) []byte {
-	return strconv.AppendFloat(dst, value, 'f', -1, 64)
+	return append(dst, svgFormatFloat(value)...)
 }
 
 func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
