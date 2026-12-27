@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"math"
 	"reflect"
+	"sort"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
