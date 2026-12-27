@@ -1,3 +1,9 @@
+## 2026-12-27 — follow-up: make ToUnicode length regression reachable
+
+- Investigated the reported failure: the test created a CMap object 9 and mutated its `/Length`, but the fixture font object did not reference object 9 and its `pdfFontReference.toUnicodeObject` remained zero. Consequently the validator correctly skipped ToUnicode stream validation, making the test assertion ineffective.
+- Updated the synthetic font dictionary to include `/ToUnicode 9 0 R` and populated the matching reference payload, digest, and serialization key. The mismatch test now exercises the intended production validation branch.
+- **Execution pending:** focused and full Go tests must be run against this commit; no pass is claimed.
+
 ## 2026-12-27 — Increment 4811: scope-check PDF resource values
 
 - Extended dictionary-scope validation beyond object `/Type` values to PDF image and soft-mask dimensions, color space, bit depth, compression filter, SMask/ToUnicode references, and ExtGState opacity values.
