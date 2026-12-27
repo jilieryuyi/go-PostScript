@@ -1,3 +1,10 @@
+## Increment 5110 — raster PDF benchmark resource-reuse assertions
+
+- The focused `BenchmarkBuildRasterPagesPDFSoftMaskReuse` now validates the expected serialized image and DeviceGray SoftMask XObject counts for identical-image, shared-mask, and distinct-mask cases.
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on the code revision `5cfe1c6372290bd1c92c32b7803efb6413cc0f6f`. This is an owner-reported run, not an independently executed test in this session.
+- **Remaining:** focused `-benchmem` measurements have not been collected.
+- **Status: FULL SUITE OWNER-REPORTED PASS; BENCHMARK MEASUREMENTS PENDING.**
+
 ## Increment 5100
 
 - Raster PDF validation payloads are now retained once per unique image object rather than duplicated per page. Distinct image objects that share one soft-mask object reuse the canonical alpha sample backing array.
