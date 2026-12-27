@@ -1,3 +1,11 @@
+## Increment 5052 — stop SVG PNG output when cancellation follows final base64 flush
+
+- [x] Build a PNG fixture that leaves the final base64 quantum buffered until encoder close.
+- [x] Cancel the context from the destination immediately after it accepts the complete base64 payload, including the final flushed quantum.
+- [x] Assert the post-flush context check returns `context.Canceled` and prevents the SVG data-URI closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLATION REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported a full-suite pass on parent HEAD `8888eaed750d24ecf31d8f7a41c7e0c1bff3f3c5`; that result does not validate this new test.
+
 ## Increment 5051 — cover short writes during the final SVG PNG base64 flush
 
 - [x] Reuse a one-pixel PNG fixture whose byte length leaves a partial final base64 quantum buffered until encoder close.
