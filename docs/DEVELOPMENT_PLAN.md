@@ -1,11 +1,22 @@
+## Increment 4862 — make PDF output cancellation responsive between bounded writes
+
+- [x] Record the user's full-suite pass for Increment 4861; the report applies to the shared SVG page-transform and byte-parity revision.
+- [x] Change the PDF context writer to split large output payloads into bounded 32 KiB writes and check the context before each chunk.
+- [x] Preserve writer errors and convert invalid short writes into `io.ErrShortWrite`, while reporting the exact number of bytes already accepted.
+- [x] Add a regression whose underlying writer cancels the context after accepting the first chunk; assert that no later chunk is sent.
+- [ ] Run focused PDF writer/cancellation tests and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Run `gofmt` and `go vet ./...`.
+- **Status: BOUNDED PDF WRITE/CANCELLATION FIX AND REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Rationale:** The previous context wrapper checked cancellation only once per `Write` call. Since `bytes.Reader` can pass the entire serialized PDF in one call through `io.Copy`, a large output could not observe cancellation until the underlying writer returned. Chunking bounds the cancellation latency and write size without changing PDF object serialization.
+
 ## Increment 4861 — share SVG page transform construction across output modes
 
 - [x] Identify duplicated page viewport, scale, translation, and transform construction in the buffered and streaming SVG page writers.
 - [x] Extract a single validated `svgPageTransform` helper so both output modes use exactly the same HiRes geometry and numeric serialization policy.
 - [x] Extend the fractional HiRes page-scale regression to compare complete buffered and streaming SVG output byte-for-byte.
-- [ ] Run the focused SVG page tests and `go test ./... -json -timeout=300s` on this exact revision.
-- [ ] Run `gofmt` and `go vet ./...`.
-- **Status: SHARED TRANSFORM REFACTOR AND PARITY REGRESSION COMMITTED / VALIDATION PENDING.** The user's full-suite pass applies to the immediately preceding Increment 4860 revision, not this refactor.
+- [x] User reports `go test ./... -json -timeout=300s` passes on this Increment 4861 revision, including the new buffered/streaming byte-parity regression.
+- [ ] Run `gofmt` and `go vet ./...` on an executable checkout.
+- **Status: FULL TEST SUITE PASS (USER-REPORTED); FORMAT/VET NOT VERIFIED.**
 - **Rationale:** The prior HiRes defect persisted because the two output modes independently constructed the same page transform. Sharing the calculation removes a future divergence point and makes the buffered/streaming parity contract executable.
 
 ## Increment 4860 — make HiRes page-scale formatting explicit
