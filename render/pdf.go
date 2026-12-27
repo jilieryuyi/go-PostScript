@@ -1627,7 +1627,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		pageBody = append(pageBody, '<', '<')
 		pageBody = append(pageBody, resourceBody...)
 		pageBody = append(pageBody, '>', '>')
-		key := []byte("/" + category)
 		keyCount := countPDFDictionaryKeys(pageBody, category)
 		if keyCount == 0 {
 			return map[string]int{}, nil
