@@ -29685,34 +29685,47 @@ func TestPDFToUnicodeCMapSequencesHandlesChunkingAndSupplementaryRunes(t *testin
 
 
 func TestRenderPrecomposedLatinBaseCombiningGlyphSequenceAcrossSVGAndPDF(t *testing.T) {
-	source := []byte(`%!PS-Adobe-3.0
-%%BoundingBox: 0 0 100 40
-/Helvetica findfont dup /Encoding get dup 65 /uni00C10301 put pop
-12 scalefont setfont
-5 20 moveto (A) show
-%%EOF
-`)
-
-	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
-		t.Fatalf("RenderSVG with precomposed-base combining sequence: %v", err)
-	}
-	if !strings.Contains(svgOutput.String(), ">Á́</text>") {
-		t.Fatalf("SVG output did not preserve U+00C1 followed by U+0301: %s", svgOutput.String())
+	tests := []struct {
+		name       string
+		code       int
+		char       string
+		glyph      string
+		wantText   string
+		wantUnicode string
+	}{
+		{name: "uppercase A acute", code: 65, char: "A", glyph: "uni00C10301", wantText: "Á́", wantUnicode: "00C10301"},
+		{name: "lowercase e acute", code: 101, char: "e", glyph: "uni00E90301", wantText: "é́", wantUnicode: "00E90301"},
 	}
 
-	var pdfOutput bytes.Buffer
-	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
-		t.Fatalf("RenderPDF with precomposed-base combining sequence: %v", err)
-	}
-	pdf := pdfOutput.String()
-	for _, expected := range []string{
-		"/Differences [ 65 /uni00C10301 ]",
-		"<41> <00C10301>",
-	} {
-		if !strings.Contains(pdf, expected) {
-			t.Errorf("PDF output is missing Unicode glyph mapping %q", expected)
-		}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0\n%%%%BoundingBox: 0 0 100 40\n"+
+				"/Helvetica findfont dup /Encoding get dup %d /%s put pop\n"+
+				"12 scalefont setfont\n5 20 moveto (%s) show\n%%%%EOF\n",
+				test.code, test.glyph, test.char))
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG with precomposed-base combining sequence: %v", err)
+			}
+			if !strings.Contains(svgOutput.String(), ">"+test.wantText+"</text>") {
+				t.Fatalf("SVG output did not preserve %s + U+0301: %s", test.char, svgOutput.String())
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF with precomposed-base combining sequence: %v", err)
+			}
+			pdf := pdfOutput.String()
+			for _, expected := range []string{
+				fmt.Sprintf("/Differences [ %d /%s ]", test.code, test.glyph),
+				fmt.Sprintf("<%02X> <%s>", test.code, test.wantUnicode),
+			} {
+				if !strings.Contains(pdf, expected) {
+					t.Errorf("PDF output is missing Unicode glyph mapping %q", expected)
+				}
+			}
+		})
 	}
 }
 
