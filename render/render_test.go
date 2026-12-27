@@ -10896,13 +10896,13 @@ func TestPDFStructuralValidatorsObserveContextCancellation(t *testing.T) {
 		output.WriteString("2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n")
 		offsets[3] = output.Len()
 		output.WriteString("3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
-		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 5}
 		err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, output.Len())
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("reference validation error = %v; want context.Canceled during token scan", err)
 		}
-		if ctx.checks != 4 {
-			t.Fatalf("context checked %d times; want cancellation within a large object body", ctx.checks)
+		if ctx.checks != 5 {
+			t.Fatalf("context checked %d times; want cancellation during the large object token scan", ctx.checks)
 		}
 	})
 	t.Run("xref table validation", func(t *testing.T) {
