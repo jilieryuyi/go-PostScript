@@ -171,7 +171,7 @@ func renderSVGPageSelectionEach(data []byte, options Options, selection pageSele
 	requestedScale := [2]float64{scaleX, scaleY}
 	deliveredPages := 0
 	deliveredSelected := 0
-	deliverPage := func(pageIndex int, events []graphics.PaintEvent) error {
+	deliverPage := func(pageIndex int, events []paintEvent) error {
 		if !selection.contains(pageIndex) {
 			return nil
 		}
