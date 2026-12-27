@@ -29852,12 +29852,23 @@ dup 66 /ampersand put pop
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
 		t.Fatalf("RenderSVG with supplementary-plus-combining glyph: %v", err)
 	}
-	const expectedSVGText = "\U00010000\u0301&amp;"
-	if !strings.Contains(svg.String(), ">"+expectedSVGText+"</text>") {
-		t.Fatalf("SVG text does not preserve the supplementary scalar, combining mark, and escaped ampersand: %s", svg.String())
+	const expectedSVGText = "\U00010000\u0301&"
+	var svgDocument struct {
+		Group struct {
+			Text []string `xml:"text"`
+		} `xml:"g"`
 	}
-	if err := xml.Unmarshal(svg.Bytes(), new(struct{})); err != nil {
+	if err := xml.Unmarshal(svg.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("SVG with mixed Unicode glyph sequence is not well-formed XML: %v", err)
+	}
+	if len(svgDocument.Group.Text) != 2 {
+		t.Fatalf("SVG text runs = %d; want one run per source glyph: %s", len(svgDocument.Group.Text), svg.String())
+	}
+	if svgDocument.Group.Text[0] != "\U00010000\u0301" || svgDocument.Group.Text[1] != "&" {
+		t.Fatalf("SVG text runs do not preserve supplementary, combining, and escaped glyphs in source order: %#v", svgDocument.Group.Text)
+	}
+	if got := strings.Join(svgDocument.Group.Text, ""); got != expectedSVGText {
+		t.Fatalf("SVG extracted text = %q; want %q", got, expectedSVGText)
 	}
 
 	var pdf bytes.Buffer

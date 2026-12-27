@@ -1,3 +1,12 @@
+## Increment 4943 — validate mixed Unicode SVG glyph runs through XML extraction (2026-12-27)
+
+- [x] Extend the XML-aware SVG text validation to the supplementary-scalar, combining-mark, and escaped-ampersand regression.
+- [x] Assert the source-glyph text-run boundaries, exact per-run Unicode content, document order, and concatenated XML-decoded text.
+- [x] Preserve the existing PDF page, Encoding Differences, and ToUnicode assertions.
+- [ ] Run focused consecutive/mixed Unicode render tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this revision.
+- **Status: TEST UPDATE IMPLEMENTED / VALIDATION PENDING.** No Go execution environment is available through the GitHub editing connection; no passing test result is claimed.
+- **Rationale:** SVG deliberately emits each source glyph as its own positioned `<text>` element. XML entity escaping also means the logical extracted ampersand is `&`, not the serialized substring `&amp;`. Assertions now check decoded XML text rather than serialized markup adjacency.
+
 ## Increment 4942 — validate ordered UTF-16 glyph runs in SVG text extraction (2026-12-27)
 
 - [x] Trace the failing end-to-end case to the SVG renderer's intentional per-source-glyph text runs.
