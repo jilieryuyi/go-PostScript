@@ -832,207 +832,187 @@ func (s *State) ResetPaintOperations() {
 // is a 5x7 bitmap approximation, not native Type 1 outlines, so each lit cell
 // is represented by a transformed rectangle. The stroke flag is accepted for
 // PostScript compatibility; this compact-font backend has no Type 3 procedures.
+type glyphGridPoint struct { x, y int }
+type glyphGridEdge struct { from, to glyphGridPoint }
+
+func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoint {
+	ink := func(row, column int) bool {
+		return row >= rowStart && row < rowEnd && row >= 0 && row < 7 &&
+			column >= 0 && column < 5 && mask[row]&(1<<uint(4-column)) != 0
+	}
+	edges := make([]glyphGridEdge, 0, 4*35)
+	add := func(a, b glyphGridPoint) { edges = append(edges, glyphGridEdge{from:a, to:b}) }
+	for row:=rowStart; row<rowEnd; row++ {
+		for column:=0; column<5; column++ {
+			if !ink(row,column) { continue }
+			y:=6-row
+			if !ink(row+1,column) { add(glyphGridPoint{column,y},glyphGridPoint{column+1,y}) }
+			if !ink(row,column+1) { add(glyphGridPoint{column+1,y},glyphGridPoint{column+1,y+1}) }
+			if !ink(row-1,column) { add(glyphGridPoint{column+1,y+1},glyphGridPoint{column,y+1}) }
+			if !ink(row,column-1) { add(glyphGridPoint{column,y+1},glyphGridPoint{column,y}) }
+		}
+	}
+	outgoing:=make(map[glyphGridPoint][]int,len(edges))
+	for index,edge:=range edges { outgoing[edge.from]=append(outgoing[edge.from],index) }
+	used:=make([]bool,len(edges))
+	direction:=func(edge glyphGridEdge) int {
+		dx,dy:=edge.to.x-edge.from.x,edge.to.y-edge.from.y
+		switch { case dx>0:return 0; case dy>0:return 1; case dx<0:return 2; default:return 3 }
+	}
+	loops:=make([][]glyphGridPoint,0,4)
+	for first:=range edges {
+		if used[first] { continue }
+		edge:=edges[first]
+		loop:=[]glyphGridPoint{edge.from}
+		current:=first
+		for steps:=0; steps<=len(edges); steps++ {
+			if used[current] { break }
+			used[current]=true
+			edge=edges[current]
+			loop=append(loop,edge.to)
+			if edge.to==loop[0] { break }
+			candidates:=outgoing[edge.to]
+			best,bestRank:=-1,5
+			incoming:=direction(edge)
+			for _,candidate:=range candidates {
+				if used[candidate] { continue }
+				turn:=(direction(edges[candidate])-incoming+4)%4
+				rank:=1
+				switch turn { case 1:rank=0; case 0:rank=1; case 3:rank=2; case 2:rank=3 }
+				if rank<bestRank { best,bestRank=candidate,rank }
+			}
+			if best<0 { break }
+			current=best
+		}
+		if len(loop)>=4 && loop[len(loop)-1]==loop[0] { loops=append(loops,loop) }
+	}
+	return loops
+}
+
 func (s *State) CharPath(data []byte, stroke bool) error {
-	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
-		return ErrNilSurface
-	}
-	if !s.hasTextPosition {
-		return ErrNoCurrentPoint
-	}
-	if s.font.Name == "" {
-		return ErrUnsupportedFontMetrics
-	}
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
+	if !s.hasTextPosition { return ErrNoCurrentPoint }
+	if s.font.Name == "" { return ErrUnsupportedFontMetrics }
 	fontName, supported := Core14BaseFont(s.font.Name)
-	if !supported {
-		return ErrUnsupportedFontMetrics
-	}
+	if !supported { return ErrUnsupportedFontMetrics }
 	matrix := s.ctm.Multiply(s.font.Matrix)
 	matrix.TX, matrix.TY = 0, 0
-	if !finite(matrix.A, matrix.B, matrix.C, matrix.D) {
-		return ErrInvalidNumber
-	}
-	determinant := matrix.A*matrix.D - matrix.B*matrix.C
-	if !finite(determinant) || determinant == 0 {
-		return ErrInvalidFontMatrix
-	}
-	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" ||
-		fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" ||
-		fontName == "Times-Bold" || fontName == "Times-BoldItalic"
-	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" ||
-		fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" ||
-		fontName == "Times-Italic" || fontName == "Times-BoldItalic"
+	if !finite(matrix.A,matrix.B,matrix.C,matrix.D) { return ErrInvalidNumber }
+	determinant:=matrix.A*matrix.D-matrix.B*matrix.C
+	if !finite(determinant)||determinant==0 { return ErrInvalidFontMatrix }
+	bold:=fontName=="Courier-Bold"||fontName=="Courier-BoldOblique"||
+		fontName=="Helvetica-Bold"||fontName=="Helvetica-BoldOblique"||
+		fontName=="Times-Bold"||fontName=="Times-BoldItalic"
+	italic:=fontName=="Courier-Oblique"||fontName=="Courier-BoldOblique"||
+		fontName=="Helvetica-Oblique"||fontName=="Helvetica-BoldOblique"||
+		fontName=="Times-Italic"||fontName=="Times-BoldItalic"
 
-	position := s.textPosition
-	lastGlyphOrigin := position
-	lastGlyphAdvance := 0.0
-	pending := make([]Subpath, 0, len(data)*12)
+	position:=s.textPosition
+	lastGlyphOrigin:=position
+	lastGlyphAdvance:=0.0
+	pending:=make([]Subpath,0,len(data)*8)
 
-	appendCell := func(origin Point, x0, x1, y0, y1 float64) error {
-		if italic {
-			x0 += y0 * 0.18
-			x1 += y1 * 0.18
-		}
-		corners := [4]Point{
-			{X: x0, Y: y0},
-			{X: x1, Y: y0},
-			{X: x1, Y: y1},
-			{X: x0, Y: y1},
-		}
-		points := make([]Point, 5)
-		for i, corner := range corners {
-			transformed := matrix.Transform(corner)
-			points[i] = Point{X: origin.X + transformed.X, Y: origin.Y + transformed.Y}
-			if !finite(points[i].X, points[i].Y) {
-				return ErrInvalidNumber
+	appendMaskContours:=func(mask [7]byte, origin Point, advance float64, yBounds [8]float64, rowStart,rowEnd int) error {
+		for _,loop:=range glyphMaskBoundaryLoops(mask,rowStart,rowEnd) {
+			points:=make([]Point,len(loop))
+			segments:=make([]PathSegment,len(loop)-1)
+			for i,vertex:=range loop {
+				x:=float64(vertex.x)*advance/5
+				y:=yBounds[vertex.y]
+				if italic { x+=y*0.18 }
+				transformed:=matrix.Transform(Point{X:x,Y:y})
+				points[i]=Point{X:origin.X+transformed.X,Y:origin.Y+transformed.Y}
+				if !finite(points[i].X,points[i].Y) { return ErrInvalidNumber }
+				if i>0 { segments[i-1]=PathSegment{Command:PathSegmentLine,End:points[i]} }
 			}
-		}
-		points[4] = points[0]
-		segments := make([]PathSegment, 4)
-		for i := range segments {
-			segments[i] = PathSegment{Command: PathSegmentLine, End: points[i+1]}
-		}
-		pending = append(pending, Subpath{Points: points, Segments: segments, Closed: true})
-		return nil
-	}
-
-	appendCombiningMark := func(mask [7]byte, origin Point, advance float64) error {
-		if mask == ([7]byte{}) || advance <= 0 {
-			return ErrUnsupportedGlyphOutline
-		}
-		const markHeight = 300.0
-		for row, bits := range mask {
-			for column := 0; column < 5; column++ {
-				if bits&(1<<uint(4-column)) == 0 {
-					continue
-				}
-				x0 := float64(column) * advance / 5
-				x1 := float64(column+1) * advance / 5
-				var y0, y1 float64
-				if row <= 4 {
-					y0 = 1000 + float64(6-row)*markHeight/7
-					y1 = 1000 + float64(7-row)*markHeight/7
-				} else {
-					y0 = -markHeight + float64(6-row)*markHeight/7
-					y1 = -markHeight + float64(7-row)*markHeight/7
-				}
-				if err := appendCell(origin, x0, x1, y0, y1); err != nil {
-					return err
-				}
-			}
+			pending=append(pending,Subpath{Points:points,Segments:segments,Closed:true})
 		}
 		return nil
 	}
+	appendGlyphMask:=func(mask [7]byte, origin Point, advance float64) error {
+		var bounds [8]float64
+		for i:=range bounds { bounds[i]=float64(i)*1000/7 }
+		return appendMaskContours(mask,origin,advance,bounds,0,7)
+	}
+	appendCombiningMark:=func(mask [7]byte, origin Point, advance float64) error {
+		if mask==([7]byte{})||advance<=0 { return ErrUnsupportedGlyphOutline }
+		const markHeight=300.0
+		var upper,lower [8]float64
+		for row:=0;row<5;row++ {
+			upper[6-row]=1000+float64(6-row)*markHeight/7
+			upper[7-row]=1000+float64(7-row)*markHeight/7
+		}
+		for row:=5;row<7;row++ {
+			lower[6-row]=-markHeight+float64(6-row)*markHeight/7
+			lower[7-row]=-markHeight+float64(7-row)*markHeight/7
+		}
+		if err:=appendMaskContours(mask,origin,advance,upper,0,5);err!=nil{return err}
+		return appendMaskContours(mask,origin,advance,lower,5,7)
+	}
 
-	for glyphIndex, code := range data {
-		glyphName, ok := s.font.GlyphName(code)
-		if !ok || glyphName == ".notdef" {
-			continue
+	for glyphIndex,code:=range data {
+		glyphName,ok:=s.font.GlyphName(code)
+		if !ok||glyphName==".notdef" { continue }
+		advance:=glyphNameAdvance(fontName,glyphName)
+		origin:=Point{
+			X:position.X+s.ctm.A*s.font.Matrix.TX+s.ctm.C*s.font.Matrix.TY,
+			Y:position.Y+s.ctm.B*s.font.Matrix.TX+s.ctm.D*s.font.Matrix.TY,
 		}
-		advance := glyphNameAdvance(fontName, glyphName)
-		origin := Point{
-			X: position.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
-			Y: position.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
-		}
-		if !finite(origin.X, origin.Y) {
-			return ErrInvalidNumber
-		}
-
-		if advance <= 0 {
-			sequence, hasSequence := GlyphNameUnicodeSequenceForFont(fontName, glyphName)
-			if !hasSequence || len(sequence) == 0 {
-				return ErrUnsupportedGlyphOutline
-			}
+		if !finite(origin.X,origin.Y){return ErrInvalidNumber}
+		if advance<=0 {
+			sequence,hasSequence:=GlyphNameUnicodeSequenceForFont(fontName,glyphName)
+			if !hasSequence||len(sequence)==0{return ErrUnsupportedGlyphOutline}
 			var markMask [7]byte
-			for _, scalar := range sequence {
-				if !unicode.Is(unicode.Categories["M"], scalar) {
-					return ErrUnsupportedGlyphOutline
-				}
-				mask, supported := rasterCombiningMarkMask(scalar)
-				if !supported {
-					return ErrUnsupportedGlyphOutline
-				}
-				for row := range markMask {
-					markMask[row] |= mask[row]
-				}
+			for _,scalar:=range sequence {
+				if !unicode.Is(unicode.Categories["M"],scalar){return ErrUnsupportedGlyphOutline}
+				mask,supported:=rasterCombiningMarkMask(scalar)
+				if !supported{return ErrUnsupportedGlyphOutline}
+				for row:=range markMask{markMask[row]|=mask[row]}
 			}
-
-			anchorOrigin, anchorAdvance := lastGlyphOrigin, lastGlyphAdvance
-			if anchorAdvance <= 0 {
-				for _, nextCode := range data[glyphIndex+1:] {
-					nextName, ok := s.font.GlyphName(nextCode)
-					if !ok || nextName == ".notdef" {
-						continue
-					}
-					nextAdvance := glyphNameAdvance(fontName, nextName)
-					if nextAdvance <= 0 {
-						continue
-					}
-					anchorAdvance = nextAdvance
-					anchorOrigin = origin
+			anchorOrigin,anchorAdvance:=lastGlyphOrigin,lastGlyphAdvance
+			if anchorAdvance<=0 {
+				for _,nextCode:=range data[glyphIndex+1:] {
+					nextName,ok:=s.font.GlyphName(nextCode)
+					if !ok||nextName==".notdef"{continue}
+					nextAdvance:=glyphNameAdvance(fontName,nextName)
+					if nextAdvance<=0{continue}
+					anchorAdvance=nextAdvance
+					anchorOrigin=origin
 					break
 				}
 			}
-			if err := appendCombiningMark(markMask, anchorOrigin, anchorAdvance); err != nil {
-				return err
-			}
+			if err:=appendCombiningMark(markMask,anchorOrigin,anchorAdvance);err!=nil{return err}
 			continue
 		}
-
-		glyphCode, accentMask, ok := rasterGlyphPresentation(fontName, glyphName)
-		if !ok || fontName == "ZapfDingbats" {
-			return ErrUnsupportedGlyphOutline
-		}
-		glyph, ok := rasterGlyph5x7[glyphCode]
-		if !ok {
-			return ErrUnsupportedGlyphOutline
-		}
-		if mask := rasterLigatureMask(glyphName); mask != ([7]byte{}) {
-			glyph = mask
-		}
-		if mask := rasterSpecialGlyphMask(glyphName); mask != ([7]byte{}) {
-			glyph = mask
-		}
-		for row := 0; row < 7; row++ {
-			for column := 0; column < 5; column++ {
-				mask := byte(1 << uint(4-column))
-				ink := glyph[row]&mask != 0 || accentMask[row]&mask != 0
-				if row == 1 {
-					ink = ink || accentMask[0]&mask != 0
-				}
-				if bold && column > 0 {
-					ink = ink || glyph[row]&(mask<<1) != 0
-				}
-				if !ink {
-					continue
-				}
-				x0 := float64(column) * advance / 5
-				x1 := float64(column+1) * advance / 5
-				y0 := float64(6-row) * 1000 / 7
-				y1 := float64(7-row) * 1000 / 7
-				if err := appendCell(origin, x0, x1, y0, y1); err != nil {
-					return err
-				}
+		glyphCode,accentMask,ok:=rasterGlyphPresentation(fontName,glyphName)
+		if !ok||fontName=="ZapfDingbats"{return ErrUnsupportedGlyphOutline}
+		glyph,ok:=rasterGlyph5x7[glyphCode]
+		if !ok{return ErrUnsupportedGlyphOutline}
+		if mask:=rasterLigatureMask(glyphName);mask!=([7]byte{}){glyph=mask}
+		if mask:=rasterSpecialGlyphMask(glyphName);mask!=([7]byte{}){glyph=mask}
+		for row:=0;row<7;row++ {
+			for column:=0;column<5;column++ {
+				mask:=byte(1<<uint(4-column))
+				ink:=glyph[row]&mask!=0||accentMask[row]&mask!=0
+				if row==1{ink=ink||accentMask[0]&mask!=0}
+				if bold&&column>0{ink=ink||glyph[row]&(mask<<1)!=0}
+				if !ink{glyph[row]&^=mask}else{glyph[row]|=mask}
 			}
 		}
-
-		lastGlyphOrigin = origin
-		lastGlyphAdvance = advance
-		advanceVector := Point{
-			X: s.ctm.A*s.font.Matrix.A*advance + s.ctm.C*s.font.Matrix.B*advance,
-			Y: s.ctm.B*s.font.Matrix.A*advance + s.ctm.D*s.font.Matrix.B*advance,
+		if err:=appendGlyphMask(glyph,origin,advance);err!=nil{return err}
+		lastGlyphOrigin=origin
+		lastGlyphAdvance=advance
+		advanceVector:=Point{
+			X:s.ctm.A*s.font.Matrix.A*advance+s.ctm.C*s.font.Matrix.B*advance,
+			Y:s.ctm.B*s.font.Matrix.A*advance+s.ctm.D*s.font.Matrix.B*advance,
 		}
-		position.X += advanceVector.X
-		position.Y += advanceVector.Y
-		if !finite(position.X, position.Y) {
-			return ErrInvalidNumber
-		}
+		position.X+=advanceVector.X
+		position.Y+=advanceVector.Y
+		if !finite(position.X,position.Y){return ErrInvalidNumber}
 	}
-	if len(pending) > 0 {
-		s.path = append(s.path, pending...)
-		s.current = len(s.path) - 1
-	}
-	s.textPosition = position
-	s.hasTextPosition = true
+	if len(pending)>0{s.path=append(s.path,pending...);s.current=len(s.path)-1}
+	s.textPosition=position
+	s.hasTextPosition=true
 	_ = stroke
 	return nil
 }

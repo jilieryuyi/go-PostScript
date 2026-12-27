@@ -1,3 +1,10 @@
+## Increment 4971 — charpath exterior contour tracing
+
+- CharPath now traces closed boundary loops around connected 5×7 ink regions instead of emitting one closed rectangle for every ink cell.
+- Shared edges between adjacent ink cells are omitted; exterior boundaries and counters/holes remain represented as loops.
+- The existing affine transform, italic shear, bold expansion, and upper/lower combining-mark placement are retained.
+- Added an edge-topology regression for the A glyph mask. Exact-revision formatting, tests, and vet remain pending.
+
 ## Increment 4970 — charpath → fill/stroke → raster/SVG/PDF
 
 - Added end-to-end EPS regressions for both true charpath fill and false charpath stroke with a zero-advance acute mark embedded between advancing glyphs.

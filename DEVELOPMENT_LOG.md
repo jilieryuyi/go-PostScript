@@ -18932,3 +18932,12 @@ The initial inventory note overstated the object package production-file count. 
 - Verified SVG emits vector path paint and PDF emits path construction plus the expected fill (f) or stroke (S) operator; both outputs must retain more geometry than the control.
 - These tests exercise the existing PS/EPS execution and raster/SVG/PDF delivery pipeline without changing its public API.
 - Validation on this exact revision remains pending; the user reported the preceding full test suite passed before this increment.
+
+
+## 2026-12-28 — Increment 4971: trace charpath glyph-mask boundaries
+
+- Replaced independent closed cell rectangles in CharPath with directed exposed-edge tracing. Adjacent ink cells no longer contribute shared internal stroke edges.
+- Boundary traversal keeps the filled mask on the same side of each directed edge and resolves diagonal-touch vertices with a deterministic turn preference; disconnected components and hole boundaries are retained as separate closed loops.
+- Reused the same contour builder for base glyphs and combining marks, while keeping above-em and below-em mark regions separate and preserving affine/italic/bold transforms.
+- Added a regression asserting that the A glyph's traced segment count exactly equals its exposed cell-edge count and is strictly smaller than four edges per ink cell.
+- Exact-revision gofmt, focused/full Go tests, and vet remain pending; the user reported the preceding revision's full test suite passed.

@@ -1,3 +1,13 @@
+## Increment 4971 — trace glyph-mask exterior contours for charpath
+
+- [x] Replace one-closed-rectangle-per-ink-cell output with traced mask boundary loops.
+- [x] Omit shared edges between adjacent ink cells while retaining exterior edges and hole boundaries.
+- [x] Preserve affine font/CTM transformation, italic shear, bold mask expansion, and the separate upper/lower combining-mark regions.
+- [x] Add a topology regression that compares traced edge count with the exact exposed-edge count for the A mask.
+- [ ] Run graphics/render focused tests and full go test ./... -json -timeout=300s; run gofmt and go vet ./... on this exact revision.
+- **Status: CONTOUR IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** Contours follow the current 5×7 bitmap mask; this is a topological improvement over per-cell rectangles, not native font-outline extraction.
+
 ## Increment 4970 — end-to-end charpath paint backend regressions
 
 - [x] Add EPS-level charpath plus fill / stroke cases with a zero-advance U+0301 glyph encoded between two advancing glyphs.
