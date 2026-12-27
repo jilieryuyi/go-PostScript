@@ -5212,7 +5212,17 @@
 - [x] Cover both a quarter-turn affine transform and a general shear, rather than only axis-aligned enlargement.
 - [x] Inspect decoded PNG and JPEG pixels for actual red/blue blended contributions.
 - [x] Check SVG and PDF retain interpolation intent and non-axis-aligned image matrices.
-- [ ] Run the focused new regression and `go test ./... -json -timeout=300s` on the resulting `main` revision.
-- **Status: REGRESSION COMMITTED / EXACT-REVISION GO TEST VALIDATION PENDING.**
+- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed after the interpolation regression was committed.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; REGRESSION CLOSED.**
 - **Code:** `render/render_test.go`, `TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
 - **Scope:** Adds the missing procedure-backed RGB × rotation/shear cross-backend case. It does not claim independent Ghostscript golden-image equivalence.
+
+## Increment 5165 — extend RGB interpolation coverage to both image axes
+
+- [x] Upgrade the procedure-backed RGB fixture from 2×1 to 2×2 samples, using distinct red, green, blue, and black source pixels.
+- [x] Require actual PNG and JPEG pixels to contain blended contributions from all three RGB channels, exercising vertical as well as horizontal interpolation.
+- [x] Retain quarter-turn and general-shear coverage and the SVG/PDF interpolation-hint and affine-matrix assertions.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: TWO-DIMENSIONAL RGB REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
+- **Validation boundary:** The owner-reported pass applies to the prior committed revision; it does not validate this new 2×2 fixture.
