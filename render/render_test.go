@@ -12668,6 +12668,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		oldValue string
 		newValue string
 	}{
+		{name: "Type", oldValue: "/Type /Font", newValue: "/Type /Font /Type /Font"},
 		{name: "BaseFont", oldValue: "/BaseFont /Helvetica", newValue: "/BaseFont /Helvetica /BaseFont /Helvetica"},
 		{name: "Subtype", oldValue: "/Subtype /Type1", newValue: "/Subtype /Type1 /Subtype /Type1"},
 		{name: "Encoding", oldValue: "/Encoding /StandardEncoding", newValue: "/Encoding /StandardEncoding /Encoding /StandardEncoding"},
