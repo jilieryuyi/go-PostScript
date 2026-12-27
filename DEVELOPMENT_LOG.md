@@ -18225,3 +18225,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added valid escaped LF, CR, and CRLF line-continuation cases to ensure the scanner consumes the complete escape sequence and resumes at the correct byte.
 - Tests are grouped into the existing PDF resource-object validation test; no new test file or runtime behavior change was introduced.
 - Validation is pending on this exact revision. The user reported `go test ./... -json -timeout=300s` passed on the preceding HEAD; the new regression cases have not been run locally.
+
+
+## 2026-12-27 — Increment 4824: validate hexadecimal strings across PDF objects
+
+- Extended the shared indirect-reference scanner's hexadecimal-string branch to accept only hexadecimal digits and PDF whitespace, reject nested opening angle brackets, and require a closing delimiter.
+- Added malformed-object regressions for a non-hex digit and a nested hex-string opener. These cases live in an ordinary indirect object and exercise the global reference scan rather than the page-resource dictionary extractor.
+- The user reported `go test ./... -json -timeout=300s` passed on the starting HEAD. Validation of this increment remains pending; no local Go test or formatting result is claimed.
