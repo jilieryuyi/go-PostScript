@@ -11158,7 +11158,10 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 
 
 func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
-	tests := []struct { name, content string }{
+	tests := []struct {
+		name    string
+		content string
+	}{
 		{name: "dangling literal escape in dictionary", content: "<< /Label (dangling " + string([]byte{92})},
 		{name: "unterminated literal string in dictionary", content: "<< /Label (unterminated >> /Im1 Do"},
 		{name: "invalid hex digit in dictionary", content: "<< /Label <30G2> >> /Im1 Do"},
@@ -11171,11 +11174,16 @@ func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := pdfContentTokensContext(context.Background(), []byte(test.content))
-			if !errors.Is(err, ErrInvalidOptions) { t.Fatalf("error = %v, want ErrInvalidOptions", err) }
-			if len(got) != 0 { t.Fatalf("malformed composite exposed tokens: %#v", got) }
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("error = %v, want ErrInvalidOptions", err)
+			}
+			if len(got) != 0 {
+				t.Fatalf("malformed composite exposed tokens: %#v", got)
+			}
 		})
 	}
 }
+
 func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
 	content := "q BI /W 1 /H 1 /BPC 8 /CS /G ID\r\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
 	want := []string{"q", "Q", "/Im1", "Do"}
