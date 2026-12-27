@@ -1,3 +1,11 @@
+## Increment 5039 — reuse one tokenization pass in the single-page PDF serializer
+
+- [x] Reuse one immutable PDF content-token slice for image, font, and ExtGState reference validation in the single-page serializer.
+- [x] Preserve the same fail-closed resource-reference checks while removing repeated full content-stream scans and temporary token allocations.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the inline-image fixture correction on the preceding main revision.
+- [ ] Run gofmt, focused PDF serializer/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5038 — support indexed and image-mask inline sample lengths
 
 - [x] Apply the PDF default 8-bit component depth when ordinary inline images omit `BPC`.
