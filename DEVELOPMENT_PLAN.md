@@ -1,3 +1,12 @@
+## Increment 4970 — end-to-end charpath paint backend regressions
+
+- [x] Add EPS-level charpath plus fill / stroke cases with a zero-advance U+0301 glyph encoded between two advancing glyphs.
+- [x] Compare each raster result against the same text without the combining mark, proving the mark contributes visible paint without relying on implementation internals.
+- [x] Verify SVG retains explicit vector path paint and PDF retains path-construction plus the matching fill/stroke operator.
+- [ ] Run focused render tests and full go test ./... -json -timeout=300s, then gofmt and go vet ./... on this exact revision.
+- **Status: END-TO-END REGRESSIONS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** Tests cover Core 14 compact outlines and existing combining-mark coverage; they do not imply native Type 1 outline extraction or Type 3 PaintType handling.
+
 ## Increment 4969 — vectorize zero-advance combining glyphs in charpath
 
 - [x] Extend `graphics.State.CharPath` to recognize Unicode Mark-category glyph sequences with supported compact combining masks.

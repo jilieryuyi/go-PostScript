@@ -1,3 +1,10 @@
+## Increment 4970 — charpath → fill/stroke → raster/SVG/PDF
+
+- Added end-to-end EPS regressions for both true charpath fill and false charpath stroke with a zero-advance acute mark embedded between advancing glyphs.
+- Each case compares raster pixels, SVG vector-path output, and PDF path-paint operators against a control string without the mark.
+- The tests verify the mark survives the graphics path and all three delivery backends, rather than only checking State.CharPath internals.
+- Exact-revision tests, formatting, and vet remain pending; the user's reported full-suite pass is the baseline before this new regression was committed.
+
 ## Increment 4969 — charpath combining-mark contours
 
 - `State.CharPath` now accepts supported standalone Unicode combining glyphs with zero AFM advance and appends compact vector-cell contours above/below the base em box.

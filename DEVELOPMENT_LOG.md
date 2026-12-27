@@ -18923,3 +18923,12 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the new charpath regression to inspect all contours (the combining-mark contours are inserted between base-glyph contours, not necessarily at the end of the path).
 - Corrected the device-space above-em threshold for the test's 0.01 font matrix; the test now checks against the transformed 1000-unit em boundary rather than an unrelated fixed pixel value.
 - Test-only follow-up commit: `cf1bbc730c579fec70bbe4276a652e313bcc6846`. No Go test execution is claimed.
+
+
+## 2026-12-28 — Increment 4970: charpath paint-backend integration regressions
+
+- Added EPS-level tests that encode U+0301 as the C glyph and execute (ACB) true charpath fill and (ACB) false charpath stroke.
+- Compared each raster output against an (AB) control to verify that the mark contributes visible ink after the actual PostScript paint operator.
+- Verified SVG emits vector path paint and PDF emits path construction plus the expected fill (f) or stroke (S) operator; both outputs must retain more geometry than the control.
+- These tests exercise the existing PS/EPS execution and raster/SVG/PDF delivery pipeline without changing its public API.
+- Validation on this exact revision remains pending; the user reported the preceding full test suite passed before this increment.

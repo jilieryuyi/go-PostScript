@@ -31101,3 +31101,96 @@ func TestRenderSVGZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.
 		t.Fatal("librsvg rendered no visible difference for the Unicode-mapped zero-advance combining glyph")
 	}
 }
+
+
+// TestRenderEPSCharPathCombiningMarksReachRasterAndVectorPaintBackends
+// verifies a zero-advance combining glyph remains part of the charpath after
+// the PostScript fill/stroke operators and is serialized as vector geometry.
+func TestRenderEPSCharPathCombiningMarksReachRasterAndVectorPaintBackends(t *testing.T) {
+	for _, paint := range []struct {
+		name, charPathFlag, paintOperator, svgAttribute, pdfOperator string
+	}{
+		{name: "fill", charPathFlag: "true", paintOperator: "fill", svgAttribute: "fill=", pdfOperator: "f\n"},
+		{name: "stroke", charPathFlag: "false", paintOperator: "stroke", svgAttribute: "stroke=", pdfOperator: "S\n"},
+	} {
+		t.Run(paint.name, func(t *testing.T) {
+			source := func(text string, customizeEncoding bool) []byte {
+				var program strings.Builder
+				program.WriteString("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 80 30\n")
+				if customizeEncoding {
+					program.WriteString("/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop\n")
+				}
+				program.WriteString("/Helvetica findfont 12 scalefont setfont\n")
+				program.WriteString("5 15 moveto (")
+				program.WriteString(text)
+				program.WriteString(") ")
+				program.WriteString(paint.charPathFlag)
+				program.WriteString(" charpath ")
+				program.WriteString(paint.paintOperator)
+				program.WriteString("\n%%EOF\n")
+				return []byte(program.String())
+			}
+
+			withMark := source("ACB", true)
+			withoutMark := source("AB", false)
+
+			gotRaster, _, err := Render(withMark, Options{})
+			if err != nil {
+				t.Fatalf("Render combining-mark charpath: %v", err)
+			}
+			wantRaster, _, err := Render(withoutMark, Options{})
+			if err != nil {
+				t.Fatalf("Render control charpath: %v", err)
+			}
+			if gotRaster.Bounds() != wantRaster.Bounds() {
+				t.Fatalf("raster bounds differ: with mark %v, control %v", gotRaster.Bounds(), wantRaster.Bounds())
+			}
+			differentPixels := 0
+			for y := gotRaster.Bounds().Min.Y; y < gotRaster.Bounds().Max.Y; y++ {
+				for x := gotRaster.Bounds().Min.X; x < gotRaster.Bounds().Max.X; x++ {
+					if gotRaster.RGBA().RGBAAt(x, y) != wantRaster.RGBA().RGBAAt(x, y) {
+						differentPixels++
+					}
+				}
+			}
+			if differentPixels == 0 {
+				t.Fatalf("raster %s did not preserve visible combining-mark geometry", paint.name)
+			}
+
+			var gotSVG, wantSVG bytes.Buffer
+			if _, err := RenderSVG(withMark, &gotSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG combining-mark charpath: %v", err)
+			}
+			if _, err := RenderSVG(withoutMark, &wantSVG, Options{}); err != nil {
+				t.Fatalf("RenderSVG control charpath: %v", err)
+			}
+			if !strings.Contains(gotSVG.String(), "<path d=") ||
+				!strings.Contains(gotSVG.String(), paint.svgAttribute) {
+				t.Fatalf("SVG %s output does not contain vector paint geometry", paint.name)
+			}
+			if gotSVG.Len() <= wantSVG.Len() {
+				t.Fatalf("SVG %s output with combining mark (%d bytes) is not larger than control (%d bytes)",
+					paint.name, gotSVG.Len(), wantSVG.Len())
+			}
+
+			var gotPDF, wantPDF bytes.Buffer
+			if _, err := RenderPDF(withMark, &gotPDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF combining-mark charpath: %v", err)
+			}
+			if _, err := RenderPDF(withoutMark, &wantPDF, Options{}); err != nil {
+				t.Fatalf("RenderPDF control charpath: %v", err)
+			}
+			if !bytes.HasPrefix(gotPDF.Bytes(), []byte("%PDF-")) {
+				t.Fatalf("PDF %s output has no PDF header", paint.name)
+			}
+			if !bytes.Contains(gotPDF.Bytes(), []byte(" m\n")) ||
+				!bytes.Contains(gotPDF.Bytes(), []byte(paint.pdfOperator)) {
+				t.Fatalf("PDF %s output does not contain vector path paint operators", paint.name)
+			}
+			if gotPDF.Len() <= wantPDF.Len() {
+				t.Fatalf("PDF %s output with combining mark (%d bytes) is not larger than control (%d bytes)",
+					paint.name, gotPDF.Len(), wantPDF.Len())
+			}
+		})
+	}
+}
