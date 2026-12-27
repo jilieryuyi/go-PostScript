@@ -19838,6 +19838,115 @@ func TestBuildVectorPagesPDFKeepsSameAlphaBytesWithDifferentMaskDimensions(t *te
 }
 
 
+// TestBuildVectorPagesPDFWritesCanonicalSoftMasksOnceAcrossPages checks that
+// repeated mask references share one serialized object while distinct alpha
+// planes retain independent objects and payloads.
+func TestBuildVectorPagesPDFWritesCanonicalSoftMasksOnceAcrossPages(t *testing.T) {
+	makePage := func(name string, rgb, alpha []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + name + " Do\n"),
+			images: []pdfImageResource{{
+				Name: name, Width: 2, Height: 1,
+				RGB: append([]byte(nil), rgb...), Alpha: append([]byte(nil), alpha...),
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("First", []byte{240, 10, 20, 230, 20, 30}, []byte{80, 160}),
+		makePage("Second", []byte{10, 220, 40, 20, 210, 50}, []byte{80, 160}),
+		makePage("Third", []byte{30, 40, 230, 40, 50, 220}, []byte{81, 160}),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build three-page PDF with shared and distinct soft masks: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no image %s resource: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image %s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	maskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no /SMask: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil {
+			t.Fatalf("parse image object %d /SMask reference: %v", imageObject, err)
+		}
+		return number
+	}
+
+	imageObjects := []int{
+		imageReference(3, "First"),
+		imageReference(5, "Second"),
+		imageReference(7, "Third"),
+	}
+	for left := range imageObjects {
+		for right := left + 1; right < len(imageObjects); right++ {
+			if imageObjects[left] == imageObjects[right] {
+				t.Fatalf("distinct RGB payloads on pages %d and %d share image object %d",
+					left+1, right+1, imageObjects[left])
+			}
+		}
+	}
+	maskObjects := []int{
+		maskReference(imageObjects[0]),
+		maskReference(imageObjects[1]),
+		maskReference(imageObjects[2]),
+	}
+	if maskObjects[0] != maskObjects[1] {
+		t.Fatalf("identical alpha planes use mask objects %d and %d; want one canonical object",
+			maskObjects[0], maskObjects[1])
+	}
+	if maskObjects[2] == maskObjects[0] {
+		t.Fatalf("different alpha planes unexpectedly share mask object %d", maskObjects[2])
+	}
+	for _, object := range maskObjects {
+		body := objectBody(object)
+		if !strings.Contains(body, "/ColorSpace /DeviceGray") {
+			t.Errorf("soft-mask object %d is not DeviceGray: %s", object, body)
+		}
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 5 {
+		t.Fatalf("serialized image XObjects = %d; want 3 RGB images and 2 canonical masks", got)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("serialized soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	if !bytes.Equal(alphaStreams[0], []byte{80, 160}) ||
+		!bytes.Equal(alphaStreams[1], []byte{81, 160}) {
+		t.Fatalf("serialized soft-mask streams = %v; want [[80 160] [81 160]]", alphaStreams)
+	}
+}
+
+
 // TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox verifies
 // that page-local DSC boxes outside the document BoundingBox are not clipped
 // before raster, SVG, or PDF page serialization.
