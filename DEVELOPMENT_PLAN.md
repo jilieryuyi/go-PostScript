@@ -1,11 +1,20 @@
+## Increment 5059 — make PDF font ToUnicode digest generation cancellable
+
+- [x] Replace the uninterruptible `sha256.Sum256` of font ToUnicode payloads with a 32 KiB chunked Context-aware digest.
+- [x] Check cancellation before, during, and after digest generation.
+- [x] Propagate digest cancellation with operation-specific error context before font resource indexing.
+- [x] Add regression coverage for cancellation during a multi-chunk digest and digest equivalence with SHA-256.
+- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLABLE FONT DIGEST GENERATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`; that result validates Increment 5058, not these new changes.
+
 ## Increment 5058 — make PDF font and ToUnicode deduplication cancellable
 
 - [x] Reuse the 32 KiB Context-aware payload comparator for shared-font ToUnicode equality checks.
 - [x] Reuse it for standalone ToUnicode CMap object deduplication.
 - [x] Propagate cancellation with operation-specific error context.
 - [x] Reuse Increment 5057's large-payload cancellation regression coverage for the shared comparator.
-- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: CANCELLABLE FONT/CMap DEDUPLICATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`; that result validates Increment 5057, not these new changes.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`.
+- **Status: CANCELLABLE FONT/CMap DEDUPLICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5057 — bound cancellation latency during PDF resource equality checks
 
