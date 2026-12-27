@@ -532,20 +532,37 @@ func svgImageClipPathDataContext(ctx context.Context, subpaths []graphics.Subpat
     if !finite(height) || height <= 0 {
         return "", ErrInvalidOptions
     }
-    flipped := make([]graphics.Subpath, len(subpaths))
-    for i, subpath := range subpaths {
-        flipped[i] = subpath
-        flipped[i].Points = append(subpath.Points[:0:0], subpath.Points...)
-        for j := range flipped[i].Points {
-            flipped[i].Points[j].Y = height - flipped[i].Points[j].Y
-        }
-        flipped[i].Segments = append(subpath.Segments[:0:0], subpath.Segments...)
-        for j := range flipped[i].Segments {
-            flipped[i].Segments[j].Control1.Y = height - flipped[i].Segments[j].Control1.Y
-            flipped[i].Segments[j].Control2.Y = height - flipped[i].Segments[j].Control2.Y
-            flipped[i].Segments[j].End.Y = height - flipped[i].Segments[j].End.Y
-        }
-    }
+	flipped := make([]graphics.Subpath, len(subpaths))
+	checks := 0
+	checkContext := func() error {
+		checks++
+		if ctx != nil && checks%256 == 0 {
+			return ctx.Err()
+		}
+		return nil
+	}
+	for i, subpath := range subpaths {
+		if err := checkContext(); err != nil {
+			return "", err
+		}
+		flipped[i] = subpath
+		flipped[i].Points = append(subpath.Points[:0:0], subpath.Points...)
+		for j := range flipped[i].Points {
+			if err := checkContext(); err != nil {
+				return "", err
+			}
+			flipped[i].Points[j].Y = height - flipped[i].Points[j].Y
+		}
+		flipped[i].Segments = append(subpath.Segments[:0:0], subpath.Segments...)
+		for j := range flipped[i].Segments {
+			if err := checkContext(); err != nil {
+				return "", err
+			}
+			flipped[i].Segments[j].Control1.Y = height - flipped[i].Segments[j].Control1.Y
+			flipped[i].Segments[j].Control2.Y = height - flipped[i].Segments[j].Control2.Y
+			flipped[i].Segments[j].End.Y = height - flipped[i].Segments[j].End.Y
+		}
+	}
     return svgPathDataContext(ctx, flipped)
 }
 
