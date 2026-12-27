@@ -18297,3 +18297,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added positive end-to-end regressions for escaped structural /Type and /Font names with intervening comments/form-feed whitespace, and escaped image /Length with equivalent trivia.
 - This is a focused PDF validator consistency improvement; it does not change the generated PDF format or claim broader PostScript feature support.
 - Validation remains pending: no local Go runtime is available through the GitHub editing connection, so gofmt, focused tests, the full suite, and go vet were not executed here.
+
+
+## 2026-12-27 — Increment 4833: enforce complete PDF stream keyword boundaries
+
+- Updated PDF stream-start detection to require a right token boundary in addition to the existing left boundary and syntax-position checks.
+- Explicitly excluded `/stream` name tokens from stream-keyword recognition.
+- Added regressions for a valid `/stream` dictionary-name decoy followed by the actual stream, and for rejecting the invalid `streaming` prefix token.
+- Validation remains pending: the GitHub editing connection does not expose a local Go runtime. No gofmt, focused test, full-suite, or go vet result is claimed.
