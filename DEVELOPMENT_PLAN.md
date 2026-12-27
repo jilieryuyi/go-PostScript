@@ -32242,3 +32242,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Address the compiler diagnostic reported by the user at `render/pdf.go:1626` (`declared and not used: key`).
 - [ ] Re-run `go test ./... -json -timeout=300s` and continue fixing any subsequent compiler or test failures.
 - **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The reported compile error is directly addressed, but this environment cannot execute Go tests and does not claim the full build now passes.
+
+
+## Increment 4835 — keep PDF name tokens out of stream-keyword syntax checks
+
+- [x] Update the PDF syntax-position scanner so `/stream` name tokens cannot be interpreted as stream keywords while scanning for a later real stream delimiter.
+- [x] Preserve recognition of actual `stream` keywords with valid token boundaries and CR/LF stream-data delimiters.
+- [x] Reuse the existing end-to-end `TestValidatePDFResourceObjectTypes` regression that places `/stream` before a valid Flate image stream; it exercises the previously failing path.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The reported rejection is addressed in the shared syntax scanner; no Go test execution is available through the GitHub editing connection.
+- **Rationale:** `findPDFStreamStart` already excluded a slash-prefixed `/stream` name, but its `isPDFSyntaxPosition` helper independently treated the same name as a stream keyword. The false-positive caused the actual stream position to be classified as stream data. Both scanners now apply the same name-versus-keyword distinction.
