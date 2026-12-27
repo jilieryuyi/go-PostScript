@@ -1,3 +1,11 @@
+## Increment 5121 — gsave/grestore restores stroke styles across backends
+
+- [x] Add an end-to-end EPS fixture that changes line width, cap, join, miter limit, dash pattern, and dash phase inside `gsave`, then strokes again after `grestore`.
+- [x] Compare the restored PNG region against an independently rendered base-state reference, including dash geometry and phase.
+- [x] Compare the final SVG stroke path with the reference and verify temporary/restored SVG and PDF stroke style operators.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reported the preceding full suite passing; this new regression has not yet been executed.
+
 ## Increment 5120 — verify gsave/grestore restores fill and stroke colors
 
 - [x] Extend the existing cross-backend EPS regression to paint and stroke inside a saved graphics state, then repeat both operations after `grestore`.
