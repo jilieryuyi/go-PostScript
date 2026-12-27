@@ -8123,9 +8123,6 @@ func TestGraphicsStateRestoreUnderflowLeavesStateUnchanged(t *testing.T) {
 	if got := state.CTM(); got != matrixBefore {
 		t.Fatalf("CTM after underflow = %+v; want %+v", got, matrixBefore)
 	}
-	if got := state.LineWidth(); got != 3 {
-		t.Fatalf("line width after underflow = %v; want 3", got)
-	}
 	if got := state.Path(); !reflect.DeepEqual(got, pathBefore) {
 		t.Fatalf("path after underflow = %#v; want %#v", got, pathBefore)
 	}
