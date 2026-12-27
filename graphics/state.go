@@ -1158,14 +1158,15 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 				continue
 			}
 			column := int(glyphX / anchorAdvance * 5)
-			row := 6 - int(glyphY/1000*6)
+			// Standalone marks use the complete seven-row mask. Unlike a
+			// composed base glyph, there is no six-row body to compress;
+			// mapping the top row directly is essential for one-row marks
+			// such as diaeresis and macron.
+			row := 6 - int(glyphY/1000*7)
 			if column < 0 || column >= 5 || row < 0 || row >= 7 {
 				continue
 			}
 			rowMask := markMask[row]
-			if row == 1 {
-				rowMask |= markMask[0]
-			}
 			if rowMask&(1<<uint(4-column)) == 0 {
 				continue
 			}
