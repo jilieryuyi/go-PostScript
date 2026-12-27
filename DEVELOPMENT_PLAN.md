@@ -1,3 +1,13 @@
+## Increment 4809 — select the actual top-level PDF resource category (2026-12-27)
+
+- [x] Fix resource-category lookup so a nested `/Font` name inside an earlier custom resource value cannot be selected instead of the unique top-level `/Font` category.
+- [x] Preserve duplicate top-level category rejection and nested-key counting semantics.
+- [x] Add a regression where the nested decoy `/Font` precedes the real page-level `/Font` entry.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestValidatePDFResourceObjectTypes$' -count=1`, then `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing environment cannot resolve github.com for a local checkout, so no Go command or formatting result is claimed.
+- **Rationale:** Counting top-level keys correctly is insufficient if the subsequent token lookup returns the first textual match from a nested value. Resource category resolution must identify the same top-level occurrence that was counted.
+
 ## Increment 4808 — strengthen PDF resource dictionary regressions (2026-12-27)
 
 - [x] Verify a nested `/Font` key inside an unrelated custom resource value is not counted as a page-level `/Font` category.
