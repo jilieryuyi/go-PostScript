@@ -35285,6 +35285,7 @@ reference: %s`,
 		`stroke-width="1.000000"`,
 		`stroke-linecap="butt"`,
 		`stroke-linejoin="miter"`,
+		`stroke-miterlimit="10.000000"`,
 	} {
 		if !strings.Contains(actualStroke, fragment) {
 			t.Errorf("restored SVG stroke omitted base-state style %q: %s", fragment, actualStroke)
@@ -35292,7 +35293,8 @@ reference: %s`,
 	}
 	if !strings.Contains(actualSVG.String(), `stroke-width="4.000000"`) ||
 		!strings.Contains(actualSVG.String(), `stroke-linecap="square"`) ||
-		!strings.Contains(actualSVG.String(), `stroke-linejoin="bevel"`) {
+		!strings.Contains(actualSVG.String(), `stroke-linejoin="bevel"`) ||
+		!strings.Contains(actualSVG.String(), `stroke-miterlimit="2.000000"`) {
 		t.Errorf("SVG did not preserve the temporary inner graphics-state stroke style: %s", actualSVG.String())
 	}
 
