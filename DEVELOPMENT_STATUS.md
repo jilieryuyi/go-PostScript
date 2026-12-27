@@ -1,3 +1,10 @@
+## Increment 4980
+
+- Added the CLI `-max-pixels` option and propagated it to `render.Options.MaxPixels`, exposing the renderer's existing allocation ceiling across all output backends.
+- Added regressions for rejecting a 20×20 render under a 100-pixel budget before output creation and for rejecting negative limits.
+- Updated the CLI documentation and example. Zero delegates to the renderer's existing default pixel limit.
+- Exact-revision Go tests and gofmt/vet have not been run in the GitHub editing environment.
+
 ## Increment 4979
 
 - Added CLI flag `-max-input-bytes` to cap buffered input from both named files and stdin; the default zero value remains unlimited for backward compatibility.
