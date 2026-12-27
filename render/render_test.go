@@ -11552,6 +11552,16 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 			want:    []string{"/Im1", "Do"},
 		},
 		{
+			name:    "indirect reference dictionary value",
+			content: "<< /Parent 12 0 R /Label /Value >> /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{
+			name:    "indirect reference with comment separators",
+			content: "<< /Parent 12 % object number\n 0 R >> /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{
 			name:    "array closer inside dictionary",
 			content: "<< /Label /Value ] >> /Im1 Do",
 		},
