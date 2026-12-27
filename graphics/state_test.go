@@ -7275,3 +7275,45 @@ func TestRasterDecomposedCombiningMarksPaintVisibleInk(t *testing.T) {
 	}
 }
 
+func TestRasterStandaloneCombiningMarksOverlayPreviousGlyphWithoutAdvance(t *testing.T) {
+	marks := []struct {
+		name string
+		glyph string
+	}{
+		{name: "acute", glyph: "uni0301"},
+		{name: "diaeresis", glyph: "uni0308"},
+		{name: "cedilla", glyph: "uni0327"},
+	}
+	render := func(t *testing.T, includeMark bool, glyphName string) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(64, 40)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.012, D: -0.012})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(3, 30); err != nil { t.Fatal(err) }
+		text := []byte{'A', 'B'}
+		if includeMark { text = []byte{'A', 'X', 'B'} }
+		if err := state.Show(text); err != nil { t.Fatalf("Show(%q): %v", text, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	controlPixels, controlPosition := render(t, false, "")
+	for _, mark := range marks {
+		t.Run(mark.name, func(t *testing.T) {
+			pixels, position := render(t, true, mark.glyph)
+			if bytes.Equal(pixels, controlPixels) {
+				t.Fatalf("standalone %s produced no visible raster ink", mark.name)
+			}
+			if math.Abs(position.X-controlPosition.X) > 1e-9 || math.Abs(position.Y-controlPosition.Y) > 1e-9 {
+				t.Fatalf("standalone %s changed text position: got %+v, want %+v", mark.name, position, controlPosition)
+			}
+		})
+	}
+}
+
