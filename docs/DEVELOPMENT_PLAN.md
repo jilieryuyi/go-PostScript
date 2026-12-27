@@ -13468,3 +13468,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add an EPS-to-SVG/PDF regression verifying visible Unicode text, PDF Encoding Differences, and exact UTF-16BE ToUnicode destinations for all twelve glyphs.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; the Increment 4961 changes have not been executed in a Go environment.
+
+
+## Increment 4962 — record full-suite validation and prioritize font-resource compatibility (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on `main` at HEAD `86333275cc8c07c6e20e4e1e0a2325c9437f39a8`, including the Increment 4961 glyph-name and EPS-to-SVG/PDF regression changes.
+- [x] Preserve validation provenance: this is a user-reported local test result, not a claim that this GitHub editing session executed Go or that CI completed.
+- [ ] Next implementation: strengthen font-resource fallback behavior for PS/EPS files whose selected font is not in the built-in Core 14 metrics catalog. Preserve source glyph bytes and names in PDF where possible, avoid invented Unicode, and keep SVG's explicit unsupported-text diagnostic deterministic.
+- [ ] Add a focused cross-backend regression for missing/unsupported font metrics, including page state and text-position behavior; inspect current behavior before changing implementation.
+- **Status: PARENT REVISION VALIDATED / NEXT COMPATIBILITY TASK OPEN.**
