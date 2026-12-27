@@ -696,6 +696,18 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if len(stack) == 0 {
 				return index, nil
 			}
+		case ')', '{', '}':
+			return invalid("unmatched literal-string or procedure delimiter in composite", index)
+		case '/':
+			nameStart := index + 1
+			nameEnd := nameStart
+			for nameEnd < len(content) && !isPDFContentWhiteSpace(content[nameEnd]) && !isPDFContentDelimiter(content[nameEnd]) {
+				nameEnd++
+			}
+			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
+				return invalid("invalid escaped name in composite", nameStart)
+			}
+			index = nameEnd
 		default:
 			index++
 		}
