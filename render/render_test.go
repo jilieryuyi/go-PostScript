@@ -11474,6 +11474,12 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(malformedHexString, []byte("3 0 obj")),
 	}
 	nestedHexOpener := []byte("1 0 obj\n<< /Note <30<32> /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	malformedNameEscape := []byte("1 0 obj\n<< /Bad#G0 0 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	malformedNameOffsets := []int{0, bytes.Index(malformedNameEscape, []byte("1 0 obj")), bytes.Index(malformedNameEscape, []byte("2 0 obj")), bytes.Index(malformedNameEscape, []byte("3 0 obj"))}
+	truncatedNameEscape := []byte("1 0 obj\n<< /Bad#2 0 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	truncatedNameOffsets := []int{0, bytes.Index(truncatedNameEscape, []byte("1 0 obj")), bytes.Index(truncatedNameEscape, []byte("2 0 obj")), bytes.Index(truncatedNameEscape, []byte("3 0 obj"))}
+	validEscapedName := []byte("1 0 obj\n<< /A#20B 0 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	validEscapedNameOffsets := []int{0, bytes.Index(validEscapedName, []byte("1 0 obj")), bytes.Index(validEscapedName, []byte("2 0 obj")), bytes.Index(validEscapedName, []byte("3 0 obj"))}
 	nestedHexOffsets := []int{
 		0,
 		bytes.Index(nestedHexOpener, []byte("1 0 obj")),
@@ -11513,6 +11519,9 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "unterminated hexadecimal string is rejected", output: unterminatedHexString, offsets: unterminatedHexOffsets, wantErr: true},
 		{name: "non-hexadecimal data in hex string is rejected", output: malformedHexString, offsets: malformedHexOffsets, wantErr: true},
 		{name: "nested hex-string opener is rejected", output: nestedHexOpener, offsets: nestedHexOffsets, wantErr: true},
+		{name: "malformed name hex escape is rejected", output: malformedNameEscape, offsets: malformedNameOffsets, wantErr: true},
+		{name: "truncated name hex escape is rejected", output: truncatedNameEscape, offsets: truncatedNameOffsets, wantErr: true},
+		{name: "valid escaped name remains accepted", output: validEscapedName, offsets: validEscapedNameOffsets},
 		{name: "unterminated array is rejected", output: unterminatedArray, offsets: unterminatedArrayOffsets, wantErr: true},
 		{name: "unmatched array closer is rejected", output: unmatchedArrayCloser, offsets: unmatchedArrayOffsets, wantErr: true},
 		{name: "unterminated nested dictionary is rejected", output: unterminatedDictionary, offsets: unterminatedDictionaryOffsets, wantErr: true},
