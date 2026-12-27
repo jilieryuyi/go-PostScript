@@ -32401,3 +32401,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Rationale:** The first inline-image scanner skipped strings and hex strings but did not track composite depth. A bare ID word nested inside an array or dictionary value could be mistaken for the image data boundary, leaking the remaining binary bytes back into executable-token scanning.
+
+
+## Increment 4851 — distinguish inline-image names from the ID operator
+
+- [x] Consume PDF name tokens atomically while scanning inline-image dictionaries.
+- [x] Require the bare ID operator to be preceded by whitespace, preventing a name such as /ID from being reinterpreted as the data marker.
+- [x] Add a regression where a /ID dictionary key is followed by an EI-like sequence and resource-looking bytes before the actual ID marker.
+- [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Rationale:** PDF names begin with slash, which is itself a delimiter. Treating every delimiter as a valid left boundary allowed the scanner to reinterpret the suffix of a name such as /ID as the inline-image ID operator.
