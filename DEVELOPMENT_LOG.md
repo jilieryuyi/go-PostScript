@@ -19300,4 +19300,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Expanded the raster SoftMask benchmark to three explicit cases: identical RGB+alpha image resources reused across pages, distinct RGB images sharing one alpha mask, and distinct RGB images with distinct alpha masks. This separates full XObject reuse from mask-only reuse and no-mask-sharing behavior.
 - The previous Increment 5106 full-suite change is covered by the user's report that `go test ./... -json -timeout=300s` passed. No benchmark measurements have been run or inferred.
-- The new benchmark scenarios require focused benchmark execution and a full-suite run on this exact revision.
+- The user subsequently reported `go test ./... -json -timeout=300s` passing after the three-case benchmark update; benchmark measurements remain pending.
+
+
+## Increment 5108 — keep raster resources dimension-specific
+
+- Added a regression using two raster surfaces with identical flattened premultiplied RGBA bytes but different dimensions (2×1 and 1×2). The generated PDF must retain two independent RGB image XObjects and two independent DeviceGray soft masks because resource identity includes geometry as well as sample content.
+- The change is committed for owner-side focused and full-suite validation; no Go tests have been run in this environment.
