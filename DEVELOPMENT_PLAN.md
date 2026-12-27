@@ -1,3 +1,12 @@
+## Increment 5010 — eliminate sorting and heap allocation in PDF ToUnicode code ordering
+
+- [x] Replace the temporary `[]int` collection plus `sort.Ints` with an ascending scan of the complete 256-value PostScript source-byte domain.
+- [x] Cache valid source-code membership in a fixed-size stack array so Unicode sequence validation is performed once per mapping.
+- [x] Preserve sparse mappings, deterministic ascending source-code order, supplementary UTF-16 surrogate-pair encoding, combining sequences, invalid-scalar filtering, and 100-entry CMap blocks.
+- [x] Keep the exact-capacity builder from Increment 5009 and make bounded block accounting explicit for the final partial block.
+- [ ] Run gofmt, focused `TestPDFToUnicodeCMap*` tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DETERMINISTIC BYTE-DOMAIN SCAN COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5009 before this change.
+
 ## Increment 5009 — streamline PDF ToUnicode CMap serialization
 
 - [x] Precompute the exact serialized CMap capacity from the valid mapping set and reserve it once before writing.
