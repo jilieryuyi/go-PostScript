@@ -1,3 +1,13 @@
+## Increment 4810 — validate PDF object type values at dictionary scope (2026-12-27)
+
+- [x] Add a structural dictionary-entry matcher that resolves a unique top-level key and compares its immediate value tokens.
+- [x] Use top-level matching for Catalog, Pages, Page, Font, ExtGState, and Image object type checks; also validate page Parent/Contents references at their own dictionary scope.
+- [x] Add a regression proving a nested `/Encoding << /Type /Font >>` decoy cannot validate a font whose actual top-level `/Type` is `/Other`.
+- [x] Preserve acceptance of legitimate nested `/Encoding /Type` metadata when the top-level font type is correct.
+- [ ] Run focused PDF resource validation tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub editing tools can commit source changes but do not provide a local Go runtime; no test pass is claimed.
+- **Rationale:** Token-presence checks that ignore dictionary scope can accept a nested decoy even when the actual top-level object type is invalid. Structural validation must bind the value to the key at the dictionary level being validated.
+
 ## Increment 4809 — select the actual top-level PDF resource category (2026-12-27)
 
 - [x] Fix resource-category lookup so a nested `/Font` name inside an earlier custom resource value cannot be selected instead of the unique top-level `/Font` category.
