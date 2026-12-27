@@ -5200,6 +5200,36 @@ func TestBuildRasterPagesPDFSharesIdenticalImageAndSoftMaskAcrossPages(t *testin
 	}
 }
 
+func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
+	first, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(first.RGBA().Pix, []byte{128, 0, 0, 128, 0, 64, 0, 128})
+	copy(second.RGBA().Pix, []byte{0, 0, 128, 128, 64, 0, 0, 128})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF with distinct images and shared alpha: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
+		t.Fatalf("image and soft-mask XObjects = %d; want two color images and one shared mask", got)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 2 {
+		t.Fatalf("soft-mask references = %d; want both color images to reference the shared mask", got)
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")); got != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want two distinct image payloads", got)
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceGray")); got != 1 {
+		t.Fatalf("decoded soft-mask streams = %d; want one shared alpha payload", got)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 	transparent, err := raster.NewSurface(1, 1)
 	if err != nil {
