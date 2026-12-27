@@ -12366,6 +12366,26 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeClosingBraceEmptyKey, fontTypeClosingBraceEmptyKeyOffsets, resources, len(fontTypeClosingBraceEmptyKey)); err == nil {
 		t.Fatal("font type followed by a closing brace and an empty dictionary key was accepted")
 	}
+
+	// A matching value must consume the complete scalar before the next key.
+	// Extra operands of any PDF object kind must not be silently ignored.
+	for _, extra := range []struct {
+		name  string
+		value string
+	}{
+		{name: "boolean", value: "true"},
+		{name: "number", value: "0"},
+		{name: "literal string", value: "(decoy)"},
+		{name: "array", value: "[ ]"},
+		{name: "nested dictionary", value: "<< >>"},
+	} {
+		t.Run("font type rejects trailing "+extra.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(5, "/Type /Font /Subtype", "/Type /Font "+extra.value+" /Subtype")
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("font type with trailing %s error = %v; want ErrInvalidOptions", extra.name, err)
+			}
+		})
+	}
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, objectOffsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
