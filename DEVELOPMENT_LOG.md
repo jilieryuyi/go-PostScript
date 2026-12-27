@@ -18188,3 +18188,11 @@ The initial inventory note overstated the object package production-file count. 
 - Hardened `extractPDFDictionary` so a lone `>` is an invalid delimiter instead of being skipped. The valid dictionary terminator remains the paired `>>` token, with nested dictionary depth handled as before.
 - Added a `TestValidatePDFResourceObjectTypes` regression that inserts a stray single `>` inside the page's `/Resources` dictionary and requires validation to fail.
 - No Go commands were executed in the GitHub editing environment; focused and full-suite validation remain pending.
+
+
+## 2026-12-27 — Increment 4819: validate resource array boundaries
+
+- Extended `extractPDFDictionary` with array-depth tracking so `>>` cannot terminate the outer page resource dictionary while an array is still open.
+- Reject unmatched `]` and unclosed arrays; nested dictionary delimiters remain independently tracked, including dictionaries contained in arrays.
+- Added two malformed `/Resources` regressions (unterminated array and unmatched closing bracket).
+- User reported `go test ./... -json -timeout=300s` passed after Increment 4818. No Go test command was run in this editing environment after Increment 4819; validation is pending.
