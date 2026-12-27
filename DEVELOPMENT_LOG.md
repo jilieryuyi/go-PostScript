@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4875: assert arc operator registration
+
+- Extended TestGraphicsOperatorNamesAreRegistered so the standard registry must expose both `arc` and `arcn`.
+- This supplements source-level execution coverage with a direct registration contract.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-27 — Increment 4874: preserve full-revolution arc sweeps
 
 - Corrected angle normalization so a directionally matching sweep of at least 360 degrees emits a full circle rather than collapsing to a zero-length arc.

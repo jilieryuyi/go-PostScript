@@ -32509,3 +32509,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add full-circle regressions for both sweep directions and assert the four-segment representation.
 - [ ] Run gofmt, focused arc tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go toolchain is available through the GitHub editing connection.
+
+
+## Increment 4875 — assert arc operator registration
+
+- [x] Extend the standard graphics-operator registration regression to require both `arc` and `arcn`.
+- [ ] Run gofmt, focused arc tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The prior implementation test verified behavior through the interpreter; this follow-up makes registry discoverability an explicit assertion.
