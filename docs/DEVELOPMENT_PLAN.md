@@ -1,3 +1,14 @@
+## Increment 4905 — validate PDF font Encoding dictionaries against page resources
+
+- [x] Retain the canonical 256-entry font encoding and its custom-encoding flag in each page-local font reference.
+- [x] Require exactly one top-level `/Encoding` entry for every emitted Type1 font.
+- [x] Validate standard fonts against `/Encoding /StandardEncoding`.
+- [x] Validate custom encoding dictionaries against the exact allocated `/Type`, `/BaseEncoding`, and `/Differences` values.
+- [x] Add regression coverage for a matching custom Differences array, a substituted glyph name, and a mismatched standard encoding.
+- [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing immediately before this increment; the new encoding-resource validation has not yet been run in this environment.
+- **Rationale:** A PDF font dictionary can have a valid `/Type`, `/Subtype`, and `/BaseFont` while its `/Encoding` silently changes character-to-glyph selection. The validator now compares the serialized encoding against the exact encoding attached to the page-local canonical font resource, including custom Differences arrays.
+
 ## Increment 4904 — bind PDF BaseFont names to canonical font resources
 
 - [x] Retain the expected BaseFont name in each page-local font reference.
@@ -5,7 +16,7 @@
 - [x] Reject a syntactically valid but semantically substituted BaseFont (for example, /Courier where /Helvetica was allocated).
 - [x] Extend the PDF resource validator regression fixture with a same-length BaseFont substitution.
 - [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing immediately before this increment; the new exact-name check has not yet been run in this environment.
+- **Status: IMPLEMENTED / FULL TEST SUITE USER-REPORTED PASS.** The user reports `go test ./... -json -timeout=300s` passes on this increment; no separate gofmt or go vet result is claimed.
 - **Rationale:** Increment 4903 verified that /BaseFont was a valid non-empty PDF name, but did not prove that it named the font resource allocated to the page. A structurally valid substitution could silently change glyph selection. Keep the expected canonical name alongside the resource reference and validate the serialized name against it, including PDF name escape decoding.
 
 ## Increment 4903 — validate serialized PDF Type1 font dictionaries
