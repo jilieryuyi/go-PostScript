@@ -5146,3 +5146,13 @@
 - [x] Apply the same expected-basis correction consistently to ashow, mixed widthshow, widthshow, and non-matching-character widthshow regressions.
 - [ ] Run the focused reflected-FontMatrix vector-backend tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: REGRESSION EXPECTATIONS UPDATED; RUNTIME VALIDATION PENDING.** No production rendering code changed.
+
+
+## Increment 5158 — align PDF text matrix assertions with compact coefficient formatting
+
+- [x] Update reflected/sheared FontMatrix PDF matrix expectations to match `pdfFormatTextNumber`, which intentionally trims insignificant trailing zeroes from basis coefficients.
+- [x] Preserve six-decimal glyph-origin expectations, since PDF origin serialization uses its separate precision-preserving formatter.
+- [x] Update the PDF font-resource-sharing regression to assert compact scale coefficients while retaining both distinct requested font sizes and the shared font-resource checks.
+- [x] Apply the compact coefficient representation consistently to the three repeated reflected FontMatrix expectations and the non-matching widthshow expectation.
+- [ ] Run the focused reflected-FontMatrix and PDF font-resource-sharing tests, then `go test ./... -json -timeout=300s`, on this exact revision.
+- **Status: ASSERTION-FORMAT MISMATCHES CORRECTED / GO TEST VALIDATION PENDING.** No production PDF matrix, font-size, or glyph-origin logic changed.
