@@ -1,3 +1,15 @@
+## Increment 4799 — preserve zero-based standalone PDF reference validation (2026-12-27)
+
+- [x] Fix the regression where the shared PDF extent-index helper rejected byte offset zero for standalone object-fragment fixtures.
+- [x] Keep complete serialized-PDF object validation strict: object offsets must remain positive, while the standalone reference-validation wrapper accepts an object beginning at byte zero.
+- [x] Add focused coverage proving the reference-specific helper accepts zero-based fragments and the complete-PDF helper still rejects zero offsets.
+- [x] Retain the existing reference parser tests for rolling token windows, shared/cyclic references, and CRLF binary streams.
+- [ ] Run `gofmt -w render/pdf.go render/pdf_selection_test_helpers_test.go`.
+- [ ] Run `go test ./render -run 'TestValidatePDFObjectReferences|PDFObjectReferenceExtents|PDFObjectExtents' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on this exact HEAD.
+- **Status: REGRESSION FIX AND TEST COMMITTED / VALIDATION PENDING.** The reported failures came from the preceding HEAD after the shared-index change; the user-provided diagnostics show standalone fixtures deliberately use offset zero for their first object.
+- **Rationale:** A complete PDF has a file header before its first indirect object, so production object offsets are positive. The reference validator is also a standalone helper exercised with raw object fragments whose first object starts at byte zero. These are different valid input contracts and now use separate extent-index entry points.
+
 ## Increment 4798 — avoid per-object allocations in PDF boundary validation (2026-12-27)
 
 - [x] Replace per-object `fmt.Sprintf` plus string-to-byte-slice conversion with stack-backed integer formatting for indirect-object headers.
