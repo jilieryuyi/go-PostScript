@@ -32770,8 +32770,8 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Add context-aware object-offset collection and physical-order sorting while preserving context-free compatibility wrappers.
 - [x] Check cancellation periodically during offset collection, sort comparisons, and duplicate-offset validation.
-- [x] Propagate the build context into vector PDF extent indexing and the standalone written-object validation pipeline.
-- [x] Add a deterministic cancellation regression for a large offset table.
+- [x] Propagate the build context into vector PDF extent indexing and both standalone written-object and reference-validation pipelines.
+- [x] Add deterministic cancellation regressions for large object and reference offset tables.
 - [ ] Run gofmt, focused PDF extent/written-object/reference tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; no test or formatting result is claimed for this increment.
 - **Rationale:** The vector builder passed context into downstream object validators, but the shared physical object extent index was still collected and sorted through a context-free helper. Large PDFs could therefore remain busy during a distinct O(n log n) preparation stage after serialization.
