@@ -18806,3 +18806,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added table-driven coverage for 13 combining marks: U+0300, U+0301, U+0302, U+0303, U+0304, U+0306, U+0307, U+0308, U+030A, U+030B, U+030C, U+0327, and U+0328.
 - Verified each supported mark resolves through a decomposed glyph name to the ASCII A bitmap plus the exact expected seven-row mask; unknown marks remain unsupported.
 - Test-only increment; production behavior unchanged. Exact-revision gofmt, focused tests, full suite, and vet remain pending because the connected GitHub editing interface does not execute Go.
+
+## 2026-12-28 — Increment 4959: raster ink integration coverage
+
+- Added `TestRasterDecomposedCombiningMarksPaintVisibleInk` to exercise all 13 supported decomposed marks through `State.Show` and the actual raster surface.
+- Each mark must change rendered pixels relative to plain Helvetica `A` while preserving the base glyph's final text position.
+- This complements Increment 4958's resolver-level mask assertions with end-to-end raster evidence. Exact-revision gofmt, focused tests, full suite, and vet remain pending because the GitHub editing connection has no Go runtime.
