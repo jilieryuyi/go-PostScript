@@ -32989,3 +32989,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** No Go toolchain is available in the connected GitHub editing environment; the user-reported test pass predates this increment.
 - **Rationale:** The CMap serializer converts Go runes into UTF-16BE destinations. Explicit scalar-boundary cases guard against malformed surrogate output and off-by-one errors at the Unicode range limits.
 
+
+
+## Increment 4919 — full Unicode scalar glyph-name regression
+
+- [x] Exercise the Adobe-style `uXXXXX` glyph-name form at U+0000, U+D7FF, U+E000, U+FFFF, U+10000, and U+10FFFF.
+- [x] Verify stylistic suffix handling and underscore-composed multi-scalar names using `u`-form components.
+- [x] Reject surrogate values, out-of-range scalars, malformed hexadecimal names, and undersized names.
+- [ ] Run gofmt, focused graphics glyph-name tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD `a4a5556d015c4631fa16e4c8810ecb541c4c4de3`; this new test has not yet been executed.
+- **Rationale:** The scalar `uXXXXX` convention follows a different parsing path from UTF-16-unit `uniXXXX` names. Boundary and compound-name coverage ensures both glyph-name forms feed identical Unicode sequences into the font Encoding and PDF ToUnicode pipeline.
+
