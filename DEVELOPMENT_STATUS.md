@@ -5191,3 +5191,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added deterministic cancellation regressions for the major long-running validation paths.
 - State: implementation is present on `main`; exact-revision gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending. No test pass is claimed for this HEAD.
 - Next: close the remaining cancellation gap in PDF content-stream tokenization, including inline-image payload scans.
+
+
+## 2026-12-27 — Increment 4872: cancellation-aware PDF content-stream tokenization
+
+- Added pdfContentTokensContext and retained pdfContentTokens as the context-free compatibility wrapper.
+- Added context-aware composite and inline-image scanners. Cancellation is checked periodically while traversing large content streams, nested operands, comments, strings, names, and inline-image payload bytes.
+- Updated buildVectorPagesPDFContext to use the context-aware tokenizer and return the cancellation error with page context.
+- Added a deterministic regression that cancels after tokenization begins and verifies cancellation during a large inline-image payload.
+- Validation on this exact revision remains pending: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./.... No Go test or formatting pass is claimed.
