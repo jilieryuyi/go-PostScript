@@ -1049,5 +1049,14 @@
 - [x] Add a shared raster fixture with fully transparent, half-transparent, and opaque source pixels.
 - [x] Verify PNG round-trips alpha and premultiplied storage correctly, including zero RGB for fully transparent pixels.
 - [x] Verify JPEG output is fully opaque and composites each alpha level over the default white backdrop within a lossy-encoding tolerance.
-- [ ] Run the focused raster alpha regression and `go test ./... -json -timeout=300s` on the exact revision containing these assertions.
-- **Status: CROSS-FORMAT ALPHA REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `e156e825855cdcb3f3fdb6567ed5a10ee99ef0a2`, before this comparison test.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `faade2f60ed328cc23e9f3fddc78068fb40aeb4d`, which contains these PNG/JPEG alpha assertions.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5092 — share identical PDF soft masks across distinct images
+
+- [x] Add a multi-page PDF regression with different RGB image payloads but identical dimensions and alpha samples.
+- [x] Verify the color image XObjects remain distinct while both reference the same canonical DeviceGray soft-mask object.
+- [x] Decode the emitted soft-mask stream and verify the shared alpha payload is preserved exactly.
+- [ ] Run the focused PDF soft-mask regression and `go test ./... -json -timeout=300s` on the exact revision containing this assertion.
+- **Status: SOFT-MASK REUSE REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `faade2f60ed328cc23e9f3fddc78068fb40aeb4d`, before this new resource-graph test.
