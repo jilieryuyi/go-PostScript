@@ -1,3 +1,9 @@
+## Increment 5055 — PDF compressed-output cancellation
+
+- `writeCompressedPDFStreamObjectContext` now guards the zlib destination with `pdfContextWriter`, extending context checks to compressed-output writes and finalization rather than checking only incoming sample chunks.
+- Added a deterministic 2 MiB cancellation regression that cancels after the first compressed-output write and verifies no further stream output or PDF terminators are emitted.
+- The user-reported full-suite pass on parent HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e` validates Increment 5054. The current change remains unverified by a Go test run.
+
 ## Increment 5054 — PDF context-writer short-write classification
 
 - Invalid negative and oversized write counts from PDF destinations now wrap `io.ErrShortWrite` with the original diagnostic context.
