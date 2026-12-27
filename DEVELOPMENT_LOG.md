@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4883 validation report
+
+- User reports that `go test ./... -json -timeout=300s` completed with all tests passing on the current `main` revision, including the rotated/non-uniform-CTM `arcto` regression.
+- This is recorded as user-reported full-suite validation; the GitHub editing connection does not provide a local Go runtime, so no independent execution is claimed.
+- The next SVG follow-up will target cancellation responsiveness during large native path serialization, which currently builds path data before the context-aware output writer receives it.
+
 ## 2026-12-27 — Increment 4883: arcto under rotated non-uniform CTM
 
 - Added a VM-level regression that executes `arcto` with translation, non-uniform scaling, and rotation active.
