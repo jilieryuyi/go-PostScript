@@ -597,6 +597,15 @@ func skipPDFInlineImage(content []byte, start int) int {
 			}
 			continue
 		}
+		if content[index] == '/' {
+			// A slash begins a PDF name. Consume the complete name so a name
+			// whose decoded spelling is ID cannot masquerade as the operator.
+			index++
+			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
+				index++
+			}
+			continue
+		}
 		if content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
 			index++
 			continue
@@ -609,7 +618,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			index++
 			continue
 		}
-		if string(content[tokenStart:index]) == "ID" && isBoundary(tokenStart-1) && isBoundary(index) {
+		if string(content[tokenStart:index]) == "ID" && tokenStart > start && isPDFContentWhiteSpace(content[tokenStart-1]) && isBoundary(index) {
 			// ID is followed by one required whitespace separator. CRLF is a
 			// single logical line ending and must be consumed together.
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
