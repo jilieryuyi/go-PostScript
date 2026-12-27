@@ -33020,3 +33020,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Keep malformed `u123`, invalid hexadecimal, surrogate, and out-of-range names in the rejection matrix.
 - [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: TEST EXPECTATIONS CORRECTED / VALIDATION PENDING.** The reported failure was caused by incorrectly classifying two valid names as invalid; no decoder behavior change was required.
+
+
+## Increment 4922 — cross-check scalar and sequence glyph APIs
+
+- [x] Extend the full-scalar glyph-name regression to verify `GlyphNameUnicode` agrees with `GlyphNameUnicodeSequence` for every single-scalar case, including `u1234` and the literal glyph name `u`.
+- [x] Verify the scalar-only API rejects names that decode to multiple Unicode scalars.
+- [ ] Run focused graphics tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: API-CONSISTENCY REGRESSION COMMITTED / VALIDATION PENDING.** No production behavior was changed; this adds direct coverage of the scalar-versus-sequence API contract.
