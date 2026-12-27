@@ -1165,7 +1165,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				}
 				if depth == 1 && arrayDepth == 0 {
 					if expectingKey {
-						if string(body[start:index]) == key {
+						if decoded, valid := decodePDFName(body[start:index]); valid && string(decoded) == key {
 							count++
 						}
 						expectingKey = false
@@ -1189,21 +1189,20 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return count
 	}
 	findPDFDictionaryKey := func(body []byte, key string) int {
-		marker := []byte("/" + key)
-		for searchFrom := 0; searchFrom <= len(body)-len(marker); {
-			candidate := bytes.Index(body[searchFrom:], marker)
-			if candidate < 0 {
-				return -1
+		for candidate := 0; candidate < len(body); candidate++ {
+			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) ||
+				!isPDFSyntaxPosition(body, candidate) {
+				continue
 			}
-			candidate += searchFrom
-			end := candidate + len(marker)
-			if (candidate == 0 || isPDFDelimiter(body[candidate-1])) &&
-				(end == len(body) || isPDFDelimiter(body[end])) &&
-				isPDFSyntaxPosition(body, candidate) &&
+			end := candidate + 1
+			for end < len(body) && !isPDFDelimiter(body[end]) {
+				end++
+			}
+			decoded, valid := decodePDFName(body[candidate+1:end])
+			if valid && string(decoded) == key &&
 				countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
 				return candidate
 			}
-			searchFrom = candidate + 1
 		}
 		return -1
 	}
@@ -1211,18 +1210,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
 	pdfDictionaryEntryMatches := func(body []byte, key string, expected []string) bool {
-		marker := []byte("/" + key)
-		for searchFrom := 0; searchFrom <= len(body)-len(marker); {
-			candidate := bytes.Index(body[searchFrom:], marker)
-			if candidate < 0 {
-				return false
+		candidate := findPDFDictionaryKey(body, key)
+		if candidate >= 0 {
+			end := candidate + 1
+			for end < len(body) && !isPDFDelimiter(body[end]) {
+				end++
 			}
-			candidate += searchFrom
-			end := candidate + len(marker)
-			leftBoundary := candidate == 0 || isPDFDelimiter(body[candidate-1])
-			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
-			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, candidate) &&
-				countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
+			{
 				position := skipPDFTrivia(body, end, len(body))
 				for _, want := range expected {
 					if position >= len(body) {
@@ -1239,32 +1233,33 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 							position++
 						}
 					}
-					if string(body[start:position]) != want {
+					actual := body[start:position]
+					if len(actual) > 0 && actual[0] == '/' {
+						decoded, valid := decodePDFName(actual[1:])
+						if !valid || "/"+string(decoded) != want {
+							return false
+						}
+					} else if string(actual) != want {
 						return false
 					}
 					position = skipPDFTrivia(body, position, len(body))
 				}
 				return true
 			}
-			searchFrom = candidate + 1
 		}
 		return false
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
-		lengthMarker := []byte("/Length")
-		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
-			candidate := bytes.Index(body[searchFrom:], lengthMarker)
-			if candidate < 0 { return 0, false }
-			candidate += searchFrom
-			keyEnd := candidate + len(lengthMarker)
-			if keyEnd < len(body) && isPDFDelimiter(body[keyEnd]) && isPDFSyntaxPosition(body, candidate) &&
-				countPDFDictionaryKeys(body[:keyEnd], "Length") == countPDFDictionaryKeys(body[:candidate], "Length")+1 {
-				valueStart := skipPDFTrivia(body, keyEnd, len(body))
-				if valueStart < len(body) { return valueStart, true }
-			}
-			searchFrom = candidate + 1
+		candidate := findPDFDictionaryKey(body, "Length")
+		if candidate < 0 {
+			return 0, false
 		}
-		return 0, false
+		keyEnd := candidate + 1
+		for keyEnd < len(body) && !isPDFDelimiter(body[keyEnd]) {
+			keyEnd++
+		}
+		valueStart := skipPDFTrivia(body, keyEnd, len(body))
+		return valueStart, valueStart < len(body)
 	}
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
@@ -2194,6 +2189,27 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 
 func isPDFHexDigit(value byte) bool {
 	return value >= '0' && value <= '9' || value >= 'A' && value <= 'F' || value >= 'a' && value <= 'f'
+}
+
+func decodePDFName(raw []byte) ([]byte, bool) {
+	decoded := make([]byte, 0, len(raw))
+	for index := 0; index < len(raw); index++ {
+		if raw[index] != '#' {
+			decoded = append(decoded, raw[index])
+			continue
+		}
+		if index+2 >= len(raw) || !isPDFHexDigit(raw[index+1]) || !isPDFHexDigit(raw[index+2]) {
+			return nil, false
+		}
+		hexValue := func(value byte) byte {
+			if value >= '0' && value <= '9' { return value - '0' }
+			if value >= 'a' && value <= 'f' { return value - 'a' + 10 }
+			return value - 'A' + 10
+		}
+		decoded = append(decoded, hexValue(raw[index+1])<<4|hexValue(raw[index+2]))
+		index += 2
+	}
+	return decoded, true
 }
 
 func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
