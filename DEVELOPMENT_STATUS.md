@@ -5452,3 +5452,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Update README with the public API names.
 - [ ] Run gofmt, focused tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4912 — remove unused Reader import
+
+- [x] Fix the reported package compilation failure by removing the unused `context` import from `render/reader.go`; cancellation checks use the existing `Options.Context` field and require no direct package reference.
+- [x] Confirm the updated file no longer contains an unused import declaration.
+- [ ] Re-run `go test ./... -json -timeout=300s` on commit `881aeb2e` and inspect any subsequent compiler/test failures.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The user-provided failure was a compile-time unused-import error. No passing test result is claimed for the fixed revision.
