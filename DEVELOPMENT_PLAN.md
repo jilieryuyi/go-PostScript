@@ -1005,3 +1005,14 @@
 - [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: CROSS-BACKEND REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner reports the parent revision's full suite passes; this new regression has not yet been executed in a local Go workspace.
+
+
+## Increment 5087 — validate affine image orientation across SVG and PDF
+
+- [x] Add table-driven EPS fixtures for a quarter-turn rotation, horizontal reflection, positive-determinant rotated shear, and negative-determinant shear.
+- [x] Parse SVG image elements structurally and verify the source remains a 3×2 image with finite affine matrix values.
+- [x] Verify each transform's orientation using the SVG image-matrix determinant.
+- [x] Compare the complete PDF image placement matrix against SVG converted from downward-positive page coordinates to PDF's upward-positive coordinates, scaling the X/Y basis independently by 3 and 2.
+- [x] Verify the PDF determinant reflects both the page-axis inversion and the 3×2 source-pixel basis.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: AFFINE ORIENTATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The user reported the parent revision's full suite passes; this new regression has not been executed in a local Go workspace.
