@@ -1,3 +1,13 @@
+## Increment 4871 — cancellation-aware PDF structural validation
+
+- [x] Add context-aware object-extent validation while preserving the existing context-free entry points.
+- [x] Propagate context through vector and raster PDF object validation and indirect-reference validation.
+- [x] Poll cancellation while validating object tables, scanning PDF tokens (including long literal strings, hex strings, names, comments, and tokens), traversing object reachability, and validating xref entries.
+- [x] Add deterministic cancellation regressions for object validation, a large reference-token scan, and a large cross-reference table.
+- [ ] Run gofmt, focused PDF structural-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass was on the Increment 4870 baseline, before these Increment 4871 changes.
+- **Rationale:** PDF assembly previously performed object extent checks, lexical reference scans, reachability traversal, and xref serialization checks without observing the renderer context. The context-aware wrappers retain the existing APIs and reject cancellation promptly at bounded checkpoints, including inside long lexical sub-scans.
+
 ## Increment 4870 — propagate cancellation through PDF Flate validation
 
 - [x] Add a context-aware Flate sample decoder while preserving the existing context-free helper.
