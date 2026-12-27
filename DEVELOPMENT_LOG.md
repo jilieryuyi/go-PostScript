@@ -1,3 +1,11 @@
+## Increment 4935 — preserve unknown encoded glyphs through graphics show (2026-12-27)
+
+- Added `TestShowPreservesUnknownEncodedGlyphForVectorBackends` in the existing graphics state test file.
+- The test exercises a Helvetica custom Encoding entry whose glyph name has no Unicode mapping or AFM width.
+- It asserts that `State.Show` succeeds, snapshots the original source byte and Encoding, keeps the text position unchanged for the unknown zero-advance glyph, and does not paint an arbitrary raster fallback.
+- The existing render integration test remains responsible for the backend distinction: PDF preserves source encoding without fabricated Unicode extraction; SVG reports `ErrUnsupportedGlyph` with font/glyph context.
+- **Validation pending:** the connected GitHub editing environment cannot run Go or gofmt; focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` must be run on this exact revision.
+
 ## Increment 4926 — mixed supplementary and combining glyph sequence (2026-12-27)
 
 - Added an EPS end-to-end regression mapping one byte to uniD800DC000301 (U+10000 followed by U+0301) and the next byte to ampersand.
