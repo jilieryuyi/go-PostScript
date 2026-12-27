@@ -669,16 +669,20 @@ func operatorCircularArc(context *ExecutionContext, name string, clockwise bool)
 	}
 	start := math.Mod(startAngle, 360) * (math.Pi / 180)
 	end := math.Mod(endAngle, 360) * (math.Pi / 180)
+	rawSweep := endAngle - startAngle
 	delta := end - start
 	if clockwise {
-		if delta > 0 { delta -= 2 * math.Pi }
+		if rawSweep <= -360 {
+			delta = -2 * math.Pi
+		} else if delta > 0 {
+			delta -= 2 * math.Pi
+		}
+	} else if rawSweep >= 360 {
+		delta = 2 * math.Pi
 	} else if delta < 0 {
 		delta += 2 * math.Pi
 	}
 	segments := int(math.Ceil(math.Abs(delta) / (math.Pi / 2)))
-	if segments == 0 {
-		segments = 0
-	}
 	points := make([][6]float64, segments)
 	for i := 0; i < segments; i++ {
 		a0 := start + delta*float64(i)/float64(segments)

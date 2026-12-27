@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4874: preserve full-revolution arc sweeps
+
+- Corrected angle normalization so a directionally matching sweep of at least 360 degrees emits a full circle rather than collapsing to a zero-length arc.
+- Added clockwise and counterclockwise full-circle tests and assert that each produces four native cubic segments.
+- Validation remains pending on this exact revision: gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+
 ## 2026-12-27 — Increment 4873: native PostScript arc/arcn paths
 
 - Registered `arc` and `arcn` in the standard graphics operator set.

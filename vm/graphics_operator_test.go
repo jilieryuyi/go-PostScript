@@ -86,6 +86,8 @@ func TestGraphicsArcOperatorsAppendNativeCurves(t *testing.T) {
 		{name: "counterclockwise", source: "newpath 10 0 5 0 90 arc currentpoint", wantX: 10, wantY: 5},
 		{name: "clockwise", source: "newpath 10 0 5 0 -90 arcn currentpoint", wantX: 10, wantY: -5},
 		{name: "wrapped counterclockwise", source: "newpath 0 0 2 350 10 arc currentpoint", wantX: 2*math.Cos(10*math.Pi/180), wantY: 2*math.Sin(10*math.Pi/180)},
+		{name: "full counterclockwise revolution", source: "newpath 0 0 2 0 360 arc currentpoint", wantX: 2, wantY: 0},
+		{name: "full clockwise revolution", source: "newpath 0 0 2 0 -360 arcn currentpoint", wantX: 2, wantY: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(32, 32)
@@ -113,6 +115,9 @@ func TestGraphicsArcOperatorsAppendNativeCurves(t *testing.T) {
 			path := state.Path()
 			if len(path) != 1 || len(path[0].Segments) == 0 || path[0].Segments[len(path[0].Segments)-1].Command != graphics.PathSegmentCubic {
 				t.Fatalf("arc path does not retain native cubic segments: %+v", path)
+			}
+			if (tc.name == "full counterclockwise revolution" || tc.name == "full clockwise revolution") && len(path[0].Segments) != 4 {
+				t.Fatalf("full circle emitted %d cubic segments; want 4", len(path[0].Segments))
 			}
 		})
 	}

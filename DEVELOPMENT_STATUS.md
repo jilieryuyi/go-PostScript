@@ -1,4 +1,13 @@
 
+## Increment 4874 — preserve full-revolution arc sweeps
+
+- [x] Distinguish a full 360-degree (or larger, directionally matching) sweep from equal start/end angles after normalization.
+- [x] Emit four cubic segments for a complete revolution in both `arc` and `arcn`.
+- [x] Add full-circle regressions for both sweep directions and assert the four-segment representation.
+- [ ] Run gofmt, focused arc tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go toolchain is available through the GitHub editing connection.
+
+
 ## Increment 4873 — native PostScript arc/arcn path construction
 
 - [x] Register the PostScript `arc` and `arcn` operators.
