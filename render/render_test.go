@@ -32454,7 +32454,7 @@ func TestRenderEPSCharPathCombiningMarksReachRasterAndVectorPaintBackends(t *tes
 	}
 }
 
-func TestPDFUnpremultiplyRGBAUsesNearestRounding(t *testing.T) {
+func TestPDFUnpremultiplyRGBAMatchesNRGBAModel(t *testing.T) {
 	tests := []struct {
 		name       string
 		channel    byte
