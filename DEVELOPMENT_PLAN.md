@@ -1,10 +1,19 @@
+## Increment 5019 — require a structurally terminated page-tree Count value
+
+- [x] Validate `/Count` using the shared PDF token-delimiter and trivia rules.
+- [x] After the integer, skip legal whitespace/comments and require the next dictionary item or the enclosing `>>` terminator; reject stray delimiters and unterminated page-tree dictionaries.
+- [x] Add regressions for legal comments after the count, unexpected closing delimiters, and a missing dictionary terminator.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: STRUCTURAL VALIDATION AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5018 — reject malformed PDF page-tree Count tokens
 
 - [x] Require page-tree `/Count` to contain at least one decimal digit and end at a PDF token delimiter (or the dictionary-body boundary); reject numeric prefixes followed by adjacent names/keywords.
 - [x] Preserve non-negative integer parsing and exact equality with the number of serialized page resources.
 - [x] Add malformed-value regressions for adjacent keyword text, decimal syntax, signed integers, and a name value, alongside the existing incorrect-count and duplicate-key checks.
-- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: VALIDATOR HARDENING AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passed on the preceding HEAD; that result does not validate this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9942da3d7df683eba04794bf464a7c25df8fa98e`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-COUNT TOKEN VALIDATION REVISION; VET PENDING.**
 
 ## Increment 5017 — make CMap entry discovery independent of line-ending spelling
 
