@@ -1,3 +1,9 @@
+## Increment 5053 — SVG context writer byte-count validation
+
+- `svgContextWriter.Write` and `WriteString` now validate underlying writer counts. Invalid negative/oversized counts and short writes without an accompanying error are normalized to `io.ErrShortWrite`.
+- Added table-driven tests covering both `io.Writer` and `io.StringWriter` routes.
+- Parent HEAD `0f8f120d1b196a5f75c3e47cbac5e0a9abd8f335` passed the full suite per user report. The current change remains unverified by a Go test run.
+
 ## Increment 5052 — SVG PNG final-flush cancellation regression
 
 - Added a destination writer that cancels the request context only after it has accepted the entire embedded PNG base64 payload, including the final partial quantum emitted by encoder close.
