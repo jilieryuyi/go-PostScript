@@ -1116,6 +1116,70 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSEvenOddClipHoleAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+newpath
+2 2 moveto
+14 2 lineto
+14 14 lineto
+2 14 lineto
+closepath
+6 6 moveto
+10 6 lineto
+10 10 lineto
+6 10 lineto
+closepath
+eoclip
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for _, point := range []struct {
+		point image.Point
+		want  color.RGBA
+	}{
+		{image.Pt(4, 4), color.RGBA{R: 255, A: 255}},
+		{image.Pt(8, 8), color.RGBA{}},
+		{image.Pt(14, 14), color.RGBA{R: 255, A: 255}},
+		{image.Pt(1, 1), color.RGBA{}},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(point.point.X, point.point.Y)).(color.RGBA)
+		if got != point.want {
+			t.Errorf("PNG pixel at %v = %+v; want %+v", point.point, got, point.want)
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if !strings.Contains(svg.String(), "clip-rule=\"evenodd\"") {
+		t.Fatalf("SVG omitted the even-odd clipping rule: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if !containsString(operators, "W*") {
+		t.Fatalf("PDF omitted the even-odd clipping operator W*: %v", operators)
+	}
+}
+
 func TestRenderEPSNestedRectClipIntersectsAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 16 16
