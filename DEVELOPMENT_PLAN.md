@@ -5283,4 +5283,4 @@
 - [ ] Run both reported failing tests and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
 - **Status: SINGLE-PAGE IMAGE DICTIONARY PREFIX FIX AND MULTI-PAGE STREAM EXPECTATION CORRECTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`; `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
-- **Validation boundary:** The owner-reported failures exposed a missing interpolation dictionary entry and an outdated expected RGB stream count. No tests have been run for the corrective commits.
+- **Validation boundary:** The latest owner-reported failure still prints the pre-correction diagnostic `want opaque and alpha-bearing samples`, while the committed test now expects three RGB streams and prints `want opaque plus both interpolation-specific alpha-bearing image samples`. This indicates the reported test output came from a revision before commit `29fd6fbf`; it does not validate the corrected assertion on current `main`. No tests have been run for the corrective commits.
