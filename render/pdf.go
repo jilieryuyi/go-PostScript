@@ -2699,6 +2699,66 @@ func pdfObjectReferenceExtentsContext(ctx context.Context, offsets []int, limit 
 	return pdfObjectExtentsWithZeroStartContext(ctx, offsets, limit, true)
 }
 
+// sortPDFObjectExtentsContext sorts extents in place using an in-place heap sort.
+// Unlike sort.Slice, this implementation can stop promptly when the caller cancels.
+func sortPDFObjectExtentsContext(ctx context.Context, objects []pdfObjectExtent) error {
+	comparisons := 0
+	less := func(left, right int) (bool, error) {
+		comparisons++
+		if comparisons&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+		}
+		return objects[left].offset < objects[right].offset, nil
+	}
+	siftDown := func(root, end int) error {
+		for {
+			left := root*2 + 1
+			if left >= end {
+				return nil
+			}
+			largest := root
+			isLess, err := less(largest, left)
+			if err != nil {
+				return err
+			}
+			if isLess {
+				largest = left
+			}
+			right := left + 1
+			if right < end {
+				isLess, err = less(largest, right)
+				if err != nil {
+					return err
+				}
+				if isLess {
+					largest = right
+				}
+			}
+			if largest == root {
+				return nil
+			}
+			objects[root], objects[largest] = objects[largest], objects[root]
+			root = largest
+		}
+	}
+
+	for start := len(objects) / 2; start > 0; {
+		start--
+		if err := siftDown(start, len(objects)); err != nil {
+			return err
+		}
+	}
+	for end := len(objects) - 1; end > 0; end-- {
+		objects[0], objects[end] = objects[end], objects[0]
+		if err := siftDown(0, end); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
 	return pdfObjectExtentsWithZeroStartContext(nil, offsets, limit, allowZeroStart)
 }
@@ -2725,20 +2785,13 @@ func pdfObjectExtentsWithZeroStartContext(ctx context.Context, offsets []int, li
 		}
 		objects = append(objects, pdfObjectExtent{number: number, offset: offset})
 	}
-	comparisons := 0
-	var sortErr error
-	sort.Slice(objects, func(i, j int) bool {
-		comparisons++
-		if comparisons&255 == 0 && ctx != nil {
-			if err := ctx.Err(); err != nil {
-				sortErr = err
-				return false
-			}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
 		}
-		return objects[i].offset < objects[j].offset
-	})
-	if sortErr != nil {
-		return nil, sortErr
+	}
+	if err := sortPDFObjectExtentsContext(ctx, objects); err != nil {
+		return nil, err
 	}
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
