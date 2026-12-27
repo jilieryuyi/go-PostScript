@@ -903,7 +903,7 @@
 - [x] Decode PNG/JPEG output and assert that a sample at the enlarged source-pixel boundary contains both red and blue contributions, checking actual raster interpolation rather than encoded-file existence alone.
 - [x] Assert SVG image-rendering intent and PDF image XObject `/Interpolate true` metadata for the same source document.
 - [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
-- **Status: COMPLETED (owner-reported full-suite validation).** This records the reported run, not an independently reproduced result in the GitHub editing session.
+- **Status: COMPLETED (owner-reported full-suite validation on parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`).** This records the reported run, not an independently reproduced result in the GitHub editing session.
 - **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
 
 
@@ -1004,7 +1004,7 @@
 - [x] Verify PDF scales the image's independent X and Y basis vectors by the source width and height respectively; the non-square fixture detects accidental uniform-dimension scaling.
 - [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
 - [x] The project owner reports `go test ./... -json -timeout=300s` passing after the non-square affine geometry and orientation regressions landed.
-- **Status: COMPLETED (owner-reported full-suite validation).** The report validates the current main revision; it is not an independently reproduced run in this GitHub editing session.
+- **Status: COMPLETED (owner-reported full-suite validation).** The reported run covers parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`; it is not an independently reproduced run in this GitHub editing session.
 
 
 ## Increment 5087 — validate affine image orientation across SVG and PDF
