@@ -7993,3 +7993,37 @@ func TestCurrentCMYKColorConvertsFillColor(t *testing.T) {
 		t.Fatalf("nil CMYK = (%g,%g,%g,%g), want (0,0,0,1)",c,m,y,k)
 	}
 }
+
+func TestSetCMYKAndCurrentCMYKColorReflectQuantizedFillColor(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		c, m, y, k float64
+		want [4]float64
+	}{
+		{name: "mixed", c: 0.1, m: 0.2, y: 0.3, k: 0.1, want: [4]float64{0, 0.1111111111111111, 0.2222222222222222, 48.0/255}},
+		{name: "cyan with black", c: 1, k: 0.25, want: [4]float64{1, 0, 0, 0.25}},
+		{name: "process black", c: 0.4, m: 0.6, y: 0.2, k: 1, want: [4]float64{0, 0, 0, 1}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := state.SetCMYK(test.c, test.m, test.y, test.k); err != nil {
+				t.Fatal(err)
+			}
+			c, m, y, k := state.CurrentCMYKColor()
+			got := [4]float64{c, m, y, k}
+			for i := range got {
+				if math.Abs(got[i]-test.want[i]) > 1.0/255+1e-12 {
+					t.Fatalf("CurrentCMYKColor() = %v, want approximately %v", got, test.want)
+				}
+			}
+		})
+	}
+}
