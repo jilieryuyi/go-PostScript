@@ -12462,3 +12462,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Remove the unreferenced local `findPDFToken` closure from `validatePDFResourceObjectTypes`, resolving the reported Go compile error without changing active validation behavior.
 - [ ] Run `gofmt`, focused render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` in a Go-enabled environment.
 - **Status: COMPILE BLOCKER FIXED IN SOURCE / LOCAL VALIDATION PENDING.**
+
+
+## Increment 4817 — repair nested-resource PDF test fixture (2026-12-27)
+
+- [x] Correct the nested /Custom dictionary fixture in TestValidatePDFResourceObjectTypes by closing all three nested dictionaries before the actual page-level /Resources key.
+- [x] Preserve the production validator's top-level dictionary scoping; the reported failure came from malformed test input, not a production regression.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, and full go test ./... -json -timeout=300s.
+- **Status: TEST FIX COMMITTED / VALIDATION PENDING.**
