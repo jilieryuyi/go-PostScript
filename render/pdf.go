@@ -985,6 +985,9 @@ func validatePDFAlphaReferenceTokens(tokens []string) error {
 }
 
 func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error) {
+	if ctx == nil {
+		return bytes.Equal(left, right), nil
+	}
 	if len(left) != len(right) {
 		return false, nil
 	}
