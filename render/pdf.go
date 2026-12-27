@@ -3193,7 +3193,7 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 	}
 	isDelimiter := func(value byte) bool {
 		switch value {
-		case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+		case '(', ')', '<', '>', '[', ']', '/', '%':
 			return true
 		default:
 			return false
