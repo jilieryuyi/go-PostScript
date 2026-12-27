@@ -909,7 +909,6 @@ func hasVisiblePixels(surface *raster.Surface) bool {
 	return false
 }
 
-// RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
 // outputBudgetWriter rejects a write before forwarding it when the complete
 // chunk would exceed the configured output budget.
 type outputBudgetWriter struct {
@@ -948,6 +947,7 @@ func checkOutputBudget(options Options, written *int64, size int) error {
 	return nil
 }
 
+// RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
 func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PNG writer")
