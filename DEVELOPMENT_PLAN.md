@@ -1,3 +1,10 @@
+## Increment 4932 — align remaining font-metrics and SVG helper tests with current contracts
+
+- [x] Replace the stale `Symbol` fixture in `TestStringWidthRejectsFontsWithoutMetrics` with `UnregisteredTestFont`; Symbol is an implemented Core 14 font and its AFM width lookup must succeed.
+- [x] Update all direct `svgTextRuns` tests for its current `([]svgTextRun, error)` signature; assert successful conversions via nil error and unknown glyph rejection via `ErrUnsupportedGlyph`.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: COMPILE-ERROR FIXES COMMITTED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go commands; no passing test result is claimed.
+
 ## Increment 4931 — use a genuinely unsupported font fixture and diagnose SVG glyph failures
 
 - [x] Correct the atomic show-operator regression to use `UnregisteredTestFont`; `Symbol` is a supported Core 14 font and must not be expected to fail AFM metric lookup.
