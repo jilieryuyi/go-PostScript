@@ -3700,3 +3700,60 @@ func TestImageDictionaryPreservesInterpolateForStringAndProcedureSources(t *test
 		})
 	}
 }
+
+func TestSetHSBColorOperatorFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+	}{
+		{name: "red", source: "0 1 1 sethsbcolor", want: color.RGBA{R: 255, A: 255}},
+		{name: "green", source: "0.3333333333333333 1 1 sethsbcolor", want: color.RGBA{G: 255, A: 255}},
+		{name: "blue", source: "0.6666666666666666 1 1 sethsbcolor", want: color.RGBA{B: 255, A: 255}},
+		{name: "gray", source: "0.8 0 0.5 sethsbcolor", want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 2)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source + " 0 0 moveto 1 0 lineto stroke"))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("rendered color = %+v, want %+v", got, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestSetHSBColorRangeCheckPrecedesGraphicsStateLookup(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []psobject.Object{
+		{Kind: psobject.RealKind, Value: 0.0},
+		{Kind: psobject.RealKind, Value: 0.0},
+		{Kind: psobject.RealKind, Value: 1.5},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	registry := NewStandardOperatorRegistry()
+	if err := registry.Execute("sethsbcolor", context); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("sethsbcolor error = %v, want ErrRangeCheck", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack depth = %d, want unchanged 3", context.OperandStack.Len())
+	}
+}
+
