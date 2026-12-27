@@ -34188,6 +34188,29 @@ func TestRenderInterpolatedAffineGrayImagesAcrossBackends(t *testing.T) {
 					opaque, blended)
 			}
 
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, options); err != nil {
+				t.Fatalf("RenderJPEG affine interpolated grayscale image: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode affine interpolated JPEG: %v", err)
+			}
+			var jpegBlended int
+			for y := decodedJPEG.Bounds().Min.Y; y < decodedJPEG.Bounds().Max.Y; y++ {
+				for x := decodedJPEG.Bounds().Min.X; x < decodedJPEG.Bounds().Max.X; x++ {
+					pixel := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
+					if pixel.R > 0 && pixel.R < 255 &&
+						absInt(int(pixel.G)-int(pixel.R)) <= 2 &&
+						absInt(int(pixel.B)-int(pixel.R)) <= 2 {
+						jpegBlended++
+					}
+				}
+			}
+			if jpegBlended == 0 {
+				t.Fatal("affine interpolated JPEG has no intermediate neutral-gray pixels")
+			}
+
 			var svgOutput bytes.Buffer
 			if _, err := RenderSVG(source, &svgOutput, options); err != nil {
 				t.Fatalf("RenderSVG affine interpolated grayscale image: %v", err)
