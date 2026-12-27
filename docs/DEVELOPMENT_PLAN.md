@@ -13500,3 +13500,9 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - The user reported `go test ./... -json -timeout=300s` passed completely on the parent revision (Increment 4963).
 - Increment 4964 adds new Symbol/ZapfDingbats metrics and vector-backend tests after that report; those changes require their own gofmt and test run.
 - **Status: PARENT REVISION TESTS REPORTED PASS / CURRENT INCREMENT VALIDATION PENDING.**
+
+## Next target after Increment 4964
+
+- Add Adobe ZapfDingbats glyph-name-to-Unicode mappings from the authoritative Zapf Dingbats glyph list.
+- Verify PDF ToUnicode extraction and SVG Unicode output for mapped dingbat glyphs; retain raw glyph identity when no mapping exists.
+- Do not infer Unicode from glyph names such as `a1` without an authoritative mapping.
