@@ -224,6 +224,19 @@ func rasterLigatureMask(glyphName string) [7]byte {
 	}
 }
 
+// rasterSpecialGlyphMask returns dedicated compact masks for punctuation whose
+// visual form is poorly represented by a single ASCII fallback character.
+func rasterSpecialGlyphMask(glyphName string) [7]byte {
+	switch glyphName {
+	case "bullet":
+		return [7]byte{0, 0, 0, 0b01110, 0b01110, 0, 0}
+	case "ellipsis":
+		return [7]byte{0, 0, 0, 0, 0, 0b10101, 0}
+	default:
+		return [7]byte{}
+	}
+}
+
 // rasterGlyphCode resolves glyph names supported by the compact bitmap rasterizer.
 // Selected typographic punctuation uses readable ASCII approximations; other
 // Unicode-mappable glyphs use '?' while retaining their names for vector/text extraction.
