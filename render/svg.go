@@ -21,6 +21,7 @@ import (
 // svgOutputBudgetWriter applies the output ceiling while retaining SVG's
 // historical support for writers that make partial progress without errors.
 type svgOutputBudgetWriter struct {
+	ctx context.Context
 	writer io.Writer
 	limit int64
 	written int64
@@ -33,6 +34,9 @@ func (writer *svgOutputBudgetWriter) Write(data []byte) (int, error) {
 	}
 	if writer.err != nil {
 		return 0, writer.err
+	}
+	if writer.ctx != nil {
+		if err := writer.ctx.Err(); err != nil { writer.err = err; return 0, err }
 	}
 	if int64(len(data)) > writer.limit-writer.written {
 		writer.err = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, writer.limit)
@@ -59,6 +63,9 @@ func (writer *svgOutputBudgetWriter) WriteString(value string) (int, error) {
 	}
 	if writer.err != nil {
 		return 0, writer.err
+	}
+	if writer.ctx != nil {
+		if err := writer.ctx.Err(); err != nil { writer.err = err; return 0, err }
 	}
 	if int64(len(value)) > writer.limit-writer.written {
 		writer.err = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, writer.limit)
@@ -133,7 +140,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	scaleX := float64(surfaceWidth) / pageBounds.Width()
 	scaleY := float64(surfaceHeight) / pageBounds.Height()
 	if err := writeSVGDocumentForPageAtScale(
-		svgContextWriter{ctx: options.Context, writer: &svgOutputBudgetWriter{writer: writer, limit: outputLimit(options)}}, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
+		&svgOutputBudgetWriter{ctx: options.Context, writer: writer, limit: outputLimit(options)}, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
 		viewportWidth, viewportHeight, pageBounds, pageBounds,
 	); err != nil {
 		return info, fmt.Errorf("render: write SVG: %w", err)
