@@ -179,12 +179,12 @@ func TestValidatePDFWrittenObjectsWithExtentsRejectsMalformedIndexes(t *testing.
 }
 
 func TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes(t *testing.T) {
-	output := []byte("1 0 obj\\n<< /Next 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	output := []byte("1 0 obj\n<< /Next 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	offsets := []int{
 		0,
-		bytes.Index(output, []byte("1 0 obj\\n")),
-		bytes.Index(output, []byte("2 0 obj\\n")),
-		bytes.Index(output, []byte("3 0 obj\\n")),
+		bytes.Index(output, []byte("1 0 obj\n")),
+		bytes.Index(output, []byte("2 0 obj\n")),
+		bytes.Index(output, []byte("3 0 obj\n")),
 	}
 	valid, err := pdfObjectReferenceExtents(offsets, len(output))
 	if err != nil {
