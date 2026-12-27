@@ -244,6 +244,20 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b11111}
 	case "greaterequal":
 		return [7]byte{0b00010, 0b00100, 0b01000, 0b00100, 0b00010, 0b11111}
+	case "periodcentered":
+		return [7]byte{0, 0, 0b00100, 0, 0, 0, 0}
+	case "guilsinglleft":
+		return [7]byte{0b01000, 0b00100, 0b00010}
+	case "guilsinglright":
+		return [7]byte{0b00010, 0b00100, 0b01000}
+	case "guillemotleft":
+		return [7]byte{0b10100, 0b01010, 0b00101}
+	case "guillemotright":
+		return [7]byte{0b00101, 0b01010, 0b10100}
+	case "dagger":
+		return [7]byte{0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00100, 0b00100}
+	case "daggerdbl":
+		return [7]byte{0b10101, 0b10101, 0b11111, 0b10101, 0b10101, 0b10101, 0b10101}
 	default:
 		return [7]byte{}
 	}
@@ -282,6 +296,14 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '<', true
 	case "greaterequal":
 		return '>', true
+	case "periodcentered":
+		return '.', true
+	case "guilsinglleft", "guillemotleft":
+		return '<', true
+	case "guilsinglright", "guillemotright":
+		return '>', true
+	case "dagger", "daggerdbl":
+		return '+', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
