@@ -13506,3 +13506,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - Add Adobe ZapfDingbats glyph-name-to-Unicode mappings from the authoritative Zapf Dingbats glyph list.
 - Verify PDF ToUnicode extraction and SVG Unicode output for mapped dingbat glyphs; retain raw glyph identity when no mapping exists.
 - Do not infer Unicode from glyph names such as `a1` without an authoritative mapping.
+
+## Increment 4965 — preserve unsupported font metric causes (2026-12-27)
+
+- [x] Trace the two failing SVG/PDF tests through render, VM execution, and the PostScript graphics operators.
+- [x] Preserve both the PostScript `invalidfont` classification and the original `graphics.ErrUnsupportedFontMetrics` cause for all five text-show operator paths.
+- [x] Add a VM regression test asserting both `errors.Is` classifications and operand/text-operation atomicity.
+- [ ] Run focused VM/render tests and `go test ./... -json -timeout=300s` against the repaired revision.
+- **Status: ROOT CAUSE FIXED AND REGRESSION ADDED / VALIDATION PENDING.**
