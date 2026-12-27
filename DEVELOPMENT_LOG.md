@@ -18849,3 +18849,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added a fallback for standalone combining glyphs at the start of `show`: if there is no preceding advancing glyph, `State.Show` finds the first following glyph with a positive AFM advance and uses its device-space origin and advance as the raster anchor. The mark remains zero-advance and its original encoded byte/text event is preserved.
 - Added `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph`, now table-driven over all 13 supported raster combining marks (grave, acute, circumflex, tilde, macron, breve, dot above, diaeresis, ring, double acute, caron, cedilla, and ogonek). Each case requires changed pixels versus plain `AB` and unchanged final text position.
 - Exact-revision gofmt, focused tests, full suite, and vet have not been executed in this GitHub-only editing session. The user's earlier full-suite pass was on the parent revision, not these new commits.
+
+
+## 2026-12-28 — Increment 4966: implement `awidthshow`
+
+- Added the missing PostScript `awidthshow` operator, combining uniform per-character spacing (`ax`, `ay`) with extra spacing after a selected byte code (`wx`, `wy`).
+- Implemented `graphics.State.AWidthShow` with CTM-aware displacement, independent glyph operations, full-run validation before painting, and finite cumulative-position checks.
+- Registered VM operand handling in PLRM order `wx wy charcode ax ay string`; operands are consumed only after graphics state accepts the full operation.
+- Added graphics and VM tests for `ABA`, checking all glyph origins and final text position, plus VM stack preservation for type errors.
+- Formatting, focused tests, full suite, and vet remain pending on this exact revision; no execution result is claimed.
