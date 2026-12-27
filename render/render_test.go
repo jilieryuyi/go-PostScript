@@ -29540,6 +29540,30 @@ func TestBuildVectorPagesPDFSharesToUnicodeStreamsAcrossDistinctFonts(t *testing
 	if err := validatePDFObjectReferences(pdf, offsets, xrefOffset); err != nil {
 		t.Fatalf("validate shared-CMap PDF indirect references: %v", err)
 	}
+
+	// The shared stream has one physical definition and its xref entry points
+	// at that exact object header, rather than merely sharing a dictionary ref.
+	cmapHeader := []byte(fmt.Sprintf("%d 0 obj\\n", firstCMap))
+	cmapOffset := bytes.Index(pdf, cmapHeader)
+	if cmapOffset < 0 || offsets[firstCMap] != cmapOffset {
+		t.Fatalf("shared CMap xref offset = %d, physical header offset = %d", offsets[firstCMap], cmapOffset)
+	}
+	if got := bytes.Count(pdf, cmapHeader); got != 1 {
+		t.Fatalf("shared CMap object %d has %d physical definitions; want exactly one", firstCMap, got)
+	}
+
+	// A corrupted xref entry for the shared object must be rejected even
+	// though the ToUnicode dictionaries still contain valid shared references.
+	mutatedXRef := append([]byte(nil), pdf...)
+	entry := []byte(fmt.Sprintf("%010d 00000 n \\n", offsets[firstCMap]))
+	entryOffset := bytes.Index(mutatedXRef[xrefOffset:], entry)
+	if entryOffset < 0 {
+		t.Fatalf("shared CMap object %d has no matching xref entry", firstCMap)
+	}
+	mutatedXRef[xrefOffset+entryOffset] = '9'
+	if err := validatePDFCrossReference(mutatedXRef, offsets, xrefOffset); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("corrupted shared-CMap xref entry error = %v; want ErrInvalidOptions", err)
+	}
 }
 
 func TestBuildVectorPagesPDFDoesNotShareDifferentToUnicodeStreamsAcrossFonts(t *testing.T) {
