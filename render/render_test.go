@@ -35523,3 +35523,60 @@ func TestRenderRotatedMakeFontTextPreservesRasterGeometryAcrossPNGAndJPEG(t *tes
 		t.Fatalf("PNG ink bounds %v and JPEG ink bounds %v diverge by more than JPEG tolerance", pngBounds, jpegBounds)
 	}
 }
+
+
+func TestRenderMirroredMakeFontTextMirrorsRasterGlyphPixels(t *testing.T) {
+	render := func(transform string) image.Image {
+		t.Helper()
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 60\n" +
+			"/Helvetica findfont [14 0 0 14 0 0] makefont setfont\n" +
+			transform + " concat\n10 10 moveto (F) show\n%%EOF\n")
+		var output bytes.Buffer
+		if _, err := RenderPNG(source, &output, Options{Width: 100, Height: 60}); err != nil {
+			t.Fatalf("RenderPNG transform %q: %v", transform, err)
+		}
+		decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+		if err != nil {
+			t.Fatalf("decode mirrored-font PNG: %v", err)
+		}
+		return decoded
+	}
+
+	normal := render("1 0 0 1 20 20")
+	mirrored := render("-1 0 0 1 80 20")
+	inkBounds := func(img image.Image) image.Rectangle {
+		bounds := img.Bounds()
+		minX, minY := bounds.Max.X, bounds.Max.Y
+		maxX, maxY := bounds.Min.X-1, bounds.Min.Y-1
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				if color.RGBAModel.Convert(img.At(x, y)).(color.RGBA).A == 0 {
+					continue
+				}
+				minX, minY = min(minX, x), min(minY, y)
+				maxX, maxY = max(maxX, x), max(maxY, y)
+			}
+		}
+		if maxX < minX || maxY < minY {
+			return image.Rectangle{}
+		}
+		return image.Rect(minX, minY, maxX+1, maxY+1)
+	}
+	normalBounds, mirroredBounds := inkBounds(normal), inkBounds(mirrored)
+	if normalBounds.Empty() || mirroredBounds.Empty() {
+		t.Fatalf("normal/mirrored glyph bounds are empty: normal=%v mirrored=%v", normalBounds, mirroredBounds)
+	}
+	if normalBounds.Dx() != mirroredBounds.Dx() || normalBounds.Dy() != mirroredBounds.Dy() {
+		t.Fatalf("mirrored glyph dimensions differ: normal=%v mirrored=%v", normalBounds, mirroredBounds)
+	}
+	for y := 0; y < normalBounds.Dy(); y++ {
+		for x := 0; x < normalBounds.Dx(); x++ {
+			normalInk := color.RGBAModel.Convert(normal.At(normalBounds.Min.X+x, normalBounds.Min.Y+y)).(color.RGBA).A != 0
+			mirroredInk := color.RGBAModel.Convert(mirrored.At(mirroredBounds.Max.X-1-x, mirroredBounds.Min.Y+y)).(color.RGBA).A != 0
+			if normalInk != mirroredInk {
+				t.Fatalf("mirrored glyph pixel mismatch at local (%d,%d): normal=%t mirrored-reflected=%t; bounds normal=%v mirrored=%v",
+					x, y, normalInk, mirroredInk, normalBounds, mirroredBounds)
+			}
+		}
+	}
+}
