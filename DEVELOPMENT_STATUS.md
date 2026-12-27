@@ -6595,3 +6595,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Compact decimal formatting is needed only for the four linear matrix components (for example `0.00275` and `-0.0059375`). Text origins must retain the established fixed-nine-decimal representation (for example `14.004000000`, `25.000000000`), which is asserted by zero-advance Unicode glyph spacing tests. Updated the call site accordingly: `svgFormatTextFloat` for A/B/-C/-D and `svgFormatFloat` for origin X/Y.
 - This also keeps the lossless sub-nanounit formatter behavior for matrix components while avoiding unintended formatting changes to text positions.
 - Production fix committed as `fac511ee5587266cf02073923a5a6c35650e9767`. Tests have not been run in this environment; full-suite validation on this exact revision remains pending.
+
+
+## 2026-12-28 — Correct backend-specific text matrix bases and origin precision
+
+- The latest 44-failure run exposed that SVG and PDF need distinct affine basis conversions; sharing the same component signs across backends is incorrect. SVG now serializes the stored text operation as `[A, -B, -C, -D]`, matching the SVG test's expected CTM × FontMatrix and sheared-font matrices. PDF now serializes `[A, -B, C, -D]`, matching its PDF text-space convention and the explicit cross-backend regression assertions.
+- The zero-advance `xyshow` regressions also showed that text origins must not use the compact matrix formatter. Added `svgFormatTextOriginFloat`: ordinary values keep exactly nine decimal places, exact signed zero is normalized to `0.000000000`, and values that cannot round-trip at nine decimals retain their shortest exact decimal representation.
+- Matrix components continue using `svgFormatTextFloat` so concise fractions and sub-nanounit precision are retained. These changes are isolated to text serialization; source glyph bytes and VM text positioning are unchanged.
+- Production commits: SVG `dd23ac7d523528a1728b8b7ae0e931edecb8b8c7`; PDF `80dd21e0a7f658f7d19a8d9826e6ce6f0920a129`. No Go tests were run in this environment; the updated full suite must be validated by the user.
