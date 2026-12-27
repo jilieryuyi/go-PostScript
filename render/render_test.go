@@ -12312,6 +12312,18 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(escapedDuplicateImageWidth, escapedDuplicateImageWidthOffsets, resources, len(escapedDuplicateImageWidth)); err == nil {
 		t.Fatal("PDF name-escaped duplicate image width keys were accepted")
 	}
+	invalidEscapedImageWidth, invalidEscapedImageWidthOffsets := mutateObjectDictionary(
+		7, "/Width 1 /Height 1", "/W#6Gdth 1 /Height 1",
+	)
+	if err := validatePDFResourceObjectTypes(invalidEscapedImageWidth, invalidEscapedImageWidthOffsets, resources, len(invalidEscapedImageWidth)); err == nil {
+		t.Fatal("image width dictionary key with an invalid hexadecimal name escape was accepted")
+	}
+	truncatedEscapedImageWidth, truncatedEscapedImageWidthOffsets := mutateObjectDictionary(
+		7, "/Width 1 /Height 1", "/W#6 1 /Height 1",
+	)
+	if err := validatePDFResourceObjectTypes(truncatedEscapedImageWidth, truncatedEscapedImageWidthOffsets, resources, len(truncatedEscapedImageWidth)); err == nil {
+		t.Fatal("image width dictionary key with a truncated hexadecimal name escape was accepted")
+	}
 	badImageColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceRGB /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), 1)
 	if err := validatePDFResourceObjectTypes(badImageColorSpace, objectOffsets, resources, len(badImageColorSpace)); err == nil {
 		t.Fatal("image color space that differs from the declared resource was accepted")
