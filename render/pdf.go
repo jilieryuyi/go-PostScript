@@ -3999,6 +3999,14 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	if err := compressor.Close(); err != nil {
 		return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
 	}
+	// The final zlib write can itself trigger cancellation after the
+	// destination accepted its last checksum bytes. Do not finalize the PDF
+	// object merely because the compressor's Close returned nil.
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	compressedLength := output.Len() - streamOffset
 	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
 	if len(lengthText) != lengthWidth {
@@ -4120,6 +4128,14 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutput
 	}
 	if err := compressor.Close(); err != nil {
 		return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
+	}
+	// The final zlib write can itself trigger cancellation after the
+	// destination accepted its last checksum bytes. Do not finalize the PDF
+	// object merely because the compressor's Close returned nil.
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	compressedLength := output.Len() - streamOffset
 	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
