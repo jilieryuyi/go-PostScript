@@ -17,6 +17,15 @@ type emptyReader struct{}
 
 func (emptyReader) Read([]byte) (int, error) { return 0, nil }
 
+type countingReader struct {
+	reads int
+}
+
+func (r *countingReader) Read([]byte) (int, error) {
+	r.reads++
+	return 0, io.EOF
+}
+
 type cancelingReader struct {
 	cancel context.CancelFunc
 	data   []byte
@@ -254,5 +263,76 @@ func TestReaderPageSelectionRejectsInvalidSelectorBeforeRendering(t *testing.T) 
 	_, err = RenderPNGPagesEachReader(bytes.NewReader(source), Options{}, nil)
 	if err == nil {
 		t.Fatal("RenderPNGPagesEachReader accepted nil callback")
+	}
+}
+
+func TestReaderPageSelectionValidatesArgumentsBeforeReading(t *testing.T) {
+	newReader := func() *countingReader { return &countingReader{} }
+
+	tests := []struct {
+		name string
+		call func(*countingReader) error
+	}{
+		{
+			name: "PNG invalid selector",
+			call: func(r *countingReader) error {
+				_, _, err := RenderPNGPageSelectionReader(r, Options{}, "0")
+				return err
+			},
+		},
+		{
+			name: "JPEG invalid selector",
+			call: func(r *countingReader) error {
+				_, _, err := RenderJPEGPageSelectionReader(r, 85, nil, Options{}, "1-2-3")
+				return err
+			},
+		},
+		{
+			name: "SVG invalid selector",
+			call: func(r *countingReader) error {
+				_, _, err := RenderSVGPageSelectionReader(r, Options{}, "1,,2")
+				return err
+			},
+			},
+		{
+			name: "JPEG invalid quality",
+			call: func(r *countingReader) error {
+				_, _, err := RenderJPEGPageSelectionReader(r, 0, nil, Options{}, "1")
+				return err
+			},
+		},
+		{
+			name: "PNG nil callback",
+			call: func(r *countingReader) error {
+				_, err := RenderPNGPageSelectionEachReader(r, Options{}, "1", nil)
+				return err
+			},
+		},
+		{
+			name: "JPEG invalid quality before nil callback",
+			call: func(r *countingReader) error {
+				_, err := RenderJPEGPageSelectionEachReader(r, 101, nil, Options{}, "1", nil)
+				return err
+			},
+		},
+		{
+			name: "JPEG nil callback",
+			call: func(r *countingReader) error {
+				_, err := RenderJPEGPageSelectionEachReader(r, 85, nil, Options{}, "1", nil)
+				return err
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			reader := newReader()
+			if err := test.call(reader); err == nil {
+				t.Fatal("expected invalid argument error")
+			}
+			if reader.reads != 0 {
+				t.Fatalf("reader was consumed %d times for invalid arguments, want 0", reader.reads)
+			}
+		})
 	}
 }
