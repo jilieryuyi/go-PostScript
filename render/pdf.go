@@ -438,9 +438,18 @@ func decodePDFFlateSamplesContext(ctx context.Context, compressedData []byte, ex
 }
 
 func validatePDFImageResources(images []pdfImageResource) error {
+	return validatePDFImageResourcesContext(nil, images)
+}
+
+func validatePDFImageResourcesContext(ctx context.Context, images []pdfImageResource) error {
 	seenNames := make(map[string]struct{}, len(images))
 	maxInt := int64(^uint(0) >> 1)
-	for _, image := range images {
+	for index, image := range images {
+		if index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if !validPDFImageResourceName(image.Name) || image.Width <= 0 || image.Height <= 0 {
 			return fmt.Errorf("invalid name or dimensions for image %q (%dx%d): %w", image.Name, image.Width, image.Height, ErrInvalidOptions)
 		}
@@ -3275,7 +3284,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	fontNames := make([]string, 0)
 	for pageIndex, page := range pages {
 		if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
-		if err := validatePDFImageResources(page.images); err != nil {
+		if err := validatePDFImageResourcesContext(ctx, page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
 		}
 		// Tokenize the content stream once. Image, font, and alpha validation
