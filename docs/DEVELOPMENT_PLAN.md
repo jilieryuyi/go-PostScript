@@ -13540,3 +13540,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Preserve the AFM-derived advance and encoded source byte for PDF font/glyph identity.
 - [ ] Re-run focused render/graphics/VM tests and the full suite on the exact main revision.
 - **Status: ROOT CAUSE FIXED / VALIDATION PENDING.**
+
+
+## Increment 4969 — preserve ZapfDingbats Unicode across text-spacing operators (2026-12-28)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the pre-change `main` baseline.
+- [x] Add a table-driven EPS integration regression for `show`, `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using the built-in ZapfDingbats `a1` glyph.
+- [x] Verify SVG retains the ZapfDingbats font identity and U+2701 text, while PDF retains the ZapfDingbats base font, source glyph name, and exact ToUnicode mapping.
+- [ ] Run `gofmt`, the focused ZapfDingbats regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The reported full-suite pass applies to the parent revision; this GitHub editing environment does not provide a local Go checkout/runtime, so the new test has not been executed here.
+- **Rationale:** The existing ZapfDingbats integration test covers plain `show`, while the generic spacing-operator suite covers unknown glyph preservation. This regression joins those paths and prevents font-specific Unicode extraction from regressing when text advances are supplied by spacing operators.
