@@ -33375,3 +33375,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify every decomposed glyph preserves the base glyph's final text position.
 - [ ] Run gofmt, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
 - **Status: INTEGRATION REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub connection does not execute Go commands.
+
+## Increment 4960 — standalone zero-advance combining-mark rasterization
+
+- [x] Diagnose the render regression: standalone `uni0301`, `uni0308`, and `uni0327` glyphs have zero advance and were deliberately recorded as vector-only events, so raster output omitted them.
+- [x] Paint supported standalone combining marks over the preceding glyph cell without changing text advance or the original vector text event.
+- [x] Match the existing compact accent-mask row sampling, including the top-row merge used by acute/diaeresis and the lower rows used by cedilla/ogonek.
+- [x] Add graphics-level raster tests for acute, diaeresis, and cedilla, checking visible pixels and unchanged final text position.
+- [ ] Run gofmt, the focused regression tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the fix.
+- **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.**
