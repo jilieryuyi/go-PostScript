@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4802: harden PDF reference extent scanning
+
+- Added preflight validation to `validatePDFObjectReferencesWithExtents` before its byte slicing and per-object reference-array indexing.
+- Validates object-number bounds, offset bounds against both the xref boundary and output, exact offset-table correspondence, and strict physical ordering.
+- Unlike complete-PDF object-body validation, preserves zero-based offsets for standalone reference fragments.
+- Added regressions for malformed extent indexes and a valid zero-based reachable reference graph.
+- User confirmed the full Go test suite passed on the previous revision. This increment itself remains unverified until the focused and full tests run on its HEAD.
+
 ## 2026-12-27 — Increment 4801: fail closed on malformed precomputed PDF extents
 
 - Hardened `validatePDFWrittenObjectsWithExtents` with a preflight pass before any PDF slicing.
