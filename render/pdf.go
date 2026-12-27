@@ -2801,7 +2801,9 @@ func writeCompressedPDFStreamObjectFromWriter(output *bytes.Buffer, offsets []in
 func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
 	const lengthWidth = 20
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return err }
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	if output == nil || number <= 0 || number >= len(offsets) || writeSamples == nil {
 		return ErrInvalidOptions
@@ -2845,12 +2847,16 @@ func writeCompressedPDFRasterImageObjectContext(ctx context.Context, output *byt
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			if ctx != nil {
-				if err := ctx.Err(); err != nil { return err }
+				if err := ctx.Err(); err != nil {
+					return err
+				}
 			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
 			for x := 0; x < bounds.Dx(); x++ {
 				if ctx != nil && x > 0 && x%4096 == 0 {
-					if err := ctx.Err(); err != nil { return err }
+					if err := ctx.Err(); err != nil {
+						return err
+					}
 				}
 				offset := rowOffset + x*4
 				red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
@@ -2877,12 +2883,16 @@ func writeCompressedPDFRasterAlphaObjectContext(ctx context.Context, output *byt
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			if ctx != nil {
-				if err := ctx.Err(); err != nil { return err }
+				if err := ctx.Err(); err != nil {
+					return err
+				}
 			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
 			for x := 0; x < bounds.Dx(); x++ {
 				if ctx != nil && x > 0 && x%4096 == 0 {
-					if err := ctx.Err(); err != nil { return err }
+					if err := ctx.Err(); err != nil {
+						return err
+					}
 				}
 				row[x] = pixels.Pix[rowOffset+x*4+3]
 			}
@@ -2903,7 +2913,9 @@ func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number 
 func writeCompressedPDFStreamObjectContext(ctx context.Context, output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
 	const lengthWidth = 20
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return err }
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	if output == nil || number <= 0 || number >= len(offsets) {
 		return ErrInvalidOptions
@@ -2976,7 +2988,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 
 func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 	}
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -3510,7 +3524,9 @@ func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 
 func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]byte, []byte, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, nil, err
+		}
 	}
 	if !validPDFRGBAPixelBuffer(pixels) {
 		return nil, nil, ErrInvalidOptions
@@ -3527,12 +3543,16 @@ func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]by
 	rgbOffset, alphaOffset := 0, 0
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, nil, err }
+			if err := ctx.Err(); err != nil {
+				return nil, nil, err
+			}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			if ctx != nil && column > 0 && column%4096 == 0 {
-				if err := ctx.Err(); err != nil { return nil, nil, err }
+				if err := ctx.Err(); err != nil {
+					return nil, nil, err
+				}
 			}
 			offset := rowOffset + column*4
 			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
@@ -3575,7 +3595,9 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 
 func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 	}
 	if len(surfaces) == 0 || !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, ErrInvalidOptions
@@ -3595,7 +3617,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	sharedSoftMasks := make(map[[32]byte]int, len(surfaces))
 	for i, surface := range surfaces {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, err }
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		if surface == nil || surface.RGBA() == nil || surface.Bounds().Empty() {
 			return nil, ErrInvalidOptions
@@ -3612,10 +3636,14 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	}
 	for i, surface := range surfaces {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, err }
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, surface.RGBA(), graphics.ImageColorSpaceRGB)
-		if digestErr != nil { return nil, fmt.Errorf("render: inspect PDF raster page %d digest: %w", i+1, digestErr) }
+		if digestErr != nil {
+			return nil, fmt.Errorf("render: inspect PDF raster page %d digest: %w", i+1, digestErr)
+		}
 		pages[i].imageDigest = digest
 		if resource, ok := resourceObjects[digest]; ok {
 			pages[i].imageObject = resource.imageObject
@@ -3627,7 +3655,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		nextObject++
 		if hasTransparency {
 			alphaDigest, ok, alphaErr := pdfImagePixelsAlphaDigestContext(ctx, surface.RGBA())
-			if alphaErr != nil { return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, alphaErr) }
+			if alphaErr != nil {
+				return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, alphaErr)
+			}
 			if !ok {
 				return nil, fmt.Errorf("render: inspect PDF raster page %d alpha: %w", i+1, ErrInvalidOptions)
 			}
@@ -3650,7 +3680,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
 	for index, page := range pages {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, err }
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		rgbSamples, alphaSamples, sampleErr := pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
 		if sampleErr != nil {
@@ -3704,7 +3736,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	writtenSoftMaskObjects := make(map[int]struct{}, len(sharedSoftMasks))
 	for index, page := range pages {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, err }
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
 		}
 		content := fmt.Sprintf("q\n%s 0 0 %s 0 0 cm\n/Im%d Do\nQ\n", pdfFormatPreciseNumber(pageWidth), pdfFormatPreciseNumber(pageHeight), index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
@@ -3861,7 +3895,9 @@ func pdfImagePixelsAlphaDigest(pixels *image.RGBA) ([32]byte, bool) {
 
 func pdfImagePixelsAlphaDigestContext(ctx context.Context, pixels *image.RGBA) ([32]byte, bool, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+		if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
 	}
 	if !validPDFRGBAPixelBuffer(pixels) {
 		return [32]byte{}, false, ErrInvalidOptions
@@ -3870,12 +3906,16 @@ func pdfImagePixelsAlphaDigestContext(ctx context.Context, pixels *image.RGBA) (
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y && !hasAlpha; y++ {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+			if err := ctx.Err(); err != nil {
+				return [32]byte{}, false, err
+			}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for x := 0; x < bounds.Dx(); x++ {
 			if ctx != nil && x > 0 && x%4096 == 0 {
-				if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+				if err := ctx.Err(); err != nil {
+					return [32]byte{}, false, err
+				}
 			}
 			if pixels.Pix[rowOffset+x*4+3] != 255 {
 				hasAlpha = true
@@ -3890,12 +3930,16 @@ func pdfImagePixelsAlphaDigestContext(ctx context.Context, pixels *image.RGBA) (
 	row := make([]byte, bounds.Dx())
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+			if err := ctx.Err(); err != nil {
+				return [32]byte{}, false, err
+			}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for x := 0; x < bounds.Dx(); x++ {
 			if ctx != nil && x > 0 && x%4096 == 0 {
-				if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+				if err := ctx.Err(); err != nil {
+					return [32]byte{}, false, err
+				}
 			}
 			row[x] = pixels.Pix[rowOffset+x*4+3]
 		}
