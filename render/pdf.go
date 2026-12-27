@@ -2598,8 +2598,10 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				tokenCount = 0
 				index++
 				for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
-				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
-				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
+				if ctx != nil && index >= nextContextCheck {
+					if err := ctx.Err(); err != nil { return err }
+					nextContextCheck = index + 4096
+				}
 					if body[index] == '#' {
 						if index+2 >= len(body) || !isPDFHexDigit(body[index+1]) || !isPDFHexDigit(body[index+2]) {
 							return fmt.Errorf("object %d contains an invalid hexadecimal escape in a name: %w", number, ErrInvalidOptions)
@@ -2676,6 +2678,10 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 			}
 			tokenStart := index
 			for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
+				if ctx != nil && index >= nextContextCheck {
+					if err := ctx.Err(); err != nil { return err }
+					nextContextCheck = index + 4096
+				}
 				index++
 			}
 			if tokenStart == index {
@@ -2737,7 +2743,8 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 		reachable[object] = true
 		pending = append(pending, references[referenceStarts[object]:referenceEnds[object]]...)
 	}
-	for _, object := range objects {
+	for index, object := range objects {
+		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		if !reachable[object.number] {
 			return fmt.Errorf("render: PDF object %d is unreachable from catalog root: %w", object.number, ErrInvalidOptions)
 		}
