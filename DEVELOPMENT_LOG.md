@@ -1,3 +1,12 @@
+## Increment 4887 — implement PostScript initclip
+
+- [x] Add a graphics-state operation that restores the device's initial clipping region by clearing accumulated clip intersections.
+- [x] Preserve the current path; initclip changes clipping state only.
+- [x] Register the standard VM initclip operator.
+- [x] Add graphics-state and interpreter regressions proving painting is no longer restricted by a prior rectclip.
+- [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go runtime; no test or formatting pass is claimed.
+
 ## 2026-12-27 — Increment 4886: fix arcto regression test compile error
 
 - The user reported a package compile failure in `TestGraphicsArcToOperatorPreservesUserSpaceGeometryUnderRotatedNonUniformCTM`: the test treated the second return from `OperandStack.Peek` as a boolean, although it is an error.
