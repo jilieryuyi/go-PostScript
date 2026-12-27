@@ -1,3 +1,13 @@
+## Increment 4921 — make the parser boundary test name collision-proof
+
+- [x] Re-check the exact reported files on remote `main`: the helper file no longer contains `TestParsePDFReferenceIntegerToken`, and the original declaration had already been removed in Increment 4920.
+- [x] Rename the retained comprehensive table-driven test in `render/render_test.go` to `TestParsePDFReferenceIntegerTokenBoundaries`. This also avoids collision if a consumer's checkout still has the stale helper-file declaration.
+- [x] Verify on remote `main` that the old test name occurs zero times across both files, the new name occurs exactly once, and the helper file remains intact.
+- [x] Record the repeated user compiler report as evidence that their tested source snapshot still contained the stale helper declaration; report predates this defensive rename (parent HEAD `7cdfbfa5cc104e508bbd9eaba5c2931052fc9374`).
+- [ ] Run `gofmt`, `go test ./render -run 'TestParsePDFReferenceIntegerTokenBoundaries|TestPDFObjectExtents|TestValidatePDFObjectReferences' -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: DEFENSIVE RENAME COMMITTED / GO TEST EXECUTION PENDING.** Go commands cannot be executed in the GitHub editing environment.
+- **Diagnosis:** Remote `main` already had zero duplicate declarations after Increment 4920, while the user's repeated diagnostic still reports the old helper-file declaration at line 34. The evidence is consistent with the test runner using an out-of-date checkout or workspace. Renaming the retained test in the other file provides an additional guard if that stale file is still present.
+
 ## Increment 4920 — remove duplicate PDF parser test declaration
 
 - [x] Reproduce the reported package compile failure by inspecting both test source files on `main`.
