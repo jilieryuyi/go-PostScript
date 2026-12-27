@@ -13616,6 +13616,83 @@ func TestBuildVectorPagesPDFReusesOpaqueGrayAndRGBImagesAcrossPages(t *testing.T
 	}
 }
 
+func TestBuildVectorPagesPDFDoesNotReuseIdenticalSamplesAcrossDimensions(t *testing.T) {
+	samples := []byte{17, 34}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Tall Do\n"),
+			images: []pdfImageResource{{
+				Name: "Tall", Width: 1, Height: 2, Gray: append([]byte(nil), samples...),
+				ColorSpace: graphics.ImageColorSpaceGray,
+			}},
+		},
+		{
+			content: []byte("/Wide Do\n"),
+			images: []pdfImageResource{{
+				Name: "Wide", Width: 2, Height: 1, Gray: append([]byte(nil), samples...),
+				ColorSpace: graphics.ImageColorSpaceGray,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with dimension-distinct images: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d XObject %s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	tallObject := imageObject(3, "Tall")
+	wideObject := imageObject(5, "Wide")
+	if tallObject == wideObject {
+		t.Fatalf("1x2 and 2x1 images with identical samples unexpectedly share object %d", tallObject)
+	}
+	tallBody, wideBody := objectBody(tallObject), objectBody(wideObject)
+	for _, check := range []struct {
+		name, body, dimensions string
+	}{
+		{name: "tall", body: tallBody, dimensions: "/Width 1 /Height 2"},
+		{name: "wide", body: wideBody, dimensions: "/Width 2 /Height 1"},
+	} {
+		if !strings.Contains(check.body, check.dimensions) {
+			t.Errorf("%s image object %s does not preserve dimensions %s: %s", check.name, check.dimensions, check.body)
+		}
+	}
+	gray := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(gray) != 2 {
+		t.Fatalf("DeviceGray image streams = %d; want two dimension-distinct images", len(gray))
+	}
+	for index, decoded := range gray {
+		if !bytes.Equal(decoded, samples) {
+			t.Errorf("decoded image %d samples = %v; want %v", index, decoded, samples)
+		}
+	}
+}
+
 func TestBuildVectorPagesPDFDoesNotReuseImagesAcrossColorSpaces(t *testing.T) {
 	pages := []pdfVectorPage{
 		{content: []byte("/Gray Do\n"), images: []pdfImageResource{{
