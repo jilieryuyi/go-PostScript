@@ -11591,6 +11591,11 @@ func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
 		{name: "nested hex opener in dictionary", content: "<< /Label <30<32> >> /Im1 Do"},
 		{name: "unterminated hex string in dictionary", content: "<< /Label <3020 /Im1 Do"},
 		{name: "unterminated literal string in array", content: "[ (unterminated ] /Im1 Do"},
+		{name: "unmatched literal closer in array", content: "[ /Label /Value ) ] /Im1 Do"},
+		{name: "procedure opener in array", content: "[ /Label { /Hidden Do } ] /Im1 Do"},
+		{name: "procedure closer in dictionary", content: "<< /Label /Value } >> /Im1 Do"},
+		{name: "invalid escaped name in array", content: "[ /Bad#G0 ] /Im1 Do"},
+		{name: "invalid escaped name in dictionary", content: "<< /Bad#0G /Value >> /Im1 Do"},
 		{name: "mismatched nested composite closer", content: "[ << /Label /Value ] >> /Im1 Do"},
 		{name: "unclosed nested composite", content: "[ << /Label /Value"},
 	}
