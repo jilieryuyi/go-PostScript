@@ -17,8 +17,8 @@
 
 - [x] Reconcile the RGB-only test's expected bytes with the established PDF unpremultiplication algorithm and Go's `color.NRGBAModel.Convert` behavior.
 - [x] Add a direct standard-library conversion assertion so the test protects compatibility rather than assuming round-to-nearest arithmetic.
-- [ ] Run the focused RGB-only test and full `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- Superseded by Increment 5104, which derives the complete expected RGB plane directly from Go's standard color conversion and passed the owner's full-suite run.
+- **Status: SUPERSEDED.**
 
 ## Increment 5102 — benchmark raster PDF soft-mask reuse
 
