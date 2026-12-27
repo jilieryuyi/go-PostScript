@@ -1,3 +1,14 @@
+## Increment 5051
+
+- Added `TestWriteSVGPNGDataURIPropagatesFinalBase64FlushShortWrites` to force a destination short write only when the base64 encoder flushes its buffered final quantum.
+- The regression requires `io.ErrShortWrite`, exact accepted output length, and no closing quote after the failed data URI.
+- **Validation:** the user reported the complete `go test ./... -json -timeout=300s` suite passed on parent HEAD `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`. The new Increment 5051 test and current HEAD have not been executed in a Go environment.
+
+## Increment 5050 validation
+
+- User reported `go test ./... -json -timeout=300s` passed on exact HEAD `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`, which contains the final SVG PNG base64-flush error regression.
+- This validation does not extend to subsequent commits.
+
 ## Increment 5007
 
 - Added output-limit regression coverage for compressed PDF stream serialization at three boundaries: object header, compressed payload, and endstream terminator.
