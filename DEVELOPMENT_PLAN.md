@@ -1,3 +1,11 @@
+## Increment 5134 — vector backend transformed-font matrix parity
+
+- [x] Render a PostScript program combining `makefont` and a nontrivial CTM to both SVG and PDF.
+- [x] Assert SVG serializes the y-flipped glyph matrix derived from CTM × FontMatrix.
+- [x] Assert PDF text matrix serializes the same PostScript-space affine coefficients and retains the source text bytes.
+- [ ] Run focused render tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5133 — makefont and current transformation composition
 
 - [x] Execute `findfont → makefont → setfont → concat → moveto → show` through the interpreter.
