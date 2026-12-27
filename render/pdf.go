@@ -1278,9 +1278,24 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// or the dictionary close. Without this boundary check, malformed
 		// extra operands (for example, "/Type /Font true") can be accepted
 		// after an otherwise matching prefix.
-		return position < len(body) &&
-			(body[position] == '/' ||
-				position+1 < len(body) && body[position] == '>' && body[position+1] == '>')
+		if position+1 < len(body) && body[position] == '>' && body[position+1] == '>' {
+			return true
+		}
+		if position >= len(body) || body[position] != '/' {
+			return false
+		}
+		// A slash alone is not a valid dictionary key. Require a complete,
+		// non-empty PDF name token so malformed "/ " cannot terminate a value.
+		keyStart := position + 1
+		keyEnd := keyStart
+		for keyEnd < len(body) && !isPDFDelimiter(body[keyEnd]) {
+			keyEnd++
+		}
+		if keyEnd == keyStart {
+			return false
+		}
+		_, validKey := decodePDFName(body[keyStart:keyEnd])
+		return validKey
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
 		return findPDFDictionaryValueStart(body, "Length")
