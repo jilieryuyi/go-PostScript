@@ -13424,3 +13424,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend graphics unit tests and add a PostScript-to-SVG/PDF regression covering 11 mathematical glyphs, including PDF Encoding Differences and ToUnicode mappings.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user previously reported a passing full suite for the parent revision; the new code has not been executed in a Go environment.
+
+
+## Increment 4957 — logical, quantifier, and arrow glyph-name mappings (2026-12-27)
+
+- [x] Add common Adobe glyph names for logical conjunction/disjunction, universal/existential quantifiers, equivalence/identity, and single-/double-headed arrows.
+- [x] Add graphics mapping tests and an end-to-end PostScript regression checking 17 glyphs across SVG text and PDF Encoding Differences/ToUnicode.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4956. This is user-reported validation of the parent revision, not execution of the new Increment 4957 code in this session.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for Increment 4957.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
