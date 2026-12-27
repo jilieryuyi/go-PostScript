@@ -826,6 +826,25 @@ func (s *State) ResetPaintOperations() {
 	s.imageOperations = nil
 }
 
+// GlyphShow paints the glyph selected by its PostScript glyph name,
+// independent of the current font Encoding vector. A private one-byte
+// encoding lets the normal glyph-aware display-list path preserve the exact
+// glyph identity for raster and vector backends without changing the font.
+func (s *State) GlyphShow(glyphName string) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if glyphName == "" {
+		return ErrUnsupportedFontMetrics
+	}
+	font := s.font
+	var encoding [256]string
+	encoding[0] = glyphName
+	s.font = s.font.WithEncoding(encoding)
+	defer func() { s.font = font }()
+	return s.Show([]byte{0})
+}
+
 // Show records text in glyph-aware runs and advances the independent text
 // position. Multi-scalar glyph names are kept as individual operations so
 // vector backends can preserve the source glyph boundary and its exact advance.
