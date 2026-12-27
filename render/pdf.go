@@ -2908,6 +2908,14 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output *bytes.Bu
 	if _, err := (pdfContextWriter{ctx: ctx, writer: compressor}).Write(samples); err != nil {
 		return fmt.Errorf("render: compress PDF stream object %d: %w", number, err)
 	}
+	// A cancellation may arrive after the final bounded sample write. Check
+	// again before zlib writes its trailer so canceled work does not finalize
+	// and publish a complete stream object.
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	if err := compressor.Close(); err != nil {
 		return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
 	}
