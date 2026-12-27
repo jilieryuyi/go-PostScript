@@ -5151,3 +5151,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added tests for resource/operator-like payload bytes, non-terminating EI-prefixed sequences, and unterminated inline images.
 - Increment 4849 source/tests/docs are committed separately; validation of the new commit remains pending: gofmt, focused tests, full go test ./... -json -timeout=300s, and go vet ./....
 - Limitation: EI marker matching in arbitrary binary data is necessarily heuristic unless the inline image's filter and encoded length are decoded.
+
+
+## 2026-12-27 — inline-image dictionary nesting correction (Increment 4850)
+
+- User reports `go test ./... -json -timeout=300s` passes on main at `9d2f788f05108638bde9acaff995ce4447b8fca1`, validating the pre-Increment-4850 baseline.
+- Updated inline-image dictionary scanning so only a top-level bare ID token starts binary data; nested arrays and dictionaries are consumed as balanced composite operands.
+- Added a regression with fake ID/EI markers and resource-like bytes inside a nested array value.
+- Validation of Increment 4850 remains pending on its exact commit; no new test result is claimed.
