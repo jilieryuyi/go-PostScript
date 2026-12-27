@@ -854,7 +854,7 @@ func glyphNameAdvance(fontName, glyphName string) float64 {
 	if sequence, ok := GlyphNameUnicodeSequenceForFont(fontName, glyphName); ok && len(sequence) > 0 {
 		combiningOnly := true
 		for _, scalar := range sequence {
-			if !unicode.Is(unicode.M, scalar) {
+			if !unicode.Is(unicode.Categories["M"], scalar) {
 				combiningOnly = false
 				break
 			}
