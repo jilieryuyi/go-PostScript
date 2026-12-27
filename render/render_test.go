@@ -6,7 +6,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/xml"
+	"hash/adler32"
 	"errors"
 	"fmt"
 	"image"
@@ -30674,6 +30676,71 @@ func (writer *cancelAfterFirstPDFStreamWrite) WriteString(value string) (int, er
 		writer.streamStarted = true
 	}
 	return writer.Buffer.WriteString(value)
+}
+
+type cancelAfterPDFZlibTrailerWriter struct {
+	*pdfOutputBuffer
+	cancel      context.CancelFunc
+	trailer     [4]byte
+	trailerSeen bool
+}
+
+func (writer *cancelAfterPDFZlibTrailerWriter) Write(data []byte) (int, error) {
+	n, err := writer.pdfOutputBuffer.Write(data)
+	if err == nil && bytes.HasSuffix(data, writer.trailer[:]) {
+		writer.trailerSeen = true
+		writer.cancel()
+	}
+	return n, err
+}
+
+func TestCompressedPDFStreamContextChecksCancellationAfterZlibClose(t *testing.T) {
+	tests := []struct {
+		name string
+		write func(context.Context, pdfOutputWriter, []byte) error
+	}{
+		{
+			name: "sample slice",
+			write: func(ctx context.Context, output pdfOutputWriter, samples []byte) error {
+				return writeCompressedPDFStreamObjectContext(ctx, output, make([]int, 2), 1,
+					"<< /Filter /FlateDecode", " >>", samples)
+			},
+		},
+		{
+			name: "stream callback",
+			write: func(ctx context.Context, output pdfOutputWriter, samples []byte) error {
+				return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, make([]int, 2), 1,
+					"<< /Filter /FlateDecode", " >>", func(destination io.Writer) error {
+						_, err := destination.Write(samples)
+						return err
+					})
+			},
+		},
+	}
+	samples := []byte("cancel after the final zlib checksum")
+	var trailer [4]byte
+	binary.BigEndian.PutUint32(trailer[:], adler32.Checksum(samples))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			output := &cancelAfterPDFZlibTrailerWriter{
+				pdfOutputBuffer: &pdfOutputBuffer{},
+				cancel: cancel,
+				trailer: trailer,
+			}
+			err := tt.write(ctx, output, samples)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("compressed PDF stream error = %v; want context.Canceled after final zlib checksum", err)
+			}
+			if !output.trailerSeen {
+				t.Fatal("destination did not observe the final zlib checksum")
+			}
+			if bytes.Contains(output.Bytes(), []byte("endstream")) || bytes.Contains(output.Bytes(), []byte("endobj")) {
+				t.Fatalf("canceled compressed stream was finalized: %q", output.Bytes())
+			}
+		})
+	}
 }
 
 func TestWriteCompressedPDFStreamObjectContextStopsDuringCompressedOutput(t *testing.T) {
