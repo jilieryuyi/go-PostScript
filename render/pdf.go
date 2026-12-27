@@ -155,6 +155,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			return fmt.Errorf("render: page %d has no graphics surface", pageIndex+1)
 		}
 		if !parsedSelection.contains(pageIndex) { return nil }
+		if options.MaxPages > 0 && len(pagesByIndex) >= options.MaxPages {
+			return fmt.Errorf("%w: limit %d", ErrTooManyPages, options.MaxPages)
+		}
 		pageBounds := documentBounds
 		if pageIndex < len(metadata.PageDetails) {
 			if selected, exists := metadata.PageBoundsAt(pageIndex); exists { pageBounds = selected }
@@ -196,6 +199,9 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		finalIndex := deliveredPages
 		deliveredPages++
 		if parsedSelection.contains(finalIndex) {
+			if options.MaxPages > 0 && len(pagesByIndex) >= options.MaxPages {
+				return info, fmt.Errorf("%w: limit %d", ErrTooManyPages, options.MaxPages)
+			}
 			// Reuse the already collected final event slice so the last page is
 			// converted exactly once and its source graph becomes unreachable.
 			pageBounds := documentBounds
