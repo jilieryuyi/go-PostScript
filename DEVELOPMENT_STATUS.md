@@ -1,3 +1,10 @@
+## Increment 5134 — vector backend transformed-font matrix parity (2026-12-28)
+
+- Added a real EPS/PostScript rendering regression that combines `makefont` with a nontrivial `concat` CTM and renders the same text to SVG and PDF.
+- Asserted SVG's y-flipped glyph-space matrix and PDF's PostScript-space text matrix both encode the same CTM × FontMatrix coefficients; also checked glyph/text preservation.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passes for the preceding revision. This newly added test and exact current revision have not yet been independently executed here; focused/full Go tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5133 — makefont and current transformation composition (2026-12-28)
 
 - Added a PostScript integration regression applying `concat` after `makefont`, then recording text through `show`.
