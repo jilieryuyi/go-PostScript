@@ -1,3 +1,10 @@
+## Increment 4866 — cancelable PDF image resource conversion
+
+- Added context-aware scanline checkpoints to PDF vector-image digest calculation, including the transparent-alpha initialization path.
+- Propagated the render context through page event conversion and added checkpoints while materializing the unique image sample planes.
+- Added a deterministic multi-row cancellation regression.
+- Validation pending on this exact revision: gofmt, focused tests, full Go suite, and go vet. The user's latest full-suite pass predates these changes and is not claimed for this revision.
+
 ## 2026-12-27 — Increment 4865: cancellation checkpoint before PDF stream finalization
 
 - Added a final context check after the last bounded sample write and before zlib finalization.
