@@ -5933,3 +5933,31 @@ func TestFlattenPathConvertsNativeCurvesAndPreservesSubpathState(t *testing.T) {
 	if len(after[0].Points)!=len(before[0].Points){t.Fatal("flattening changed already generated raster geometry")}
 }
 
+
+
+func TestRasterGlyphCodeUsesReadablePunctuationApproximations(t *testing.T) {
+	tests := []struct {
+		glyph string
+		want  byte
+	}{
+		{glyph: "endash", want: '-'},
+		{glyph: "emdash", want: '-'},
+		{glyph: "minus", want: '-'},
+		{glyph: "quoteleft", want: '\\''},
+		{glyph: "quoteright", want: '\\''},
+		{glyph: "quotesinglbase", want: '\\''},
+		{glyph: "quotedblleft", want: '"'},
+		{glyph: "quotedblright", want: '"'},
+		{glyph: "quotedblbase", want: '"'},
+		{glyph: "bullet", want: '*'},
+		{glyph: "ellipsis", want: '.'},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			got, ok := rasterGlyphCode(test.glyph)
+			if !ok || got != test.want {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, got, ok, test.want)
+			}
+		})
+	}
+}
