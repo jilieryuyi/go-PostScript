@@ -6867,7 +6867,11 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
             softMaskEntry = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
         }
         imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
-        imageDictionarySuffix := softMaskEntry + " >>"
+        interpolateEntry := ""
+        if image.Interpolate {
+            interpolateEntry = " /Interpolate true"
+        }
+        imageDictionarySuffix := softMaskEntry + interpolateEntry + " >>"
         if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, imageDictionarySuffix, samples); err != nil {
 			return nil, err
 		}
