@@ -5668,4 +5668,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended the SVG/PDF PostScript integration regression to cover both `uni00C10301` and `uni00E90301`.
 - Checks source Encoding Differences and complete UTF-16BE ToUnicode mappings in PDF, plus ordered Unicode text in SVG.
 - Test-only change; production behavior unchanged.
-- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass preceded this expansion.
+- **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this expansion was committed. `go vet ./...` remains pending.
