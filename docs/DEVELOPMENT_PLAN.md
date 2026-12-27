@@ -1,3 +1,14 @@
+## Increment 4860 — make HiRes page-scale formatting explicit
+
+- [x] Trace the two remaining HiRes failures to the page-level SVG transform construction in both buffered and streaming page writers.
+- [x] Add a dedicated page-scale formatter: ordinary fractional scales are always emitted with nine decimal places, while meaningful sub-precision offsets near integral scales continue through the precision-preserving formatter.
+- [x] Route both page transform construction paths through the dedicated formatter.
+- [x] Add a direct regression that exercises `renderSVGDocumentForPageAtScale` with the exact fractional HiRes scale ratio and checks the serialized SVG transform.
+- [ ] Re-run `TestRenderSVGPreservesFractionalHiResBoundingBox`, `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride`, and the new page-scale serialization regression on this exact main revision.
+- [ ] Re-run the complete Go test suite, `gofmt`, and `go vet ./...`.
+- **Status: EXPLICIT PAGE-SCALE FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** No passing test result is claimed for this revision.
+- **Rationale:** The repeated integration failures show that relying on the shared general-purpose formatter has not reliably restored the expected page-scale representation in the tested path. A dedicated formatter makes the page-scale contract explicit at both SVG page writer call sites and keeps the tiny-offset policy separate.
+
 ## Increment 4859 — restore stable fractional SVG decimals while preserving tiny offsets
 
 - [x] Trace the three remaining failures to a formatter policy gap: normal fractional values such as `0.9545454545454545` were emitted with shortest-round-trip digits, although SVG's established representation and tests expect nine decimal places.
