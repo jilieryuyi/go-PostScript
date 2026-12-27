@@ -783,15 +783,23 @@ func pdfInlineImageUnfilteredLength(values map[string]string) (int, bool) {
 		colorSpace = values["ColorSpace"]
 	}
 	imageMask := values["IM"] == "true" || values["ImageMask"] == "true"
-	bpc, okBPC := readPositive("BPC", "BitsPerComponent")
-	if !okBPC {
-		if imageMask {
-			bpc = 1
-		} else {
-			// BitsPerComponent defaults to 8 for ordinary image XObjects
-			// and inline images when it is not explicitly supplied.
-			bpc = 8
+	bpcValue, hasBPC := values["BPC"]
+	if !hasBPC {
+		bpcValue, hasBPC = values["BitsPerComponent"]
+	}
+	bpc := 0
+	if hasBPC {
+		parsed, err := strconv.Atoi(bpcValue)
+		if err != nil || parsed <= 0 {
+			return 0, false
 		}
+		bpc = parsed
+	} else if imageMask {
+		bpc = 1
+	} else {
+		// BitsPerComponent defaults to 8 for ordinary image XObjects
+		// and inline images when it is not explicitly supplied.
+		bpc = 8
 	}
 	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 {
 		return 0, false
