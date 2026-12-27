@@ -18618,3 +18618,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the current `main` branch head is `b4873313086122e17d31afcfbb0736b169d7e4f3`, which descends from the import-removal commit.
 - No redundant source edit was made: the reported diagnostic is consistent with testing a checkout predating `881aeb2e`, or a different workspace/branch. Update the local checkout to the current `main` head and rerun the exact command before diagnosing any new failure.
 - This is a source-state verification only; no Go tests or compiler were run here.
+
+## 2026-12-27 — Increment 4913: validate selected-page Reader arguments before reading
+
+- Moved page-selector parsing and JPEG quality validation ahead of `readDocument` in the selected-page Reader wrappers.
+- Added early nil-callback checks to the PNG/JPEG callback Reader wrappers, preserving the validation order of their byte-slice counterparts.
+- Added a counting Reader regression proving invalid arguments are rejected without consuming input.
+- The user reported `go test ./... -json -timeout=300s` passed on the pre-4913 main revision. This does not validate Increment 4913.
+- Exact-revision gofmt, focused Reader tests, full go test, and go vet remain pending because Go tooling is unavailable in this GitHub-only editing environment.
