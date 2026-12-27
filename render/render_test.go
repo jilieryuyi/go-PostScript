@@ -611,6 +611,126 @@ newpath 0 5 moveto 20 5 lineto stroke
 	}
 }
 
+// TestRenderEPSPGRestoreRestoresMixedClipRules verifies that grestore
+// restores both the even-odd outer region and its winding rule after a
+// nonzero clip is added inside the saved graphics state.
+func TestRenderEPSGRestoreRestoresMixedClipRulesAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 24 24
+newpath
+2 2 moveto 22 2 lineto 22 22 lineto 2 22 lineto closepath
+8 8 moveto 16 8 lineto 16 16 lineto 8 16 lineto closepath
+eoclip
+newpath
+gsave
+4 4 16 16 rectclip
+1 0 0 setrgbcolor
+0 0 24 24 rectfill
+grestore
+0 0 1 setrgbcolor
+0 0 24 24 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG mixed-clip grestore EPS: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode mixed-clip grestore PNG: %v", err)
+	}
+	for _, sample := range []struct {
+		point image.Point
+		want  color.RGBA
+		name  string
+	}{
+		{point: image.Pt(5, 5), want: color.RGBA{R: 255, A: 255}, name: "inside temporary nonzero clip and restored even-odd ring"},
+		{point: image.Pt(3, 3), want: color.RGBA{B: 255, A: 255}, name: "outside temporary clip but inside restored ring"},
+		{point: image.Pt(12, 12), want: color.RGBA{}, name: "even-odd hole remains transparent after restore"},
+		{point: image.Pt(23, 12), want: color.RGBA{}, name: "outside restored even-odd clip"},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(sample.point.X, sample.point.Y)).(color.RGBA)
+		if got != sample.want {
+			t.Errorf("%s pixel at %v = %+v; want %+v", sample.name, sample.point, got, sample.want)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG mixed-clip grestore EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "clip-rule=\\"evenodd\\"") || !strings.Contains(svg, "clip-rule=\\"nonzero\\"") {
+		t.Fatalf("SVG did not retain both clipping rules: %s", svg)
+	}
+	bluePaint := strings.Index(svg, `fill="#0000ff"`)
+	if bluePaint < 0 {
+		t.Fatalf("SVG omitted post-grestore blue paint: %s", svg)
+	}
+	bluePathStart := strings.LastIndex(svg[:bluePaint], "<path ")
+	bluePathEnd := strings.Index(svg[bluePaint:], "/>")
+	if bluePathStart < 0 || bluePathEnd < 0 {
+		t.Fatalf("SVG post-grestore blue path is malformed: %s", svg)
+	}
+	bluePath := svg[bluePathStart : bluePaint+bluePathEnd+2]
+	clipAttribute := `clip-path="url(#`
+	clipStart := strings.Index(bluePath, clipAttribute)
+	if clipStart < 0 {
+		t.Fatalf("post-grestore blue path lost the outer clip: %s", bluePath)
+	}
+	idStart := clipStart + len(clipAttribute)
+	idEnd := strings.Index(bluePath[idStart:], `)"`)
+	if idEnd < 0 {
+		t.Fatalf("post-grestore clip reference is malformed: %s", bluePath)
+	}
+	clipID := bluePath[idStart : idStart+idEnd]
+	definitionStart := strings.Index(svg, `<clipPath id="`+clipID+`"`)
+	if definitionStart < 0 {
+		t.Fatalf("post-grestore clip %q has no SVG definition: %s", clipID, svg)
+	}
+	definitionEnd := strings.Index(svg[definitionStart:], "</clipPath>")
+	if definitionEnd < 0 || !strings.Contains(svg[definitionStart:definitionStart+definitionEnd], `clip-rule="evenodd"`) {
+		t.Fatalf("post-grestore clip %q did not restore its even-odd rule: %s", clipID, svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF mixed-clip grestore EPS: %v", err)
+	}
+	operators, err := pdfContentOperators(pdfOutput.String())
+	if err != nil {
+		t.Fatalf("read mixed-clip grestore PDF operators: %v", err)
+	}
+	clipIndices := make([]int, 0, 3)
+	fillIndices := make([]int, 0, 2)
+	restoreBetweenPaints := false
+	for index, operator := range operators {
+		switch operator {
+		case "W", "W*":
+			clipIndices = append(clipIndices, index)
+		case "f", "f*":
+			fillIndices = append(fillIndices, index)
+		case "Q":
+			if len(fillIndices) == 1 {
+				restoreBetweenPaints = true
+			}
+		}
+	}
+	if len(clipIndices) != 3 || len(fillIndices) != 2 {
+		t.Fatalf("PDF clip/fill operator counts = %d/%d; want 3 clips and 2 fills: %v", len(clipIndices), len(fillIndices), operators)
+	}
+	if operators[clipIndices[0]] != "W*" || operators[clipIndices[1]] != "W" || operators[clipIndices[2]] != "W*" {
+		t.Fatalf("PDF did not restore the even-odd rule after the temporary nonzero clip: %v", operators)
+	}
+	if !(clipIndices[0] < clipIndices[1] && clipIndices[1] < fillIndices[0] && fillIndices[0] < clipIndices[2] && clipIndices[2] < fillIndices[1]) {
+		t.Fatalf("PDF clip scopes do not surround the expected paints: %v", operators)
+	}
+	if !restoreBetweenPaints {
+		t.Fatalf("PDF omitted graphics-state restore between temporary and restored paints: %v", operators)
+	}
+}
+
 // TestRenderEPSGRestoreRestoresClipForSubsequentPaint verifies that a clip
 // introduced inside gsave constrains only the saved-state paint and is removed
 // by grestore for raster, SVG and PDF output.
