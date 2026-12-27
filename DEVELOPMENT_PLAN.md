@@ -32701,3 +32701,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSGRestoreRestoresMixedClipRulesAcrossBackends -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: TEST EXPECTATION FIX COMMITTED / VALIDATION PENDING.** The assertion follows the source paint order; Go tooling has not been executed in this environment.
 - **Rationale:** The original expected red at (5,5), but that pixel is painted red inside the saved clip and then repainted blue by the subsequent full-page fill constrained by the restored outer even-odd clip. The final composited pixel must therefore be blue.
+
+## Increment 4894 — check PDF image validation cancellation before traversal
+
+- [x] Check the caller context before allocating/traversing the image-resource validation set, including when the list is empty.
+- [x] Keep periodic checks at 64-resource boundaries without duplicating the initial check.
+- [x] Preserve the existing deterministic empty-list and large-list cancellation regressions.
+- [ ] Run gofmt, focused PDF image validation and mixed-clip regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / VALIDATION PENDING.** Go tooling is not available through the GitHub editing interface; no test pass is claimed.
+- **Rationale:** The prior implementation only checked context from inside the resource loop, so an already-cancelled context incorrectly succeeded for an empty image list.
+- **Related test report:** The mixed-clip failure log still expects red at (5,5), but current `main` already expects blue there after the post-`grestore` blue repaint. Re-run the focused test against the latest HEAD to avoid validating the pre-correction test revision.
