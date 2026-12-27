@@ -33769,6 +33769,70 @@ func TestPDFImageResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
 
 // TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects verifies that
 // soft-mask collision buckets resolve alpha bytes from canonical image objects.
+
+
+// TestPDFSoftMaskResourceObjectIndexRejectsInvalidAndNonmatchingEntries keeps
+// malformed canonical-index entries distinct from ordinary digest collisions.
+func TestPDFSoftMaskResourceObjectIndexRejectsInvalidAndNonmatchingEntries(t *testing.T) {
+	objects := map[int]pdfImageResource{
+		21: {Width: 2, Height: 1, Alpha: []byte{10, 20}, SoftMaskObjectNumber: 31},
+		22: {Width: 1, Height: 2, Alpha: []byte{10, 20}, SoftMaskObjectNumber: 32},
+		23: {Width: 2, Height: 1, Alpha: []byte{10, 21}, SoftMaskObjectNumber: 33},
+		24: {Width: 2, Height: 1, Alpha: []byte{10, 20}},
+	}
+
+	tests := []struct {
+		name      string
+		candidates []int
+		width     int
+		height    int
+		alpha     []byte
+		wantFound bool
+		wantObject int
+		wantError bool
+	}{
+		{
+			name: "dimension collision is not a match",
+			candidates: []int{22}, width: 2, height: 1,
+			alpha: []byte{10, 20},
+		},
+		{
+			name: "alpha collision is not a match",
+			candidates: []int{23}, width: 2, height: 1,
+			alpha: []byte{10, 20},
+		},
+		{
+			name: "later exact candidate wins after nonmatching entries",
+			candidates: []int{22, 23, 21}, width: 2, height: 1,
+			alpha: []byte{10, 20}, wantFound: true, wantObject: 31,
+		},
+		{
+			name: "canonical image without mask object is invalid",
+			candidates: []int{24}, width: 2, height: 1,
+			alpha: []byte{10, 20}, wantError: true,
+		},
+		{
+			name: "missing canonical image is invalid",
+			candidates: []int{99}, width: 2, height: 1,
+			alpha: []byte{10, 20}, wantError: true,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, found, err := findPDFSoftMaskResourceObjectContext(
+				nil, test.candidates, objects, test.width, test.height, test.alpha,
+			)
+			if (err != nil) != test.wantError {
+				t.Fatalf("lookup error = %v, wantError %t", err, test.wantError)
+			}
+			if found != test.wantFound || got != test.wantObject {
+				t.Fatalf("lookup = (%d, %t), want (%d, %t)", got, found, test.wantObject, test.wantFound)
+			}
+		})
+	}
+}
+
 func TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
 	objects := map[int]pdfImageResource{
 		21: {Width: 1, Height: 1, Alpha: []byte{10}, SoftMaskObjectNumber: 31},
