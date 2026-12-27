@@ -1,3 +1,9 @@
+## Build fix — remove obsolete PDF token helper (2026-12-27)
+
+- [x] Removed the unused local `containsPDFTokens` closure from `validatePDFResourceObjectTypes`; all active validation now uses the scope-aware dictionary/token helpers.
+- [ ] Re-run focused and full Go tests to confirm compilation and behavior.
+- **Status: CODE FIX COMMITTED / TEST EXECUTION PENDING.**
+
 ## Regression follow-up — ToUnicode stream length fixture (2026-12-27)
 
 - [x] Investigated the reported `TestValidatePDFResourceObjectTypes` failure.
