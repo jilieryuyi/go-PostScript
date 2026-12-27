@@ -2681,7 +2681,11 @@ type pdfObjectExtent struct {
 // pdfObjectExtents sorts the offset table once so object-boundary and
 // reference validators can share the same physical-order index.
 func pdfObjectExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
-	return pdfObjectExtentsWithZeroStart(offsets, limit, false)
+	return pdfObjectExtentsContext(nil, offsets, limit)
+}
+
+func pdfObjectExtentsContext(ctx context.Context, offsets []int, limit int) ([]pdfObjectExtent, error) {
+	return pdfObjectExtentsWithZeroStartContext(ctx, offsets, limit, false)
 }
 
 // Reference validation is also used directly by tests and callers with
@@ -2692,21 +2696,57 @@ func pdfObjectReferenceExtents(offsets []int, limit int) ([]pdfObjectExtent, err
 }
 
 func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
+	return pdfObjectExtentsWithZeroStartContext(nil, offsets, limit, allowZeroStart)
+}
+
+func pdfObjectExtentsWithZeroStartContext(ctx context.Context, offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	if len(offsets) < 4 || limit <= 0 {
 		return nil, ErrInvalidOptions
 	}
 	objects := make([]pdfObjectExtent, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
+		if number > 1 && number&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		offset := offsets[number]
 		if offset < 0 || (!allowZeroStart && offset == 0) || offset >= limit {
 			return nil, fmt.Errorf("object %d has invalid offset %d (limit %d): %w", number, offset, limit, ErrInvalidOptions)
 		}
 		objects = append(objects, pdfObjectExtent{number: number, offset: offset})
 	}
+	comparisons := 0
+	var sortErr error
 	sort.Slice(objects, func(i, j int) bool {
+		comparisons++
+		if comparisons&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				sortErr = err
+				return false
+			}
+		}
 		return objects[i].offset < objects[j].offset
 	})
+	if sortErr != nil {
+		return nil, sortErr
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	for index := 1; index < len(objects); index++ {
+		if index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		if objects[index-1].offset == objects[index].offset {
 			return nil, fmt.Errorf("objects %d and %d share byte offset %d: %w", objects[index-1].number, objects[index].number, objects[index].offset, ErrInvalidOptions)
 		}
@@ -3005,7 +3045,7 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 
 func validatePDFWrittenObjectsContext(ctx context.Context, output []byte, offsets []int) error {
 	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
-	objects, err := pdfObjectExtents(offsets, len(output)); if err != nil { return err }
+	objects, err := pdfObjectExtentsContext(ctx, offsets, len(output)); if err != nil { return err }
 	return validatePDFWrittenObjectsWithExtentsContext(ctx, output, offsets, objects)
 }
 
@@ -3747,7 +3787,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		}
 	}
 	xrefOffset := output.Len()
-	objectExtents, err := pdfObjectExtents(offsets, xrefOffset)
+	objectExtents, err := pdfObjectExtentsContext(ctx, offsets, xrefOffset)
 	if err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
