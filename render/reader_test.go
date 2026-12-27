@@ -96,6 +96,17 @@ func TestReaderConversionAPIsMatchByteSliceAPIs(t *testing.T) {
 		t.Fatal("RenderPNGReader output differs from RenderPNG")
 	}
 
+	var wantJPEG, gotJPEG bytes.Buffer
+	if _, err := RenderJPEG(source, &wantJPEG, 85, nil, options); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	if _, err := RenderJPEGReader(bytes.NewReader(source), &gotJPEG, 85, nil, options); err != nil {
+		t.Fatalf("RenderJPEGReader: %v", err)
+	}
+	if !bytes.Equal(gotJPEG.Bytes(), wantJPEG.Bytes()) {
+		t.Fatal("RenderJPEGReader output differs from RenderJPEG")
+	}
+
 	var svg bytes.Buffer
 	if _, err := RenderSVGReader(bytes.NewReader(source), &svg, options); err != nil {
 		t.Fatalf("RenderSVGReader: %v", err)
