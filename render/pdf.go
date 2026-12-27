@@ -2313,8 +2313,12 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	for countEnd < len(pageTree) && pageTree[countEnd] >= '0' && pageTree[countEnd] <= '9' {
 		countEnd++
 	}
+	// /Count is a PDF integer token, not a numeric prefix. Reject signs,
+	// empty values, and adjacent name/keyword characters such as "1junk".
+	countTokenValid := countEnd > countStart &&
+		(countEnd == len(pageTree) || isPDFDelimiter(pageTree[countEnd]))
 	pageCount, parseErr := strconv.Atoi(string(pageTree[countStart:countEnd]))
-	if parseErr != nil || pageCount != len(resources) {
+	if !countTokenValid || parseErr != nil || pageCount != len(resources) {
 		return fmt.Errorf("page-tree /Count %q does not match %d pages: %w", string(pageTree[countStart:countEnd]), len(resources), ErrInvalidOptions)
 	}
 	// Object numbers may be shared by pages only when they represent the
