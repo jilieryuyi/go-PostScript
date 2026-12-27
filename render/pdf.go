@@ -1570,7 +1570,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					}
 					index += 2
 				} else {
-					index++
+					// A lone closing angle bracket is not a PDF dictionary
+					// delimiter. Do not silently skip malformed syntax while
+					// extracting a nested resource dictionary.
+					return nil, ErrInvalidOptions
 				}
 			default:
 				index++
