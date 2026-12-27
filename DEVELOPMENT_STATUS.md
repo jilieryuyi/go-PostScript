@@ -6633,3 +6633,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Reused existing regressions for sub-nanounit text matrix/origin precision, CTM × FontMatrix composition, and scaled/sheared makefont text; no duplicate test file was added.
 - Production commit: `769dbe98824b2e02de8c820c80e1de88d0b8fedc`. Plan update follows in the same development batch.
 - Go tests, gofmt, and go vet were not executable through the available GitHub-only editing tools; exact-HEAD validation remains pending. The user's reported 28-failure suite is not considered passing.
+
+
+## 2026-12-28 — Normalize signed zero in SVG text matrix output
+
+- Updated `svgFormatTextFloat` to serialize both IEEE-754 zero signs as `0.000000000`, preventing negative-zero artifacts in text affine matrices while preserving meaningful nonzero sub-nanounit values.
+- The user-reported makefont/CTM regression still exposes a separate D-axis sign discrepancy in interpreter-generated text operations. It remains open; no test expectations were weakened and no speculative global sign change was made.
+- Production commit: `6833cc66213ee6f654d26ec96be86dc471706ada`.
+- Exact-revision Go tests, gofmt, and go vet remain unexecuted in this GitHub-only editing environment.
