@@ -3849,3 +3849,117 @@ func TestCurrentCMYKColorOperatorFromSource(t *testing.T) {
 		})
 	}
 }
+
+
+func TestMakeFontComposesAffineFontMatrixAndPreservesFontDictionary(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+
+	source := "/Helvetica findfont dup /UniqueTag 73 put [2 0.5 -0.25 3 4 6] makefont dup /UniqueTag get exch setfont"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute makefont: %v", err) }
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("makefont program left %d operands; want preserved custom entry", got)
+	}
+	custom, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	if custom.Kind != object.IntegerKind || custom.Value != int64(73) {
+		t.Fatalf("custom font dictionary entry = %#v; want 73", custom)
+	}
+	font, ok := state.CurrentFont()
+	if !ok { t.Fatal("makefont result was not selected") }
+	want := graphics.Matrix{A: 0.002, B: 0.0005, C: -0.00025, D: 0.003, TX: 0.004, TY: 0.006}
+	got := font.Matrix
+	for name, pair := range map[string][2]float64{
+		"A": {got.A, want.A}, "B": {got.B, want.B}, "C": {got.C, want.C},
+		"D": {got.D, want.D}, "TX": {got.TX, want.TX}, "TY": {got.TY, want.TY},
+	} {
+		if math.Abs(pair[0]-pair[1]) > 1e-15 {
+			t.Errorf("FontMatrix.%s = %.12g; want %.12g", name, pair[0], pair[1])
+		}
+	}
+}
+
+func TestMakeFontPreservesCustomEncoding(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	source := "/Helvetica findfont dup /Encoding get 65 /B put [1 0 0 1 0 0] makefont setfont"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute makefont with custom Encoding: %v", err) }
+	font, ok := state.CurrentFont()
+	if !ok { t.Fatal("makefont result was not selected") }
+	if glyph, ok := font.GlyphName('A'); !ok || glyph != "B" {
+		t.Fatalf("makefont Encoding[65] = %q, %v; want B", glyph, ok)
+	}
+}
+
+func TestMakeFontRejectsInvalidMatrixWithoutConsumingOperands(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		source string
+		want error
+	}{
+		{name: "wrong length", source: "/Helvetica findfont [1 0] makefont", want: ErrRangeCheck},
+		{name: "nonnumeric component", source: "/Helvetica findfont [1 0 0 1 0 (bad)] makefont", want: ErrTypeCheck},
+		{name: "singular matrix", source: "/Helvetica findfont [1 0 0 0 0 0] makefont", want: ErrRangeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("makefont error = %v; want %v", err, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("failed makefont consumed operands: depth = %d; want 2", got)
+			}
+		})
+	}
+}
+
+func TestMakeFontResultRemainsExtensible(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	source := "/Helvetica findfont [1 0 0 1 0 0] makefont dup /CustomAfterMake 91 put /CustomAfterMake get"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute makefont extension: %v", err) }
+	value, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	if value.Kind != object.IntegerKind || value.Value != int64(91) {
+		t.Fatalf("custom makefont result entry = %#v; want 91", value)
+	}
+	if !NewStandardOperatorRegistry().Has("makefont") {
+		t.Fatal("standard registry does not contain makefont")
+	}
+}
