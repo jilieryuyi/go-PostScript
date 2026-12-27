@@ -1,3 +1,11 @@
+## Increment 5100
+
+- Raster PDF validation payloads are now retained once per unique image object rather than duplicated per page. Distinct image objects that share one soft-mask object reuse the canonical alpha sample backing array.
+- Page-local image names/references remain separate; the resource validator resolves each reference through a canonical image-object payload map.
+- Added a regression for different RGB payloads sharing one alpha mask.
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on the synchronized main revision before Increment 5100; the new optimization/test commit still requires exact-revision validation.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Latest compile correction
 
 - The project owner reported `undefined: resourceObjects` and `undefined: sharedSoftMasks` in `buildRasterPagesPDFContext`. The serializer's tracking-map capacity expressions still referenced names removed during the digest-bucket refactor.
