@@ -27892,6 +27892,17 @@ func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 		t.Fatalf("RenderSVG() partial-write error = %v", err)
 	}
 	if !strings.Contains(partial.String(), "</svg>") { t.Fatal("partial writer did not receive complete SVG") }
+	var budgetedPartial bytes.Buffer
+	if _, err := RenderSVG(data, partialSVGWriter{target: &budgetedPartial}, Options{MaxOutputBytes: int64(got.Len())}); err != nil {
+		t.Fatalf("RenderSVG() partial writer at exact output budget = %v; want success", err)
+	}
+	if !bytes.Equal(budgetedPartial.Bytes(), got.Bytes()) {
+		t.Fatal("RenderSVG() partial writer changed SVG bytes when output budget exactly matched")
+	}
+	var limitedPartial bytes.Buffer
+	if _, err := RenderSVG(data, partialSVGWriter{target: &limitedPartial}, Options{MaxOutputBytes: int64(got.Len()-1)}); !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("RenderSVG() partial writer below output budget error = %v; want ErrOutputTooLarge", err)
+	}
 	stringWriter := &observedSVGStringWriter{}
 	if _, err := RenderSVG(data, stringWriter, Options{}); err != nil {
 		t.Fatalf("RenderSVG() string-writer error = %v", err)
