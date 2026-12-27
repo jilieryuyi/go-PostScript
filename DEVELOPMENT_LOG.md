@@ -18842,3 +18842,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Follow-up review corrected the expanded quadrilateral bounds to use all four transformed corners and made the cell-center bounds check explicit. This avoids a package-name shadowing compile issue and keeps rotated/sheared font matrices bounded correctly.
 - Commit: `f7ce2ddba7f2f38e78517e2cc0db06742f8951a9`. No successful build/test result is claimed.
+
+
+## 2026-12-28 — Increment 4964/4965: leading combining-mark rasterization
+
+- Added a fallback for standalone combining glyphs at the start of `show`: if there is no preceding advancing glyph, `State.Show` finds the first following glyph with a positive AFM advance and uses its device-space origin and advance as the raster anchor. The mark remains zero-advance and its original encoded byte/text event is preserved.
+- Added `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph`, now table-driven over all 13 supported raster combining marks (grave, acute, circumflex, tilde, macron, breve, dot above, diaeresis, ring, double acute, caron, cedilla, and ogonek). Each case requires changed pixels versus plain `AB` and unchanged final text position.
+- Exact-revision gofmt, focused tests, full suite, and vet have not been executed in this GitHub-only editing session. The user's earlier full-suite pass was on the parent revision, not these new commits.
