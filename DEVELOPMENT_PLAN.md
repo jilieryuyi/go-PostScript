@@ -1,3 +1,12 @@
+## Increment 5123 — graphics-state stack boundaries and underflow safety
+
+- [x] Verify graphics-state depth through nested Save/Restore transitions (0 → 1 → 2 → 1 → 0).
+- [x] Verify LIFO restoration by observing the restored outer and base fill colors through raster painting.
+- [x] Verify Restore underflow returns `ErrGraphicsStateStackUnderflow` without changing depth, CTM, current path, or subsequent fill behavior.
+- [x] Retain existing regression coverage that the current path is not part of saved graphics state.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; these new tests have not yet been executed.
+
 ## Increment 5122 — nested gsave/grestore LIFO restoration across backends
 
 - [x] Add a three-level EPS fixture that paints distinct colors in the innermost, outer, and base graphics states.
