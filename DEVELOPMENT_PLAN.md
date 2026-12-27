@@ -1,3 +1,12 @@
+## Increment 4924 — cover consecutive UTF-16 scalar pairs in glyph names
+
+- [x] Extend the existing graphics encoding test file with valid adjacent UTF-16 surrogate-pair sequences, including supplementary-plane boundary scalars.
+- [x] Assert that the sequence API decodes each pair in order and that the scalar API rejects names resolving to multiple Unicode scalars.
+- [x] Add malformed mixed-pair regressions for unpaired low/high surrogates and invalid pair ordering.
+- [ ] Run gofmt, the focused glyph-name tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session has no local Go runtime; no test or formatting pass is claimed.
+- **Rationale:** The UTF-16 decoder already supports surrogate pairs, but prior tests covered only a single supplementary scalar followed by a BMP scalar. Adjacent supplementary scalars exercise repeated pair boundaries and ensure the single-scalar API does not collapse a multi-scalar glyph name.
+
 ## Increment 4849 — preserve cancellation during PDF stream sample validation
 
 - [x] Compare ToUnicode CMap payloads with the chunked context-aware byte comparator.
