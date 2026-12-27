@@ -1,5 +1,9 @@
 ## Increment 4971 follow-up
 
+- Expanded contour edge-count and closed-loop checks to every registered 5×7 glyph mask, not only A.
+
+## Increment 4971 follow-up
+
 - Explicitly typed 5-bit mask probes as byte values in both contour tracing and its edge-count regression.
 
 ## Increment 4971 — charpath exterior contour tracing

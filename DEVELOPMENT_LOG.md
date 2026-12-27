@@ -18947,3 +18947,9 @@ The initial inventory note overstated the object package production-file count. 
 
 - Made bit-mask operands explicitly byte-typed in the new contour occupancy helper and its edge-count regression to avoid Go's untyped-shift defaulting to int in mixed-width bitwise expressions.
 - Exact-revision tests remain pending.
+
+
+## 2026-12-28 — Increment 4971 follow-up: all-mask boundary topology tests
+
+- Expanded the contour regression to iterate over every registered 5×7 glyph mask, verifying that all exposed edges are retained exactly once, every emitted loop is closed, and no shared interior edges remain.
+- This broadens coverage for disconnected components, counters, and diagonal-touch junctions in the compact glyph repertoire.

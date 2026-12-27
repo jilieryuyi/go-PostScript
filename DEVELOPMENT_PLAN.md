@@ -1,3 +1,7 @@
+## Increment 4971 follow-up — complete glyph-mask topology coverage
+
+- [x] Expand boundary-loop regression coverage from the A sample to every registered 5×7 glyph mask, including disconnected/diagonal-touch cases.
+
 ## Increment 4971 follow-up — explicit byte masks
 
 - [x] Make the contour occupancy and exposed-edge test masks explicitly byte-typed, avoiding mixed-width bitwise expressions.
