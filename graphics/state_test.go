@@ -7696,6 +7696,7 @@ func TestGlyphMaskBoundaryLoopsMatchExposedEdgesForAllThreeByThreeMasks(t *testi
 		}
 
 		want := make(map[glyphGridEdge]bool)
+		inkCells := 0
 		ink := func(row, column int) bool {
 			return row >= 0 && row < 7 && column >= 0 && column < 5 &&
 				mask[row]&(byte(1<<uint(4-column))) != 0
@@ -7705,6 +7706,7 @@ func TestGlyphMaskBoundaryLoopsMatchExposedEdgesForAllThreeByThreeMasks(t *testi
 				if !ink(row, column) {
 					continue
 				}
+				inkCells++
 				y := 6 - row
 				if !ink(row+1, column) {
 					want[glyphGridEdge{glyphGridPoint{column, y}, glyphGridPoint{column + 1, y}}] = true
@@ -7723,11 +7725,13 @@ func TestGlyphMaskBoundaryLoopsMatchExposedEdgesForAllThreeByThreeMasks(t *testi
 
 		loops := glyphMaskBoundaryLoops(mask, 0, 7)
 		got := make(map[glyphGridEdge]bool)
+		signedArea := 0
 		for _, loop := range loops {
 			if len(loop) < 4 || loop[0] != loop[len(loop)-1] {
 				t.Fatalf("mask %09b produced an open contour: %#v", bits, loop)
 			}
 			for index := 0; index+1 < len(loop); index++ {
+				signedArea += loop[index].x*loop[index+1].y - loop[index+1].x*loop[index].y
 				edge := glyphGridEdge{from: loop[index], to: loop[index+1]}
 				if got[edge] {
 					t.Fatalf("mask %09b duplicated boundary edge: %#v", bits, edge)
@@ -7737,6 +7741,9 @@ func TestGlyphMaskBoundaryLoopsMatchExposedEdgesForAllThreeByThreeMasks(t *testi
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("mask %09b boundary mismatch: got %d directed edges, want %d", bits, len(got), len(want))
+		}
+		if signedArea != 2*inkCells {
+			t.Fatalf("mask %09b signed boundary area = %d, want %d for %d ink cells", bits, signedArea, 2*inkCells, inkCells)
 		}
 	}
 }
