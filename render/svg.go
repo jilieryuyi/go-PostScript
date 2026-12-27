@@ -830,6 +830,12 @@ func svgFormatFloat(value float64) string {
 // components. The underlying formatter preserves meaningful sub-nanounit
 // values, so trimming only removes zeros introduced by fixed precision.
 func svgFormatTextFloat(value float64) string {
+	// Normalize both signs of exact zero. Affine composition can produce
+	// negative zero, which is numerically equivalent but destabilizes SVG
+	// serialization and precision-sensitive regression output.
+	if value == 0 {
+		return "0.000000000"
+	}
 	formatted := svgFormatFloat(value)
 	if value == math.Round(value) {
 		return formatted
