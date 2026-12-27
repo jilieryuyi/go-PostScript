@@ -1,3 +1,11 @@
+## Increment 5044 — restore Go NRGBA-compatible PDF sample quantization
+
+- [x] Trace the 9 reported regressions to the nearest-rounding change in the shared PDF RGBA unpremultiplication helper.
+- [x] Restore the prior 16-bit intermediate/truncation formula matching `color.NRGBAModel.Convert`, preserving consistent quantization across raster PDF and vector PDF image paths.
+- [x] Update only the newly introduced helper and subimage expectations to the standard-library conversion result; retain existing tests as the compatibility baseline.
+- [ ] Run focused PDF raster/vector alpha tests and the complete `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: REGRESSION FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub file-editing interface.
+
 ## Increment 5043 — isolate PDF vector-image half-alpha sample fixture
 
 - [x] Trace the persistent 127 result past the integer unpremultiplication helper: the helper's direct 32/64 test passes, while the end-to-end image fixture was creating its premultiplied pixels through image setters.
