@@ -13628,3 +13628,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Pin and review a tagged dependency version, including transitive dependencies and supported Go toolchain, before changing `go.mod`.
 - [ ] Prototype `D050000L.otf` loading and verify the CFF glyph names align with the existing ZapfDingbats glyph-name encoding before any rendering changes.
 - **Status: PARSER/LOADER API PATH IDENTIFIED / NO DEPENDENCY OR FONT ASSET ADDED.** This avoids a custom OpenType table-directory parser, but does not yet prove the candidate OTF can be loaded end-to-end by the chosen package version. Keep asset inclusion gated on the separate font licence-provenance review.
+
+
+## Increment 4976 — omit redundant StandardEncoding space for ordinary fonts (2026-12-28)
+
+- [x] Trace the reported PDF failures for custom unknown glyph names and mixed `.notdef` text to the generated Type 1 Encoding Differences array.
+- [x] Preserve the explicit `/space` entry at byte `0x20` for ZapfDingbats, where the complete built-in encoding round-trip contract requires it.
+- [x] Treat byte `0x20 /space` as the canonical StandardEncoding entry for ordinary fonts even though the graphics glyph-name lookup omits that control/space slot; do not emit a spurious `32 /space` override.
+- [x] Strengthen the PDF Differences unit regression by explicitly including the PostScript StandardEncoding `0x20 /space` entry in its fixture.
+- [ ] Run `gofmt`, the focused PDF Differences and unknown-glyph render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact main revision.
+- **Status: ROOT-CAUSE FIX AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user-provided failures show ordinary Helvetica output incorrectly starting Differences at code 32; the serializer now omits that redundant space while retaining custom glyph names and preserving the intentional ZapfDingbats exception. This GitHub editing environment does not provide a local Go runtime, so no test or vet result is claimed.
+- **Next priority:** Validate this correction locally, then investigate the remaining earlier failures from the reported 49-case batch using their complete diagnostics; prioritize the next common PDF font-resource or text-serialization regression rather than broad unrelated refactoring.
