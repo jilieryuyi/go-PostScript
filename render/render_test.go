@@ -26690,6 +26690,50 @@ func TestBuildVectorPagesPDFKeepsIdenticalRGBWithDifferentAlphaDistinct(t *testi
 	}
 }
 
+func TestPDFImageSampleSharingPreservesEveryAlphaByteValue(t *testing.T) {
+	const sampleCount = 256
+	rgb := []byte{17, 83, 201}
+	pages := make([]pdfVectorPage, sampleCount)
+	for alpha := range pages {
+		pages[alpha].images = []pdfImageResource{{
+			Name: fmt.Sprintf("Im%d", alpha+1), Width: 1, Height: 1,
+			RGB: append([]byte(nil), rgb...), Alpha: []byte{byte(alpha)},
+			ColorSpace: graphics.ImageColorSpaceRGB,
+		}}
+	}
+
+	set := newPDFPageImageSampleSet()
+	for index := range pages {
+		set.sharePage(&pages[index])
+	}
+
+	firstRGB := &pages[0].images[0].RGB[0]
+	alphaBuffers := make(map[*byte]byte, sampleCount)
+	for index := range pages {
+		resource := pages[index].images[0]
+		if &resource.RGB[0] != firstRGB {
+			t.Fatalf("page %d did not reuse the identical RGB sample plane", index+1)
+		}
+		if len(resource.Alpha) != 1 || resource.Alpha[0] != byte(index) {
+			t.Fatalf("page %d alpha samples = %v; want [%d]", index+1, resource.Alpha, index)
+		}
+		alphaPointer := &resource.Alpha[0]
+		if previous, exists := alphaBuffers[alphaPointer]; exists {
+			t.Fatalf("distinct alpha values %d and %d unexpectedly share a sample buffer", previous, index)
+		}
+		alphaBuffers[alphaPointer] = byte(index)
+	}
+	if got := samplePlaneReferenceCount(set.rgbPlanes); got != 1 {
+		t.Fatalf("canonical RGB plane count = %d; want 1", got)
+	}
+	if got := samplePlaneReferenceCount(set.alphaPlanes); got != sampleCount {
+		t.Fatalf("canonical alpha plane count = %d; want %d", got, sampleCount)
+	}
+	if got := samplePlaneReferenceCount(set.grayPlanes); got != 0 {
+		t.Fatalf("canonical Gray plane count = %d; want 0", got)
+	}
+}
+
 func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *testing.T) {
 	first := pdfVectorPage{images: []pdfImageResource{{
 		Name: "GrayA", Width: 1, Height: 1, Gray: []byte{31}, Alpha: []byte{200},
