@@ -5333,3 +5333,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision containing the rotated/non-uniform-CTM `arcto` regression.
 - **Status: USER-REPORTED FULL-SUITE PASS.** This GitHub editing session did not independently execute the command.
+
+
+## Increment 4884 — cancellation-aware SVG path serialization
+
+- [x] Add periodic context checks during large SVG path serialization.
+- [x] Propagate cancellation into paint, text clipping, image clipping, and selected-page SVG output.
+- [x] Add deterministic cancellation regression during flattened-point emission.
+- [ ] Run gofmt, focused SVG path/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to Increment 4883, not this change.
