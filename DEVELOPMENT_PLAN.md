@@ -5268,9 +5268,19 @@
 ## Increment 5170 — serialize interpolation for single-page alpha PDF images
 
 - [x] Preserve `pdfImageResource.Interpolate` in the single-page `buildPDFWithFontResourcesErr` image dictionary writer.
-- [x] Keep the existing `/SMask` reference and append `/Interpolate true` as a sibling image-dictionary key only when enabled.
+- [x] Move the optional `/Interpolate true` entry into the image dictionary prefix, adjacent to the core image attributes and before the stream-length placeholder; keep `/SMask` as a separate trailing sibling key.
 - [ ] Run `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` and the full suite on the exact resulting `main` revision.
-- **Status: SINGLE-PAGE PDF ALPHA IMAGE INTERPOLATION SERIALIZATION FIX COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Status: SINGLE-PAGE PDF ALPHA IMAGE DICTIONARY REWORK COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, single-page image XObject serialization in `buildPDFWithFontResourcesErr`.
 - **Regression:** `render/render_test.go`, `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`.
 - **Validation boundary:** The user's reported failing run on the previous `main` revision demonstrated that the partial-alpha interpolation serialization assertion was not passing; no test result is claimed for this fix.
+
+## Increment 5171 — correct multi-page interpolation-variant stream expectations
+
+- [x] Update the multi-page alpha-image regression to expect three RGB image streams: the opaque image and both alpha-bearing image XObjects whose interpolation flags differ.
+- [x] Compare both interpolation-specific RGB streams against their source samples while retaining the single shared soft-mask assertion.
+- [x] Keep the image dictionary interpolation flag in the single-page dictionary prefix, separate from soft-mask suffix assembly.
+- [ ] Run both reported failing tests and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: SINGLE-PAGE IMAGE DICTIONARY PREFIX FIX AND MULTI-PAGE STREAM EXPECTATION CORRECTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`; `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
+- **Validation boundary:** The owner-reported failures exposed a missing interpolation dictionary entry and an outdated expected RGB stream count. No tests have been run for the corrective commits.
