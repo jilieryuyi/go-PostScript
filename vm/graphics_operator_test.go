@@ -3486,3 +3486,33 @@ func TestShowPreservesUnsupportedFontMetricsCause(t *testing.T) {
 		t.Errorf("failed show was not atomic: stack=%d text operations=%d", context.OperandStack.Len(), len(state.TextOperations()))
 	}
 }
+
+
+func TestZapfDingbatsFindfontScalefontSetfontPreservesAFMMetrics(t *testing.T) {
+	surface, err := raster.NewSurface(80, 30)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/ZapfDingbats findfont 12 scalefont setfont 5 15 moveto (!) show"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("ZapfDingbats show failed: %v", err)
+	}
+	font, ok := state.CurrentFont()
+	if !ok { t.Fatal("ZapfDingbats font was not selected") }
+	if name, ok := font.GlyphName('!'); !ok || name != "a1" {
+		t.Fatalf("ZapfDingbats Encoding[!] = %q, %v; want a1", name, ok)
+	}
+	width, err := font.StringWidth([]byte("!"))
+	if err != nil { t.Fatalf("ZapfDingbats AFM width: %v", err) }
+	if math.Abs(width.X-11.688) > 1e-9 || width.Y != 0 {
+		t.Fatalf("ZapfDingbats scaled width = %+v; want (11.688,0)", width)
+	}
+}
