@@ -1,11 +1,22 @@
+## Increment 4856 — preserve SVG transform and stroke-attribute precision
+
+- [x] Extend round-trip-aware formatting to page scale factors, image and text matrices, and affine stroke matrices.
+- [x] Preserve sub-nanounit stroke width and miter-limit values instead of rounding them to six decimal places.
+- [x] Add regressions for tiny page scaling, text matrix/origin values, affine stroke matrices, stroke width, and miter limit.
+- [ ] Run focused SVG tests and vector-backend regressions on this exact revision.
+- [ ] Run `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: CODE AND REGRESSION COMMITTED / VALIDATION PENDING.** The user's reported full-suite pass applies to the previous revision only; no validation result is inferred for this increment.
+- **Rationale:** The initial precision fix covered path points, page translation, and image clip-height transforms, but remaining SVG geometry still used fixed nine- or six-decimal formatting. That could silently erase tiny scale/matrix components and narrow strokes or miter limits. The same compatibility-preserving formatter now handles these values while keeping established output where nine decimal places round-trip exactly.
+
 ## Increment 4855 — preserve sub-nanounit SVG geometry
 
 - [x] Audit SVG page transforms, image-clip height transforms, and path-coordinate serialization for fixed nine-decimal truncation.
 - [x] Add a round-trip-aware SVG number formatter: retain the established nine-decimal output when it represents the original float exactly; otherwise emit the shortest round-trippable decimal.
 - [x] Apply precision preservation to page-local translation, image clip-height transforms, and SVG path coordinates without changing exact nine-decimal fixtures.
 - [x] Add a regression covering a 0.4-nanounit path coordinate and page-origin translation.
-- [ ] Run focused SVG geometry tests, all vector-backend regressions, `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: CODE AND REGRESSION COMMITTED / VALIDATION PENDING.** Go 1.23.2 is installed in the local container, but cloning the repository failed because `github.com` DNS resolution was unavailable. Consequently, this revision has not been run through `gofmt`, focused tests, the full test suite, or `go vet`; no test pass is claimed.
+- [x] Full test suite `go test ./... -json -timeout=300s` reported passing by the user for the Increment 4855 revision.
+- [ ] Run `gofmt` and `go vet ./...` on the Increment 4855 revision.
+- **Status: FULL TEST SUITE USER-REPORTED PASS; FORMAT/VET NOT VERIFIED.** The passing result applies to the preceding Increment 4855 revision, not subsequent commits.
 - **Rationale:** SVG geometry previously rounded all path coordinates and page translations to nine decimal places. Values smaller than half a nanounit could serialize as zero, silently changing the page origin or collapsing short path segments. The formatter now keeps legacy output for values that round-trip at nine places and preserves extra precision only when required.
 
 ## Increment 4854 — correct the empty inline-image regression fixture
