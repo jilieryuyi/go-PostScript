@@ -6030,3 +6030,57 @@ func TestRasterMathematicalGlyphMasks(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterStandardEncodingSymbolFallbacks(t *testing.T) {
+	tests := []struct {
+		glyph string
+		code  byte
+		mask  [7]byte
+	}{
+		{glyph: "periodcentered", code: '.', mask: [7]byte{0, 0, 0b00100}},
+		{glyph: "guilsinglleft", code: '<', mask: [7]byte{0b01000, 0b00100, 0b00010}},
+		{glyph: "guilsinglright", code: '>', mask: [7]byte{0b00010, 0b00100, 0b01000}},
+		{glyph: "guillemotleft", code: '<', mask: [7]byte{0b10100, 0b01010, 0b00101}},
+		{glyph: "guillemotright", code: '>', mask: [7]byte{0b00101, 0b01010, 0b10100}},
+		{glyph: "dagger", code: '+', mask: [7]byte{0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00100, 0b00100}},
+		{glyph: "daggerdbl", code: '+', mask: [7]byte{0b10101, 0b10101, 0b11111, 0b10101, 0b10101, 0b10101, 0b10101}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			gotCode, ok := rasterGlyphCode(test.glyph)
+			if !ok || gotCode != test.code {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, gotCode, ok, test.code)
+			}
+			if gotMask := rasterSpecialGlyphMask(test.glyph); gotMask != test.mask {
+				t.Fatalf("rasterSpecialGlyphMask(%q) = %07b; want %07b", test.glyph, gotMask, test.mask)
+			}
+			if advance := glyphNameAdvance("Helvetica", test.glyph); advance <= 0 {
+				t.Fatalf("glyphNameAdvance(Helvetica, %q) = %v; want positive AFM advance", test.glyph, advance)
+			}
+
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			code, found := StandardEncodingCode(test.glyph)
+			if !found { t.Fatalf("StandardEncodingCode(%q) not found", test.glyph) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 25); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{code}); err != nil {
+				t.Fatalf("Show(StandardEncoding %q): %v", test.glyph, err)
+			}
+			painted := false
+			for _, value := range surface.RGBA().Pix {
+				if value != 0 { painted = true; break }
+			}
+			if !painted { t.Fatalf("StandardEncoding %q produced no raster pixels", test.glyph) }
+			operations := state.TextOperations()
+			if len(operations) != 1 || !operations[0].EncodingSet || operations[0].Encoding[code] != test.glyph {
+				t.Fatalf("text operation lost glyph mapping for %q: %+v", test.glyph, operations)
+			}
+		})
+	}
+}
