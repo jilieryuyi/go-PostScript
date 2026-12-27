@@ -1,3 +1,12 @@
+## Increment 5009 — streamline PDF ToUnicode CMap serialization
+
+- [x] Precompute the exact serialized CMap capacity from the valid mapping set and reserve it once before writing.
+- [x] Replace per-scalar `fmt.Fprintf` formatting and temporary `utf16.Encode` slices with direct uppercase hexadecimal emission.
+- [x] Preserve UTF-16BE encoding for BMP and supplementary-plane scalars, multi-scalar glyph sequences, ascending source-code order, invalid-scalar filtering, and 100-entry `beginbfchar` chunking.
+- [x] Retain the existing focused regression coverage for supplementary runes, combining sequences, invalid Unicode, deterministic ordering, and chunk boundaries.
+- [ ] Run gofmt, focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PDF CMAP ALLOCATION/FORMATTING OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5008 before this change.
+
 ## Increment 5008 — remove redundant byte copy from SVG text decoding
 
 - [x] Update `svgTextFromEncoding` to index PostScript character codes directly from the immutable source string, matching the allocation-free iteration already applied to `svgTextRunsContext`.
