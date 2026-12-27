@@ -11338,28 +11338,28 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(cyclicReferences, []byte("2 0 obj")),
 		bytes.Index(cyclicReferences, []byte("3 0 obj")),
 	}
-	commentSeparatedReferences := []byte("1 0 obj\\n<< /Pages 2 % object number comment\\n 0 % generation comment\\n R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	commentSeparatedReferences := []byte("1 0 obj\n<< /Pages 2 % object number comment\n 0 % generation comment\n R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	commentSeparatedOffsets := []int{
 		0,
 		bytes.Index(commentSeparatedReferences, []byte("1 0 obj")),
 		bytes.Index(commentSeparatedReferences, []byte("2 0 obj")),
 		bytes.Index(commentSeparatedReferences, []byte("3 0 obj")),
 	}
-	escapedLiteralSeparator := []byte("1 0 obj\\n<< /Noise 9 (escaped \\\\(nested\\\\) 0 R) 0 R /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	escapedLiteralSeparator := []byte("1 0 obj\n<< /Noise 9 (escaped \\(nested\\) 0 R) 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	escapedLiteralOffsets := []int{
 		0,
 		bytes.Index(escapedLiteralSeparator, []byte("1 0 obj")),
 		bytes.Index(escapedLiteralSeparator, []byte("2 0 obj")),
 		bytes.Index(escapedLiteralSeparator, []byte("3 0 obj")),
 	}
-	hexStringSeparator := []byte("1 0 obj\\n<< /Noise 9 <302052> 0 R /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	hexStringSeparator := []byte("1 0 obj\n<< /Noise 9 <302052> 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	hexStringOffsets := []int{
 		0,
 		bytes.Index(hexStringSeparator, []byte("1 0 obj")),
 		bytes.Index(hexStringSeparator, []byte("2 0 obj")),
 		bytes.Index(hexStringSeparator, []byte("3 0 obj")),
 	}
-	arrayBoundarySeparator := []byte("1 0 obj\\n<< /Noise 9 [0] R /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	arrayBoundarySeparator := []byte("1 0 obj\n<< /Noise 9 [0] R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	arrayBoundaryOffsets := []int{
 		0,
 		bytes.Index(arrayBoundarySeparator, []byte("1 0 obj")),
