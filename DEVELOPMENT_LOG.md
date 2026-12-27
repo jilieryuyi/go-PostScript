@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4847: make PDF resource allocation cancellable
+
+- Added `validatePDFObjectAllocationsContext`; the original helper remains as a context-free wrapper for compatibility.
+- Routed the caller context from `buildVectorPagesPDFContext` into allocation validation and added periodic checks across page/resource collections and the final ownership-table scan.
+- Added `pdfBytesEqualContext` to compare shared CMap, image, and soft-mask payloads in bounded chunks, returning promptly when cancellation occurs. Calls without a context use `bytes.Equal` directly.
+- Added regression tests for cancellation during resource traversal and during a large equal-payload comparison.
+- User reported `go test ./... -json -timeout=300s` passed on the starting HEAD; formatting, focused tests, full tests, and vet for this new increment remain pending.
+
 ## 2026-12-27 — Increment 4813: prevent synthetic PDF references across syntax objects
 
 - Hardened `validatePDFObjectReferencesWithExtents`: the three-token rolling window is now cleared at PDF name objects, literal/hex strings, dictionary delimiters, and container boundaries. Whitespace/comments remain valid separators between the three operands of an indirect reference.
