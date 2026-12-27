@@ -1,3 +1,9 @@
+## Increment 5054
+
+- `pdfContextWriter.Write` now wraps invalid negative/oversized destination counts with `io.ErrShortWrite`, preserving the diagnostic count details while enabling `errors.Is` classification.
+- Added explicit tests for invalid counts and short writes with nil errors.
+- **Validation:** user reported the complete test suite passing on parent HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`, which validates Increment 5053. Increment 5054 has not yet been executed in a Go environment.
+
 ## Increment 5053
 
 - Hardened `svgContextWriter.Write` and `WriteString` against invalid underlying writer byte counts. Negative/oversized counts and short writes with nil errors now return `io.ErrShortWrite` rather than leaking invalid `io.Writer` results into SVG/base64 serialization.
