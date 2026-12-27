@@ -1,3 +1,14 @@
+## Increment 4983 — cap cumulative encoded output bytes
+
+- [x] Add `render.Options.MaxOutputBytes` and `render.ErrOutputTooLarge`; reject negative limits during option validation.
+- [x] Enforce cumulative byte budgets for single-page PNG/JPEG/SVG/PDF writer APIs, multi-page PNG/JPEG/SVG collection APIs, and callback-based PNG/JPEG/SVG page delivery.
+- [x] Check the complete serialized PDF size before writing it; preserve the existing context-aware output writer and short-write behavior.
+- [x] Expose `-max-output-bytes` in the CLI and reject negative values during preflight.
+- [x] Add regressions for all four backends, cumulative multi-page output, negative values, and CLI no-install behavior after limit rejection.
+- [x] Document the API, CLI, partial-writer behavior, and the current PDF serialization memory limitation.
+- [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported full-suite success applies to the preceding revision only.
+
 ## Increment 4982 — cap cumulative multi-page output
 
 - [x] Add `render.Options.MaxPages` and the `render.ErrTooManyPages` sentinel; reject negative values during render-option preflight.
