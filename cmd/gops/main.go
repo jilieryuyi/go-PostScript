@@ -8,8 +8,8 @@ import (
 	"image/color"
 	"io"
 	"os"
-	"strconv"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
@@ -34,6 +34,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	quality := flags.Int("quality", 90, "JPEG quality (1-100)")
 	background := flags.String("background", "#ffffff", "JPEG background color (#RRGGBB)")
 	pageSelection := flags.String("pages", "", "pages to render (for example 1,3-5; default: all)")
+	maxInputBytes := flags.Int64("max-input-bytes", 0, "maximum input size in bytes (0: unlimited)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -47,7 +48,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if *dpi <= 0 || *width < 0 || *height < 0 {
+	if *dpi <= 0 || *width < 0 || *height < 0 || *maxInputBytes < 0 {
 		return fmt.Errorf("DPI must be positive and output dimensions cannot be negative")
 	}
 	if format == "jpg" && (*quality < 1 || *quality > 100) {
@@ -60,9 +61,17 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 
 	var input []byte
 	if flags.Arg(0) == "-" {
-		input, err = io.ReadAll(stdin)
+		input, err = readInput(stdin, *maxInputBytes)
 	} else {
-		input, err = os.ReadFile(flags.Arg(0))
+		var file *os.File
+		file, err = os.Open(flags.Arg(0))
+		if err == nil {
+			input, err = readInput(file, *maxInputBytes)
+			closeErr := file.Close()
+			if err == nil {
+				err = closeErr
+			}
+		}
 	}
 	if err != nil {
 		return fmt.Errorf("read input: %w", err)
@@ -70,7 +79,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if document.Detect(input) == document.FormatUnknown {
 		return document.ErrUnknownFormat
 	}
-	options := render.Options{DPI: *dpi, Width: *width, Height: *height}
+	options := render.Options{DPI: *dpi, Width: *width, Height: *height, MaxInputBytes: *maxInputBytes}
 
 	if format == "pdf" {
 		var encoded bytes.Buffer
@@ -104,6 +113,35 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 		paths = append(paths, path)
 	}
 	return writeOutputs(paths, outputs)
+}
+
+
+// readInput buffers a command-line input while enforcing an optional byte cap.
+// A one-byte probe distinguishes an exactly-at-limit input from a truncated
+// document without allowing the buffer to grow beyond the configured limit.
+func readInput(reader io.Reader, maxBytes int64) ([]byte, error) {
+	if reader == nil || maxBytes < 0 {
+		return nil, fmt.Errorf("invalid input reader or byte limit")
+	}
+	if maxBytes == 0 {
+		return io.ReadAll(reader)
+	}
+	data, err := io.ReadAll(io.LimitReader(reader, maxBytes))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) < maxBytes {
+		return data, nil
+	}
+	var probe [1]byte
+	n, probeErr := io.ReadFull(reader, probe[:])
+	if n > 0 {
+		return nil, fmt.Errorf("input exceeds -max-input-bytes limit (%d bytes)", maxBytes)
+	}
+	if probeErr != nil && !errors.Is(probeErr, io.EOF) && !errors.Is(probeErr, io.ErrUnexpectedEOF) {
+		return nil, probeErr
+	}
+	return data, nil
 }
 
 func normalizeFormat(explicit, output string) (string, error) {
