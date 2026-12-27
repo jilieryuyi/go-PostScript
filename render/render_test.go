@@ -30292,3 +30292,50 @@ dup 70 /subseteq put dup 71 /superseteq put pop
 	}
 }
 
+
+func TestRenderAdditionalMathOperatorGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 140 30
+/Helvetica findfont dup /Encoding get
+dup 65 /minusplus put dup 66 /circleplus put dup 67 /circleminus put
+dup 68 /circlemultiply put dup 69 /circledot put dup 70 /measuredangle put
+dup 71 /parallel put dup 72 /divides put dup 73 /notdivides put
+dup 74 /subsetneq put dup 75 /supersetneq put
+dup 76 /nsubseteq put dup 77 /nsupseteq put pop
+12 scalefont setfont
+5 15 moveto (ABCDEFGHIJKLM) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with mathematical operator glyph names: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, expected := range []string{
+		">∓</text>", ">⊕</text>", ">⊖</text>", ">⊗</text>", ">⊙</text>",
+		">∡</text>", ">∥</text>", ">∣</text>", ">∤</text>",
+		">⊊</text>", ">⊋</text>", ">⊈</text>", ">⊉</text>",
+	} {
+		if !strings.Contains(svg, expected) {
+			t.Errorf("SVG output is missing mathematical glyph %q", expected)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with mathematical operator glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /minusplus /circleplus /circleminus /circlemultiply /circledot /measuredangle /parallel /divides /notdivides /subsetneq /supersetneq /nsubseteq /nsupseteq ]",
+		"<41> <2213>", "<42> <2295>", "<43> <2296>", "<44> <2297>", "<45> <2299>",
+		"<46> <2221>", "<47> <2225>", "<48> <2223>", "<49> <2224>",
+		"<4A> <228A>", "<4B> <228B>", "<4C> <2288>", "<4D> <2289>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing mathematical operator mapping %q", expected)
+		}
+	}
+}
+
