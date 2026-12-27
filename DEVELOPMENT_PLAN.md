@@ -32252,3 +32252,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The reported rejection is addressed in the shared syntax scanner; no Go test execution is available through the GitHub editing connection.
 - **Rationale:** `findPDFStreamStart` already excluded a slash-prefixed `/stream` name, but its `isPDFSyntaxPosition` helper independently treated the same name as a stream keyword. The false-positive caused the actual stream position to be classified as stream data. Both scanners now apply the same name-versus-keyword distinction.
+
+
+## Increment 4836 — centralize PDF stream-keyword boundary rules
+
+- [x] Introduce one PDF stream-keyword predicate that checks complete token boundaries and excludes slash-prefixed PDF names.
+- [x] Reuse the predicate in both syntax-position scanning and stream-start discovery so the two paths cannot drift on `/stream` handling.
+- [x] Retain the existing end-to-end regression for a `/stream` dictionary-name decoy before a valid Flate image stream, plus the `streaming` prefix rejection case.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REFACTOR COMMITTED / VALIDATION PENDING.** This increment consolidates the just-corrected rule without changing the accepted PDF syntax; Go tests have not been executed in this environment.
+- **Rationale:** Increment 4835 fixed two independent checks that had disagreed about slash-prefixed names. Keeping that rule in one predicate prevents future changes to token boundaries from reintroducing the same class of false-positive.
