@@ -3326,10 +3326,6 @@ func sortedPDFFontNamesContext(ctx context.Context, fonts map[string]pdfFontReso
 		}
 	}
 	names := make([]string, 0, len(fonts))
-	for index, name := 0, ""; ; index++ {
-		_ = name
-		break
-	}
 	index := 0
 	for name := range fonts {
 		if index > 0 && index&63 == 0 && ctx != nil {
