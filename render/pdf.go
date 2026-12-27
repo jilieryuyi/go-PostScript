@@ -554,7 +554,6 @@ func skipPDFInlineImage(content []byte, start int) int {
 	// Inline-image dictionaries are not wrapped in << >>, but values may
 	// themselves contain nested arrays or dictionaries. Only a bare ID at
 	// dictionary depth zero starts the image data section.
-	var composites []byte
 	index := start
 	for index < len(content) {
 		if isPDFContentWhiteSpace(content[index]) {
