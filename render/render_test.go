@@ -11518,6 +11518,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(mismatchedBaseFont, objectOffsets, resources, len(mismatchedBaseFont)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font with mismatched /BaseFont value error = %v; want ErrInvalidOptions", err)
 	}
+	malformedEscapedBaseFont := mutateSameLength("/BaseFont /Helvetica", "/BaseFont /Hel#6GtaX")
+	if err := validatePDFResourceObjectTypes(malformedEscapedBaseFont, objectOffsets, resources, len(malformedEscapedBaseFont)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font with malformed hexadecimal /BaseFont name escape error = %v; want ErrInvalidOptions", err)
+	}
 
 	invalidSoftMasks := []struct {
 		name string
