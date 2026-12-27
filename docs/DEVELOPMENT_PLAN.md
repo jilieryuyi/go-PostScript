@@ -1,3 +1,12 @@
+## Increment 4867 — bound PDF image cancellation latency within wide scanlines
+
+- [x] Check the context periodically inside the PDF image digest pixel loop, not only at row boundaries.
+- [x] Check the context periodically while materializing serialized RGB/gray and alpha sample planes.
+- [x] Add a deterministic single-row, wide-image regression that cancels during the pixel scan.
+- [ ] Run gofmt, focused PDF image cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass predates Increment 4867; no post-change test result is claimed.
+- **Rationale:** A single extremely wide scanline could still delay cancellation despite per-row checks. Periodic in-row checkpoints now bound the pixel-loop work between cancellation polls to at most 4096 pixels in the two vector-image conversion loops.
+
 ## Increment 4866 — make PDF image hashing and sample conversion cancelable
 
 - [x] Add a context-aware PDF image digest path that checks cancellation between scanlines and during transparent-alpha backfill.
