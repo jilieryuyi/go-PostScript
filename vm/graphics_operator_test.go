@@ -72,7 +72,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","arcto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","arcto","flattenpath","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -243,6 +243,48 @@ func TestGraphicsArcToOperatorUsesUserSpaceAndRejectsInvalidInputs(t *testing.T)
 			if err:=vm.Execute(program);!errors.Is(err,tc.want){t.Fatalf("arcto error=%v; want %v",err,tc.want)}
 		})
 	}
+}
+
+func TestGraphicsFlattenPathOperatorConvertsCurvesToLines(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		wantClosed bool
+		wantSubpaths int
+	}{
+		{name:"open cubic",source:"newpath 0 0 moveto 0 10 10 10 10 0 curveto flattenpath",wantSubpaths:1},
+		{name:"closed cubic and second subpath",source:"newpath 0 0 moveto 0 10 10 10 10 0 curveto closepath 20 20 moveto 30 30 lineto flattenpath",wantClosed:true,wantSubpaths:2},
+	} {
+		t.Run(tc.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(64,64);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(32,16,1000);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),64);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(tc.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+			path:=state.Path()
+			if len(path)!=tc.wantSubpaths{t.Fatalf("subpath count=%d; want %d",len(path),tc.wantSubpaths)}
+			for i,subpath:=range path{
+				if subpath.Closed && !tc.wantClosed{t.Errorf("subpath %d unexpectedly closed",i)}
+				if i==0 && subpath.Closed!=tc.wantClosed{t.Errorf("first subpath closed=%v; want %v",subpath.Closed,tc.wantClosed)}
+				if len(subpath.Points)>1 && len(subpath.Segments)!=len(subpath.Points)-1{t.Errorf("subpath %d has %d points and %d segments",i,len(subpath.Points),len(subpath.Segments))}
+				for j,segment:=range subpath.Segments{
+					if segment.Command!=graphics.PathSegmentLine{t.Errorf("subpath %d segment %d command=%q; want line",i,j,segment.Command)}
+					if segment.End!=subpath.Points[j+1]{t.Errorf("subpath %d segment %d endpoint=%+v; want %+v",i,j,segment.End,subpath.Points[j+1])}
+				}
+			}
+			if context.OperandStack.Len()!=0{t.Fatalf("flattenpath changed operand stack depth to %d",context.OperandStack.Len())}
+		})
+	}
+}
+
+func TestGraphicsFlattenPathRequiresGraphicsState(t *testing.T) {
+	context,err:=NewExecutionContext(8,8,64);if err!=nil{t.Fatal(err)}
+	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),16);if err!=nil{t.Fatal(err)}
+	parsed,err:=parser.ParseSource([]byte("flattenpath"));if err!=nil{t.Fatal(err)}
+	program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+	if err:=interpreter.Execute(program);err==nil{t.Fatal("flattenpath succeeded without an attached graphics state")}
 }
 
 func TestRectClipOperatorClearsCurrentPathAndClipsPaint(t *testing.T) {

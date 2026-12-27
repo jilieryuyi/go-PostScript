@@ -58,6 +58,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"arc", operatorArc},
 		{"arcn", operatorArcNegative},
 		{"arcto", operatorArcTo},
+		{"flattenpath", operatorFlattenPath},
 		{"closepath", operatorClosePath},
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
@@ -449,6 +450,19 @@ func graphicsMatrixOperator(context *ExecutionContext, name string, matrix func(
 }
 
 
+
+// operatorFlattenPath converts all native curves in the current path into
+// line segments without consuming operands or changing the current point.
+func operatorFlattenPath(context *ExecutionContext) error {
+	state, err := graphicsState(context, "flattenpath")
+	if err != nil {
+		return err
+	}
+	if err := state.FlattenPath(); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: flattenpath: %v", err))
+	}
+	return nil
+}
 
 func operatorReversePath(context *ExecutionContext) error {
 	state, err := graphicsState(context, "reversepath")

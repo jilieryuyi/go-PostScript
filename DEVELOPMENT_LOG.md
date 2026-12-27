@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4879: native PostScript flattenpath
+
+- Added a graphics-state path transformation that replaces native cubic commands with line commands using the exact flattened point sequence already maintained for raster painting.
+- Preserved subpath topology, closed flags, and all points; the VM operator has no operand-stack effect.
+- Added graphics-level and interpreter-level tests for cubic flattening, closed/open paths, multiple subpaths, and missing graphics state.
+- Validation pending on this exact revision: gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+
 ## 2026-12-27 — Increment 4878: simplify arcto error-test setup
 
 - Removed an unnecessary nil-surface state construction from each arcto error test case. The tests now create a single valid surface and state.

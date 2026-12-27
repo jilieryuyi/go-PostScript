@@ -5888,3 +5888,29 @@ func TestShowWithDisplacementsRejectsInvalidRunBeforePainting(t *testing.T) {
 	}
 }
 
+
+func TestFlattenPathConvertsNativeCurvesAndPreservesSubpathState(t *testing.T) {
+	surface,err:=raster.NewSurface(64,64);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(0,0);err!=nil{t.Fatal(err)}
+	if err:=state.CurveTo(0,10,10,10,10,0);err!=nil{t.Fatal(err)}
+	if err:=state.ClosePath();err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(20,20);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(30,30);err!=nil{t.Fatal(err)}
+	before:=state.Path()
+	if len(before)!=2||before[0].Segments[0].Command!=PathSegmentCubic{t.Fatalf("precondition path=%+v",before)}
+	if err:=state.FlattenPath();err!=nil{t.Fatal(err)}
+	after:=state.Path()
+	if len(after)!=2{t.Fatalf("subpath count=%d; want 2",len(after))}
+	if !after[0].Closed{t.Fatal("flattening lost closed subpath state")}
+	if after[1].Closed{t.Fatal("flattening changed open subpath state")}
+	for i,subpath:=range after{
+		if len(subpath.Segments)!=len(subpath.Points)-1{t.Fatalf("subpath %d points=%d segments=%d",i,len(subpath.Points),len(subpath.Segments))}
+		for j,segment:=range subpath.Segments{
+			if segment.Command!=PathSegmentLine{t.Fatalf("subpath %d segment %d command=%q; want line",i,j,segment.Command)}
+			if segment.End!=subpath.Points[j+1]{t.Fatalf("subpath %d segment %d endpoint=%+v; want %+v",i,j,segment.End,subpath.Points[j+1])}
+		}
+	}
+	if len(after[0].Points)!=len(before[0].Points){t.Fatal("flattening changed already generated raster geometry")}
+}
+

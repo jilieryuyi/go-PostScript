@@ -1296,6 +1296,32 @@ func (s *State) ReversePath() error {
 	return nil
 }
 
+// FlattenPath replaces native curves in every current subpath with line
+// segments that follow the device-space polyline already generated for raster
+// painting. It preserves each subpath's points and closed state.
+func (s *State) FlattenPath() error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	for i := range s.path {
+		subpath := &s.path[i]
+		if len(subpath.Points) < 2 {
+			subpath.Segments = nil
+			continue
+		}
+		segments := make([]PathSegment, 0, len(subpath.Points)-1)
+		for n := 1; n < len(subpath.Points); n++ {
+			end := subpath.Points[n]
+			if !finite(end.X, end.Y) {
+				return ErrInvalidNumber
+			}
+			segments = append(segments, PathSegment{Command: PathSegmentLine, End: end})
+		}
+		subpath.Segments = segments
+	}
+	return nil
+}
+
 func (s *State) Path() []Subpath {
 	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Segments:append([]PathSegment(nil),p.Segments...),Closed:p.Closed} }; return out
 }

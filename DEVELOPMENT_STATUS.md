@@ -1,4 +1,13 @@
 
+## Increment 4879 — native PostScript flattenpath operator
+
+- [x] Add `graphics.State.FlattenPath` to replace native cubic segments with line segments following the existing adaptive device-space polyline.
+- [x] Preserve all path points, subpath boundaries, and closed/open state; do not consume operands or move the current point.
+- [x] Register standard PostScript `flattenpath` and add graphics-state plus interpreter regressions for open curves, closed curves, multiple subpaths, and missing graphics state.
+- [ ] Run gofmt, focused flattenpath tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** User-reported full-suite success applies to the prior HEAD; this increment still needs execution on its own revision.
+
+
 ## Increment 4878 — simplify arcto error-test setup
 
 - [x] Remove redundant nil-surface construction from arcto error subtests; each case now creates only the raster surface and graphics state it actually uses.
