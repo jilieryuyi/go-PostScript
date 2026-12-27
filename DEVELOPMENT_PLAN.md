@@ -1,3 +1,14 @@
+## Increment 4795 — remove temporary string allocations from PDF reference validation (2026-12-27)
+
+- [x] Add a byte-slice decimal integer parser for PDF indirect-reference object and generation tokens, including optional signs and machine-integer overflow checks.
+- [x] Replace per-reference `string(token)` conversions and `strconv.Atoi` calls in the object-reference validator.
+- [x] Add focused coverage for zero, signed values, integer boundaries, malformed tokens, overflow, and underflow.
+- [ ] Run `gofmt -w render/pdf.go render/pdf_selection_test_helpers_test.go`.
+- [ ] Run focused parser and PDF validation tests, then `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / VALIDATION PENDING.** User reports the full test suite passed on the preceding HEAD before this parser change.
+- **Rationale:** PDF reference validation scans every serialized object and previously converted each candidate object-number and generation token from byte slices to newly allocated strings before parsing. Parsing the ASCII decimal tokens directly avoids those short-lived allocations while retaining strict malformed-token and overflow rejection.
+
 ## Increment 4794 — release PDF raster working state before vector serialization (2026-12-27)
 
 - [x] After selected PDF pages have been ordered into the final page slice, release the temporary page-index capture map.
