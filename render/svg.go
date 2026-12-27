@@ -469,7 +469,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				io.WriteString(output, "</defs>\n")
 				clipID = id
 			}
-			textRuns, err := svgTextRuns(operation)
+			textRuns, err := svgTextRunsContext(svgWriterContext(output), operation)
 			if err != nil {
 				return err
 			}
@@ -1094,6 +1094,17 @@ type svgTextRun struct {
 // Multi-scalar glyph names remain a single run because they represent one
 // source glyph and share one advance.
 func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, error) {
+	return svgTextRunsContext(nil, operation)
+}
+
+// svgTextRunsContext checks cancellation while decoding long text operations,
+// before doing per-glyph Unicode lookup and advance calculations.
+func svgTextRunsContext(ctx context.Context, operation graphics.TextOperation) ([]svgTextRun, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	font := graphics.Font{
 		Name: operation.FontName,
 		Matrix: graphics.Identity(),
@@ -1102,7 +1113,12 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, error) {
 	}
 	position := operation.Origin
 	var runs []svgTextRun
-	for _, code := range []byte(operation.Text) {
+	for index, code := range []byte(operation.Text) {
+		if index%256 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		name, ok := font.GlyphName(code)
 		if !ok {
 			return nil, fmt.Errorf("%w: font %q has no glyph name for character code 0x%02X", ErrUnsupportedGlyph, operation.FontName, code)
