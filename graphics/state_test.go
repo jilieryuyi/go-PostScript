@@ -7,6 +7,7 @@ import (
 	"image/color"
 	"math"
 	"reflect"
+	"strings"
 	"sort"
 	"testing"
 
@@ -7677,8 +7678,13 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 			wantAreas: []int{18, -2},
 		},
 		{
-			name: "diagonally touching cells remain separate",
+			name: "diagonally touching cells remain separate (northwest-southeast)",
 			mask: [7]byte{0, 8, 4, 0, 0, 0, 0},
+			wantAreas: []int{2, 2},
+		},
+		{
+			name: "diagonally touching cells remain separate (southwest-northeast)",
+			mask: [7]byte{0, 4, 16, 0, 0, 0, 0},
 			wantAreas: []int{2, 2},
 		},
 	}
@@ -7688,7 +7694,7 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 			if len(loops) != len(tc.wantAreas) {
 				t.Fatalf("got %d boundary loops, want %d: %#v", len(loops), len(tc.wantAreas), loops)
 			}
-			if tc.name == "diagonally touching cells remain separate" {
+			if strings.HasPrefix(tc.name, "diagonally touching cells remain separate") {
 				edges := 0
 				for _, loop := range loops { edges += len(loop)-1 }
 				if edges != 8 { t.Fatalf("diagonal-contact boundary edges = %d, want 8", edges) }
