@@ -4114,7 +4114,12 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							image.SoftMaskObjectNumber = candidate.object
 							maskShared = true
 						} else {
-							for _, collision := range softMaskCollisions[maskDigest] {
+							for collisionIndex, collision := range softMaskCollisions[maskDigest] {
+								if collisionIndex > 0 && collisionIndex&63 == 0 && ctx != nil {
+									if err := ctx.Err(); err != nil {
+										return nil, err
+									}
+								}
 								if pdfSoftMaskResourcesEqual(collision, image.Width, image.Height, image.Alpha) {
 									image.SoftMaskObjectNumber = collision.object
 									maskShared = true
