@@ -12570,6 +12570,43 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("resource validation rejected objects serialized in reverse physical order: %v", err)
 	}
 }
+func TestParsePDFReferenceIntegerToken(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	tests := []struct {
+		name  string
+		token string
+		want  int
+		ok    bool
+	}{
+		{name: "zero", token: "0", want: 0, ok: true},
+		{name: "positive integer", token: "12345", want: 12345, ok: true},
+		{name: "explicit positive sign", token: "+12345", want: 12345, ok: true},
+		{name: "negative integer", token: "-12345", want: -12345, ok: true},
+		{name: "leading zeroes", token: "00042", want: 42, ok: true},
+		{name: "maximum platform integer", token: strconv.FormatInt(int64(maxInt), 10), want: maxInt, ok: true},
+		{name: "minimum platform integer", token: strconv.FormatInt(int64(minInt), 10), want: minInt, ok: true},
+		{name: "empty token", token: "", ok: false},
+		{name: "positive sign only", token: "+", ok: false},
+		{name: "negative sign only", token: "-", ok: false},
+		{name: "decimal token", token: "12.0", ok: false},
+		{name: "alphabetic suffix", token: "12x", ok: false},
+		{name: "embedded sign", token: "1+2", ok: false},
+		{name: "leading whitespace", token: " 12", ok: false},
+		{name: "trailing whitespace", token: "12 ", ok: false},
+		{name: "positive overflow", token: strconv.FormatInt(int64(maxInt), 10) + "0", ok: false},
+		{name: "negative overflow", token: strconv.FormatInt(int64(minInt), 10) + "0", ok: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, ok := parsePDFReferenceIntegerToken([]byte(test.token))
+			if got != test.want || ok != test.ok {
+				t.Fatalf("parsePDFReferenceIntegerToken(%q) = (%d, %v), want (%d, %v)", test.token, got, ok, test.want, test.ok)
+			}
+		})
+	}
+}
+
 func TestValidatePDFObjectReferences(t *testing.T) {
 	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
 	offsets := []int{0, 0, 34, 69}
