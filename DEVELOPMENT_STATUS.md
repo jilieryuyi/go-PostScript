@@ -1,9 +1,16 @@
+## Increment 5097
+
+- Hardened canonical PDF image-object allocation validation: resources sharing an image object number must now agree on the `Interpolate` flag as well as image samples, dimensions, color space, and soft-mask reference.
+- Added a regression proving identical pixel bytes cannot make one object number valid when pages disagree on interpolation semantics.
+- **Validation:** pending exact-revision focused and full Go test runs.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 5096
 
 - Added entry-point cancellation checks to the three PDF image/soft-mask resource-index lookup helpers. This prevents canceled operations from bypassing cancellation when dimensions differ, candidate lists are empty, or a lookup can return before byte comparison.
 - Added table-driven tests for all three lookup paths, covering mismatched dimensions and empty candidate lists with a pre-canceled Context.
-- **Validation:** pending exact-revision focused and full Go test runs.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing after the changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5095
 
