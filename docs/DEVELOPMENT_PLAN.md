@@ -12446,3 +12446,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Verify array delimiters prevent reference operands from being joined across container boundaries.
 - [ ] Run gofmt, focused `TestValidatePDFObjectReferences`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: TESTS ADDED / VALIDATION PENDING.** The GitHub editing connection does not execute Go commands; no test pass is claimed for this increment.
+
+
+## Increment 4815 — reject unterminated PDF strings during reference validation (2026-12-27)
+
+- [x] Fail closed when an indirect-object body contains an unterminated literal string.
+- [x] Fail closed when an indirect-object body contains an unterminated hexadecimal string.
+- [x] Add both malformed-input regressions to the existing PDF reference validation table.
+- [ ] Run gofmt, focused PDF reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
