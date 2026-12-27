@@ -29980,7 +29980,7 @@ func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
 				t.Fatalf("%s produced %d text operations; want A, combining mark, B: %s",
 					test.name, len(document.Group.Text), output.String())
 			}
-			wantText := []string{"A", "\\u0301", "B"}
+			wantText := []string{"A", "\u0301", "B"}
 			for i := range wantText {
 				if document.Group.Text[i].Content != wantText[i] {
 					t.Errorf("%s text operation %d = %q; want %q",
