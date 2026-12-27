@@ -5709,3 +5709,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added real raster-surface tests for all 13 supported combining marks.
 - Each test requires visible pixel changes relative to plain `A` and identical final text positioning, proving the mark is painted without changing glyph advance.
 - **Status: TEST COMMITTED / EXECUTION PENDING.** No local Go test result is available for this revision.
+
+## Increment 4960 — standalone combining marks
+
+- Fixed the raster omission for standalone zero-advance combining glyphs. Supported marks are now painted over the preceding glyph cell; their advance remains zero and the original glyph-name text event is preserved for vector backends.
+- Added pixel-difference and text-position regressions for acute, diaeresis, and cedilla.
+- **Status: COMMITTED / VALIDATION PENDING.** The reported failing cases motivated this fix; no passing result is claimed until the exact revision is tested.
