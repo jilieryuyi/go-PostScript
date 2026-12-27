@@ -1,3 +1,11 @@
+## Increment 5136 — negative-determinant raster text transforms
+
+- [x] Render identical `makefont` text under normal and horizontally reflected CTMs through PNG.
+- [x] Measure actual glyph ink bounds and compare the reflected raster mask pixel-for-pixel against the normal mask.
+- [x] Cover the negative-determinant affine case without relying on SVG/PDF serialization alone.
+- [ ] Run focused mirror regression, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5135 — rasterized transformed-font geometry parity
 
 - [x] Render a rotated `makefont` font under a nontrivial CTM through PNG and JPEG encoders.
