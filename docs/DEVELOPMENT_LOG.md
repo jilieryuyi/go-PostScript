@@ -1,3 +1,13 @@
+## Increment 4869 — bound cancellation in PDF alpha backfill and digest hashing
+
+- [x] Poll the context while initializing opaque alpha prefixes in raster sample materialization, including very wide single-row images.
+- [x] Poll the context while initializing synthesized opaque alpha rows in image digesting.
+- [x] Hash large RGB and alpha rows in bounded chunks with cancellation checks, including synthesized prior-row alpha data.
+- [x] Add regressions that cancel specifically inside raster alpha backfill and image-digest alpha-row initialization.
+- [ ] Run gofmt, focused PDF cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's reported full-suite pass was on the Increment 4868 baseline, before these Increment 4869 changes.
+- **Rationale:** Existing periodic scanline checks did not cover the O(width) opaque-alpha backfill or large single-call hash writes. The new checkpoints bound those remaining CPU-heavy segments.
+
 ## Increment 4868 — propagate cancellation through raster PDF assembly
 
 - [x] Add a context-aware raster PDF builder while preserving the existing context-free helper.
