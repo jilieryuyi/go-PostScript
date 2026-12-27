@@ -32784,3 +32784,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `gofmt -w render/render_test.go`, the focused cross-reference validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user-reported full-suite pass predates this additional test; the GitHub editing connection cannot execute Go tooling, so no result is claimed for the new regression.
 - **Rationale:** The context-aware cross-reference validator already checks cancellation periodically, but that behavior lacked a direct regression through the public validation path. This test protects cancellation during a large serialized xref table without relying on timing or goroutine scheduling.
+
+
+## Increment 4902 — verify page-to-soft-mask PDF resource binding
+
+- [x] Extend the multi-page identical-RGB/different-alpha PDF regression beyond stream counting and decoding.
+- [x] Follow each page's XObject reference to its image object, then follow that image's `/SMask` reference to the corresponding DeviceGray stream.
+- [x] Decode the referenced soft-mask stream and assert page 1 resolves to alpha 64 while page 2 resolves to alpha 192; this catches cross-wired references even when both streams are individually valid.
+- [ ] Run gofmt, focused multi-page soft-mask tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: INTEGRATION REGRESSION ADDED / VALIDATION PENDING.** GitHub file editing cannot execute Go tooling; neither the previous Increment 4901 regression nor this increment has a fresh local test result recorded here.
+- **Rationale:** Existing coverage independently checked that different alpha payloads produce distinct soft-mask streams and that page-local images remain separate. It did not directly prove that each page's image object points to the matching decoded alpha payload. The new assertion verifies the serialized reference graph end to end.
