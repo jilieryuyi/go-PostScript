@@ -14344,6 +14344,45 @@ func TestPDFImageSamplePlaneIndexHandlesDigestCollisions(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	pages := []pdfVectorPage{
+		{images: []pdfImageResource{{
+			Name: "Wide", Width: 2, Height: 1,
+			RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{128, 255},
+			ColorSpace: graphics.ImageColorSpaceRGB,
+		}}},
+		{images: []pdfImageResource{{
+			Name: "Tall", Width: 1, Height: 2,
+			RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{128, 255},
+			ColorSpace: graphics.ImageColorSpaceRGB,
+		}}},
+	}
+	for pageIndex := range pages {
+		if err := set.sharePageContext(context.Background(), &pages[pageIndex]); err != nil {
+			t.Fatalf("share page %d samples: %v", pageIndex+1, err)
+		}
+	}
+
+	wide, tall := pages[0].images[0], pages[1].images[0]
+	if &wide.RGB[0] == &tall.RGB[0] {
+		t.Fatal("identical RGB bytes with different dimensions unexpectedly shared a sample plane")
+	}
+	if &wide.Alpha[0] == &tall.Alpha[0] {
+		t.Fatal("identical alpha bytes with different dimensions unexpectedly shared a sample plane")
+	}
+	if !bytes.Equal(wide.RGB, tall.RGB) || !bytes.Equal(wide.Alpha, tall.Alpha) {
+		t.Fatal("geometry-specific sample indexing changed pixel payloads")
+	}
+	if wide.Width*wide.Height != tall.Width*tall.Height {
+		t.Fatal("test fixture must preserve equal pixel counts")
+	}
+	if samplePlaneReferenceCount(set.rgbPlanes) != 2 || samplePlaneReferenceCount(set.alphaPlanes) != 2 {
+		t.Fatalf("geometry-specific index entries = RGB:%d alpha:%d; want 2 each",
+			samplePlaneReferenceCount(set.rgbPlanes), samplePlaneReferenceCount(set.alphaPlanes))
+	}
+}
+
 func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	first := pdfVectorPage{images: []pdfImageResource{{
