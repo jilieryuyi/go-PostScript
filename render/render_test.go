@@ -10876,12 +10876,12 @@ func TestPDFStructuralValidatorsObserveContextCancellation(t *testing.T) {
 	t.Run("written object validation", func(t *testing.T) {
 		output := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 		offsets := []int{0, 9, 29, 49}
-		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
 		err := validatePDFWrittenObjectsContext(ctx, output, offsets)
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("written-object validation error = %v; want context.Canceled", err)
 		}
-		if ctx.checks != 3 {
+		if ctx.checks != 4 {
 			t.Fatalf("context checked %d times; want cancellation during object validation", ctx.checks)
 		}
 	})
@@ -10910,12 +10910,12 @@ func TestPDFStructuralValidatorsObserveContextCancellation(t *testing.T) {
 		var output bytes.Buffer
 		xrefOffset := 128
 		output.Write(make([]byte, xrefOffset))
-		fmt.Fprintf(&output, "xref\\n0 %d\\n0000000000 65535 f \\n", len(offsets))
+		fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
 		for number := 1; number < len(offsets); number++ {
 			offsets[number] = number
-			fmt.Fprintf(&output, "%010d 00000 n \\n", offsets[number])
+			fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 		}
-		fmt.Fprintf(&output, "trailer\\n<< /Size %d /Root 1 0 R >>\\nstartxref\\n%d\\n%%%%EOF\\n", len(offsets), xrefOffset)
+		fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
 		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
 		err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset)
 		if !errors.Is(err, context.Canceled) {
