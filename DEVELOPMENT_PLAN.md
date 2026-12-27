@@ -1,3 +1,10 @@
+## Increment 5119 — gsave/grestore fill-color restoration across backends
+
+- [x] Add an EPS fixture that temporarily switches fill color inside `gsave` and verifies `grestore` restores the previous color.
+- [x] Check both affected raster samples and the corresponding SVG/PDF vector colors.
+- [ ] Run focused render tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5118 — cross-backend CMYK fill and stroke independence
 
 - [x] Add an EPS fixture that paints a CMYK green rectangle, then strokes its outline in CMYK blue.
