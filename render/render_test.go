@@ -29337,6 +29337,63 @@ func TestBuildVectorPagesPDFSharesFontsWithoutToUnicodeAndSeparatesMappedFonts(t
 	}
 }
 
+func TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding(t *testing.T) {
+	cmap := []byte("begincmap\n% standard-encoding-font\nendcmap")
+	var standardEncoding [256]string
+	for code := range standardEncoding {
+		standardEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", Encoding: standardEncoding, EncodingSet: true, ToUnicode: cmap},
+		}},
+		{content: []byte("BT /F2 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)},
+		}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with equivalent StandardEncoding fonts: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + name + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no /%s font reference: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d /%s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	firstFont, secondFont := fontObject(3, "F1"), fontObject(5, "F2")
+	if firstFont != secondFont {
+		t.Fatalf("equivalent StandardEncoding fonts use objects %d and %d; want one shared object", firstFont, secondFont)
+	}
+	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
+	}
+}
+
 func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *testing.T) {
 	cmap := []byte("begincmap\n% identical-cmap-different-encoding\nendcmap")
 	var firstEncoding, secondEncoding [256]string
