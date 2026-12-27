@@ -155,9 +155,26 @@ var unicodeByGlyphName = map[string]rune{
 // GlyphNameUnicodeSequence resolves a glyph name to one or more Unicode scalars.
 // Adobe ligature names may encode multiple characters separated by underscores,
 // and uni-prefixed names may contain multiple four-hex-digit Unicode values.
+
+func stripGlyphNameSuffix(name string) (string, bool) {
+	suffix := strings.IndexByte(name, '.')
+	if suffix < 0 {
+		return name, name != ""
+	}
+	// A stylistic suffix belongs to the complete glyph name. A dot before
+	// an underscore would otherwise truncate a composite name and silently
+	// discard the remaining Unicode sequence.
+	if suffix == 0 || suffix == len(name)-1 || strings.Contains(name[suffix:], "_") {
+		return "", false
+	}
+	return name[:suffix], true
+}
+
 func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
-	if suffix := strings.IndexByte(name, '.'); suffix >= 0 {
-		name = name[:suffix]
+	var ok bool
+	name, ok = stripGlyphNameSuffix(name)
+	if !ok {
+		return nil, false
 	}
 	if strings.Contains(name, "_") {
 		parts := strings.Split(name, "_")
@@ -220,8 +237,10 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 func GlyphNameUnicode(name string) (rune, bool) {
 	// Adobe glyph names may carry a stylistic suffix (for example,
 	// A.swash). The suffix identifies a glyph variant, not different text.
-	if suffix := strings.IndexByte(name, '.'); suffix >= 0 {
-		name = name[:suffix]
+	var ok bool
+	name, ok = stripGlyphNameSuffix(name)
+	if !ok {
+		return 0, false
 	}
 	if len(name) == 1 {
 		return rune(name[0]), true
