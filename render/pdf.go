@@ -2645,6 +2645,18 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		})
 		}
 	}
+	// Resource discovery is complete. The canonical font/image object maps
+	// and page-local resource references now own everything needed by the
+	// serializer; discard digest buckets and collision chains before building
+	// the PDF byte buffer so their map overhead does not overlap serialization.
+	sharedImages = nil
+	imageCollisions = nil
+	sharedSoftMasks = nil
+	softMaskCollisions = nil
+	sharedFonts = nil
+	sharedAlphas = nil
+	fontNames = nil
+
 	objectCount := nextObject - 1
 	if err := validatePDFObjectAllocations(resources, objectCount, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object allocation: %w", err)
