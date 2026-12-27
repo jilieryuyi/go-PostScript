@@ -592,8 +592,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 					(value < '0' || value > '9') &&
 						(value < 'A' || value > 'F') &&
 						(value < 'a' || value > 'f') &&
-						value != 0 && value != '\t' && value != '\n' &&
-						value != '\f' && value != '\r' && value != ' ' {
+						!isPDFContentWhiteSpace(value) {
 					return invalid("invalid hexadecimal string in composite", index)
 				}
 				index++
