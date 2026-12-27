@@ -11069,11 +11069,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		name  string
 		value string
 	}{
-		{name: "escaped parentheses", value: `/Custom (escaped \\( and \\) delimiters)`},
+		{name: "escaped parentheses", value: `/Custom (escaped \( and \) delimiters)`},
 		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
 		{name: "escaped LF continuation", value: "/Custom (line\\\ncontinued)"},
 		{name: "escaped CR continuation", value: "/Custom (line\\\rcontinued)"},
-		{name: "escaped CRLF continuation", value: "/Custom (line\\\r\\ncontinued)"},
+		{name: "escaped CRLF continuation", value: "/Custom (line\\\r\ncontinued)"},
 	}
 	for _, test := range validResourceLiterals {
 		t.Run("valid literal string "+test.name, func(t *testing.T) {
