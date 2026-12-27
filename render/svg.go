@@ -671,17 +671,20 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 				svgFormatFloat(strokeTransform.A), svgFormatFloat(strokeTransform.B), svgFormatFloat(strokeTransform.C), svgFormatFloat(strokeTransform.D), svgFormatFloat(strokeTransform.TX), svgFormatFloat(strokeTransform.TY))
 		}
 		fmt.Fprintf(output, "<path d=\"%s\"%s%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%s\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%s\"/>\n",
-			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, svgFormatFloat(width),
-			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], svgFormatFloat(miterLimit))
+			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, svgFormatFloatPrecision(width, 6),
+			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], svgFormatFloatPrecision(miterLimit, 6))
 	}
 	return nil
 }
 
 func svgFormatFloat(value float64) string {
-	// Keep the established nine-decimal representation when it round-trips
-	// exactly, but emit the shortest round-trippable value when fixed precision
-	// would discard source geometry (notably sub-nanounit offsets).
-	fixed := strconv.FormatFloat(value, 'f', 9, 64)
+	return svgFormatFloatPrecision(value, 9)
+}
+
+// svgFormatFloatPrecision preserves the historical fixed-decimal output when
+// it round-trips exactly, falling back to a lossless decimal only when needed.
+func svgFormatFloatPrecision(value float64, precision int) string {
+	fixed := strconv.FormatFloat(value, 'f', precision, 64)
 	if rounded, err := strconv.ParseFloat(fixed, 64); err == nil && rounded == value {
 		return fixed
 	}
