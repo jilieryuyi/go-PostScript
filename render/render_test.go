@@ -27203,6 +27203,32 @@ func TestWriteCompressedPDFStreamObjectContextPreservesLargePayload(t *testing.T
 	}
 }
 
+type cancelOnPDFContextCheck struct {
+	context.Context
+	checks  int
+	cancelAt int
+}
+
+func (ctx *cancelOnPDFContextCheck) Err() error {
+	ctx.checks++
+	if ctx.checks >= ctx.cancelAt {
+		return context.Canceled
+	}
+	return nil
+}
+
+func TestWriteCompressedPDFStreamObjectContextStopsBeforeFinalizingCanceledStream(t *testing.T) {
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	var output bytes.Buffer
+	err := writeCompressedPDFStreamObjectContext(ctx, &output, make([]int, 2), 1, "<< /Filter /FlateDecode", " >>", []byte("sample"))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("write compressed PDF stream error = %v; want context.Canceled after sample write", err)
+	}
+	if bytes.Contains(output.Bytes(), []byte("endstream")) || bytes.Contains(output.Bytes(), []byte("endobj")) {
+		t.Fatalf("canceled compressed stream was finalized: %q", output.Bytes())
+	}
+}
+
 func TestWriteCompressedPDFStreamObjectContextRejectsCanceledContextBeforeWriting(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
