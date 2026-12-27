@@ -1,3 +1,10 @@
+## Increment 4868 — cancelable raster PDF assembly
+
+- Added a context-aware raster PDF builder and context-aware helpers for image digesting, alpha-mask digesting, and RGB/alpha sample materialization.
+- Propagated context to streamed raster image and soft-mask objects, with row and in-row polling checkpoints.
+- Added a wide one-row raster-page cancellation regression.
+- Validation pending on this exact revision: gofmt, focused tests, full Go suite, and go vet. The user's latest full-suite pass predates Increment 4868.
+
 ## Increment 4867 — PDF image cancellation within wide scanlines
 
 - Added periodic context checks inside the digest pixel loop and the serialized image-sample conversion loop, in addition to existing row-boundary checks.
