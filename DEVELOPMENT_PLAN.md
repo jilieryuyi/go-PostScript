@@ -1,7 +1,7 @@
 ## Increment 4976 — correct diagonal contour pairing and shared-edge assertion
 
 - [x] Fix the contour junction rule: both diagonal occupancy orientations must pair each cell's incoming and outgoing edges with a left turn; the previous NW/SE-specific right turn incorrectly joined two separate cells into one loop.
-- [x] Correct the all-glyph assertion: glyphs made entirely of diagonal-only cells legitimately have exactly four exposed edges per ink cell. Validate the exact formula 4 × ink cells − shared orthogonal cell sides instead of requiring a strict reduction for every glyph.
+- [x] Correct the all-glyph assertion: glyphs made entirely of diagonal-only cells legitimately have exactly four exposed edges per ink cell. Validate the exact formula 4 × ink cells − 2 × orthogonally adjacent cell pairs instead of requiring a strict reduction for every glyph.
 - [x] Preserve the 512-mask exact directed-edge regression and both diagonal orientation fixtures.
 - [ ] Run focused tests, full go test ./... -json -timeout=300s, gofmt, and go vet on this exact revision.
 - **Status: FIX AND TEST-ORACLE CORRECTION COMMITTED / EXECUTION PENDING.**
