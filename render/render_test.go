@@ -4859,6 +4859,31 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func TestPDFRasterRGBSamplesContextOmitsAlphaPlane(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(-1, 2, 2, 3))
+	copy(pixels.Pix, []byte{
+		128, 0, 0, 128,
+		0, 64, 0, 128,
+		7, 8, 9, 255,
+	})
+	got, err := pdfRasterRGBSamplesContext(context.Background(), pixels)
+	if err != nil {
+		t.Fatalf("convert RGB-only PDF samples: %v", err)
+	}
+	want := []byte{255, 0, 0, 0, 128, 0, 7, 8, 9}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("RGB-only samples = %v; want %v", got, want)
+	}
+	if _, err := pdfRasterRGBSamplesContext(nil, nil); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("nil RGB-only source error = %v; want ErrInvalidOptions", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := pdfRasterRGBSamplesContext(ctx, pixels); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled RGB-only conversion error = %v; want context.Canceled", err)
+	}
+}
+
 func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
 	for offset := 3; offset < len(pixels.Pix); offset += 4 {
