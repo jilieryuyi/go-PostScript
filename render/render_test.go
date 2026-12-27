@@ -28878,6 +28878,38 @@ func TestWriteCompressedPDFStreamObjectContextPreservesLargePayload(t *testing.T
 	}
 }
 
+func TestPDFImageSampleSharingContextCancelsDuringLargeSampleHash(t *testing.T) {
+	samples := bytes.Repeat([]byte{0x5a}, 2*pdfSamplePlaneChunkSize)
+	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	shared, _, err := sharePDFImageSamplePlaneWithDigestContext(ctx, index, 256, 256, samples)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("sharePDFImageSamplePlaneWithDigestContext error = %v, want context.Canceled", err)
+	}
+	if shared != nil {
+		t.Fatalf("canceled sample sharing returned %d bytes, want nil", len(shared))
+	}
+	if len(index) != 0 {
+		t.Fatalf("canceled sample sharing retained %d digest buckets, want none", len(index))
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the first hash chunk", ctx.checks)
+	}
+
+	page := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Large", Width: 256, Height: 256, RGB: samples,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	pageCtx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	set := newPDFPageImageSampleSet()
+	if err := set.sharePageContext(pageCtx, &page); !errors.Is(err, context.Canceled) {
+		t.Fatalf("sharePageContext error = %v, want context.Canceled", err)
+	}
+	if page.images[0].sampleDigestsValid {
+		t.Fatal("canceled page sharing marked incomplete sample digests as valid")
+	}
+}
+
 type cancelOnPDFContextCheck struct {
 	context.Context
 	checks   int
