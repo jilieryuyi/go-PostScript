@@ -192,46 +192,48 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 		return result, len(result) > 0
 	}
 	if strings.HasPrefix(name, "uni") && len(name) >= 7 && (len(name)-3)%4 == 0 {
-		units := make([]uint16, 0, (len(name)-3)/4)
-		for offset := 3; offset < len(name); offset += 4 {
-			value, err := strconv.ParseUint(name[offset:offset+4], 16, 16)
-			if err != nil {
-				return nil, false
-			}
-			units = append(units, uint16(value))
-		}
-		// Adobe uniXXXX names encode UTF-16 code units. Accept valid
-		// surrogate pairs for supplementary-plane characters, but reject
-		// isolated or incorrectly ordered surrogates instead of silently
-		// turning them into U+FFFD.
-		for index, unit := range units {
-			switch {
-			case unit >= 0xD800 && unit <= 0xDBFF:
-				if index+1 >= len(units) || units[index+1] < 0xDC00 || units[index+1] > 0xDFFF {
-					return nil, false
-				}
-			case unit >= 0xDC00 && unit <= 0xDFFF:
-				if index == 0 || units[index-1] < 0xD800 || units[index-1] > 0xDBFF {
-					return nil, false
-				}
-			}
-		}
-		result := utf16.Decode(units)
-		if len(result) == 0 {
-			return nil, false
-		}
-		for _, value := range result {
-			if !utf8.ValidRune(value) {
-				return nil, false
-			}
-		}
-		return result, true
+		return decodeUniGlyphNameSequence(name)
 	}
 	value, ok := GlyphNameUnicode(name)
 	if !ok {
 		return nil, false
 	}
 	return []rune{value}, true
+}
+
+// decodeUniGlyphNameSequence decodes an Adobe uniXXXX name as UTF-16 code
+// units. It rejects unpaired surrogates rather than replacing them.
+func decodeUniGlyphNameSequence(name string) ([]rune, bool) {
+	units := make([]uint16, 0, (len(name)-3)/4)
+	for offset := 3; offset < len(name); offset += 4 {
+		value, err := strconv.ParseUint(name[offset:offset+4], 16, 16)
+		if err != nil {
+			return nil, false
+		}
+		units = append(units, uint16(value))
+	}
+	for index, unit := range units {
+		switch {
+		case unit >= 0xD800 && unit <= 0xDBFF:
+			if index+1 >= len(units) || units[index+1] < 0xDC00 || units[index+1] > 0xDFFF {
+				return nil, false
+			}
+		case unit >= 0xDC00 && unit <= 0xDFFF:
+			if index == 0 || units[index-1] < 0xD800 || units[index-1] > 0xDBFF {
+				return nil, false
+			}
+		}
+	}
+	result := utf16.Decode(units)
+	if len(result) == 0 {
+		return nil, false
+	}
+	for _, value := range result {
+		if !utf8.ValidRune(value) {
+			return nil, false
+		}
+	}
+	return result, true
 }
 
 func GlyphNameUnicode(name string) (rune, bool) {
@@ -245,9 +247,18 @@ func GlyphNameUnicode(name string) (rune, bool) {
 	if len(name) == 1 {
 		return rune(name[0]), true
 	}
-	// Support the Adobe uniXXXX and uXXXXX naming conventions for glyphs
-	// whose Unicode scalar is not listed in the compact built-in AGL table.
-	if strings.HasPrefix(name, "uni") && len(name) == 7 {
+	// Adobe uni names encode UTF-16 code units. A multi-unit name may
+	// still represent one scalar when it contains a valid surrogate pair.
+	if strings.HasPrefix(name, "uni") && len(name) >= 7 && (len(name)-3)%4 == 0 {
+		values, valid := decodeUniGlyphNameSequence(name)
+		if !valid || len(values) != 1 {
+			return 0, false
+		}
+		return values[0], true
+	}
+	// Support the Adobe uXXXXX convention for glyphs whose Unicode scalar
+	// is not listed in the compact built-in AGL table.
+	if strings.HasPrefix(name, "u") && len(name) >= 5 && len(name) <= 7 {
 		value, err := strconv.ParseUint(name[3:], 16, 16)
 		if err == nil {
 			r := rune(value)
