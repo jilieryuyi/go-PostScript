@@ -29782,3 +29782,45 @@ func TestPDFToUnicodeCMapSequencesHandlesUnicodeScalarBoundaries(t *testing.T) {
 		t.Fatalf("beginbfchar sections = %d, want 1 for six valid scalar mappings", count)
 	}
 }
+
+func TestRenderConsecutiveUTF16GlyphPairsAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 120 40
+/Helvetica findfont dup /Encoding get
+dup 65 /uniD800DC00D83DDE00 put
+dup 66 /uniD83DDE00D800DC00 put pop
+12 scalefont setfont
+5 20 moveto (AB) show
+%%EOF
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG with consecutive UTF-16 glyph pairs: %v", err)
+	}
+	const expectedText = "\U00010000\U0001F600\U0001F600\U00010000"
+	if !strings.Contains(svg.String(), expectedText) {
+		t.Fatalf("SVG text does not preserve both consecutive surrogate pairs in order: %s", svg.String())
+	}
+	if err := xml.Unmarshal(svg.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("SVG with supplementary glyph sequence is not well-formed XML: %v", err)
+	}
+
+	var pdf bytes.Buffer
+	info, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with consecutive UTF-16 glyph pairs: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	for _, expected := range []string{
+		"/Differences [ 65 /uniD800DC00D83DDE00 /uniD83DDE00D800DC00 ]",
+		"<41> <D800DC00D83DDE00>",
+		"<42> <D83DDE00D800DC00>",
+	} {
+		if !strings.Contains(pdf.String(), expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+}
