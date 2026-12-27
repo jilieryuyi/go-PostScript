@@ -3676,6 +3676,7 @@ type pdfOutputWriter interface {
 	Len() int
 	WriteString(string) (int, error)
 	Bytes() []byte
+	Err() error
 }
 
 type pdfOutputBuffer struct {
@@ -3696,7 +3697,14 @@ func (output *pdfOutputBuffer) Write(data []byte) (int, error) {
 }
 
 func (output *pdfOutputBuffer) WriteString(value string) (int, error) {
-	return output.Write([]byte(value))
+	if output.writeErr != nil {
+		return 0, output.writeErr
+	}
+	if output.limit > 0 && int64(len(value)) > output.limit-int64(output.Len()) {
+		output.writeErr = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, output.limit)
+		return 0, output.writeErr
+	}
+	return output.Buffer.WriteString(value)
 }
 
 func (output *pdfOutputBuffer) Err() error {
