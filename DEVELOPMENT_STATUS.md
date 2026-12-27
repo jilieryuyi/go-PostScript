@@ -6242,3 +6242,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Increment 5074 extends `TestValidatePDFObjectAllocations` with cross-kind object-number alias cases: font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha.
 - The production validator already rejects these aliases through its object-owner-kind checks; this increment adds focused regression coverage. No production behavior was changed.
 - Increment 5074 has not yet been executed in a Go environment.
+
+
+## 2026-12-28 — Increment 5074 validation and Increment 5075 implementation
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `3715c468f71e8b5dad5a89b887524aa9d9dd09a9`, validating Increment 5074's cross-kind indirect-object collision cases.
+- Increment 5075 extends `TestValidatePDFResourceObjectTypes` with duplicate font dictionary key cases for `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`. The fixtures duplicate identical values intentionally: duplicate dictionary entries are ambiguous regardless of whether values happen to agree.
+- The test commit is `ec78d91d922ff2aa90b28e99546bb7f63fce8d3a`; exact-revision Go test execution remains pending.
