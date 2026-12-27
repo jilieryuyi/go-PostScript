@@ -30098,3 +30098,58 @@ pop
 	}
 }
 
+
+func TestRenderMathematicalGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 180 40
+/Helvetica findfont dup /Encoding get
+dup 65 /lozenge put
+dup 66 /therefore put
+dup 67 /perpendicular put
+dup 68 /element put
+dup 69 /notelement put
+dup 70 /intersection put
+dup 71 /union put
+dup 72 /propersubset put
+dup 73 /reflexsubset put
+dup 74 /similar put
+dup 75 /congruent put
+pop
+12 scalefont setfont
+5 20 moveto (ABCDEFGHIJK) show
+%%EOF
+`)
+
+	cases := []struct {
+		text string
+	}{
+		{"◊"}, {"∴"}, {"⊥"}, {"∈"}, {"∉"}, {"∩"},
+		{"∪"}, {"⊂"}, {"⊆"}, {"∼"}, {"≅"},
+	}
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with mathematical glyph names: %v", err)
+	}
+	for _, tc := range cases {
+		if !strings.Contains(svgOutput.String(), ">"+tc.text+"</text>") {
+			t.Errorf("SVG output is missing mathematical Unicode text %q", tc.text)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with mathematical glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /lozenge /therefore /perpendicular /element /notelement /intersection /union /propersubset /reflexsubset /similar /congruent ]",
+		"<41> <25CA>", "<42> <2234>", "<43> <22A5>", "<44> <2208>",
+		"<45> <2209>", "<46> <2229>", "<47> <222A>", "<48> <2282>",
+		"<49> <2286>", "<4A> <223C>", "<4B> <2245>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing mathematical Unicode mapping %q", expected)
+		}
+	}
+}
+
