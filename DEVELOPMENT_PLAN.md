@@ -32804,3 +32804,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused alpha-plane sharing tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full Go test suite passed before this increment. That result does not include this newly added test, and the connected GitHub editing environment cannot execute Go tooling.
 - **Rationale:** Existing multi-page tests cover representative alpha values and cross-page soft-mask references. This increment closes the 8-bit boundary gap by validating the full alpha domain, including fully transparent, near-transparent, midpoint, near-opaque, and fully opaque samples, while confirming RGB sharing remains independent of alpha identity.
+
+
+## Increment 4904 — verify shared soft-mask object references across distinct images
+
+- [x] Strengthen the existing multi-page regression where two different RGB images use identical alpha samples.
+- [x] Resolve each page's XObject reference and confirm the pages retain distinct RGB image objects.
+- [x] Follow both image dictionaries' `/SMask` references and assert they target the same canonical DeviceGray soft-mask object.
+- [x] Verify the shared target is a DeviceGray image object, in addition to checking its single decoded alpha payload.
+- [ ] Run gofmt, the focused shared-soft-mask regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: REFERENCE-GRAPH REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full Go test suite passed before this increment; that result predates this test change. The connected GitHub editing environment does not execute Go tooling.
+- **Rationale:** The pre-existing test verified the count and decoded contents of the shared soft-mask stream, but did not prove that both distinct page image objects referenced that same object. The added graph assertions close this cross-reference integrity gap without changing production serialization.
