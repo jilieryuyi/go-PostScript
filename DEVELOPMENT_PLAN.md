@@ -1,3 +1,11 @@
+## Increment 5025 — validate PDF name objects used as stream dictionary values
+
+- [x] When a dictionary key following `/Length` has a name object as its value, require a non-empty PDF name and validate hexadecimal escapes with `decodePDFName`.
+- [x] Add same-length regressions for an empty name and an invalid hexadecimal escape in that value position.
+- [x] Preserve valid following dictionary values and the prior closing-delimiter / missing-value regressions.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `46ac81e` revision; the new Increment 5025 changes require a fresh local run.
+
 ## Increment 5024 — reject closing delimiters as PDF stream dictionary values
 
 - [x] Reject unmatched PDF closing delimiters (`>`, `]`, `)`, and `}`) when they appear where a value for a dictionary key following `/Length` is required.
