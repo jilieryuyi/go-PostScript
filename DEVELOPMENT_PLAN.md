@@ -32845,3 +32845,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Review all Errorf and Fatalf calls in the Increment 4905 and 4906 regression tests; no further obvious format/argument count mismatch was found by source inspection.
 - [ ] Re-run `go test ./... -json -timeout=300s` and `go vet ./...` to confirm the compiler/vet failure is resolved.
 - **Status: SOURCE FIX COMMITTED / EXECUTION PENDING.** The reported failure was a vet-format diagnostic, not a failing test case. No Go execution environment is available through the connected repository editing tools.
+
+
+## Increment 4906 follow-up 2 — eliminate stale vet format diagnostic ambiguity
+
+- [x] Re-read `main` at the exact reported source line: it already contained the corrected three-argument format call, confirming the repeated diagnostic text did not match the current `main` blob.
+- [x] Replace that assertion with a plain `t.Error` string concatenation so the line contains no formatting directives and cannot trigger printf-format vet diagnostics.
+- [ ] Update the local checkout to the latest `main` commit and rerun `go test ./... -json -timeout=300s` plus `go vet ./...`.
+- **Status: ADDITIONAL SOURCE CHANGE COMMITTED / LOCAL REVISION AND TEST VALIDATION PENDING.** The repeated report still reflects the previous erroneous source text; current repository source was inspected and the new assertion no longer uses a format string.
