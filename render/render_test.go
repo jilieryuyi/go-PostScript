@@ -12303,11 +12303,12 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(cyclicReferences, []byte("2 0 obj")),
 		bytes.Index(cyclicReferences, []byte("3 0 obj")),
 	}
-	repeatedReferences := []byte("1 0 obj\n<< /Links [" + strings.Repeat("2 0 R ", 4096) + "] >>\nendobj\n2 0 obj\n<< /Back [" + strings.Repeat("1 0 R ", 4096) + "] >>\nendobj\n")
+	repeatedReferences := []byte("1 0 obj\n<< /Links [" + strings.Repeat("2 0 R ", 4096) + "] /Leaf 3 0 R >>\nendobj\n2 0 obj\n<< /Back [" + strings.Repeat("1 0 R ", 4096) + "] >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	repeatedReferenceOffsets := []int{
 		0,
 		bytes.Index(repeatedReferences, []byte("1 0 obj")),
 		bytes.Index(repeatedReferences, []byte("2 0 obj")),
+		bytes.Index(repeatedReferences, []byte("3 0 obj")),
 	}
 	commentSeparatedReferences := []byte("1 0 obj\n<< /Pages 2 % object number comment\n 0 % generation comment\n R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	commentSeparatedOffsets := []int{
