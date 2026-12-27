@@ -1,3 +1,12 @@
+## Increment 4982 — multi-page resource ceiling (2026-12-28)
+
+- Added a caller-configurable `Options.MaxPages` and stable `ErrTooManyPages` error. Zero is unlimited for compatibility; negative limits fail option validation.
+- Raster page delivery checks the limit before cloning the page snapshot. SVG checks before building/delivering the next selected page. PDF checks before converting and retaining the next vector page record. The trailing final page receives the same checks.
+- Exposed `-max-pages` in `gops`, applying to PNG, JPEG, SVG, and PDF. This complements the existing per-surface `MaxPixels` and input-buffer `MaxInputBytes` controls by bounding cumulative page output count.
+- Added focused render tests for over-limit errors, exact-limit success across raster/SVG/PDF, and invalid negative limits; added CLI regressions across all four output formats and negative input.
+- Updated README API and CLI documentation.
+- **Validation pending:** user reports the full Go suite passed on the prior revision. This increment has not been run through gofmt, focused tests, full `go test ./... -json -timeout=300s`, or `go vet ./...` in the GitHub editing environment.
+
 ## Increment 4981 — cross-backend pixel-budget regression (2026-12-28)
 
 - Replaced the PNG-only CLI pixel-limit check with a table-driven integration regression for PNG, JPEG, SVG, and PDF.
