@@ -8027,3 +8027,113 @@ func TestSetCMYKAndCurrentCMYKColorReflectQuantizedFillColor(t *testing.T) {
 		})
 	}
 }
+
+func TestGraphicsStateNestedSaveRestoreDepthAndLIFO(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("initial graphics state depth = %d; want 0", got)
+	}
+
+	if err := state.SetFillRGB(1, 0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if got := state.GraphicsStateDepth(); got != 1 {
+		t.Fatalf("depth after outer Save = %d; want 1", got)
+	}
+	if err := state.SetFillRGB(0, 0, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if got := state.GraphicsStateDepth(); got != 2 {
+		t.Fatalf("depth after inner Save = %d; want 2", got)
+	}
+	if err := state.SetFillRGB(0, 1, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore inner frame: %v", err)
+	}
+	if got := state.GraphicsStateDepth(); got != 1 {
+		t.Fatalf("depth after inner Restore = %d; want 1", got)
+	}
+	if err := state.RectFill(1, 1, 2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(1, 1); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("inner Restore did not reinstate outer blue fill: %+v", got)
+	}
+
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore outer frame: %v", err)
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("depth after outer Restore = %d; want 0", got)
+	}
+	if err := state.RectFill(4, 1, 2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(4, 1); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("outer Restore did not reinstate base red fill: %+v", got)
+	}
+}
+
+func TestGraphicsStateRestoreUnderflowLeavesStateUnchanged(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFillRGB(0, 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetLineWidth(3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(5, 2); err != nil {
+		t.Fatal(err)
+	}
+	pathBefore := state.Path()
+	matrixBefore := state.CTM()
+	depthBefore := state.GraphicsStateDepth()
+	if err := state.Restore(); !errors.Is(err, ErrGraphicsStateStackUnderflow) {
+		t.Fatalf("Restore on empty stack = %v; want ErrGraphicsStateStackUnderflow", err)
+	}
+	if got := state.GraphicsStateDepth(); got != depthBefore {
+		t.Fatalf("depth after underflow = %d; want %d", got, depthBefore)
+	}
+	if got := state.CTM(); got != matrixBefore {
+		t.Fatalf("CTM after underflow = %+v; want %+v", got, matrixBefore)
+	}
+	if got := state.LineWidth(); got != 3 {
+		t.Fatalf("line width after underflow = %v; want 3", got)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, pathBefore) {
+		t.Fatalf("path after underflow = %#v; want %#v", got, pathBefore)
+	}
+	if err := state.RectFill(1, 4, 2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(1, 4); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("fill color after underflow = %+v; want opaque green", got)
+	}
+}
+
