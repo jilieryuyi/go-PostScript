@@ -28878,6 +28878,29 @@ func TestWriteCompressedPDFStreamObjectContextPreservesLargePayload(t *testing.T
 	}
 }
 
+func TestPDFImageSampleSharingContextCancelsDuringDigestCollisionComparison(t *testing.T) {
+	samples := bytes.Repeat([]byte{0x5a}, 128)
+	width, height := 16, 8
+	digest := pdfImageResourceDigestParts(width, height, false, sha256.Sum256(samples), [32]byte{})
+	index := map[[32]byte][]pdfImageSamplePlaneReference{
+		digest: {{width: width, height: height, samples: bytes.Repeat([]byte{0xa5}, len(samples))}},
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
+	shared, _, err := sharePDFImageSamplePlaneWithDigestContext(ctx, index, width, height, samples)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("sharePDFImageSamplePlaneWithDigestContext error = %v, want context.Canceled", err)
+	}
+	if shared != nil {
+		t.Fatalf("canceled collision comparison returned %d bytes, want nil", len(shared))
+	}
+	if len(index[digest]) != 1 {
+		t.Fatalf("canceled collision comparison changed bucket length to %d, want 1", len(index[digest]))
+	}
+	if ctx.checks != 4 {
+		t.Fatalf("context checked %d times, want cancellation at collision comparison", ctx.checks)
+	}
+}
+
 func TestPDFImageSampleSharingContextCancelsDuringLargeSampleHash(t *testing.T) {
 	samples := bytes.Repeat([]byte{0x5a}, 2*pdfSamplePlaneChunkSize)
 	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
