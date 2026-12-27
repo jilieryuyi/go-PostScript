@@ -435,7 +435,13 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 		// malformed input such as "/Length 7 /Filter >> stream" can pass
 		// the length check even though the stream dictionary is incomplete.
 		valueStart := skipPDFTrivia(data, keyEnd, limit)
-		if valueStart >= limit || data[valueStart] == '>' && valueStart+1 < limit && data[valueStart+1] == '>' {
+		if valueStart >= limit {
+			return 0, valueStart, ErrInvalidOptions
+		}
+		// Closing delimiters cannot begin a PDF object value. In particular,
+			// reject a lone '>' as well as unmatched array, string, or brace closes.
+		switch data[valueStart] {
+		case '>', ']', ')', '}':
 			return 0, valueStart, ErrInvalidOptions
 		}
 	} else if !(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
