@@ -33496,6 +33496,17 @@ dup /Interpolate true put image
 `)
 	options := Options{Width: 44, Height: 8}
 
+	debugSurface, _, debugState, debugErr := renderWithState(source, options)
+	if debugErr != nil {
+		t.Fatalf("renderWithState interpolated grayscale diagnostic: %v", debugErr)
+	}
+	debugImages := debugState.ImageOperations()
+	if len(debugImages) > 0 {
+		t.Logf("grayscale diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v target=%+v", debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds(), color.RGBAModel.Convert(debugSurface.RGBA().At(21, 4)))
+	} else {
+		t.Logf("grayscale diagnostic: CTM=%+v; no image operation recorded", debugState.CTM())
+	}
+
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
 		t.Fatalf("RenderPNG interpolated string-backed grayscale image: %v", err)
@@ -33603,6 +33614,17 @@ dup /Interpolate true put image
 `)
 	options := Options{Width: 40, Height: 4}
 
+	debugSurface, _, debugState, debugErr := renderWithState(source, options)
+	if debugErr != nil {
+		t.Fatalf("renderWithState interpolated RGB diagnostic: %v", debugErr)
+	}
+	debugImages := debugState.ImageOperations()
+	if len(debugImages) > 0 {
+		t.Logf("RGB diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v target=%+v", debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds(), color.RGBAModel.Convert(debugSurface.RGBA().At(19, 2)))
+	} else {
+		t.Logf("RGB diagnostic: CTM=%+v; no image operation recorded", debugState.CTM())
+	}
+
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
 		t.Fatalf("RenderPNG interpolated procedure-backed RGB image: %v", err)
@@ -33675,6 +33697,16 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put im
 		decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
 		if err != nil {
 			t.Fatalf("decode %s image PNG: %v", name, err)
+		}
+		_, _, debugState, debugErr := renderWithState(source, Options{Width: 2, Height: 2})
+		if debugErr != nil {
+			t.Fatalf("renderWithState(%s image diagnostic): %v", name, debugErr)
+		}
+		debugImages := debugState.ImageOperations()
+		if len(debugImages) > 0 {
+			t.Logf("%s rotation diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v", name, debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds())
+		} else {
+			t.Logf("%s rotation diagnostic: CTM=%+v; no image operation recorded", name, debugState.CTM())
 		}
 		result := image.NewNRGBA(decoded.Bounds())
 		for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
