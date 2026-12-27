@@ -1,3 +1,12 @@
+## Increment 5040 — read validated RGBA pixels directly in vector PDF image encoding
+
+- [x] Replace per-pixel `image.RGBA.At` plus color-model interface conversion with direct stride-aware reads from the validated premultiplied RGBA pixel buffer.
+- [x] Reuse the PDF encoder's exact integer unpremultiplication routine, preserving RGB/gray sample values and alpha bytes.
+- [x] Preserve cancellation checks within wide scanlines and support subimages with non-zero bounds through `PixOffset`.
+- [x] Add a regression test for a non-zero-origin RGBA subimage containing opaque and translucent pixels.
+- [ ] Run gofmt, focused vector-image PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5039 — reuse one tokenization pass in the single-page PDF serializer
 
 - [x] Reuse one immutable PDF content-token slice for image, font, and ExtGState reference validation in the single-page serializer.
