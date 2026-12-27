@@ -1,3 +1,17 @@
+## Increment 4979 — bounded CLI input buffering (2026-12-28)
+
+- Exposed the render API's input-size safety concept at the command line with `-max-input-bytes`. The option applies consistently to file inputs and stdin; zero retains the existing unlimited default.
+- Added `readInput`, which reads through an `io.LimitReader` and probes one additional byte only when the configured cap is reached. This distinguishes exact-limit inputs from oversized ones without retaining the overflow byte.
+- Updated file handling to open and close the input explicitly and route both input sources through the same bounded reader. The option is also copied into `render.Options` so the configured limit remains visible to the rendering layer.
+- Added table-driven boundary tests and CLI-level rejection tests for stdin and file inputs; oversized input must fail before any output file is created.
+- Documented the new option with a 64 MiB example. The default remains unlimited to avoid silently breaking existing command-line workloads.
+- **Validation pending:** this GitHub editing environment cannot run the Go toolchain. The user's full-suite pass was reported for the prior synchronized revision `bd0020b8dda01d4819304d0492b2bdcce412052d`; it does not validate this increment. Run gofmt, focused CLI tests, the full suite, and vet on the new HEAD.
+
+## Increment 4978 validation update (2026-12-28)
+
+- User reports `go test ./... -json -timeout=300s` passed after synchronizing local main to `bd0020b8dda01d4819304d0492b2bdcce412052d`.
+- This closes the reported two contour-test failures for that revision. The result is user-reported; no Go test process was run through the GitHub editing environment.
+
 ## Increment 4942 — combining-glyph fixture correction (2026-12-27)
 
 - Triaged the user's failing `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF`: the custom Encoding changed byte 66 (`B`) to `/uni0301`, while the input remained `(ABC)`. Therefore the expected third glyph was actually `C`; the reported SVG origin x=19.676 was consistent with the ordinary advance of that third source position, not a zero-width placement bug.
