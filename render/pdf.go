@@ -751,6 +751,42 @@ func isPDFContentDelimiter(value byte) bool {
 // through its EI terminator. Inline image bytes are opaque and must never be
 // interpreted as content-stream operators or resource references; long payload
 // scans periodically observe cancellation.
+// pdfInlineImageUnfilteredLength computes the exact packed sample length for
+// common unfiltered DeviceGray/RGB/CMYK inline-image forms. Unknown or
+// filtered dictionaries deliberately fall back to the EI boundary heuristic.
+func pdfInlineImageUnfilteredLength(values map[string]string) (int, bool) {
+	if _, filtered := values["F"]; filtered { return 0, false }
+	if _, filtered := values["Filter"]; filtered { return 0, false }
+	readPositive := func(short, long string) (int, bool) {
+		value, ok := values[short]
+		if !ok { value, ok = values[long] }
+		if !ok || value == "" { return 0, false }
+		parsed, err := strconv.Atoi(value)
+		return parsed, err == nil && parsed > 0
+	}
+	width, okWidth := readPositive("W", "Width")
+	height, okHeight := readPositive("H", "Height")
+	bpc, okBPC := readPositive("BPC", "BitsPerComponent")
+	if !okWidth || !okHeight || !okBPC { return 0, false }
+	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 { return 0, false }
+	colorSpace := values["CS"]
+	if colorSpace == "" { colorSpace = values["ColorSpace"] }
+	components := 0
+	switch colorSpace {
+	case "/G", "/DeviceGray": components = 1
+	case "/RGB", "/DeviceRGB": components = 3
+	case "/CMYK", "/DeviceCMYK": components = 4
+	default: return 0, false
+	}
+	maxInt := int(^uint(0) >> 1)
+	if width > maxInt/components || width*components > maxInt/bpc { return 0, false }
+	rowBits := width * components * bpc
+	if rowBits > maxInt-7 { return 0, false }
+	rowBytes := (rowBits + 7) / 8
+	if height > 0 && rowBytes > maxInt/height { return 0, false }
+	return rowBytes * height, true
+}
+
 func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (int, error) {
 	isBoundary := func(index int) bool {
 		return index >= len(content) || isPDFContentWhiteSpace(content[index]) || isPDFContentDelimiter(content[index])
@@ -761,6 +797,8 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 	// dictionary depth zero starts the image data section.
 	index := start
 	expectValue := false
+	lastKey := ""
+	dictionaryValues := make(map[string]string)
 	for index < len(content) {
 		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 		if isPDFContentWhiteSpace(content[index]) {
@@ -869,9 +907,13 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
 				return nameEnd, fmt.Errorf("invalid escaped name in inline-image dictionary: %w", ErrInvalidOptions)
 			}
+			decoded, _ := decodePDFName(content[nameStart:nameEnd])
 			if expectValue {
+				dictionaryValues[lastKey] = "/" + string(decoded)
+				lastKey = ""
 				expectValue = false
 			} else {
+				lastKey = string(decoded)
 				expectValue = true
 			}
 			index = nameEnd
@@ -902,6 +944,19 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 				index += 2
 			} else {
 				index++
+			}
+			// For common unfiltered device-color images, dimensions and sample
+			// depth determine the exact payload length. This avoids mistaking
+			// arbitrary binary sample bytes containing " EI " for the terminator.
+			if payloadLength, known := pdfInlineImageUnfilteredLength(dictionaryValues); known {
+				dataEnd := index + payloadLength
+				if dataEnd >= index && dataEnd+2 < len(content) &&
+					isPDFContentWhiteSpace(content[dataEnd]) &&
+					content[dataEnd+1] == 'E' && content[dataEnd+2] == 'I' &&
+					(dataEnd+3 == len(content) || isPDFContentWhiteSpace(content[dataEnd+3])) {
+					return dataEnd + 3, nil
+				}
+				return dataEnd, fmt.Errorf("inline-image data does not end at the declared unfiltered sample length: %w", ErrInvalidOptions)
 			}
 			// The data may be empty; in that case EI begins immediately after the ID separator.
 			for candidate := index; candidate+1 < len(content); candidate++ {
@@ -935,6 +990,10 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		if value != "EI" && value != "Do" &&
 			!validPDFNumberToken(value) && value != "true" && value != "false" && value != "null" {
 			return index, fmt.Errorf("invalid bare value in inline-image dictionary: %w", ErrInvalidOptions)
+		}
+		if lastKey != "" {
+			dictionaryValues[lastKey] = value
+			lastKey = ""
 		}
 		expectValue = false
 	}
