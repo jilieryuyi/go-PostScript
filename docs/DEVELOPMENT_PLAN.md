@@ -13550,3 +13550,16 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, the focused ZapfDingbats regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The reported full-suite pass applies to the parent revision; this GitHub editing environment does not provide a local Go checkout/runtime, so the new test has not been executed here.
 - **Rationale:** The existing ZapfDingbats integration test covers plain `show`, while the generic spacing-operator suite covers unknown glyph preservation. This regression joins those paths and prevents font-specific Unicode extraction from regressing when text advances are supplied by spacing operators.
+
+
+## Increment 4970 — verify the complete ZapfDingbats vector encoding round-trip (2026-12-28)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the pre-change `main` baseline, including Increment 4969.
+- [x] Add one table-driven-by-encoding EPS integration regression that enumerates every defined code in the built-in ZapfDingbats encoding.
+- [x] Require every encoded glyph to resolve to exactly one Unicode scalar before conversion.
+- [x] Verify SVG output contains every mapped Unicode glyph, with XML escaping accounted for.
+- [x] Verify PDF retains the ZapfDingbats base font, every encoded glyph name in its Differences data, and each exact source-byte-to-Unicode ToUnicode mapping.
+- [ ] Run `gofmt`, the focused complete-encoding regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: COMPLETE-REPERTOIRE REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The reported full-suite pass applies to the parent revision; this GitHub editing environment has no local Go runtime, so the new test has not been executed here.
+- **Rationale:** Earlier tests sampled representative Dingbats and checked that every built-in encoding entry had a Unicode mapping, but did not send the entire encoded repertoire through both vector backends. This regression checks the end-to-end contract for every defined code and guards against future mapping or serialization gaps.
+- **Next priority:** After the full repertoire test is run, address raster-backend Dingbats rendering as a documented conversion-fidelity gap; do not silently paint unknown Dingbats as question marks. Evaluate a real glyph-rasterization path rather than expanding arbitrary hand-written placeholder masks.
