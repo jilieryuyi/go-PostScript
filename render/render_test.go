@@ -35190,3 +35190,127 @@ grestore
 		}
 	}
 }
+
+// TestRenderGSaveGRestoreRestoresStrokeStyleAcrossBackends verifies that
+// line width, cap, join, miter limit, and dash state changed inside gsave do
+// not leak into the stroke painted after grestore.
+func TestRenderGSaveGRestoreRestoresStrokeStyleAcrossBackends(t *testing.T) {
+	const header = `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+1 setlinewidth
+0 setlinecap
+0 setlinejoin
+10 setmiterlimit
+[3 2] 1 setdash
+`
+	actual := []byte(header + `gsave
+4 setlinewidth
+2 setlinecap
+2 setlinejoin
+2 setmiterlimit
+[1 1] 0 setdash
+newpath 3 16 moveto 16 16 lineto 16 12 lineto stroke
+grestore
+newpath 3 5 moveto 16 5 lineto 16 1 lineto stroke
+%%EOF
+`)
+	reference := []byte(header + `newpath 3 5 moveto 16 5 lineto 16 1 lineto stroke
+%%EOF
+`)
+	options := Options{Width: 20, Height: 20}
+
+	var actualPNG, referencePNG bytes.Buffer
+	if _, err := RenderPNG(actual, &actualPNG, options); err != nil {
+		t.Fatalf("RenderPNG gsave/grestore stroke style: %v", err)
+	}
+	if _, err := RenderPNG(reference, &referencePNG, options); err != nil {
+		t.Fatalf("RenderPNG restored-style reference: %v", err)
+	}
+	actualImage, err := png.Decode(bytes.NewReader(actualPNG.Bytes()))
+	if err != nil {
+		t.Fatalf("decode gsave/grestore PNG: %v", err)
+	}
+	referenceImage, err := png.Decode(bytes.NewReader(referencePNG.Bytes()))
+	if err != nil {
+		t.Fatalf("decode restored-style reference PNG: %v", err)
+	}
+	if actualImage.Bounds() != referenceImage.Bounds() {
+		t.Fatalf("PNG bounds differ: actual=%v reference=%v", actualImage.Bounds(), referenceImage.Bounds())
+	}
+	// The restored path occupies the lower part of the page. Compare every
+	// pixel in that band so both the original dash phase and stroke geometry
+	// must match the independently rendered base-state reference.
+	for y := actualImage.Bounds().Min.Y + 12; y < actualImage.Bounds().Max.Y; y++ {
+		for x := actualImage.Bounds().Min.X; x < actualImage.Bounds().Max.X; x++ {
+			got := color.NRGBAModel.Convert(actualImage.At(x, y)).(color.NRGBA)
+			want := color.NRGBAModel.Convert(referenceImage.At(x, y)).(color.NRGBA)
+			if got != want {
+				t.Fatalf("restored PNG pixel (%d,%d) = %+v, want base-state reference %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var actualSVG, referenceSVG bytes.Buffer
+	if _, err := RenderSVG(actual, &actualSVG, options); err != nil {
+		t.Fatalf("RenderSVG gsave/grestore stroke style: %v", err)
+	}
+	if _, err := RenderSVG(reference, &referenceSVG, options); err != nil {
+		t.Fatalf("RenderSVG restored-style reference: %v", err)
+	}
+	lastStrokePath := func(svg string) string {
+		t.Helper()
+		end := strings.LastIndex(svg, `fill="none"`)
+		if end < 0 {
+			t.Fatalf("SVG contains no stroke path: %s", svg)
+		}
+		start := strings.LastIndex(svg[:end], "<path ")
+		if start < 0 {
+			t.Fatalf("SVG stroke path has no opening element: %s", svg)
+		}
+		close := strings.Index(svg[end:], "/>")
+		if close < 0 {
+			t.Fatalf("SVG stroke path has no closing element: %s", svg)
+		}
+		return svg[start : end+close+2]
+	}
+	actualStroke := lastStrokePath(actualSVG.String())
+	referenceStroke := lastStrokePath(referenceSVG.String())
+	if actualStroke != referenceStroke {
+		t.Fatalf("SVG stroke after grestore differs from base-state reference:
+actual: %s
+reference: %s",
+			actualStroke, referenceStroke)
+	}
+	for _, fragment := range []string{
+		`stroke-width="1.000000"`,
+		`stroke-linecap="butt"`,
+		`stroke-linejoin="miter"`,
+	} {
+		if !strings.Contains(actualStroke, fragment) {
+			t.Errorf("restored SVG stroke omitted base-state style %q: %s", fragment, actualStroke)
+		}
+	}
+	if !strings.Contains(actualSVG.String(), `stroke-width="4.000000"`) ||
+		!strings.Contains(actualSVG.String(), `stroke-linecap="square"`) ||
+		!strings.Contains(actualSVG.String(), `stroke-linejoin="bevel"`) {
+		t.Errorf("SVG did not preserve the temporary inner graphics-state stroke style: %s", actualSVG.String())
+	}
+
+	var actualPDF bytes.Buffer
+	if _, err := RenderPDF(actual, &actualPDF, options); err != nil {
+		t.Fatalf("RenderPDF gsave/grestore stroke style: %v", err)
+	}
+	pdf := actualPDF.Bytes()
+	if !bytes.HasPrefix(pdf, []byte("%PDF-")) {
+		t.Fatalf("PDF output has invalid signature: %q", pdf[:min(len(pdf), 8)])
+	}
+	for _, fragment := range [][]byte{
+		[]byte("4.000000 w\n2 J\n2 j\n"),
+		[]byte("1.000000 w\n0 J\n0 j\n"),
+	} {
+		if !bytes.Contains(pdf, fragment) {
+			t.Errorf("PDF omitted expected saved/restored stroke operators %q", fragment)
+		}
+	}
+}
+
