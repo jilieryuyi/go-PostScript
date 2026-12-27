@@ -6,13 +6,23 @@
 - **Status: VERIFIED (owner-reported full-suite run).**
 
 
+## Increment 5107 — benchmark full image and SoftMask reuse
+
+- [x] Add an identical-image-and-mask case to measure complete image XObject plus SoftMask reuse.
+- [x] Keep separate distinct-image/shared-mask and distinct-image/distinct-mask cases to isolate the resource-sharing dimensions.
+- [x] Retain allocation, input-throughput, and serialized-PDF-size metrics for all three cases.
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record results.
+- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK IMPLEMENTED / EXACT-REVISION VALIDATION AND MEASUREMENTS PENDING.**
+
 ## Increment 5106 — report serialized PDF size in soft-mask benchmark
 
 - [x] Extend the shared-versus-distinct SoftMask benchmark with a `PDF-B/op` metric for the serialized document size.
 - [x] Preserve allocation reporting and raw input-pixel throughput so the benchmark exposes output size, memory cost, and processed data rate together.
 - [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record both cases.
-- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: BENCHMARK ENHANCED / MEASUREMENTS AND EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the benchmark metric change.
+- [ ] Run the benchmark with `-benchmem` and record measurements.
+- **Status: COMPILED/TESTED (owner-reported full suite); benchmark measurements pending.**
 
 ## Increment 5105 — cover RGB-only alpha conversion boundaries
 
