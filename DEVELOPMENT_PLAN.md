@@ -1,3 +1,12 @@
+## Increment 4929 — repair failing font-metrics regression fixtures
+
+- [x] Fix the ZapfDingbats AFM-only vector-text test to index its fixed-size 256-entry Encoding array as an array, not as a map with a two-value lookup.
+- [x] Correct the VM `stringwidth` unavailable-metrics fixture: use an unregistered test font rather than `Symbol`, which has built-in Core 14 AFM metrics and therefore must successfully calculate the width of supported encoded glyphs.
+- [x] Preserve the production error contract: truly unsupported font metrics still surface as PostScript `invalidfont`, and the VM operator preserves its operand on failure.
+- [ ] Run `gofmt`, focused graphics and VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIXES COMMITTED / VALIDATION PENDING.** The GitHub editing environment cannot execute Go commands; no test pass is claimed.
+- **Regression rationale:** the original VM fixture used Symbol as an unavailable-metrics font even though Symbol AFM data is implemented. The test should exercise a genuinely unregistered font rather than contradict supported font behavior.
+
 ## Increment 4928 — scope ZapfDingbats Unicode mappings to the source font
 
 - [x] Remove ITC Zapf Dingbats mappings from the generic glyph-name resolver.
