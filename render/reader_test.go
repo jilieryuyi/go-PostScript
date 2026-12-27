@@ -159,3 +159,100 @@ func TestReaderConversionRejectsInputBeforeWritingOutput(t *testing.T) {
 		t.Fatalf("failed input limit wrote %d output bytes", output.Len())
 	}
 }
+
+
+func TestReaderPageSelectionAPIsMatchByteSliceAPIs(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 8\nnewpath 1 1 moveto 11 1 lineto 11 7 lineto 1 7 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
+	options := Options{MaxInputBytes: int64(len(source))}
+
+	wantPNG, wantInfo, err := RenderPNGPageSelection(source, options, "1")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelection: %v", err)
+	}
+	gotPNG, gotInfo, err := RenderPNGPageSelectionReader(bytes.NewReader(source), options, "1")
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelectionReader: %v", err)
+	}
+	if len(gotPNG) != len(wantPNG) || gotInfo.Pages != wantInfo.Pages {
+		t.Fatalf("PNG reader selection pages=%d info=%+v; want pages=%d info=%+v", len(gotPNG), gotInfo, len(wantPNG), wantInfo)
+	}
+	for i := range wantPNG {
+		if !bytes.Equal(gotPNG[i], wantPNG[i]) {
+			t.Fatalf("PNG reader selection page %d differs", i)
+		}
+	}
+
+	wantJPEG, _, err := RenderJPEGPageSelection(source, 85, nil, options, "1")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelection: %v", err)
+	}
+	gotJPEG, _, err := RenderJPEGPageSelectionReader(bytes.NewReader(source), 85, nil, options, "1")
+	if err != nil {
+		t.Fatalf("RenderJPEGPageSelectionReader: %v", err)
+	}
+	if len(gotJPEG) != len(wantJPEG) || !bytes.Equal(gotJPEG[0], wantJPEG[0]) {
+		t.Fatal("JPEG reader selection differs from byte-slice selection")
+	}
+
+	wantSVG, _, err := RenderSVGPageSelection(source, options, "1")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelection: %v", err)
+	}
+	gotSVG, _, err := RenderSVGPageSelectionReader(bytes.NewReader(source), options, "1")
+	if err != nil {
+		t.Fatalf("RenderSVGPageSelectionReader: %v", err)
+	}
+	if len(gotSVG) != len(wantSVG) || !bytes.Equal(gotSVG[0], wantSVG[0]) {
+		t.Fatal("SVG reader selection differs from byte-slice selection")
+	}
+
+	var pngPages [][]byte
+	info, err := RenderPNGPageSelectionEachReader(bytes.NewReader(source), options, "1", func(pageIndex int, encoded []byte) error {
+		if pageIndex != 0 {
+			t.Fatalf("PNG callback page index = %d, want 0", pageIndex)
+		}
+		pngPages = append(pngPages, append([]byte(nil), encoded...))
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("RenderPNGPageSelectionEachReader: %v", err)
+	}
+	if len(pngPages) != len(wantPNG) || !bytes.Equal(pngPages[0], wantPNG[0]) || info.Pages != wantInfo.Pages {
+		t.Fatal("PNG reader callback selection differs from byte-slice selection")
+	}
+
+	var jpegPages [][]byte
+	_, err = RenderJPEGPagesEachReader(bytes.NewReader(source), 85, nil, options, func(pageIndex int, encoded []byte) error {
+		if pageIndex != 0 {
+			t.Fatalf("JPEG callback page index = %d, want 0", pageIndex)
+		}
+		jpegPages = append(jpegPages, append([]byte(nil), encoded...))
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("RenderJPEGPagesEachReader: %v", err)
+	}
+	if len(jpegPages) != len(wantJPEG) || !bytes.Equal(jpegPages[0], wantJPEG[0]) {
+		t.Fatal("JPEG reader callback selection differs from byte-slice selection")
+	}
+}
+
+func TestReaderPageSelectionRejectsInvalidSelectorBeforeRendering(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n%%EOF\n")
+	_, _, err := RenderPNGPageSelectionReader(bytes.NewReader(source), Options{}, "0")
+	if err == nil {
+		t.Fatal("RenderPNGPageSelectionReader accepted page zero")
+	}
+	_, _, err = RenderJPEGPageSelectionReader(bytes.NewReader(source), 85, nil, Options{}, "1-2-3")
+	if err == nil {
+		t.Fatal("RenderJPEGPageSelectionReader accepted malformed range")
+	}
+	_, _, err = RenderSVGPageSelectionReader(bytes.NewReader(source), Options{}, "1,,2")
+	if err == nil {
+		t.Fatal("RenderSVGPageSelectionReader accepted empty selector")
+	}
+	_, err = RenderPNGPagesEachReader(bytes.NewReader(source), Options{}, nil)
+	if err == nil {
+		t.Fatal("RenderPNGPagesEachReader accepted nil callback")
+	}
+}
