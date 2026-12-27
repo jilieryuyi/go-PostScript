@@ -691,9 +691,20 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return index, err
+					}
+				}
 				if content[index] == '\\' {
-					index += 2
+					if index+1 >= len(content) {
+						return index, fmt.Errorf("dangling literal-string escape in inline-image dictionary: %w", ErrInvalidOptions)
+					}
+					if content[index+1] == '\r' && index+2 < len(content) && content[index+2] == '\n' {
+						index += 3
+					} else {
+						index += 2
+					}
 					continue
 				}
 				if content[index] == '(' {
@@ -702,6 +713,9 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 					depth--
 				}
 				index++
+			}
+			if depth != 0 {
+				return index, fmt.Errorf("unterminated literal string in inline-image dictionary: %w", ErrInvalidOptions)
 			}
 			continue
 		}
@@ -713,12 +727,31 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		}
 		if content[index] == '<' {
 			index++
-			for index < len(content) && content[index] != '>' {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+			closed := false
+			for index < len(content) {
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return index, err
+					}
+				}
+				value := content[index]
+				if value == '>' {
+					index++
+					closed = true
+					break
+				}
+				if value == '<' ||
+					(value < '0' || value > '9') &&
+						(value < 'A' || value > 'F') &&
+						(value < 'a' || value > 'f') &&
+						value != 0 && value != '\\t' && value != '\\n' &&
+						value != '\\f' && value != '\\r' && value != ' ' {
+					return index, fmt.Errorf("invalid hexadecimal string in inline-image dictionary: %w", ErrInvalidOptions)
+				}
 				index++
 			}
-			if index < len(content) {
-				index++
+			if !closed {
+				return index, fmt.Errorf("unterminated hexadecimal string in inline-image dictionary: %w", ErrInvalidOptions)
 			}
 			continue
 		}
