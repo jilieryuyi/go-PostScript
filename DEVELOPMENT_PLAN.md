@@ -32750,6 +32750,17 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add a context-aware alpha resource discovery pass and preserve the legacy context-free helper as a wrapper.
 - [x] Check cancellation before and during large alpha-token scans.
 - [x] Add a deterministic cancellation regression for alpha resource discovery.
-- [ ] Run gofmt, focused vector PDF resource/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The previous increment's context-aware validators existed, but the vector builder still invoked legacy wrappers; this increment corrects the production call sites and covers the remaining alpha discovery traversal.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4898 revision.
+- [ ] Run gofmt, focused vector PDF resource/cancellation tests, and `go vet ./...` on this exact revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.** The previous increment's context-aware validators existed, but the vector builder still invoked legacy wrappers; this increment corrects the production call sites and covers the remaining alpha discovery traversal.
 - **Rationale:** Cancellation-aware helpers provide no protection when production code calls their context-free wrappers. The vector PDF builder now propagates the caller context through all three reference validations and the subsequent alpha resource collection pass.
+
+## Increment 4899 — cancellation-aware vector PDF resource ordering and serialization
+
+- [x] Add a context-aware font-name collection/sort helper with cancellation checks during map traversal and after sorting.
+- [x] Check cancellation periodically while deduplicating font, image, and soft-mask resources, including digest-collision chains.
+- [x] Check cancellation during page/resource dictionary construction, shared-object serialization, and cross-reference entry emission.
+- [x] Add a deterministic regression for cancellation during a large font-resource map traversal.
+- [ ] Run gofmt, focused vector PDF cancellation/resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; test and formatting results are not claimed.
+- **Rationale:** Increment 4898 fixed context propagation through token validation and alpha discovery. The subsequent vector PDF resource preparation and serialization still contained potentially large loops over fonts, images, shared-resource collision chains, page dictionaries, and cross-reference entries without bounded cancellation checks.
