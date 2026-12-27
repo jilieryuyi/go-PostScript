@@ -1,3 +1,11 @@
+## Increment 4978 — align charpath contour tests with merged boundaries
+
+- [x] Update the charpath regression to accept closed, multi-edge glyph boundary loops instead of requiring each subpath to be a single 5-point bitmap-cell rectangle.
+- [x] Skip the empty bitmap glyph in the non-empty contour assertion; a blank glyph correctly has no boundary loops.
+- [x] Preserve the exact exposed-edge, winding, diagonal-separation, and 512-mask signed-area regressions.
+- [ ] Run focused graphics contour/charpath tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: TEST EXPECTATIONS CORRECTED / GO VALIDATION PENDING.**
+
 ## Increment 4977 — exhaustively verify signed contour area conservation
 
 - [x] Extend the 512-mask 3×3 contour regression to count occupied cells and sum signed shoelace areas across all returned loops.
