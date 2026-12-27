@@ -34604,9 +34604,9 @@ dup /Interpolate true put image
 }
 
 // TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms verifies that
-// procedure-backed RGB interpolation remains effective under rotation and shear,
-// not only axis-aligned enlargement. It checks blended raster samples and keeps
-// the vector backends' affine transforms and interpolation hints intact.
+// two-dimensional procedure-backed RGB interpolation remains effective under
+// rotation and shear. It checks blended raster samples and keeps the vector
+// backends' affine transforms and interpolation hints intact.
 func TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms(t *testing.T) {
 	transforms := []struct {
 		name   string
@@ -34615,9 +34615,9 @@ func TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms(t *testing.T
 		{name: "quarter-turn", concat: "[0 4 -4 0 12 4] concat"},
 		{name: "shear", concat: "[4 1 1 4 4 4] concat"},
 	}
-	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
-dup /ColorSpace /DeviceRGB put dup /DataSource { <ff00000000ff> } put
+dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff00000000ff00000000> } put
 dup /Interpolate true put image
 `
 	for _, transform := range transforms {
@@ -34638,13 +34638,13 @@ dup /Interpolate true put image
 			for y := decodedPNG.Bounds().Min.Y; y < decodedPNG.Bounds().Max.Y; y++ {
 				for x := decodedPNG.Bounds().Min.X; x < decodedPNG.Bounds().Max.X; x++ {
 					pixel := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
-					if pixel.R > 0 && pixel.B > 0 {
+					if pixel.R > 0 && pixel.G > 0 && pixel.B > 0 {
 						pngBlended++
 					}
 				}
 			}
 			if pngBlended == 0 {
-				t.Fatal("affine interpolated PNG has no pixels containing both red and blue contributions")
+				t.Fatal("affine interpolated PNG has no pixels containing red, green, and blue contributions")
 			}
 
 			var jpegOutput bytes.Buffer
@@ -34659,7 +34659,7 @@ dup /Interpolate true put image
 			for y := decodedJPEG.Bounds().Min.Y; y < decodedJPEG.Bounds().Max.Y; y++ {
 				for x := decodedJPEG.Bounds().Min.X; x < decodedJPEG.Bounds().Max.X; x++ {
 					pixel := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
-					if pixel.R > 16 && pixel.B > 16 {
+					if pixel.R > 16 && pixel.G > 16 && pixel.B > 16 {
 						jpegBlended++
 					}
 				}
