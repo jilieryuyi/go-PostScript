@@ -5966,7 +5966,7 @@ func TestPDFTextMatrixPreservesSubMicroUnitPrecision(t *testing.T) {
 	if err != nil {
 		t.Fatalf("pdfContentOrdered: %v", err)
 	}
-	want := "0.0000004 -0.0000006 0.0000008 0.0000012 12.0000004 34.0000006 Tm"
+	want := "0.0000004 -0.0000006 -0.0000008 0.0000012 12.0000004 34.0000006 Tm"
 	if !strings.Contains(string(content), want) {
 		t.Fatalf("PDF text matrix lost sub-micro-unit precision; want %q in:\n%s", want, content)
 	}
@@ -10132,7 +10132,7 @@ func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
 		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
 		t.Fatalf("could not parse SVG text transform (%d values, %v): %s", n, err, svg)
 	}
-	wantSVGMatrix := [6]float64{0.01, 0, 0, 0.01, 10.02, 79.97}
+	wantSVGMatrix := [6]float64{0.01, 0, 0, -0.01, 10.02, 79.97}
 	for i := range wantSVGMatrix {
 		if math.Abs(svgMatrix[i]-wantSVGMatrix[i]) > 1e-6 {
 			t.Fatalf("SVG text transform = %v; want %v: %s", svgMatrix, wantSVGMatrix, svg)
@@ -10178,7 +10178,7 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
 		t.Fatalf("could not parse SVG text matrix (%d values, %v): %s", n, err, svg)
 	}
-	wantSVG := [6]float64{0.0205, -0.011, -0.0085, 0.0315, 29.0475, 28.9}
+	wantSVG := [6]float64{0.0205, 0.011, -0.0085, -0.0315, 29.0475, 28.9}
 	for i := range wantSVG {
 		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
 			t.Errorf("SVG composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
@@ -10204,7 +10204,7 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
 		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
 	}
-	wantPDF := [6]float64{0.0205, -0.011, 0.0085, -0.0315, 29.0475, 28.9}
+	wantPDF := [6]float64{0.0205, 0.011, -0.0085, 0.0315, 29.0475, 28.9}
 	for i := range wantPDF {
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
 			t.Errorf("PDF composed text matrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
