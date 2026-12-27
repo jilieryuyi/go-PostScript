@@ -11701,7 +11701,7 @@ func TestPDFContentTokensIgnoreIDInsideInlineImageCompositeValues(t *testing.T) 
 
 
 func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
-	content := "BI /ID /Foo EI /Hidden Do /W 1 /H 1 ID\nraw EI Q"
+	content := "BI /ID /I#44 /Foo EI /Hidden Do /W 1 /H 1 ID\nraw EI Q"
 	want := []string{"Q"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
@@ -11721,6 +11721,7 @@ func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T)
 		"BI /W 1 ] /H 1 ID\n/Hidden Do EI Q",
 		"BI /W 1 > /H 1 ID\n/Hidden Do EI Q",
 		"BI /W 1 } /H 1 ID\n/Hidden Do EI Q",
+		"BI /W 1 /Bad#G1 /H 1 ID\n/Hidden Do EI Q",
 	} {
 		got, err := pdfContentTokensContext(context.Background(), []byte(content))
 		if !errors.Is(err, ErrInvalidOptions) {
