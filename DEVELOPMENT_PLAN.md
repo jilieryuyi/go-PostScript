@@ -11,8 +11,8 @@
 
 - [x] Add a regression using identical RGB and alpha bytes with equal pixel counts but different dimensions (2×1 versus 1×2).
 - [x] Verify both RGB and alpha sample planes remain distinct across the differently shaped images, while their byte payloads remain unchanged.
-- [ ] Run the focused sample-sharing regression and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: REGRESSION ADDED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5104 — derive RGB-only expectations from canonical color conversion
 
