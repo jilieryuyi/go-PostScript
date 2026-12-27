@@ -1,3 +1,15 @@
+## Increment 4937 — mixed `.notdef` and Unicode text extraction
+
+- Added an end-to-end EPS regression placing `.notdef` between ordinary Unicode-mapped glyphs.
+- PDF must preserve source bytes and the explicit Differences entry, retain valid neighboring ToUnicode mappings, and omit any mapping for `.notdef`.
+- SVG must return contextual `ErrUnsupportedGlyph` for `.notdef`.
+- **Validation pending on this exact revision.**
+
+## Increment 4936 validation update
+
+- User reports `go test ./... -json -timeout=300s` passed after the unknown-glyph spacing-operator regression was introduced.
+- Follow-up review tightened that regression: valid neighboring glyphs must retain their ToUnicode mappings even when the middle glyph is unknown. This assertion correction and Increment 4937 were added after the reported run and still require execution.
+
 ## Increment 4936 — unknown glyphs across text-spacing operators
 
 - Added a table-driven EPS integration test for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using a custom glyph name without a Unicode mapping.
