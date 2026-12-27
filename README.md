@@ -512,10 +512,10 @@ gops -o output.svg input.eps
 gops -o output.pdf input.ps
 cat input.eps | gops -o output.png -
 # Reject inputs larger than 64 MiB (works for files and stdin)
-gops -o output.png -max-input-bytes 67108864 -max-pixels 100000000 input.eps
+gops -o output.png -max-input-bytes 67108864 -max-pixels 100000000 -max-pages 100 input.eps
 ```
 
-The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. `-max-input-bytes` optionally caps buffered input size for both file and stdin sources; zero (the default) leaves the input size unlimited. `-max-pixels` caps the raster canvas area before allocation; zero delegates to the renderer default. Use `-pages` to select one-based pages with comma-separated numbers and inclusive ranges (for example, `-pages 1,3-5`). With no selection, all pages are rendered. Multi-page PNG, JPEG, and SVG selections are written as numbered files (for example, `output-001.png`, `output-003.png`); selecting one page writes exactly the requested page to the given path. PDF output remains one document containing the selected pages.
+The CLI uses the same `render` package APIs as embedded applications. Raster dimensions can be set with `-width` and/or `-height`; JPEG quality and its opaque compositing background are configurable. `-max-input-bytes` optionally caps buffered input size for both file and stdin sources; zero (the default) leaves the input size unlimited. `-max-pixels` caps the raster canvas area before allocation; zero delegates to the renderer default. `-max-pages` caps the number of selected pages converted or retained; zero (the default) is unlimited. Use `-pages` to select one-based pages with comma-separated numbers and inclusive ranges (for example, `-pages 1,3-5`). With no selection, all pages are rendered. Multi-page PNG, JPEG, and SVG selections are written as numbered files (for example, `output-001.png`, `output-003.png`); selecting one page writes exactly the requested page to the given path. PDF output remains one document containing the selected pages.
 
 
 ## Go build-cache troubleshooting
