@@ -1,3 +1,15 @@
+## Increment 4937 — mixed `.notdef` and Unicode text extraction (2026-12-27)
+
+- Added `TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs` as a complete EPS-to-PDF/SVG regression.
+- The PDF assertions cover `/Differences [ 66 /.notdef ]`, original `<414243>` text bytes, preserved A/C ToUnicode mappings, and the absence of a mapping for byte 0x42.
+- The SVG assertion requires contextual `ErrUnsupportedGlyph` for `.notdef`.
+- **Validation pending:** this test has not been executed on the current revision.
+
+## Increment 4936 follow-up validation note (2026-12-27)
+
+- User reports the full Go test suite passed after Increment 4936 was initially added.
+- Subsequent review found its mixed-run assertion was too strict: it prohibited the entire ToUnicode CMap even though adjacent A/C glyphs legitimately require mappings. Corrected the test to require A/C mappings while excluding only unknown byte 0x42. This correction is newer than the reported test run and needs validation.
+
 ## Increment 4936 — unknown glyph preservation across spacing operators (2026-12-27)
 
 - Added `TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators` in the existing render integration test file.
