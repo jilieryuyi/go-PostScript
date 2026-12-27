@@ -587,22 +587,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 	invalid := func(message string, index int) (int, error) {
 		return index, fmt.Errorf("%s: %w", message, ErrInvalidOptions)
 	}
-	type compositeFrame struct {
-		kind      byte
-		expectKey bool
-	}
-	stack := []compositeFrame{{kind: root, expectKey: true}}
-	consumeParentValue := func(index int) error {
-		if len(stack) == 0 || stack[len(stack)-1].kind != '<' {
-			return nil
-		}
-		parent := &stack[len(stack)-1]
-		if parent.expectKey {
-			return fmt.Errorf("dictionary value without a preceding key at %d: %w", index, ErrInvalidOptions)
-		}
-		parent.expectKey = true
-		return nil
-	}
+	stack := []byte{root}
 	index := start + 1
 	if root == '<' {
 		index++
@@ -655,15 +640,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if stringDepth != 0 {
 				return invalid("unterminated literal string in composite", index)
 			}
-			if err := consumeParentValue(index); err != nil {
-				return invalid("literal-string value without a dictionary key", index)
-			}
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
-				if err := consumeParentValue(index); err != nil {
-					return invalid("dictionary value without a key", index)
-				}
-				stack = append(stack, compositeFrame{kind: '<', expectKey: true})
+				stack = append(stack, '<')
 				index += 2
 				continue
 			}
@@ -693,18 +672,12 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if !closed {
 				return invalid("unterminated hexadecimal string in composite", index)
 			}
-			if err := consumeParentValue(index); err != nil {
-				return invalid("hexadecimal-string value without a dictionary key", index)
-			}
 		case '>':
 			if index+1 >= len(content) || content[index+1] != '>' {
 				return invalid("unmatched dictionary closer in composite", index)
 			}
-			if len(stack) == 0 || stack[len(stack)-1].kind != '<' {
+			if len(stack) == 0 || stack[len(stack)-1] != '<' {
 				return invalid("mismatched dictionary closer in composite", index)
-			}
-			if !stack[len(stack)-1].expectKey {
-				return invalid("dictionary key without a value", index)
 			}
 			stack = stack[:len(stack)-1]
 			index += 2
@@ -712,13 +685,10 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 				return index, nil
 			}
 		case '[':
-			if err := consumeParentValue(index); err != nil {
-				return invalid("array value without a dictionary key", index)
-			}
-			stack = append(stack, compositeFrame{kind: '[', expectKey: true})
+			stack = append(stack, '[')
 			index++
 		case ']':
-			if len(stack) == 0 || stack[len(stack)-1].kind != '[' {
+			if len(stack) == 0 || stack[len(stack)-1] != '[' {
 				return invalid("mismatched array closer in composite", index)
 			}
 			stack = stack[:len(stack)-1]
@@ -740,82 +710,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
 				return invalid("invalid escaped name in composite", nameStart)
 			}
-			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
-				frame := &stack[len(stack)-1]
-				frame.expectKey = !frame.expectKey
-			}
 			index = nameEnd
 		default:
-			dictionaryValue := false
-			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
-				frame := &stack[len(stack)-1]
-				if frame.expectKey {
-					return invalid("non-name dictionary key in composite", index)
-				}
-				dictionaryValue = true
-				frame.expectKey = true
-			}
-			tokenStart := index
-			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
-				index++
-			}
-			// An indirect reference (object number, generation number, R) is
-			// one dictionary value, not three adjacent values.
-			if dictionaryValue {
-				if _, err := strconv.ParseInt(string(content[tokenStart:index]), 10, 64); err == nil {
-					skipSeparators := func(position int) (int, error) {
-						for position < len(content) {
-							if position&4095 == 0 && ctx != nil {
-								if err := ctx.Err(); err != nil {
-									return position, err
-								}
-							}
-							if isPDFContentWhiteSpace(content[position]) {
-								position++
-								continue
-							}
-							if content[position] == '%' {
-								for position < len(content) && content[position] != '\n' && content[position] != '\r' {
-									if position&4095 == 0 && ctx != nil {
-										if err := ctx.Err(); err != nil {
-											return position, err
-										}
-									}
-									position++
-								}
-								continue
-							}
-							break
-						}
-						return position, nil
-					}
-					next, err := skipSeparators(index)
-					if err != nil {
-						return index, err
-					}
-					generationStart := next
-					for next < len(content) && !isPDFContentWhiteSpace(content[next]) && !isPDFContentDelimiter(content[next]) {
-						if next&4095 == 0 && ctx != nil {
-							if err := ctx.Err(); err != nil {
-								return index, err
-							}
-						}
-						next++
-					}
-					if generationStart < next {
-						if _, err := strconv.ParseInt(string(content[generationStart:next]), 10, 64); err == nil {
-							reference, err := skipSeparators(next)
-							if err != nil {
-								return index, err
-							}
-							if reference < len(content) && content[reference] == 'R' &&
-								(reference+1 == len(content) || isPDFContentWhiteSpace(content[reference+1]) || isPDFContentDelimiter(content[reference+1])) {
-								index = reference + 1
-							}
-						}
-					}
-				}
-			}
+			index++
 		}
 	}
 	return invalid("unterminated composite operand", index)
