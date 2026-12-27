@@ -27234,6 +27234,21 @@ func TestPDFImagePixelsDigestContextStopsDuringLargeImageScan(t *testing.T) {
 	}
 }
 
+func TestPDFImagePixelsDigestContextStopsWithinWideScanline(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(pixels.Pix); offset += 4 {
+		pixels.Pix[offset] = 255
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	_, _, err := pdfImagePixelsDigestWithColorSpaceContext(ctx, pixels, graphics.ImageColorSpaceRGB)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF image digest error = %v; want context.Canceled within one scanline", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation observed within the scanline", ctx.checks)
+	}
+}
+
 func TestWriteCompressedPDFStreamObjectContextStopsBeforeFinalizingCanceledStream(t *testing.T) {
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
 	var output bytes.Buffer
