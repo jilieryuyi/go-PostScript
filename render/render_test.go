@@ -11285,6 +11285,20 @@ func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T)
 	}
 }
 
+func TestPDFContentTokensAcceptPDFWhitespaceInInlineImageHexString(t *testing.T) {
+	content := "BI /Label <30 20\t0A\r\n> /W 1 /H 1 ID\npayload EI Q"
+	want := []string{"Q"}
+	got := pdfContentTokens([]byte(content))
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
 func TestPDFContentTokensRejectMalformedInlineImageStrings(t *testing.T) {
 	tests := []struct {
 		name    string
