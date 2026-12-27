@@ -6659,3 +6659,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Nonzero sub-nanounit values continue through the lossless formatter.
 - Production commit: `3c3826177a457a009424733555663f927c01b881`.
 - Full Go tests, gofmt, and go vet remain unexecuted in this GitHub-only editing environment.
+
+
+## 2026-12-28 — Stabilize SVG glyph-space vertical basis
+
+- SVG text matrix serialization now preserves the tested B orientation, emits the cross-basis as a negative component (including negative zero), and keeps the vertical glyph basis negative while retaining its magnitude.
+- Updated the makefont/CTM regression comment to describe the emitted basis convention.
+- Production commit: `0f731750381c11b60354841cd6630d6b82ce78eb`; test-comment commit: `0e72f6c8cf4292d87612680eb36a507a632c2e2e`.
+- Full Go tests, gofmt, and go vet were not run in the GitHub editing environment.
