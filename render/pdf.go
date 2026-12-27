@@ -4844,7 +4844,9 @@ func validPDFRGBAPixelBuffer(pixels *image.RGBA) bool {
 
 
 // pdfUnpremultiplyRGBA converts premultiplied 8-bit RGBA samples to straight
-// RGB using the same integer rounding as color.NRGBAModel.Convert.
+// 8-bit RGB. Round the unpremultiplied channel to the nearest 8-bit value;
+// truncating the intermediate 16-bit quotient biases exact half-way samples
+// down (for example, 32/64 would incorrectly become 127 instead of 128).
 func pdfUnpremultiplyRGBA(red, green, blue, alpha byte) (byte, byte, byte) {
 	if alpha == 0 {
 		return 0, 0, 0
@@ -4852,9 +4854,14 @@ func pdfUnpremultiplyRGBA(red, green, blue, alpha byte) (byte, byte, byte) {
 	if alpha == 255 {
 		return red, green, blue
 	}
-	return byte((uint32(red) * 0xffff / uint32(alpha)) >> 8),
-		byte((uint32(green) * 0xffff / uint32(alpha)) >> 8),
-		byte((uint32(blue) * 0xffff / uint32(alpha)) >> 8)
+	unpremultiply := func(channel byte) byte {
+		value := (uint32(channel)*255 + uint32(alpha)/2) / uint32(alpha)
+		if value > 255 {
+			value = 255
+		}
+		return byte(value)
+	}
+	return unpremultiply(red), unpremultiply(green), unpremultiply(blue)
 }
 
 func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
