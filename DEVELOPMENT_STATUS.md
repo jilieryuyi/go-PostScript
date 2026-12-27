@@ -1,3 +1,10 @@
+## Increment 5136 — negative-determinant raster text transforms (2026-12-28)
+
+- Added a PNG regression that renders the same `makefont` glyph under ordinary and horizontally reflected CTMs.
+- The test measures decoded pixel ink bounds, then compares the complete glyph masks after horizontal reflection. This exercises the negative-determinant raster inverse-transform path.
+- **Validation:** user-reported `go test ./... -json -timeout=300s` success applies to the preceding revision. The newly added regression and exact current revision have not been independently executed here; focused/full tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5135 — rasterized transformed-font geometry parity (2026-12-28)
 
 - Added a PNG/JPEG end-to-end regression using PostScript `makefont` plus a rotated CTM; the test decodes each encoded image and measures actual visible glyph bounds.
