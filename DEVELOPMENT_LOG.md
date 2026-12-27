@@ -18890,3 +18890,11 @@ The initial inventory note overstated the object package production-file count. 
 - Fixed the user-reported compile error `undefined: ok` in the `TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding` failure message. The assertion continues checking the encoding entry against `"A"`; its diagnostic now prints only the in-scope `got` value.
 - Commit: `07388f4a4d21bb58e672cab8d1a2779c17ffea40`.
 - No Go test/gofmt execution is claimed for this fix commit. Push workflow lookup returned no runs, so validation remains pending.
+
+
+## 2026-12-28 — Increment 4968 formatting and CI follow-up
+
+- Rechecked the reported compile fix in `graphics/state_test.go`; the failing diagnostic no longer references undefined `ok`.
+- Reformatted the newly added `CharPath` implementation and related graphics/VM tests and handler to standard Go layout.
+- The formatting-only code commits culminated in `24ede4fa05c3d2bb86ae517881023f7e338976d2`.
+- GitHub Actions `Go CI` run `52140892546` was observed for that revision, but its job list was not yet available. No test or vet success is claimed until the run completes.
