@@ -1,3 +1,12 @@
+## Increment 4973 — preserve contour cycles at shared vertices
+
+- [x] Restore the all-glyph exposed-edge oracle to the correct 5-bit neighbor mapping: left uses bit `5-column` with the left boundary at column 0; right uses bit `3-column` with the right boundary at column 4.
+- [x] Change boundary tracing to close only when traversal returns to the exact first directed edge, not merely to its starting vertex; shared diagonal vertices can belong to distinct contour cycles.
+- [x] Add an explicit eight-edge assertion for the two-cell diagonal-contact fixture, in addition to its two-loop and winding checks.
+- [ ] Run focused graphics/render tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION PREPARED / EXECUTION PENDING.**
+- **Rationale:** The prior traversal treated any return to the first coordinate as loop completion, which can truncate another contour that touches that coordinate diagonally. The preceding follow-up also had an incorrect horizontal-neighbor test oracle; this increment restores the geometrically correct probes.
+
 ## Increment 4972 follow-up — correct exposed-edge test neighbors
 
 - [x] Correct the all-glyph regression's horizontal-neighbor bit positions: the previous test had left/right probes swapped and off by one, falsely counting shared edges as exposed.
