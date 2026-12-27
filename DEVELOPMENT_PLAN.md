@@ -32837,3 +32837,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused alpha-presence regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: SERIALIZED-RESOURCE REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full test suite passed before this increment; that result predates the new test. The connected GitHub editing environment cannot execute Go tooling.
 - **Rationale:** Prior coverage separately exercises opaque-image reuse, distinct alpha payloads, and soft-mask object sharing. This increment verifies their combined boundary: absence of an Alpha plane must not be confused with an explicit all-opaque plane, while different alpha payloads must retain their own masks.
+
+
+## Increment 4906 follow-up — fix test vet format failure
+
+- [x] Fix the Errorf format/argument mismatch in `TestBuildVectorPagesPDFDoesNotReuseIdenticalSamplesAcrossDimensions`: remove the unintended extra `%s` conversion while retaining the image label, expected dimensions, and actual object body.
+- [x] Review all Errorf and Fatalf calls in the Increment 4905 and 4906 regression tests; no further obvious format/argument count mismatch was found by source inspection.
+- [ ] Re-run `go test ./... -json -timeout=300s` and `go vet ./...` to confirm the compiler/vet failure is resolved.
+- **Status: SOURCE FIX COMMITTED / EXECUTION PENDING.** The reported failure was a vet-format diagnostic, not a failing test case. No Go execution environment is available through the connected repository editing tools.
