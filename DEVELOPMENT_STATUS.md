@@ -1,3 +1,10 @@
+## Increment 5057
+
+- PDF image RGB/Gray and alpha payload equality now checks Context at 32 KiB boundaries. SoftMask alpha equality uses the same bounded comparison.
+- Applied to primary image deduplication, digest collision candidates, primary SoftMask reuse, and SoftMask collision lookup. Context-free wrappers remain for existing internal callers.
+- Added cancellation regression coverage for large image and SoftMask payload comparisons.
+- **Validation:** user reported full-suite success on parent HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`, verifying Increment 5056. Increment 5057 has not been executed in a Go environment.
+
 ## Increment 5056
 
 - Both `writeCompressedPDFStreamObjectContext` and `writeCompressedPDFStreamObjectFromWriterContext` now check `ctx.Err()` after zlib `Close` succeeds and before patching the stream length or emitting `endstream` / `endobj`. This closes the race where the destination cancels the context after accepting the final Adler-32 checksum write.
