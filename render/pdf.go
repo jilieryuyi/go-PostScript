@@ -6238,7 +6238,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				resourceName,
 				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
 				pdfFormatTextNumber(-pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
-				pdfFormatTextNumber(operation.Origin.X), pdfFormatTextNumber(operation.Origin.Y),
+				pdfFormatPreciseNumber(operation.Origin.X), pdfFormatPreciseNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
 			continue
