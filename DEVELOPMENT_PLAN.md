@@ -1,10 +1,18 @@
+## Increment 5096 — honor cancellation at PDF resource-index lookup entry points
+
+- [x] Preflight Context cancellation before traversing image-object, soft-mask-object, and soft-mask-reference candidate indexes.
+- [x] Add regression coverage for pre-canceled contexts with dimension-mismatched candidates, which bypass byte-comparison cancellation checks.
+- [x] Cover empty candidate lists so canceled lookups do not silently report an ordinary cache miss.
+- [ ] Run focused PDF resource-index cancellation tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5095 — harden canonical PDF soft-mask index lookup
 
 - [x] Add table-driven coverage for soft-mask index candidates with mismatched dimensions and mismatched alpha samples; neither may be accepted as an exact resource match.
 - [x] Verify lookup continues across nonmatching collision candidates and returns the canonical mask object only for an exact dimensions-plus-alpha match.
 - [x] Reject a canonical image-table entry that has no allocated soft-mask object, and reject missing image-object numbers.
-- [ ] Run the focused soft-mask index regressions and `go test ./... -json -timeout=300s` on the exact revision containing this test.
-- **Status: TEST ADDED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression was added to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5060 — reduce retained references in PDF font sharing indexes
 
