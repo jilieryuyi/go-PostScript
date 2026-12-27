@@ -1,3 +1,12 @@
+## Increment 4812 — resolve PDF dictionary fields at their actual top-level scope (2026-12-27)
+
+- [x] Add a shared top-level dictionary-key locator that uses the same lexical and nesting rules as top-level key counting.
+- [x] Use it for page-tree /Kids and /Count extraction, and for page /Resources dictionary extraction, preventing earlier nested decoys from shadowing the real fields.
+- [x] Add regressions for nested /Kids and /Count entries preceding the page-tree values and a nested /Resources dictionary preceding the page-level resource dictionary.
+- [ ] Run gofmt, focused PDF resource validation tests, the full Go test suite, and go vet on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing environment does not expose a local Go runtime; no test pass is claimed.
+- **Rationale:** Counting only top-level keys does not guarantee that a subsequent first-token search selects the same occurrence. Field extraction must resolve the exact top-level key whose uniqueness was established.
+
 ## Build fix — remove obsolete PDF token helper (2026-12-27)
 
 - [x] Removed the unused local `containsPDFTokens` closure from `validatePDFResourceObjectTypes`; all active validation now uses the scope-aware dictionary/token helpers.
