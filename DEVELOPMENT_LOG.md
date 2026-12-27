@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4884: cancellation-aware SVG path serialization
+
+- Added a context-aware SVG path serializer that checks cancellation periodically during native segment and flattened-point emission, as well as capacity estimation.
+- Propagated the render context through SVG vector paint paths, text/image clip paths, direct streaming output, and page-selection document encoding.
+- Added a deterministic regression that cancels during a large flattened path's coordinate emission.
+- The preceding Increment 4883 full-suite pass is user-reported. This new increment has not yet been executed or formatted; run focused SVG path tests, full Go tests, gofmt, and vet on this exact HEAD.
+
 ## 2026-12-27 — Increment 4883 validation report
 
 - User reports that `go test ./... -json -timeout=300s` completed with all tests passing on the current `main` revision, including the rotated/non-uniform-CTM `arcto` regression.
