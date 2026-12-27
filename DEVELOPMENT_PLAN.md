@@ -1,10 +1,19 @@
+## Increment 4925 — exercise consecutive UTF-16 glyph pairs through SVG and PDF
+
+- [x] Add an EPS integration fixture that assigns two distinct multi-scalar glyph names containing consecutive UTF-16 surrogate pairs to adjacent character codes.
+- [x] Verify SVG text preserves all four decoded supplementary scalars in the original glyph order and remains well-formed XML.
+- [x] Verify PDF retains the exact Encoding Differences and emits the corresponding UTF-16BE ToUnicode mappings for both character codes.
+- [ ] Run the focused integration test, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this increment.
+- **Status: INTEGRATION REGRESSION ADDED / VALIDATION PENDING.** User reported that the full Go test suite passed on the starting HEAD `d64d0147abc881b960591a1460aae43ff5824a33`; that result predates this new test.
+- **Rationale:** Graphics-level decoding now covers adjacent surrogate pairs, but that alone does not prove the SVG text serializer and PDF ToUnicode CMap preserve repeated pair boundaries end to end. This fixture exercises the actual EPS-to-vector-backend path.
+
 ## Increment 4924 — cover consecutive UTF-16 scalar pairs in glyph names
 
 - [x] Extend the existing graphics encoding test file with valid adjacent UTF-16 surrogate-pair sequences, including supplementary-plane boundary scalars.
 - [x] Assert that the sequence API decodes each pair in order and that the scalar API rejects names resolving to multiple Unicode scalars.
 - [x] Add malformed mixed-pair regressions for unpaired low/high surrogates and invalid pair ordering.
 - [ ] Run gofmt, the focused glyph-name tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session has no local Go runtime; no test or formatting pass is claimed.
+- **Status: USER-REPORTED FULL-SUITE PASS ON STARTING HEAD.** The user confirmed `go test ./... -json -timeout=300s` passes on HEAD `d64d0147abc881b960591a1460aae43ff5824a33`; no separate gofmt or vet result was supplied.
 - **Rationale:** The UTF-16 decoder already supports surrogate pairs, but prior tests covered only a single supplementary scalar followed by a BMP scalar. Adjacent supplementary scalars exercise repeated pair boundaries and ensure the single-scalar API does not collapse a multi-scalar glyph name.
 
 ## Increment 4849 — preserve cancellation during PDF stream sample validation
