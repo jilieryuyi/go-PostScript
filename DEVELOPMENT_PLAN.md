@@ -1,3 +1,12 @@
+## Increment 4931 — use a genuinely unsupported font fixture and diagnose SVG glyph failures
+
+- [x] Correct the atomic show-operator regression to use `UnregisteredTestFont`; `Symbol` is a supported Core 14 font and must not be expected to fail AFM metric lookup.
+- [x] Add the exported `ErrUnsupportedGlyph` sentinel for SVG text that cannot be mapped to Unicode.
+- [x] Preserve the actual source font and glyph name in the SVG error, e.g. Helvetica glyph `a1`, instead of collapsing the failure into generic `ErrInvalidOptions`.
+- [x] Update the cross-format regression to assert the dedicated error and its font/glyph context; retain the PDF assertion that Helvetica does not receive a ZapfDingbats ToUnicode mapping.
+- [ ] Run gofmt, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub editing interface can update repository files but cannot execute Go commands. The user must pull this revision before interpreting local test output.
+
 ## Increment 4930 — correct graphics-state test setup and unknown SVG glyph expectations
 
 - [x] Attach the VM graphics state only after each table-driven setup has configured it. The previous ordering attached/cloned the state first, so the subsequently selected unsupported font was invisible to the execution context; this explains the false `stringwidth = nil` result.
