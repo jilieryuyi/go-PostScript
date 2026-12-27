@@ -13415,3 +13415,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Keep the validation attribution explicit: this is a user-reported local result, not a GitHub Actions/CI result and not a claim that this editing connection executed Go.
 - [ ] Next: inspect the remaining PDF content-token and inline-image boundary cases, then prioritize a user-visible PS/EPS conversion-fidelity gap rather than expanding PDF structural checks without a concrete compatibility need.
 - **Status: VALIDATION RECORDED / NEXT IMPLEMENTATION TASK OPEN.**
+
+
+## Increment 4956 — Adobe mathematical glyph-name Unicode coverage (2026-12-27)
+
+- [x] Add missing common mathematical glyph mappings: angle, because, congruent, emptyset, element, notelement, intersection, union, lozenge, perpendicular, proper/reflex subset and superset, similar, therefore, and proportional.
+- [x] Preserve existing `Delta` and `Omega` legacy symbol mappings.
+- [x] Extend graphics unit tests and add a PostScript-to-SVG/PDF regression covering 11 mathematical glyphs, including PDF Encoding Differences and ToUnicode mappings.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user previously reported a passing full suite for the parent revision; the new code has not been executed in a Go environment.
