@@ -704,3 +704,14 @@
 - [x] Add arithmetic boundary tests covering empty, short, exact, multiple-chunk, and near-`MaxInt` ranges without allocating huge buffers.
 - [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5060 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`, which includes Increment 5060's compact PDF font-index references.
+- Increment 5060 is therefore verified by the user-reported full suite; no separate benchmark or memory profile was reported.
+
+## Increment 5061 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
+- The full-suite result covers the overflow-safe digest edge handling and its regression tests.

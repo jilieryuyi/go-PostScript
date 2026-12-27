@@ -6115,3 +6115,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated the older PDF byte comparator to advance using the computed end offset, preventing fixed-step offset overflow.
 - Added allocation-free arithmetic tests for boundary cases near the maximum representable int.
 - Exact-revision Go test execution remains pending; the user's full-suite pass report applies to HEAD before this increment.
+
+ 
+## 2026-12-28 — validation update for Increments 5060 and 5061
+
+- User reported `go test ./... -json -timeout=300s` passed on HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
+- This exact revision includes both compact PDF font-index references (Increment 5060) and cancellable font digest edge handling (Increment 5061); both are now recorded as user-reported full-suite verified.
+- This result predates Increment 5062 and is not attributed to the new chunk-boundary helper or its tests.
