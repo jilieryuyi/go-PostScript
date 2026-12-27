@@ -7261,7 +7261,7 @@ func TestCompressedPDFStreamPropagatesStickyOutputLimitErrors(t *testing.T) {
 	})
 
 	t.Run("compressed payload despite ignored callback write error", func(t *testing.T) {
-		output := &pdfOutputBuffer{limit: fullLength / 2}
+		output := &pdfOutputBuffer{limit: int64(fullLength / 2)}
 		callbackCalls := 0
 		err := write(output, &callbackCalls)
 		if !errors.Is(err, ErrOutputTooLarge) || !errors.Is(output.Err(), ErrOutputTooLarge) {
