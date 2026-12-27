@@ -146,3 +146,69 @@ func RenderSVGPagesReader(reader io.Reader, options Options) ([][]byte, document
 	}
 	return RenderSVGPages(data, options)
 }
+
+ 
+// RenderPNGPageSelectionReader renders and encodes only the pages selected by
+// spec. Page numbers in spec are one-based; ranges and comma-separated
+// selections follow RenderPNGPageSelection.
+func RenderPNGPageSelectionReader(reader io.Reader, options Options, spec string) ([][]byte, document.Info, error) {
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return nil, document.Info{}, err
+	}
+	return RenderPNGPageSelection(data, options, spec)
+}
+
+// RenderJPEGPageSelectionReader is the reader-based counterpart of
+// RenderJPEGPageSelection.
+func RenderJPEGPageSelectionReader(reader io.Reader, quality int, background color.Color, options Options, spec string) ([][]byte, document.Info, error) {
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return nil, document.Info{}, err
+	}
+	return RenderJPEGPageSelection(data, quality, background, options, spec)
+}
+
+// RenderSVGPageSelectionReader is the reader-based counterpart of
+// RenderSVGPageSelection.
+func RenderSVGPageSelectionReader(reader io.Reader, options Options, spec string) ([][]byte, document.Info, error) {
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return nil, document.Info{}, err
+	}
+	return RenderSVGPageSelection(data, options, spec)
+}
+
+// RenderPNGPageSelectionEachReader renders selected pages and delivers each
+// encoded PNG immediately in document order. The callback receives a
+// zero-based page index; copy encoded if it must outlive the callback.
+func RenderPNGPageSelectionEachReader(reader io.Reader, options Options, spec string, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return RenderPNGPageSelectionEach(data, options, spec, deliver)
+}
+
+// RenderPNGPagesEachReader is the reader-based counterpart of
+// RenderPNGPagesEach.
+func RenderPNGPagesEachReader(reader io.Reader, options Options, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	return RenderPNGPageSelectionEachReader(reader, options, "", deliver)
+}
+
+// RenderJPEGPageSelectionEachReader renders selected pages and delivers each
+// encoded JPEG immediately in document order. The callback receives a
+// zero-based page index; copy encoded if it must outlive the callback.
+func RenderJPEGPageSelectionEachReader(reader io.Reader, quality int, background color.Color, options Options, spec string, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return RenderJPEGPageSelectionEach(data, quality, background, options, spec, deliver)
+}
+
+// RenderJPEGPagesEachReader is the reader-based counterpart of
+// RenderJPEGPagesEach.
+func RenderJPEGPagesEachReader(reader io.Reader, quality int, background color.Color, options Options, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	return RenderJPEGPageSelectionEachReader(reader, quality, background, options, "", deliver)
+}
