@@ -29891,9 +29891,9 @@ dup 67 /uni0301 put pop
 	}
 	// Helvetica A has a 667-unit AFM width. At 12 points, the mark and
 	// following B both begin 8.004 points after the initial x=5 origin.
-	if !strings.Contains(texts[0].Transform, " 5 15)") ||
-		!strings.Contains(texts[1].Transform, " 13.004 15)") ||
-		!strings.Contains(texts[2].Transform, " 13.004 15)") {
+	if !strings.Contains(texts[0].Transform, " 5.000000000 25.000000000)") ||
+		!strings.Contains(texts[1].Transform, " 13.004000000 25.000000000)") ||
+		!strings.Contains(texts[2].Transform, " 13.004000000 25.000000000)") {
 		t.Fatalf("SVG glyph origins do not preserve the zero-advance position: %+v", texts)
 	}
 
@@ -29932,27 +29932,27 @@ func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
 		{
 			name: "ashow",
 			show: "1 0 (ACB) ashow",
-			want: []string{" 5 15)", " 14.004 15)", " 15.004 15)"},
+			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 15.004000000 25.000000000)"},
 		},
 		{
 			name: "widthshow",
 			show: "1 0 67 (ACB) widthshow",
-			want: []string{" 5 15)", " 13.004 15)", " 14.004 15)"},
+			want: []string{" 5.000000000 25.000000000)", " 13.004000000 25.000000000)", " 14.004000000 25.000000000)"},
 		},
 		{
 			name: "xshow",
 			show: "(ACB) [1 2 3] xshow",
-			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
+			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"},
 		},
 		{
 			name: "yshow",
 			show: "(ACB) [1 2 3] yshow",
-			want: []string{" 5 15)", " 13.004 16)", " 13.004 18)"},
+			want: []string{" 5.000000000 25.000000000)", " 13.004000000 24.000000000)", " 13.004000000 22.000000000)"},
 		},
 		{
 			name: "xyshow",
 			show: "(ACB) [1 0 2 0 3 0] xyshow",
-			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
+			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"},
 		},
 	}
 
