@@ -6216,6 +6216,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Expanded the existing `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources` in `render/render_test.go`; no new test file was added.
 - The fixture now exercises both RGB+Alpha and Gray+Alpha image resources across multiple pages.
-- A deep snapshot covers page records, content buffers, image-resource records and RGB/Gray/Alpha sample bytes. `reflect.DeepEqual` assertions verify the caller-owned values remain unchanged after each serialization.
+- A deep snapshot covers page records, content buffers, image-resource records and RGB/Gray/Alpha sample bytes. `reflect.DeepEqual` plus explicit backing-pointer and capacity checks verify caller-owned values and content/sample slice headers remain unchanged after each serialization.
 - The regression now serializes the same input twice without a budget and once with an exact output budget, requiring deterministic byte-identical PDF output.
 - The test and plan updates are committed to `main`. This GitHub-only workflow cannot run Go commands, so focused tests and the full `go test ./... -json -timeout=300s` run remain pending; no pass is claimed for this revision.
