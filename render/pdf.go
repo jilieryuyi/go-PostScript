@@ -1942,7 +1942,12 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return nil, ErrInvalidOptions
 		}
 		body := output[extent.start:extent.end]
-		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		// Build the expected object header in a stack buffer. This path is
+		// called repeatedly during resource validation, so avoid allocating a
+		// formatted string and a second byte slice for every object number.
+		var headerBuffer [32]byte
+		header := strconv.AppendInt(headerBuffer[:0], int64(number), 10)
+		header = append(header, ' ', '0', ' ', 'o', 'b', 'j', '\n')
 		if !bytes.HasPrefix(body, header) {
 			return nil, ErrInvalidOptions
 		}
