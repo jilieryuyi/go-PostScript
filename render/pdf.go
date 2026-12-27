@@ -807,7 +807,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 				}
 				return candidate + 2, nil
 			}
-			return len(content), nil
+			return len(content), fmt.Errorf("unterminated inline-image data: %w", ErrInvalidOptions)
 		}
 	}
 	return len(content), nil
