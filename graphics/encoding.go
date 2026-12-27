@@ -259,15 +259,6 @@ func GlyphNameUnicode(name string) (rune, bool) {
 	// Support the Adobe uXXXXX convention for glyphs whose Unicode scalar
 	// is not listed in the compact built-in AGL table.
 	if strings.HasPrefix(name, "u") && len(name) >= 5 && len(name) <= 7 {
-		value, err := strconv.ParseUint(name[3:], 16, 16)
-		if err == nil {
-			r := rune(value)
-			if utf8.ValidRune(r) {
-				return r, true
-			}
-		}
-	}
-	if strings.HasPrefix(name, "u") && len(name) >= 5 && len(name) <= 7 {
 		value, err := strconv.ParseUint(name[1:], 16, 32)
 		if err == nil && value <= utf8.MaxRune && utf8.ValidRune(rune(value)) {
 			return rune(value), true
