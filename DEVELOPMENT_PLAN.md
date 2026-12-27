@@ -1032,5 +1032,13 @@
 
 - [x] Extend the rotated/sheared 2×2 DeviceGray EPS integration test to exercise JPEG in addition to PNG, SVG, and PDF.
 - [x] Decode JPEG output and require intermediate neutral-gray pixels, ensuring affine interpolation is observable after lossy encoding rather than only checking successful serialization.
-- [ ] Run the focused affine interpolation regression and `go test ./... -json -timeout=300s` on the exact revision containing this JPEG assertion.
-- **Status: JPEG INTERPOLATION ASSERTION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers the parent revision before this JPEG extension.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `25b81ed542efd02168c3791afc5ebd557e1e5a10`, which contains this JPEG assertion.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5090 — composite JPEG over translucent background colors
+
+- [x] Normalize a caller-supplied JPEG background to an opaque color before compositing; preserve its straight RGB channels even when its Color alpha is below 255.
+- [x] Add raster regression coverage for fully transparent, partially transparent, and fully opaque foreground pixels over a translucent background color.
+- [ ] Run the focused raster JPEG regression and `go test ./... -json -timeout=300s` on the exact revision containing this change.
+- **Status: FIX AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `25b81ed542efd02168c3791afc5ebd557e1e5a10`, before this background-compositing change.
