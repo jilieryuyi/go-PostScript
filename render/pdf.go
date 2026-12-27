@@ -1282,11 +1282,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if lastValueEnd < len(body) && (body[lastValueEnd] == '{' || body[lastValueEnd] == '}') {
 			afterBrace := skipPDFTrivia(body, lastValueEnd+1, len(body))
 			if afterBrace == len(body) ||
-				body[afterBrace] == '/' ||
 				(afterBrace+1 < len(body) && body[afterBrace] == '>' && body[afterBrace+1] == '>') {
 				return true
 			}
-			return false
+			if afterBrace >= len(body) || body[afterBrace] != '/' {
+				return false
+			}
+			keyStart := afterBrace + 1
+			keyEnd := keyStart
+			for keyEnd < len(body) && !isPDFDelimiter(body[keyEnd]) {
+				keyEnd++
+			}
+			if keyEnd == keyStart {
+				return false
+			}
+			_, validKey := decodePDFName(body[keyStart:keyEnd])
+			return validKey
 		}
 		// A scalar/name/reference value must end at the next dictionary key
 		// or the dictionary close. Without this boundary check, malformed
