@@ -175,6 +175,9 @@ func renderSVGPageSelectionEach(data []byte, options Options, selection pageSele
 		if !selection.contains(pageIndex) {
 			return nil
 		}
+		if options.MaxPages > 0 && deliveredSelected >= options.MaxPages {
+			return fmt.Errorf("%w: limit %d", ErrTooManyPages, options.MaxPages)
+		}
 		if err := renderContextError(options); err != nil {
 			return err
 		}
