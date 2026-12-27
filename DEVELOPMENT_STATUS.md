@@ -1,3 +1,9 @@
+## Increment 4973
+
+- Updated `glyphMaskBoundaryLoops` to distinguish a closed contour cycle by its first directed edge, allowing distinct loops to pass through a shared diagonal vertex without prematurely terminating.
+- Restored correct left/right neighbor bit positions in the all-glyph exposed-edge oracle and added an explicit eight-edge assertion for the diagonal-contact fixture.
+- **Validation:** focused tests, full suite, gofmt, and vet have not been run in the GitHub editing environment. Do not interpret this change as test-passing.
+
 ## Increment 4972 follow-up
 
 - Fixed the all-glyph exposed-edge test oracle: adjacent-column mask bits were indexed incorrectly, which falsely reported shared internal edges for glyphs including x, backtick, and caret. Production contour extraction was not the cause of those reported counts.
