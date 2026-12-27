@@ -1,3 +1,13 @@
+## Increment 4845 — decode escaped names in PDF content-stream resource references
+
+- [x] Decode PDF #xx name escapes in content-stream tokens before image, font, and ExtGState resource lookup.
+- [x] Preserve malformed name spellings so resource validation rejects them instead of silently normalizing invalid syntax.
+- [x] Add regressions for escaped image, font, and alpha resource names plus a malformed image-name escape.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on the preceding Increment 4844 revision.
+- [ ] Run gofmt, focused content-token/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's pass applies to the previous HEAD, not this increment.
+- **Rationale:** PDF name escapes are decoded bytes, not literal #xx characters. The object-dictionary parser already decodes escaped names, but the content-stream resource scanner compared raw spellings, incorrectly rejecting equivalent references such as `/Im#31 Do` when the declared resource is `Im1`.
+
 ## Increment 4844 — reject empty PDF dictionary keys after brace delimiters
 
 - [x] Close a validation gap in the special brace-boundary path: a following slash must begin a complete, non-empty, decodable PDF name key.
