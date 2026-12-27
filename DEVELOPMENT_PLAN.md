@@ -1,3 +1,12 @@
+## Increment 4827 — cover escaped delimiters in PDF names
+
+- [x] Add a valid name containing encoded slash, percent, brackets, parentheses, and braces.
+- [x] Verify encoded delimiter bytes remain inside the name and do not alter reference scanning.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4826).
+- [ ] Run focused reference-validation tests, full Go tests, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / ADDITIONAL VALIDATION PENDING.** The starting revision's full-suite pass is user-reported; this new regression has not been independently executed.
+- **Rationale:** PDF `#xx` escapes can encode delimiter characters. A scanner must consume the complete escape as part of the name rather than treating the decoded byte as a structural delimiter.
+
 ## Increment 4826 — validate hexadecimal escapes in PDF names
 
 - [x] Validate each `#xx` escape while scanning PDF name objects; reject non-hex digits and truncated escapes.
