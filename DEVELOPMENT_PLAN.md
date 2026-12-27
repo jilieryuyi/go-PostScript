@@ -1,3 +1,12 @@
+## Increment 5004 — validate xref integrity for shared CMap objects
+
+- [x] Extend the cross-font identical-ToUnicode integration test to parse the emitted classic xref table.
+- [x] Assert every serialized object has a live generation-zero xref entry.
+- [x] Run the PDF cross-reference, written/reachable-object, and indirect-reference validators against the shared-CMap output.
+- [x] Keep the positive shared-CMap and negative distinct-CMap cases together as complementary resource-identity coverage.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: XREF/REFERENCE REGRESSION AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5003 — protect distinct ToUnicode stream identities
 
 - [x] Add a cross-page regression with different BaseFont resources and different ToUnicode payloads.
