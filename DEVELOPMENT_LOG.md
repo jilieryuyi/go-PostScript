@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4882: expand arcto corner-angle regressions
+
+- Extended the existing VM graphics-operator test table with acute and obtuse tangent-corner cases.
+- Asserted the expected tangent coordinates and exact cubic-segment counts: acute corners require two segments, while the selected obtuse case requires one.
+- Existing right-angle, mirrored-turn, zero-radius, and collinear cases remain in the same focused test.
+- Exact-revision gofmt, focused arcto tests, and full-suite execution remain pending; no test pass is claimed.
+
 ## 2026-12-27 — Increment 4881: restore arcto start angle
 
 - Restored the start-angle derivation from the first tangent radius vector after the signed sweep refactor.
