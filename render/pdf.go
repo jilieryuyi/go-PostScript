@@ -5733,13 +5733,16 @@ func pdfFontResourceSerializationKey(font pdfFontResource) string {
 		key.WriteString(value)
 	}
 	writeField(font.BaseFont)
-	if font.EncodingSet {
-		key.WriteByte(1)
-		for _, glyphName := range font.Encoding {
-			writeField(glyphName)
-		}
-	} else {
+	// An omitted Encoding uses StandardEncoding. An explicitly supplied
+	// StandardEncoding vector has identical glyph semantics and can share the
+	// same font object; only nonstandard vectors need distinct cache keys.
+	if !font.EncodingSet || graphics.IsStandardEncoding(font.Encoding) {
 		key.WriteByte(0)
+		return key.String()
+	}
+	key.WriteByte(1)
+	for _, glyphName := range font.Encoding {
+		writeField(glyphName)
 	}
 	return key.String()
 }
