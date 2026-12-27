@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4809: resolve top-level PDF resource categories unambiguously
+
+- Production fix in `render/pdf.go`: after counting a unique top-level resource category, locate that same top-level key rather than the first syntactic token with matching text.
+- Regression in `render/render_test.go`: a nested `/Font` decoy appears before the real page-level `/Font` dictionary and must not shadow it.
+- This closes an ordering hole not covered by the prior regression, whose nested decoy followed the real category.
+- **Validation pending:** local clone/test execution was blocked because this environment could not resolve github.com. No test pass is claimed.
+
 ## 2026-12-27 — Increment 4808: strengthen PDF resource dictionary regressions
 
 - Added a valid page fixture containing a nested `/Font` key under an unrelated custom resource value; it must not be mistaken for a top-level resource category.
