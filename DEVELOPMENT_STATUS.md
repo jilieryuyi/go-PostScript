@@ -6168,3 +6168,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Soft-mask digest buckets and collision chains now retain canonical image object numbers; mask payload comparisons resolve through `imageObjects`.
 - Exact byte comparisons, digest-collision handling, and context cancellation checks remain in the lookup path. Regression tests cover successful collision lookup and missing canonical-object detection.
 - Exact-revision validation for Increment 5066 is pending.
+
+
+## 2026-12-28 — Increment 5067: shorten PDF source-buffer lifetimes
+
+- The user's full-suite pass report applies to baseline HEAD `2530429145aa9fc8982f69cb5f06630da86c1be6`.
+- After each page's image references are interned, its source image-resource slice is cleared; canonical image payloads remain available in `imageObjects` for stream writing.
+- Each page content buffer is cleared after its bytes are copied into the output buffer.
+- After resource-object type validation, canonical image payload and page-resource tables are cleared before cross-reference emission.
+- Exact-revision validation for Increment 5067 remains pending.

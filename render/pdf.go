@@ -4641,6 +4641,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			Name: image.Name, ObjectNumber: image.ObjectNumber,
 		})
 		}
+		// The canonical image object table and page-local object references now
+		// own the image data needed for serialization. Drop this page's duplicate
+		// resource structs (and their RGB/gray/alpha slice headers) immediately.
+		pages[pageIndex].images = nil
 	}
 	// Resource discovery is complete. The canonical font/image object maps
 	// and page-local resource references now own everything needed by the
@@ -4735,6 +4739,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 		if err := writePDFStreamObject(output, offsets, resources[index].contentObject, contentDictionary, page.content); err != nil {
 			return nil, fmt.Errorf("render: write PDF page content: %w", err)
 		}
+		// The content stream is now copied into the output buffer. Release the
+		// page-owned source bytes before image compression and PDF validation.
+		pages[index].content = nil
 	}
 	// Object numbers are dense and bounded by objectCount. A direct
 	// bitmap avoids four hash maps while tracking which shared resources
@@ -4861,6 +4868,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
+	// Resource payloads are no longer needed after stream serialization and
+	// object-type validation; release the canonical image table before xref.
+	imageObjects = nil
+	resources = nil
 	fmt.Fprintf(output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		if number > 1 && number&255 == 0 && ctx != nil {

@@ -767,3 +767,13 @@
 - [x] Add regression tests for image and soft-mask object-number collision lookup.
 - [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5067 — release PDF source buffers during serialization
+
+- [x] Drop each page's image-resource slice immediately after canonical object references are recorded.
+- [x] Release each page's content bytes after they have been copied into the PDF output buffer.
+- [x] Release the canonical image-object table and page resource table after resource-object validation, before xref emission.
+- [x] Preserve image/font/soft-mask serialization and post-write validation ordering.
+- [ ] Run focused PDF rendering tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
