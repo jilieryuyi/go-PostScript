@@ -1,3 +1,12 @@
+## Increment 5112 — implement PostScript HSB color selection
+
+- [x] Add validated hue/saturation/brightness conversion to the graphics state, mapping the normalized PostScript HSB domain to opaque RGB.
+- [x] Register the standard `sethsbcolor` operator with three-operand type/range validation and non-mutating failure behavior.
+- [x] Add graphics-level conversion tests for primary/secondary colors, grayscale, black, hue wraparound, invalid components, and nil state.
+- [x] Add interpreter-level source execution tests and verify operand consumption plus range-check precedence.
+- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5111 — preserve geometry in cross-page PDF sample sharing
 
 - [x] Add a regression using identical RGB and alpha bytes with equal pixel counts but different dimensions (2×1 versus 1×2).
