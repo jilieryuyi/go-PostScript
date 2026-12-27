@@ -212,8 +212,17 @@
 
 ## Increment 5006 — validate precomputed PDF reference extents
 
+- [x] User-reported full-suite result: `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+
 - [x] Add direct regression coverage for malformed precomputed reference extents: out-of-range object numbers, object-number/offset mismatches, negative offsets, xref-boundary offsets, duplicate offsets, and unsorted physical extents.
 - [x] Require every malformed extent index to fail closed with `ErrInvalidOptions` before reference scanning can use it as an object slice boundary or per-object index.
 - [ ] Run gofmt, focused PDF reference-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5007 — verify compressed PDF output-limit error propagation
+
+- [x] Add regression coverage for output-budget exhaustion while writing the object header, compressed stream payload, and endstream terminator.
+- [x] Ensure a callback that deliberately ignores a sample-writer error cannot cause a truncated PDF stream to be reported as successful; the sticky downstream error must remain observable.
+- [ ] Run gofmt, focused compressed-stream writer tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 
