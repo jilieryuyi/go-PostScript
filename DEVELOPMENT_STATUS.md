@@ -1,10 +1,19 @@
+## Increment 5099
+
+- Hardened the raster PDF multi-page resource cache against digest collisions. Image and soft-mask digest indexes now retain candidate page indexes instead of trusting a single digest hit.
+- Before reusing an image object, compare normalized RGB and alpha samples exactly. Before reusing a soft-mask object independently, compare the alpha planes exactly.
+- Both comparisons validate dimensions and honor Context cancellation during row and wide-row scans.
+- Added focused regression coverage for matching samples, RGB mismatch, alpha mismatch, differing dimensions, and pre-canceled contexts.
+- **Validation:** pending exact-revision focused and full Go test runs.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 5098
 
 - Reworked the page-local PDF image digest index to retain candidate indexes instead of a single resource name per digest. Digest collisions no longer imply image equality.
 - Added exact pixel-to-canonical-resource comparison before reusing a candidate. The comparison verifies dimensions, color space, interpolation, sample bytes, and alpha presence/values, and checks Context cancellation during scans.
 - Added regression tests for exact matches, sample mismatches, interpolation mismatches, alpha mismatches, and cancellation.
-- **Validation:** pending exact-revision focused and full Go test runs.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing after the changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5097
 
