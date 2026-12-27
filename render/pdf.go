@@ -1907,7 +1907,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	sort.Slice(objectExtents, func(i, j int) bool {
 		return objectExtents[i].start < objectExtents[j].start
 	})
-	objectExtentByNumber := make(map[int]pdfObjectExtent, len(objectExtents))
+	// Object numbers are dense xref indexes (1..len(offsets)-1). Keep
+	// their extents in a direct-indexed slice instead of allocating a hash map
+	// for every PDF object during structural validation.
+	objectExtentByNumber := make([]pdfObjectExtent, len(offsets))
 	for index := range objectExtents {
 		extent := &objectExtents[index]
 		extent.end = xrefOffset
@@ -1915,15 +1918,19 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			extent.end = objectExtents[index+1].start
 		}
 		if extent.end <= extent.start || extent.end > xrefOffset ||
-			(index > 0 && objectExtents[index-1].start == extent.start) {
+			(index > 0 && objectExtents[index-1].start == extent.start) ||
+			extent.number <= 0 || extent.number >= len(objectExtentByNumber) {
 			return ErrInvalidOptions
 		}
 		objectExtentByNumber[extent.number] = *extent
 	}
 	validationStage = "indirect object extent and body parsing"
 	objectBody := func(number int) ([]byte, error) {
-		extent, exists := objectExtentByNumber[number]
-		if !exists {
+		if number <= 0 || number >= len(objectExtentByNumber) {
+			return nil, ErrInvalidOptions
+		}
+		extent := objectExtentByNumber[number]
+		if extent.end <= extent.start {
 			return nil, ErrInvalidOptions
 		}
 		body := output[extent.start:extent.end]
