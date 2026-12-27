@@ -1,6 +1,6 @@
 ## Increment 5130 — PostScript makefont operator (2026-12-28)
 
-- Added the standard `makefont` registration and VM implementation. It composes all six affine FontMatrix components, validates the resulting matrix, and returns a copied extensible font dictionary.
+- Added the standard `makefont` registration and VM implementation. It computes matrix × FontMatrix across all six affine components, validates the result, and returns a copied extensible font dictionary.
 - The implementation preserves custom dictionary entries and Encoding and leaves both operands untouched when validation fails.
 - Added VM regressions for nonuniform scale/shear/translation, custom dictionary entries, custom Encoding, malformed/singular matrices, stack atomicity, and result extensibility.
 - **Validation:** the project owner reports the preceding revision's `go test ./... -json -timeout=300s` passed. The exact revision containing makefont has not been executed in this environment; run focused VM tests, full suite, gofmt, and go vet.
