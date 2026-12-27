@@ -32739,6 +32739,17 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Check cancellation periodically while scanning page resources and verifying that every indirect object has an owner.
 - [x] Propagate the PDF build context into raster page structure validation.
 - [x] Add regressions for pre-canceled empty input and cancellation during a large page scan.
-- [ ] Run gofmt, focused raster PDF cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** This revision has not been run through Go tooling in the GitHub editing environment.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4897 revision.
+- [ ] Run gofmt, focused raster PDF cancellation tests, and `go vet ./...` on this exact revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.** This revision has not been run through Go tooling in the GitHub editing environment.
 - **Rationale:** Raster PDF image hashing and compression already observe cancellation, but the intervening structure validator allocated an object ownership table and traversed all page/object relationships without checking the caller context. Large multi-page jobs could therefore delay cancellation during a distinct validation phase.
+
+## Increment 4898 — propagate cancellation through vector PDF resource discovery
+
+- [x] Route image, font, and alpha token-reference validation through their context-aware implementations from the vector PDF builder.
+- [x] Add a context-aware alpha resource discovery pass and preserve the legacy context-free helper as a wrapper.
+- [x] Check cancellation before and during large alpha-token scans.
+- [x] Add a deterministic cancellation regression for alpha resource discovery.
+- [ ] Run gofmt, focused vector PDF resource/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The previous increment's context-aware validators existed, but the vector builder still invoked legacy wrappers; this increment corrects the production call sites and covers the remaining alpha discovery traversal.
+- **Rationale:** Cancellation-aware helpers provide no protection when production code calls their context-free wrappers. The vector PDF builder now propagates the caller context through all three reference validations and the subsequent alpha resource collection pass.
