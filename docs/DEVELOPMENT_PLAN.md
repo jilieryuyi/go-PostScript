@@ -14,7 +14,7 @@
 - [x] Check cancellation again while converting unique image pixels into serialized RGB/gray and alpha samples.
 - [x] Add a deterministic regression proving cancellation interrupts image hashing during a multi-row scan.
 - [ ] Run gofmt, focused PDF image digest tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported a full-suite pass on the parent revision before Increment 4866; no post-change test result is claimed.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported a full-suite pass after Increment 4866 was implemented and before Increment 4867; focused tests, gofmt, and vet were not independently confirmed.
 - **Rationale:** A single large image could spend substantial time in SHA-256 resource deduplication and sample materialization after its render context was canceled. The new checkpoints bound cancellation latency by a scanline for the vector PDF image conversion path.
 
 ## Increment 4865 — stop canceled PDF streams before zlib finalization
