@@ -11550,3 +11550,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added four cases to the existing PDF reference validation test: comments between valid reference operands, escaped nested literal strings, hex strings, and array-boundary separation.
 - No production code changed; the tests pin the scanner's intended lexical behavior and prevent false-positive object graph edges while retaining valid comment-separated references.
 - Validation pending: gofmt, focused PDF reference test, full Go suite, and `go vet ./...`. No result is claimed for this increment.
+
+
+## Increment 4815 — PDF malformed-string validation
+
+- PDF object-reference scanning now rejects unterminated literal and hexadecimal strings instead of silently treating the remainder of an object as opaque string data.
+- Added two malformed-object regressions to the existing `TestValidatePDFObjectReferences` table.
+- Validation pending; no Go commands were executed in this GitHub editing session.
