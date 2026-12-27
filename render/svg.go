@@ -84,90 +84,154 @@ func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, erro
 
 func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte, document.Info, error) {
 	selection, err := parsePageSelection(spec)
-	if err != nil { return nil, document.Info{}, err }
-	if err := validateRenderOptions(options); err != nil { return nil, document.Info{}, err }
+	if err != nil {
+		return nil, document.Info{}, err
+	}
+	encoded := make(map[int][]byte)
+	info, err := renderSVGPageSelectionEach(data, options, selection, func(pageIndex int, svg []byte) error {
+		encoded[pageIndex] = append([]byte(nil), svg...)
+		return nil
+	})
+	if err != nil {
+		return nil, info, err
+	}
+	pages := make([][]byte, 0, len(encoded))
+	for _, index := range selection.indices(info.Pages + (len(encoded)-info.Pages)) {
+		if page, ok := encoded[index]; ok {
+			pages = append(pages, page)
+		}
+	}
+	info.Pages = len(pages)
+	return pages, info, nil
+}
+
+// RenderSVGPageSelectionEach renders selected pages as independent SVG
+// documents and delivers each result immediately in source document order.
+// The callback receives a zero-based page index. The encoded byte slice is
+// valid for the callback invocation; copy it if it must be retained.
+// Returning an error stops interpretation and page delivery.
+func RenderSVGPageSelectionEach(data []byte, options Options, spec string, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return renderSVGPageSelectionEach(data, options, selection, deliver)
+}
+
+// RenderSVGPagesEach is the streaming-callback equivalent of RenderSVGPages.
+// Each SVG document is delivered as soon as its page is complete.
+func RenderSVGPagesEach(data []byte, options Options, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	return RenderSVGPageSelectionEach(data, options, "", deliver)
+}
+
+func renderSVGPageSelectionEach(data []byte, options Options, selection pageSelection, deliver func(int, []byte) error) (document.Info, error) {
+	if deliver == nil {
+		return document.Info{}, fmt.Errorf("render: nil SVG page delivery callback")
+	}
+	if err := validateRenderOptions(options); err != nil {
+		return document.Info{}, err
+	}
 	metadata, err := document.Parse(data)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return metadata, err
+	}
 	deviceBounds, ok := metadata.PageBounds()
 	if !ok || !finite(deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY) ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 {
-		return nil, metadata, ErrMissingPageBounds
+		return metadata, ErrMissingPageBounds
 	}
-	// Use the same absolute device grid and origin as full-document rendering.
-	// Selection limits retained pages and, when necessary, the allocated device
-	// window; it must not redefine the CTM or page-local vector coordinates.
+	// Keep the absolute device grid and origin shared with full-document
+	// rendering. Selection may reduce the allocated window, not redefine CTM.
 	surfaceBounds := expandedPageBounds(metadata, deviceBounds)
 	selectedBounds := expandedPageBoundsForSelection(metadata, deviceBounds, selection)
 	scaleX, scaleY, err := pageRasterScale(metadata, deviceBounds, options)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return metadata, err
+	}
 	fullWidth, err := scaledRasterDimension(surfaceBounds.Width() * scaleX)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return metadata, err
+	}
 	fullHeight, err := scaledRasterDimension(surfaceBounds.Height() * scaleY)
-	if err != nil { return nil, metadata, err }
+	if err != nil {
+		return metadata, err
+	}
 	maxPixels := options.MaxPixels
-	if maxPixels <= 0 { maxPixels = raster.DefaultMaxPixels }
+	if maxPixels <= 0 {
+		maxPixels = raster.DefaultMaxPixels
+	}
 	fullFitsBudget := int64(fullWidth) <= maxPixels/int64(fullHeight)
 	surfaceDeviceBounds := image.Rect(0, 0, fullWidth, fullHeight)
 	if !fullFitsBudget {
 		surfaceDeviceBounds, err = pageBoundsToDeviceRect(selectedBounds, surfaceBounds, scaleX, scaleY)
-		if err != nil { return nil, metadata, err }
+		if err != nil {
+			return metadata, err
+		}
 	}
 	requestedScale := [2]float64{scaleX, scaleY}
-	selectedPages := make(map[int][]byte)
 	deliveredPages := 0
+	deliveredSelected := 0
+	deliverPage := func(pageIndex int, events []graphics.PaintEvent) error {
+		if !selection.contains(pageIndex) {
+			return nil
+		}
+		if err := renderContextError(options); err != nil {
+			return err
+		}
+		pageBounds, found := metadata.PageBoundsAt(pageIndex)
+		if !found {
+			pageBounds = deviceBounds
+		}
+		viewportWidth, viewportHeight, err := svgPageViewport(metadata, pageIndex, options, pageBounds)
+		if err != nil {
+			return err
+		}
+		encoded, err := renderSVGDocumentForPageAtScale(events, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
+		if err != nil {
+			return err
+		}
+		if err := renderContextError(options); err != nil {
+			return err
+		}
+		if err := deliver(pageIndex, encoded); err != nil {
+			return fmt.Errorf("render: deliver SVG page %d: %w", pageIndex+1, err)
+		}
+		deliveredSelected++
+		return renderContextError(options)
+	}
 	surface, info, state, err := renderWithPageDeliveryBoundsForSurface(
 		data, options, func(pageState *graphics.State) error {
-		pageIndex := deliveredPages
-		deliveredPages++
-		if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
-			return fmt.Errorf("render: showpage has no SVG page surface")
-		}
-		if selection.contains(pageIndex) {
-			if err := renderContextError(options); err != nil {
+			pageIndex := deliveredPages
+			deliveredPages++
+			if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
+				return fmt.Errorf("render: showpage has no SVG page surface")
+			}
+			if err := deliverPage(pageIndex, orderedPaintEvents(pageState)); err != nil {
 				return err
 			}
-			pageBounds, found := metadata.PageBoundsAt(pageIndex)
-			if !found { pageBounds = deviceBounds }
-			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, pageIndex, options, pageBounds)
-			if sizeErr != nil { return sizeErr }
-			svg, err := renderSVGDocumentForPageAtScale(orderedPaintEvents(pageState), scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
-			if err != nil { return err }
-			if err := renderContextError(options); err != nil {
-				return err
-			}
-			selectedPages[pageIndex] = svg
-		}
-		pageState.ResetPaintOperations()
-		pageState.Surface().Fill(color.Transparent)
-		return nil
-	}, true, &surfaceBounds, &requestedScale, &surfaceDeviceBounds)
-	if err != nil { return nil, info, err }
-	if surface == nil || state == nil { return nil, info, ErrInvalidOptions }
+			pageState.ResetPaintOperations()
+			pageState.Surface().Fill(color.Transparent)
+			return nil
+		}, true, &surfaceBounds, &requestedScale, &surfaceDeviceBounds)
+	if err != nil {
+		return info, err
+	}
+	if surface == nil || state == nil {
+		return info, ErrInvalidOptions
+	}
 	finalEvents := orderedPaintEvents(state)
-	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents)>0 {
+	if deliveredPages == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
 		finalIndex := deliveredPages
 		deliveredPages++
-		if selection.contains(finalIndex) {
-			if err := renderContextError(options); err != nil {
-				return nil, info, err
-			}
-			pageBounds, found := metadata.PageBoundsAt(finalIndex)
-			if !found { pageBounds = deviceBounds }
-			viewportWidth, viewportHeight, sizeErr := svgPageViewport(metadata, finalIndex, options, pageBounds)
-			if sizeErr != nil { return nil, info, sizeErr }
-			svg, svgErr := renderSVGDocumentForPageAtScale(finalEvents, scaleX, scaleY, float64(fullHeight), viewportWidth, viewportHeight, surfaceBounds, pageBounds)
-			if svgErr != nil { return nil, info, svgErr }
-			if err := renderContextError(options); err != nil {
-				return nil, info, err
-			}
-			selectedPages[finalIndex] = svg
+		if err := deliverPage(finalIndex, finalEvents); err != nil {
+			return info, err
 		}
 	}
-	if err := selection.validate(deliveredPages); err != nil { return nil, info, err }
-	pages := make([][]byte, 0, len(selectedPages))
-	for _, index := range selection.indices(deliveredPages) { if page := selectedPages[index]; page != nil { pages = append(pages, page) } }
-	info.Pages = len(pages)
-	return pages, info, nil
+	if err := selection.validate(deliveredPages); err != nil {
+		return info, err
+	}
+	info.Pages = deliveredSelected
+	return info, nil
 }
 
 // svgPageViewport keeps vector output in exact page-space units unless the
