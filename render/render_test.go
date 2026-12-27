@@ -22563,17 +22563,17 @@ func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t 
 	}{
 		{
 			name: "xshow", operator: "xshow", array: "[3 4]",
-			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 5.660000000 25.165000000)",
+			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 5.660000000 25.165000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 5.660000 25.165000 Tm",
 		},
 		{
 			name: "yshow", operator: "yshow", array: "[3 4]",
-			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 12.410000000 17.665000000)",
+			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 12.410000000 17.665000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 12.410000 17.665000 Tm",
 		},
 		{
 			name: "xyshow", operator: "xyshow", array: "[3 2 4 1]",
-			svgSecond: "matrix(-0.020000000 -0.005000000 -0.002500000 0.030000000 6.160000000 19.165000000)",
+			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 6.160000000 19.165000000)",
 			pdfSecond: "-0.020000 -0.005000 0.002500 -0.030000 6.160000 19.165000 Tm",
 		},
 	}
