@@ -793,9 +793,20 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil { return nil, err }
+				}
 				if content[index] == '\\' {
-					index += 2
+					// Escaped bytes are opaque to the nesting counter. PDF
+					// line continuations consume CRLF as one sequence.
+					if index+1 >= len(content) {
+						return nil, fmt.Errorf("dangling literal-string escape: %w", ErrInvalidOptions)
+					}
+					if content[index+1] == '\r' && index+2 < len(content) && content[index+2] == '\n' {
+						index += 3
+					} else {
+						index += 2
+					}
 					continue
 				}
 				if content[index] == '(' {
@@ -804,6 +815,9 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 					depth--
 				}
 				index++
+			}
+			if depth != 0 {
+				return nil, fmt.Errorf("unterminated literal string: %w", ErrInvalidOptions)
 			}
 			continue
 		}
@@ -818,14 +832,34 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 				continue
 			}
 			index++
-			for index < len(content) && content[index] != '>' {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+			closed := false
+			for index < len(content) {
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil { return nil, err }
+				}
+				value := content[index]
+				if value == '>' {
+					index++
+					closed = true
+					break
+				}
+				if value == '<' ||
+					(value < '0' || value > '9') &&
+						(value < 'A' || value > 'F') &&
+						(value < 'a' || value > 'f') &&
+						value != 0 && value != '\t' && value != '\n' &&
+						value != '\f' && value != '\r' && value != ' ' {
+					return nil, fmt.Errorf("invalid hexadecimal string data: %w", ErrInvalidOptions)
+				}
 				index++
 			}
-			if index < len(content) {
-				index++
+			if !closed {
+				return nil, fmt.Errorf("unterminated hexadecimal string: %w", ErrInvalidOptions)
 			}
 			continue
+		}
+		if value == ')' {
+			return nil, fmt.Errorf("unmatched literal-string closer: %w", ErrInvalidOptions)
 		}
 		if value == '>' {
 			index++
