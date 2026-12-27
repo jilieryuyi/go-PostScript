@@ -1,3 +1,12 @@
+## Increment 4930 — correct graphics-state test setup and unknown SVG glyph expectations
+
+- [x] Attach the VM graphics state only after each table-driven setup has configured it. The previous ordering attached/cloned the state first, so the subsequently selected unsupported font was invisible to the execution context; this explains the false `stringwidth = nil` result.
+- [x] Keep the unregistered-font fixture and the `invalidfont`/operand-preservation assertions; do not weaken production error handling.
+- [x] Update the custom Helvetica `a1` SVG regression: `a1` has no generic Adobe Glyph List mapping, so SVG must reject it explicitly rather than inventing a Dingbats Unicode character. The PDF half continues to verify that ToUnicode does not emit U+2701 and that Helvetica remains the BaseFont.
+- [x] Confirm the ZapfDingbats encoding assertion in `graphics/state_test.go` is already corrected to a single array-index result; users testing an older checkout must pull the current `main`.
+- [ ] Run formatting, focused graphics/VM/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+- **Status: REGRESSION TEST CORRECTIONS COMMITTED / VALIDATION PENDING.** No Go execution is available through the GitHub editing interface.
+
 ## Increment 4929 — repair failing font-metrics regression fixtures
 
 - [x] Fix the ZapfDingbats AFM-only vector-text test to index its fixed-size 256-entry Encoding array as an array, not as a map with a two-value lookup.
