@@ -18231,10 +18231,11 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 		t.Fatalf("identical alpha samples use soft-mask objects %s and %s; want shared mask", firstMask, secondMask)
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
-	if len(rgbStreams) != 2 ||
+	if len(rgbStreams) != 3 ||
 		!bytes.Equal(rgbStreams[0], rgb.RGB) ||
-		!bytes.Equal(rgbStreams[1], alpha.RGB) {
-		t.Fatalf("decoded RGB image streams = %v; want opaque and alpha-bearing samples", rgbStreams)
+		!bytes.Equal(rgbStreams[1], alpha.RGB) ||
+		!bytes.Equal(rgbStreams[2], alphaAlias.RGB) {
+		t.Fatalf("decoded RGB image streams = %v; want opaque plus both interpolation-specific alpha-bearing image samples", rgbStreams)
 	}
 	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
 	if len(grayStreams) != 2 ||
