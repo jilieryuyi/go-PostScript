@@ -762,7 +762,7 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 	}
 	isDelimiter := func(value byte) bool {
 		switch value {
-		case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+		case '(', ')', '<', '>', '[', ']', '/', '%':
 			return true
 		default:
 			return false
@@ -3232,12 +3232,12 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				index++
 				continue
 			}
-			if value == '[' || value == ']' || value == '{' || value == '}' {
-				// References cannot be assembled across container boundaries.
+			if value == '[' || value == ']' {
+				// References cannot be assembled across array boundaries.
 				tokenCount = 0
 				if value == '[' {
 					delimiters = append(delimiters, value)
-				} else if value == ']' {
+				} else {
 					if len(delimiters) == 0 || delimiters[len(delimiters)-1] != '[' {
 						return fmt.Errorf("object %d contains an unmatched array delimiter: %w", number, ErrInvalidOptions)
 					}
