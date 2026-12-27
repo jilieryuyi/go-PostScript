@@ -26,6 +26,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"show", operatorShow},
 		{"ashow", operatorAShow},
 		{"widthshow", operatorWidthShow},
+		{"awidthshow", operatorAWidthShow},
 		{"xshow", operatorXShow},
 		{"yshow", operatorYShow},
 		{"xyshow", operatorXYShow},
@@ -2419,6 +2420,84 @@ func operatorAShow(context *ExecutionContext) error {
 	return nil
 }
 
+
+func operatorAWidthShow(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: awidthshow requires an operand stack")
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if value.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "awidthshow requires a string")
+	}
+	textValue, ok := value.Value.(*psobject.String)
+	if !ok || textValue == nil {
+		return postScriptLanguageError(ErrTypeCheck, "awidthshow received a malformed string")
+	}
+	data, err := textValue.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	number := func(value psobject.Object) (float64, bool) {
+		switch value.Kind {
+		case psobject.IntegerKind:
+			integer, ok := value.Value.(int64)
+			return float64(integer), ok
+		case psobject.RealKind:
+			real, ok := value.Value.(float64)
+			return real, ok
+		default:
+			return 0, false
+		}
+	}
+	ayObject, err := context.OperandStack.Peek(1)
+	if err != nil { return err }
+	axObject, err := context.OperandStack.Peek(2)
+	if err != nil { return err }
+	characterObject, err := context.OperandStack.Peek(3)
+	if err != nil { return err }
+	if characterObject.Kind != psobject.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "awidthshow character code must be an integer")
+	}
+	character, ok := characterObject.Value.(int64)
+	if !ok {
+		return postScriptLanguageError(ErrTypeCheck, "awidthshow received a malformed character code")
+	}
+	if character < 0 || character > 255 {
+		return postScriptLanguageError(ErrRangeCheck, "awidthshow character code must be between 0 and 255")
+	}
+	wyObject, err := context.OperandStack.Peek(4)
+	if err != nil { return err }
+	wxObject, err := context.OperandStack.Peek(5)
+	if err != nil { return err }
+	ay, okAY := number(ayObject)
+	ax, okAX := number(axObject)
+	wy, okWY := number(wyObject)
+	wx, okWX := number(wxObject)
+	if !okAY || !okAX || !okWY || !okWX {
+		return postScriptLanguageError(ErrTypeCheck, "awidthshow requires numeric displacement values")
+	}
+	state, err := graphicsState(context, "awidthshow")
+	if err != nil { return err }
+	if err := state.AWidthShow(data, wx, wy, byte(character), ax, ay); err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
+		}
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "awidthshow requires a current text position")
+		}
+		if errors.Is(err, graphics.ErrInvalidNumber) {
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	for i := 0; i < 6; i++ {
+		_, _ = context.OperandStack.Pop()
+	}
+	return nil
+}
 
 func operatorWidthShow(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
