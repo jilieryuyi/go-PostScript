@@ -6551,3 +6551,55 @@ func TestShowRasterizesLegalMarkSymbols(t *testing.T) {
 		})
 	}
 }
+
+ 
+// TestRasterTypographicDashesAndQuotes verifies that common StandardEncoding
+// punctuation uses dedicated compact masks rather than plain ASCII substitutes.
+func TestRasterTypographicDashesAndQuotes(t *testing.T) {
+	tests := []struct {
+		glyph string
+		code byte
+		mask [7]byte
+	}{
+		{"endash", '-', [7]byte{0, 0, 0, 0b11111, 0, 0, 0}},
+		{"emdash", '-', [7]byte{0, 0, 0b11111, 0b11111, 0b11111, 0, 0}},
+		{"minus", '-', [7]byte{0, 0, 0, 0b11111, 0, 0, 0}},
+		{"quoteleft", '\'', [7]byte{0b00110, 0b00100, 0b01000}},
+		{"quoteright", '\'', [7]byte{0b01100, 0b00100, 0b00010}},
+		{"quotedblleft", '"', [7]byte{0b01010, 0b01010, 0b10100}},
+		{"quotedblright", '"', [7]byte{0b10100, 0b01010, 0b01010}},
+		{"quotesinglbase", '\'', [7]byte{0, 0, 0, 0, 0b00100, 0b01000, 0b01000}},
+		{"quotedblbase", '"', [7]byte{0, 0, 0, 0, 0b01010, 0b10100, 0b10100}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			if got, ok := rasterGlyphCode(test.glyph); !ok || got != test.code {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, got, ok, test.code)
+			}
+			if got := rasterSpecialGlyphMask(test.glyph); got != test.mask {
+				t.Fatalf("rasterSpecialGlyphMask(%q) = %07b; want %07b", test.glyph, got, test.mask)
+			}
+			if glyphNameAdvance("Helvetica", test.glyph) <= 0 {
+				t.Fatalf("glyphNameAdvance(Helvetica, %q) must be positive", test.glyph)
+			}
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			encoding := font.Encoding
+			encoding['X'] = test.glyph
+			if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", test.glyph, err) }
+			painted := false
+			for _, value := range surface.RGBA().Pix { if value != 0 { painted = true; break } }
+			if !painted { t.Fatalf("%q produced no raster pixels", test.glyph) }
+			operations := state.TextOperations()
+			if len(operations) != 1 || !operations[0].EncodingSet || operations[0].Encoding['X'] != test.glyph {
+				t.Fatalf("text operation lost glyph mapping for %q: %+v", test.glyph, operations)
+			}
+		})
+	}
+}

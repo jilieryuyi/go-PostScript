@@ -1,3 +1,13 @@
+## Increment 4949 — dedicated typographic dash and quotation raster masks (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after synchronizing to the current main revision.
+- [x] Add dedicated compact masks for en dash, em dash, minus, directional single/double quotation marks, and low quotation marks.
+- [x] Preserve existing raster base-code routing, source glyph names, Encoding metadata, and Core 14 AFM advances.
+- [x] Add table-driven end-to-end `Show` tests for exact masks, positive advances, painted pixels, and retained custom Encoding.
+- [ ] Run `gofmt`, focused typography tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this commit.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The full-suite pass is user-reported for the parent revision; this increment has not been executed in a Go environment.
+- **Rationale:** Existing routing painted these glyphs as ordinary hyphen or quote characters. Dedicated masks improve typographic direction and dash weight without altering text positioning or vector/PDF/SVG source glyph identity.
+
 ## Increment 4948 — restore dotless-i and Euro raster dispatch (2026-12-27)
 
 - [x] Record the user's two reported regressions: `TestShowRasterizesDotlessI` and `TestShowRasterizesEuroSymbol` both observed zero-valued special masks.

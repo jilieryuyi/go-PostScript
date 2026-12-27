@@ -242,6 +242,25 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0, 0, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}
 	case "Euro":
 		return [7]byte{0b01110, 0b10000, 0b11110, 0b11111, 0b11110, 0b10000, 0b01110}
+	case "endash":
+		return [7]byte{0, 0, 0, 0b11111, 0, 0, 0}
+	case "emdash":
+		return [7]byte{0, 0, 0b11111, 0b11111, 0b11111, 0, 0}
+	case "minus":
+		return [7]byte{0, 0, 0, 0b11111, 0, 0, 0}
+	case "quoteleft":
+		return [7]byte{0b00110, 0b00100, 0b01000, 0, 0, 0, 0}
+	case "quoteright":
+		return [7]byte{0b01100, 0b00100, 0b00010, 0, 0, 0, 0}
+	case "quotedblleft":
+		return [7]byte{0b01010, 0b01010, 0b10100, 0, 0, 0, 0}
+	case "quotedblright":
+		return [7]byte{0b10100, 0b01010, 0b01010, 0, 0, 0, 0}
+	case "quotesinglbase":
+		return [7]byte{0, 0, 0, 0, 0b00100, 0b01000, 0b01000}
+	case "quotedblbase":
+		return [7]byte{0, 0, 0, 0, 0b01010, 0b10100, 0b10100}
+
 	case "copyright":
 		return [7]byte{0b01110, 0b10001, 0b10111, 0b10100, 0b10111, 0b10001, 0b01110}
 	case "registered":
