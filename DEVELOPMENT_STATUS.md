@@ -1,7 +1,7 @@
 ## Increment 4976
 
 - Fixed the diagonal-junction pairing rule: NW/SE and SW/NE contacts both follow the left-turn pairing so each diagonally touching cell remains its own closed contour.
-- Corrected the all-glyph shared-edge assertion to account for diagonal-only glyphs with zero orthogonal shared sides; it now checks 4 × ink cells − shared orthogonal sides.
+- Corrected the all-glyph shared-edge assertion to account for diagonal-only glyphs with zero orthogonal shared sides; it now checks 4 × ink cells − 2 × orthogonally adjacent cell pairs.
 - Kept the exhaustive 512-mask directed-edge comparison.
 - **Validation:** Go tests, gofmt, and vet have not been executed in this GitHub editing environment.
 
