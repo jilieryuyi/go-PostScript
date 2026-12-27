@@ -1,3 +1,11 @@
+## Increment 4854 — correct the empty inline-image regression fixture
+
+- [x] Correct the empty inline-image test input so the PDF `ID` operator is followed by an actual required whitespace separator (a Go newline escape), rather than the two literal bytes backslash and `n`.
+- [x] Preserve the expected behavior: after the empty inline-image terminator `EI`, the following executable `Q` token remains visible.
+- [ ] Run the focused empty-inline-image tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no test pass is claimed.
+- **Root cause:** The fixture used `ID\\nEI` in Go source, which produces literal backslash-plus-`n` bytes. PDF inline-image syntax requires whitespace after `ID`; the scanner correctly treated the malformed separator as an unterminated image and suppressed the trailing `Q`. The fixture now uses `ID\nEI`, which produces a real line-feed byte.
+
 
 
 ### Increment 98 — repeated empty BOS end-boundary references
