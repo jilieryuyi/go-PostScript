@@ -1273,7 +1273,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			candidate += searchFrom
 			end := candidate + len(streamToken)
 			leftBoundary := candidate == 0 || isPDFDelimiter(body[candidate-1])
-			if !leftBoundary || !isPDFSyntaxPosition(body, candidate) {
+			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
+			// A PDF name such as /stream is not the stream keyword, even
+			// though slash is otherwise a token delimiter.
+			namePrefix := candidate > 0 && body[candidate-1] == '/'
+			if !leftBoundary || !rightBoundary || namePrefix || !isPDFSyntaxPosition(body, candidate) {
 				searchFrom = candidate + 1
 				continue
 			}
