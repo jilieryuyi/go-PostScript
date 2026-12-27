@@ -284,6 +284,32 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111, 0}
 	case "ordmasculine":
 		return [7]byte{0, 0b01110, 0b10001, 0b10001, 0b01111, 0, 0}
+	case "grave":
+		return [7]byte{0b01000, 0b00100}
+	case "acute":
+		return [7]byte{0b00100, 0b01000}
+	case "circumflex":
+		return [7]byte{0b00100, 0b01010}
+	case "tilde":
+		return [7]byte{0b01010, 0b10100}
+	case "macron":
+		return [7]byte{0b01110}
+	case "breve":
+		return [7]byte{0b01010, 0b00100, 0b01110}
+	case "dotaccent":
+		return [7]byte{0b00100}
+	case "dieresis":
+		return [7]byte{0b01010}
+	case "ring":
+		return [7]byte{0b00100, 0b01010, 0b01110}
+	case "cedilla":
+		return [7]byte{0, 0, 0, 0, 0, 0b00100, 0b01000}
+	case "ogonek":
+		return [7]byte{0, 0, 0, 0, 0, 0b01000, 0b00100}
+	case "caron":
+		return [7]byte{0b01010, 0b00100}
+	case "hungarumlaut":
+		return [7]byte{0b01010, 0b01010}
 	default:
 		return [7]byte{}
 	}
@@ -356,6 +382,30 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return 'a', true
 	case "ordmasculine":
 		return 'o', true
+	case "grave":
+		return '`', true
+	case "acute":
+		return '`', true
+	case "circumflex":
+		return '^', true
+	case "tilde":
+		return '~', true
+	case "macron":
+		return '-', true
+	case "breve":
+		return '^', true
+	case "dotaccent":
+		return '.', true
+	case "dieresis":
+		return '"', true
+	case "ring":
+		return 'o', true
+	case "cedilla", "ogonek":
+		return ',', true
+	case "caron":
+		return '^', true
+	case "hungarumlaut":
+		return '"', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
