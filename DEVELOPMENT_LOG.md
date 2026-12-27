@@ -1,3 +1,10 @@
+## Increment 5057 — cancellation-aware PDF resource equality
+
+- Replaced uninterruptible full-slice equality in PDF image and SoftMask resource deduplication with 32 KiB chunked comparisons that check the active Context between chunks.
+- Propagated comparison cancellation through canonical image lookup and digest-collision paths, including SoftMask reuse.
+- Added tests for cancellation during large payload comparisons.
+- The user's full-suite report on parent HEAD `519533494b4bc699357eab85f5ff9d10d73192f1` validates Increment 5056 only; the new changes remain untested in a Go environment.
+
 ## Increment 5056 — PDF cancellation after zlib final flush
 
 - Added a post-`Close` context check to both compressed PDF stream-writing paths, before the fixed-width stream length is patched and before PDF terminators are emitted.
