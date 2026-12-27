@@ -261,6 +261,8 @@ type pdfVectorPage struct {
 type pdfFontReference struct {
 	name                string
 	baseFont            string
+	encoding            [256]string
+	encodingSet         bool
 	object              int
 	toUnicodeObject     int
 	serializationKey    string
@@ -2491,6 +2493,22 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					font.object, fontTypeKeys, fontTypeValid, fontSubtypeKeys, fontSubtypeValid,
 					baseFontKeys, baseFontValid, ErrInvalidOptions)
 			}
+			encodingKeys := countPDFDictionaryKeys(fontBody, "Encoding")
+			encodingStart, encodingFound := findPDFDictionaryValueStart(fontBody, "Encoding")
+			encodingValid := false
+			if encodingFound && encodingStart < len(fontBody) {
+				if !font.encodingSet {
+					encodingValid = pdfDictionaryEntryMatches(fontBody, "Encoding", []string{"/StandardEncoding"})
+				} else if encodingStart+2 <= len(fontBody) && bytes.Equal(fontBody[encodingStart:encodingStart+2], []byte("<<")) {
+					encodingBody, encodingErr := extractPDFDictionary(fontBody, "Encoding")
+					expectedEncodingBody := " /Type /Encoding /BaseEncoding /StandardEncoding /Differences " + pdfDifferences(font.encoding) + " "
+					encodingValid = encodingErr == nil && bytes.Equal(bytes.TrimSpace(encodingBody), []byte(strings.TrimSpace(expectedEncodingBody)))
+				}
+			}
+			if encodingKeys != 1 || !encodingValid {
+				return fmt.Errorf("font object %d has %d top-level /Encoding keys (want 1), encoding matches allocated resource=%t: %w",
+					font.object, encodingKeys, encodingValid, ErrInvalidOptions)
+			}
 			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
 				toUnicodeReferenceValid := pdfDictionaryEntryMatches(fontBody, "ToUnicode", []string{strconv.Itoa(font.toUnicodeObject), "0", "R"})
@@ -3636,7 +3654,8 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				ToUnicode: font.ToUnicode, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
 			}
 			fontRef := pdfFontReference{
-				name: name, baseFont: font.BaseFont, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
+				name: name, baseFont: font.BaseFont, encoding: font.Encoding, encodingSet: font.EncodingSet,
+				object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
 				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
 			}
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
@@ -5610,7 +5629,8 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	for index, key := range fontKeys {
 		resource := fonts[key]
 		pageResources.fonts = append(pageResources.fonts, pdfFontReference{
-			name: key, baseFont: resource.BaseFont, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
+			name: key, baseFont: resource.BaseFont, encoding: resource.Encoding, encodingSet: resource.EncodingSet,
+			object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
 			serializationKey: pdfFontResourceSerializationKey(resource),
 			toUnicodeDigest: sha256.Sum256(resource.ToUnicode), toUnicode: resource.ToUnicode,
 		})
