@@ -1,9 +1,16 @@
+## 2026-12-27 — Increment 4808: strengthen PDF resource dictionary regressions
+
+- Added a valid page fixture containing a nested `/Font` key under an unrelated custom resource value; it must not be mistaken for a top-level resource category.
+- Added rejection coverage for duplicate top-level `/Font` categories and duplicate `/F1` entries within the font resource dictionary.
+- These tests protect the distinction between dictionary nesting and top-level entries, and prevent ambiguous resource mappings from being accepted.
+- Validation pending on this increment's HEAD.
+
 ## 2026-12-27 — Increment 4807: correct PDF resource dictionary parsing
 
 - Updated `parseResourceDictionary` to re-wrap the inner bytes returned by `extractPDFDictionary` as a complete `<< ... >>` dictionary before top-level key counting and entry parsing.
 - The generic `TestValidatePDFResourceObjectTypes` fixture now validates its Type1 font object without an unrelated ToUnicode reference; its orphan CMap object remains outside the declared font resource graph.
 - The soft-mask diagnostic fixture retains a real font resource and ToUnicode object with the matching `cmap` payload, so its wrong-payload mutation continues to exercise the payload identity check.
-- Awaiting focused and full Go test execution on the updated main revision.
+- User confirmed `go test ./... -json -timeout=300s` passes on this revision.
 
 ## 2026-12-27 — Increment 4806: repair PDF resource-validation fixtures
 
