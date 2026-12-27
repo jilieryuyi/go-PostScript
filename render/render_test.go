@@ -34896,6 +34896,86 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put im
 }
 
 
+// TestRenderNonInterpolatedProcedureRGBImagesAcrossAffineTransforms verifies
+// that ImageType 1 defaults to nearest-neighbor sampling even when the image is
+// transformed by rotation or shear. Raster samples must stay in the source
+// palette, and vector backends must not serialize an interpolation hint.
+func TestRenderNonInterpolatedProcedureRGBImagesAcrossAffineTransforms(t *testing.T) {
+	transforms := []struct {
+		name   string
+		concat string
+	}{
+		{name: "quarter-turn", concat: "[0 4 -4 0 12 4] concat"},
+		{name: "shear", concat: "[4 1 1 4 4 4] concat"},
+	}
+	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff000000ff000000> } put image
+`
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 40 40\\n" +
+				transform.concat + "\\n" + imageProgram + "%%EOF\\n")
+			options := Options{Width: 40, Height: 40}
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+				t.Fatalf("RenderPNG non-interpolated affine RGB image: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode non-interpolated affine PNG: %v", err)
+			}
+			palette := map[color.RGBA]bool{
+				{R: 255, A: 255}: true,
+				{G: 255, A: 255}: true,
+				{B: 255, A: 255}: true,
+				{A: 255}:         true,
+				{R: 255, G: 255, B: 255, A: 255}: true,
+			}
+			visible := 0
+			for y := decodedPNG.Bounds().Min.Y; y < decodedPNG.Bounds().Max.Y; y++ {
+				for x := decodedPNG.Bounds().Min.X; x < decodedPNG.Bounds().Max.X; x++ {
+					pixel := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
+					if pixel.A == 0 || pixel == (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+						continue
+					}
+					visible++
+					if !palette[pixel] {
+						t.Fatalf("nearest-neighbor PNG pixel (%d,%d) = %+v; want an unblended source sample", x, y, pixel)
+					}
+				}
+			}
+			if visible == 0 {
+				t.Fatal("non-interpolated affine PNG contains no visible image samples")
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+				t.Fatalf("RenderSVG non-interpolated affine RGB image: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode non-interpolated affine SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			if strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`) {
+				t.Fatal("SVG enabled quality interpolation for an image with Interpolate=false")
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+				t.Fatalf("RenderPDF non-interpolated affine RGB image: %v", err)
+			}
+			if strings.Contains(pdfOutput.String(), "/Interpolate true") {
+				t.Fatal("PDF enabled interpolation for an image with Interpolate=false")
+			}
+		})
+	}
+}
+
 // TestRenderVectorBackendsPreserveNonSquareAffineImageGeometry verifies that
 // SVG and PDF serialize the same rotated/sheared 3x2 RGB image geometry. The
 // unequal source dimensions are intentional: they detect serializers that
