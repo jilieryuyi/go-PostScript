@@ -933,3 +933,12 @@
 - Compare raster output against an independent reference renderer only when one is available, and record tolerances and renderer differences explicitly.
 - Run focused and full Go tests on the exact revision.
 - **Status: TODO.**
+
+## Increment 5082 — multi-page PDF interpolation resource isolation
+
+- [x] Add a two-page PostScript integration document that paints identical DeviceGray ImageType 1 samples on each page with different explicit Interpolate flags.
+- [x] Render through the public PDF conversion API and assert both pages remain in the page tree.
+- [x] Assert that both image XObjects are retained and exactly one carries the /Interpolate true entry, guarding against cross-page resource deduplication that discards interpolation semantics.
+- [ ] Run `gofmt -w render/render_test.go`, the focused interpolation regressions, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: MULTI-PAGE REGRESSION COMMITTED / VALIDATION PENDING.** No local Go execution is available through the current GitHub editing interface; no test pass is claimed.
+- **Scope:** Covers page-local PDF image resources when otherwise identical image samples have different interpolation flags. Rotated/sheared placement and independent-renderer comparison remain outstanding.
