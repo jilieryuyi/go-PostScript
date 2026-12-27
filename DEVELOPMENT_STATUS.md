@@ -1,3 +1,10 @@
+## Increment 5004
+
+- Extended the positive identical-CMap-across-distinct-fonts integration test to inspect the actual emitted xref table.
+- The test checks all indirect objects have live generation-zero xref entries, then runs cross-reference validation, written/reachable-object validation, and indirect-reference validation on the generated PDF.
+- This guards against a shared ToUnicode stream being referenced correctly in dictionaries but omitted, duplicated, unreachable, or misindexed in the final PDF object table.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding revision. This increment's gofmt, focused tests, full suite, and go vet remain pending.
+
 ## Increment 5003
 
 - Added a cross-page regression proving different ToUnicode payloads remain in separate indirect stream objects even when referenced by distinct BaseFont dictionaries.
