@@ -1,3 +1,10 @@
+## Increment 4988 — consolidate SVG context and output-budget writer (2026-12-28)
+
+- Changed `RenderSVG` to pass `svgOutputBudgetWriter` directly to SVG serialization rather than nesting it behind `svgContextWriter`.
+- Added context cancellation checks to both `Write` and `WriteString` on the budget writer. This makes the writer's `io.StringWriter` implementation directly visible to the serializer and removes reliance on interface forwarding through another wrapper.
+- Retains byte-budget preflight, accepted-byte accounting, partial-progress return semantics, invalid-count checks, and sticky errors.
+- **Validation pending:** no gofmt, focused test, full test-suite, or go vet result is available for this exact revision.
+
 ## Increment 4987 — retain SVG io.StringWriter capability (2026-12-28)
 
 - Root cause: inserting `svgOutputBudgetWriter` into the output chain hid the wrapped writer's `io.StringWriter` interface. `svgContextWriter.WriteString` therefore fell back to `Write([]byte)`, and the regression test observed zero `WriteString` calls.
