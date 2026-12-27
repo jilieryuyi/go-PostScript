@@ -16994,7 +16994,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /XObject << /Im1 7 0 R >> >> >>",
 		"<< /Length 7 >>\nstream\ncontent\nendstream",
-		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 0.501961 /CA 0.501961 >>",
 		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
 		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples)),
@@ -17006,6 +17006,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
+		fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap")}},
 		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
 	validateFixture := func(pdf []byte) error {
@@ -17075,6 +17076,15 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	assertDiagnostic("wrong soft-mask stream length", wrongStreamLength, "image object 7 soft-mask object 8 is invalid")
 	if err := validateFixture(wrongStreamLength); err == nil || !strings.Contains(err.Error(), "stream error=") {
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
+	}
+
+	wrongCMapPayload := bytes.Replace(output.Bytes(), []byte("stream\ncmap\nendstream"), []byte("stream\nxxxx\nendstream"), 1)
+	if bytes.Equal(wrongCMapPayload, output.Bytes()) {
+		t.Fatal("same-length ToUnicode payload mutation did not alter the fixture")
+	}
+	if err := validateFixture(wrongCMapPayload); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "payload does not match its allocated CMap") {
+		t.Fatalf("same-length ToUnicode payload mutation error = %v; want allocated CMap payload mismatch", err)
 	}
 
 	// A payload may legitimately contain the bytes "endstream". The
