@@ -10590,9 +10590,13 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 			want:    []string{"/Im1", "Do"},
 		},
 		{
-			name:    "array closer inside dictionary",
+			name:    "balanced nested array",
 			content: "<< /Items [1 2 ] /Label /Value >> /Im1 Do",
 			want:    []string{"/Im1", "Do"},
+		},
+		{
+			name:    "array closer inside dictionary",
+			content: "<< /Label /Value ] >> /Im1 Do",
 		},
 		{
 			name:    "dictionary closer inside nested array",
