@@ -6673,42 +6673,81 @@ func TestRasterMathematicalAndFractionGlyphs(t *testing.T) {
 // TestRasterAdditionalGreekGlyphs verifies that common lowercase Greek glyphs
 // retain their Unicode mappings and render dedicated masks instead of '?'.
 func TestRasterAdditionalGreekGlyphs(t *testing.T) {
-	tests := []struct { name string; unicode rune; mask [7]byte }{
-		{"gamma", 947, [7]byte{0b00111, 0b01000, 0b01000, 0b01110, 0b01000, 0b01000, 0b00111}},
-		{"delta", 948, [7]byte{0b00001, 0b00010, 0b00100, 0b01010, 0b10001, 0b11111, 0b00000}},
-		{"epsilon", 949, [7]byte{0b01110, 0b10000, 0b11110, 0b10000, 0b10000, 0b01110, 0b00000}},
-		{"zeta", 950, [7]byte{0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111}},
-		{"eta", 951, [7]byte{0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001}},
-		{"theta", 952, [7]byte{0b01110, 0b10001, 0b10101, 0b11111, 0b10101, 0b10001, 0b01110}},
-		{"iota", 953, [7]byte{0b00100, 0b00000, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}},
-		{"kappa", 954, [7]byte{0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001}},
-		{"lambda", 955, [7]byte{0b00010, 0b00100, 0b00100, 0b01010, 0b01010, 0b10001, 0b10001}},
-		{"nu", 957, [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b01010, 0b00100, 0b00100}},
-		{"xi", 958, [7]byte{0b01110, 0b00001, 0b01110, 0b00001, 0b01110, 0b10000, 0b01111}},
-		{"rho", 961, [7]byte{0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000}},
-		{"tau", 964, [7]byte{0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100}},
-		{"upsilon", 965, [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100}},
-		{"phi", 966, [7]byte{0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100}},
-		{"chi", 967, [7]byte{0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b01010, 0b10001}},
-		{"psi", 968, [7]byte{0b10101, 0b10101, 0b10101, 0b01110, 0b00100, 0b00100, 0b00100}},
-		{"omega", 969, [7]byte{0b10001, 0b10001, 0b10001, 0b10101, 0b10101, 0b11111, 0b00000}},
+	tests := []struct {
+		name    string
+		unicode rune
+		mask    [7]byte
+	}{
+		{name: "gamma", unicode: 947, mask: [7]byte{0b00111, 0b01000, 0b01000, 0b01110, 0b01000, 0b01000, 0b00111}},
+		{name: "delta", unicode: 948, mask: [7]byte{0b00001, 0b00010, 0b00100, 0b01010, 0b10001, 0b11111, 0b00000}},
+		{name: "epsilon", unicode: 949, mask: [7]byte{0b01110, 0b10000, 0b11110, 0b10000, 0b10000, 0b01110, 0b00000}},
+		{name: "zeta", unicode: 950, mask: [7]byte{0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111}},
+		{name: "eta", unicode: 951, mask: [7]byte{0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001}},
+		{name: "theta", unicode: 952, mask: [7]byte{0b01110, 0b10001, 0b10101, 0b11111, 0b10101, 0b10001, 0b01110}},
+		{name: "iota", unicode: 953, mask: [7]byte{0b00100, 0b00000, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}},
+		{name: "kappa", unicode: 954, mask: [7]byte{0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001}},
+		{name: "lambda", unicode: 955, mask: [7]byte{0b00010, 0b00100, 0b00100, 0b01010, 0b01010, 0b10001, 0b10001}},
+		{name: "nu", unicode: 957, mask: [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b01010, 0b00100, 0b00100}},
+		{name: "xi", unicode: 958, mask: [7]byte{0b01110, 0b00001, 0b01110, 0b00001, 0b01110, 0b10000, 0b01111}},
+		{name: "rho", unicode: 961, mask: [7]byte{0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000}},
+		{name: "tau", unicode: 964, mask: [7]byte{0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100}},
+		{name: "upsilon", unicode: 965, mask: [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100}},
+		{name: "phi", unicode: 966, mask: [7]byte{0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100}},
+		{name: "chi", unicode: 967, mask: [7]byte{0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b01010, 0b10001}},
+		{name: "psi", unicode: 968, mask: [7]byte{0b10101, 0b10101, 0b10101, 0b01110, 0b00100, 0b00100, 0b00100}},
+		{name: "omega", unicode: 969, mask: [7]byte{0b10001, 0b10001, 0b10001, 0b10101, 0b10101, 0b11111, 0b00000}},
 	}
+
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := rasterSpecialGlyphMask(test.name); got != test.mask { t.Fatalf("mask(%q) = %07b; want %07b", test.name, got, test.mask) }
+			if got := rasterSpecialGlyphMask(test.name); got != test.mask {
+				t.Fatalf("mask(%q) = %07b; want %07b", test.name, got, test.mask)
+			}
 			values, ok := GlyphNameUnicodeSequence(test.name)
-			if !ok || !reflect.DeepEqual(values, []rune{test.unicode}) { t.Fatalf("Unicode mapping for %q = %U, %v; want %U", test.name, values, ok, test.unicode) }
-			if _, ok := rasterGlyphCode(test.name); !ok { t.Fatalf("rasterGlyphCode(%q) rejected Unicode-mapped glyph", test.name) }
-			if glyphNameAdvance("Helvetica", test.name) <= 0 { t.Fatalf("glyphNameAdvance(%q) must be positive", test.name) }
-			surface, err := raster.NewSurface(64, 32); if err != nil { t.Fatal(err) }
-			state, err := NewState(surface); if err != nil { t.Fatal(err) }
-			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02}); if err != nil { t.Fatal(err) }
-			encoding := font.Encoding; encoding['X'] = test.name
-			if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
-			if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
-			if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", test.name, err) }
-			painted := false; for _, value := range surface.RGBA().Pix { if value != 0 { painted = true; break } }
-			if !painted { t.Fatalf("%q produced no raster pixels", test.name) }
+			if !ok || !reflect.DeepEqual(values, []rune{test.unicode}) {
+				t.Fatalf("Unicode mapping for %q = %U, %v; want %U", test.name, values, ok, test.unicode)
+			}
+			if _, ok := rasterGlyphCode(test.name); !ok {
+				t.Fatalf("rasterGlyphCode(%q) rejected Unicode-mapped glyph", test.name)
+			}
+			if glyphNameAdvance("Helvetica", test.name) <= 0 {
+				t.Fatalf("glyphNameAdvance(%q) must be positive", test.name)
+			}
+
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil {
+				t.Fatal(err)
+			}
+			encoding := font.Encoding
+			encoding['X'] = test.name
+			if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.MoveTo(2, 26); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Show([]byte{'X'}); err != nil {
+				t.Fatalf("Show(%q): %v", test.name, err)
+			}
+
+			painted := false
+			for _, value := range surface.RGBA().Pix {
+				if value != 0 {
+					painted = true
+					break
+				}
+			}
+			if !painted {
+				t.Fatalf("%q produced no raster pixels", test.name)
+			}
 		})
 	}
 }
