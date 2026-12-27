@@ -32665,3 +32665,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSMixedClipRuleOrderAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full suite passed on the prior HEAD; this new test has not yet been executed.
 
+
+
+## Increment 4892 — restore mixed clipping rules through grestore
+
+- [x] Add an EPS integration fixture that establishes an even-odd outer clip, adds a nonzero clip inside `gsave`, then executes `grestore`.
+- [x] Verify PNG retains the temporary intersection only for the first paint and restores the even-odd hole and exterior boundary for the second paint.
+- [x] Verify SVG restores the outer clip resource and its `evenodd` rule after the temporary nonzero clip.
+- [x] Verify PDF emits `W*`, then `W`, then restores `W*` for the subsequent paint, with a graphics-state restore between paints.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSGRestoreRestoresMixedClipRulesAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on the prior HEAD; this new test has not yet been executed.
+
