@@ -3920,7 +3920,7 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 		_, _ = hash.Write(digest[:])
 		copy(digest[:], hash.Sum(nil))
 	}
-	return digest, hasAlpha
+	return digest, hasAlpha, nil
 }
 
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
