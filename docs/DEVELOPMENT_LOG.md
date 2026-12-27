@@ -10856,3 +10856,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Verified by tests at source level that Symbol A/Alpha advances 722 units and ZapfDingbats byte 33/a1 advances 974 units; graphics tests also assert cursor movement.
 - Kept unsupported non-Core-14 fonts explicitly rejected; no fallback widths are invented.
 - gofmt and Go tests for this exact increment remain pending.
+
+## 2026-12-27 — Parent revision test report
+
+- The user reported that `go test ./... -json -timeout=300s` passed completely after Increment 4963.
+- This validation is attributed only to that parent revision. The subsequent Symbol/ZapfDingbats implementation and integration tests in Increment 4964 still require execution.
