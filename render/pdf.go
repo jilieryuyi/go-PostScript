@@ -1472,7 +1472,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if countIndex < 0 {
 		return ErrInvalidOptions
 	}
-	countStart := countIndex + len("/Count")
+	countStart := countIndex + 1
+	for countStart < len(pageTree) && !isPDFDelimiter(pageTree[countStart]) {
+		countStart++
+	}
 	for countStart < len(pageTree) && (pageTree[countStart] == ' ' || pageTree[countStart] == '\t' ||
 		pageTree[countStart] == '\r' || pageTree[countStart] == '\n') {
 		countStart++
