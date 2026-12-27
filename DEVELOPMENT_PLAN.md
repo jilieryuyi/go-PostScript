@@ -907,13 +907,13 @@
 - **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
 
 
-## Next priority — Increment 5081: validate interpolation on a varied image corpus
+## Remaining scope — Increment 5081: validate interpolation on a varied image corpus
 
 - Exercise grayscale and RGB ImageType 1 images from both string and procedure sources, with interpolation enabled and disabled, across translation, scale, rotation, and shear transforms.
 - Where a mature renderer is available in the development environment, compare raster output against an independent reference with documented tolerances; otherwise retain deterministic behavioral assertions and explicitly record the oracle limitation.
 - Confirm SVG/PDF interpolation intent and multi-page resource identity remain consistent for repeated image data with different interpolation flags.
 - Run focused and full Go tests on the exact revision.
-- **Status: TODO.**
+- **Status: PARTIAL.** Grayscale/string-source behavior and default interpolation have regression coverage; rotation/shear variants and independent reference comparison remain open.
 
 
 ## Increment 5081 — grayscale string-source interpolation and default behavior
@@ -925,14 +925,6 @@
 - **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
 - **Scope:** Covers grayscale string-backed raster interpolation and the default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
 
-
-## Next priority — Increment 5082: verify transformed image orientation and page-local resources
-
-- Add deterministic integration cases for a rotated or sheared ImageType 1 image using a procedure or string source, checking page-space placement and non-background coverage rather than relying only on output signatures.
-- Add a multi-page PS case that reuses identical image bytes with different interpolation flags; assert page-local resource retention and distinct PDF image XObjects where required.
-- Compare raster output against an independent reference renderer only when one is available, and record tolerances and renderer differences explicitly.
-- Run focused and full Go tests on the exact revision.
-- **Status: TODO.**
 
 ## Increment 5082 — multi-page PDF interpolation resource isolation
 
