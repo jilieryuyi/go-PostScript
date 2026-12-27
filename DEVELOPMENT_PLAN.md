@@ -1,3 +1,15 @@
+## Increment 5145 — remove determinant heuristics from text matrix serialization
+
+- [x] Remove determinant-based B/D sign flipping from SVG and PDF text serialization. The determinant heuristic conflated the orientation of the complete device matrix with the backend's fixed coordinate-basis conversion, and flipped valid makefont matrices.
+- [x] Serialize SVG text matrices directly as `[A, B, -C, -D]`.
+- [x] Serialize PDF text matrices directly as `[A, B, -C, D]`, matching the established PDF text coordinate conversion and the makefont cross-backend regression.
+- [x] Retain SVG's sign-aware exact-zero formatter and lossless nonzero precision path.
+- [ ] Confirm the reflected/sheared array-show expected matrices and the sub-nanounit SVG regression on the exact revision; investigate any remaining mismatch in the TextOperation matrix producer rather than adding another serializer heuristic.
+- [ ] Run focused and full Go tests, gofmt, and go vet on the exact revision.
+- **Status: DETERMINANT HEURISTICS REMOVED; BACKEND BASIS CONVERSIONS RESTORED; VALIDATION PENDING.**
+- **SVG commit:** `a27ac4f02c9e5fa5ad5b271628b808f91fbad642`.
+- **PDF commit:** `31f230269b94340190192acac92da4d4e52e3a65`.
+
 ## Increment 5144 — make vector text basis conversion reflection-aware
 
 - [x] Replace fixed SVG B/D sign assumptions with a determinant-aware glyph-basis conversion. A reflected device-space text matrix already carries the opposite orientation from a non-reflected matrix.
