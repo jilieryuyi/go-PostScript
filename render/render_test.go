@@ -10667,6 +10667,21 @@ func TestPDFContentTokensIgnoreIDInsideInlineImageCompositeValues(t *testing.T) 
 }
 
 
+
+func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
+	content := "BI /ID /Foo EI /Hidden Do /W 1 /H 1 ID\\nraw EI Q"
+	want := []string{"Q"}
+	got := pdfContentTokens([]byte(content))
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
 func TestPDFContentTokensUnterminatedInlineImageFailsClosed(t *testing.T) {
 	content := "BI /W 1 /H 1 ID\n/Hidden Do /Im1 Do"
 	if got := pdfContentTokens([]byte(content)); len(got) != 0 {
