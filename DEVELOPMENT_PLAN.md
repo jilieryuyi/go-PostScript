@@ -1,10 +1,19 @@
+## Increment 5057 — bound cancellation latency during PDF resource equality checks
+
+- [x] Compare image sample and alpha payloads in 32 KiB chunks with Context checks.
+- [x] Apply cancellable comparisons to canonical image lookup, image digest-collision lookup, and SoftMask reuse/collision lookup.
+- [x] Preserve context-free equality wrappers for existing callers/tests.
+- [x] Add regression coverage proving large image and SoftMask comparisons stop on cancellation.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLABLE RESOURCE COMPARISONS COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`; that result validates Increment 5056, not these new changes.
+
 ## Increment 5056 — detect cancellation triggered by the final zlib flush
 
 - [x] Recheck the context after `compressor.Close()` in both compressed PDF stream helpers, before patching `/Length` or writing stream/object terminators.
 - [x] Add checksum-aware destination tests that cancel immediately after accepting the final zlib Adler-32 checksum.
 - [x] Cover both the byte-slice helper and callback/streaming helper.
-- [ ] Run focused PDF compression tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: POST-CLOSE CANCELLATION GUARD COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `330378541cd838661964dc1e1e424b30ab8ad3a1`; that result validates Increment 5055, not these new changes.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`.
+- **Status: POST-CLOSE CANCELLATION GUARD VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5055 — observe cancellation during PDF compressed output
 
