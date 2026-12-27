@@ -440,7 +440,11 @@ func skipPDFContentArray(content []byte, start int) int {
 	if start >= len(content) || content[start] != '[' {
 		return start
 	}
-	depth := 1
+
+	// Keep the nesting order, not just independent counters: a closing array
+	// delimiter inside a dictionary must not accidentally terminate the
+	// surrounding array, and malformed composite operands must fail closed.
+	stack := []byte{'['}
 	for index := start + 1; index < len(content); {
 		switch content[index] {
 		case 0, '\t', '\n', '\f', '\r', ' ':
@@ -466,8 +470,11 @@ func skipPDFContentArray(content []byte, start int) int {
 			}
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
+				stack = append(stack, '<')
 				index += 2
 			} else {
+				// A hexadecimal string is opaque; delimiters in its payload
+				// cannot change the enclosing array/dictionary structure.
 				index++
 				for index < len(content) && content[index] != '>' {
 					index++
@@ -478,17 +485,24 @@ func skipPDFContentArray(content []byte, start int) int {
 			}
 		case '>':
 			if index+1 < len(content) && content[index+1] == '>' {
+				if len(stack) == 0 || stack[len(stack)-1] != '<' {
+					return len(content)
+				}
+				stack = stack[:len(stack)-1]
 				index += 2
 			} else {
 				index++
 			}
 		case '[':
-			depth++
+			stack = append(stack, '[')
 			index++
 		case ']':
-			depth--
+			if len(stack) == 0 || stack[len(stack)-1] != '[' {
+				return len(content)
+			}
+			stack = stack[:len(stack)-1]
 			index++
-			if depth == 0 {
+			if len(stack) == 0 {
 				return index
 			}
 		default:
