@@ -2692,7 +2692,11 @@ func pdfObjectExtentsContext(ctx context.Context, offsets []int, limit int) ([]p
 // standalone object fragments, where object 1 may legitimately begin at byte
 // zero. Complete serialized PDFs still use the stricter positive-offset rule.
 func pdfObjectReferenceExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
-	return pdfObjectExtentsWithZeroStart(offsets, limit, true)
+	return pdfObjectReferenceExtentsContext(nil, offsets, limit)
+}
+
+func pdfObjectReferenceExtentsContext(ctx context.Context, offsets []int, limit int) ([]pdfObjectExtent, error) {
+	return pdfObjectExtentsWithZeroStartContext(ctx, offsets, limit, true)
 }
 
 func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
@@ -2760,7 +2764,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 
 func validatePDFObjectReferencesContext(ctx context.Context, output []byte, offsets []int, xrefOffset int) error {
 	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
-	objects, err := pdfObjectReferenceExtents(offsets, xrefOffset); if err != nil { return err }
+	objects, err := pdfObjectReferenceExtentsContext(ctx, offsets, xrefOffset); if err != nil { return err }
 	return validatePDFObjectReferencesWithExtentsContext(ctx, output, offsets, xrefOffset, objects)
 }
 
