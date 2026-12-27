@@ -48,7 +48,10 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if *dpi <= 0 || *width < 0 || *height < 0 || *maxInputBytes < 0 {
+	if *maxInputBytes < 0 {
+		return fmt.Errorf("maximum input size cannot be negative")
+	}
+	if *dpi <= 0 || *width < 0 || *height < 0 {
 		return fmt.Errorf("DPI must be positive and output dimensions cannot be negative")
 	}
 	if format == "jpg" && (*quality < 1 || *quality > 100) {
