@@ -6210,7 +6210,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user reported `go test ./... -json -timeout=300s` passed on current `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`.
 - The full-suite result covers the strengthened PDF serializer input boundary: private page records and independently copied image-resource arrays, with image sample payloads shared read-only.
 - No separate `go vet`, benchmark, or race-detector result was reported.
-- Next: inspect and strengthen existing regression assertions for repeated serialization, page/image metadata immutability, and unchanged image sample payload bytes; add only coverage that is currently missing.
+- Follow-up completed in Increment 5071 below: the existing regression now checks repeated serialization, page/image metadata, sample bytes, slice backing pointers/capacities, and exact-budget output determinism.
 
 ## 2026-12-28 — Increment 5071: strengthen PDF serialization immutability regression
 
