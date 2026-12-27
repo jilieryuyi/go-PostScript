@@ -1,9 +1,16 @@
+## Increment 4878 — avoid per-object PDF header formatting allocations (2026-12-27)
+
+- [x] Replace `fmt.Sprintf` plus byte-slice conversion in the PDF resource validator's object-body accessor with `strconv.AppendInt` into a fixed stack buffer.
+- [x] Preserve exact object-header syntax and prefix validation while avoiding per-object formatted-string allocations.
+- [ ] Run PDF resource-validation regression tests and the full `go test ./... -json -timeout=300s` suite on this revision.
+- **Status: ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The change is limited to constructing the same header bytes without a formatted-string allocation. The current environment cannot execute Go tests.
+
 ## Increment 4877 — avoid redundant PDF dictionary prefix scans (2026-12-27)
 
 - [x] Reorder dictionary-key candidate filtering so PDF names are decoded and compared with the requested key before syntax-position and top-level dictionary scans.
 - [x] Preserve the existing syntax-position and uniqueness checks for matching names; unrelated name tokens now skip the more expensive prefix scans.
-- [ ] Run PDF resource-validation regression tests and the full `go test ./... -json -timeout=300s` suite on this revision.
-- **Status: OPTIMIZATION COMMITTED / VALIDATION PENDING.** This reduces unnecessary repeated prefix traversal when object dictionaries contain many unrelated names. The current environment cannot execute Go tests.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing this optimization.
+- **Status: USER-REPORTED FULL TEST SUITE PASS.** The candidate-filter ordering change passed the user's full test run.
 
 ## Increment 4876 — make PDF extent sort assertion representation-independent (2026-12-27)
 
