@@ -12238,6 +12238,17 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(streamDictionaryMissingValue, streamDictionaryOffsets, resources, len(streamDictionaryMissingValue)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("stream dictionary with a key lacking a value after /Length error = %v; want ErrInvalidOptions", err)
 	}
+	for _, invalidValue := range []string{">rue", "]rue", ")rue", "}rue"} {
+		t.Run("stream dictionary rejects closing delimiter value "+invalidValue, func(t *testing.T) {
+			malformedValue := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD true >>"), []byte("/ABCD "+invalidValue+" >>"), 1)
+			if bytes.Equal(malformedValue, streamDictionaryWithNextKey) {
+				t.Fatal("malformed stream-dictionary value fixture did not apply")
+			}
+			if err := validatePDFResourceObjectTypes(malformedValue, streamDictionaryOffsets, resources, len(malformedValue)); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("stream dictionary with closing delimiter value %q error = %v; want ErrInvalidOptions", invalidValue, err)
+			}
+		})
+	}
 	malformedStreamDictionaryKey := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD"), []byte("/#GCD"), 1)
 	if bytes.Equal(malformedStreamDictionaryKey, streamDictionaryWithNextKey) {
 		t.Fatal("malformed escaped stream dictionary key fixture did not apply")
