@@ -1,3 +1,10 @@
+## Increment 5135 — rasterized transformed-font geometry parity (2026-12-28)
+
+- Added a PNG/JPEG end-to-end regression using PostScript `makefont` plus a rotated CTM; the test decodes each encoded image and measures actual visible glyph bounds.
+- The regression rejects empty/collapsed glyph output and requires PNG/JPEG ink bounds to agree within a three-pixel JPEG tolerance.
+- **Validation:** user-reported full-suite success applies to the prior revision only. This new regression and exact current revision have not been independently executed here; focused/full Go tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5134 — vector backend transformed-font matrix parity (2026-12-28)
 
 - Added a real EPS/PostScript rendering regression that combines `makefont` with a nontrivial `concat` CTM and renders the same text to SVG and PDF.
