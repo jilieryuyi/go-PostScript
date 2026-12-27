@@ -12303,6 +12303,12 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(cyclicReferences, []byte("2 0 obj")),
 		bytes.Index(cyclicReferences, []byte("3 0 obj")),
 	}
+	repeatedReferences := []byte("1 0 obj\n<< /Links [" + strings.Repeat("2 0 R ", 4096) + "] >>\nendobj\n2 0 obj\n<< /Back [" + strings.Repeat("1 0 R ", 4096) + "] >>\nendobj\n")
+	repeatedReferenceOffsets := []int{
+		0,
+		bytes.Index(repeatedReferences, []byte("1 0 obj")),
+		bytes.Index(repeatedReferences, []byte("2 0 obj")),
+	}
 	commentSeparatedReferences := []byte("1 0 obj\n<< /Pages 2 % object number comment\n 0 % generation comment\n R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	commentSeparatedOffsets := []int{
 		0,
@@ -12392,6 +12398,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
 		{name: "reference is recognized after more than three ordinary tokens", output: rollingTokenWindow, offsets: rollingTokenOffsets},
 		{name: "shared and cyclic references remain reachable", output: cyclicReferences, offsets: cyclicReferenceOffsets},
+		{name: "many duplicate references remain reachable", output: repeatedReferences, offsets: repeatedReferenceOffsets},
 		{name: "comments remain valid whitespace between reference operands", output: commentSeparatedReferences, offsets: commentSeparatedOffsets},
 		{name: "escaped nested literal strings cannot synthesize references", output: escapedLiteralSeparator, offsets: escapedLiteralOffsets},
 		{name: "hex strings cannot synthesize references", output: hexStringSeparator, offsets: hexStringOffsets},
