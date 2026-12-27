@@ -15377,6 +15377,46 @@ func TestPDFToUnicodeCMapSequencesHandlesSupplementaryAndChunkBoundaries(t *test
 	}
 }
 
+func TestPDFToUnicodeCMapSequencesCoversFullByteDomain(t *testing.T) {
+	first := make(map[byte][]rune, 256)
+	second := make(map[byte][]rune, 256)
+	for code := 0; code < 256; code++ {
+		var sequence []rune
+		switch code % 3 {
+		case 0:
+			sequence = []rune{rune('A' + code%26)}
+		case 1:
+			sequence = []rune{rune(0x10000 + code)}
+		default:
+			sequence = []rune{'e', 0x0301}
+		}
+		first[byte(code)] = sequence
+	}
+	for code := 255; code >= 0; code-- {
+		second[byte(code)] = append([]rune(nil), first[byte(code)]...)
+	}
+
+	got := pdfToUnicodeCMapSequences(first)
+	if !bytes.Equal(got, pdfToUnicodeCMapSequences(second)) {
+		t.Fatal("full-byte-domain CMap output depends on map insertion order")
+	}
+	cmap := string(got)
+	if strings.Count(cmap, "100 beginbfchar\\n") != 2 ||
+		strings.Count(cmap, "56 beginbfchar\\n") != 1 {
+		t.Fatalf("full-byte-domain CMap block sizes are incorrect: %s", cmap)
+	}
+
+	const hexDigits = "0123456789ABCDEF"
+	for code := 0; code < 256; code++ {
+		source := string([]byte{
+			'<', hexDigits[code>>4], hexDigits[code&0x0F], '>', ' ', '<',
+		})
+		if count := strings.Count(cmap, source); count != 1 {
+			t.Errorf("source code %02X occurs %d times; want exactly once", code, count)
+		}
+	}
+}
+
 func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T) {
 	first := map[byte][]rune{
 		0xFF: []rune{'Z'},
