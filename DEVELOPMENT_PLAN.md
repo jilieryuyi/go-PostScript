@@ -952,14 +952,6 @@
 - Run focused and full Go tests on the exact revision.
 - **Status: TODO.**
 
-### Increment 5083 follow-up — correct PostScript ImageMatrix fixtures
-
-- [x] Replace enlarged raw ImageMatrix coefficients in the grayscale and procedure-backed RGB fixtures with the canonical unit-image matrix `[1 0 0 -1 0 1]`.
-- [x] Express image enlargement and translation through PostScript `scale`/`translate` operators, matching conventional EPS image programs and avoiding ambiguous matrix arithmetic in test setup.
-- [x] Keep the pixel assertions inside the image's translated/scaled device-space bounds.
-- [ ] Re-run the focused string-gray and procedure-RGB raster regressions and full `go test ./... -json -timeout=300s`.
-- **Status: CANONICAL CTM FIXTURE COMMITTED / VALIDATION PENDING.** The earlier fixture correction was insufficient; no new test pass is claimed.
-
 ### Increment 5083 follow-up — use canonical CTM-based raster fixtures
 
 - [x] Grayscale EPS fixture now uses `2 2 translate 20 4 scale` with the conventional `[1 0 0 -1 0 1]` ImageMatrix.
