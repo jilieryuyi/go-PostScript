@@ -19211,3 +19211,16 @@ The initial inventory note overstated the object package production-file count. 
 - Exact comparison includes dimensions, color space, `/Interpolate`, RGB/Gray samples, and alpha-plane presence and values; cancellation is observed during row and wide-row scans.
 - Added direct regression coverage for exact matches, changed samples, interpolation mismatch, alpha mismatch, and pre-canceled contexts.
 - Exact-revision Go test validation is pending; no local Go test execution was performed through the GitHub editing connection.
+
+
+## Increment 5098 validation
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after Increment 5098 code and regression commits were pushed to main.
+- Increment 5098 is recorded as completed based on this owner-reported full-suite result.
+
+## Increment 5099 — collision-safe raster PDF resource sharing
+
+- Replaced the raster PDF multi-page image digest map with candidate-index buckets and exact normalized RGB/alpha comparison before sharing image objects.
+- Replaced the soft-mask digest map with candidate-index buckets and exact alpha-plane comparison before sharing mask objects independently across different RGB images.
+- Added Context-aware comparisons and regression coverage for exact equality, RGB/alpha differences, dimensions, and cancellation.
+- Exact-revision Go test validation is pending; no local Go test execution was performed through the GitHub editing connection.
