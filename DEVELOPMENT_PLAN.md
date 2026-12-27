@@ -1,3 +1,10 @@
+## Increment 5116 — verify CMYK setter/query quantization
+
+- [x] Add graphics-state coverage for `setcmykcolor` followed by `currentcmykcolor`, including mixed inks, black generation, and process black.
+- [x] Add an interpreter source regression proving the standard setter/query sequence returns the normalized quantized RGB-equivalent CMYK values.
+- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5115 — implement currentcmykcolor
 
 - [x] Convert the current fill RGB value to normalized CMYK components, including a canonical all-black representation.
