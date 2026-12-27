@@ -1,3 +1,12 @@
+## Increment 4944 — reconcile reported SVG regression with the current main revision (2026-12-27)
+
+- [x] Compare the user-reported failing source line and assertion with the same test function on current `main`.
+- [x] Confirm current `main` contains the XML-decoded per-glyph assertions introduced in Increment 4943; the old serialized-XML `strings.Contains` assertion is absent.
+- [x] Record that the reported `t.Fatalf` line belongs to an older local checkout, not the current `main` source.
+- [ ] Synchronize the local checkout to `origin/main`, rerun the focused Unicode render tests, then run `go test ./... -json -timeout=300s` and `go vet ./...`.
+- **Status: VERSION MISMATCH IDENTIFIED / VALIDATION PENDING.** The user-provided failure does not execute the code currently committed on `main`; no passing test result is claimed.
+- **CI:** GitHub Actions run `52079661423` for `78399fb77bd32332211dfdb46f41761431a23296` was pending at the time of inspection; no CI conclusion is available yet.
+
 ## Increment 4943 — validate mixed Unicode SVG glyph runs through XML extraction (2026-12-27)
 
 - [x] Extend the XML-aware SVG text validation to the supplementary-scalar, combining-mark, and escaped-ampersand regression.
