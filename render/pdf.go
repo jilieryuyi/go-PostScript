@@ -4014,24 +4014,57 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 				alphaHash = sha256.New()
 				alphaRow = make([]byte, bounds.Dx())
 				for index := range alphaRow {
-					alphaRow[index] = 255
-				}
-				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
-					if ctx != nil && (previousRow-bounds.Min.Y)%32 == 0 {
+					if ctx != nil && index > 0 && index%4096 == 0 {
 						if err := ctx.Err(); err != nil {
 							return [32]byte{}, false, err
 						}
 					}
-					_, _ = alphaHash.Write(alphaRow)
+					alphaRow[index] = 255
+				}
+				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
+					for start := 0; start < len(alphaRow); start += pdfContextWriteChunkSize {
+						if ctx != nil {
+							if err := ctx.Err(); err != nil {
+								return [32]byte{}, false, err
+							}
+						}
+						end := start + pdfContextWriteChunkSize
+						if end > len(alphaRow) {
+							end = len(alphaRow)
+						}
+						_, _ = alphaHash.Write(alphaRow[start:end])
+					}
 				}
 			}
 			if hasAlpha {
 				alphaRow[column] = pixels.Pix[offset+3]
 			}
 		}
-		_, _ = rgbHash.Write(sampleRow)
+		for start := 0; start < len(sampleRow); start += pdfContextWriteChunkSize {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return [32]byte{}, false, err
+				}
+			}
+			end := start + pdfContextWriteChunkSize
+			if end > len(sampleRow) {
+				end = len(sampleRow)
+			}
+			_, _ = rgbHash.Write(sampleRow[start:end])
+		}
 		if hasAlpha {
-			_, _ = alphaHash.Write(alphaRow)
+			for start := 0; start < len(alphaRow); start += pdfContextWriteChunkSize {
+				if ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return [32]byte{}, false, err
+					}
+				}
+				end := start + pdfContextWriteChunkSize
+				if end > len(alphaRow) {
+					end = len(alphaRow)
+				}
+				_, _ = alphaHash.Write(alphaRow[start:end])
+			}
 		}
 	}
 	var sampleDigest, alphaDigest [32]byte
