@@ -1,3 +1,11 @@
+## Increment 5024 — reject closing delimiters as PDF stream dictionary values
+
+- [x] Reject unmatched PDF closing delimiters (`>`, `]`, `)`, and `}`) when they appear where a value for a dictionary key following `/Length` is required.
+- [x] Preserve valid following dictionary values and the existing missing-value / malformed-name checks.
+- [x] Add same-length regressions for each invalid delimiter in the existing PDF resource validation test.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands; the latest user-reported full-suite pass predates this increment.
+
 ## Increment 5023 — require values for keys following PDF stream lengths
 
 - [x] Reject a stream dictionary where the next syntactically valid key after `/Length` has no value before the dictionary close.
