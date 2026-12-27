@@ -17441,6 +17441,18 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("font dictionary with a trailing scalar operand was accepted: %v", err)
 	}
 
+	// A bare slash is not a dictionary key and must not satisfy the
+	// structural boundary after an otherwise valid /Type value.
+	emptyFontKey := bytes.Replace(output.Bytes(),
+		[]byte("/Type /Font /Subtype"),
+		[]byte("/Type /Font / /Subtype"), 1)
+	if bytes.Equal(emptyFontKey, output.Bytes()) {
+		t.Fatal("empty-font-key fixture did not mutate the font dictionary")
+	}
+	if err := validateFixture(emptyFontKey); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font dictionary with an empty name key was accepted: %v", err)
+	}
+
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
 	if err := validateFixture(wrongXObjectReference); err == nil ||
 		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
