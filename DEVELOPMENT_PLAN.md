@@ -787,3 +787,12 @@
 - [x] Add regression coverage for zero, small, and large lengths plus invalid offsets/values and adjacent-byte preservation.
 - [ ] Run focused stream writer tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5069 — preserve caller-owned PDF page records
+
+- [x] Fix the source-buffer release optimization so it operates on a shallow copy of page records rather than the caller's slice backing array.
+- [x] Preserve caller-owned `images` and `content` slice headers while retaining early release inside the private working copy.
+- [x] Reuse the existing exact-output-budget and caller-image-resource regression tests as coverage for repeatable builds and non-mutation.
+- [ ] Re-run the focused regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**

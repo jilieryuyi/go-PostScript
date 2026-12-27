@@ -6186,3 +6186,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The existing fixed-width PDF `/Length` representation and stream bytes remain unchanged.
 - Added tests for representative lengths, bounds errors, negative values, and preservation of surrounding bytes.
 - Exact-revision validation for Increment 5068 remains pending.
+
+
+## 2026-12-28 — Increment 5069: PDF caller-input mutation regression
+
+- The user reported two failures on baseline `c025e0dc751b19688b9f6d965646a69c776973cc`: exact output-budget serialization changed output after an earlier build, and caller image resources were mutated (their page image slice was cleared).
+- Root cause: Increment 5067 released `pages[pageIndex].images` and `pages[index].content` by assigning nil into the caller-provided page-record slice. Repeated calls then observed altered input.
+- Fix: shallow-copy the page-record slice immediately after input validation. The renderer can still clear its private page-record headers after consuming buffers, while preserving caller-owned page records and underlying payloads.
+- Existing regressions `TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization` and `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources` cover the reported failures.
+- Exact-revision validation for Increment 5069 remains pending.

@@ -4406,6 +4406,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 || maxOutputBytes < 0 {
 		return nil, ErrInvalidOptions
 	}
+	// Resource discovery and serialization release page-local source slices as
+	// soon as their data has been copied into the canonical object tables or
+	// output buffer. Work on a shallow copy of the page records so those
+	// lifetime optimizations never mutate caller-owned slice headers.
+	pages = append([]pdfVectorPage(nil), pages...)
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
 	fontObjects := make(map[int]pdfSerializedFont)
