@@ -685,8 +685,16 @@ func svgFormatFloat(value float64) string {
 // it round-trips exactly, falling back to a lossless decimal only when needed.
 func svgFormatFloatPrecision(value float64, precision int) string {
 	fixed := strconv.FormatFloat(value, 'f', precision, 64)
-	if rounded, err := strconv.ParseFloat(fixed, 64); err == nil && rounded == value {
-		return fixed
+	if rounded, err := strconv.ParseFloat(fixed, 64); err == nil {
+		// Geometry transformed through affine matrices can accumulate a few
+		// ULPs of binary floating-point noise (for example, 5.999999999999999).
+		// Canonicalize that noise to the established decimal representation,
+		// while retaining genuinely distinct sub-precision source values.
+		magnitude := math.Abs(value)
+		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
+		if math.Abs(rounded-value) <= 4*ulp {
+			return fixed
+		}
 	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
 }
