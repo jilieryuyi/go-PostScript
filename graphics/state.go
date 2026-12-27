@@ -384,6 +384,21 @@ func (s *State) CurrentHSBColor() (hue, saturation, brightness float64) {
 	return hue, saturation, brightness
 }
 
+// CurrentRGBColor returns the current fill color as normalized RGB components.
+func (s *State) CurrentRGBColor() (red, green, blue float64) {
+	if s == nil {
+		return 0, 0, 0
+	}
+	return float64(s.fillColor.R) / 255, float64(s.fillColor.G) / 255, float64(s.fillColor.B) / 255
+}
+
+// CurrentGray returns the PostScript weighted gray equivalent of the current
+// fill color using the standard 0.3/0.59/0.11 RGB coefficients.
+func (s *State) CurrentGray() float64 {
+	red, green, blue := s.CurrentRGBColor()
+	return 0.3*red + 0.59*green + 0.11*blue
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
