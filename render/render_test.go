@@ -4377,13 +4377,13 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put im
 			}
 			imageMatrixFound := false
 			for index, operator := range operators {
-				if operator != "/Im1" || index < 8 || operators[index-1] != "cm" || operators[index+1] != "Do" {
+				if operator != "/Im1" || index < 7 || operators[index-1] != "cm" || operators[index+1] != "Do" {
 					continue
 				}
 				var coefficients [6]float64
 				valid := true
 				for coefficient := range coefficients {
-					coefficients[coefficient], err = strconv.ParseFloat(operators[index-8+coefficient], 64)
+					coefficients[coefficient], err = strconv.ParseFloat(operators[index-7+coefficient], 64)
 					if err != nil {
 						valid = false
 						break
