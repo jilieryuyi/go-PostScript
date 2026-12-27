@@ -32473,6 +32473,12 @@ func TestPDFUnpremultiplyRGBAMatchesNRGBAModel(t *testing.T) {
 			if got != tt.want {
 				t.Fatalf("unpremultiplied channel = %d, want %d", got, tt.want)
 			}
+			standard := color.NRGBAModel.Convert(color.RGBA{
+				R: tt.channel, A: tt.alpha,
+			}).(color.NRGBA)
+			if got != standard.R {
+				t.Fatalf("unpremultiplied channel = %d, color.NRGBAModel.Convert = %d", got, standard.R)
+			}
 		})
 	}
 }
