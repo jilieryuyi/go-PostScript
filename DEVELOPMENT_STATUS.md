@@ -6203,3 +6203,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Strengthened the boundary: the function now accepts `inputPages`, creates a separate private page-record slice, and independently copies each page's `images` resource array before any object-number assignment or early release. Large RGB/gray/alpha payload byte slices remain shared and read-only.
 - This makes both header clearing and image-record updates structurally unable to affect caller-owned page/image records.
 - Exact-revision validation for Increment 5070 remains pending.
+
+
+## 2026-12-28 — Increment 5070 validation
+
+- The user reported `go test ./... -json -timeout=300s` passed on current `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`.
+- The full-suite result covers the strengthened PDF serializer input boundary: private page records and independently copied image-resource arrays, with image sample payloads shared read-only.
+- No separate `go vet`, benchmark, or race-detector result was reported.
+- Next: inspect and strengthen existing regression assertions for repeated serialization, page/image metadata immutability, and unchanged image sample payload bytes; add only coverage that is currently missing.
