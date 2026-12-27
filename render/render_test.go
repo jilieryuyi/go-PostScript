@@ -11475,6 +11475,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated
 	}
+	invalidFontSubtype := mutateSameLength("/Subtype /Type1", "/Subtype /Type3")
+	if err := validatePDFResourceObjectTypes(invalidFontSubtype, objectOffsets, resources, len(invalidFontSubtype)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font with unsupported /Subtype /Type3 error = %v; want ErrInvalidOptions", err)
+	}
+	invalidBaseFont := mutateSameLength("/BaseFont /Helvetica", "/BaseFont (Helvetica")
+	if err := validatePDFResourceObjectTypes(invalidBaseFont, objectOffsets, resources, len(invalidBaseFont)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font with non-name /BaseFont value error = %v; want ErrInvalidOptions", err)
+	}
+
 	invalidSoftMasks := []struct {
 		name string
 		pdf  []byte
