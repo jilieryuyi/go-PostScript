@@ -35580,3 +35580,105 @@ func TestRenderMirroredMakeFontTextMirrorsRasterGlyphPixels(t *testing.T) {
 		}
 	}
 }
+
+
+func TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont [14 0 0 14 0 0] makefont setfont
+[0.8 0.3 -0.2 1.1 35 5] concat
+10 20 moveto (HI) show
+%%EOF
+`)
+	options := Options{Width: 100, Height: 100}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG sheared makefont text: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "matrix(0.0112 0.0042 0.0028 -0.0154 ") {
+		t.Fatalf("SVG text matrix does not preserve scaled/sheared CTM × FontMatrix: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF sheared makefont text: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "0.0112 0.0042 -0.0028 0.0154 ") ||
+		!strings.Contains(pdf, "<4849> Tj") {
+		t.Fatalf("PDF text matrix or source glyph bytes do not preserve scaled/sheared transform: %s", pdf)
+	}
+
+	measureInk := func(img image.Image) image.Rectangle {
+		bounds := img.Bounds()
+		minX, minY := bounds.Max.X, bounds.Max.Y
+		maxX, maxY := bounds.Min.X-1, bounds.Min.Y-1
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				if color.RGBAModel.Convert(img.At(x, y)).(color.RGBA).A == 0 {
+					continue
+				}
+				minX, minY = min(minX, x), min(minY, y)
+				maxX, maxY = max(maxX, x), max(maxY, y)
+			}
+		}
+		if maxX < minX || maxY < minY {
+			return image.Rectangle{}
+		}
+		return image.Rect(minX, minY, maxX+1, maxY+1)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG sheared makefont text: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode sheared makefont PNG: %v", err)
+	}
+	pngBounds := measureInk(pngImage)
+	if pngBounds.Empty() || pngBounds.Dx() < 12 || pngBounds.Dy() < 12 {
+		t.Fatalf("sheared makefont PNG ink bounds = %v; want visible affine glyph geometry", pngBounds)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 95, color.White, options); err != nil {
+		t.Fatalf("RenderJPEG sheared makefont text: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode sheared makefont JPEG: %v", err)
+	}
+	jpegBounds := image.Rectangle{}
+	bounds := jpegImage.Bounds()
+	minX, minY := bounds.Max.X, bounds.Max.Y
+	maxX, maxY := bounds.Min.X-1, bounds.Min.Y-1
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			c := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			if c.R >= 220 && c.G >= 220 && c.B >= 220 {
+				continue
+			}
+			minX, minY = min(minX, x), min(minY, y)
+			maxX, maxY = max(maxX, x), max(maxY, y)
+		}
+	}
+	if maxX >= minX && maxY >= minY {
+		jpegBounds = image.Rect(minX, minY, maxX+1, maxY+1)
+	}
+	if jpegBounds.Empty() || jpegBounds.Dx() < 12 || jpegBounds.Dy() < 12 {
+		t.Fatalf("sheared makefont JPEG ink bounds = %v; want visible affine glyph geometry", jpegBounds)
+	}
+	for name, pair := range map[string][2]int{
+		"minX": {pngBounds.Min.X, jpegBounds.Min.X},
+		"minY": {pngBounds.Min.Y, jpegBounds.Min.Y},
+		"maxX": {pngBounds.Max.X, jpegBounds.Max.X},
+		"maxY": {pngBounds.Max.Y, jpegBounds.Max.Y},
+	} {
+		if absInt(pair[0]-pair[1]) > 3 {
+			t.Errorf("PNG/JPEG %s differs: PNG=%d JPEG=%d (bounds %v / %v)", name, pair[0], pair[1], pngBounds, jpegBounds)
+		}
+	}
+}
