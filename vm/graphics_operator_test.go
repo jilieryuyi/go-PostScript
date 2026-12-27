@@ -3828,6 +3828,7 @@ func TestCurrentCMYKColorOperatorFromSource(t *testing.T) {
 		{name:"green",source:"0 1 0 setrgbcolor currentcmykcolor",want:[4]float64{1,0,1,0}},
 		{name:"blue",source:"0 0 1 setrgbcolor currentcmykcolor",want:[4]float64{1,1,0,0}},
 		{name:"black",source:"0 setgray currentcmykcolor",want:[4]float64{0,0,0,1}},
+		{name:"setcmykcolor quantized round trip",source:"0.1 0.2 0.3 0.1 setcmykcolor currentcmykcolor",want:[4]float64{0, 0.1111111111111111, 0.2222222222222222, 48.0/255}},
 	}
 	for _,test:=range tests {
 		t.Run(test.name,func(t *testing.T) {
