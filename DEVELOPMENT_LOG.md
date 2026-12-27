@@ -1,3 +1,10 @@
+## Increment 4926 — mixed supplementary and combining glyph sequence (2026-12-27)
+
+- Added an EPS end-to-end regression mapping one byte to uniD800DC000301 (U+10000 followed by U+0301) and the next byte to ampersand.
+- Verified SVG emits the ordered Unicode text, XML-escapes the ampersand, and parses as well-formed XML.
+- Verified PDF preserves both glyph names in Encoding Differences and emits UTF-16BE ToUnicode targets D800DC000301 and 0026.
+- **Validation pending:** user-reported full-suite success applies to parent HEAD 013b6decfc4b54608222e8950f5e5a84f65e434f; this test has not been run here.
+
 ## Increment 4925 — consecutive UTF-16 glyph pairs across SVG and PDF (2026-12-27)
 
 - Added an end-to-end EPS fixture mapping adjacent source bytes to glyph names containing two consecutive UTF-16 surrogate pairs each.
