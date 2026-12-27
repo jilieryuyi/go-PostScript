@@ -19167,3 +19167,10 @@ The initial inventory note overstated the object package production-file count. 
 - The project owner reports `go test ./... -json -timeout=300s` passing on exact main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`.
 - This validates the three-page canonical PDF soft-mask lifecycle regression added in the preceding test commit: repeated alpha planes share one DeviceGray mask object, while a different alpha plane retains a separate object.
 - Validation is recorded as owner-reported; no separate Go execution was available through the GitHub editing connection.
+
+
+## Increment 5095 — PDF soft-mask index lookup regression
+
+- Added a table-driven test covering dimension mismatches, alpha mismatches, traversal to a later exact collision candidate, missing canonical image objects, and canonical image entries with no soft-mask object number.
+- The new test exercises `findPDFSoftMaskResourceObjectContext` and distinguishes invalid index state from ordinary nonmatching candidates.
+- Exact-revision Go test validation is pending; no local Go execution is available through the GitHub editing connection.
