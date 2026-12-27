@@ -1,10 +1,19 @@
+## Increment 4936 — unknown glyphs across text-spacing operators
+
+- [x] Add EPS integration coverage for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a custom encoded glyph lacking Unicode mapping.
+- [x] Verify PDF retains the custom Encoding Differences entry and original source byte without inventing ToUnicode mappings.
+- [x] Verify SVG consistently returns `ErrUnsupportedGlyph` with font and glyph context for every spacing operator.
+- [ ] Run gofmt, focused render regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported a full-suite pass on the immediately preceding main revision; this new integration test has not yet been executed.
+
 ## Increment 4935 — lock down unknown encoded glyph preservation
 
 - [x] Add a graphics-state regression for a custom Encoding glyph name with no Unicode mapping.
 - [x] Verify `show` succeeds and retains the original source byte plus Encoding vector for vector backends.
 - [x] Verify the unknown glyph has zero advance when no AFM metric exists and is not painted as a fabricated raster fallback.
-- [ ] Run gofmt, `go test ./graphics -run TestShowPreservesUnknownEncodedGlyphForVectorBackends -count=1`, the focused SVG/PDF cross-backend regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go commands; no passing test result is claimed.
+- [x] User reports full `go test ./... -json -timeout=300s` passed on the parent main revision containing this regression.
+- [ ] Run gofmt, focused tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTED / FULL SUITE USER-REPORTED PASS; gofmt and vet independently unverified.**
 - **Compatibility note:** an unknown custom glyph name must not abort PostScript `show` merely because its AFM advance is unavailable. PDF may preserve its encoded byte/name without inventing ToUnicode data; SVG must return `ErrUnsupportedGlyph` because it cannot emit a truthful Unicode text node.
 
 ## Increment 4934 — align end-to-end SVG unknown-glyph expectation
