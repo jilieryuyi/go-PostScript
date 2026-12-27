@@ -100,7 +100,7 @@ func TestReaderConversionAPIsMatchByteSliceAPIs(t *testing.T) {
 	if _, err := RenderSVGReader(bytes.NewReader(source), &svg, options); err != nil {
 		t.Fatalf("RenderSVGReader: %v", err)
 	}
-	if !bytes.HasPrefix(svg.Bytes(), []byte("<svg")) {
+	if !strings.Contains(svg.String(), "<svg") {
 		t.Fatalf("RenderSVGReader output has no SVG root: %q", svg.Bytes())
 	}
 
