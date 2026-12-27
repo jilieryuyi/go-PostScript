@@ -19230,3 +19230,9 @@ The initial inventory note overstated the object package production-file count. 
 
 - The project owner reported one full-suite failure in the exact RGB/alpha matching subtest. Inspection showed the test fixture expected straight RGB values although its semi-transparent `image.RGBA` pixel stores premultiplied channels; the production comparator correctly applies PDF sample unpremultiplication.
 - Corrected the fixture to expect the canonical serialized sample bytes and retained the mismatch/interpolation/alpha assertions. The corrected revision has not yet been validated by a subsequent test report.
+
+
+## Increment 5099 compile correction
+
+- The project owner reported that `render/pdf.go` failed to compile because two object-write tracking maps still used the pre-refactor identifiers `resourceObjects` and `sharedSoftMasks` as capacity hints.
+- Changed the capacity hints to the active candidate-bucket maps `resourceIndexesByDigest` and `sharedSoftMaskIndexes`. No resource sharing or object serialization logic was changed. Exact-revision validation is pending.
