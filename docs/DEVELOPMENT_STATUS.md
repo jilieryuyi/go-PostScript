@@ -11584,3 +11584,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `extractPDFDictionary` now tracks `[` / `]` nesting in addition to dictionary depth. It rejects unmatched array closers, unterminated arrays, and an attempt to close the outer resource dictionary while an array remains open. Nested dictionaries inside arrays continue to use dictionary depth tracking.
 - Added regression cases for unterminated and unmatched arrays in page-level `/Resources`.
 - The user reports the previous full Go suite passed. This increment's new tests and implementation have not yet been run locally.
+
+
+## Increment 4820 — enforce array ownership across nested dictionaries
+
+- Refined `extractPDFDictionary` array tracking to record the dictionary depth owning each open array. A nested dictionary can no longer close while an array opened within it remains unclosed; arrays opened by an enclosing dictionary remain valid across nested dictionary values.
+- Added a regression with an outer resource array containing a nested dictionary whose own array is left open at the dictionary close.
+- The user reports the full Go suite passed after Increment 4819. Increment 4820 has not yet been run locally.
