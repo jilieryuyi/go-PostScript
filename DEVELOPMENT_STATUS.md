@@ -1,3 +1,10 @@
+## Increment 4987
+
+- Fixed the newly reported `writes=0` regression: `svgOutputBudgetWriter` now implements `io.StringWriter` and forwards string writes to the wrapped writer's `WriteString` method when supported.
+- String writes use the same preflight output-budget check, accepted-byte accounting, invalid-count validation, sticky-error propagation, and partial-progress semantics as byte writes. `svgOutputWriter` continues to own retry behavior.
+- The existing `TestRenderSVGStreamsAndPropagatesWriterErrors` checks that an `io.StringWriter` is actually used and that a complete SVG is emitted.
+- **Validation:** exact HEAD still requires gofmt, focused tests, full `go test ./... -json -timeout=300s`, and go vet. No test-pass claim is made.
+
 ## Increment 4986
 
 - Follow-up diagnosis of the still-failing `TestRenderSVGStreamsAndPropagatesWriterErrors`: the previous SVG-specific budget writer retried partial writes itself, duplicating the retry loop already implemented by `svgOutputWriter`.
