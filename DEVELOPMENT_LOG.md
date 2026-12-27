@@ -1,3 +1,10 @@
+## Increment 5060 — reduce PDF font-index payload references
+
+- Removed the redundant `toUnicode []byte` field from `pdfSharedFontIndexEntry`; shared-font comparisons now use the canonical `pdfSerializedFont` payload in `fontObjects`.
+- Replaced `pdfToUnicodeReference.payload` with `fontObject`, resolving canonical CMap bytes through `fontObjects` during exact deduplication checks.
+- This removes duplicate slice headers and redundant payload references from the two sharing indexes without copying payload bytes or weakening digest-collision checks.
+- No Go tests have been executed on this increment.
+
 ## Increment 5059 — cancellation-aware font payload hashing
 
 - Replaced the full-buffer `sha256.Sum256(font.ToUnicode)` call in PDF resource collection with a chunked, Context-aware SHA-256 digest helper.
