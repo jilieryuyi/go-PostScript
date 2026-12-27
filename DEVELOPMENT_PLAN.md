@@ -32583,5 +32583,6 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Cover `arcto` with a rotated, non-uniform current transformation matrix.
 - [x] Verify the operator returns user-space tangent coordinates while path endpoints are stored in transformed device space.
-- [ ] Execute focused arcto tests, full Go suite, gofmt, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision containing this regression.
+- [ ] Run gofmt, focused arcto tests, and `go vet ./...` on this exact revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.**
