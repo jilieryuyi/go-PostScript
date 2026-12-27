@@ -6,12 +6,20 @@
 - **Status: VERIFIED (owner-reported full-suite run).**
 
 
+## Increment 5109 — report raster PDF resource counts in benchmark
+
+- [x] Extend each soft-mask reuse benchmark case to report serialized image XObject count as `Image-XObjects/op`.
+- [x] Report serialized DeviceGray soft-mask XObject count as `SoftMask-XObjects/op`, alongside PDF bytes, allocations, and input throughput.
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measured resource counts and performance.
+- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK METRICS ADDED / EXACT-REVISION VALIDATION AND MEASUREMENTS PENDING.**
+
 ## Increment 5108 — keep raster resources dimension-specific
 
 - [x] Add a regression with identical RGB/alpha sample byte sequences represented as 2×1 and 1×2 images.
 - [x] Require separate RGB image XObjects and separate DeviceGray SoftMask XObjects so equal flattened bytes cannot erase raster geometry.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this dimension-specific regression.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5107 — benchmark full image and SoftMask reuse
 
