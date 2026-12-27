@@ -5447,27 +5447,38 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
 	}
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
+	imagePayloads := make(map[int]pdfImageResource, len(resourceIndexesByDigest))
+	alphaSamplesByObject := make(map[int][]byte, len(sharedSoftMaskIndexes))
 	for index, page := range pages {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
 		}
-		rgbSamples, alphaSamples, sampleErr := pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
-		if sampleErr != nil {
-			return nil, fmt.Errorf("render: inspect PDF raster page %d samples: %w", index+1, sampleErr)
+		if _, exists := imagePayloads[page.imageObject]; !exists {
+			rgbSamples, alphaSamples, sampleErr := pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
+			if sampleErr != nil {
+				return nil, fmt.Errorf("render: inspect PDF raster page %d samples: %w", index+1, sampleErr)
+			}
+			if page.maskObject != 0 {
+				if sharedAlpha, exists := alphaSamplesByObject[page.maskObject]; exists {
+					alphaSamples = sharedAlpha
+				} else {
+					alphaSamplesByObject[page.maskObject] = alphaSamples
+				}
+			}
+			imagePayloads[page.imageObject] = pdfImageResource{
+				Width: page.width, Height: page.height,
+					RGB: rgbSamples, Alpha: alphaSamples,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				ObjectNumber: page.imageObject,
+				SoftMaskObjectNumber: page.maskObject,
+			}
 		}
 		pdfPageResources[index] = pdfVectorPageResources{
 			pageObject: page.pageObject,
 			contentObject: page.contentObject,
-			images: []pdfImageResource{{
-				Name: fmt.Sprintf("Im%d", index+1),
-				Width: page.width, Height: page.height,
-				RGB: rgbSamples, Alpha: alphaSamples,
-				ColorSpace: graphics.ImageColorSpaceRGB,
-				ObjectNumber: page.imageObject,
-				SoftMaskObjectNumber: page.maskObject,
-			}},
+			imageReferences: []pdfImageReference{{Name: fmt.Sprintf("Im%d", index+1), ObjectNumber: page.imageObject}},
 		}
 	}
 	var output bytes.Buffer
@@ -5547,7 +5558,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	if err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
-	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, pdfPageResources, xrefOffset); err != nil {
+	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, pdfPageResources, xrefOffset, imagePayloads); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
