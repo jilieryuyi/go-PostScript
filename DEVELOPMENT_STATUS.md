@@ -1,3 +1,9 @@
+## Increment 4988
+
+- Simplified the `RenderSVG` output chain: context cancellation checks now live directly in `svgOutputBudgetWriter`, which is passed straight to SVG serialization. This removes the intermediate `svgContextWriter` interface-forwarding hop from the `RenderSVG` path.
+- Both `Write` and `WriteString` check cancellation before writing, then apply the same output budget, byte accounting, partial-progress, and sticky-error rules.
+- **Validation:** exact HEAD requires gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and go vet. No pass is claimed.
+
 ## Increment 4987
 
 - Fixed the newly reported `writes=0` regression: `svgOutputBudgetWriter` now implements `io.StringWriter` and forwards string writes to the wrapped writer's `WriteString` method when supported.
