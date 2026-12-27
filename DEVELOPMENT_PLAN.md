@@ -1,3 +1,9 @@
+## Increment 5098 validation correction
+
+- A subsequent owner-reported full-suite run identified a failure in `TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples/exact_RGB_samples_and_alpha`.
+- The fixture wrote straight RGB values into an `image.RGBA` pixel with alpha 128, but the comparison intentionally checks PDF's normalized, unpremultiplied serialized samples. Corrected the fixture's canonical RGB bytes to `79, 99, 119` for the stored premultiplied channels `40, 50, 60`.
+- The comparison implementation remains strict; the fixture correction is pending exact-revision test validation.
+
 ## Increment 5099 — collision-safe raster PDF image and soft-mask sharing
 
 - [x] Replace single-value raster image digest lookup with candidate-index buckets.
@@ -14,8 +20,8 @@
 - [x] Resolve every candidate against canonical serialized samples, dimensions, color space, alpha presence/bytes, and interpolation semantics before reusing its resource name.
 - [x] Keep exact candidate comparisons cancellation-aware and bounded to scanline/chunk checkpoints.
 - [x] Add regression coverage for same-sized sample mismatches, interpolation mismatch, alpha-plane mismatch, exact reuse, and pre-canceled comparison.
-- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
-- **Status: COMPLETED (owner-reported full-suite validation).**
+- [ ] Re-run focused image-resource matching tests and the full suite after correcting the premultiplied-alpha fixture; a later run reported the fixture's expected RGB samples were incorrect.
+- **Status: IMPLEMENTED / REVALIDATION PENDING.**
 
 ## Increment 5097 — validate interpolation semantics for shared PDF image objects
 
