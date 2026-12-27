@@ -1,3 +1,12 @@
+## Increment 5150 — remove determinant-based text basis inference for array-show and makefont
+
+- [x] PDF text matrix uses its fixed backend basis `[A, B, -C, D]`; do not infer the C-axis sign from the determinant of the composed text matrix. A reflected device CTM combined with a font matrix can have a positive composed determinant, so determinant sign is not a valid proxy for the PostScript-to-PDF basis conversion.
+- [x] SVG text matrix uses its fixed backend basis `[A, B, -C, -D]`; keep all four coefficients tied to the same explicit coordinate mapping rather than conditionally flipping B/D from the composed determinant.
+- [x] Serialize SVG nonzero text coefficients with shortest fixed-decimal representation after the existing nine-place fidelity check, retaining compact values such as `-0.02`, `0.03`, and `0.00275`.
+- [ ] Run reflected/sheared `xshow`, `yshow`, `xyshow`, makefont, sheared makefont, combining-mark, and full repository regressions on this exact revision.
+- **Status: SOURCE FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+- **Scope:** vector text matrix basis and SVG numeric serialization. No PostScript operator semantics or test expectations changed.
+
 ## Increment 5149 — restore text-origin and compact affine-matrix serialization
 
 - [x] Separate PDF glyph-origin formatting from matrix-coefficient formatting: retain six decimal places for ordinary accumulated text positions, including `5.000000` and `13.004000`, while preserving meaningful sub-micro precision through the lossless fallback.
