@@ -1,3 +1,12 @@
+## Increment 4803 — prove PDF stream boundaries follow /Length, not payload markers (2026-12-27)
+
+- [x] Add a resource-validation regression whose valid uncompressed page-content payload contains an embedded newline-delimited `endstream` token.
+- [x] Declare the exact payload byte length and verify the validator accepts the stream only by locating the real terminator at the declared boundary.
+- [x] Keep the existing wrong-`/Length` soft-mask regression to ensure mismatched lengths remain rejected.
+- [ ] Run the focused PDF resource-object validation test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passing on the preceding revision; this new test has not yet been executed.
+- **Rationale:** Searching for the first textual `endstream` marker is unsafe because stream payloads are arbitrary bytes. PDF stream boundaries must be computed from the direct `/Length` value and only then checked for the required terminator.
+
 ## Increment 4802 — validate PDF reference extents before graph scanning (2026-12-27)
 
 - [x] Preflight every reference-scan extent before slicing object bytes or indexing per-object reference ranges.
