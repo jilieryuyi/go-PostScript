@@ -10633,7 +10633,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
 		"<< /Length 7 >>\nstream\ncontent\nendstream",
 
-		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 0.501961 /CA 0.501961 >>",
 		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
 		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples)),
@@ -10645,7 +10645,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		objectOffsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap"), toUnicodeDigest: sha256.Sum256([]byte("cmap")), serializationKey: "Helvetica"}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
