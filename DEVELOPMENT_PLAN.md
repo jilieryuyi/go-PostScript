@@ -1,3 +1,13 @@
+## Increment 4950 — preserve precomposed Latin base metrics in decomposed glyph names
+
+- [x] Extend decomposed base-plus-Mark metric resolution to precomposed Latin base scalars represented by existing Adobe glyph names (for example U+00C1 via `Aacute`).
+- [x] Reuse the existing `latinAccentMetricCodes` mapping instead of inventing new AFM widths or falling back to '?'.
+- [x] Add a regression comparing `uni00C10301` against the explicitly encoded `Aacute` glyph in Helvetica.
+- [x] The user reported the full `go test ./... -json -timeout=300s` suite passed on the preceding revision (`2a182c5e`).
+- [ ] Run focused graphics metrics tests, combining-mark SVG/PDF regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this increment.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXECUTION PENDING.**
+- **Rationale:** A decomposed Unicode sequence whose first scalar is a precomposed Latin letter has a real AFM base width when that letter exists in the Core 14 accent metric map. Restricting base recovery to ASCII incorrectly returned zero for these known base metrics.
+
 ## Increment 4949 — preserve AFM advance for decomposed base-plus-mark glyph names
 
 - [x] Distinguish a standalone all-Mark Unicode sequence (zero advance) from a decomposed sequence containing an ASCII base followed only by Unicode marks.
