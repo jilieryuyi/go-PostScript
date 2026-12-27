@@ -32900,3 +32900,20 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused reader cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The connected GitHub editing tools cannot execute Go tooling; no local test pass is claimed.
 - **Rationale:** The previous loop checked cancellation before calling `Read`, but a Reader that unblocked after cancellation and returned bytes with EOF could bypass the next loop iteration and be reported as a successful read. This could allow a canceled conversion to continue into PostScript interpretation.
+
+
+## Increment 4910 validation update
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision ending at `5386deda`, including the Reader cancellation fix and regression.
+- **Validation scope:** The report predates Increment 4911's selected-page Reader API changes and does not validate those newer changes. No `gofmt` or `go vet` result is inferred.
+
+## Increment 4911 — reader-based selected-page and callback conversion APIs
+
+- [x] Add Reader counterparts for PNG, JPEG, and SVG page-selection conversion.
+- [x] Add Reader counterparts for callback-based PNG/JPEG selected-page delivery, including all-pages convenience entry points.
+- [x] Preserve one-based selection syntax and the existing callback's zero-based page index, callback lifetime, and error propagation contracts.
+- [x] Add parity tests against byte-slice page-selection APIs and invalid-selector/callback tests.
+- [x] Document the new public entry points in README.
+- [ ] Run gofmt, focused reader page-selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the prior revision, not this increment. The connected GitHub editing tools cannot execute Go tooling.
+- **Rationale:** The project already had DSC-aware page selection and page-boundary callback encoding for byte-slice inputs, but the Reader API exposed only all-page convenience methods. This increment closes that API gap without duplicating selection or rendering logic.
