@@ -1526,7 +1526,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		start := index + 2
 		depth := 1
-		arrayDepth := 0
+		arrayDictionaryDepths := make([]int, 0, 4)
 		for index = start; index < len(parent); {
 			switch parent[index] {
 			case '%':
@@ -1564,17 +1564,17 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					}
 				}
 			case '[':
-				arrayDepth++
+				arrayDictionaryDepths = append(arrayDictionaryDepths, depth)
 				index++
 			case ']':
-				if arrayDepth == 0 {
+				if len(arrayDictionaryDepths) == 0 {
 					return nil, ErrInvalidOptions
 				}
-				arrayDepth--
+				arrayDictionaryDepths = arrayDictionaryDepths[:len(arrayDictionaryDepths)-1]
 				index++
 			case '>':
 				if index+1 < len(parent) && parent[index+1] == '>' {
-					if depth == 1 && arrayDepth != 0 {
+					if len(arrayDictionaryDepths) > 0 && arrayDictionaryDepths[len(arrayDictionaryDepths)-1] >= depth {
 						return nil, ErrInvalidOptions
 					}
 					depth--
