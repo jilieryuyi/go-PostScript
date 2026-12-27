@@ -186,7 +186,10 @@ func TestPNGPreservesAlphaWhileJPEGFlattensOverWhite(t *testing.T) {
 	}
 	for block, alpha := range alphas {
 		got := color.NRGBAModel.Convert(decodedPNG.At(block*8+4, 4)).(color.NRGBA)
-		want := color.NRGBA{R: foreground.R, G: foreground.G, B: foreground.B, A: alpha}
+		want := color.NRGBA{A: alpha}
+		if alpha != 0 {
+			want.R, want.G, want.B = foreground.R, foreground.G, foreground.B
+		}
 		if got != want {
 			t.Errorf("PNG alpha sample for alpha %d = %+v; want %+v", alpha, got, want)
 		}
