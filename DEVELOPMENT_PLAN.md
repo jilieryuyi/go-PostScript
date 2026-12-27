@@ -33409,3 +33409,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Validate the focused graphics and EPS render regressions (acute, diaeresis, cedilla), then run `go test ./... -json -timeout=300s`.
 - [ ] Confirm gofmt, vet, and CI on the exact revision.
 - **Status: PLACEMENT FIX COMMITTED / VALIDATION PENDING.**
+
+### Increment 4963 follow-up validation
+
+- [x] Review expanded-mark quadrilateral bounds and pixel-center clipping after the placement change.
+- [ ] Run focused graphics and render tests on commit `f7ce2dd`, then the complete test suite and vet.
+- **Status: CODE REVIEW FOLLOW-UP COMMITTED / TESTS PENDING.**
