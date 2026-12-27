@@ -18785,4 +18785,4 @@ The initial inventory note overstated the object package production-file count. 
 - Expanded `TestRenderZeroAdvanceUnicodeGlyphSpacingOperators` to cover acute U+0301, diaeresis U+0308, and cedilla U+0327.
 - Each mark is exercised through `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with per-glyph SVG text and origin assertions.
 - Test-only update in the existing integration test file; no production code changed.
-- Validation of this exact revision is pending; the user-reported full-suite pass applies to Increment 4954.
+- The user subsequently reported `go test ./... -json -timeout=300s` passed with this matrix present. `go vet ./...` and gofmt remain unreported.
