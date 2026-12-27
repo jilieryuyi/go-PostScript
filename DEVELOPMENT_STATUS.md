@@ -5318,3 +5318,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Keep the existing right-angle, mirrored-turn, zero-radius, and collinear cases together in `vm/graphics_operator_test.go`.
 - [ ] Run gofmt, focused arcto tests, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: TESTS ADDED / VALIDATION PENDING.** GitHub source update succeeded; this environment has no local Go execution facility.
+
+
+## Increment 4883 — rotated non-uniform CTM arcto regression
+
+- [x] Add interpreter regression with translation, non-uniform scale, and rotation active during `arcto`.
+- [x] Assert returned tangent points remain in user coordinates.
+- [x] Assert line and arc endpoints are mapped to device coordinates by the active CTM.
+- [ ] Run gofmt, focused arcto tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TEST ADDED / VALIDATION PENDING.**
