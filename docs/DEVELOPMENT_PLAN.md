@@ -12436,3 +12436,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add regression assertions for cached sample and alpha digests.
 - [ ] Run gofmt, focused image-sharing/PDF serialization tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4814 — PDF indirect-reference token boundary regressions (2026-12-27)
+
+- [x] Extend the existing PDF reference-validation table in `render/render_test.go`; no new test file.
+- [x] Verify PDF comments remain legal whitespace between the object number, generation number, and `R` marker.
+- [x] Verify escaped nested literal strings and hex strings cannot contribute synthetic indirect-reference operands.
+- [x] Verify array delimiters prevent reference operands from being joined across container boundaries.
+- [ ] Run gofmt, focused `TestValidatePDFObjectReferences`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TESTS ADDED / VALIDATION PENDING.** The GitHub editing connection does not execute Go commands; no test pass is claimed for this increment.
