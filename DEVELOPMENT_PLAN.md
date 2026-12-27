@@ -33367,3 +33367,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify unsupported marks return an explicit unsupported result rather than a fabricated bitmap.
 - [ ] Run gofmt, the focused graphics tests, the full Go suite, and go vet on this revision.
 - **Status: TEST EXPANSION COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not provide Go execution.
+
+## Increment 4959 — end-to-end raster ink for decomposed marks
+
+- [x] Add pixel-level rendering checks for all 13 supported combining marks on an actual Helvetica raster surface.
+- [x] Compare each decomposed base-plus-mark glyph against plain `A` and require visible pixel differences.
+- [x] Verify every decomposed glyph preserves the base glyph's final text position.
+- [ ] Run gofmt, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+- **Status: INTEGRATION REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub connection does not execute Go commands.
