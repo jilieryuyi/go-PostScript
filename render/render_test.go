@@ -29883,7 +29883,7 @@ dup 66 /uni0301 put pop
 	if len(texts) != 3 {
 		t.Fatalf("SVG text operation count = %d; want A, combining mark, B: %s", len(texts), svg.String())
 	}
-	wantText := []string{"A", "\\u0301", "B"}
+	wantText := []string{"A", "\u0301", "B"}
 	for i, want := range wantText {
 		if texts[i].Content != want {
 			t.Errorf("SVG text operation %d = %q; want %q", i, texts[i].Content, want)
