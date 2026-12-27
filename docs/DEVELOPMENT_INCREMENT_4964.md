@@ -15,7 +15,7 @@ A supported zero-advance combining glyph at the beginning of a `show` string has
 
 - Parent revision `73d0813d5d91d0d12ce4896949142419bf628ac7`: user reports `go test ./... -json -timeout=300s` passed.
 - Increment 4964 source and regression test are committed after that report. The new test and full suite have **not** been executed on the Increment 4964 commits in this session.
-- Run `gofmt -w graphics/state.go graphics/state_test.go`, `go test ./graphics -run 'TestRaster(LeadingCombiningMarkAnchorsToFollowingGlyph|StandaloneCombiningMarks)' -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on the current `main` HEAD before marking this increment validated.
+- Run `gofmt -w graphics/state.go graphics/state_test.go`, `go test ./graphics -run 'TestRaster(LeadingCombiningMarkAnchorsToFollowingGlyph|StandaloneCombiningMarks.*)' -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on the current `main` HEAD before marking this increment validated.
 
 ## Scope
 
