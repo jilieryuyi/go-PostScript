@@ -6693,3 +6693,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - SVG formatter: `ef18928b66b97c88142905f346dfe535dea833ef`; PDF formatter: `26fa0538e6e563488098c881214e9c96b97efd3d`.
 - A remaining ordinary-scaled-text versus makefont/reflected-text D-basis sign discrepancy is explicitly left open for matrix-producer analysis.
 - Go tests, gofmt, and go vet were not run in this environment.
+
+
+## 2026-12-28 — Axis-specific vector text orientation
+
+- SVG now applies normalized device determinant orientation to B and D only; C remains the negative SVG glyph cross-basis coefficient.
+- PDF now applies normalized device determinant orientation to C only; A, B, and D retain the PDF mapping.
+- Both checks normalize the matrix before determinant evaluation to avoid overflow.
+- SVG commit: `23e87ff87cf1de75bdc0d14956f9da1c4c59fdea`; PDF commit: `d00b38c16c3d84154c16423bf0e0cb01c7818dd4`.
+- Go tests, gofmt, and go vet have not been run in this environment.
