@@ -1,3 +1,11 @@
+## Increment 4938 — mixed-run ToUnicode failure triage (2026-12-27)
+
+- Reviewed the PDF emitted by the reported `xshow`, `yshow`, and `xyshow` failures. It contains `<41> <0041>` and `<43> <0043>` mappings for known glyphs and no mapping for unknown byte `0x42`; this is the intended output.
+- The failure text corresponds to an obsolete assertion that rejects `begincmap` wholesale. Commit `19ed19af7efb7e3b091cc9f58abfe904a77ddeeb` replaced it with assertions that preserve known mappings and reject only fabricated mappings for byte `0x42`.
+- The mixed `.notdef` test was also updated to expect separate per-glyph PDF text operations in commit `2210451cbc88540adb373b872e3b3b569fe28c65`.
+- Three visible failures are explained by stale assertions. Two earlier failures were omitted by the supplied report and remain unclassified.
+- **Validation pending:** user must rerun against current `main`; no Go execution was possible through the repository editing connector.
+
 ## Increment 4937 — mixed `.notdef` and Unicode text extraction (2026-12-27)
 
 - Added `TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs` as a complete EPS-to-PDF/SVG regression.
