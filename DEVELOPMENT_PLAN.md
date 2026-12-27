@@ -1,3 +1,13 @@
+## Increment 4805 — enforce Encoding-to-ToUnicode glyph consistency (2026-12-27)
+
+- [x] Validate every emitted ToUnicode sequence against the Unicode sequence resolved from the exact glyph name at the same one-byte Encoding slot.
+- [x] Verify the legacy first-scalar map agrees with the sequence map, including multi-scalar glyphs.
+- [x] Reject extraction entries for unknown glyph names, missing Encoding slots, mismatched sequences, or mismatched first scalars before PDF resources are returned.
+- [x] Add regressions for valid `f_f_i` / `uni00660069` mappings and malformed sequence, scalar, and glyph-name associations.
+- [ ] Run focused font mapping tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing on the preceding revision; this new consistency guard and its tests have not yet been executed.
+- **Rationale:** A structurally valid ToUnicode CMap can still disagree with the font's serialized Encoding Differences. Enforcing the same glyph-name-to-Unicode resolution at serialization time prevents silent copy/search corruption.
+
 ## Increment 4804 — bind PDF ToUnicode streams to their allocated CMap payloads (2026-12-27)
 
 - [x] After validating a font's ToUnicode stream dictionary and declared boundary, compare the exact uncompressed payload bytes with the CMap bytes allocated for that font.
