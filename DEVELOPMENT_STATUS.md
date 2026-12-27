@@ -6617,3 +6617,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - A new 33-failure run showed the SVG text matrix still inverted the fourth coefficient. With `TextOperation.Matrix` mapping glyph space to device space, the SVG glyph-space Y flip changes the third coefficient only: serialize `[A, B, -C, D]`. This fixes the MakeFont CTM and sheared-font expected signs while preserving the reflected/sheared array-show basis.
 - Zero-advance Unicode spacing exposed ordinary floating-point accumulation noise in an origin (`16.003999999999998`). The origin formatter now rounds to nine decimals when the difference is within a scale-aware `1e-12` tolerance, but falls back to shortest exact formatting for meaningful sub-nanounit values. Existing precision regression tests for values around `4e-10` remain intended to guard this distinction.
 - Production change: `9092dabe46b5fdad4d7d0fb94b3c54da09222f2f`. Full Go test suite was not run in this environment; validation remains pending.
+
+
+## 2026-12-28 — Restore SVG text basis signs and pin origin normalization
+
+- The latest failure output shows the SVG basis conversion must negate the second and fourth stored coefficients as well as the third: serialize `[A, -B, -C, -D]`. This restores the established glyph-space Y basis expected by both MakeFont CTM fixtures and the reflected/sheared text cases; the prior `[A, B, -C, D]` was incorrect.
+- Kept the scale-aware nine-decimal text-origin normalization and added direct regression assertions for `16.003999999999998 -> 16.004000000` and for preserving a meaningful `0.0000000004` offset. The SVG writer uses this formatter for each independently positioned glyph run.
+- Production change: `30bf22bd242db3d565b0d8a3feed5d2b133ae24c`. Regression test change: `95efededbcd95265ac7089fe35da2015b0b8cfb3`. Full Go suite has not been executed here; verification remains pending.
