@@ -4896,6 +4896,7 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 			b.SetBytes(int64(pageCount * width * height * 4))
 			b.ResetTimer()
 			pdfBytes := 0
+			imageXObjects, softMaskXObjects := 0, 0
 			for iteration := 0; iteration < b.N; iteration++ {
 				pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
 				if err != nil {
@@ -4905,8 +4906,12 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 					b.Fatal("raster PDF builder returned an empty document")
 				}
 				pdfBytes = len(pdf)
+				imageXObjects = bytes.Count(pdf, []byte("/Subtype /Image"))
+				softMaskXObjects = bytes.Count(pdf, []byte("/ColorSpace /DeviceGray"))
 			}
 			b.ReportMetric(float64(pdfBytes), "PDF-B/op")
+			b.ReportMetric(float64(imageXObjects), "Image-XObjects/op")
+			b.ReportMetric(float64(softMaskXObjects), "SoftMask-XObjects/op")
 		})
 	}
 }
