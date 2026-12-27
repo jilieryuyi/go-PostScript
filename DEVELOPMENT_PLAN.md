@@ -1,10 +1,19 @@
+## Increment 4808 — strengthen PDF resource dictionary regressions (2026-12-27)
+
+- [x] Verify a nested `/Font` key inside an unrelated custom resource value is not counted as a page-level `/Font` category.
+- [x] Verify duplicate top-level `/Font` categories are rejected.
+- [x] Verify duplicate resource names inside a `/Font` dictionary are rejected.
+- [ ] Run the focused resource-object validation test and full Go suite on this exact revision.
+- **Status: REGRESSIONS ADDED / VALIDATION PENDING.**
+- **Rationale:** Resource dictionary parsing must distinguish top-level categories from nested values and must reject ambiguous duplicate keys/names rather than silently accepting a last-write-wins interpretation.
+
 ## Increment 4807 — correct PDF resource dictionary parsing and isolate fixtures (2026-12-27)
 
 - [x] Re-wrap the resource dictionary fragment returned by `extractPDFDictionary` before top-level resource category counting and parsing.
 - [x] Keep the general resource-object type fixture focused on Font object typing without claiming a ToUnicode allocation it does not need to test.
 - [x] Keep ToUnicode payload identity coverage in the soft-mask diagnostics fixture, with a matching `/Font` page resource entry and expected `cmap` payload.
-- [ ] Re-run the two reported resource validation tests and the full Go suite on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported font-resource count failure exposed a parsing boundary issue; this revision also separates the generic object-type fixture from the dedicated CMap payload regression.
+- [x] Re-run the two reported resource validation tests and the full Go suite on this exact revision; user confirmed `go test ./... -json -timeout=300s` passes.
+- **Status: IMPLEMENTED / FULL SUITE PASS CONFIRMED.**
 
 ## Increment 4806 — repair PDF resource-validation fixtures (2026-12-27)
 
