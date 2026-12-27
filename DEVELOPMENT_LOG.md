@@ -18258,3 +18258,11 @@ The initial inventory note overstated the object package production-file count. 
 
 - Added a positive regression with encoded slash, percent, square brackets, parentheses, and braces inside one PDF name. This verifies that escaped delimiter bytes are consumed as name data and do not disturb reference scanning.
 - User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4826). This new regression, formatting, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4828: decode escaped PDF dictionary names
+
+- Added PDF name decoding for hexadecimal `#xx` escapes and applied it to top-level dictionary key counting and lookup, structural name-value comparisons, and `/Length` lookup.
+- Replaced raw `/Key` substring searches with syntax-aware name-token scanning, preserving top-level filtering and avoiding false matches inside nested values, strings, and comments.
+- Added a page-tree regression with escaped `Type`, `Pages`, `Kids`, and `Count` names.
+- User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4827). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
