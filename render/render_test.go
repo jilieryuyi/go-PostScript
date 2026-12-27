@@ -11033,6 +11033,22 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("nested resource dictionary with an unterminated array was accepted")
 	}
 
+	invalidResourceHexString, invalidResourceHexStringOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom <G1>",
+	)
+	if err := validatePDFResourceObjectTypes(invalidResourceHexString, invalidResourceHexStringOffsets, resources, len(invalidResourceHexString)); err == nil {
+		t.Fatal("page resource dictionary with a non-hexadecimal string was accepted")
+	}
+
+	unterminatedResourceHexString, unterminatedResourceHexStringOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom <1A",
+	)
+	if err := validatePDFResourceObjectTypes(unterminatedResourceHexString, unterminatedResourceHexStringOffsets, resources, len(unterminatedResourceHexString)); err == nil {
+		t.Fatal("page resource dictionary with an unterminated hexadecimal string was accepted")
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
