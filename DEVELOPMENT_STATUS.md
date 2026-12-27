@@ -5142,3 +5142,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Replaced the separate dictionary depth loop in pdfContentTokens with the shared scanner, keeping nested arrays/dictionaries, comments, literal strings, and hexadecimal strings opaque.
 - Added regressions for valid nested dictionary values, mismatched array/dictionary closers, and an unterminated dictionary; malformed operands must not expose trailing resource-like tokens.
 - Validation is pending on the exact commit: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./....
+
+
+## 2026-12-27 — PDF inline-image payload token isolation (Increment 4849)
+
+- User reports the complete `go test ./... -json -timeout=300s` suite passes on main at `8f2408ac78a3ab63b5ff62ce690ce873c06e42d6`; this is recorded as user-reported validation of that exact pre-Increment-4849 baseline.
+- Added BI/ID/EI inline-image recognition to the PDF content tokenizer. Inline-image dictionary trivia and strings are skipped while locating ID; binary payload is treated as opaque until a boundary-valid EI marker.
+- Added tests for resource/operator-like payload bytes, non-terminating EI-prefixed sequences, and unterminated inline images.
+- Increment 4849 source/tests/docs are committed separately; validation of the new commit remains pending: gofmt, focused tests, full go test ./... -json -timeout=300s, and go vet ./....
+- Limitation: EI marker matching in arbitrary binary data is necessarily heuristic unless the inline image's filter and encoded length are decoded.
