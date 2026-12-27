@@ -6256,3 +6256,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `c5e497aa191a68007b5c08093fd1e40516b343ba`, validating Increment 5075's duplicate font metadata cases.
 - Increment 5076 adds a duplicate top-level `/Type` key case to the same font dictionary validator regression. The duplicate `/Type /Font` values are identical; the test ensures dictionary-key ambiguity is rejected independently of value conflicts.
 - Test commit: `f48815e45dbf0e4bc95c18e31d72ea6c8e03100a`. Exact-revision Go test execution remains pending.
+
+
+## 2026-12-28 — Increment 5076 validation and conversion-fidelity reprioritization
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `a85ed8553e68a02fc452d385db293746bf0dfe5a`, validating Increment 5076's duplicate top-level font `/Type` key regression.
+- The duplicate-key test now covers `/Type`, `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`, with identical duplicate values.
+- Increment 5077 reprioritizes work away from adjacent PDF dictionary-key tests and back toward an observable PS/EPS conversion fidelity improvement, grounded in the documented PARTIAL backend boundaries.
