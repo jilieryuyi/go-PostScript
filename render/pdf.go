@@ -6197,7 +6197,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	// Tokenize the page stream once and share the immutable token slice across
 	// resource validators. This keeps the single-page serializer aligned with
 	// the multi-page path and avoids three full scans/allocations per PDF page.
-		tokens, err := pdfContentTokensContext(nil, content)
+	tokens, err := pdfContentTokensContext(nil, content)
 	if err != nil {
 		return nil, err
 	}
