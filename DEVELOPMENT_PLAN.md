@@ -33029,3 +33029,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] The user confirmed `go test ./... -json -timeout=300s` passed on HEAD `b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`.
 - [ ] Run `go vet ./...` on this exact revision.
 - **Status: API-CONSISTENCY REGRESSION COMMITTED / FULL SUITE USER-REPORTED PASS; VET NOT REPORTED.** No production behavior was changed; this adds direct coverage of the scalar-versus-sequence API contract.
+
+
+## Increment 4923 — decode UTF-16 uni glyph names through scalar API
+
+- [x] Extract the shared Adobe `uniXXXX` UTF-16 decoder so scalar and sequence APIs use identical surrogate validation.
+- [x] Allow `GlyphNameUnicode` to return a scalar when a multi-code-unit `uni` name decodes to exactly one Unicode scalar (for example, `uniD83DDE00` → U+1F600).
+- [x] Keep multi-scalar `uni` names rejected by the scalar API while preserving them in `GlyphNameUnicodeSequence`.
+- [x] Add suffixed supplementary-scalar coverage and malformed/unpaired-surrogate rejection checks for both APIs.
+- [ ] Run gofmt, focused glyph-name tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PRODUCTION FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The user reported `GlyphNameUnicode("uniD83DDE00")` failing on starting HEAD `b4a5794eef74a2423a67274cf2d8764b57aef82d`; this revision addresses the demonstrated scalar/sequence API inconsistency.
