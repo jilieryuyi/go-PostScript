@@ -1,3 +1,14 @@
+## Increment 4941 — zero-advance glyphs with text-spacing operators
+
+- Added a table-driven SVG integration test for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using `A` + U+0301 + `B`.
+- The assertions verify the combining glyph remains extractable and that each operator's explicit displacement is applied independently of the glyph's zero AFM advance.
+- The test checks all three SVG text origins, including horizontal and vertical displacement cases.
+- **Validation pending on this exact revision.** User-reported full-suite success applies to the preceding Increment 4940 revision.
+
+## Increment 4940 validation update
+
+- User reports `go test ./... -json -timeout=300s` passed after the three-glyph combining-position regression was committed. This is user-reported validation for Increment 4940, not for the newer Increment 4941 test.
+
 ## Increment 4940 — combining sequence positioning
 
 - Expanded the zero-advance Unicode integration regression from a single custom glyph to `A` + U+0301 + `B`.
