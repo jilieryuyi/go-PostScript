@@ -18793,3 +18793,10 @@ The initial inventory note overstated the object package production-file count. 
 - The test compares a baseline `AB` raster with `ACB` where byte C maps to the combining glyph, requiring matching bounds and changed RGBA pixels.
 - Test-only change in the existing `render/render_test.go`; no production code changed.
 - Validation of this exact revision is pending. The user-reported full-suite pass applies to Increment 4955.
+
+## 2026-12-28 — Increment 4957: rasterize decomposed Unicode glyph sequences
+
+- Added `rasterCombiningMarkMask` for common combining accents and `rasterGlyphPresentation` to resolve supported base-plus-mark Unicode sequences to a base bitmap plus accent ink.
+- Updated `graphics.State.drawTextRun` to use the resolved presentation without changing the source glyph name, encoding, or AFM advance.
+- Added `TestRasterDecomposedGlyphNamesPaintBaseAndCombiningMark`, comparing `uni00410301` against plain `A` and the question-mark fallback and checking identical text advance to `A`.
+- The change is committed directly to `main`. Exact-revision gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending because the GitHub editing connector does not provide Go execution.
