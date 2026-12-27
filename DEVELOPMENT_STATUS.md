@@ -5515,3 +5515,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a focused CMap regression for U+0000, U+D7FF, U+E000, U+FFFF, U+10000, and U+10FFFF.
 - Added rejection assertions for negative rune values, both surrogate endpoints, and U+110000.
 - The new test is committed but has not been executed on this revision; no post-change test pass is claimed.
+
+
+## Increment 4919 — full Unicode scalar glyph-name regression
+
+- Added coverage for the scalar `uXXXXX` glyph-name convention across BMP and supplementary-plane boundaries, including the maximum Unicode scalar.
+- Verified suffix and underscore-composition behavior, plus rejection of surrogate, out-of-range, malformed, and undersized names.
+- The user-reported full-suite pass applies to starting HEAD `a4a5556d015c4631fa16e4c8810ecb541c4c4de3`; validation of this increment is pending.
