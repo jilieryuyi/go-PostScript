@@ -1,3 +1,10 @@
+## Increment 5104 — derive RGB-only expectations from canonical color conversion
+
+- [x] Remove the hard-coded disputed green-channel expectation from the RGB-only sample regression.
+- [x] Derive every expected RGB triplet directly from `color.NRGBAModel.Convert`, covering the full non-zero-origin image rectangle.
+- [ ] Run `go test ./render -run '^TestPDFRasterRGBSamplesContextOmitsAlphaPlane$' -count=1` and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TEST FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5103 — correct RGB-only unpremultiplication fixture
 
 - [x] Reconcile the RGB-only test's expected bytes with the established PDF unpremultiplication algorithm and Go's `color.NRGBAModel.Convert` behavior.
