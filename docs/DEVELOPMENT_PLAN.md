@@ -1,3 +1,14 @@
+## Increment 4938 — add currency and fraction raster glyphs (2026-12-27)
+
+- [x] Add dedicated compact masks for cent, sterling, yen, generic currency, florin, fraction slash, and per-thousand glyphs.
+- [x] Resolve each glyph name to a readable base bitmap code while preserving the original StandardEncoding glyph name for text/vector output.
+- [x] Add regression coverage for exact masks, raster code selection, actual `Show()` pixel output, and preservation of source Encoding metadata.
+- [x] Verify positive AFM advances for Courier, Helvetica, and Times Roman families; add explicit face-specific width assertions for Courier, Helvetica, Helvetica-Bold, Times-Roman, and Times-Bold.
+- [x] Update PNG/JPEG capability documentation.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports the parent revision (Increment 4937) passed the full `go test ./... -json -timeout=300s` suite; this editing connection has not executed Go tests on Increment 4938.
+- **Rationale:** These StandardEncoding glyphs already have face-specific AFM metrics but previously rasterized as generic Unicode placeholders. Dedicated masks improve recognition while keeping metric lookup independent of the bitmap fallback and preserving source glyph identity.
+
 ## Increment 4937 — extend raster coverage for StandardEncoding punctuation and symbols (2026-12-27)
 
 - [x] Add dedicated compact masks for centered dot, single/double guillemets, dagger, and double dagger.
