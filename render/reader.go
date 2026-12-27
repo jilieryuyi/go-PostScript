@@ -1,6 +1,7 @@
 package render
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image/color"
@@ -34,6 +35,14 @@ func readDocument(reader io.Reader, options Options) ([]byte, error) {
 			}
 		}
 		n, err := reader.Read(buffer)
+		// A reader may unblock because its context was canceled while Read was
+		// in progress. Check again before accepting bytes or treating EOF as a
+		// successful completion, including the final read.
+		if options.Context != nil {
+			if contextErr := options.Context.Err(); contextErr != nil {
+				return nil, contextErr
+			}
+		}
 		if n > 0 {
 			emptyReads = 0
 			if options.MaxInputBytes > 0 &&
