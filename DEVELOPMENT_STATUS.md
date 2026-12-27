@@ -5159,3 +5159,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated inline-image dictionary scanning so only a top-level bare ID token starts binary data; nested arrays and dictionaries are consumed as balanced composite operands.
 - Added a regression with fake ID/EI markers and resource-like bytes inside a nested array value.
 - Validation of Increment 4850 remains pending on its exact commit; no new test result is claimed.
+
+
+## 2026-12-27 — inline-image name/operator boundary correction (Increment 4851)
+
+- User reports `go test ./... -json -timeout=300s` passes on main at `7a31dffb2b5918d8278c6b02868387e4b3b1a157`; this validates the pre-Increment-4851 baseline only.
+- Inline-image dictionary scanning now consumes slash-prefixed PDF names as complete tokens and requires whitespace before the bare ID operator.
+- Added a regression for a /ID name followed by a fake EI and resource-like bytes; the actual data marker must remain authoritative.
+- Validation of Increment 4851 remains pending on its exact revision.
