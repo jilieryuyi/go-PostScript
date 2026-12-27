@@ -781,3 +781,12 @@ This implementation is bounded to the engine's existing single-byte font encodin
 | `glyphshow` | 2 | Text / Font | implemented | Accepts a glyph name and renders that glyph independent of the active Encoding vector. The implementation routes the name through a temporary private one-byte encoding, restores the selected font unchanged, and retains the glyph identity in the recorded text operation. VM accepts name/literal-name operands and consumes only on success. | Run focused and full tests on exact HEAD; verify unsupported glyph behavior and backend-specific extraction for broader font sets. |
 
 This implementation is bounded by the renderer's existing Core 14 metrics and raster/vector glyph repertoire; it does not add arbitrary font-program loading.
+
+
+## Increment 4968 — `charpath`
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+|---|---|---|---|---|---|
+| `charpath` | 1 | Text / Path | partial | Accepts `string bool`, appends closed vector contours for supported glyphs in the current compact 5x7 raster repertoire, applies the current CTM and FontMatrix, and advances the text position using Core 14 AFM widths. VM validates both operands and consumes them only after successful path construction. | Native Type 1/Type 3 glyph outlines, full stroke-flag semantics, zero-advance mark outlines, and unsupported bitmap glyph faces remain unsupported. Run focused and full tests on exact HEAD. |
+
+`charpath` contours are a vectorization of approximate bitmap cells; they must not be treated as source-font-quality outlines.
