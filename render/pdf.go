@@ -2729,6 +2729,12 @@ func pdfObjectReferenceExtentsContext(ctx context.Context, offsets []int, limit 
 // sortPDFObjectExtentsContext sorts extents in place using an in-place heap sort.
 // Unlike sort.Slice, this implementation can stop promptly when the caller cancels.
 func sortPDFObjectExtentsContext(ctx context.Context, objects []pdfObjectExtent) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
+
 	comparisons := 0
 	less := func(left, right int) (bool, error) {
 		comparisons++
@@ -2780,6 +2786,11 @@ func sortPDFObjectExtentsContext(ctx context.Context, objects []pdfObjectExtent)
 	for end := len(objects) - 1; end > 0; end-- {
 		objects[0], objects[end] = objects[end], objects[0]
 		if err := siftDown(0, end); err != nil {
+			return err
+		}
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
 	}
