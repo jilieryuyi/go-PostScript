@@ -1,9 +1,17 @@
+## Increment 5050 — preserve errors from the final SVG PNG base64 flush
+
+- [x] Construct a PNG fixture whose encoded length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Inject a destination failure only when the base64 encoder flushes that final quantum, after the PNG encoder itself has completed.
+- [x] Assert the original writer error is returned, only the accepted data-URI prefix is retained, and the closing quote is not emitted.
+- [ ] Run the focused final-base64-flush regression and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: SVG FINAL BASE64-FLUSH ERROR REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5049 — reject short writes inside SVG embedded-PNG streams
 
 - [x] Add a writer that accepts the SVG data-URI prefix and only a bounded portion of the subsequent base64 payload, then reports a short write with no explicit error.
 - [x] Verify the streaming PNG/base64 path surfaces `io.ErrShortWrite`, retains exactly the accepted bytes, and does not append a closing quote to the incomplete data URI.
-- [ ] Run the focused midstream short-write regression and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: SVG MIDSTREAM SHORT-WRITE REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG short-write regression was committed.
+- **Status: SVG MIDSTREAM SHORT-WRITE REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5048 — preserve SVG embedded-PNG destination errors
 
