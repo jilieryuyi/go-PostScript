@@ -333,6 +333,44 @@ func TestRunEnforcesConfiguredMaxPixelsAcrossOutputBackends(t *testing.T) {
 	}
 }
 
+func TestRunEnforcesConfiguredMaxPagesAcrossOutputBackends(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "multi-page.ps")
+	source := `%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill showpage
+`
+	if err := os.WriteFile(input, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			output := filepath.Join(dir, "limited."+format)
+			var stdout, stderr bytes.Buffer
+			err := run([]string{"-o", output, "-format", format, "-max-pages", "2", input},
+				strings.NewReader(""), &stdout, &stderr)
+			if err == nil || !strings.Contains(strings.ToLower(err.Error()), "page count") {
+				t.Fatalf("run() error = %v, want page-limit error; stderr = %q", err, stderr.String())
+			}
+			if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+				t.Fatalf("output exists after page-limit rejection: %v", statErr)
+			}
+		})
+	}
+}
+
+func TestRunRejectsNegativeMaxPages(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	err := run([]string{"-o", "unused.png", "-max-pages", "-1", "-"},
+		strings.NewReader(""), &stdout, &stderr)
+	if err == nil || !strings.Contains(err.Error(), "cannot be negative") {
+		t.Fatalf("run() error = %v, want negative page-limit error", err)
+	}
+}
+
 func TestRunRejectsNegativeMaxPixels(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	err := run([]string{"-o", "unused.png", "-max-pixels", "-1", "-"}, strings.NewReader(""), &stdout, &stderr)
