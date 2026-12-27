@@ -7027,6 +7027,63 @@ func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 1 {
 		t.Fatalf("DeviceGray objects = %d; want exactly one shared soft-mask object", got)
 	}
+	// Confirm both page-local image references resolve to distinct RGB
+	// objects that point at the same canonical soft-mask object. Counting one
+	// DeviceGray stream alone would not detect a dangling or cross-wired /SMask.
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d XObject %s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	softMaskObject := func(imageObjectNumber int) int {
+		t.Helper()
+		body := objectBody(imageObjectNumber)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no /SMask: %s", imageObjectNumber, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil {
+			t.Fatalf("parse image object %d /SMask reference: %v", imageObjectNumber, err)
+		}
+		return number
+	}
+	firstImage := imageObject(3, "Im1")
+	secondImage := imageObject(5, "Im2")
+	if firstImage == secondImage {
+		t.Fatalf("distinct RGB payloads unexpectedly share image object %d", firstImage)
+	}
+	firstMask := softMaskObject(firstImage)
+	secondMask := softMaskObject(secondImage)
+	if firstMask != secondMask {
+		t.Fatalf("distinct images reference soft-mask objects %d and %d; want one shared object", firstMask, secondMask)
+	}
+	if !strings.Contains(objectBody(firstMask), "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft-mask object %d is not DeviceGray: %s", firstMask, objectBody(firstMask))
+	}
 	masks := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
 	if len(masks) != 1 || !bytes.Equal(masks[0], alpha) {
 		t.Fatalf("shared soft-mask samples = %v; want %v", masks, alpha)
