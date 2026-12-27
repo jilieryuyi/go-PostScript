@@ -1,3 +1,11 @@
+## Increment 5032 — validate inline-image scalar values
+
+- [x] Accept PDF numeric scalar values and the PDF keywords `true`, `false`, and `null` in inline-image value positions.
+- [x] Reject arbitrary bare words as inline-image dictionary values instead of treating malformed tokens as valid objects.
+- [x] Add a regression for an invalid bare scalar while preserving the existing name, string, and composite-value handling.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `f722c27` revision.
+
 ## Increment 5031 — validate inline-image dictionary key/value pairs
 
 - [x] Track whether the inline-image dictionary scanner expects a key or a value.
