@@ -30716,19 +30716,40 @@ func TestPDFContextWriterPreservesPartialWriteErrors(t *testing.T) {
 }
 
 func TestPDFContextWriterRejectsInvalidWriteCounts(t *testing.T) {
-	for _, invalidCount := range []int{-1, pdfContextWriteChunkSize + 1} {
-		t.Run(strconv.Itoa(invalidCount), func(t *testing.T) {
+	tests := []struct {
+		name  string
+		count int
+	}{
+		{name: "negative", count: -1},
+		{name: "larger than input", count: pdfContextWriteChunkSize + 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
 			writer := pdfContextWriterFunc(func([]byte) (int, error) {
-				return invalidCount, nil
+				return tt.count, nil
 			})
 			written, err := (pdfContextWriter{writer: writer}).Write(bytes.Repeat([]byte("p"), pdfContextWriteChunkSize))
-			if err == nil {
-				t.Fatal("PDF context writer error = nil; want invalid write count error")
+			if !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("PDF context writer error = %v; want io.ErrShortWrite", err)
 			}
 			if written != 0 {
 				t.Fatalf("PDF context writer reported %d bytes; want 0", written)
 			}
 		})
+	}
+}
+
+func TestPDFContextWriterRejectsShortWriteWithoutError(t *testing.T) {
+	writer := pdfContextWriterFunc(func(data []byte) (int, error) {
+		return len(data) - 1, nil
+	})
+	payload := []byte("short PDF write")
+	written, err := (pdfContextWriter{writer: writer}).Write(payload)
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("PDF context writer error = %v; want io.ErrShortWrite", err)
+	}
+	if written != len(payload)-1 {
+		t.Fatalf("PDF context writer reported %d bytes; want %d", written, len(payload)-1)
 	}
 }
 
