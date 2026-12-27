@@ -1,7 +1,6 @@
 package render
 
 import (
-	"context"
 	"image/color"
 	"errors"
 	"fmt"
