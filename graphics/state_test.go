@@ -7122,6 +7122,85 @@ func TestZapfDingbatsAFMOnlyGlyphsRemainVectorTextWithoutRasterBitmap(t *testing
 	}
 }
 
+// TestZapfDingbatsCompleteEncodingPreservesRasterAndVectorContract checks
+// every defined built-in Dingbats code: raster output must not substitute a
+// question mark, while vector events and face-specific advances remain intact.
+func TestZapfDingbatsCompleteEncodingPreservesRasterAndVectorContract(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("ZapfDingbats", Matrix{A: 0.01, D: -0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+
+	data := make([]byte, 0, 256)
+	expectedNames := make([]string, 0, 256)
+	for code := 0; code < 256; code++ {
+		name, ok := font.GlyphName(byte(code))
+		if !ok || name == ".notdef" {
+			continue
+		}
+		sequence, mapped := GlyphNameUnicodeSequenceForFont("ZapfDingbats", name)
+		if !mapped || len(sequence) != 1 {
+			t.Fatalf("ZapfDingbats code 0x%02X glyph %q has no single-scalar Unicode mapping", code, name)
+		}
+		data = append(data, byte(code))
+		expectedNames = append(expectedNames, name)
+	}
+	if len(data) == 0 {
+		t.Fatal("built-in ZapfDingbats encoding has no defined glyphs")
+	}
+	if err := state.MoveTo(2, 12); err != nil {
+		t.Fatal(err)
+	}
+	wantAdvance, err := font.StringWidth(data)
+	if err != nil {
+		t.Fatalf("measure complete ZapfDingbats encoding: %v", err)
+	}
+	if err := state.Show(data); err != nil {
+		t.Fatalf("show complete ZapfDingbats encoding: %v", err)
+	}
+	position, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantPosition := Point{X: 2 + wantAdvance.X, Y: 12 + wantAdvance.Y}
+	if math.Abs(position.X-wantPosition.X) > 1e-9 || math.Abs(position.Y-wantPosition.Y) > 1e-9 {
+		t.Fatalf("complete ZapfDingbats text position = %+v; want %+v", position, wantPosition)
+	}
+
+	operations := state.TextOperations()
+	if len(operations) != len(data) {
+		t.Fatalf("complete ZapfDingbats text operation count = %d; want %d", len(operations), len(data))
+	}
+	for index, operation := range operations {
+		code := data[index]
+		if operation.Text != string([]byte{code}) || operation.FontName != "ZapfDingbats" {
+			t.Errorf("operation %d = %+v; want original byte 0x%02X in ZapfDingbats", index, operation, code)
+		}
+		if got := operation.Encoding[code]; got != expectedNames[index] {
+			t.Errorf("operation %d Encoding[0x%02X] = %q; want %q", index, code, got, expectedNames[index])
+		}
+	}
+
+	for y := 0; y < surface.RGBA().Bounds().Dy(); y++ {
+		for x := 0; x < surface.RGBA().Bounds().Dx(); x++ {
+			if pixel := surface.RGBA().RGBAAt(x, y); pixel.A != 0 {
+				t.Fatalf("AFM-only Dingbats rasterized a substitute pixel at (%d,%d): %+v", x, y, pixel)
+			}
+		}
+	}
+}
+
 func TestShowPreservesUnknownEncodedGlyphForVectorBackends(t *testing.T) {
 	surface, err := raster.NewSurface(32, 16)
 	if err != nil {
