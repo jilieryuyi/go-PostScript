@@ -1,3 +1,12 @@
+## Increment 5034 — preserve operator-like values in inline-image dictionaries
+
+- [x] Reproduce the reported failure in `TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator`: the inline-image dictionary contains bare `EI` and `Do` values that must remain opaque until the real `ID` data separator.
+- [x] Accept the operator-like `EI` and `Do` spellings only in dictionary value positions; continue rejecting arbitrary bare values such as `bogus` and bare tokens in key positions.
+- [x] Preserve the existing escaped-name handling so `/I#44` decodes to the name `ID` without starting image data.
+- [x] Keep the existing regression test and malformed-dictionary cases as coverage for both acceptance and fail-closed behavior.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** GitHub source was updated directly on `main`; this environment did not execute the Go test suite.
+
 ## Increment 5033 — cover valid inline-image scalar values
 
 - [x] Add a positive regression covering numeric, boolean, and null inline-image dictionary values together.
