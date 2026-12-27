@@ -35423,7 +35423,7 @@ func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 40
 /Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont
-1.5 0.25 -0.5 2 7 9 concat
+[1.5 0.25 -0.5 2 7 9] concat
 8 24 moveto (Hi) show
 %%EOF
 `)
@@ -35461,7 +35461,7 @@ func TestRenderRotatedMakeFontTextPreservesRasterGeometryAcrossPNGAndJPEG(t *tes
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 100
 /Helvetica findfont [14 0 0 14 0 0] makefont setfont
-0.70710678 0.70710678 -0.70710678 0.70710678 40 10 concat
+[0.70710678 0.70710678 -0.70710678 0.70710678 40 10] concat
 10 20 moveto (HI) show
 %%EOF
 `)
@@ -35542,8 +35542,8 @@ func TestRenderMirroredMakeFontTextMirrorsRasterGlyphPixels(t *testing.T) {
 		return decoded
 	}
 
-	normal := render("1 0 0 1 20 20")
-	mirrored := render("-1 0 0 1 80 20")
+	normal := render("[1 0 0 1 20 20]")
+	mirrored := render("[-1 0 0 1 80 20]")
 	inkBounds := func(img image.Image) image.Rectangle {
 		bounds := img.Bounds()
 		minX, minY := bounds.Max.X, bounds.Max.Y
