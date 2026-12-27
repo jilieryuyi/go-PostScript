@@ -27949,6 +27949,68 @@ func (w partialSVGWriter) Write(data []byte) (int, error) {
 	return w.target.Write(data)
 }
 
+func TestSVGOutputBudgetWriterStopsAfterContextCancellationDuringPartialWrites(t *testing.T) {
+	for _, method := range []string{"Write", "WriteString"} {
+		t.Run(method, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			target := &cancelAfterPartialSVGWriter{cancel: cancel, maxChunk: 2}
+			budget := &svgOutputBudgetWriter{ctx: ctx, writer: target, limit: 6}
+			writer := &svgOutputWriter{writer: budget}
+
+			var n int
+			var err error
+			if method == "WriteString" {
+				n, err = writer.WriteString("abcdef")
+			} else {
+				n, err = writer.Write([]byte("abcdef"))
+			}
+			if n != 2 || !errors.Is(err, context.Canceled) {
+				t.Fatalf("%s() = (%d, %v); want (2, context.Canceled)", method, n, err)
+			}
+			if got := target.target.String(); got != "ab" {
+				t.Fatalf("accepted bytes = %q; want partial prefix %q", got, "ab")
+			}
+			if target.calls != 1 {
+				t.Fatalf("underlying writer calls = %d; want 1 after cancellation", target.calls)
+			}
+
+			if method == "WriteString" {
+				if _, retryErr := writer.WriteString("z"); !errors.Is(retryErr, context.Canceled) {
+					t.Fatalf("subsequent WriteString() error = %v; want sticky context.Canceled", retryErr)
+				}
+			} else if _, retryErr := writer.Write([]byte("z")); !errors.Is(retryErr, context.Canceled) {
+				t.Fatalf("subsequent Write() error = %v; want sticky context.Canceled", retryErr)
+			}
+			if target.calls != 1 {
+				t.Fatalf("underlying writer called %d times after sticky cancellation; want 1", target.calls)
+			}
+		})
+	}
+}
+
+type cancelAfterPartialSVGWriter struct {
+	cancel context.CancelFunc
+	maxChunk int
+	calls int
+	target bytes.Buffer
+}
+
+func (w *cancelAfterPartialSVGWriter) Write(data []byte) (int, error) {
+	w.calls++
+	if len(data) > w.maxChunk { data = data[:w.maxChunk] }
+	n, err := w.target.Write(data)
+	w.cancel()
+	return n, err
+}
+
+func (w *cancelAfterPartialSVGWriter) WriteString(value string) (int, error) {
+	w.calls++
+	if len(value) > w.maxChunk { value = value[:w.maxChunk] }
+	n, err := w.target.WriteString(value)
+	w.cancel()
+	return n, err
+}
+
 func TestSVGOutputWriterRejectsInvalidWriteCounts(t *testing.T) {
 	for _, count := range []int{-1, 2} {
 		t.Run(fmt.Sprintf("Write/count_%d", count), func(t *testing.T) {
