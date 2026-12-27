@@ -1,3 +1,9 @@
+## Increment 5051 — final SVG PNG base64 flush short-write regression
+
+- Added a targeted writer regression that accepts the SVG data-URI prefix and all complete base64 output, then returns a short write with no explicit error when `base64.Encoder.Close` flushes the buffered final quantum.
+- The test verifies `io.ErrShortWrite`, exact partial-output accounting, and that an incomplete data URI is not closed with a quote.
+- The user reported `go test ./... -json -timeout=300s` passing on the parent revision `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`. The new test has not been run on the current revision; exact-HEAD validation remains pending.
+
 ## Increment 4988 — consolidate SVG context and output-budget writer (2026-12-28)
 
 - Changed `RenderSVG` to pass `svgOutputBudgetWriter` directly to SVG serialization rather than nesting it behind `svgContextWriter`.
