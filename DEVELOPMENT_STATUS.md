@@ -1,3 +1,14 @@
+## Increment 4979
+
+- Added CLI flag `-max-input-bytes` to cap buffered input from both named files and stdin; the default zero value remains unlimited for backward compatibility.
+- The bounded reader stores at most the configured number of bytes and probes one additional byte to detect overflow before parsing or creating output files.
+- Added focused CLI test cases for exact boundaries and both input sources. The implementation and tests are committed; this environment has not executed Go tests or gofmt on this revision.
+
+## Increment 4978 validation update
+
+- User reports `go test ./... -json -timeout=300s` passed after synchronizing to main revision `bd0020b8dda01d4819304d0492b2bdcce412052d`.
+- This is user-reported full-suite validation for that revision. Focused contour tests, gofmt, and go vet have not been independently run here.
+
 ## Increment 4978
 
 - Corrected stale contour assertions: charpath now checks for closed merged glyph boundaries rather than one rectangle per ink cell; blank glyph masks are excluded from the non-empty contour requirement.
