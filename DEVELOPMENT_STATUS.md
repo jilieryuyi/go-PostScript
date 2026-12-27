@@ -1,3 +1,9 @@
+## Increment 5053
+
+- Hardened `svgContextWriter.Write` and `WriteString` against invalid underlying writer byte counts. Negative/oversized counts and short writes with nil errors now return `io.ErrShortWrite` rather than leaking invalid `io.Writer` results into SVG/base64 serialization.
+- Added table-driven tests for both byte and string writer paths.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passed on parent HEAD `0f8f120d1b196a5f75c3e47cbac5e0a9abd8f335`. Current changes have not been executed in a Go environment.
+
 ## Increment 5052
 
 - Added `TestSVGPNGDataURIContextStopsAfterFinalBase64Flush` to cover cancellation triggered by the destination immediately after it accepts the complete base64 payload flushed by encoder close.
