@@ -764,10 +764,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			continue
 		}
 		if content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
-			// These closers cannot appear at the top level of an inline-image
-			// dictionary. Treat malformed dictionary syntax as opaque rather
-			// than searching onward for an ID marker in attacker-controlled data.
-			return len(content), nil
+			return index, fmt.Errorf("unexpected top-level delimiter in inline-image dictionary: %w", ErrInvalidOptions)
 		}
 		tokenStart := index
 		for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
@@ -810,7 +807,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			return len(content), fmt.Errorf("unterminated inline-image data: %w", ErrInvalidOptions)
 		}
 	}
-	return len(content), nil
+	return len(content), fmt.Errorf("inline-image dictionary ended before its ID operator: %w", ErrInvalidOptions)
 }
 
 func skipPDFInlineImage(content []byte, start int) int {
