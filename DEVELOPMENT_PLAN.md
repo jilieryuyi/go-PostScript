@@ -1,3 +1,10 @@
+## Increment 5131 — makefont source-font immutability
+
+- [x] Keep the original font dictionary on the operand stack while producing a transformed font with `makefont`.
+- [x] Read both dictionaries' FontMatrix values after transformation and assert the source remains unchanged.
+- [ ] Run focused VM font tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5130 — PostScript makefont operator
 
 - [x] Register the standard `makefont` operator and compose an arbitrary affine matrix on the left of the source font's FontMatrix (matrix × FontMatrix).
