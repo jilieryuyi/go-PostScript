@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -34,8 +35,17 @@ func newPDFPageImageSampleSet() *pdfPageImageSampleSet {
 // RGB data can therefore be shared when images have different alpha masks;
 // page-local resource names and object numbers remain untouched.
 func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
+	_ = set.sharePageContext(nil, page)
+}
+
+// sharePageContext canonicalizes page sample planes while bounding cancellation
+// latency during large sample hashes and byte comparisons.
+func (set *pdfPageImageSampleSet) sharePageContext(ctx context.Context, page *pdfVectorPage) error {
 	if set == nil || page == nil {
-		return
+		return nil
+	}
+	if err := pdfSamplePlaneContextError(ctx); err != nil {
+		return err
 	}
 	if set.rgbPlanes == nil {
 		set.rgbPlanes = make(map[[32]byte][]pdfImageSamplePlaneReference)
@@ -47,21 +57,28 @@ func (set *pdfPageImageSampleSet) sharePage(page *pdfVectorPage) {
 		set.alphaPlanes = make(map[[32]byte][]pdfImageSamplePlaneReference)
 	}
 	for imageIndex := range page.images {
+		if err := pdfSamplePlaneContextError(ctx); err != nil {
+			return err
+		}
 		image := &page.images[imageIndex]
+		var err error
 		if image.ColorSpace == graphics.ImageColorSpaceGray {
-			image.Gray, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(
-				set.grayPlanes, image.Width, image.Height, image.Gray,
+			image.Gray, image.sampleDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+				ctx, set.grayPlanes, image.Width, image.Height, image.Gray,
 			)
 		} else {
-			image.RGB, image.sampleDigest = sharePDFImageSamplePlaneWithDigest(
-				set.rgbPlanes, image.Width, image.Height, image.RGB,
+			image.RGB, image.sampleDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+				ctx, set.rgbPlanes, image.Width, image.Height, image.RGB,
 			)
 		}
-		image.Alpha, image.alphaDigest = sharePDFImageSamplePlaneWithDigest(
-			set.alphaPlanes, image.Width, image.Height, image.Alpha,
+		if err != nil { return err }
+		image.Alpha, image.alphaDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+			ctx, set.alphaPlanes, image.Width, image.Height, image.Alpha,
 		)
+		if err != nil { return err }
 		image.sampleDigestsValid = true
 	}
+	return nil
 }
 
 func sharePDFImageSamplePlane(index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) []byte {
@@ -72,20 +89,63 @@ func sharePDFImageSamplePlane(index map[[32]byte][]pdfImageSamplePlaneReference,
 // sharePDFImageSamplePlaneWithDigest returns the canonical sample slice and
 // its content digest so PDF object deduplication can reuse the hashing work.
 func sharePDFImageSamplePlaneWithDigest(index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) ([]byte, [32]byte) {
-	if len(samples) == 0 {
-		return samples, sha256.Sum256(samples)
+	shared, digest, _ := sharePDFImageSamplePlaneWithDigestContext(nil, index, width, height, samples)
+	return shared, digest
+}
+
+const pdfSamplePlaneChunkSize = 32 * 1024
+
+func pdfSamplePlaneContextError(ctx context.Context) error {
+	if ctx == nil { return nil }
+	return ctx.Err()
+}
+
+func pdfSamplePlaneDigestContext(ctx context.Context, samples []byte) ([32]byte, error) {
+	hasher := sha256.New()
+	for offset := 0; offset < len(samples); {
+		if err := pdfSamplePlaneContextError(ctx); err != nil { return [32]byte{}, err }
+		end := offset + pdfSamplePlaneChunkSize
+		if end > len(samples) { end = len(samples) }
+		_, _ = hasher.Write(samples[offset:end])
+		offset = end
 	}
-	sampleDigest := sha256.Sum256(samples)
+	var digest [32]byte
+	copy(digest[:], hasher.Sum(nil))
+	return digest, nil
+}
+
+func pdfSamplePlanesEqualContext(ctx context.Context, left, right []byte) (bool, error) {
+	if len(left) != len(right) { return false, nil }
+	for offset := 0; offset < len(left); {
+		if err := pdfSamplePlaneContextError(ctx); err != nil { return false, err }
+		end := offset + pdfSamplePlaneChunkSize
+		if end > len(left) { end = len(left) }
+		if !bytes.Equal(left[offset:end], right[offset:end]) { return false, nil }
+		offset = end
+	}
+	return true, nil
+}
+
+// sharePDFImageSamplePlaneWithDigestContext returns the canonical sample slice
+// and digest, checking cancellation at bounded intervals during hashing and
+// collision verification.
+func sharePDFImageSamplePlaneWithDigestContext(ctx context.Context, index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) ([]byte, [32]byte, error) {
+	if err := pdfSamplePlaneContextError(ctx); err != nil { return nil, [32]byte{}, err }
+	sampleDigest, err := pdfSamplePlaneDigestContext(ctx, samples)
+	if err != nil { return nil, [32]byte{}, err }
+	if len(samples) == 0 { return samples, sampleDigest, nil }
 	digest := pdfImageResourceDigestParts(width, height, false, sampleDigest, [32]byte{})
 	for _, existing := range index[digest] {
-		if existing.width == width && existing.height == height && bytes.Equal(existing.samples, samples) {
-			return existing.samples, sampleDigest
-		}
+		if err := pdfSamplePlaneContextError(ctx); err != nil { return nil, [32]byte{}, err }
+		if existing.width != width || existing.height != height { continue }
+		equal, compareErr := pdfSamplePlanesEqualContext(ctx, existing.samples, samples)
+		if compareErr != nil { return nil, [32]byte{}, compareErr }
+		if equal { return existing.samples, sampleDigest, nil }
 	}
 	index[digest] = append(index[digest], pdfImageSamplePlaneReference{
 		width: width, height: height, samples: samples,
 	})
-	return samples, sampleDigest
+	return samples, sampleDigest, nil
 }
 
 // release drops the temporary lookup indexes after page collection. Page image
