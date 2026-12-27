@@ -32595,3 +32595,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add a deterministic large-path cancellation regression.
 - [ ] Run gofmt, focused SVG path/cancellation tests, full Go suite, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4885 — cancellable SVG image resource preparation
+
+- [x] Make SVG PNG data-URI encoding observe cancellation during encoder writes.
+- [x] Make image clip-path coordinate copying and flipping cancellable.
+- [x] Add deterministic regressions for both paths.
+- [ ] Run gofmt, focused SVG cancellation tests, full Go suite, and `go vet ./...` on this exact HEAD.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
