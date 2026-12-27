@@ -1,11 +1,21 @@
+## Increment 4991 — abort PDF zlib finalization on cancellation or sample errors
+
+- [x] Stop calling `zlib.Writer.Close` after the sample callback has failed; finalizing a failed stream could flush buffered compressed bytes after cancellation or an output error.
+- [x] Route compressed bytes through the context-aware PDF writer so cancellation is checked during zlib finalization as well as sample delivery.
+- [x] Add regressions for cancellation returned by the sample callback and cancellation immediately before successful callback return / compressor close.
+- [x] Assert that neither failure path appends compressed bytes after the PDF stream dictionary prefix.
+- [ ] Run gofmt, focused PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision, before Increment 4991.
+
 ## Increment 4990 — stop SVG partial writes promptly on context cancellation
 
 - [x] Add focused regressions for both `io.Writer` and `io.StringWriter` paths where the underlying writer accepts partial progress and cancels the render context.
 - [x] Verify the renderer preserves the accepted prefix, returns the partial byte count with `context.Canceled`, and does not issue another underlying write.
 - [x] Verify cancellation remains sticky for subsequent writes through the SVG output writer.
 - [x] Keep the coverage in the existing render test file.
-- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST COMMITTED / EXECUTION PENDING.** The GitHub editing environment has no Go execution facility; no test pass is claimed.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt, focused SVG tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
 
 ## Increment 4989 — exercise partial io.StringWriter writes under SVG output budgets
 
