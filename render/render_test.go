@@ -29607,3 +29607,34 @@ func TestPDFNameEquals(t *testing.T) {
 		})
 	}
 }
+
+func TestPDFToUnicodeCMapSequencesHandlesChunkingAndSupplementaryRunes(t *testing.T) {
+	mapping := make(map[byte][]rune, 103)
+	for code := 0; code <= 100; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code%26)}
+	}
+	mapping[0] = []rune{0x1F600}
+	mapping[1] = []rune{'f', 'f', 'i'}
+	mapping[255] = []rune{0xD800} // Invalid scalar values must be omitted.
+	mapping[254] = nil
+
+	got := string(pdfToUnicodeCMapSequences(mapping))
+	if count := strings.Count(got, "beginbfchar"); count != 2 {
+		t.Fatalf("beginbfchar sections = %d, want 2 for 101 valid mappings", count)
+	}
+	if !strings.Contains(got, "100 beginbfchar\n") || !strings.Contains(got, "1 beginbfchar\n") {
+		t.Fatalf("CMap did not split mappings into bounded 100-entry sections: %s", got)
+	}
+	if !strings.Contains(got, "<00> <D83DDE00>\n") {
+		t.Fatalf("supplementary-plane rune was not encoded as a UTF-16 surrogate pair: %s", got)
+	}
+	if !strings.Contains(got, "<01> <006600660069>\n") {
+		t.Fatalf("multi-rune glyph sequence was not encoded in UTF-16BE: %s", got)
+	}
+	if strings.Contains(got, "<FF> ") || strings.Contains(got, "<FE> ") {
+		t.Fatal("invalid or empty Unicode mapping was emitted")
+	}
+	if strings.Index(got, "<00> ") > strings.Index(got, "<01> ") {
+		t.Fatal("CMap source codes are not emitted in ascending order")
+	}
+}
