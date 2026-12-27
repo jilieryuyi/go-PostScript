@@ -29922,6 +29922,79 @@ dup 66 /uni0301 put pop
 	}
 }
 
+
+func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
+	tests := []struct {
+		name string
+		show string
+		want []string
+	}{
+		{
+			name: "ashow",
+			show: "1 0 (ABC) ashow",
+			want: []string{" 5 15)", " 14.004 15)", " 15.004 15)"},
+		},
+		{
+			name: "widthshow",
+			show: "1 0 66 (ABC) widthshow",
+			want: []string{" 5 15)", " 13.004 15)", " 14.004 15)"},
+		},
+		{
+			name: "xshow",
+			show: "(ABC) [1 2 3] xshow",
+			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
+		},
+		{
+			name: "yshow",
+			show: "(ABC) [1 2 3] yshow",
+			want: []string{" 5 15)", " 13.004 16)", " 13.004 18)"},
+		},
+		{
+			name: "xyshow",
+			show: "(ABC) [1 0 2 0 3 0] xyshow",
+			want: []string{" 5 15)", " 14.004 15)", " 16.004 15)"},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n" +
+				"/Helvetica findfont dup /Encoding get dup 66 /uni0301 put pop " +
+				"12 scalefont setfont 5 15 moveto " + test.show + "\n%%EOF\n")
+			var output bytes.Buffer
+			if _, err := RenderSVG(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderSVG zero-advance glyph with %s: %v", test.name, err)
+			}
+			var document struct {
+				Group struct {
+					Text []struct {
+						Transform string `xml:"transform,attr"`
+						Content string `xml:",chardata"`
+					} `xml:"text"`
+				} `xml:"g"`
+			}
+			if err := xml.Unmarshal(output.Bytes(), &document); err != nil {
+				t.Fatalf("decode SVG for %s: %v", test.name, err)
+			}
+			if len(document.Group.Text) != 3 {
+				t.Fatalf("%s produced %d text operations; want A, combining mark, B: %s",
+					test.name, len(document.Group.Text), output.String())
+			}
+			wantText := []string{"A", "\\u0301", "B"}
+			for i := range wantText {
+				if document.Group.Text[i].Content != wantText[i] {
+					t.Errorf("%s text operation %d = %q; want %q",
+						test.name, i, document.Group.Text[i].Content, wantText[i])
+				}
+				if !strings.Contains(document.Group.Text[i].Transform, test.want[i]) {
+					t.Errorf("%s text operation %d transform = %q; want origin containing %q",
+						test.name, i, document.Group.Text[i].Transform, test.want[i])
+				}
+			}
+		})
+	}
+}
+
 func TestRenderMixedSupplementaryCombiningGlyphSequenceAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 120 40
