@@ -2852,9 +2852,15 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
-			} else if len(image.Alpha) != 0 {
-				return fmt.Errorf("image object %d has %d alpha samples but no soft-mask object: %w",
-					image.ObjectNumber, len(image.Alpha), ErrInvalidOptions)
+			} else {
+				if len(image.Alpha) != 0 {
+					return fmt.Errorf("image object %d has %d alpha samples but no soft-mask object: %w",
+						image.ObjectNumber, len(image.Alpha), ErrInvalidOptions)
+				}
+				if softMaskKeys := countPDFDictionaryKeys(body, "SMask"); softMaskKeys != 0 {
+					return fmt.Errorf("image object %d has %d unexpected /SMask keys without a canonical soft-mask object: %w",
+						image.ObjectNumber, softMaskKeys, ErrInvalidOptions)
+				}
 			}
 		}
 	}
