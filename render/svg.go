@@ -308,13 +308,13 @@ func writeSVGPNGDataURI(output io.Writer, pixels image.Image) error {
 	return writeSVGString(output, `"`)
 }
 
-func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
+func svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) (float64, float64, string, error) {
 	if !finite(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0 ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
-		return nil, ErrInvalidOptions
+		return 0, 0, "", ErrInvalidOptions
 	}
 	// Paint events use the shared device grid, while SVG's viewport follows
 	// the same page-local output dimensions as raster/PNG/JPEG rendering.
@@ -330,42 +330,27 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 	if !finite(width, height, outputScaleX, outputScaleY, transformScaleX, transformScaleY, translateX, translateY) ||
 		width <= 0 || height <= 0 || outputScaleX <= 0 || outputScaleY <= 0 ||
 		transformScaleX <= 0 || transformScaleY <= 0 {
-		return nil, ErrInvalidOptions
+		return 0, 0, "", ErrInvalidOptions
 	}
 	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
 		transform += fmt.Sprintf(" scale(%s %s)", svgFormatPageScale(transformScaleX), svgFormatPageScale(transformScaleY))
+	}
+	return width, height, transform, nil
+}
+
+func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) ([]byte, error) {
+	width, height, transform, err := svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds, pageBounds)
+	if err != nil {
+		return nil, err
 	}
 	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
 
 func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scaleX, scaleY, clipHeight, viewportWidth, viewportHeight float64, deviceBounds, pageBounds document.Box) error {
-	if !finite(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
-		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0 ||
-		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
-		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
-		return ErrInvalidOptions
-	}
-	// Paint events use the shared device grid, while SVG's viewport follows
-	// the same page-local output dimensions as raster/PNG/JPEG rendering.
-	// Scale device coordinates directly into that viewport so explicit
-	// non-uniform sizing (for example 16x8 from an 8x8 page) is preserved.
-	width, height := viewportWidth, viewportHeight
-	outputScaleX := width / pageBounds.Width()
-	outputScaleY := height / pageBounds.Height()
-	transformScaleX := outputScaleX / scaleX
-	transformScaleY := outputScaleY / scaleY
-	translateX := (deviceBounds.LLX - pageBounds.LLX) * outputScaleX
-	translateY := (pageBounds.URY - deviceBounds.URY) * outputScaleY
-	if !finite(width, height, outputScaleX, outputScaleY, transformScaleX, transformScaleY, translateX, translateY) ||
-		width <= 0 || height <= 0 || outputScaleX <= 0 || outputScaleY <= 0 ||
-		transformScaleX <= 0 || transformScaleY <= 0 {
-		return ErrInvalidOptions
-	}
-	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
-	if transformScaleX != 1 || transformScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%s %s)", svgFormatPageScale(transformScaleX), svgFormatPageScale(transformScaleY))
+	width, height, transform, err := svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds, pageBounds)
+	if err != nil {
+		return err
 	}
 	return writeSVGDocumentWithViewport(writer, events, width, height, transform, clipHeight)
 }
