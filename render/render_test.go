@@ -29590,6 +29590,13 @@ func TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding(t *testing.
 	if firstFont != secondFont {
 		t.Fatalf("equivalent StandardEncoding fonts use objects %d and %d; want one shared object", firstFont, secondFont)
 	}
+	fontBody := objectBody(firstFont)
+	if !strings.Contains(fontBody, "/Encoding") {
+		t.Fatalf("shared font object %d has no serialized Encoding: %s", firstFont, fontBody)
+	}
+	if got := strings.Count(fontBody, "/Type /Font"); got != 1 {
+		t.Fatalf("shared font object %d has %d font dictionary types; want 1", firstFont, got)
+	}
 	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
 		t.Fatalf("font object definitions = %d; want 1", got)
 	}
