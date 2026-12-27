@@ -5731,3 +5731,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Standalone combining marks no longer occupy the base glyph's nominal 0..1000 em box. Above marks use an expanded region above the cap-height; cedilla/ogonek marks use a region below the baseline. This prevents accents from being hidden by the base glyph's own pixels.
 - Added cell-center raster painting so thin one-row marks remain visible at small point sizes even when area sampling misses their subpixel height.
 - The new revision is committed, but the reported graphics/render regressions have not yet been confirmed passing. Full-suite, formatting, vet, and CI validation remain pending.
+
+### Increment 4963 follow-up
+
+- Tightened the expanded mark bounding-box corner calculation and kept pixel clipping checks independent of the imported `image` package name. This follow-up is included in commit `f7ce2dd`.
+- CI for the corrective commit has not reported a run yet; compilation and tests remain unverified.
