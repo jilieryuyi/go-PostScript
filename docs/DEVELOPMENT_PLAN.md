@@ -1,3 +1,13 @@
+## Increment 4904 — bind PDF BaseFont names to canonical font resources
+
+- [x] Retain the expected BaseFont name in each page-local font reference.
+- [x] Decode the serialized PDF name and compare it byte-for-byte with the canonical font resource name.
+- [x] Reject a syntactically valid but semantically substituted BaseFont (for example, /Courier where /Helvetica was allocated).
+- [x] Extend the PDF resource validator regression fixture with a same-length BaseFont substitution.
+- [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing immediately before this increment; the new exact-name check has not yet been run in this environment.
+- **Rationale:** Increment 4903 verified that /BaseFont was a valid non-empty PDF name, but did not prove that it named the font resource allocated to the page. A structurally valid substitution could silently change glyph selection. Keep the expected canonical name alongside the resource reference and validate the serialized name against it, including PDF name escape decoding.
+
 ## Increment 4903 — validate serialized PDF Type1 font dictionaries
 
 - [x] Require exactly one top-level `/Type` entry with value `/Font`.
@@ -5,7 +15,7 @@
 - [x] Require exactly one top-level `/BaseFont` entry whose value is a non-empty, syntactically valid PDF name (including valid hexadecimal escapes).
 - [x] Add regressions for an unsupported font subtype and a non-name `/BaseFont` value.
 - [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing before this increment; the new font-dictionary checks have not yet been run in this environment.
+- **Status: IMPLEMENTED / FULL TEST SUITE USER-REPORTED PASS.** The user reports go test ./... -json -timeout=300s passes on this increment; no separate gofmt or go vet result is claimed.
 - **Rationale:** Resource validation previously checked only the font's `/Type` and optional `/ToUnicode`. A malformed or unsupported `/Subtype`, or a non-name `/BaseFont`, could pass the writer's structural validation even though this backend serializes simple Type1 font dictionaries. Validate the complete identifying fields before accepting the resource.
 
 ## Increment 4902 — bound PDF reference-graph traversal memory
