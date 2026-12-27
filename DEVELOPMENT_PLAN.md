@@ -1,3 +1,12 @@
+## Increment 4980 — expose raster pixel budgets in the CLI
+
+- [x] Add `-max-pixels` and pass the configured positive limit through to the shared render options for PNG, JPEG, SVG, and PDF execution.
+- [x] Reject negative pixel limits before opening or parsing input; zero preserves the renderer's established default pixel ceiling.
+- [x] Add CLI regressions proving an undersized pixel budget rejects a 20×20 render before creating the output, and that negative values are rejected.
+- [x] Document the option and include it in the CLI example.
+- [ ] Run `gofmt`, focused `cmd/gops` tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSIONS COMMITTED / VALIDATION PENDING.** The GitHub editing connector does not execute the Go toolchain.
+
 ## Increment 4979 — expose bounded input buffering in the CLI
 
 - [x] Add `-max-input-bytes` to cap PS/EPS input read from either a named file or stdin; zero preserves the existing unlimited default.
