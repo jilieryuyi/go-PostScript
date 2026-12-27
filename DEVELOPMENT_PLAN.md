@@ -1,11 +1,19 @@
+## Increment 5060 — reduce retained references in PDF font sharing indexes
+
+- [x] Remove redundant ToUnicode byte-slice fields from shared-font index entries; compare via the canonical serialized font object.
+- [x] Store the canonical font-object number in ToUnicode dedup entries instead of a second payload slice header; resolve bytes through `fontObjects` for collision-safe comparisons.
+- [x] Preserve exact payload comparison and digest-collision behavior while reducing per-entry metadata.
+- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: COMPACT FONT INDEX REFERENCES COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5059 — make PDF font ToUnicode digest generation cancellable
 
 - [x] Replace the uninterruptible `sha256.Sum256` of font ToUnicode payloads with a 32 KiB chunked Context-aware digest.
 - [x] Check cancellation before, during, and after digest generation.
 - [x] Propagate digest cancellation with operation-specific error context before font resource indexing.
 - [x] Add regression coverage for cancellation during a multi-chunk digest and digest equivalence with SHA-256.
-- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: CANCELLABLE FONT DIGEST GENERATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`; that result validates Increment 5058, not these new changes.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `1b8ba0c64ab4a4bf0238b936249bf5de1e0dc902`.
+- **Status: CANCELLABLE FONT DIGEST GENERATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5058 — make PDF font and ToUnicode deduplication cancellable
 
