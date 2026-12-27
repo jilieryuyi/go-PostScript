@@ -7936,3 +7936,35 @@ func TestCurrentHSBColorReturnsNormalizedFillColor(t *testing.T) {
 	}
 }
 
+
+func TestCurrentRGBColorAndGrayReflectFillColor(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	tests := []struct {
+		name string
+		r, g, b float64
+		wantGray float64
+	}{
+		{name:"red",r:1,wantGray:0.3},
+		{name:"green",g:1,wantGray:0.59},
+		{name:"blue",b:1,wantGray:0.11},
+		{name:"gray",r:128.0/255,g:128.0/255,b:128.0/255,wantGray:128.0/255},
+	}
+	for _, test := range tests {
+		t.Run(test.name,func(t *testing.T) {
+			if err:=state.SetRGB(test.r,test.g,test.b); err!=nil {t.Fatal(err)}
+			r,g,b:=state.CurrentRGBColor()
+			if math.Abs(r-test.r)>1e-12 || math.Abs(g-test.g)>1e-12 || math.Abs(b-test.b)>1e-12 {
+				t.Fatalf("CurrentRGBColor() = (%g,%g,%g), want (%g,%g,%g)",r,g,b,test.r,test.g,test.b)
+			}
+			if gray:=state.CurrentGray(); math.Abs(gray-test.wantGray)>1e-12 {
+				t.Fatalf("CurrentGray() = %g, want %g",gray,test.wantGray)
+			}
+		})
+	}
+	var nilState *State
+	if r,g,b:=nilState.CurrentRGBColor(); r!=0 || g!=0 || b!=0 {t.Fatalf("nil RGB = (%g,%g,%g)",r,g,b)}
+	if got:=nilState.CurrentGray(); got!=0 {t.Fatalf("nil gray = %g, want 0",got)}
+}
