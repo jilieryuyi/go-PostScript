@@ -18991,3 +18991,12 @@ The initial inventory note overstated the object package production-file count. 
 - The oracle independently enumerates each occupied cell's exposed directed sides and compares the exact edge set with all returned contour segments. It detects edge omissions, duplicates, reversals, and invented edges, while also requiring each contour to close.
 - This supplements the registered-glyph edge-count checks and the explicit ring/hole and mirrored diagonal-contact tests.
 - Go tests, gofmt, and vet are not available through the GitHub file-editing connector; validation remains pending.
+
+
+## 2026-12-28 — Increment 4976: fix diagonal pairing and all-glyph assertion
+
+- Investigated the reported > and x cases: their 7 and 9 occupied cells respectively have no orthogonally adjacent pairs, so 28 and 36 exposed edges are geometrically correct. Removed the invalid strict-less-than-four-edges-per-cell expectation and replaced it with the exact exposed-boundary formula accounting for shared orthogonal sides.
+- Investigated the NW/SE two-cell contour failure: the previous orientation-specific right-turn preference joined the two diagonal cells. Both diagonal orientations require left-turn pairing to preserve each cell's incoming/outgoing boundary edges.
+- Kept the exhaustive 512-mask exact directed-edge regression as an independent topology guard.
+- Local model-side simulation of the production traversal over all 512 masks found no edge-set, duplicate-edge, or closure mismatches after the left-turn correction. This is not a substitute for running the Go test suite.
+- **Validation pending:** gofmt, focused Go tests, full go test ./... -json -timeout=300s, and go vet ./... have not been run.
