@@ -33442,3 +33442,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add graphics and VM integration tests for `ABA`, including both glyph origins and final text position, plus VM operand preservation on type errors.
 - [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXECUTION PENDING.**
+
+
+### Increment 4966 validation update
+
+- [x] User reported `go test ./... -json -timeout=300s` passed on the exact pre-4967 main revision `d24e1520e984bf0917ad6cd0f425eff62d2cfb3c`.
+- [ ] Run focused tests, full suite, gofmt, and vet again after subsequent code changes.
+
+## Increment 4967 — implement PostScript `glyphshow`
+
+- [x] Add `graphics.State.GlyphShow` to render one glyph by PostScript glyph name without depending on the selected font's existing Encoding vector.
+- [x] Preserve the selected font's original encoding after the operation; retain the glyph name in the text operation's private one-byte encoding so SVG/PDF backends can resolve the intended glyph.
+- [x] Register VM `glyphshow`, accept name/literal-name operands, and consume the operand only after successful rendering.
+- [x] Add graphics and VM tests for raster equivalence with `show`, glyph identity retention, encoding isolation, and type-error operand preservation.
+- [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
