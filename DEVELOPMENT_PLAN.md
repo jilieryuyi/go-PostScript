@@ -1040,5 +1040,14 @@
 
 - [x] Normalize a caller-supplied JPEG background to an opaque color before compositing; preserve its straight RGB channels even when its Color alpha is below 255.
 - [x] Add raster regression coverage for fully transparent, partially transparent, and fully opaque foreground pixels over a translucent background color.
-- [ ] Run the focused raster JPEG regression and `go test ./... -json -timeout=300s` on the exact revision containing this change.
-- **Status: FIX AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `25b81ed542efd02168c3791afc5ebd557e1e5a10`, before this background-compositing change.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `e156e825855cdcb3f3fdb6567ed5a10ee99ef0a2`, which contains this background-compositing fix and regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5091 — compare alpha preservation and JPEG flattening
+
+- [x] Add a shared raster fixture with fully transparent, half-transparent, and opaque source pixels.
+- [x] Verify PNG round-trips alpha and premultiplied storage correctly, including zero RGB for fully transparent pixels.
+- [x] Verify JPEG output is fully opaque and composites each alpha level over the default white backdrop within a lossy-encoding tolerance.
+- [ ] Run the focused raster alpha regression and `go test ./... -json -timeout=300s` on the exact revision containing these assertions.
+- **Status: CROSS-FORMAT ALPHA REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `e156e825855cdcb3f3fdb6567ed5a10ee99ef0a2`, before this comparison test.
