@@ -28311,6 +28311,25 @@ func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testi
 	}
 }
 
+func TestPDFObjectExtentsContextCancelsDuringLargeOffsetScan(t *testing.T) {
+	const objectCount = 512
+	offsets := make([]int, objectCount+1)
+	for number := 1; number <= objectCount; number++ {
+		offsets[number] = number
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	objects, err := pdfObjectExtentsContext(ctx, offsets, objectCount+1)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfObjectExtentsContext error = %v, want context.Canceled", err)
+	}
+	if objects != nil {
+		t.Fatalf("canceled extent scan returned %d objects, want nil", len(objects))
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation during offset collection", ctx.checks)
+	}
+}
+
 func TestSortedPDFFontNamesContextCancelsDuringLargeScan(t *testing.T) {
 	fonts := make(map[string]pdfFontResource, 128)
 	for index := 0; index < 128; index++ {
