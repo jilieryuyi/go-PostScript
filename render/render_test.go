@@ -28386,8 +28386,13 @@ func TestSortPDFObjectExtentsContextOrdersOffsetsInPlace(t *testing.T) {
 			for index, object := range objects {
 				got[index] = object.offset
 			}
-			if !reflect.DeepEqual(got, test.want) {
-				t.Fatalf("sorted offsets = %v, want %v", got, test.want)
+			if len(got) != len(test.want) {
+				t.Fatalf("sorted offsets = %v (len %d), want %v (len %d)", got, len(got), test.want, len(test.want))
+			}
+			for index := range got {
+				if got[index] != test.want[index] {
+					t.Fatalf("sorted offsets = %v, want %v", got, test.want)
+				}
 			}
 		})
 	}
