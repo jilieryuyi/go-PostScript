@@ -30517,3 +30517,32 @@ func TestZapfDingbatsEPSPreservesUnicodeInSVGAndPDF(t *testing.T) {
 		}
 	}
 }
+
+
+func TestNonDingbatsFontDoesNotUseZapfDingbatsUnicodeNames(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 30
+/Helvetica findfont dup /Encoding get dup 65 /a1 put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG custom Helvetica encoding: %v", err)
+	}
+	if strings.Contains(svg.String(), "✁") {
+		t.Errorf("Helvetica glyph a1 was incorrectly mapped using ZapfDingbats rules: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF custom Helvetica encoding: %v", err)
+	}
+	if strings.Contains(pdf.String(), "<41> <2701>") {
+		t.Errorf("Helvetica glyph a1 incorrectly received a ZapfDingbats ToUnicode mapping: %s", pdf.String())
+	}
+	if !strings.Contains(pdf.String(), "/BaseFont /Helvetica") {
+		t.Errorf("custom Helvetica base font was not preserved: %s", pdf.String())
+	}
+}
