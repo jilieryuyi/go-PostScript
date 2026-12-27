@@ -1,3 +1,9 @@
+## Increment 5055
+
+- Wrapped the destination of `zlib.NewWriter` in `pdfContextWriter` in `writeCompressedPDFStreamObjectContext`. Previously the sample input was context-checked, but compressed bytes emitted by zlib could write directly to the PDF output without checking cancellation between output chunks or during close-time flushes.
+- Added a deterministic 2 MiB sample regression. Its PDF destination cancels after the first compressed-output write; the test requires the next output operation to stop and the incomplete stream to omit its terminators.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passing on parent HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e`, verifying Increment 5054. Increment 5055 has not been executed in a Go environment.
+
 ## Increment 5054
 
 - `pdfContextWriter.Write` now wraps invalid negative/oversized destination counts with `io.ErrShortWrite`, preserving the diagnostic count details while enabling `errors.Is` classification.
