@@ -10863,3 +10863,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - This validation is attributed only to that parent revision. The subsequent Symbol/ZapfDingbats implementation and integration tests in Increment 4964 still require execution.
 
 - Follow-up work is to integrate the authoritative ZapfDingbats glyph-name/Unicode list and verify PDF ToUnicode plus SVG text extraction. No guessed mapping is acceptable.
+
+## 2026-12-27 — Increment 4965: retain font metric causes across VM classification
+
+- Investigated the two failures in `TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends`. The renderer and VM runtime wrappers already preserve error chains; the cause was lost earlier when graphics operators converted `ErrUnsupportedFontMetrics` into a PostScript `invalidfont` error using only its text.
+- Updated all five affected operator branches to wrap both the PostScript language error and the original graphics cause using multi-`%w` wrapping.
+- Added a VM-level regression proving callers can match both `ErrInvalidFont` and `graphics.ErrUnsupportedFontMetrics`, while failed `show` leaves operands and text operations unchanged.
+- The original render tests continue to assert `errors.Is` directly; no string matching or weakened assertions were introduced.
+- Full test execution for this revision remains pending.
