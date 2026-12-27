@@ -33642,3 +33642,75 @@ dup /Interpolate true put image
 		t.Fatal("PDF did not preserve interpolation intent for procedure-backed RGB image")
 	}
 }
+
+
+// TestRenderRotatedEPSImagePreservesRasterSamples verifies that a 90-degree
+// graphics-state rotation changes image placement without losing or blending
+// the source RGB samples. The rotated and unrotated pages have matching
+// dimensions and pixel histograms but must not have identical pixel layouts.
+func TestRenderRotatedEPSImagePreservesRasterSamples(t *testing.T) {
+	imageProgram := `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put image
+`
+	unrotated := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 2
+` + imageProgram + `%%EOF
+`)
+	rotated := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: -2 0 0 2
+90 rotate
+` + imageProgram + `%%EOF
+`)
+
+	render := func(name string, source []byte) *image.NRGBA {
+		t.Helper()
+		var output bytes.Buffer
+		if _, err := RenderPNG(source, &output, Options{Width: 2, Height: 2}); err != nil {
+			t.Fatalf("RenderPNG(%s image): %v", name, err)
+		}
+		decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+		if err != nil {
+			t.Fatalf("decode %s image PNG: %v", name, err)
+		}
+		result := image.NewNRGBA(decoded.Bounds())
+		for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+			for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+				result.Set(x, y, decoded.At(x, y))
+			}
+		}
+		return result
+	}
+
+	plainPixels := render("unrotated", unrotated)
+	rotatedPixels := render("rotated", rotated)
+	counts := func(pixels *image.NRGBA) map[color.NRGBA]int {
+		result := make(map[color.NRGBA]int)
+		for y := pixels.Bounds().Min.Y; y < pixels.Bounds().Max.Y; y++ {
+			for x := pixels.Bounds().Min.X; x < pixels.Bounds().Max.X; x++ {
+				result[pixels.NRGBAAt(x, y)]++
+			}
+		}
+		return result
+	}
+	plainCounts, rotatedCounts := counts(plainPixels), counts(rotatedPixels)
+	if len(plainCounts) != 4 || len(rotatedCounts) != 4 {
+		t.Fatalf("source RGB samples were lost: unrotated colors=%d rotated colors=%d", len(plainCounts), len(rotatedCounts))
+	}
+	for sample, count := range plainCounts {
+		if rotatedCounts[sample] != count {
+			t.Fatalf("rotated sample histogram differs for %+v: got %d, want %d", sample, rotatedCounts[sample], count)
+		}
+	}
+	layoutChanged := false
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if plainPixels.NRGBAAt(x, y) != rotatedPixels.NRGBAAt(x, y) {
+				layoutChanged = true
+			}
+		}
+	}
+	if !layoutChanged {
+		t.Fatal("90-degree graphics-state rotation did not change the raster image layout")
+	}
+}
