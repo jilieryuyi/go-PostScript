@@ -30252,3 +30252,43 @@ func TestRenderGradientAndSuchthatGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
 	}
 }
 
+
+func TestRenderSetRelationAndNablaGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 30
+/Helvetica findfont dup /Encoding get
+dup 65 /nabla put dup 66 /subset put dup 67 /superset put
+dup 68 /notsubset put dup 69 /notsuperset put
+dup 70 /subseteq put dup 71 /superseteq put pop
+12 scalefont setfont
+5 15 moveto (ABCDEFG) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with set-relation glyph names: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, expected := range []string{">∇</text>", ">⊂</text>", ">⊃</text>", ">⊄</text>", ">⊅</text>", ">⊆</text>", ">⊇</text>"} {
+		if !strings.Contains(svg, expected) {
+			t.Errorf("SVG output is missing mathematical glyph %q: %s", expected, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with set-relation glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /nabla /subset /superset /notsubset /notsuperset /subseteq /superseteq ]",
+		"<41> <2207>", "<42> <2282>", "<43> <2283>",
+		"<44> <2284>", "<45> <2285>", "<46> <2286>", "<47> <2287>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing set-relation Unicode mapping %q", expected)
+		}
+	}
+}
+
