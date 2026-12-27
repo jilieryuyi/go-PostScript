@@ -33730,9 +33730,20 @@ dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put image
 %%EOF
 `)
-	_, _, state, err := renderWithState(source, Options{Width: 12, Height: 8})
+	surface, _, state, err := renderWithState(source, Options{Width: 12, Height: 8})
 	if err != nil {
 		t.Fatalf("renderWithState sheared EPS image: %v", err)
+	}
+	painted := 0
+	for y := surface.RGBA().Bounds().Min.Y; y < surface.RGBA().Bounds().Max.Y; y++ {
+		for x := surface.RGBA().Bounds().Min.X; x < surface.RGBA().Bounds().Max.X; x++ {
+			if surface.RGBA().RGBAAt(x, y).A != 0 {
+				painted++
+			}
+		}
+	}
+	if painted == 0 {
+		t.Fatal("sheared image produced no raster coverage")
 	}
 	operations := state.ImageOperations()
 	if len(operations) != 1 {
