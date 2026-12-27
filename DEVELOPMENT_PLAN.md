@@ -1,3 +1,15 @@
+## Increment 4796 — release PDF resource deduplication indexes before serialization (2026-12-27)
+
+- [x] Release image digest lookup and collision maps after page resource discovery completes.
+- [x] Release soft-mask digest lookup/collision maps, shared-font digest buckets, shared-alpha lookup, and font-name scratch storage before allocating and populating the PDF output buffer.
+- [x] Preserve canonical font/image object maps and page-local resource references required by object serialization and validation.
+- [x] Keep caller-owned page records untouched; this change only drops local lookup-map references.
+- [ ] Run `gofmt -w render/pdf.go`.
+- [ ] Run focused PDF resource sharing, collision, and validation tests, then `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION COMMITTED / VALIDATION PENDING.** User reports the full test suite passed on the preceding HEAD before this resource-index lifetime change.
+- **Rationale:** Resource deduplication needs its digest maps only while assigning canonical object numbers. Keeping those maps and collision chains alive throughout PDF object serialization unnecessarily overlaps lookup structures with the final PDF output buffer. Drop only temporary indexes; retain canonical payload ownership and page references needed for correct output.
+
 ## Increment 4795 — remove temporary string allocations from PDF reference validation (2026-12-27)
 
 - [x] Add a byte-slice decimal integer parser for PDF indirect-reference object and generation tokens, including optional signs and machine-integer overflow checks.
