@@ -1,10 +1,19 @@
+## Increment 4844 — reject empty PDF dictionary keys after brace delimiters
+
+- [x] Close a validation gap in the special brace-boundary path: a following slash must begin a complete, non-empty, decodable PDF name key.
+- [x] Add opening- and closing-brace regressions proving a bare slash cannot terminate a valid font type value.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSIONS COMMITTED / VALIDATION PENDING.** User's full-suite pass applies to the preceding Increment 4843 revision, not these latest changes.
+- **Rationale:** Increment 4843's brace-specific continuation accepted any following slash without checking that it introduced a real key. This bypassed the non-empty-name protection used by the ordinary dictionary boundary path.
+
 ## Increment 4843 — validate adjacent brace-delimited PDF names
 
 - [x] Preserve the byte immediately following the final expected value before trivia scanning.
 - [x] Explicitly handle opening/closing brace delimiters adjacent to a PDF name, then require a legal continuation (next name key, dictionary close, or end of the fragment).
 - [x] Reject arbitrary scalar content after a brace delimiter rather than treating every delimiter as an unconditional successful boundary.
-- [ ] Run `gofmt`, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failure has not been rerun here; no test pass is claimed.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the Increment 4843 revision.
+- [ ] Run `gofmt`, focused `TestValidatePDFResourceObjectTypes`, and `go vet ./...` on the follow-up revision.
+- **Status: FULL SUITE USER-REPORTED PASS / FOLLOW-UP REGRESSION VALIDATION PENDING.** The empty-key-after-brace regression added in Increment 4844 has not yet been run.
 - **Rationale:** The prior generic boundary path still did not satisfy the brace regression in the user's run. This change validates the delimiter at the exact end of the matched value and checks the following structural token explicitly.
 
 ## Increment 4842 — preserve all PDF name delimiter boundaries
