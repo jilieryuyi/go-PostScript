@@ -32452,3 +32452,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing session cannot run the repository's Go toolchain against a local checkout; no formatting or test pass is claimed.
 - **Rationale:** Structural PDF validation already observes cancellation, but content tokenization could still spend an unbounded interval scanning inline-image bytes. The context-aware path bounds cancellation latency without changing the existing token interpretation or compatibility entry points.
+
+
+## Increment 4872 follow-up — compile-failure correction
+
+- Corrected the three undefined `ctx` identifiers in `buildPDFWithFontResourcesErr` by passing nil to context-aware validators. This preserves the context-free compatibility entry point; context-aware rendering still propagates its actual context.
+- Run gofmt, the focused PDF scanner tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the updated HEAD before considering Increment 4872 verified.
