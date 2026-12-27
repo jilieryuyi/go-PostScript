@@ -19000,3 +19000,10 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the exhaustive 512-mask exact directed-edge regression as an independent topology guard.
 - Local model-side simulation of the production traversal over all 512 masks found no edge-set, duplicate-edge, or closure mismatches after the left-turn correction. This is not a substitute for running the Go test suite.
 - **Validation pending:** gofmt, focused Go tests, full go test ./... -json -timeout=300s, and go vet ./... have not been run.
+
+## 2026-12-28 — Increment 4977: exhaustive signed contour area invariant
+
+- Extended the 512-mask 3×3 contour regression to sum signed shoelace areas and require the result to equal twice the number of occupied cells. This checks the net fill area across exterior loops, holes, and diagonal-only components.
+- Independently simulated the exact contour traversal and area invariant for all 512 masks; no mismatches were found.
+- The user's reported boundary-edge and NW/SE failures were compared against current main: the old assertion text is absent from current main, and the current left-turn traversal yields two loops for both diagonal orientations. The report therefore appears to come from a stale checkout or a different test revision.
+- **Validation pending:** no repository Go test, gofmt, or vet command was executed in this GitHub editing environment.
