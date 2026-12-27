@@ -6,7 +6,7 @@
 - [ ] Run focused SVG tests and vector-backend regressions on this exact revision.
 - [ ] Run `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: CODE AND REGRESSION COMMITTED / VALIDATION PENDING.** The user's reported full-suite pass applies to the previous revision only; no validation result is inferred for this increment.
-- **Rationale:** The initial precision fix covered path points, page translation, and image clip-height transforms, but remaining SVG geometry still used fixed nine- or six-decimal formatting. That could silently erase tiny scale/matrix components and narrow strokes or miter limits. The same compatibility-preserving formatter now handles these values while keeping established output where nine decimal places round-trip exactly.
+- **Rationale:** The initial precision fix covered path points, page translation, and image clip-height transforms, but remaining SVG geometry still used fixed nine- or six-decimal formatting. That could silently erase tiny scale/matrix components and narrow strokes or miter limits. The precision-aware formatter retains the original nine-decimal convention for matrices/scales and six-decimal convention for stroke dimensions whenever those strings round-trip exactly, falling back to a lossless decimal only when necessary.
 
 ## Increment 4855 — preserve sub-nanounit SVG geometry
 
