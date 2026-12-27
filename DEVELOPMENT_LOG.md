@@ -18819,3 +18819,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added raster-only overlay painting anchored to the preceding glyph cell. The helper uses the existing affine transform and clipping path, handles top-row mask sampling consistently with the regular glyph rasterizer, and does not alter the text cursor or vector text operation.
 - Added graphics-level tests for acute, diaeresis, and cedilla requiring visible pixel differences from plain `AB` and identical final text position.
 - Exact-revision formatting, focused tests, full suite, and vet remain pending; no successful test run is asserted.
+
+## 2026-12-28 — Increment 4961: record exact combining-mark anchors
+
+- Follow-up analysis of the repeated EPS-level failures found that standalone mark placement should not infer its anchor by subtracting a font-space advance from a later device-space cursor. `Show` now records the previous advancing glyph's device-space origin while validating the run and passes that origin directly to the raster overlay helper.
+- The raster helper still receives the previous glyph's AFM width for its cell geometry. This separates device-space placement from font-space dimensions and also provides a stable anchor for multiple consecutive marks.
+- The render-level failure report has not yet been re-run against this exact revision. No test success is claimed.
