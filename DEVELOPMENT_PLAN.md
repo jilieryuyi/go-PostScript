@@ -5111,3 +5111,11 @@
 - [x] Verify both mask objects are DeviceGray, only two mask XObjects are serialized, and each compressed alpha stream retains its exact samples.
 - [x] Project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`, which includes this three-page lifecycle regression.
 - **Status: COMPLETED (owner-reported exact-HEAD full-suite validation).**
+
+
+## Increment 5154 — align reflected/sheared array-show PDF assertions with canonical number formatting
+
+- [x] Confirm the reported xshow/yshow/xyshow PDF matrices contain the expected affine coefficients and glyph origins; the failures were caused by test expectations requiring trailing zeroes that `pdfFormatTextNumber` intentionally removes.
+- [x] Update only the three PDF expected strings to use the serializer's canonical compact coefficient representation while retaining the six-decimal glyph-origin assertions.
+- [ ] Run the focused reflected/sheared array-show regression and `go test ./... -json -timeout=300s` on the exact revision.
+- **Status: ASSERTION-FORMAT MISMATCH CORRECTED / GO TEST VALIDATION PENDING.** No production matrix or glyph-origin calculation was changed.
