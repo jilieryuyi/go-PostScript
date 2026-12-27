@@ -33552,6 +33552,45 @@ dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put image
 // ImageType 1 Interpolate flag survives a procedure-backed RGB source and an
 // affine enlargement in all four output backends. The raster assertions check
 // an actual blended pixel rather than merely checking that encoding succeeds.
+// TestRenderPDFKeepsMultiPageImagesWithDifferentInterpolationSeparate verifies
+// that identical image samples on separate pages are not merged when their
+// PostScript Interpolate flags differ.
+func TestRenderPDFKeepsMultiPageImagesWithDifferentInterpolationSeparate(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 1
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put
+dup /Interpolate false put image
+showpage
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put
+dup /Interpolate true put image
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page interpolation document: %v", err)
+	}
+	pdf := output.Bytes()
+	if info.Pages != 2 || bytes.Count(pdf, []byte("/Type /Page /Parent")) != 2 {
+		t.Fatalf("PDF page count = %d and page objects = %d; want two pages", info.Pages, bytes.Count(pdf, []byte("/Type /Page /Parent")))
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want distinct page resources for different interpolation flags", got)
+	}
+	if got := bytes.Count(pdf, []byte("/Interpolate true")); got != 1 {
+		t.Fatalf("PDF /Interpolate true count = %d; want only the second page image", got)
+	}
+	if !bytes.Contains(pdf, []byte("/Count 2")) {
+		t.Fatal("PDF page tree does not retain both image pages")
+	}
+}
+
 func TestRenderInterpolatedProcedureRGBImageAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 40 4
