@@ -5768,3 +5768,16 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Both displacement vectors are transformed by CTM. The implementation validates glyph availability and cumulative coordinates before painting and retains per-character text operations for all output backends.
 - Added graphics-level and interpreter-level regressions for `ABA`, expected character origins/final cursor, operand consumption, and operand preservation on type errors.
 - Exact-revision gofmt, focused tests, full test suite, and vet have not been executed in this GitHub editing session. The previous user-reported full-suite pass predates Increment 4966.
+
+
+## 2026-12-28 — Increment 4966 validation
+
+- The user reported `go test ./... -json -timeout=300s` passed on main revision `d24e1520e984bf0917ad6cd0f425eff62d2cfb3c`, which includes the `awidthshow` implementation and its regression tests.
+- This result predates Increment 4967 and does not validate the newer glyphshow changes.
+
+## 2026-12-28 — Increment 4967: PostScript `glyphshow`
+
+- Added `graphics.State.GlyphShow`, which temporarily uses a private one-byte Encoding to route the named glyph through the existing glyph-aware renderer, then restores the selected font unchanged.
+- Registered the VM `glyphshow` operator for name and literal-name operands. The operand is popped only after successful graphics execution.
+- Added tests for raster equivalence to `show`, preservation of the original font Encoding, glyph-name retention in display-list metadata, successful VM execution, and stack preservation on type errors.
+- Exact-revision formatting, focused tests, full suite, and vet remain pending; no result from the pre-4967 full-suite pass is attributed to these changes.
