@@ -1,3 +1,10 @@
+## Increment 5121 — gsave/grestore stroke-style restoration (2026-12-28)
+
+- Added an end-to-end EPS regression that mutates line width, line cap, line join, miter limit, dash pattern, and dash phase inside a saved graphics state, then strokes after restoration.
+- PNG pixels in the restored region are compared with an independently rendered base-state reference; SVG's final stroke path and PDF width/cap/join operators are also checked.
+- **Validation:** user reports the preceding full test suite passed; this increment's focused test, full suite, `gofmt`, and `go vet` have not been run in this environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5120 — gsave/grestore fill and stroke restoration (2026-12-28)
 
 - Extended the existing end-to-end EPS regression so the temporary blue paint is exercised as both a fill and a stroke, followed by red fill and stroke after `grestore`.
