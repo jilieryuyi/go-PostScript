@@ -18626,3 +18626,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a counting Reader regression proving invalid arguments are rejected without consuming input.
 - The user reported `go test ./... -json -timeout=300s` passed on the pre-4913 main revision. This does not validate Increment 4913.
 - Exact-revision gofmt, focused Reader tests, full go test, and go vet remain pending because Go tooling is unavailable in this GitHub-only editing environment.
+
+## 2026-12-27 — Increment 4914: PDF ToUnicode CMap edge-case regression coverage
+
+- Added a 101-entry CMap fixture to exercise the writer's 100-entry `beginbfchar` chunk boundary.
+- Asserted UTF-16BE surrogate-pair output for a supplementary-plane rune and a multi-scalar `ffi` destination.
+- Asserted invalid and empty destinations are omitted and source codes are emitted in ascending order.
+- The user reported `go test ./... -json -timeout=300s` passes on the pre-4914 revision; this does not validate the new test.
+- gofmt, focused tests, full tests, and go vet remain pending because the connected GitHub editing environment cannot execute Go tooling.
