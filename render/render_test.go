@@ -7216,6 +7216,75 @@ func TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization(t *testing.T
 	}
 }
 
+
+func TestCompressedPDFStreamPropagatesStickyOutputLimitErrors(t *testing.T) {
+	samples := bytes.Repeat([]byte("PostScript PDF stream payload "), 4096)
+	write := func(output *pdfOutputBuffer, callbackCalls *int) error {
+		return writeCompressedPDFStreamObjectFromWriterContext(
+			context.Background(), output, make([]int, 2), 1,
+			"<< /Length ", " >>",
+			func(writer io.Writer) error {
+				*callbackCalls++
+				// Deliberately ignore the sample writer result. The stream
+				// finalizer must still surface a sticky downstream output error.
+				_, _ = writer.Write(samples)
+				return nil
+			},
+		)
+	}
+
+	var complete bytes.Buffer
+	if err := writeCompressedPDFStreamObjectFromWriter(
+		&complete, make([]int, 2), 1, "<< /Length ", " >>",
+		func(writer io.Writer) error {
+			_, err := writer.Write(samples)
+			return err
+		},
+	); err != nil {
+		t.Fatalf("build unrestricted reference stream: %v", err)
+	}
+	fullLength := complete.Len()
+	if fullLength < 32 {
+		t.Fatalf("reference stream unexpectedly short: %d bytes", fullLength)
+	}
+
+	t.Run("object header", func(t *testing.T) {
+		output := &pdfOutputBuffer{limit: 1}
+		callbackCalls := 0
+		err := write(output, &callbackCalls)
+		if !errors.Is(err, ErrOutputTooLarge) || !errors.Is(output.Err(), ErrOutputTooLarge) {
+			t.Fatalf("header output error = %v (sticky %v); want ErrOutputTooLarge", err, output.Err())
+		}
+		if callbackCalls != 0 {
+			t.Fatalf("sample callback called %d times after header failure; want 0", callbackCalls)
+		}
+	})
+
+	t.Run("compressed payload despite ignored callback write error", func(t *testing.T) {
+		output := &pdfOutputBuffer{limit: fullLength / 2}
+		callbackCalls := 0
+		err := write(output, &callbackCalls)
+		if !errors.Is(err, ErrOutputTooLarge) || !errors.Is(output.Err(), ErrOutputTooLarge) {
+			t.Fatalf("compressed payload output error = %v (sticky %v); want ErrOutputTooLarge", err, output.Err())
+		}
+		if callbackCalls != 1 {
+			t.Fatalf("sample callback called %d times; want 1", callbackCalls)
+		}
+	})
+
+	t.Run("endstream terminator", func(t *testing.T) {
+		output := &pdfOutputBuffer{limit: int64(fullLength - 1)}
+		callbackCalls := 0
+		err := write(output, &callbackCalls)
+		if !errors.Is(err, ErrOutputTooLarge) || !errors.Is(output.Err(), ErrOutputTooLarge) {
+			t.Fatalf("terminator output error = %v (sticky %v); want ErrOutputTooLarge", err, output.Err())
+		}
+		if callbackCalls != 1 {
+			t.Fatalf("sample callback called %d times; want 1", callbackCalls)
+		}
+	})
+}
+
 func TestPDFOutputBufferBudgetIsExactAndSticky(t *testing.T) {
 	for _, method := range []string{"Write", "WriteString"} {
 		t.Run(method, func(t *testing.T) {
