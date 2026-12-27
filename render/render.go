@@ -22,6 +22,8 @@ import (
 var (
 	ErrMissingPageBounds = errors.New("render: document has no usable page bounds")
 	ErrInvalidOptions    = errors.New("render: invalid rendering options")
+	// ErrUnsupportedGlyph reports text glyphs that cannot be represented as Unicode in SVG output.
+	ErrUnsupportedGlyph = errors.New("render: unsupported text glyph")
 	ErrInputTooLarge     = errors.New("render: input exceeds configured maximum size")
 	// ErrUnsupportedImageOutput is retained for source compatibility; PDF image alpha is serialized with SMask resources.
 	ErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
