@@ -871,7 +871,9 @@
 ## Next priority — Increment 5077: resume conversion fidelity work
 
 - Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
-- Re-audit the real PS/EPS conversion pipeline against the README's explicit PARTIAL boundaries, prioritizing a user-visible rendering improvement over validator-only coverage.
-- Select one bounded production change with a reproducible PS/EPS fixture and assertions across the affected output backends.
-- Run focused and full Go tests on the exact revision before marking the increment complete.
-- **Status: SCOPE SELECTED / IMPLEMENTATION NOT STARTED.**
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5d9186abf04c022afd4e13681b1f2433f2f38b5b`; this validates the documentation-only reprioritization.
+- [x] Re-audit the ImageType 1 dictionary path: it consumes `Width`, `Height`, `BitsPerComponent`, `ImageMatrix`, `ColorSpace`, `DataSource`, and optional `Decode`, but does not read the standard optional `Interpolate` boolean.
+- [ ] Carry the optional `Interpolate` setting through the graphics image-operation snapshot and preserve it in PDF image XObject dictionaries; keep the default false when omitted.
+- [ ] Define and test the SVG/raster behavior explicitly rather than silently claiming identical interpolation semantics across backends.
+- [ ] Add malformed-type and end-to-end PS/EPS fixture coverage; run focused and full Go tests on the exact revision.
+- **Status: CONCRETE IMAGE-FIDELITY GAP IDENTIFIED / IMPLEMENTATION NOT STARTED.**
