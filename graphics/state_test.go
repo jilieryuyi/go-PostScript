@@ -6299,3 +6299,80 @@ func TestRasterStandaloneLatinDiacritics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterExtendedRomanLigatures(t *testing.T) {
+	tests := []struct {
+		glyph string
+		code byte
+		mask [7]byte
+	}{
+		{"AE", 'A', [7]byte{0b01110, 0b10001, 0b11111, 0b10001, 0b11111, 0b10001, 0b10001}},
+		{"OE", 'A', [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10000, 0b10001, 0b01110}},
+		{"ae", 'a', [7]byte{0, 0b01110, 0b00001, 0b01111, 0b10001, 0b11111, 0}},
+		{"oe", 'a', [7]byte{0, 0b01110, 0b10001, 0b10001, 0b11111, 0b10000, 0b01111}},
+		{"germandbls", 'B', [7]byte{0b01100, 0b01010, 0b01010, 0b01100, 0b01010, 0b01010, 0b01100}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			gotCode, ok := rasterGlyphCode(test.glyph)
+			if !ok || gotCode != test.code {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, gotCode, ok, test.code)
+			}
+			if gotMask := rasterLigatureMask(test.glyph); gotMask != test.mask {
+				t.Fatalf("rasterLigatureMask(%q) = %07b; want %07b", test.glyph, gotMask, test.mask)
+			}
+			if sequence, ok := GlyphNameUnicodeSequence(test.glyph); !ok || len(sequence) != 1 {
+				t.Fatalf("GlyphNameUnicodeSequence(%q) = %U, %v; want one Unicode scalar", test.glyph, sequence, ok)
+			}
+			for _, face := range []string{"Courier", "Helvetica", "Times-Roman"} {
+				if advance := glyphNameAdvance(face, test.glyph); advance <= 0 {
+					t.Errorf("glyphNameAdvance(%s, %q) = %v; want positive AFM advance", face, test.glyph, advance)
+				}
+			}
+
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			font.Encoding['A'] = test.glyph
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 25); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{'A'}); err != nil {
+				t.Fatalf("Show(custom encoding %q): %v", test.glyph, err)
+			}
+			painted := false
+			for _, value := range surface.RGBA().Pix {
+				if value != 0 { painted = true; break }
+			}
+			if !painted { t.Fatalf("custom-encoded %q produced no raster pixels", test.glyph) }
+			operations := state.TextOperations()
+			if len(operations) != 1 || !operations[0].EncodingSet || operations[0].Encoding['A'] != test.glyph {
+				t.Fatalf("text operation lost glyph mapping for %q: %+v", test.glyph, operations)
+			}
+		})
+	}
+}
+
+func TestExtendedRomanLigatureAdvancesRemainFontSpecific(t *testing.T) {
+	tests := []struct {
+		face string
+		glyph string
+		want float64
+	}{
+		{"Courier", "AE", 600}, {"Courier", "OE", 600}, {"Courier", "ae", 600}, {"Courier", "oe", 600}, {"Courier", "germandbls", 600},
+		{"Helvetica", "AE", 1000}, {"Helvetica", "OE", 1000}, {"Helvetica", "ae", 889}, {"Helvetica", "oe", 944}, {"Helvetica", "germandbls", 611},
+		{"Helvetica-Bold", "AE", 1000}, {"Helvetica-Bold", "OE", 1000}, {"Helvetica-Bold", "ae", 889}, {"Helvetica-Bold", "oe", 944}, {"Helvetica-Bold", "germandbls", 611},
+		{"Times-Roman", "AE", 889}, {"Times-Roman", "OE", 889}, {"Times-Roman", "ae", 667}, {"Times-Roman", "oe", 722}, {"Times-Roman", "germandbls", 500},
+		{"Times-Bold", "AE", 1000}, {"Times-Bold", "OE", 1000}, {"Times-Bold", "ae", 722}, {"Times-Bold", "oe", 722}, {"Times-Bold", "germandbls", 556},
+	}
+	for _, test := range tests {
+		t.Run(test.face+"/"+test.glyph, func(t *testing.T) {
+			if got := glyphNameAdvance(test.face, test.glyph); got != test.want {
+				t.Fatalf("glyphNameAdvance(%s, %s) = %v; want %v", test.face, test.glyph, got, test.want)
+			}
+		})
+	}
+}
