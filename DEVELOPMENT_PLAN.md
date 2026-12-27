@@ -1,3 +1,12 @@
+## Increment 5114 — implement current RGB and gray color queries
+
+- [x] Expose normalized RGB and PostScript weighted-gray views of the current fill color.
+- [x] Register `currentrgbcolor` and `currentgray` with correct operand-stack results.
+- [x] Add graphics-state tests for primary colors, quantized gray, and nil state.
+- [x] Add interpreter source tests for RGB, weighted gray coefficients, and stack depth/order.
+- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5113 — implement PostScript currenthsbcolor
 
 - [x] Expose the current fill color as normalized HSB components, including defined achromatic and black behavior.
