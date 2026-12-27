@@ -5994,6 +5994,22 @@ func pdfFormatMatrixNumber(value float64) string {
 }
 
 
+// pdfTextBasisOrientation preserves the glyph-space orientation when a
+// PostScript CTM is composed with a FontMatrix. The PDF text matrix uses
+// the opposite vertical basis; for orientation-reversing composed matrices
+// both B and D must be reversed together while C remains independently
+// mapped by the PDF coordinate conversion.
+func pdfTextBasisOrientation(matrix graphics.Matrix) float64 {
+	scale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)), math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
+	if scale == 0 || math.IsInf(scale, 0) || math.IsNaN(scale) {
+		return 1
+	}
+	determinant := (matrix.A/scale)*(matrix.D/scale) - (matrix.B/scale)*(matrix.C/scale)
+	if determinant < 0 {
+		return -1
+	}
+	return 1
+}
 func pdfFormatTextNumber(value float64) string {
 	formatted := pdfFormatPreciseNumber(value)
 	if strings.Contains(formatted, ".") {
@@ -6241,8 +6257,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			content.WriteString("BT\n")
 			fmt.Fprintf(&content, "/%s 1000 Tf\n%s %s %s %s %s %s Tm\n<%s> Tj\nET\n",
 				resourceName,
-				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
-				pdfFormatTextNumber(-operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
+				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.B),
+				pdfFormatTextNumber(-operation.Matrix.C), pdfFormatTextNumber(pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
 				pdfFormatTextOriginNumber(operation.Origin.X), pdfFormatTextOriginNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
