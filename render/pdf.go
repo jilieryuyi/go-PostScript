@@ -701,7 +701,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			// ID is followed by one required whitespace separator. CRLF is a
 			// single logical line ending and must be consumed together.
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
-				return len(content)
+				return len(content), nil
 			}
 			if content[index] == '\r' && index+1 < len(content) && content[index+1] == '\n' {
 				index += 2
@@ -820,10 +820,12 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 		if value == '/' {
 			index++
 			for index < len(content) && !isWhiteSpace(content[index]) && !isDelimiter(content[index]) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 				index++
 			}
 		} else {
 			for index < len(content) && !isWhiteSpace(content[index]) && !isDelimiter(content[index]) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 				index++
 			}
 		}
@@ -850,7 +852,10 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			index++
 		}
 	}
-	return tokens
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return nil, err }
+	}
+	return tokens, nil
 }
 func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
 	return validatePDFImageReferencesContext(nil, content, images)
