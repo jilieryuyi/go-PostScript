@@ -876,12 +876,30 @@ func (s *State) Show(data []byte) error {
 	// for unsupported glyphs and invalid metrics.
 	for _, code := range data {
 		glyphName, hasGlyph := s.font.GlyphName(code)
-		if !hasGlyph || glyphName == ".notdef" || glyphNameAdvance(fontName, glyphName) <= 0 {
+		if !hasGlyph || glyphName == ".notdef" {
 			// Preserve undecodable source bytes as non-painting text events.
 			// PDF can retain their font encoding; SVG validates Unicode
 			// extraction later and reports an unsupported text operation.
 			flushOrdinary()
 			runs = append(runs, textRun{data: []byte{code}})
+			continue
+		}
+		_, hasUnicodeSequence := GlyphNameUnicodeSequenceForFont(fontName, glyphName)
+		glyphAdvance := glyphNameAdvance(fontName, glyphName)
+		if glyphAdvance <= 0 {
+			flushOrdinary()
+			if hasUnicodeSequence {
+				// A Unicode-mapped glyph can legitimately have zero AFM
+				// advance (for example, a combining mark). Keep it as a
+				// vector text event without sending it through the bitmap
+				// rasterizer, which requires a positive glyph width.
+				runs = append(runs, textRun{data: []byte{code}})
+			} else {
+				// An unmapped glyph with no AFM width is not decodable.
+				// Preserve its original byte for PDF, but do not invent
+				// either a Unicode value or a text advance.
+				runs = append(runs, textRun{data: []byte{code}})
+			}
 			continue
 		}
 		advance, err := s.font.StringWidth([]byte{code})
