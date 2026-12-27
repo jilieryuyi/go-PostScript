@@ -28278,6 +28278,48 @@ func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testi
 	}
 }
 
+func TestValidatePDFReferenceTokensContextCancelsDuringLargeScans(t *testing.T) {
+	tokens := make([]string, 512)
+	for index := range tokens {
+		tokens[index] = "q"
+	}
+
+	tests := []struct {
+		name string
+		validate func(context.Context, []string) error
+	}{
+		{
+			name: "image",
+			validate: func(ctx context.Context, tokens []string) error {
+				return validatePDFImageReferenceTokensContext(ctx, tokens, nil)
+			},
+		},
+		{
+			name: "font",
+			validate: func(ctx context.Context, tokens []string) error {
+				return validatePDFFontReferenceTokensContext(ctx, tokens, nil)
+			},
+		},
+		{
+			name: "alpha",
+			validate: validatePDFAlphaReferenceTokensContext,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+			err := test.validate(ctx, tokens)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("reference validation error = %v, want context.Canceled", err)
+			}
+			if ctx.checks != 2 {
+				t.Fatalf("context checked %d times, want cancellation at the second token batch", ctx.checks)
+			}
+		})
+	}
+}
+
 func TestValidatePDFImageResourcesContextChecksCancellationBeforeEmptyScan(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
