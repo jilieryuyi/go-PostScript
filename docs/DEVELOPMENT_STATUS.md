@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4865: cancellation checkpoint before PDF stream finalization
+
+- Added a final context check after the last bounded sample write and before zlib finalization.
+- Added a deterministic regression that cancels the context on the post-write checkpoint and asserts that the stream/object terminators are not emitted.
+- The user's reported full-suite pass applies to the parent revision; this increment remains pending focused/full test execution, gofmt, and vet.
+
 ## Increment 4160 — IMPLEMENTED / VALIDATION PENDING
 - [x] Confirmed the PDF vector page content stream is emitted uncompressed.
 - [x] Replaced the invalid requirement for 100 PDF fill operators with a requirement for at least one fill/combined-paint operator and 100 path-construction operators.

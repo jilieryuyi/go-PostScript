@@ -1,3 +1,12 @@
+## Increment 4865 — stop canceled PDF streams before zlib finalization
+
+- [x] Add a final context checkpoint after the last bounded sample write and before zlib.Writer.Close emits the stream trailer.
+- [x] Add a deterministic regression whose context becomes canceled immediately after the sample write; require cancellation and reject a finalized `endstream`/`endobj` sequence.
+- [x] Preserve the existing pre-canceled and multi-chunk compressed-stream round-trip regressions.
+- [ ] Run `gofmt`, focused PDF stream tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported a full-suite pass on the parent revision before this increment; this editing environment cannot clone GitHub because DNS resolution for github.com fails, so no test result is claimed for the new change.
+- **Rationale:** The bounded writer checks cancellation before each sample chunk, but cancellation arriving after the final chunk could still allow zlib finalization to write a complete stream trailer. The new checkpoint closes that finalization window.
+
 ## Increment 4864 — keep PDF stream chunking policy centralized
 
 - [x] Record the user's full-suite pass for Increment 4863; the report applies to the bounded-write, partial-error, and invalid-count regressions.
