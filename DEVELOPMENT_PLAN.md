@@ -1,3 +1,12 @@
+## Increment 4948 — cover every Unicode Mark category
+
+- [x] Extend graphics-level standard-font metric coverage beyond U+0301 (Mn) to include U+0903 (Mc) and U+20DD (Me).
+- [x] Verify each Unicode-mapped mark category has zero nominal advance and that a base followed by all three marks retains exactly the base advance.
+- [x] Keep this metric-level coverage independent from SVG/PDF serialization and external rasterizer availability.
+- [ ] Run the focused graphics test, focused render regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on the resulting revision.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user's full-suite pass applies to the previously synchronized revision; this additional category-coverage test has not yet been executed.
+- **Rationale:** Unicode Mark is a general category containing nonspacing, spacing-combining, and enclosing marks. A regression limited to U+0301 would not detect category-table or classifier changes that mishandle the other mark classes.
+
 ## Increment 4947 — independent SVG raster validation for zero-advance marks
 
 - [x] Add an optional librsvg-backed regression that renders the combining-mark SVG and a matched A/B control through `rsvg-convert`.
