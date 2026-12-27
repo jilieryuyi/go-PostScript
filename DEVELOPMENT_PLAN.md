@@ -32761,6 +32761,17 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Check cancellation periodically while deduplicating font, image, and soft-mask resources, including digest-collision chains.
 - [x] Check cancellation during page/resource dictionary construction, shared-object serialization, and cross-reference entry emission.
 - [x] Add a deterministic regression for cancellation during a large font-resource map traversal.
-- [ ] Run gofmt, focused vector PDF cancellation/resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; test and formatting results are not claimed.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4899 revision.
+- [ ] Run gofmt, focused vector PDF cancellation/resource tests, and `go vet ./...` on this exact revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.** The GitHub editing connection cannot execute Go tooling; test and formatting results are not claimed.
 - **Rationale:** Increment 4898 fixed context propagation through token validation and alpha discovery. The subsequent vector PDF resource preparation and serialization still contained potentially large loops over fonts, images, shared-resource collision chains, page dictionaries, and cross-reference entries without bounded cancellation checks.
+
+## Increment 4900 — cancellation-aware PDF object extent indexing
+
+- [x] Add context-aware object-offset collection and physical-order sorting while preserving context-free compatibility wrappers.
+- [x] Check cancellation periodically during offset collection, sort comparisons, and duplicate-offset validation.
+- [x] Propagate the build context into vector PDF extent indexing and the standalone written-object validation pipeline.
+- [x] Add a deterministic cancellation regression for a large offset table.
+- [ ] Run gofmt, focused PDF extent/written-object/reference tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; no test or formatting result is claimed for this increment.
+- **Rationale:** The vector builder passed context into downstream object validators, but the shared physical object extent index was still collected and sorted through a context-free helper. Large PDFs could therefore remain busy during a distinct O(n log n) preparation stage after serialization.
