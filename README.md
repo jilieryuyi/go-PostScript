@@ -610,3 +610,5 @@ Glyph-name decoding also covers logical operators, quantifiers, and directional 
 Mathematical glyph-name decoding includes gradient (nabla) and suchthat (contains-as-member), with EPS-to-SVG/PDF regressions.
 
 Mathematical glyph-name decoding also supports nabla and the subset/superset family, including negated and equality variants, with SVG/PDF regression coverage.
+
+Mathematical glyph-name decoding includes additional binary operators, angle/parallel/divisibility symbols, and negated subset/superset relations with SVG/PDF regression coverage.
