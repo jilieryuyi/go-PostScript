@@ -11346,7 +11346,7 @@ func TestPDFContentTokensRejectMalformedInlineImageIDSeparators(t *testing.T) {
 }
 
 func TestPDFContentTokensRejectTruncatedInlineImagePayload(t *testing.T) {
-	content := []byte("BI /W 1 /H 1 ID\npayload without an EI marker")
+	content := []byte("BI /W 1 /H 1 ID\npayload without a terminator")
 	got, err := pdfContentTokensContext(context.Background(), content)
 	if !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
