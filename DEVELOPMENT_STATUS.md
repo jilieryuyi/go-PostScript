@@ -1,3 +1,11 @@
+## Increment 4938 — mixed-run ToUnicode failure triage
+
+- The reported `xshow`, `yshow`, and `xyshow` output contains valid ToUnicode entries for known neighboring bytes `0x41` and `0x43`; it correctly omits byte `0x42` for `/notARealGlyph`.
+- The failing assertion shown in the report also rejects any `begincmap`, which is too broad for mixed known/unknown runs. Current `main` already replaces that check with precise per-byte assertions (commit `19ed19af7efb7e3b091cc9f58abfe904a77ddeeb`).
+- Current `main` also expects separate `<41> Tj`, `<42> Tj`, `<43> Tj` operations for the mixed `.notdef` regression (commit `2210451cbc88540adb373b872e3b3b569fe28c65`).
+- The three displayed failures are consistent with testing a checkout older than those fixes. The other two failures were omitted from the report and cannot be diagnosed without their names and messages.
+- **Action:** update local `main` to `2210451cbc88540adb373b3b569fe28c65`, then rerun focused and full tests. No claim is made that the current HEAD has been tested in this environment.
+
 ## Increment 4937 — mixed `.notdef` and Unicode text extraction
 
 - Added an end-to-end EPS regression placing `.notdef` between ordinary Unicode-mapped glyphs.
