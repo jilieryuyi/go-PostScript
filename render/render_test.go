@@ -19732,6 +19732,112 @@ func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages(t *tes
 }
 
 
+// TestBuildVectorPagesPDFKeepsSameAlphaBytesWithDifferentMaskDimensions verifies
+// that soft-mask object identity includes image dimensions across page boundaries.
+func TestBuildVectorPagesPDFKeepsSameAlphaBytesWithDifferentMaskDimensions(t *testing.T) {
+	alpha := []byte{64, 192}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Tall Do\n"),
+			images: []pdfImageResource{{
+				Name: "Tall", Width: 1, Height: 2,
+				RGB: []byte{240, 20, 30, 180, 40, 50},
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/Wide Do\n"),
+			images: []pdfImageResource{{
+				Name: "Wide", Width: 2, Height: 1,
+				RGB: []byte{10, 220, 40, 30, 200, 60},
+				Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with dimension-distinct soft masks: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no image %s resource: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image %s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	maskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no /SMask: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil {
+			t.Fatalf("parse image object %d /SMask reference: %v", imageObject, err)
+		}
+		return number
+	}
+	dimension := func(object int, key string) int {
+		t.Helper()
+		body := objectBody(object)
+		start := strings.Index(body, "/"+key+" ")
+		if start < 0 {
+			t.Fatalf("object %d has no /%s entry: %s", object, key, body)
+		}
+		var value int
+		if _, err := fmt.Sscanf(body[start:], "/"+key+" %d", &value); err != nil {
+			t.Fatalf("parse object %d /%s: %v", object, key, err)
+		}
+		return value
+	}
+
+	tallImage := imageReference(3, "Tall")
+	wideImage := imageReference(5, "Wide")
+	tallMask, wideMask := maskReference(tallImage), maskReference(wideImage)
+	if tallMask == wideMask {
+		t.Fatalf("different image dimensions unexpectedly share soft-mask object %d", tallMask)
+	}
+	if dimension(tallMask, "Width") != 1 || dimension(tallMask, "Height") != 2 {
+		t.Fatalf("tall soft mask dimensions = %dx%d; want 1x2",
+			dimension(tallMask, "Width"), dimension(tallMask, "Height"))
+	}
+	if dimension(wideMask, "Width") != 2 || dimension(wideMask, "Height") != 1 {
+		t.Fatalf("wide soft mask dimensions = %dx%d; want 2x1",
+			dimension(wideMask, "Width"), dimension(wideMask, "Height"))
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("PDF image XObjects = %d; want two color images and two dimension-specific masks", got)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 ||
+		!bytes.Equal(alphaStreams[0], alpha) || !bytes.Equal(alphaStreams[1], alpha) {
+		t.Fatalf("soft-mask streams = %v; want two independent copies of %v", alphaStreams, alpha)
+	}
+}
+
+
 // TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox verifies
 // that page-local DSC boxes outside the document BoundingBox are not clipped
 // before raster, SVG, or PDF page serialization.
