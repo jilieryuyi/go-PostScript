@@ -1,3 +1,12 @@
+## Increment 4933 — reject unmatched right parenthesis in inline-image dictionaries (2026-12-27)
+
+- [x] Reject a top-level unmatched `) `-style closing delimiter (literal `)`) while scanning an inline-image dictionary, rather than silently skipping it.
+- [x] Extend the existing malformed-inline-image regression table to cover the unmatched right parenthesis.
+- [x] Assert the context-aware tokenizer returns an `ErrInvalidOptions`-wrapped error and exposes no tokens for malformed dictionaries.
+- [ ] Run focused inline-image tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reported the parent revision's full test suite passes; this editing connection has not executed Go tests on the new commits.
+- **Rationale:** PDF literal strings must be balanced. An unmatched closing parenthesis is not a harmless separator; accepting it can allow malformed inline-image dictionaries to pass structural validation.
+
 ## Increment 4932 — reject incomplete inline-image dictionaries
 
 - [x] Record the repeated failure of `TestPDFContentTokensRejectTruncatedInlineImagePayload` on parent revision `de950acf0817d3afc0bba30d3c7ef8d663123c20`.
