@@ -5961,3 +5961,25 @@ func TestRasterGlyphCodeUsesReadablePunctuationApproximations(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterSpecialGlyphMasksPreserveBulletAndEllipsisShapes(t *testing.T) {
+	tests := []struct {
+		glyph string
+		want  [7]byte
+	}{
+		{glyph: "bullet", want: [7]byte{0, 0, 0, 0b01110, 0b01110, 0, 0}},
+		{glyph: "ellipsis", want: [7]byte{0, 0, 0, 0, 0, 0b10101, 0}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			got := rasterSpecialGlyphMask(test.glyph)
+			if got != test.want {
+				t.Fatalf("rasterSpecialGlyphMask(%q) = %07b; want %07b", test.glyph, got, test.want)
+			}
+		})
+	}
+	if got := rasterSpecialGlyphMask("period"); got != ([7]byte{}) {
+		t.Fatalf("rasterSpecialGlyphMask(period) = %07b; want empty mask", got)
+	}
+}
