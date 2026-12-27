@@ -6667,3 +6667,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated the makefont/CTM regression comment to describe the emitted basis convention.
 - Production commit: `0f731750381c11b60354841cd6630d6b82ce78eb`; test-comment commit: `0e72f6c8cf4292d87612680eb36a507a632c2e2e`.
 - Full Go tests, gofmt, and go vet were not run in the GitHub editing environment.
+
+
+## 2026-12-28 — Reflection-aware vector text matrix conversion
+
+- SVG and PDF text matrix B/D basis signs now depend on the determinant of the recorded device-space text matrix, rather than assuming every operation has the same orientation. This addresses the observed difference between reflected/sheared array-show matrices and ordinary makefont matrices.
+- SVG retains its negative cross-basis convention, including explicit negative zero; text-origin and nonzero sub-nanounit formatting are unchanged.
+- SVG commit: `7b69227183af61deca7b81765befecd7f3358baa`; PDF commit: `b24fff400522603fe83cdfd8192bffef72df28f4`.
+- Go tests, gofmt, and go vet were not executable in the GitHub editing environment; regression verification remains pending.
