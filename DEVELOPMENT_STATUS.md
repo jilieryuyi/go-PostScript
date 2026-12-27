@@ -1,3 +1,10 @@
+## Increment 4985
+
+- Fixed the reported `TestRenderSVGStreamsAndPropagatesWriterErrors` regression. `RenderSVG` now uses an SVG-specific budget writer that preserves the renderer's supported partial-write retry behavior while counting accepted bytes against `MaxOutputBytes`.
+- The writer rejects writes that would exceed the remaining budget before forwarding them, retries positive short writes with nil errors, and preserves failures for zero progress, invalid write counts, and underlying writer errors.
+- Extended `TestRenderSVGStreamsAndPropagatesWriterErrors` to cover a partial writer at the exact output budget (byte-for-byte identical output) and a budget one byte too small (`ErrOutputTooLarge`).
+- **Validation:** the user-reported failure was addressed in code and regression coverage. The exact new HEAD has not yet been run through gofmt, focused tests, the full suite, or go vet in this environment.
+
 ## Increment 4984
 
 - Replaced the vector PDF serializer's unbounded final buffer with `pdfOutputBuffer`, which checks every write against `Options.MaxOutputBytes` before appending bytes. The PDF builder now receives the configured limit directly; the former post-build size check is no longer the primary enforcement point.
