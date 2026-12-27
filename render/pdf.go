@@ -743,8 +743,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 					(value < '0' || value > '9') &&
 						(value < 'A' || value > 'F') &&
 						(value < 'a' || value > 'f') &&
-						value != 0 && value != '\t' && value != '\n' &&
-						value != '\f' && value != '\r' && value != ' ' {
+						!isPDFContentWhiteSpace(value) {
 					return index, fmt.Errorf("invalid hexadecimal string in inline-image dictionary: %w", ErrInvalidOptions)
 				}
 				index++
