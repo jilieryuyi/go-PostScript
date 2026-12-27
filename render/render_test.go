@@ -12659,6 +12659,29 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		return mutated, updatedOffsets
 	}
 
+	// Font metadata is consumed by the PDF resource validator as typed
+	// dictionary entries. Duplicate keys are ambiguous even when both values
+	// happen to agree, so reject them instead of accepting parser-dependent
+	// first/last-value behavior.
+	duplicateFontMetadata := []struct {
+		name string
+		oldValue string
+		newValue string
+	}{
+		{name: "BaseFont", oldValue: "/BaseFont /Helvetica", newValue: "/BaseFont /Helvetica /BaseFont /Helvetica"},
+		{name: "Subtype", oldValue: "/Subtype /Type1", newValue: "/Subtype /Type1 /Subtype /Type1"},
+		{name: "Encoding", oldValue: "/Encoding /StandardEncoding", newValue: "/Encoding /StandardEncoding /Encoding /StandardEncoding"},
+		{name: "ToUnicode", oldValue: "/ToUnicode 9 0 R", newValue: "/ToUnicode 9 0 R /ToUnicode 9 0 R"},
+	}
+	for _, test := range duplicateFontMetadata {
+		t.Run("duplicate font "+test.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(5, test.oldValue, test.newValue)
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); err == nil {
+				t.Fatalf("font object with duplicate /%s keys was accepted", test.name)
+			}
+		})
+	}
+
 	// An opaque source image must serialize without a soft-mask reference.
 	opaqueResources := append([]pdfVectorPageResources(nil), resources...)
 	opaqueResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
