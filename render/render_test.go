@@ -4940,6 +4940,34 @@ func TestPDFRasterRGBSamplesContextOmitsAlphaPlane(t *testing.T) {
 	}
 }
 
+func TestPDFRasterRGBSamplesContextMatchesNRGBAModelAlphaBoundaries(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(-3, 5, 5, 6))
+	for index, alpha := range []uint8{0, 1, 2, 3, 127, 128, 129, 254} {
+		pixels.SetRGBA(pixels.Bounds().Min.X+index, pixels.Bounds().Min.Y, color.RGBA{
+			R: alpha,
+			G: alpha / 2,
+			B: alpha / 3,
+			A: alpha,
+		})
+	}
+	pixels.SetRGBA(pixels.Bounds().Max.X-1, pixels.Bounds().Min.Y, color.RGBA{
+		R: 255, G: 127, B: 63, A: 255,
+	})
+
+	got, err := pdfRasterRGBSamplesContext(context.Background(), pixels)
+	if err != nil {
+		t.Fatalf("convert RGB-only boundary samples: %v", err)
+	}
+	want := make([]byte, 0, pixels.Bounds().Dx()*3)
+	for x := pixels.Bounds().Min.X; x < pixels.Bounds().Max.X; x++ {
+		nrgba := color.NRGBAModel.Convert(pixels.At(x, pixels.Bounds().Min.Y)).(color.NRGBA)
+		want = append(want, nrgba.R, nrgba.G, nrgba.B)
+	}
+	if !bytes.Equal(got, want) {
+		t.Fatalf("RGB-only boundary samples = %v; want standard NRGBA samples %v", got, want)
+	}
+}
+
 func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
 	for offset := 3; offset < len(pixels.Pix); offset += 4 {
