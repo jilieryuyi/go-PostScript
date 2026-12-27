@@ -6129,13 +6129,17 @@ func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
 }
 
 func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
-	codes := make([]int, 0, len(mapping))
-	for code, value := range mapping {
+	// The source-code domain is exactly one byte. Scan it in order rather
+	// than allocating an int slice and sorting map keys for deterministic output.
+	var validMappings [256]bool
+	validCount := 0
+	for code := range validMappings {
+		value := mapping[byte(code)]
 		if len(value) > 0 && validPDFUnicodeSequence(value) {
-			codes = append(codes, int(code))
+			validMappings[code] = true
+			validCount++
 		}
 	}
-	sort.Ints(codes)
 
 	const (
 		cmapPrefix = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
@@ -6148,19 +6152,22 @@ func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 	// scalar occupies two UTF-16 code units; all other valid scalars occupy one.
 	// The source code is one byte, so its hex representation is always two digits.
 	capacity := len(cmapPrefix) + len(cmapCodeSpace) + len(cmapSuffix)
-	for start := 0; start < len(codes); start += 100 {
-		end := start + 100
-		if end > len(codes) {
-			end = len(codes)
+	for blockStart := 0; blockStart < validCount; blockStart += 100 {
+		blockEntries := validCount - blockStart
+		if blockEntries > 100 {
+			blockEntries = 100
 		}
-		capacity += len(strconv.Itoa(end-start)) + len(bfcharHeader) + len(bfcharFooter)
-		for _, code := range codes[start:end] {
-			capacity += 8
-			for _, value := range mapping[byte(code)] {
+		capacity += len(strconv.Itoa(blockEntries)) + len(bfcharHeader) + len(bfcharFooter)
+	}
+	for code, valid := range validMappings {
+		if !valid {
+			continue
+		}
+		capacity += 8
+		for _, value := range mapping[byte(code)] {
+			capacity += 4
+			if value > 0xFFFF {
 				capacity += 4
-				if value > 0xFFFF {
-					capacity += 4
-				}
 			}
 		}
 	}
@@ -6168,29 +6175,42 @@ func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 	out.Grow(capacity)
 	out.WriteString(cmapPrefix)
 	out.WriteString(cmapCodeSpace)
-	for start := 0; start < len(codes); start += 100 {
-		end := start + 100
-		if end > len(codes) {
-			end = len(codes)
+
+	blockRemaining := 0
+	for code, valid := range validMappings {
+		if !valid {
+			continue
 		}
-		fmt.Fprintf(&out, "%d%s", end-start, bfcharHeader)
-		for _, code := range codes[start:end] {
-			out.WriteByte('<')
-			out.WriteByte(pdfHexDigits[(code>>4)&0x0F])
-			out.WriteByte(pdfHexDigits[code&0x0F])
-			out.WriteString("> <")
-			for _, value := range mapping[byte(code)] {
-				if value <= 0xFFFF {
-					writePDFHex16(&out, uint16(value))
-					continue
-				}
-				adjusted := uint32(value) - 0x10000
-				writePDFHex16(&out, uint16(0xD800+(adjusted>>10)))
-				writePDFHex16(&out, uint16(0xDC00+(adjusted&0x3FF)))
+		if blockRemaining == 0 {
+			blockRemaining = validCount
+			if blockRemaining > 100 {
+				blockRemaining = 100
 			}
-			out.WriteString(">\n")
+			out.WriteString(strconv.Itoa(blockRemaining))
+			out.WriteString(bfcharHeader)
 		}
-		out.WriteString(bfcharFooter)
+		out.WriteByte('<')
+		out.WriteByte(pdfHexDigits[(code>>4)&0x0F])
+		out.WriteByte(pdfHexDigits[code&0x0F])
+		out.WriteString("> <")
+		for _, value := range mapping[byte(code)] {
+			if value <= 0xFFFF {
+				writePDFHex16(&out, uint16(value))
+				continue
+			}
+			adjusted := uint32(value) - 0x10000
+			writePDFHex16(&out, uint16(0xD800+(adjusted>>10)))
+			writePDFHex16(&out, uint16(0xDC00+(adjusted&0x3FF)))
+		}
+		out.WriteString(">\n")
+		blockRemaining--
+		if blockRemaining == 0 {
+			out.WriteString(bfcharFooter)
+			validCount -= 100
+			if validCount < 0 {
+				validCount = 0
+			}
+		}
 	}
 	out.WriteString(cmapSuffix)
 	return []byte(out.String())
