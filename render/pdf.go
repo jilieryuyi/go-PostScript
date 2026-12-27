@@ -1570,8 +1570,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						if (value < '0' || value > '9') &&
 							(value < 'A' || value > 'F') &&
 							(value < 'a' || value > 'f') &&
-							value != 0 && value != '\\t' && value != '\\n' &&
-							value != '\\f' && value != '\\r' && value != ' ' {
+							value != 0 && value != '\t' && value != '\n' &&
+							value != '\f' && value != '\r' && value != ' ' {
 							return nil, ErrInvalidOptions
 						}
 						index++
