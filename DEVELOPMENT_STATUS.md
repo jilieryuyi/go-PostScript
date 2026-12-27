@@ -5720,3 +5720,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Updated `State.Show` to capture the exact device-space origin of the last advancing glyph and pass it to standalone mark painting. This removes dependence on reconstructing an anchor from the later text cursor and a transformed AFM width.
 - The change preserves zero advance and original vector text events. The previous EPS integration failures remain the acceptance criteria; validation of this follow-up commit is pending.
+
+## Increment 4962 — seven-row standalone mark sampling
+
+- Corrected standalone mark raster sampling to use the complete seven-row mask rather than the six-row compressed-body mapping used for composed glyphs. This specifically addresses one-row top marks such as diaeresis, whose mask could be missed by the previous sampling convention.
+- Existing composed-glyph sampling remains unchanged. The reported graphics/render failures still require execution against this exact commit; no passing result is claimed.
