@@ -19306,4 +19306,10 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 5108 — keep raster resources dimension-specific
 
 - Added a regression using two raster surfaces with identical flattened premultiplied RGBA bytes but different dimensions (2×1 and 1×2). The generated PDF must retain two independent RGB image XObjects and two independent DeviceGray soft masks because resource identity includes geometry as well as sample content.
-- The change is committed for owner-side focused and full-suite validation; no Go tests have been run in this environment.
+- The user subsequently reported `go test ./... -json -timeout=300s` passing after the dimension-specific regression; no Go tests have been run in this environment.
+
+
+## Increment 5109 — report raster PDF resource counts in benchmark
+
+- Extended each BenchmarkBuildRasterPagesPDFSoftMaskReuse case to report actual serialized image and DeviceGray soft-mask XObject counts (Image-XObjects/op and SoftMask-XObjects/op). This makes resource reuse directly observable alongside serialized PDF size, allocation cost, and input throughput.
+- Focused benchmark measurements and full-suite validation on this exact revision remain pending; no performance or resource-count values are fabricated.
