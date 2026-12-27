@@ -225,8 +225,8 @@ func rasterLigatureMask(glyphName string) [7]byte {
 }
 
 // rasterGlyphCode resolves glyph names supported by the compact bitmap rasterizer.
-// Unicode-mappable glyphs outside its ASCII repertoire use '?' as a visual
-// placeholder while retaining their original names for vector/text extraction.
+// Selected typographic punctuation uses readable ASCII approximations; other
+// Unicode-mappable glyphs use '?' while retaining their names for vector/text extraction.
 func rasterGlyphCode(glyphName string) (byte, bool) {
 	if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
 		return glyphName[0], true
