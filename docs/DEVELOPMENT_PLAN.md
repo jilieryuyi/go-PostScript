@@ -12961,3 +12961,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; Go execution is unavailable in this repository editing environment.
 - **Rationale:** The validator compares Flate-decoded bytes with source samples, but PDF /Decode and /DecodeParms can change the samples a conforming viewer presents. The canonical serializer does not emit these overrides, so rejecting them prevents a structurally accepted PDF from rendering differently than the validated source image. /Mask is also outside the canonical soft-mask representation.
+
+## Increment 4921 — reject PDF image rendering overrides (2026-12-27)
+
+- [x] Reject image XObject /Interpolate, /Intent, /Alternates, and /OPI entries that can change sampling, color handling, or substitute alternate image content.
+- [x] Reject soft-mask /Interpolate, /Intent, and /Matte entries that can change mask sampling or compositing semantics.
+- [x] Add focused regressions for all seven unsupported dictionary entries.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; Go execution is unavailable in this repository editing environment.
+- **Rationale:** Validating decoded samples alone does not guarantee identical viewer output when optional PDF image entries enable interpolation, color-intent overrides, alternate images, OPI substitution, or soft-mask matte compensation. These entries are not emitted by the canonical serializer and are rejected to keep the validated payload aligned with rendered semantics.
