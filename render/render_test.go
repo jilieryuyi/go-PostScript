@@ -29889,3 +29889,107 @@ dup 66 /ampersand put pop
 		}
 	}
 }
+
+func TestRenderUppercaseGreekGlyphsAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 180 50
+/Helvetica findfont dup /Encoding get
+dup 65 /Alpha put
+dup 66 /Beta put
+dup 67 /Gamma put
+dup 68 /Theta put
+dup 69 /Lambda put
+dup 70 /Xi put
+dup 71 /Pi put
+dup 72 /Sigma put
+dup 73 /Upsilon put
+dup 74 /Phi put
+dup 75 /Psi put
+pop
+12 scalefont setfont
+5 25 moveto (ABCDEFGHIJK) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with uppercase Greek glyphs: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, ">Α</text>") {
+		t.Errorf("SVG output is missing Alpha Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Β</text>") {
+		t.Errorf("SVG output is missing Beta Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Γ</text>") {
+		t.Errorf("SVG output is missing Gamma Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Θ</text>") {
+		t.Errorf("SVG output is missing Theta Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Λ</text>") {
+		t.Errorf("SVG output is missing Lambda Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Ξ</text>") {
+		t.Errorf("SVG output is missing Xi Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Π</text>") {
+		t.Errorf("SVG output is missing Pi Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Σ</text>") {
+		t.Errorf("SVG output is missing Sigma Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Υ</text>") {
+		t.Errorf("SVG output is missing Upsilon Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Φ</text>") {
+		t.Errorf("SVG output is missing Phi Unicode text: %s", svg)
+	}
+	if !strings.Contains(svg, ">Ψ</text>") {
+		t.Errorf("SVG output is missing Psi Unicode text: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with uppercase Greek glyphs: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Alpha /Beta /Gamma /Theta /Lambda /Xi /Pi /Sigma /Upsilon /Phi /Psi ]") {
+		t.Errorf("PDF output lost uppercase Greek glyph-name encoding: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> <0391>") {
+		t.Errorf("PDF ToUnicode CMap is missing Alpha mapping U+0391")
+	}
+	if !strings.Contains(pdf, "<42> <0392>") {
+		t.Errorf("PDF ToUnicode CMap is missing Beta mapping U+0392")
+	}
+	if !strings.Contains(pdf, "<43> <0393>") {
+		t.Errorf("PDF ToUnicode CMap is missing Gamma mapping U+0393")
+	}
+	if !strings.Contains(pdf, "<44> <0398>") {
+		t.Errorf("PDF ToUnicode CMap is missing Theta mapping U+0398")
+	}
+	if !strings.Contains(pdf, "<45> <039B>") {
+		t.Errorf("PDF ToUnicode CMap is missing Lambda mapping U+039B")
+	}
+	if !strings.Contains(pdf, "<46> <039E>") {
+		t.Errorf("PDF ToUnicode CMap is missing Xi mapping U+039E")
+	}
+	if !strings.Contains(pdf, "<47> <03A0>") {
+		t.Errorf("PDF ToUnicode CMap is missing Pi mapping U+03A0")
+	}
+	if !strings.Contains(pdf, "<48> <03A3>") {
+		t.Errorf("PDF ToUnicode CMap is missing Sigma mapping U+03A3")
+	}
+	if !strings.Contains(pdf, "<49> <03A5>") {
+		t.Errorf("PDF ToUnicode CMap is missing Upsilon mapping U+03A5")
+	}
+	if !strings.Contains(pdf, "<4A> <03A6>") {
+		t.Errorf("PDF ToUnicode CMap is missing Phi mapping U+03A6")
+	}
+	if !strings.Contains(pdf, "<4B> <03A8>") {
+		t.Errorf("PDF ToUnicode CMap is missing Psi mapping U+03A8")
+	}
+}
+
