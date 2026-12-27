@@ -1,3 +1,9 @@
+## Increment 5116 — CMYK setter/query quantization regression
+
+- Added graphics and VM source tests for `setcmykcolor` followed by `currentcmykcolor`. The assertions account for the graphics state's 8-bit RGB storage and the resulting lossy conversion.
+- **Validation:** tests have not yet been run on this revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5115 — PostScript currentcmykcolor
 
 - Added normalized RGB-to-CMYK extraction from the current fill color, with a canonical `(0,0,0,1)` result for black.
