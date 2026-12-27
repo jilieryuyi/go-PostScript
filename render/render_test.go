@@ -12303,7 +12303,6 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		{name: "adjacent keyword", value: "/Count 1junk"},
 		{name: "decimal number", value: "/Count 1.0"},
 		{name: "unexpected closing delimiter", value: "/Count 1]"},
-		{name: "unterminated dictionary value", value: "/Count 1 "},
 		{name: "signed integer", value: "/Count +1"},
 		{name: "missing integer", value: "/Count /One"},
 	} {
@@ -12313,6 +12312,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 				t.Fatalf("malformed page-tree /Count %q error = %v; want ErrInvalidOptions", malformedCount.value, err)
 			}
 		})
+	}
+	unterminatedPageTree, unterminatedPageTreeOffsets := mutatePageTree("/Count 1 >>", "/Count 1 ")
+	if err := validatePDFResourceObjectTypes(unterminatedPageTree, unterminatedPageTreeOffsets, resources, len(unterminatedPageTree)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("page tree with no closing dictionary delimiter error = %v; want ErrInvalidOptions", err)
 	}
 	duplicatePageCount, duplicatePageCountOffsets := mutatePageTree("/Count 1", "/Count 1 /Count 1")
 	if err := validatePDFResourceObjectTypes(duplicatePageCount, duplicatePageCountOffsets, resources, len(duplicatePageCount)); err == nil {
