@@ -19,7 +19,7 @@
 - [x] Keep the zero-alpha and opaque fast paths, stride-aware subimage access, and bounded row-wise encoding unchanged.
 - [x] Add table-driven coverage for zero alpha, opaque pixels, half-way rounding, fractional rounding, and small alpha values; retain the end-to-end non-zero-origin subimage regression.
 - [ ] Run gofmt, focused PDF vector-image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** GitHub source editing does not execute Go tests; validation must be confirmed against this exact main revision.
+- **Status: SUPERSEDED BY INCREMENT 5044.** Nearest rounding broke existing NRGBA-compatible raster/vector output tests and was reverted.
 
 ## Increment 5041 — reuse raster PDF image and soft-mask digests
 
