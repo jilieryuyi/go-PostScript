@@ -602,3 +602,5 @@ Vector text regression coverage includes end-to-end uppercase Greek glyph-name e
 Unicode text extraction now includes the Adobe `Omicron` and `omicron` glyph names, with SVG and PDF regression coverage for U+039F and U+03BF.
 
 Greek glyph-name Unicode extraction now covers the remaining common uppercase Greek letters and Adobe Greek variant names, with end-to-end SVG/PDF text regressions.
+
+Glyph-name Unicode extraction additionally covers common mathematical operators and set-relation symbols, with SVG/PDF end-to-end regressions.
