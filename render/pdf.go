@@ -387,6 +387,78 @@ func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool
 	return true, nil
 }
 
+
+func pdfImageResourceMatchesPixelsContext(ctx context.Context, resource pdfImageResource, pixels *image.RGBA, colorSpace graphics.ImageColorSpace, interpolate bool) (bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+	}
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return false, ErrInvalidOptions
+	}
+	bounds := pixels.Bounds()
+	if resource.Width != bounds.Dx() || resource.Height != bounds.Dy() ||
+		resource.ColorSpace != colorSpace || resource.Interpolate != interpolate {
+		return false, nil
+	}
+	samples := resource.RGB
+	if colorSpace == graphics.ImageColorSpaceGray {
+		samples = resource.Gray
+	}
+	pixelCount := bounds.Dx() * bounds.Dy()
+	expectedSampleCount := pixelCount * 3
+	if colorSpace == graphics.ImageColorSpaceGray {
+		expectedSampleCount = pixelCount
+	}
+	if len(samples) != expectedSampleCount {
+		return false, nil
+	}
+	if len(resource.Alpha) != 0 && len(resource.Alpha) != pixelCount {
+		return false, nil
+	}
+	sampleOffset, alphaOffset := 0, 0
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+		}
+		rowOffset := pixels.PixOffset(bounds.Min.X, y)
+		for column := 0; column < bounds.Dx(); column++ {
+			if ctx != nil && column > 0 && column%4096 == 0 {
+				if err := ctx.Err(); err != nil {
+					return false, err
+				}
+			}
+			offset := rowOffset + column*4
+			red, green, blue := pdfUnpremultiplyRGBA(
+				pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3],
+			)
+			if colorSpace == graphics.ImageColorSpaceGray {
+				if samples[sampleOffset] != red {
+					return false, nil
+				}
+				sampleOffset++
+			} else {
+				if samples[sampleOffset] != red || samples[sampleOffset+1] != green || samples[sampleOffset+2] != blue {
+					return false, nil
+				}
+				sampleOffset += 3
+			}
+			if len(resource.Alpha) > 0 {
+				if resource.Alpha[alphaOffset] != pixels.Pix[offset+3] {
+					return false, nil
+				}
+				alphaOffset++
+			} else if pixels.Pix[offset+3] != 255 {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
+}
+
 func pdfImageResourcesEqualContext(ctx context.Context, left, right pdfImageResource) (bool, error) {
 	if left.Width != right.Width || left.Height != right.Height || left.ColorSpace != right.ColorSpace || left.Interpolate != right.Interpolate {
 		return false, nil
@@ -5849,7 +5921,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	fontResources := make(map[string]pdfFontResource)
 	imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
-	imageNamesByDigest := make(map[[32]byte]string)
+	imageIndexesByDigest := make(map[[32]byte][]int)
 	for _, event := range events {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -5879,7 +5951,22 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				return nil, nil, nil, digestErr
 			}
 			digest = pdfImageRenderingDigest(digest, operation.Interpolate)
-			name := imageNamesByDigest[digest]
+			name := ""
+			for _, candidateIndex := range imageIndexesByDigest[digest] {
+				if candidateIndex < 0 || candidateIndex >= len(imageResources) {
+					return nil, nil, nil, ErrInvalidOptions
+				}
+				equal, compareErr := pdfImageResourceMatchesPixelsContext(
+					ctx, imageResources[candidateIndex], operation.Pixels, colorSpace, operation.Interpolate,
+				)
+				if compareErr != nil {
+					return nil, nil, nil, compareErr
+				}
+				if equal {
+					name = imageResources[candidateIndex].Name
+					break
+				}
+			}
 			if name == "" {
 				var rgb, gray []byte
 				if colorSpace == graphics.ImageColorSpaceGray {
@@ -5925,7 +6012,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 					}
 				}
 				name = fmt.Sprintf("Im%d", len(imageResources)+1)
-				imageNamesByDigest[digest] = name
+				imageIndexesByDigest[digest] = append(imageIndexesByDigest[digest], len(imageResources))
 				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
 			}
 			content.WriteString("q\n")
