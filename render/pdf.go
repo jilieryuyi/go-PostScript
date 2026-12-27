@@ -2742,6 +2742,27 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				sourceSamples = image.Gray
 				colorSpace = "/DeviceGray"
 			}
+			// Dictionary dimensions and a matching compressed byte stream are
+			// not sufficient: the payload must contain exactly one sample per
+			// pixel component, and an optional soft mask exactly one per pixel.
+			maxInt := int(^uint(0) >> 1)
+			if image.Width <= 0 || image.Height <= 0 || image.Width > maxInt/image.Height {
+				return fmt.Errorf("image object %d has invalid dimensions %dx%d: %w",
+					image.ObjectNumber, image.Width, image.Height, ErrInvalidOptions)
+			}
+			pixelCount := image.Width * image.Height
+			components := 3
+			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				components = 1
+			}
+			if pixelCount > maxInt/components || len(sourceSamples) != pixelCount*components {
+				return fmt.Errorf("image object %d has %d color samples for %dx%d pixels with %d components: %w",
+					image.ObjectNumber, len(sourceSamples), image.Width, image.Height, components, ErrInvalidOptions)
+			}
+			if len(image.Alpha) != 0 && len(image.Alpha) != pixelCount {
+				return fmt.Errorf("image object %d has %d alpha samples for %d pixels: %w",
+					image.ObjectNumber, len(image.Alpha), pixelCount, ErrInvalidOptions)
+			}
 			body, err := objectBody(image.ObjectNumber)
 			if err != nil ||
 				countPDFDictionaryKeys(body, "Type") != 1 ||
