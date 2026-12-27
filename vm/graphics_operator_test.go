@@ -378,6 +378,28 @@ func TestRectClipOperatorClearsCurrentPathAndClipsPaint(t *testing.T) {
 }
 
 
+func TestInitClipOperatorRestoresDeviceRegion(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 256)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("2 2 4 4 rectclip initclip"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("initclip left %d operands", context.OperandStack.Len()) }
+	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(8, 8).A; got != 255 {
+		t.Fatalf("pixel outside prior clip alpha = %d; want 255 after initclip", got)
+	}
+}
+
 func TestRectClipOperatorArrayUnionsRectangles(t *testing.T) {
 	surface, err := raster.NewSurface(16, 12)
 	if err != nil { t.Fatal(err) }
