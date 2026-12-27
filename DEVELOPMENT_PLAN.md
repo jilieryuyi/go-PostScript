@@ -1,3 +1,12 @@
+## Increment 4990 — stop SVG partial writes promptly on context cancellation
+
+- [x] Add focused regressions for both `io.Writer` and `io.StringWriter` paths where the underlying writer accepts partial progress and cancels the render context.
+- [x] Verify the renderer preserves the accepted prefix, returns the partial byte count with `context.Canceled`, and does not issue another underlying write.
+- [x] Verify cancellation remains sticky for subsequent writes through the SVG output writer.
+- [x] Keep the coverage in the existing render test file.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXECUTION PENDING.** The GitHub editing environment has no Go execution facility; no test pass is claimed.
+
 ## Increment 4989 — exercise partial io.StringWriter writes under SVG output budgets
 
 - [x] Extend the existing SVG writer regression to cover a writer that implements both `io.Writer` and `io.StringWriter` but accepts only a short prefix per string write.
