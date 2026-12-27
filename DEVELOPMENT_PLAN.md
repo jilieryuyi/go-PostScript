@@ -1,3 +1,11 @@
+## Increment 5030 — validate escaped names in inline-image dictionaries
+
+- [x] Decode and validate every PDF name scanned in an inline-image dictionary before continuing to the ID operator.
+- [x] Reject malformed hexadecimal name escapes rather than silently accepting an invalid inline-image dictionary.
+- [x] Preserve valid escaped names, including names whose decoded spelling is `ID`, without mistaking them for the ID operator.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `313be02` revision.
+
 ## Increment 5029 — preserve opaque PDF composite operands
 
 - [x] Remove strict dictionary key/value semantic checks from the content-token skip path; this path must suppress all tokens inside composite operands, not reinterpret arbitrary embedded bytes as executable PDF syntax.
@@ -5,7 +13,7 @@
 - [x] Remove regressions that incorrectly required content-token filtering to enforce dictionary semantic validity.
 - [x] Preserve valid indirect-reference composite coverage; indirect references are naturally skipped as opaque operand content.
 - [ ] Run gofmt, focused PDF content-token tests (including `TestPDFContentTokensIgnoreNonExecutableText`), `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION COMMITTED / LOCAL VALIDATION PENDING.** User reported a single failing test on `06feecd`; this revision restores permissive composite scanning to address that regression.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on the subsequent diagnostic-test revision `313be02`.
 
 ## Increment 5028 — recognize PDF indirect references as single dictionary values (superseded)
 
