@@ -5542,4 +5542,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Extended `TestGlyphNameUnicodeSequenceSupportsFullScalarNames` to check the single-scalar API against every one-rune sequence case, including `u1234` and literal `u`.
 - Added the converse assertion that `GlyphNameUnicode` must not accept a multi-scalar composite glyph name.
-- This is a test-only contract check. Focused graphics tests, the full Go suite, and vet remain unexecuted for this exact HEAD.
+- This is a test-only contract check. The user confirmed the full `go test ./... -json -timeout=300s` suite passed on this exact HEAD (`b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`); `go vet` was not reported.
