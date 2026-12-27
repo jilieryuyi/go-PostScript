@@ -399,6 +399,21 @@ func (s *State) CurrentGray() float64 {
 	return 0.3*red + 0.59*green + 0.11*blue
 }
 
+// CurrentCMYKColor returns the current fill color converted from RGB to CMYK.
+// The conversion is normalized and uses a zero-chroma black representation.
+func (s *State) CurrentCMYKColor() (cyan, magenta, yellow, black float64) {
+	red, green, blue := s.CurrentRGBColor()
+	maximum := math.Max(red, math.Max(green, blue))
+	black = 1 - maximum
+	if maximum == 0 {
+		return 0, 0, 0, 1
+	}
+	cyan = (maximum - red) / maximum
+	magenta = (maximum - green) / maximum
+	yellow = (maximum - blue) / maximum
+	return cyan, magenta, yellow, black
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
