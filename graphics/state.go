@@ -905,18 +905,11 @@ func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoi
 			best, bestRank := -1, 5
 			incoming := direction(edge)
 
-			// At a diagonal-only contact, the turn that preserves each
-			// component depends on which pair of opposite cells is occupied.
-			// Prefer right at a NW/SE contact and left at a SW/NE contact.
-			vertex := edge.to
+			// At a diagonal-only contact, keep the occupied cell on the
+			// same side of the contour by taking the left turn. This pairs
+			// each cell's incoming and outgoing edges for either diagonal
+			// orientation, rather than joining the two components.
 			preferredTurn := 1
-			northWestSouthEast := ink(6-vertex.y, vertex.x-1) && ink(7-vertex.y, vertex.x)
-			southWestNorthEast := ink(7-vertex.y, vertex.x-1) && ink(6-vertex.y, vertex.x)
-			if northWestSouthEast {
-				preferredTurn = 3
-			} else if southWestNorthEast {
-				preferredTurn = 1
-			}
 
 			for _, candidate := range candidates {
 				// Distinct contours may share a diagonal vertex. Close only
