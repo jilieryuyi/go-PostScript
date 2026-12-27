@@ -32086,7 +32086,8 @@ func TestSVGTextBasisOrientationTracksComposedFontMatrix(t *testing.T) {
 		want float64
 	}{
 		{name: "orientation preserving", matrix: graphics.Matrix{A: 1.0000000004, D: 1}, want: 1},
-		{name: "orientation reversing makefont", matrix: graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}, want: 1},
+		{name: "orientation reversing reflected CTM", matrix: graphics.Matrix{A: -0.02, B: 0.005, C: 0.0025, D: 0.03}, want: -1},
+		{name: "orientation preserving makefont", matrix: graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}, want: 1},
 		{name: "degenerate matrix", matrix: graphics.Matrix{}, want: 1},
 	}
 	for _, test := range tests {
@@ -32103,8 +32104,9 @@ func TestPDFTextBasisOrientationTracksComposedFontMatrix(t *testing.T) {
 		matrix graphics.Matrix
 		want float64
 	}{
-		{name: "orientation preserving", matrix: graphics.Matrix{A: -0.02, B: -0.005, C: -0.0025, D: -0.03}, want: 1},
-		{name: "orientation reversing makefont", matrix: graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}, want: 1},
+		{name: "orientation preserving", matrix: graphics.Matrix{A: -0.02, B: 0.005, C: 0.0025, D: 0.03}, want: -1},
+		{name: "orientation preserving makefont", matrix: graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}, want: 1},
+		{name: "orientation preserving makefont", matrix: graphics.Matrix{A: 0.00275, B: 0.0015, C: -0.001875, D: 0.0059375}, want: 1},
 		{name: "degenerate matrix", matrix: graphics.Matrix{}, want: 1},
 	}
 	for _, test := range tests {
