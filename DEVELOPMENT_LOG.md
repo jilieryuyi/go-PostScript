@@ -1,3 +1,10 @@
+## Increment 4925 — consecutive UTF-16 glyph pairs across SVG and PDF (2026-12-27)
+
+- Added an end-to-end EPS fixture mapping adjacent source bytes to glyph names containing two consecutive UTF-16 surrogate pairs each.
+- Verified the expected four supplementary scalars survive SVG text conversion in order and the resulting document parses as XML.
+- Verified PDF keeps both glyph names in the Encoding Differences and emits the exact UTF-16BE ToUnicode destination strings.
+- **Validation pending:** the user-reported full-suite pass is for parent HEAD `d64d0147abc881b960591a1460aae43ff5824a33`; this newly added integration test has not been run here.
+
 ## Increment 4924 — consecutive UTF-16 glyph scalar regression coverage (2026-12-27)
 
 - Extended `graphics/encoding_test.go` to cover multiple adjacent UTF-16 surrogate pairs in a single Adobe `uni` glyph name, preserving scalar order across BMP/supplementary boundaries.
