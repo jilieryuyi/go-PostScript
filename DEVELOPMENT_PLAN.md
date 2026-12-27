@@ -1,3 +1,12 @@
+## Increment 4949 — preserve AFM advance for decomposed base-plus-mark glyph names
+
+- [x] Distinguish a standalone all-Mark Unicode sequence (zero advance) from a decomposed sequence containing an ASCII base followed only by Unicode marks.
+- [x] Give decomposed ASCII-base sequences the base glyph's AFM advance instead of treating the whole mapped sequence as zero-width or falling through to a generic fallback.
+- [x] Add a regression for `uni00410301` mapping to `A + U+0301`, asserting its advance exactly matches Helvetica A.
+- [ ] Run focused graphics metrics tests, combining-mark SVG/PDF regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXECUTION PENDING.** This increment was committed after the user's full-suite pass and has not yet been run in this environment.
+- **Rationale:** Treating every Unicode-mapped glyph with no direct AFM entry as a legitimate zero-width mark is too broad. A multi-scalar glyph name containing a spacing base must preserve that base's nominal advance; only sequences consisting entirely of Unicode Mark-category scalars are intrinsically zero-advance.
+
 ## Increment 4948 — cover every Unicode Mark category
 
 - [x] Extend graphics-level standard-font metric coverage beyond U+0301 (Mn) to include U+0903 (Mc) and U+20DD (Me).
