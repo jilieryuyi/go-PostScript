@@ -34603,6 +34603,117 @@ dup /Interpolate true put image
 	}
 }
 
+// TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms verifies that
+// procedure-backed RGB interpolation remains effective under rotation and shear,
+// not only axis-aligned enlargement. It checks blended raster samples and keeps
+// the vector backends' affine transforms and interpolation hints intact.
+func TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms(t *testing.T) {
+	transforms := []struct {
+		name   string
+		concat string
+	}{
+		{name: "quarter-turn", concat: "[0 4 -4 0 12 4] concat"},
+		{name: "shear", concat: "[4 1 1 4 4 4] concat"},
+	}
+	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
+dup /ColorSpace /DeviceRGB put dup /DataSource { <ff00000000ff> } put
+dup /Interpolate true put image
+`
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 40 40\\n" +
+				transform.concat + "\\n" + imageProgram + "%%EOF\\n")
+			options := Options{Width: 40, Height: 40}
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+				t.Fatalf("RenderPNG affine interpolated RGB image: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode affine interpolated PNG: %v", err)
+			}
+			pngBlended := 0
+			for y := decodedPNG.Bounds().Min.Y; y < decodedPNG.Bounds().Max.Y; y++ {
+				for x := decodedPNG.Bounds().Min.X; x < decodedPNG.Bounds().Max.X; x++ {
+					pixel := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
+					if pixel.R > 0 && pixel.B > 0 {
+						pngBlended++
+					}
+				}
+			}
+			if pngBlended == 0 {
+				t.Fatal("affine interpolated PNG has no pixels containing both red and blue contributions")
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, options); err != nil {
+				t.Fatalf("RenderJPEG affine interpolated RGB image: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode affine interpolated JPEG: %v", err)
+			}
+			jpegBlended := 0
+			for y := decodedJPEG.Bounds().Min.Y; y < decodedJPEG.Bounds().Max.Y; y++ {
+				for x := decodedJPEG.Bounds().Min.X; x < decodedJPEG.Bounds().Max.X; x++ {
+					pixel := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
+					if pixel.R > 16 && pixel.B > 16 {
+						jpegBlended++
+					}
+				}
+			}
+			if jpegBlended == 0 {
+				t.Fatal("affine interpolated JPEG has no pixels containing both red and blue contributions")
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+				t.Fatalf("RenderSVG affine interpolated RGB image: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode affine interpolated SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			if !strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`) {
+				t.Fatal("SVG did not preserve interpolation intent")
+			}
+			var svgMatrix [6]float64
+			if n, err := fmt.Sscanf(svgDocument.Images[0].Transform,
+				"matrix(%f %f %f %f %f %f)",
+				&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+				&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+				t.Fatalf("parse SVG affine image matrix (%d values, %v): %q",
+					n, err, svgDocument.Images[0].Transform)
+			}
+			if math.Abs(svgMatrix[1]) < 1e-6 && math.Abs(svgMatrix[2]) < 1e-6 {
+				t.Fatalf("SVG image matrix lost rotation/shear: %v", svgMatrix)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+				t.Fatalf("RenderPDF affine interpolated RGB image: %v", err)
+			}
+			pdf := pdfOutput.String()
+			if !strings.Contains(pdf, "/Interpolate true") {
+				t.Fatal("PDF image XObject did not preserve interpolation intent")
+			}
+			paint := strings.Index(pdf, "/Im1 Do")
+			if paint < 0 {
+				t.Fatal("PDF image paint operation is missing")
+			}
+			pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
+			if math.Abs(pdfMatrix[1]) < 1e-6 && math.Abs(pdfMatrix[2]) < 1e-6 {
+				t.Fatalf("PDF image matrix lost rotation/shear: %v", pdfMatrix)
+			}
+		})
+	}
+}
+
 // TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage verifies that
 // rotating a non-square EPS image swaps its device-space extents without
 // dropping the source image operation or clipping its raster coverage.
