@@ -10848,3 +10848,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added EPS integration tests for SVG and PDF that require the explicit `graphics.ErrUnsupportedFontMetrics` diagnostic and prohibit partial output when Symbol metrics are unavailable.
 - This increment intentionally preserves the current safe failure policy rather than guessing font widths, substituting a different font, or claiming source-font embedding.
 - gofmt and Go tests for this exact increment remain pending.
+
+## 2026-12-27 — Increment 4964: complete symbolic Core 14 metric families
+
+- Added the Symbol and ZapfDingbats AFM encodings and advance tables, covering their encoded character names rather than applying StandardEncoding.
+- Extended Core14BaseFont so PDF output can retain the actual symbolic base-font names.
+- Verified by tests at source level that Symbol A/Alpha advances 722 units and ZapfDingbats byte 33/a1 advances 974 units; graphics tests also assert cursor movement.
+- Kept unsupported non-Core-14 fonts explicitly rejected; no fallback widths are invented.
+- gofmt and Go tests for this exact increment remain pending.
