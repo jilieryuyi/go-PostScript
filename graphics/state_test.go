@@ -5983,3 +5983,50 @@ func TestRasterSpecialGlyphMasksPreserveBulletAndEllipsisShapes(t *testing.T) {
 		t.Fatalf("rasterSpecialGlyphMask(period) = %07b; want empty mask", got)
 	}
 }
+
+
+func TestRasterMathematicalGlyphCodesUseReadableFallbacks(t *testing.T) {
+	tests := []struct {
+		glyph string
+		want  byte
+	}{
+		{glyph: "degree", want: 'o'},
+		{glyph: "plusminus", want: '+'},
+		{glyph: "multiply", want: 'x'},
+		{glyph: "divide", want: '/'},
+		{glyph: "lessequal", want: '<'},
+		{glyph: "greaterequal", want: '>'},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			got, ok := rasterGlyphCode(test.glyph)
+			if !ok || got != test.want {
+				t.Fatalf("rasterGlyphCode(%q) = %q, %v; want %q, true", test.glyph, got, ok, test.want)
+			}
+			if advance := glyphNameAdvance("Helvetica", test.glyph); advance <= 0 {
+				t.Fatalf("glyphNameAdvance(Helvetica, %q) = %v; want positive AFM fallback advance", test.glyph, advance)
+			}
+		})
+	}
+}
+
+func TestRasterMathematicalGlyphMasks(t *testing.T) {
+	tests := []struct {
+		glyph string
+		want  [7]byte
+	}{
+		{glyph: "degree", want: [7]byte{0b00110, 0b01001, 0b01001, 0b00110}},
+		{glyph: "plusminus", want: [7]byte{0, 0b00100, 0b00100, 0b11111, 0b00100, 0b11111, 0}},
+		{glyph: "multiply", want: [7]byte{0b10001, 0b01010, 0b00100, 0b01010, 0b10001}},
+		{glyph: "divide", want: [7]byte{0b00100, 0, 0b11111, 0, 0b00100}},
+		{glyph: "lessequal", want: [7]byte{0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b11111}},
+		{glyph: "greaterequal", want: [7]byte{0b00010, 0b00100, 0b01000, 0b00100, 0b00010, 0b11111}},
+	}
+	for _, test := range tests {
+		t.Run(test.glyph, func(t *testing.T) {
+			if got := rasterSpecialGlyphMask(test.glyph); got != test.want {
+				t.Fatalf("rasterSpecialGlyphMask(%q) = %07b; want %07b", test.glyph, got, test.want)
+			}
+		})
+	}
+}
