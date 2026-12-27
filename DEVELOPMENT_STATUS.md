@@ -1,3 +1,9 @@
+## Increment 5118 — cross-backend CMYK fill and stroke independence
+
+- Added an end-to-end EPS regression that checks separate fill and stroke colors in PNG pixels, SVG attributes, and PDF color operators.
+- **Validation:** not yet run on this revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5117 — cross-backend CMYK fill consistency
 
 - Added a PS/EPS end-to-end regression that paints a mixed CMYK rectangle and checks the resulting 8-bit RGB color in PNG, SVG, and PDF outputs.
