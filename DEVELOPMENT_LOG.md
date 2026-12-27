@@ -18642,3 +18642,10 @@ The initial inventory note overstated the object package production-file count. 
 - Asserted PDF retains the custom glyph names and serializes UTF-16BE ToUnicode mappings for both values.
 - The user reports the full suite passed on the pre-4915 revision; the new integration test remains unexecuted here.
 - gofmt, focused test, full test suite, and go vet remain pending due to unavailable Go tooling in the connected editing environment.
+
+## 2026-12-27 — Increment 4916: PDF font Unicode mapping rejection matrix
+
+- Expanded `TestValidatePDFFontUnicodeMappingsMatchesEncodingGlyphs` into isolated subtests for valid multi-scalar mappings and invalid states: mismatched sequence, mismatched first scalar, unknown glyph, missing sequence, sequence without first-scalar map, empty sequence, invalid scalar, and an orphaned map entry.
+- Cloned both mapping tables per subtest to prevent cross-case mutation.
+- The user's reported full-suite pass predates Increment 4915/4916 and is not treated as validation of these commits.
+- gofmt, focused test, full suite, and go vet remain pending because Go tooling is unavailable in the connected GitHub editing environment.
