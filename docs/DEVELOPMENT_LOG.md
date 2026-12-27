@@ -10877,3 +10877,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The unknown-font integration fixture used `/UnbundledPostScriptFont findfont`, but the VM intentionally limits `findfont` to registered Core 14 and known aliases. The test therefore failed at font lookup before reaching the intended unsupported-metrics behavior. Replaced it with a PostScript dictionary font carrying a custom FontName and FontMatrix, which the existing `setfont` path accepts.
 - Added a VM-level regression using the same ZapfDingbats `findfont/scalefont/setfont/show` sequence as the render test, checking both the retained `a1` glyph name and its scaled 974-unit AFM advance.
 - The reported ZapfDingbats failure has not yet been proven fixed. Exact-revision test execution remains pending; if the VM regression fails, the font dictionary encoding round-trip is the next point to isolate.
+
+## 2026-12-27 — Increment 4967: separate vector glyph support from raster bitmap coverage
+
+- Root-caused the ZapfDingbats PDF failure to `graphics.State.Show`: after correctly finding the `a1` AFM width, it still required a compact raster bitmap and returned `ErrUnsupportedFontMetrics` when none existed. This incorrectly made vector output depend on the limited 5x7 raster glyph repertoire.
+- Changed `Show` to emit a non-painting text operation for a glyph that has valid AFM metrics but no raster bitmap, preserving its encoded byte and computed advance. This avoids inventing a raster substitute and lets PDF preserve `/ZapfDingbats` plus `/a1`; SVG remains responsible for rejecting text that has no Unicode mapping.
+- Removed the equivalent raster-bitmap preflight rejection from `AShow`, `WidthShow`, and `ShowWithDisplacements`. Their existing preflight still validates font metrics, positions, and displacement values before mutation.
+- Added tests for ZapfDingbats `a1` in `show`, `ashow`, `widthshow`, and `xshow`, checking exact 974-unit advance, source-byte preservation, and no raster painting. Added a VM test for the complete font dictionary round-trip.
+- Also corrected the unknown-font render fixture to use a valid custom PostScript font dictionary, ensuring it reaches the unsupported-metrics branch rather than failing early at `findfont`.
+- Full and focused tests for this exact revision remain pending.
