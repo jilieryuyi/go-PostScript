@@ -1,3 +1,12 @@
+## Increment 4986 — delegate SVG short-write retries to the SVG writer
+
+- [x] Change the SVG budget wrapper to preflight the requested chunk, account only bytes actually accepted, and return the underlying `(n, err)` unchanged.
+- [x] Leave positive partial-write retries to `svgOutputWriter`, which already owns SVG serialization's retry and zero-progress detection.
+- [x] Preserve sticky propagation of underlying errors and invalid writer counts; retain pre-write output-budget enforcement.
+- [x] Reuse the partial-writer regression in `TestRenderSVGStreamsAndPropagatesWriterErrors`.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FOLLOW-UP FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 4985 — preserve SVG partial-writer behavior under output budgets
 
 - [x] Reproduce and fix the regression where `outputBudgetWriter` returned `io.ErrShortWrite` before SVG's existing retry layer could complete partial writes.
