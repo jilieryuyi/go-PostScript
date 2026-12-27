@@ -5309,3 +5309,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run focused arcto tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The reported undefined identifier is addressed in source; no local Go execution is available through the GitHub file-editing connection.
 
+
+
+## Increment 4882 — acute and obtuse arcto regression coverage
+
+- [x] Add an acute-corner regression checking tangent coordinates and two cubic segments.
+- [x] Add an obtuse-corner regression checking tangent coordinates and one cubic segment.
+- [x] Keep the existing right-angle, mirrored-turn, zero-radius, and collinear cases together in `vm/graphics_operator_test.go`.
+- [ ] Run gofmt, focused arcto tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TESTS ADDED / VALIDATION PENDING.** GitHub source update succeeded; this environment has no local Go execution facility.
