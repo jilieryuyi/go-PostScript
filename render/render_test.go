@@ -7832,6 +7832,7 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 	}
 	operation := graphics.ImageOperation{
 		Pixels: pixels,
+		Interpolate: true,
 		Matrix: graphics.Matrix{A: 0.5, B: 0.125, C: -0.25, D: -0.75, TX: 1, TY: 5},
 	}
 	events := []paintEvent{{sequence: 1, image: &operation}}
@@ -7885,6 +7886,9 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 	if len(svgSamples) != len(want) {
 		t.Fatalf("SVG decoded samples = %d; want %d", len(svgSamples), len(want))
 	}
+	if !bytes.Contains(svg, []byte(`image-rendering="optimizeQuality"`)) {
+		t.Fatal("SVG did not preserve interpolation intent for the partial-alpha image")
+	}
 	for index := range want {
 		if svgSamples[index] != want[index] {
 			t.Errorf("SVG sample %d = %+v; want unassociated RGBA %+v", index, svgSamples[index], want[index])
@@ -7899,6 +7903,9 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 		t.Fatalf("PDF image resources = %d; want 1", len(resources))
 	}
 	resource := resources[0]
+	if !resource.Interpolate {
+		t.Fatal("PDF image resource lost Interpolate=true")
+	}
 	if len(resource.RGB) != len(want)*3 || len(resource.Alpha) != len(want) {
 		t.Fatalf("PDF RGB/alpha sample lengths = %d/%d; want %d/%d", len(resource.RGB), len(resource.Alpha), len(want)*3, len(want))
 	}
@@ -7914,6 +7921,12 @@ func TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends(t *te
 	}
 
 	pdf := buildPDFWithResources([]byte("q /Im1 Do Q"), 8, 8, nil, resources)
+	if !bytes.Contains(pdf, []byte("/Interpolate true")) {
+		t.Fatal("serialized PDF image dictionary lost /Interpolate true")
+	}
+	if !bytes.Contains(pdf, []byte("/SMask ")) {
+		t.Fatal("serialized PDF image dictionary lost its partial-alpha soft mask")
+	}
 	pdfRGB := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
 	if len(pdfRGB) != 1 || !bytes.Equal(pdfRGB[0], resource.RGB) {
 		t.Fatalf("serialized PDF RGB streams = %v; want one stream matching image resource %v", pdfRGB, resource.RGB)
