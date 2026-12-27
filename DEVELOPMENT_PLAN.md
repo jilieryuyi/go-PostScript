@@ -32711,3 +32711,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Status: FIX COMMITTED / VALIDATION PENDING.** Go tooling is not available through the GitHub editing interface; no test pass is claimed.
 - **Rationale:** The prior implementation only checked context from inside the resource loop, so an already-cancelled context incorrectly succeeded for an empty image list.
 - **Related test report:** The mixed-clip failure log still expects red at (5,5), but current `main` already expects blue there after the post-`grestore` blue repaint. Re-run the focused test against the latest HEAD to avoid validating the pre-correction test revision.
+
+## Increment 4895 — use a real canceled context for empty PDF resources
+
+- [x] Replace the custom cancellation-check test double in the empty-resource regression with a standard-library context canceled before validation.
+- [x] Keep the large-resource traversal regression using deterministic cancellation at a periodic check boundary.
+- [ ] Run gofmt, focused PDF resource cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST HARDENED / VALIDATION PENDING.** The current validator checks `ctx.Err()` before allocating or iterating, and the updated test exercises that behavior with a real `context.WithCancel` context. Go tooling has not been executed through the GitHub editing connection.
+- **Rationale:** The prior failing report conflicts with the fetched `main` implementation, which already performs an initial `ctx.Err()` check. Using a real canceled context removes the custom test double as a possible source of ambiguity and directly verifies the public context contract.
