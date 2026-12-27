@@ -4765,6 +4765,34 @@ func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
 	}
 }
 
+func TestPDFCompressedStreamDoesNotFlushAfterSampleCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var output bytes.Buffer
+	offsets := make([]int, 2)
+	prefixLength := -1
+
+	err := writeCompressedPDFStreamObjectFromWriterContext(
+		ctx, &output, offsets, 1, "<< /Length ", " >>", func(io.Writer) error {
+			prefixLength = output.Len()
+			cancel()
+			return ctx.Err()
+		},
+	)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("compressed PDF stream error = %v; want context.Canceled", err)
+	}
+	if prefixLength < 0 {
+		t.Fatal("sample callback was not invoked")
+	}
+	if got := output.Len(); got != prefixLength {
+		t.Fatalf("output length after canceled samples = %d; want unchanged prefix length %d", got, prefixLength)
+	}
+	if bytes.Contains(output.Bytes()[prefixLength:], []byte{0x78, 0x9c}) {
+		t.Fatal("canceled compressed stream unexpectedly flushed a zlib header")
+	}
+}
+
 func TestPDFRasterPixelSamplesContextStopsWithinWideScanline(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
 	for offset := 3; offset < len(pixels.Pix); offset += 4 {
