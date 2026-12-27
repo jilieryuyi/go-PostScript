@@ -1,10 +1,19 @@
+## Increment 4996 — cover PDF font sharing with absent ToUnicode streams
+
+- [x] Add a three-page integration regression: two identical fonts without ToUnicode must share one font object, while an otherwise identical font with a CMap must remain separate.
+- [x] Verify unmapped fonts do not acquire a dangling or zero-valued ToUnicode reference.
+- [x] Verify the mapped font points to a distinct, nonzero CMap object containing the expected payload.
+- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4995, before this increment.
+
 ## Increment 4995 — isolate cross-page fonts with distinct encoding vectors
 
 - [x] Add an integration regression with the same BaseFont and byte-identical ToUnicode CMap but different page-local Encoding Differences vectors.
 - [x] Verify the pages receive distinct indirect font objects rather than sharing a font with the wrong glyph encoding.
 - [x] Verify each serialized font dictionary retains its own expected Differences entry.
-- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4994, before this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4995.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
 
 ## Increment 4994 — verify canonical cross-page PDF font sharing
 
