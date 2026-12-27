@@ -1571,7 +1571,27 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyCount != 1 {
 			return nil, fmt.Errorf("resource category %s: expected one category key, found %d", category, keyCount)
 		}
-		keyIndex := findPDFToken(pageBody, key)
+		// Locate the category key at the resource dictionary's top level.
+		// A nested custom resource may contain the same name before the actual
+		// category; findPDFToken alone would select that decoy even though the
+		// top-level key count above correctly reports exactly one category.
+		keyIndex := -1
+		for searchFrom := 0; searchFrom <= len(pageBody)-len(key); {
+			candidate := bytes.Index(pageBody[searchFrom:], key)
+			if candidate < 0 {
+				break
+			}
+			candidate += searchFrom
+			end := candidate + len(key)
+			leftBoundary := candidate == 0 || isPDFDelimiter(pageBody[candidate-1])
+			rightBoundary := end == len(pageBody) || isPDFDelimiter(pageBody[end])
+			if leftBoundary && rightBoundary && isPDFSyntaxPosition(pageBody, candidate) &&
+				countPDFDictionaryKeys(pageBody[:end], category) == 1 {
+				keyIndex = candidate
+				break
+			}
+			searchFrom = candidate + 1
+		}
 		if keyIndex < 0 {
 			return nil, fmt.Errorf("resource category %s: category key is not in PDF syntax position", category)
 		}
