@@ -1,3 +1,13 @@
+## Increment 4917 — harden PDF literal-string escape boundaries
+
+- [x] Reject a trailing backslash at the end of a literal-string extent with an explicit malformed-escape error.
+- [x] Consume a PDF backslash-CRLF line continuation as one escaped sequence.
+- [x] Add regressions for a valid CRLF continuation containing reference-like text and a dangling escape that reaches the scanner (with complete object extents).
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on parent HEAD `cbac8f1f118499f6939c40da81ac7ad256bd5b2e` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / NEW REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the user's reported full-suite pass predates this increment.
+- **Rationale:** PDF literal strings support escaped line endings, including CRLF continuation. The scanner previously skipped only the CR byte and left LF for the outer scan, and it advanced past the end of the object extent for a dangling final backslash. The new handling makes both boundaries explicit and prevents malformed escapes from being silently stepped over.
+
 ## Increment 4916 — reject unmatched PDF literal-string closers
 
 - [x] Reject a closing parenthesis encountered outside a literal string instead of silently skipping it as a generic delimiter.
