@@ -1,3 +1,11 @@
+## Increment 5137 — correct PostScript concat operands in font regressions (2026-12-28)
+
+- Root cause of the reported failures: PostScript `concat` consumes one six-element matrix array. The VM and renderer regression programs supplied six separate numeric operands, so execution correctly returned a type error.
+- Updated `TestMakeFontShowComposesCurrentTransformationMatrix`, `TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF`, and the rotated/mirrored raster font regression inputs to wrap matrix operands in arrays.
+- Scanned the touched VM and renderer test files for remaining bare six-number `concat` operands; none were found.
+- **Validation:** the reported failures were user-provided output from the previous revision. The fixes and exact current revision have not been executed in this environment; focused/full tests, gofmt, and go vet remain pending.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5136 — negative-determinant raster text transforms (2026-12-28)
 
 - Added a PNG regression that renders the same `makefont` glyph under ordinary and horizontally reflected CTMs.
