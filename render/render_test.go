@@ -12249,6 +12249,17 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 			}
 		})
 	}
+	for _, invalidValue := range []string{"/   ", "/#G0"} {
+		t.Run("stream dictionary rejects malformed name value "+invalidValue, func(t *testing.T) {
+			malformedValue := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD true >>"), []byte("/ABCD "+invalidValue+" >>"), 1)
+			if bytes.Equal(malformedValue, streamDictionaryWithNextKey) {
+				t.Fatal("malformed stream-dictionary name fixture did not apply")
+			}
+			if err := validatePDFResourceObjectTypes(malformedValue, streamDictionaryOffsets, resources, len(malformedValue)); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("stream dictionary with malformed name value %q error = %v; want ErrInvalidOptions", invalidValue, err)
+			}
+		})
+	}
 	malformedStreamDictionaryKey := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD"), []byte("/#GCD"), 1)
 	if bytes.Equal(malformedStreamDictionaryKey, streamDictionaryWithNextKey) {
 		t.Fatal("malformed escaped stream dictionary key fixture did not apply")
