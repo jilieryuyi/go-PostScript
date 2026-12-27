@@ -18361,3 +18361,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added a resource-validation regression that injects a stray boolean operand after a valid-looking font `/Type /Font` value and requires rejection.
 - Updated the root development plan with the implementation boundary and explicit pending validation.
 - The GitHub editing environment does not provide a local Go runtime. Focused tests, the full suite, gofmt, and vet remain unexecuted on this revision; no pass is claimed.
+
+## 2026-12-27 — Increment 4841: require valid PDF dictionary keys at value boundaries
+
+- Hardened `pdfDictionaryEntryMatches`: the token after an expected value must now be either `>>` or a complete, non-empty, decodable PDF name token.
+- Added a regression rejecting a bare slash as a purported next dictionary key, while retaining the prior trailing-operand regression.
+- Updated the project development plan with exact implementation and validation status.
+- Formatting, focused tests, full tests, and vet remain unexecuted because this GitHub editing environment has no local Go runtime. No passing result is claimed.
