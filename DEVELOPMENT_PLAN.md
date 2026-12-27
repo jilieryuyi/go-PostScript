@@ -32358,3 +32358,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused `TestValidatePDFResourceObjectTypes` and `go test ./... -json -timeout=300s` on this revision.
 - **Status: TEST FIX AND MATCHER CLEANUP COMMITTED / VALIDATION PENDING.**
 - **Rationale:** PDF `#xx` name escapes represent one hexadecimal byte. The old `/F#6Font` spelling decoded to `FFont`, so the validator correctly rejected it. `/F#6Fnt` decodes to `Font` and exercises the intended escaped-name-plus-trivia behavior.
+
+
+## Increment 4847 — enforce ordered nesting in PDF content arrays (2026-12-27)
+
+- [x] Replace independent array-depth skipping with an ordered delimiter stack for nested arrays and dictionaries.
+- [x] Ignore delimiters inside comments, escaped/nested literal strings, and hexadecimal strings while preserving valid nested composite operands.
+- [x] Fail closed on mismatched array/dictionary closers or an unclosed composite operand so resource-looking tokens later in malformed content cannot be treated as executable operations.
+- [x] Add regressions for valid nested dictionaries/arrays, a closing array delimiter inside a dictionary, a dictionary closer inside an array, and an unclosed nested dictionary.
+- [ ] Run gofmt, focused TestPDFContentTokensIgnoreArrayOperands and TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go test or formatting result is claimed for this revision.
+- **Rationale:** The previous skipper tracked array depth only. A mismatched closing delimiter inside a nested composite could prematurely terminate an outer array and expose trailing resource-like tokens to the PDF resource validators. Ordered delimiter matching keeps malformed composite operands from leaking tokens into executable-content scanning.
