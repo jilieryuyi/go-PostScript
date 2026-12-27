@@ -11757,7 +11757,7 @@ func TestPDFInlineImageUnfilteredLength(t *testing.T) {
 		{name: "rgb long keys", values: map[string]string{"Width":"2", "Height":"3", "BitsPerComponent":"8", "ColorSpace":"/DeviceRGB"}, want: 18, wantOK: true},
 		{name: "cmyk sixteen bit", values: map[string]string{"W":"1", "H":"2", "BPC":"16", "CS":"/CMYK"}, want: 16, wantOK: true},
 		{name: "filtered fallback", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/G", "F":"/Fl"}, wantOK: false},
-		{name: "unknown colorspace", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/Indexed"}, wantOK: false},
+		{name: "unsupported colorspace", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/Separation"}, wantOK: false},
 		{name: "missing dimensions", values: map[string]string{"W":"1", "BPC":"8", "CS":"/G"}, wantOK: false},
 		{name: "unsupported depth", values: map[string]string{"W":"1", "H":"1", "BPC":"3", "CS":"/G"}, wantOK: false},
 	}
