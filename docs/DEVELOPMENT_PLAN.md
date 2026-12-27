@@ -13593,6 +13593,19 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Re-check the reported failure against current `main`: the checked-in test already contains the base-encoding-aware assertion, while the user's reported diagnostic is from the older unconditional assertion.
 - [x] Make PDF custom-encoding serialization spell out code `0x20 /space` in `/Differences`, even though it matches StandardEncoding; this is a legal redundant override and keeps the complete ZapfDingbats encoding directly inspectable.
 - [x] Add a focused assertion that the generated ZapfDingbats PDF encoding explicitly contains code 32 `/space`.
-- [ ] Run `gofmt`, the focused complete-encoding regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: SERIALIZER AND REGRESSION UPDATED / EXACT-REVISION VALIDATION PENDING.** The GitHub editing environment has no local Go runtime. The previously reported failure appears to have been produced from a checkout predating Increment 4972; this change additionally makes the serializer satisfy the old explicit-name expectation for `space`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on this revision.
+- [ ] Run `gofmt`, the focused complete-encoding regression, and `go vet ./...` on this exact revision.
+- **Status: SERIALIZER AND REGRESSION UPDATED / FULL-SUITE PASS REPORTED BY USER.** The full-suite result is user-reported; formatting, focused-test, and vet checks have not been independently executed in the GitHub editing environment.
 - **Next priority:** Continue evaluating a license-compatible, real ZapfDingbats outline source and deterministic rasterization; do not introduce placeholder glyph artwork.
+
+## Increment 4974 — qualify a real ZapfDingbats outline source (2026-12-28)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 4973.
+- [x] Identify URW D050000L as a concrete OpenType CFF outline candidate for the ZapfDingbats design; a public font inventory lists D050000L as the URW Dingbats face.
+- [x] Locate a documented OFL-1.1 distribution and provenance record for `D050000L.otf` (SHA-256 `a7bd946b69ae526328f26b5339fb31057dd40950d7b60598f36b2bd06542f105`). The record states that the exact file bytes match the triple-licensed URW Core 35 mirror and that the OFL option was selected.
+- [x] Identify a pure-Go CFF parser API (`github.com/go-text/typesetting/opentype/api/font/cff`) that can parse CFF and return glyph path segments; its module targets Go 1.22, matching this repository's declared Go version.
+- [ ] Before bundling font bytes, review and document the upstream licence chain and residual authority risk; the located provenance explicitly notes that a live first-party URW++ statement could not be confirmed.
+- [ ] Prototype loading the OTF/CFF glyph outlines by glyph name, map them through the existing ZapfDingbats encoding, and rasterize through the existing deterministic path with bounds/resource limits.
+- [ ] Add deterministic pixel regressions for representative glyphs and full encoding coverage; preserve existing AFM advances and SVG/PDF source glyph identity.
+- **Status: LICENSE/FORMAT CANDIDATE IDENTIFIED / NO FONT ASSET BUNDLED YET.** This is research only: the candidate's OFL distribution has a documented provenance chain but a stated residual rights-confirmation risk. Do not treat that as definitive legal clearance or copy the font into this repository until the provenance review is accepted.
+- **Implementation note:** The candidate is OpenType CFF, not TrueType outlines. Use a CFF-capable parser; do not assume `golang.org/x/image/font/sfnt` can supply these outlines. The Go CFF package API exposes `Parse`, `GlyphName`, and `LoadGlyph`, but integration still needs an OpenType table reader and an adapter from path segments to the renderer's coordinate/raster model.
