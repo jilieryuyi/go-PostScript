@@ -32379,3 +32379,15 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF content-token tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** No Go execution is available through the GitHub editing connection; no test or formatting pass is claimed.
 - **Rationale:** Increment 4847 hardened array operands, but dictionary operands still used an independent depth counter. A mismatched array closer inside a dictionary could therefore end dictionary skipping early and expose trailing resource-like tokens. Both composite types now share ordered delimiter validation.
+
+
+## Increment 4849 — treat PDF inline image payloads as opaque content
+
+- [x] Detect inline-image BI / ID / EI sections during PDF content-token scanning.
+- [x] Skip inline-image dictionary strings, comments, and hexadecimal values while locating the bare ID data marker.
+- [x] Treat binary image bytes as opaque and require EI token boundaries, including the preceding whitespace boundary.
+- [x] Fail closed when the ID separator or EI terminator is missing, preventing payload bytes from becoming font/image/ExtGState references.
+- [x] Add regressions proving fake Do/Tf/gs tokens in image data are ignored, EI-prefixed byte sequences are not mistaken for terminators, and unterminated inline images suppress trailing tokens.
+- [ ] Run gofmt, focused inline-image/content-token tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The EI delimiter is recognized using PDF token boundaries; as with conventional PDF inline-image parsing, a matching EI sequence inside arbitrary binary data remains inherently ambiguous without decoding the image filter.
+- **Rationale:** Inline image bytes are embedded directly in page content streams. Treating their payload as ordinary tokens can create false resource references or operator detections, rejecting otherwise valid documents. This increment isolates the binary payload from executable content scanning.
