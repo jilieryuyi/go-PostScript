@@ -1,3 +1,11 @@
+## Increment 4984 — incremental PDF serialization budget (2026-12-28)
+
+- Added `pdfOutputBuffer`, an output buffer that rejects each append before the configured `MaxOutputBytes` ceiling is crossed. `RenderPDFPageSelection` passes the limit into the vector PDF builder, so PDF serialization no longer builds an arbitrarily large final byte buffer and checks only afterward.
+- Generalized the PDF object/stream writer helpers to a small writer contract supporting length/byte access for xref construction and validation. Raw streams and zlib-compressed image/soft-mask streams now share the budget-aware destination.
+- Preserved exact output when the configured limit is sufficient, and preserved existing xref, object-reference, resource-type, and cross-reference validation. Added an exact-limit byte-parity test plus a one-byte-too-small rejection test.
+- **Memory boundary:** the final serialized PDF buffer is bounded, but page vector content and canonical resource snapshots are still assembled before the serializer starts. A future page-spooling design is needed to cap the entire PDF pipeline's peak memory.
+- **Validation pending:** user reports the full suite passed on the preceding revision. This increment still requires gofmt, focused PDF/output-budget tests, full `go test ./... -json -timeout=300s`, and go vet on its exact HEAD.
+
 ## Increment 4983 — cumulative encoded output budget (2026-12-28)
 
 - Introduced `Options.MaxOutputBytes` and the sentinel `ErrOutputTooLarge`. The budget is per render call and includes every selected page's encoded payload; zero is unlimited and negative values are invalid.
