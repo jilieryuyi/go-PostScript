@@ -5736,3 +5736,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Tightened the expanded mark bounding-box corner calculation and kept pixel clipping checks independent of the imported `image` package name. This follow-up is included in commit `f7ce2dd`.
 - CI for the corrective commit has not reported a run yet; compilation and tests remain unverified.
+
+
+## 2026-12-28 — Increment 4963 validation update
+
+- The user reports `go test ./... -json -timeout=300s` passed on the current `main` revision (`73d0813d5d91d0d12ce4896949142419bf628ac7`). This full-suite result is user-reported; it is not represented as an independently executed test run in this GitHub editing session.
+- The reported full-suite pass closes the outstanding full-suite validation item for the standalone combining-mark raster placement work (Increments 4960–4963).
+- Focused test commands, `gofmt`, and `go vet ./...` have not been separately reported for this exact revision and remain unverified.
+- Next development should move beyond the combining-mark regression and prioritize practical PS/EPS conversion fidelity.
