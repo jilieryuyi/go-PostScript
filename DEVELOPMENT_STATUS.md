@@ -1,3 +1,12 @@
+## Increment 5128 — mixed operation sequence and reset lifecycle (2026-12-28)
+
+- Added a mixed vector/text/image recording regression with interleaved sequence values 0–3.
+- Verified operation accessors can be read repeatedly without changing order or sequence values.
+- Verified ResetPaintOperations clears all three collections without rewinding the shared sequence counter.
+- Verified subsequent vector, text, and image paints continue at sequence values 4–6.
+- **Validation:** user reports the preceding full suite passed. This increment's test, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5127 — paint-time clip snapshot isolation (2026-12-28)
 
 - Added a regression that records vector, text, and image operations with the same active clip geometry.
