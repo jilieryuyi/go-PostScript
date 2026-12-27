@@ -101,7 +101,14 @@ func (writer svgContextWriter) Write(data []byte) (int, error) {
 			return 0, err
 		}
 	}
-	return writer.writer.Write(data)
+	n, err := writer.writer.Write(data)
+	if n < 0 || n > len(data) {
+		return 0, io.ErrShortWrite
+	}
+	if n != len(data) && err == nil {
+		return n, io.ErrShortWrite
+	}
+	return n, err
 }
 
 func (writer svgContextWriter) WriteString(value string) (int, error) {
@@ -110,10 +117,20 @@ func (writer svgContextWriter) WriteString(value string) (int, error) {
 			return 0, err
 		}
 	}
+	var n int
+	var err error
 	if stringWriter, ok := writer.writer.(io.StringWriter); ok {
-		return stringWriter.WriteString(value)
+		n, err = stringWriter.WriteString(value)
+	} else {
+		n, err = writer.writer.Write([]byte(value))
 	}
-	return writer.writer.Write([]byte(value))
+	if n < 0 || n > len(value) {
+		return 0, io.ErrShortWrite
+	}
+	if n != len(value) && err == nil {
+		return n, io.ErrShortWrite
+	}
+	return n, err
 }
 
 // RenderSVG writes one page of supported vector and image operations as SVG.
