@@ -104,3 +104,23 @@ func TestPDFObjectExtentsSortsPhysicalOffsetsAndRejectsInvalidTables(t *testing.
 		})
 	}
 }
+
+func TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects(t *testing.T) {
+	output := []byte("2 0 obj\n<<>>\nendobj\n1 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	offsets := []int{
+		0,
+		bytes.Index(output, []byte("1 0 obj\n")),
+		bytes.Index(output, []byte("2 0 obj\n")),
+		bytes.Index(output, []byte("3 0 obj\n")),
+	}
+	objects, err := pdfObjectExtents(offsets, len(output))
+	if err != nil {
+		t.Fatalf("pdfObjectExtents returned error: %v", err)
+	}
+	if err := validatePDFWrittenObjectsWithExtents(output, offsets, objects); err != nil {
+		t.Fatalf("validatePDFWrittenObjectsWithExtents rejected valid out-of-order objects: %v", err)
+	}
+	if err := validatePDFWrittenObjects(output, offsets); err != nil {
+		t.Fatalf("validatePDFWrittenObjects wrapper rejected valid out-of-order objects: %v", err)
+	}
+}
