@@ -18778,4 +18778,4 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF` for `uni0308` (diaeresis) and `uni0327` (cedilla).
 - Each case verifies SVG Unicode text and origins for A/mark/B, and PDF Encoding Differences, ToUnicode mapping, and text matrices.
 - Test-only change in the existing render integration file; no production code changed.
-- Validation of this exact commit is pending. The user-reported full-suite pass was received before this addition.
+- The user subsequently reported `go test ./... -json -timeout=300s` passed with these two cases present. `go vet ./...` and gofmt remain unreported.
