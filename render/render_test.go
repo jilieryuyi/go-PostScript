@@ -10506,8 +10506,8 @@ func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
 }
 
 func TestPDFContentTokensIgnoreArrayOperands(t *testing.T) {
-	content := []byte(\`[ /Ghost Do /Ghost 12 Tf /GS999 gs [ /Nested Do ] << /Property (literal ] /Hidden Do (nested) \) text) /Hex <5D> >> % ] /Comment Do
-] /Im1 Do /F1 12 Tf /GS128 gs\`)
+	content := []byte(`[ /Ghost Do /Ghost 12 Tf /GS999 gs [ /Nested Do ] << /Property (literal ] /Hidden Do (nested) \) text) /Hex <5D> >> % ] /Comment Do
+] /Im1 Do /F1 12 Tf /GS128 gs`)
 	want := []string{"/Im1", "Do", "/F1", "12", "Tf", "/GS128", "gs"}
 	got := pdfContentTokens(content)
 	if len(got) != len(want) {
