@@ -218,6 +218,8 @@ func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
 		"u10FFFF":        "\U0010FFFF",
 		"u1F600.alt":     "\U0001F600",
 		"u1F600_u10FFFF": "\U0001F600\U0010FFFF",
+		"u1234":          "\u1234",
+		"u":              "u",
 	}
 	for name, want := range cases {
 		got, ok := GlyphNameUnicodeSequence(name)
@@ -225,7 +227,7 @@ func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
 		}
 	}
-	for _, name := range []string{"uD800", "uDFFF", "u110000", "uXYZ1", "u1234", "u"} {
+	for _, name := range []string{"uD800", "uDFFF", "u110000", "uXYZ1", "u123"} {
 		if got, ok := GlyphNameUnicodeSequence(name); ok {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, unexpectedly succeeded", name, string(got))
 		}
