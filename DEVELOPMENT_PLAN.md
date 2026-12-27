@@ -32663,7 +32663,7 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify SVG chains both clip regions and retains their order and winding rules.
 - [x] Verify PDF preserves the corresponding `W`/`W*` operator order.
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSMixedClipRuleOrderAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full suite passed on the prior HEAD; this new test has not yet been executed.
+- **Status: USER-REPORTED FULL-SUITE PASS ON PRIOR HEAD.** The user confirmed `go test ./... -json -timeout=300s` passed on HEAD `eee81b57e042362d4ab9956e10fdd7c3039f8258`; the Increment 4891 regression was present on that revision.
 
 
 
