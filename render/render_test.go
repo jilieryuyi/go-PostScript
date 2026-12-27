@@ -27233,6 +27233,16 @@ func TestSVGPageScaleSerializationPreservesFractionalHiResPrecision(t *testing.T
 	if !strings.Contains(string(encoded), `scale(0.954545455 1.000000000)`) {
 		t.Fatalf("SVG page scale did not retain fixed fractional HiRes precision: %s", encoded)
 	}
+
+	var streamed bytes.Buffer
+	if err := writeSVGDocumentForPageAtScale(
+		&streamed, nil, 1.0476190476190477, 1, 10, 10.5, 10, pageBounds, pageBounds,
+	); err != nil {
+		t.Fatalf("writeSVGDocumentForPageAtScale: %v", err)
+	}
+	if !bytes.Equal(streamed.Bytes(), encoded) {
+		t.Fatalf("buffered and streaming SVG page writers diverged:\nbuffered: %s\nstreamed: %s", encoded, streamed.Bytes())
+	}
 }
 
 func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
