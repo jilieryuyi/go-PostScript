@@ -33384,3 +33384,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add graphics-level raster tests for acute, diaeresis, and cedilla, checking visible pixels and unchanged final text position.
 - [ ] Run gofmt, the focused regression tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the fix.
 - **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.**
+
+## Increment 4961 — explicit combining-mark anchor positions
+
+- [x] Rework standalone combining-mark placement to retain the exact device-space origin of the preceding advancing glyph during `Show` validation.
+- [x] Stop reconstructing the anchor by subtracting a scaled AFM advance from the mark's later text origin; use the recorded glyph origin directly, preserving CTM and FontMatrix translation.
+- [x] Keep mark width in font units for mask rasterization while keeping anchor position in device coordinates.
+- [ ] Confirm the original EPS-level acute/diaeresis/cedilla failures are fixed with the render package regression and full suite.
+- [ ] Run gofmt and go vet on the updated revision.
+- **Status: ANCHOR FIX COMMITTED / VALIDATION PENDING.**
