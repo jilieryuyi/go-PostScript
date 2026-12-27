@@ -16001,6 +16001,39 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	}
 }
 
+func TestValidatePDFRasterPageStructureContextChecksCancellationBeforeEmptyScan(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	err := validatePDFRasterPageStructureContext(ctx, nil, 2)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFRasterPageStructureContext error = %v, want context.Canceled", err)
+	}
+}
+
+func TestValidatePDFRasterPageStructureContextCancelsDuringPageScan(t *testing.T) {
+	const pageCount = 128
+	pages := make([]pdfRasterPage, pageCount)
+	for index := range pages {
+		pageObject := 3 + index*3
+		pages[index] = pdfRasterPage{
+			width: 1, height: 1,
+			pageObject: pageObject,
+			contentObject: pageObject + 1,
+			imageObject: pageObject + 2,
+		}
+	}
+
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	err := validatePDFRasterPageStructureContext(ctx, pages, 2+pageCount*3)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFRasterPageStructureContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the second page batch", ctx.checks)
+	}
+}
+
 func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 	validOpaque := pdfRasterPage{
 		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
