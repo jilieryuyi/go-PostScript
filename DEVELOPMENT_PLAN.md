@@ -1,3 +1,13 @@
+## Increment 4947 — independent SVG raster validation for zero-advance marks
+
+- [x] Add an optional librsvg-backed regression that renders the combining-mark SVG and a matched A/B control through `rsvg-convert`.
+- [x] Require identical raster bounds and at least one differing pixel, independently proving the Unicode-mapped zero-advance glyph contributes visible SVG ink.
+- [x] Keep the following B glyph at the same source origin in both cases so its displacement cannot explain the pixel difference.
+- [x] Skip with an explicit dependency message when `rsvg-convert` is unavailable; do not silently count a skipped external-renderer check as a visual pass.
+- [ ] Run the new SVG raster test where librsvg is installed, the PDF Poppler visual regression, focused glyph-spacing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The new test is committed on `main`; no successful CI result or local test execution has been observed yet.
+- **Rationale:** SVG well-formedness and text-origin assertions do not establish visible glyph ink. Independent rasterization is required to detect invisible marks, missing glyphs, and renderer-specific SVG issues.
+
 ## Increment 4946 — zero-advance SVG baseline expectation
 
 - [x] Diagnose the remaining `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF` failure: the fixture page is 30 units high and its PostScript baseline is y=15, so SVG's flipped device-space baseline is also y=15 (`30 - 15`), not y=25.
