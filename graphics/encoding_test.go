@@ -238,6 +238,9 @@ func TestGlyphNameUnicodeSequenceRejectsSuffixBeforeCompositeSeparator(t *testin
 		if got, ok := GlyphNameUnicodeSequence(name); ok {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, unexpectedly accepted malformed suffix placement", name, string(got))
 		}
+		if got, ok := GlyphNameUnicode(name); ok {
+			t.Errorf("GlyphNameUnicode(%q) = %U, unexpectedly accepted malformed suffix placement", name, got)
+		}
 	}
 	for name, want := range map[string]string{
 		"f_i.alt": "fi",
