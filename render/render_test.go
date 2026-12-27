@@ -28230,3 +28230,30 @@ func TestPDFBytesEqualContextCancelsBeforeLatePayloadMismatch(t *testing.T) {
 		t.Fatalf("context checked %d times, want cancellation at the second chunk boundary", ctx.checks)
 	}
 }
+
+// TestDecodePDFFlateSamplesContextPreservesCancellationDuringInflation verifies
+// that cancellation observed by the bounded decompression reader is returned
+// unchanged rather than being translated into a generic malformed-stream error.
+func TestDecodePDFFlateSamplesContextPreservesCancellationDuringInflation(t *testing.T) {
+	var compressed bytes.Buffer
+	encoder := zlib.NewWriter(&compressed)
+	payload := bytes.Repeat([]byte("sample"), 32*1024)
+	if _, err := encoder.Write(payload); err != nil {
+		t.Fatalf("compress PDF image samples: %v", err)
+	}
+	if err := encoder.Close(); err != nil {
+		t.Fatalf("finish PDF image sample stream: %v", err)
+	}
+
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	decoded, err := decodePDFFlateSamplesContext(ctx, compressed.Bytes(), len(payload))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("decodePDFFlateSamplesContext error = %v, want context.Canceled", err)
+	}
+	if decoded != nil {
+		t.Fatalf("decodePDFFlateSamplesContext returned %d decoded bytes after cancellation", len(decoded))
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the first inflation read", ctx.checks)
+	}
+}
