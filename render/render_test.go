@@ -30391,7 +30391,7 @@ dup 73 /precsim put dup 74 /succsim put dup 75 /nprec put dup 76 /nsucc put pop
 func TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 120 30
-/Symbol findfont 12 scalefont setfont
+/UnbundledPostScriptFont findfont 12 scalefont setfont
 5 15 moveto (ABC) show
 %%EOF
 `)
@@ -30410,6 +30410,36 @@ func TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends(t *testing.T) {
 			}
 			if output.Len() != 0 {
 				t.Errorf("%s emitted %d bytes despite unsupported font metrics", test.name, output.Len())
+			}
+		})
+	}
+}
+
+
+// TestCore14SymbolAndZapfDingbatsUseTheirOwnAFMMetrics verifies the two
+// symbolic Core 14 fonts retain their built-in encodings and face-specific
+// advances instead of falling through to a Roman or Helvetica metric table.
+func TestCore14SymbolAndZapfDingbatsUseTheirOwnAFMMetrics(t *testing.T) {
+	tests := []struct {
+		name string
+		code byte
+		glyph string
+		want float64
+	}{
+		{name: "Symbol", code: 65, glyph: "Alpha", want: 7.22},
+		{name: "ZapfDingbats", code: 33, glyph: "a1", want: 9.74},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			font, err := graphics.NewFont(test.name, graphics.Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			if got, ok := font.GlyphName(test.code); !ok || got != test.glyph {
+				t.Fatalf("%s byte %d glyph = %q, %v; want %q", test.name, test.code, got, ok, test.glyph)
+			}
+			width, err := font.StringWidth([]byte{test.code})
+			if err != nil { t.Fatal(err) }
+			if math.Abs(width.X-test.want) > 1e-9 || width.Y != 0 {
+				t.Fatalf("%s width = %+v; want (%.2f,0)", test.name, width, test.want)
 			}
 		})
 	}
