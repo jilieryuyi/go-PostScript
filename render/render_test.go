@@ -35455,3 +35455,71 @@ func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
 		t.Fatalf("PDF output does not preserve the original Hi text bytes: %s", pdf)
 	}
 }
+
+
+func TestRenderRotatedMakeFontTextPreservesRasterGeometryAcrossPNGAndJPEG(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+/Helvetica findfont [14 0 0 14 0 0] makefont setfont
+0.70710678 0.70710678 -0.70710678 0.70710678 40 10 concat
+10 20 moveto (HI) show
+%%EOF
+`)
+	options := Options{Width: 100, Height: 100}
+
+	measureInk := func(bounds image.Rectangle, at func(int, int) color.RGBA, isInk func(color.RGBA) bool) image.Rectangle {
+		minX, minY := bounds.Max.X, bounds.Max.Y
+		maxX, maxY := bounds.Min.X-1, bounds.Min.Y-1
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				if !isInk(at(x, y)) {
+					continue
+				}
+				minX, minY = min(minX, x), min(minY, y)
+				maxX, maxY = max(maxX, x), max(maxY, y)
+			}
+		}
+		if maxX < minX || maxY < minY {
+			return image.Rectangle{}
+		}
+		return image.Rect(minX, minY, maxX+1, maxY+1)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG rotated makefont text: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rotated makefont PNG: %v", err)
+	}
+	pngBounds := measureInk(pngImage.Bounds(), func(x, y int) color.RGBA {
+		return color.RGBAModel.Convert(pngImage.At(x, y)).(color.RGBA)
+	}, func(c color.RGBA) bool { return c.A != 0 })
+	if pngBounds.Empty() || pngBounds.Dx() < 12 || pngBounds.Dy() < 12 {
+		t.Fatalf("rotated makefont PNG ink bounds = %v; want visible rotated glyph geometry", pngBounds)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 95, color.White, options); err != nil {
+		t.Fatalf("RenderJPEG rotated makefont text: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rotated makefont JPEG: %v", err)
+	}
+	jpegBounds := measureInk(jpegImage.Bounds(), func(x, y int) color.RGBA {
+		return color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+	}, func(c color.RGBA) bool {
+		return c.R < 220 || c.G < 220 || c.B < 220
+	})
+	if jpegBounds.Empty() || jpegBounds.Dx() < 12 || jpegBounds.Dy() < 12 {
+		t.Fatalf("rotated makefont JPEG ink bounds = %v; want visible rotated glyph geometry", jpegBounds)
+	}
+	if absInt(pngBounds.Min.X-jpegBounds.Min.X) > 3 ||
+		absInt(pngBounds.Min.Y-jpegBounds.Min.Y) > 3 ||
+		absInt(pngBounds.Max.X-jpegBounds.Max.X) > 3 ||
+		absInt(pngBounds.Max.Y-jpegBounds.Max.Y) > 3 {
+		t.Fatalf("PNG ink bounds %v and JPEG ink bounds %v diverge by more than JPEG tolerance", pngBounds, jpegBounds)
+	}
+}
