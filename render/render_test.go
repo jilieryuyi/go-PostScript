@@ -30527,9 +30527,11 @@ func TestNonDingbatsFontDoesNotUseZapfDingbatsUnicodeNames(t *testing.T) {
 %%EOF
 `)
 
+	// The custom glyph name a1 has no generic Adobe Glyph List mapping.
+	// SVG must reject it rather than silently borrowing ZapfDingbats Unicode.
 	var svg bytes.Buffer
-	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
-		t.Fatalf("RenderSVG custom Helvetica encoding: %v", err)
+	if _, err := RenderSVG(source, &svg, Options{}); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderSVG custom Helvetica encoding error = %v; want an explicit unsupported-glyph error", err)
 	}
 	if strings.Contains(svg.String(), "✁") {
 		t.Errorf("Helvetica glyph a1 was incorrectly mapped using ZapfDingbats rules: %s", svg.String())
