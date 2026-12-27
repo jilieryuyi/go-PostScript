@@ -1,3 +1,12 @@
+## Increment 4975 — exhaustively verify local glyph contour topology
+
+- [x] Add an exhaustive regression over all 512 possible 3×3 bitmap masks embedded in the 5×7 glyph grid.
+- [x] Compare the exact set of directed contour edges against independently enumerated exposed cell edges; reject missing, duplicated, reversed, or spurious edges.
+- [x] Require every emitted contour to be closed.
+- [ ] Execute the focused topology tests and full Go suite on the exact revision; run gofmt and go vet.
+- **Status: REGRESSION ADDED / EXECUTION PENDING.**
+- **Rationale:** Edge-count equality alone can hide one missing edge balanced by one duplicate. Exact directed-edge set comparison gives a stronger, deterministic oracle for diagonal junctions, holes, concavities, and disconnected components.
+
 ## Increment 4974 — preserve both diagonal-contact orientations
 
 - [x] Select the contour turn at a diagonal junction from the occupied quadrant pair: NW/SE contacts prefer a right turn; SW/NE contacts prefer a left turn.
