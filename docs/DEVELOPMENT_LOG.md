@@ -10861,3 +10861,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - The user reported that `go test ./... -json -timeout=300s` passed completely after Increment 4963.
 - This validation is attributed only to that parent revision. The subsequent Symbol/ZapfDingbats implementation and integration tests in Increment 4964 still require execution.
+
+- Follow-up work is to integrate the authoritative ZapfDingbats glyph-name/Unicode list and verify PDF ToUnicode plus SVG text extraction. No guessed mapping is acceptable.
