@@ -1,3 +1,13 @@
+## Increment 4976 — scope explicit PDF space Differences to ZapfDingbats (2026-12-28)
+
+- [x] Record the user-reported failures in unknown custom glyph preservation under `yshow`/`xyshow` and mixed `.notdef` text.
+- [x] Keep code 0x20 `/space` explicit for ZapfDingbats, preserving the complete built-in encoding round-trip contract.
+- [x] Restore standard PDF Differences behavior for other fonts: omit glyph names already supplied by StandardEncoding, while retaining actual custom names and explicit `.notdef` overrides.
+- [x] Apply the same font-aware Differences serialization to PDF generation and serialized-object validation.
+- [ ] Run gofmt, focused PDF Differences and unknown-glyph regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** This GitHub-only editing session cannot execute Go tooling; the user must run the focused and full test suites on this commit.
+- **Root cause:** an earlier compatibility adjustment forced `/space` into every font's Differences array. The PDF remained semantically equivalent, but exact ordinary-font regression expectations failed. The exception is now limited to the ZapfDingbats base font.
+
 ## Increment 4955 — expanded Adobe Greek glyph-name Unicode coverage (2026-12-27)
 
 - [x] Complete the missing uppercase Greek mappings: Epsilon, Zeta, Eta, Iota, Kappa, Mu, Nu, Rho, Tau, and Chi.
