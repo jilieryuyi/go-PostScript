@@ -914,3 +914,22 @@
 - Confirm SVG/PDF interpolation intent and multi-page resource identity remain consistent for repeated image data with different interpolation flags.
 - Run focused and full Go tests on the exact revision.
 - **Status: TODO.**
+
+
+## Increment 5081 — grayscale string-source interpolation and default behavior
+
+- [x] Add an EPS integration regression for a DeviceGray ImageType 1 image backed by a PostScript string, with interpolation enabled and a non-unit scale plus translation.
+- [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
+- [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
+- [ ] Run `gofmt -w render/render_test.go`, the focused image interpolation tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REGRESSION TESTS COMMITTED / VALIDATION PENDING.** The available GitHub editing interface does not execute Go commands; no formatting or test pass is claimed for this increment.
+- **Scope:** Covers grayscale string-backed raster interpolation and the default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
+
+
+## Next priority — Increment 5082: verify transformed image orientation and page-local resources
+
+- Add deterministic integration cases for a rotated or sheared ImageType 1 image using a procedure or string source, checking page-space placement and non-background coverage rather than relying only on output signatures.
+- Add a multi-page PS case that reuses identical image bytes with different interpolation flags; assert page-local resource retention and distinct PDF image XObjects where required.
+- Compare raster output against an independent reference renderer only when one is available, and record tolerances and renderer differences explicitly.
+- Run focused and full Go tests on the exact revision.
+- **Status: TODO.**
