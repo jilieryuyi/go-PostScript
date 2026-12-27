@@ -8320,3 +8320,76 @@ func TestGraphicsStateSaveRestoreSnapshotsMutableDashAndFontData(t *testing.T) {
 	}
 }
 
+func TestGraphicsStateNestedRestoreDeepCopiesClipPathGeometry(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := []ClipRegion{{
+		Rule: ClipEvenOdd,
+		Path: []Subpath{{
+			Points: []Point{{X: 1, Y: 2}, {X: 3, Y: 4}, {X: 5, Y: 6}},
+			Segments: []PathSegment{{
+				Command: PathSegmentCubic,
+				Control1: Point{X: 7, Y: 8},
+				Control2: Point{X: 9, Y: 10},
+				End: Point{X: 11, Y: 12},
+			}},
+			Closed: true,
+		}},
+	}}
+	state.clipPaths = cloneClipPaths(original)
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+
+	// Mutate every nested slice in the live state after the outer snapshot.
+	state.clipPaths[0].Path[0].Points[0].X = 101
+	state.clipPaths[0].Path[0].Segments[0].Control1.X = 102
+	state.clipPaths[0].Path[0].Segments[0].Control2.Y = 103
+	state.clipPaths[0].Path[0].Segments[0].End.X = 104
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+
+	// Mutate the inner live state independently, then restore the inner frame.
+	state.clipPaths[0].Path[0].Points[1].Y = 201
+	state.clipPaths[0].Path[0].Segments[0].Control1.Y = 202
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore inner frame: %v", err)
+	}
+	outerExpected := cloneClipPaths(original)
+	outerExpected[0].Path[0].Points[0].X = 101
+	outerExpected[0].Path[0].Segments[0].Control1.X = 102
+	outerExpected[0].Path[0].Segments[0].Control2.Y = 103
+	outerExpected[0].Path[0].Segments[0].End.X = 104
+	if !reflect.DeepEqual(state.clipPaths, outerExpected) {
+		t.Fatalf("inner restore clip geometry = %#v; want outer snapshot %#v", state.clipPaths, outerExpected)
+	}
+
+	// The outer saved frame must still contain the original, unmutated geometry.
+	savedOuter := state.stack[0].clipPaths
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore outer frame: %v", err)
+	}
+	if !reflect.DeepEqual(state.clipPaths, original) {
+		t.Fatalf("outer restore clip geometry = %#v; want original %#v", state.clipPaths, original)
+	}
+
+	// Restore must clone from its saved frame, not expose the popped snapshot's backing arrays.
+	savedOuter[0].Path[0].Points[0].Y = 301
+	savedOuter[0].Path[0].Segments[0].Control1.X = 302
+	savedOuter[0].Path[0].Segments[0].Control2.Y = 303
+	savedOuter[0].Path[0].Segments[0].End.X = 304
+	if !reflect.DeepEqual(state.clipPaths, original) {
+		t.Fatalf("mutating popped snapshot changed restored clip geometry: %#v", state.clipPaths)
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("graphics state depth = %d; want 0", got)
+	}
+}
+
