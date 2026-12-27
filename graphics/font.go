@@ -219,6 +219,16 @@ func rasterLigatureMask(glyphName string) [7]byte {
 		return [7]byte{0b01110, 0b00100, 0b11110, 0b00100, 0b00101, 0b00101, 0b00111}
 	case "fl":
 		return [7]byte{0b01110, 0b00100, 0b11110, 0b00100, 0b00100, 0b00100, 0b00111}
+	case "AE":
+		return [7]byte{0b01110, 0b10001, 0b11111, 0b10001, 0b11111, 0b10001, 0b10001}
+	case "OE":
+		return [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10000, 0b10001, 0b01110}
+	case "ae":
+		return [7]byte{0, 0b01110, 0b00001, 0b01111, 0b10001, 0b11111, 0}
+	case "oe":
+		return [7]byte{0, 0b01110, 0b10001, 0b10001, 0b11111, 0b10000, 0b01111}
+	case "germandbls":
+		return [7]byte{0b01100, 0b01010, 0b01010, 0b01100, 0b01010, 0b01010, 0b01100}
 	default:
 		return [7]byte{}
 	}
@@ -406,6 +416,12 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '^', true
 	case "hungarumlaut":
 		return '"', true
+	case "AE", "OE":
+		return 'A', true
+	case "ae", "oe":
+		return 'a', true
+	case "germandbls":
+		return 'B', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
