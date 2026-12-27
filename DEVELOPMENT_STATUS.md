@@ -1,3 +1,8 @@
+## Increment 4978
+
+- Corrected stale contour assertions: charpath now checks for closed merged glyph boundaries rather than one rectangle per ink cell; blank glyph masks are excluded from the non-empty contour requirement.
+- Production contour behavior remains unchanged. Repository Go tests, gofmt, and vet have not been executed in this environment.
+
 ## Increment 4977
 
 - Expanded the exhaustive 512-mask contour regression with signed-area conservation: the sum of signed loop areas must equal twice the number of ink cells.
