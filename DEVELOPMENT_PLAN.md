@@ -32957,3 +32957,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused cross-format test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4915 revision. That result does not validate this test. Go tooling is unavailable in the connected GitHub editing environment.
 - **Rationale:** Unit tests for glyph-name decoding and CMap serialization do not alone prove the PostScript font Encoding path preserves the same Unicode sequence through both vector backends. This fixture connects those stages and checks SVG/PDF agreement.
+
+## Increment 4916 — PDF font Unicode mapping rejection matrix
+
+- [x] Expand direct validation coverage for mismatched glyph sequences and first-scalar maps.
+- [x] Cover missing sequence entries, sequence entries without matching first-scalar entries, empty sequences, invalid Unicode scalars, and orphaned map entries.
+- [x] Keep each case isolated with cloned maps so mutations cannot leak between subtests.
+- [ ] Run gofmt, the focused validator test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the pre-4915 revision; it does not validate this increment. Go tooling is unavailable in the connected GitHub editing environment.
+- **Rationale:** PDF font extraction metadata must remain a one-to-one, encoding-derived relation between the legacy first-scalar map and the full Unicode sequence map. This matrix makes malformed and partially populated states explicit.
