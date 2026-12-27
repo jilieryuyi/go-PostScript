@@ -35417,3 +35417,41 @@ grestore
 	}
 }
 
+
+
+func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont
+1.5 0.25 -0.5 2 7 9 concat
+8 24 moveto (Hi) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG transformed font with CTM: %v", err)
+	}
+	svg := svgOutput.String()
+	// SVG flips glyph-space Y and therefore serializes -C and -D.
+	svgMatrix := "matrix(0.00275 0.0015 0.001875 -0.0059375 "
+	if !strings.Contains(svg, svgMatrix) {
+		t.Fatalf("SVG text does not contain CTM × FontMatrix %q: %s", svgMatrix, svg)
+	}
+	if !strings.Contains(svg, ">H</text>") || !strings.Contains(svg, ">i</text>") {
+		t.Fatalf("SVG output does not preserve both glyphs: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF transformed font with CTM: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfMatrix := "0.00275 0.0015 -0.001875 0.0059375"
+	if !strings.Contains(pdf, pdfMatrix+" ") || !strings.Contains(pdf, " Tm\n") {
+		t.Fatalf("PDF text matrix does not contain CTM × FontMatrix %q: %s", pdfMatrix, pdf)
+	}
+	if !strings.Contains(pdf, "<4869> Tj") {
+		t.Fatalf("PDF output does not preserve the original Hi text bytes: %s", pdf)
+	}
+}
