@@ -10951,6 +10951,24 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(commentedLengthFlateStream, commentedLengthFlateOffsets, resources, len(commentedLengthFlateStream)); err != nil {
 		t.Fatalf("Flate image stream with a commented-out decoy /Length was rejected: %v", err)
 	}
+
+	escapedLengthFlateStream, escapedLengthFlateOffsets := mutateObject(
+		7,
+		fmt.Sprintf("/Length %d", len(rgbSamples)),
+		fmt.Sprintf("/L#65ngth %% stream length follows\n\f %d", len(rgbSamples)),
+	)
+	if err := validatePDFResourceObjectTypes(escapedLengthFlateStream, escapedLengthFlateOffsets, resources, len(escapedLengthFlateStream)); err != nil {
+		t.Fatalf("Flate image stream with an escaped /Length key and intervening PDF trivia was rejected: %v", err)
+	}
+
+	escapedFontType, escapedFontTypeOffsets := mutateObject(
+		5,
+		"/Type /Font",
+		"/T#79pe % font subtype follows\n\f /F#6Font",
+	)
+	if err := validatePDFResourceObjectTypes(escapedFontType, escapedFontTypeOffsets, resources, len(escapedFontType)); err != nil {
+		t.Fatalf("font object with escaped /Type and /Font names separated by PDF trivia was rejected: %v", err)
+	}
 	nestedLengthFlateStream, nestedLengthFlateOffsets := mutateObject(
 		7,
 		"/SMask 8 0 R >>",
