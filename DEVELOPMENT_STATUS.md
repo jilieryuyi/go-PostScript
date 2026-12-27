@@ -5660,4 +5660,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added an end-to-end PS input regression for a custom Helvetica encoding using `uni00C10301`.
 - SVG must preserve the U+00C1 + U+0301 sequence; PDF must retain the source glyph name and complete ToUnicode sequence.
 - No production code changed; this is an integration-level regression for the AFM behavior covered by Increment 4950/4951.
-- **Status: COMMITTED / VALIDATION PENDING.** The user's latest full-suite pass preceded this addition.
+- **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this test was committed. `go vet ./...` remains pending.
