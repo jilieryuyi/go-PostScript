@@ -3,9 +3,9 @@ package main
 import (
 	"bytes"
 	"encoding/xml"
+	"image/color"
 	"image/jpeg"
 	"image/png"
-	"image/color"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -68,6 +68,60 @@ const cliEPSFixture = `%!PS-Adobe-3.0 EPSF-3.0
 newpath 2 2 moveto 18 2 lineto 18 18 lineto 2 18 lineto closepath fill
 %%EOF
 `
+
+
+func TestReadInputEnforcesByteLimit(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		limit    int64
+		want     string
+		wantErr  bool
+	}{
+		{name: "below limit", input: "abc", limit: 4, want: "abc"},
+		{name: "exact limit", input: "abcd", limit: 4, want: "abcd"},
+		{name: "over limit", input: "abcde", limit: 4, wantErr: true},
+		{name: "unlimited", input: "abcde", limit: 0, want: "abcde"},
+		{name: "negative limit", input: "abc", limit: -1, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := readInput(strings.NewReader(tt.input), tt.limit)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("readInput() error = %v, wantErr %t", err, tt.wantErr)
+			}
+			if !tt.wantErr && string(got) != tt.want {
+				t.Fatalf("readInput() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestRunRejectsInputAboveConfiguredLimit(t *testing.T) {
+	for _, source := range []string{"stdin", "file"} {
+		t.Run(source, func(t *testing.T) {
+			dir := t.TempDir()
+			input := cliEPSFixture + "% extra bytes beyond the configured cap\n"
+			inputPath := "-"
+			stdin := strings.NewReader(input)
+			if source == "file" {
+				inputPath = filepath.Join(dir, "input.eps")
+				if err := os.WriteFile(inputPath, []byte(input), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			output := filepath.Join(dir, "output.png")
+			var stdout, stderr bytes.Buffer
+			err := run([]string{"-o", output, "-max-input-bytes", strconv.Itoa(len(cliEPSFixture)), inputPath}, stdin, &stdout, &stderr)
+			if err == nil || !strings.Contains(err.Error(), "-max-input-bytes") {
+				t.Fatalf("run() error = %v, want input-size-limit error", err)
+			}
+			if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+				t.Fatalf("output exists after rejected input: %v", statErr)
+			}
+		})
+	}
+}
 
 func TestRunWritesDecodableSinglePageOutputs(t *testing.T) {
 	dir := t.TempDir()
