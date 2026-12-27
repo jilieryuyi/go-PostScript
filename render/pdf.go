@@ -1882,7 +1882,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				if !found {
 					return fmt.Errorf("font object %d ToUnicode object %d has no stream payload: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
-				declared, _, lengthErr := parsePDFDirectLength(cmap, findPDFLengthIndex(cmap), streamStart)
+				lengthIndex, lengthFound := findPDFLengthIndex(cmap)
+				if !lengthFound {
+					return fmt.Errorf("font object %d ToUnicode object %d has no direct /Length: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
+				}
+				declared, _, lengthErr := parsePDFDirectLength(cmap, lengthIndex, streamStart)
 				payloadEnd := streamStart + declared
 				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) ||
 					!bytes.Equal(cmap[streamStart:payloadEnd], font.toUnicode) {
