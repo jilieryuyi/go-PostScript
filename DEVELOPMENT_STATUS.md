@@ -1,3 +1,10 @@
+## Increment 5000
+
+- Canonicalized the PDF cross-page font-sharing key so an omitted Encoding (PDF's StandardEncoding default) and an explicitly supplied full StandardEncoding vector are treated as equivalent.
+- Nonstandard Encoding vectors remain fully represented in the key; BaseFont and ToUnicode payload identity remain part of the sharing decision.
+- Added a multi-page PDF integration regression asserting that explicit/default StandardEncoding resources share one indirect font object and one ToUnicode stream.
+- **Validation:** the user reported the full Go test suite passed before this increment. This increment's focused tests, full suite, gofmt, and go vet remain pending; no pass is claimed.
+
 ## Increment 4999
 
 - Corrected the cross-page PDF font-encoding regression fixture. StandardEncoding already maps byte 66 to glyph `B`, so the prior expectation that `/B` must appear in `Differences` was invalid; an empty Differences array for that page was correct.
