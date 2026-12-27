@@ -18858,3 +18858,15 @@ The initial inventory note overstated the object package production-file count. 
 - Registered VM operand handling in PLRM order `wx wy charcode ax ay string`; operands are consumed only after graphics state accepts the full operation.
 - Added graphics and VM tests for `ABA`, checking all glyph origins and final text position, plus VM stack preservation for type errors.
 - Formatting, focused tests, full suite, and vet remain pending on this exact revision; no execution result is claimed.
+
+
+## 2026-12-28 — Increment 4966 validation
+
+- Recorded the user's report that `go test ./... -json -timeout=300s` passed on exact main revision `d24e1520e984bf0917ad6cd0f425eff62d2cfb3c`.
+
+## 2026-12-28 — Increment 4967: implement `glyphshow`
+
+- Added `State.GlyphShow` to render a named glyph independently of the font's active Encoding vector. A temporary private encoding maps the glyph to one byte for the existing raster/vector text pipeline; the original font value is restored immediately after `Show`.
+- Added and registered the VM `glyphshow` operator, validating name operands and preserving the operand on failure.
+- Added graphics and interpreter regressions for glyph identity in the display list, unchanged active Encoding, raster parity with the equivalent encoded glyph, operand consumption, and type-error stack preservation.
+- Tests, gofmt, and vet on the post-4967 revision remain pending.
