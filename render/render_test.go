@@ -10799,7 +10799,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	// must not be selected by resource extraction.
 	nestedResourcesBeforeActual, nestedResourcesBeforeActualOffsets := mutatePageObject(
 		"/Resources << /Font << /F1 5 0 R >>",
-		"/Custom << /Resources << /Font << /Decoy 99 0 R >> >> /Resources << /Font << /F1 5 0 R >>",
+		"/Custom << /Resources << /Font << /Decoy 99 0 R >> >> >> /Resources << /Font << /F1 5 0 R >>",
 	)
 	if err := validatePDFResourceObjectTypes(nestedResourcesBeforeActual, nestedResourcesBeforeActualOffsets, resources, len(nestedResourcesBeforeActual)); err != nil {
 		t.Fatalf("nested /Resources dictionary shadowed the page-level resource dictionary: %v", err)
