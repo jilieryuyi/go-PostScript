@@ -1,3 +1,12 @@
+## Increment 4935 — lock down unknown encoded glyph preservation
+
+- [x] Add a graphics-state regression for a custom Encoding glyph name with no Unicode mapping.
+- [x] Verify `show` succeeds and retains the original source byte plus Encoding vector for vector backends.
+- [x] Verify the unknown glyph has zero advance when no AFM metric exists and is not painted as a fabricated raster fallback.
+- [ ] Run gofmt, `go test ./graphics -run TestShowPreservesUnknownEncodedGlyphForVectorBackends -count=1`, the focused SVG/PDF cross-backend regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go commands; no passing test result is claimed.
+- **Compatibility note:** an unknown custom glyph name must not abort PostScript `show` merely because its AFM advance is unavailable. PDF may preserve its encoded byte/name without inventing ToUnicode data; SVG must return `ErrUnsupportedGlyph` because it cannot emit a truthful Unicode text node.
+
 ## Increment 4934 — align end-to-end SVG unknown-glyph expectation
 
 - [x] Update `TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode` to expect the dedicated `ErrUnsupportedGlyph` contract rather than the obsolete generic `ErrInvalidOptions`.
