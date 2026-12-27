@@ -1116,6 +1116,52 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSInitClipRestoresDeviceRegionAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+2 2 4 4 rectclip
+initclip
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for _, point := range []image.Point{{X: 1, Y: 1}, {X: 8, Y: 8}, {X: 14, Y: 14}} {
+		got := color.RGBAModel.Convert(decoded.At(point.X, point.Y)).(color.RGBA)
+		if got != (color.RGBA{R: 255, A: 255}) {
+			t.Errorf("PNG pixel at %v after initclip = %+v; want opaque red", point, got)
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if strings.Contains(svg.String(), "clip-path=") {
+		t.Fatalf("SVG retained a stale clipping path after initclip: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	if containsString(operators, "W") || containsString(operators, "W*") {
+		t.Fatalf("PDF retained a stale clipping operator after initclip: %v", operators)
+	}
+}
+
 func TestRenderEPSRectClipWithRotatedCTMAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 16 16
