@@ -1,3 +1,11 @@
+## Increment 4824 — validate hexadecimal strings across every PDF object
+
+- [x] Extend indirect-reference scanning to reject non-hexadecimal bytes and nested opening delimiters inside hexadecimal strings, while preserving PDF whitespace.
+- [x] Add regressions for invalid hex digits and a nested `<` in an ordinary object dictionary, outside the page-resource extraction path.
+- [ ] Run focused reference-validation tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passed on the starting HEAD; this increment has not been independently executed.
+- **Rationale:** Resource-dictionary extraction already validates hex-string contents, but the shared object-reference scanner previously skipped arbitrary bytes until the next `>`, allowing malformed hex strings elsewhere in an object graph.
+
 ## Increment 4823 — accept valid escaped PDF literal strings
 
 - [x] Extend the PDF resource-dictionary regression matrix with escaped opening/closing parentheses and escaped backslashes inside literal strings.
