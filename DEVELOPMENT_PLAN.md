@@ -1,3 +1,11 @@
+## Increment 4848 — preserve cancellation precedence in PDF payload comparisons
+
+- [x] Check the supplied context before comparing payload lengths, so an already-cancelled operation cannot be misreported as a resource mismatch.
+- [x] Keep the nil-context fast path and bounded chunk comparisons for context-aware callers.
+- [x] Add a regression for a cancelled context paired with unequal payload lengths.
+- [ ] Run gofmt, the focused payload-comparison tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No test result is claimed for this increment.
+
 ## Increment 4847 — propagate cancellation through PDF resource allocation
 
 - [x] Add `validatePDFObjectAllocationsContext` and preserve the existing context-free helper as a compatibility wrapper.
