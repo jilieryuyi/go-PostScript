@@ -1,3 +1,10 @@
+## Increment 4934 — align end-to-end SVG unknown-glyph expectation
+
+- [x] Update `TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode` to expect the dedicated `ErrUnsupportedGlyph` contract rather than the obsolete generic `ErrInvalidOptions`.
+- [x] Assert the propagated error retains both the source font name and custom glyph name; keep the PDF checks that prohibit fabricated Unicode extraction mappings.
+- [ ] Run gofmt, the focused cross-backend regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST EXPECTATION FIX COMMITTED / VALIDATION PENDING.** Go commands have not been executed in this environment.
+
 ## Increment 4933 — make SVG glyph decoding promptly cancellable
 
 - [x] Add a context-aware SVG text-run decoder while preserving the existing context-free helper for focused unit tests and internal compatibility.
