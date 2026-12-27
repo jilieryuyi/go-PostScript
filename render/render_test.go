@@ -13693,6 +13693,129 @@ func TestBuildVectorPagesPDFDoesNotReuseIdenticalSamplesAcrossDimensions(t *test
 	}
 }
 
+func TestBuildVectorPagesPDFSeparatesAbsentOpaqueAndPartialAlpha(t *testing.T) {
+	rgb := []byte{30, 60, 90}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/NoAlpha Do\n"),
+			images: []pdfImageResource{{
+				Name: "NoAlpha", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/OpaqueAlpha Do\n"),
+			images: []pdfImageResource{{
+				Name: "OpaqueAlpha", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{255}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/PartialAlpha Do\n"),
+			images: []pdfImageResource{{
+				Name: "PartialAlpha", Width: 1, Height: 1, RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with distinct alpha semantics: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		return number
+	}
+	images := []struct {
+		pageObject int
+		name       string
+		wantMask   bool
+	}{
+		{pageObject: 3, name: "NoAlpha"},
+		{pageObject: 5, name: "OpaqueAlpha", wantMask: true},
+		{pageObject: 7, name: "PartialAlpha", wantMask: true},
+	}
+	seenImages := make(map[int]bool)
+	seenMasks := make(map[int]bool)
+	for _, testCase := range images {
+		imageNumber := imageObject(testCase.pageObject, testCase.name)
+		if seenImages[imageNumber] {
+			t.Errorf("%s unexpectedly shares image object %d with another alpha semantic", testCase.name, imageNumber)
+		}
+		seenImages[imageNumber] = true
+		body := objectBody(imageNumber)
+		maskAt := strings.Index(body, "/SMask ")
+		if !testCase.wantMask {
+			if maskAt >= 0 {
+				t.Errorf("%s unexpectedly has a soft mask: %s", testCase.name, body)
+			}
+			continue
+		}
+		if maskAt < 0 {
+			t.Errorf("%s has no soft-mask reference: %s", testCase.name, body)
+			continue
+		}
+		var maskNumber int
+		if _, err := fmt.Sscanf(body[maskAt:], "/SMask %d 0 R", &maskNumber); err != nil || maskNumber <= 0 {
+			t.Errorf("%s has invalid soft-mask reference: %v", testCase.name, err)
+			continue
+		}
+		if seenMasks[maskNumber] {
+			t.Errorf("%s unexpectedly shares soft-mask object %d", testCase.name, maskNumber)
+		}
+		seenMasks[maskNumber] = true
+		if maskBody := objectBody(maskNumber); !strings.Contains(maskBody, "/ColorSpace /DeviceGray") {
+			t.Errorf("%s soft-mask object %d is not DeviceGray: %s", testCase.name, maskNumber, maskBody)
+		}
+	}
+	if len(seenImages) != 3 {
+		t.Errorf("distinct image objects = %d; want 3", len(seenImages))
+	}
+	if len(seenMasks) != 2 {
+		t.Errorf("distinct soft-mask objects = %d; want 2", len(seenMasks))
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 3 {
+		t.Fatalf("decoded RGB streams = %d; want 3", len(rgbStreams))
+	}
+	for index, decoded := range rgbStreams {
+		if !bytes.Equal(decoded, rgb) {
+			t.Errorf("decoded RGB stream %d = %v; want %v", index, decoded, rgb)
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 2 {
+		t.Fatalf("decoded DeviceGray streams = %d; want opaque and partial-alpha masks", len(grayStreams))
+	}
+	if !bytes.Equal(grayStreams[0], []byte{255}) || !bytes.Equal(grayStreams[1], []byte{128}) {
+		t.Errorf("decoded alpha streams = %v; want [255] and [128]", grayStreams)
+	}
+}
+
 func TestBuildVectorPagesPDFDoesNotReuseImagesAcrossColorSpaces(t *testing.T) {
 	pages := []pdfVectorPage{
 		{content: []byte("/Gray Do\n"), images: []pdfImageResource{{
