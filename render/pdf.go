@@ -303,6 +303,20 @@ func pdfSoftMaskResourcesEqual(left pdfSoftMaskReference, width, height int, alp
 	return left.width == width && left.height == height && bytes.Equal(left.alpha, alpha)
 }
 
+func findPDFSoftMaskResourceContext(ctx context.Context, candidates []pdfSoftMaskReference, width, height int, alpha []byte) (int, bool, error) {
+	for index, candidate := range candidates {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return 0, false, err
+			}
+		}
+		if pdfSoftMaskResourcesEqual(candidate, width, height, alpha) {
+			return candidate.object, true, nil
+		}
+	}
+	return 0, false, nil
+}
+
 type pdfAlphaReference struct {
 	value  uint8
 	object int
@@ -4114,17 +4128,13 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							image.SoftMaskObjectNumber = candidate.object
 							maskShared = true
 						} else {
-							for collisionIndex, collision := range softMaskCollisions[maskDigest] {
-								if collisionIndex > 0 && collisionIndex&63 == 0 && ctx != nil {
-									if err := ctx.Err(); err != nil {
-										return nil, err
-									}
-								}
-								if pdfSoftMaskResourcesEqual(collision, image.Width, image.Height, image.Alpha) {
-									image.SoftMaskObjectNumber = collision.object
-									maskShared = true
-									break
-								}
+							if object, found, err := findPDFSoftMaskResourceContext(
+								ctx, softMaskCollisions[maskDigest], image.Width, image.Height, image.Alpha,
+							); err != nil {
+								return nil, err
+							} else if found {
+								image.SoftMaskObjectNumber = object
+								maskShared = true
 							}
 						}
 					}
