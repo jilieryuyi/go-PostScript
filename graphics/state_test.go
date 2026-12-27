@@ -7111,3 +7111,44 @@ func TestStandardFontMetricsPreservePrecomposedLatinBaseAdvanceForDecomposedGlyp
 		t.Fatalf("StringWidth(decomposed Á + acute) = %+v, %v; want precomposed base advance %+v", got, err, base)
 	}
 }
+
+func TestStandardFontMetricsPreservePrecomposedLatinBaseAdvanceAcrossCore14Faces(t *testing.T) {
+	faces := []string{
+		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
+		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
+		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic",
+	}
+	glyphs := []struct {
+		name       string
+		decomposed string
+		precomposed string
+	}{
+		{name: "uppercase A acute", decomposed: "uni00C10301", precomposed: "Aacute"},
+		{name: "lowercase e acute", decomposed: "uni00E90301", precomposed: "eacute"},
+	}
+	for _, face := range faces {
+		t.Run(face, func(t *testing.T) {
+			font, err := NewFont(face, Matrix{A: 0.001, D: 0.001})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, glyph := range glyphs {
+				t.Run(glyph.name, func(t *testing.T) {
+					encoding := font.Encoding
+					encoding['X'] = glyph.decomposed
+					encoding['Y'] = glyph.precomposed
+					encodedFont := font.WithEncoding(encoding)
+					want, err := encodedFont.StringWidth([]byte{'Y'})
+					if err != nil {
+						t.Fatalf("StringWidth(precomposed %s): %v", glyph.precomposed, err)
+					}
+					got, err := encodedFont.StringWidth([]byte{'X'})
+					if err != nil || got != want {
+						t.Fatalf("StringWidth(decomposed %s) = %+v, %v; want %s advance %+v", glyph.decomposed, got, err, glyph.precomposed, want)
+					}
+				})
+			}
+		})
+	}
+}
+
