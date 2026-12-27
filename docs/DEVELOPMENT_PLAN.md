@@ -1,3 +1,12 @@
+## Increment 4909 — harden PDF literal-string candidate detection
+
+- [x] Scan complete PDF literal strings and record whether a candidate token lies inside the full string extent.
+- [x] Honor nested parentheses, escaped delimiters, escaped characters, and CR/LF line continuations while locating string boundaries.
+- [x] Keep comment skipping separate from literal-string range detection so comment text cannot alter string nesting.
+- [ ] Run \`gofmt\`, the focused \`TestValidatePDFResourceObjectTypes\`, and \`go test ./... -json -timeout=300s\` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub-only workspace cannot execute Go commands; the user-reported literal-string regression must be rerun against this commit.
+- **Rationale:** The previous candidate check stopped scanning at the candidate offset. The revised check determines complete literal-string extents first, so a name-like token cannot be promoted to a dictionary key merely because it appears before the string's closing delimiter.
+
 ## Increment 4908 — repair PDF scanner rune literals
 
 - [x] Correct the backslash, carriage-return, and newline rune literals in `isPDFLiteralStringPosition` that prevented the `render` package from compiling.
