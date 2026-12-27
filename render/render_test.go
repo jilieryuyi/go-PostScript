@@ -10577,6 +10577,47 @@ func TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters(t *testing.T) {
 	}
 }
 
+
+func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		want    []string
+	}{
+		{
+			name:    "valid dictionary with nested arrays",
+			content: "<< /Items [1 2 [3]] /Label (text >>) >> /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{
+			name:    "array closer inside dictionary",
+			content: "<< /Items [1 2 ] /Label /Value >> /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{
+			name:    "dictionary closer inside nested array",
+			content: "<< /Items [1 2 >> ] >> /Im1 Do",
+		},
+		{
+			name:    "unclosed dictionary",
+			content: "<< /Label /Value /Im1 Do",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := pdfContentTokens([]byte(test.content))
+			if len(got) != len(test.want) {
+				t.Fatalf("pdfContentTokens() = %#v, want %#v", got, test.want)
+			}
+			for index := range test.want {
+				if got[index] != test.want[index] {
+					t.Fatalf("pdfContentTokens() = %#v, want %#v", got, test.want)
+				}
+			}
+		})
+	}
+}
+
 func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
 	if err := validatePDFImageReferences([]byte("/Im#31 Do"), []pdfImageResource{{Name: "Im1"}}); err != nil {
 		t.Fatalf("escaped image resource name was rejected: %v", err)
