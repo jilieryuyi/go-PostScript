@@ -33325,6 +33325,7 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify each mark remains a separate Unicode text operation in SVG and does not shift the following glyph from the preceding base's advance.
 - [x] Verify PDF retains the glyph-name Difference, exact ToUnicode mapping, and shared text origin for the zero-advance mark and following glyph.
 - [x] Reuse the existing `render/render_test.go` integration suite.
-- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass applies to Increment 4953, before this increment.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after this increment was committed.
+- [ ] Run gofmt, the focused regression, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; GOFMT AND VET PENDING.**
 - **Rationale:** The existing zero-advance integration test covered acute only. Additional combining classes help prevent accidental metric assignment or cursor movement from being hidden by a single-mark fixture.
