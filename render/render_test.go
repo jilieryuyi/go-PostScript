@@ -11049,6 +11049,22 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page resource dictionary with an unterminated hexadecimal string was accepted")
 	}
 
+	unterminatedResourceLiteral, unterminatedResourceLiteralOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom (unterminated",
+	)
+	if err := validatePDFResourceObjectTypes(unterminatedResourceLiteral, unterminatedResourceLiteralOffsets, resources, len(unterminatedResourceLiteral)); err == nil {
+		t.Fatal("page resource dictionary with an unterminated literal string was accepted")
+	}
+
+	danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom (dangling\\",
+	)
+	if err := validatePDFResourceObjectTypes(danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets, resources, len(danglingResourceLiteralEscape)); err == nil {
+		t.Fatal("page resource dictionary with a dangling literal-string escape was accepted")
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
