@@ -5175,3 +5175,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Inline-image scanning now stops on unmatched top-level closing/opening delimiters rather than continuing to search for ID.
 - Added regression coverage for stray array, hex/dictionary, and brace delimiters followed by fake ID and resource-looking content.
 - Validation of Increment 4852 remains pending on its exact revision.
+
+
+## 2026-12-27 — empty inline-image payload boundary correction (Increment 4853)
+
+- User reports `go test ./... -json -timeout=300s` passes on main at `f75f2f5b3a9cfa05f5c9911f472c1f0dcb893835`; this validates the pre-Increment-4853 baseline only.
+- EI search now considers the first byte position after the ID separator, correctly handling an empty inline-image payload while retaining delimiter checks.
+- Added a regression that verifies following Q content is preserved after an empty inline image.
+- Validation of Increment 4853 remains pending on its exact revision.
