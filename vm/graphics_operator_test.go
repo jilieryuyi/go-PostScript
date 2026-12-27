@@ -1542,7 +1542,7 @@ func TestStringWidthErrorsPreserveOperands(t *testing.T) {
 		{
 			name: "font metrics unavailable",
 			setup: func(t *testing.T, context *ExecutionContext, state *graphics.State) {
-				font, err := graphics.NewFont("Symbol", graphics.Matrix{A: 0.001, D: 0.001})
+				font, err := graphics.NewFont("UnregisteredTestFont", graphics.Matrix{A: 0.001, D: 0.001})
 				if err != nil { t.Fatal(err) }
 				if err := state.SetFont(font); err != nil { t.Fatal(err) }
 				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}); err != nil { t.Fatal(err) }
