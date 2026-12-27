@@ -1,3 +1,11 @@
+## Increment 4986
+
+- Follow-up diagnosis of the still-failing `TestRenderSVGStreamsAndPropagatesWriterErrors`: the previous SVG-specific budget writer retried partial writes itself, duplicating the retry loop already implemented by `svgOutputWriter`.
+- Updated the budget wrapper to check the full requested chunk before forwarding, count only bytes actually accepted, and return the underlying writer's `(n, err)` unchanged. The SVG serializer now remains the sole owner of retry behavior and zero-progress detection.
+- Underlying errors and invalid byte counts remain sticky; the output budget is still checked before each downstream write.
+- The existing partial-write regression covers both unlimited and exact-budget output, plus one-byte-under-budget rejection.
+- **Validation:** exact HEAD still requires gofmt, focused tests, full `go test ./... -json -timeout=300s`, and go vet. No test-pass claim is made for this revision.
+
 ## Increment 4985
 
 - Fixed the reported `TestRenderSVGStreamsAndPropagatesWriterErrors` regression. `RenderSVG` now uses an SVG-specific budget writer that preserves the renderer's supported partial-write retry behavior while counting accepted bytes against `MaxOutputBytes`.
