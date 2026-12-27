@@ -1,3 +1,11 @@
+## Increment 4840 — reject trailing operands after PDF dictionary values
+
+- [x] Tighten structural PDF dictionary value matching so a validated scalar, name, or indirect reference must be followed by the next dictionary key or the dictionary close.
+- [x] Add a regression proving a malformed font dictionary such as `/Type /Font true /Subtype ...` is rejected instead of accepting the valid-looking `/Type /Font` prefix.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, the focused PDF resource validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing environment does not expose a local Go runtime; no test or formatting pass is claimed.
+- **Rationale:** Matching only the expected leading tokens can accept malformed dictionary values with stray operands. Requiring the next structural boundary closes this validation gap while preserving legal following key/value pairs.
+
 ## Increment 4831 — centralize PDF dictionary value positioning
 
 - [x] Introduce one syntax-aware helper that locates a unique dictionary key and advances past the complete encoded name token.
