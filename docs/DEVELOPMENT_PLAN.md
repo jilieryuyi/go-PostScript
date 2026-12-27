@@ -12470,3 +12470,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Preserve the production validator's top-level dictionary scoping; the reported failure came from malformed test input, not a production regression.
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, and full go test ./... -json -timeout=300s.
 - **Status: TEST FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 4818 — reject stray PDF dictionary closing delimiters
+
+- [x] Make nested PDF dictionary extraction reject a lone `>` instead of silently skipping it as ordinary content.
+- [x] Add a page-resource regression containing a stray single closing angle bracket inside `/Resources`.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
