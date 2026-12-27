@@ -1,3 +1,14 @@
+## Increment 4872 — stop PDF extent sorting promptly on cancellation (2026-12-27)
+
+- [x] Replace the `sort.Slice` comparator-side cancellation flag with an in-place heap sort that returns immediately when its context check observes cancellation.
+- [x] Preserve ascending physical-offset order, in-place storage, O(n log n) time, and O(1) auxiliary space.
+- [x] Keep context checks before sorting, periodically during heap comparisons, and after sorting before duplicate-offset validation.
+- [x] Add a deterministic regression that cancels during the sort phase and asserts no additional context checks occur after cancellation.
+- [ ] Run gofmt on `render/pdf.go` and `render/render_test.go`.
+- [ ] Run focused PDF extent tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; this GitHub-only environment has no local checkout and cannot execute Go tooling.
+- **Rationale:** The prior `sort.Slice` implementation recorded cancellation from its comparator but could not abort the standard-library sort, so a large offset table continued consuming CPU after cancellation had already been observed.
+
 ## Increment 4871 — cancellation-aware PDF structural validation
 
 - [x] Add context-aware object-extent validation while preserving the existing context-free entry points.
