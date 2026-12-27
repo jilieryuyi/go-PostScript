@@ -1,3 +1,10 @@
+## Increment 5125 — mutable graphics-state snapshot isolation (2026-12-28)
+
+- Added a regression that mutates caller-owned dash slices after SetDash, snapshots returned by Dash, caller-side font values, and values returned by CurrentFont.
+- Verified that Save/Restore retains the original dash array/phase and custom font encoding across subsequent state changes, and that returned snapshots remain detached after restoration.
+- **Validation:** user reports the preceding full suite passed. This increment's test, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5124 — nested clipping and font restoration (2026-12-28)
 
 - Added a nested graphics-state regression covering base, outer, and inner fonts; the outer font carries a custom character encoding.
