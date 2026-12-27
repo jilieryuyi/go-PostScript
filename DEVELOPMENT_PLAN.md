@@ -1,3 +1,13 @@
+## Increment 4800 — keep out-of-order PDF fixture structurally valid (2026-12-27)
+
+- [x] Trace the reported zero-offset failure to `TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects` constructing raw object fragments without a PDF file header.
+- [x] Preserve the production invariant that complete serialized PDF indirect objects have positive offsets; do not weaken `pdfObjectExtents`.
+- [x] Prefix the out-of-order fixture with `%PDF-1.7\\n`, so object ordering remains deliberately non-sequential while every physical object offset is valid for a complete PDF.
+- [x] Keep assertions for both the precomputed-extents validator and its complete-PDF wrapper.
+- [ ] Run the focused out-of-order and PDF extent tests, then `go test ./... -json -timeout=300s` and `go vet ./...` on this exact revision.
+- **Status: FIXTURE CORRECTED / VALIDATION PENDING.** This GitHub editing session cannot execute Go commands; no test pass is claimed.
+- **Rationale:** Zero-based offsets are valid for standalone object fragments handled by the reference-specific helper, but not for a complete PDF whose header precedes all indirect objects. The failing out-of-order test exercises the complete-PDF written-object validator and must therefore use a structurally valid PDF prefix.
+
 ## Increment 4799 — preserve zero-based standalone PDF reference validation (2026-12-27)
 
 - [x] Fix the regression where the shared PDF extent-index helper rejected byte offset zero for standalone object-fragment fixtures.
