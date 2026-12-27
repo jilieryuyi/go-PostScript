@@ -18375,3 +18375,9 @@ The initial inventory note overstated the object package production-file count. 
 - The boundary check now uses the shared `isPDFDelimiter` predicate for all PDF delimiters, while a slash still requires a non-empty, decodable following name.
 - Existing tests cover both brace delimiters and rejection of a bare slash key.
 - The focused test, full suite, gofmt, and vet have not been run in this environment. Validation remains pending; no passing result is claimed.
+
+## 2026-12-27 — Increment 4843: validate adjacent PDF brace delimiters
+
+- Followed up on the repeated `TestValidatePDFResourceObjectTypes` failure. The boundary is now checked at the exact end of the matched value, before trivia handling can affect the position.
+- Opening/closing braces are accepted only when followed by a valid next dictionary key, dictionary close, or end of the extracted fragment; arbitrary scalar content after a brace remains rejected.
+- Validation commands remain pending because this GitHub editing environment does not provide a Go runtime. No test pass is claimed.
