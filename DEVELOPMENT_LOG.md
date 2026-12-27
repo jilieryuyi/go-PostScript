@@ -18800,3 +18800,9 @@ The initial inventory note overstated the object package production-file count. 
 - Updated `graphics.State.drawTextRun` to use the resolved presentation without changing the source glyph name, encoding, or AFM advance.
 - Added `TestRasterDecomposedGlyphNamesPaintBaseAndCombiningMark`, comparing `uni00410301` against plain `A` and the question-mark fallback and checking identical text advance to `A`.
 - The change is committed directly to `main`. Exact-revision gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending because the GitHub editing connector does not provide Go execution.
+
+## 2026-12-28 — Increment 4958: combining-mark resolver coverage
+
+- Added table-driven coverage for 13 combining marks: U+0300, U+0301, U+0302, U+0303, U+0304, U+0306, U+0307, U+0308, U+030A, U+030B, U+030C, U+0327, and U+0328.
+- Verified each supported mark resolves through a decomposed glyph name to the ASCII A bitmap plus the exact expected seven-row mask; unknown marks remain unsupported.
+- Test-only increment; production behavior unchanged. Exact-revision gofmt, focused tests, full suite, and vet remain pending because the connected GitHub editing interface does not execute Go.
