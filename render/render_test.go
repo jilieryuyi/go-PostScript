@@ -27237,6 +27237,12 @@ func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 	if got := svgFormatFloat(math.Nextafter(0.95, math.Inf(1))); got != "0.950000000" {
 		t.Fatalf("SVG formatter did not normalize fractional page scale noise: %s", got)
 	}
+	if got := svgFormatFloat(0.9545454545454545); got != "0.954545455" {
+		t.Fatalf("SVG formatter did not retain fixed precision for ordinary fractional geometry: %s", got)
+	}
+	if got := svgFormatFloat(5.9999999999999964); got != "6.000000000" {
+		t.Fatalf("SVG formatter did not normalize near-integer affine geometry: %s", got)
+	}
 	if got := svgFormatFloat(offset); got != "0.0000000004" {
 		t.Fatalf("SVG formatter discarded meaningful sub-nanounit value: %s", got)
 	}
