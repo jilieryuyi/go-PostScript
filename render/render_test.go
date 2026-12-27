@@ -7224,7 +7224,7 @@ func TestCompressedPDFStreamPropagatesStickyOutputLimitErrors(t *testing.T) {
 			context.Background(), output, make([]int, 2), 1,
 			"<< /Length ", " >>",
 			func(writer io.Writer) error {
-				*callbackCalls++
+				(*callbackCalls)++
 				// Deliberately ignore the sample writer result. The stream
 				// finalizer must still surface a sticky downstream output error.
 				_, _ = writer.Write(samples)
