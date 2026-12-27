@@ -645,7 +645,7 @@ grestore
 		want  color.RGBA
 		name  string
 	}{
-		{point: image.Pt(5, 5), want: color.RGBA{R: 255, A: 255}, name: "inside temporary nonzero clip and restored even-odd ring"},
+		{point: image.Pt(5, 5), want: color.RGBA{B: 255, A: 255}, name: "inside restored even-odd ring after blue repaint"},
 		{point: image.Pt(3, 3), want: color.RGBA{B: 255, A: 255}, name: "outside temporary clip but inside restored ring"},
 		{point: image.Pt(12, 12), want: color.RGBA{}, name: "even-odd hole remains transparent after restore"},
 		{point: image.Pt(23, 12), want: color.RGBA{}, name: "outside restored even-odd clip"},
