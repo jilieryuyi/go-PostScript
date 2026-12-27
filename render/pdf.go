@@ -760,6 +760,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 	// themselves contain nested arrays or dictionaries. Only a bare ID at
 	// dictionary depth zero starts the image data section.
 	index := start
+	expectValue := false
 	for index < len(content) {
 		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 		if isPDFContentWhiteSpace(content[index]) {
@@ -803,12 +804,20 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			if depth != 0 {
 				return index, fmt.Errorf("unterminated literal string in inline-image dictionary: %w", ErrInvalidOptions)
 			}
+			if !expectValue {
+				return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
+			}
+			expectValue = false
 			continue
 		}
 		if content[index] == '[' || (content[index] == '<' && index+1 < len(content) && content[index+1] == '<') {
+			if !expectValue {
+				return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
+			}
 			var err error
 			index, err = skipPDFContentCompositeContext(ctx, content, index)
 			if err != nil { return index, err }
+			expectValue = false
 			continue
 		}
 		if content[index] == '<' {
@@ -838,6 +847,10 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			if !closed {
 				return index, fmt.Errorf("unterminated hexadecimal string in inline-image dictionary: %w", ErrInvalidOptions)
 			}
+			if !expectValue {
+				return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
+			}
+			expectValue = false
 			continue
 		}
 		if content[index] == '/' {
@@ -856,6 +869,11 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
 				return nameEnd, fmt.Errorf("invalid escaped name in inline-image dictionary: %w", ErrInvalidOptions)
 			}
+			if expectValue {
+				expectValue = false
+			} else {
+				expectValue = true
+			}
 			index = nameEnd
 			continue
 		}
@@ -872,6 +890,9 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			continue
 		}
 		if string(content[tokenStart:index]) == "ID" && tokenStart > start && isPDFContentWhiteSpace(content[tokenStart-1]) && isBoundary(index) {
+			if expectValue {
+				return index, fmt.Errorf("inline-image dictionary key has no value before ID: %w", ErrInvalidOptions)
+			}
 			// ID is followed by one required whitespace separator. CRLF is a
 			// single logical line ending and must be consumed together.
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
@@ -902,6 +923,10 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			}
 			return len(content), fmt.Errorf("unterminated inline-image data: %w", ErrInvalidOptions)
 		}
+		if !expectValue {
+			return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
+		}
+		expectValue = false
 	}
 	return len(content), fmt.Errorf("inline-image dictionary ended before its ID operator: %w", ErrInvalidOptions)
 }
