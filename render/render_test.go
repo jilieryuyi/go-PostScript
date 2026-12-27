@@ -10622,6 +10622,42 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 	}
 }
 
+
+func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
+	content := "q BI /W 1 /H 1 /BPC 8 /CS /G ID\\r\\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
+	want := []string{"q", "Q", "/Im1", "Do"}
+	got := pdfContentTokens([]byte(content))
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
+func TestPDFContentTokensInlineImageTerminatorBoundary(t *testing.T) {
+	content := "BI /W 1 /H 1 ID\\nraw EI-not-terminator /Ghost Do raw EI Q"
+	want := []string{"Q"}
+	got := pdfContentTokens([]byte(content))
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
+		}
+	}
+}
+
+func TestPDFContentTokensUnterminatedInlineImageFailsClosed(t *testing.T) {
+	content := "BI /W 1 /H 1 ID\\n/Hidden Do /Im1 Do"
+	if got := pdfContentTokens([]byte(content)); len(got) != 0 {
+		t.Fatalf("unterminated inline image exposed tokens: %#v", got)
+	}
+}
+
 func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
 	if err := validatePDFImageReferences([]byte("/Im#31 Do"), []pdfImageResource{{Name: "Im1"}}); err != nil {
 		t.Fatalf("escaped image resource name was rejected: %v", err)
