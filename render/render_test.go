@@ -29265,6 +29265,63 @@ func TestBuildVectorPagesPDFSharesIdenticalFontsAndToUnicodeAcrossPages(t *testi
 	}
 }
 
+func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *testing.T) {
+	cmap := []byte("begincmap\n% identical-cmap-different-encoding\nendcmap")
+	var firstEncoding, secondEncoding [256]string
+	firstEncoding[65] = "A"
+	secondEncoding[65] = "B"
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", Encoding: firstEncoding, EncodingSet: true, ToUnicode: cmap},
+		}},
+		{content: []byte("BT /F2 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F2": {BaseFont: "Helvetica", Encoding: secondEncoding, EncodingSet: true, ToUnicode: append([]byte(nil), cmap...)},
+		}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with different cross-page font encodings: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + name + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no /%s font reference: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d /%s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	firstFont, secondFont := fontObject(3, "F1"), fontObject(5, "F2")
+	if firstFont == secondFont {
+		t.Fatalf("different encoding vectors unexpectedly share font object %d", firstFont)
+	}
+	firstBody, secondBody := objectBody(firstFont), objectBody(secondFont)
+	if !strings.Contains(firstBody, "/Differences [ 65 /A") {
+		t.Fatalf("first font dictionary does not preserve its /A encoding: %s", firstBody)
+	}
+	if !strings.Contains(secondBody, "/Differences [ 65 /B") {
+		t.Fatalf("second font dictionary does not preserve its /B encoding: %s", secondBody)
+	}
+}
+
 func TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage(t *testing.T) {
 	firstCMap := []byte("begincmap\n% page-one-unicode-map\nendcmap")
 	secondCMap := []byte("begincmap\n% page-two-unicode-map\nendcmap")
