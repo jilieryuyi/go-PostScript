@@ -1,3 +1,13 @@
+## Increment 4874 — reduce PDF resource extent index allocations (2026-12-27)
+
+- [x] Replace the per-object-number hash map in PDF resource validation with a dense direct-indexed extent slice, matching the xref table's 1..N object-number model.
+- [x] Validate object-number bounds and populated extents before slicing output, preserving fail-closed behavior for invalid lookups.
+- [x] Add a regression case that serializes all PDF objects in reverse physical order while retaining their original object numbers, then validates resource references successfully.
+- [ ] Run gofmt on `render/pdf.go` and `render/render_test.go`.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; this GitHub-only environment cannot execute Go tooling.
+- **Rationale:** A hash map duplicated the already-dense xref object-number index with bucket and entry overhead. A direct-indexed slice reduces per-object lookup overhead while keeping physical-order sorting independent from object-number identity.
+
 ## Increment 4873 — verify PDF extent heap-sort ordering (2026-12-27)
 
 - [x] Add table-driven coverage for empty and single-element inputs, already-sorted and reverse-sorted offsets, and mixed offsets containing duplicates.
