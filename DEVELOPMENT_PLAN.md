@@ -32560,3 +32560,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Correct the CTM regression setup so its pre-translation current point maps to the intended user-space corner geometry.
 - [ ] Run focused arcto tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: FIX COMMITTED / VALIDATION PENDING.** The three failures reported against the previous revision are addressed by this correction; execution remains required.
+
+
+## Increment 4881 — restore arcto start angle
+
+- [x] Restore the start-angle value required by cubic arc segmentation, derived from the first tangent radius vector.
+- [x] Retain the signed sweep calculation introduced for correct minor-arc selection.
+- [ ] Execute focused arcto regressions, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` against the committed revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** Compile error source is fixed; execution has not been performed in this environment.
