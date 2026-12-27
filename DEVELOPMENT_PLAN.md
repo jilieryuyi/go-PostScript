@@ -959,3 +959,11 @@
 - [x] Default-nearest-neighbor grayscale fixture now uses CTM scaling instead of embedding the enlargement in ImageMatrix.
 - [ ] Validate the exact latest commit with the focused tests and full Go test suite.
 - **Status: FIXTURE REWORK COMMITTED / VALIDATION PENDING.** The previous direct-coefficient correction still produced transparent samples, so this revision uses the same ImageMatrix convention as the existing passing Level 2 EPS image tests and places scaling in the graphics CTM.
+
+### Increment 5083 follow-up — instrument unresolved raster image transforms
+
+- [x] Record the actual post-execution CTM, captured image-to-device matrix, source image bounds, and target raster pixel in the two interpolation regressions.
+- [x] Record the same CTM and image-to-device matrix for both unrotated and rotated source fixtures.
+- [ ] Use the diagnostic output to isolate whether the failure is in PostScript CTM composition, ImageMatrix inversion, image coverage bounds, or raster sampling.
+- [ ] Apply a production-code correction and rerun the focused tests plus the full Go suite.
+- **Status: DIAGNOSTIC TEST COMMIT / ROOT CAUSE NOT YET CONFIRMED.** The canonical fixture rewrite did not resolve the three reported regressions; no test pass is claimed.
