@@ -7903,3 +7903,36 @@ func TestSetHSBColorConvertsAndValidatesComponents(t *testing.T) {
 	}
 }
 
+
+func TestCurrentHSBColorReturnsNormalizedFillColor(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	tests := []struct {
+		name string
+		r, g, b float64
+		wantH, wantS, wantB float64
+	}{
+		{name:"red", r:1, wantH:0, wantS:1, wantB:1},
+		{name:"green", g:1, wantH:1.0/3, wantS:1, wantB:1},
+		{name:"blue", b:1, wantH:2.0/3, wantS:1, wantB:1},
+		{name:"yellow", r:1, g:1, wantH:1.0/6, wantS:1, wantB:1},
+		{name:"gray", r:0.5, g:0.5, b:0.5, wantH:0, wantS:0, wantB:128.0/255},
+		{name:"black", wantH:0, wantS:0, wantB:0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := state.SetRGB(test.r,test.g,test.b); err != nil { t.Fatal(err) }
+			h,s,b := state.CurrentHSBColor()
+			if math.Abs(h-test.wantH)>1e-9 || math.Abs(s-test.wantS)>1e-9 || math.Abs(b-test.wantB)>1e-9 {
+				t.Fatalf("CurrentHSBColor() = (%g,%g,%g), want (%g,%g,%g)",h,s,b,test.wantH,test.wantS,test.wantB)
+			}
+		})
+	}
+	var nilState *State
+	if h,s,b := nilState.CurrentHSBColor(); h != 0 || s != 0 || b != 0 {
+		t.Fatalf("nil CurrentHSBColor() = (%g,%g,%g), want zeros",h,s,b)
+	}
+}
+
