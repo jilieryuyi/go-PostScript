@@ -19198,3 +19198,16 @@ The initial inventory note overstated the object package production-file count. 
 - PDF object-allocation validation now rejects reuse of one image object number when page resources disagree on the `/Interpolate` semantic flag, even if their dimensions, color space, sample bytes, and mask references otherwise match.
 - Added a regression case to `TestValidatePDFObjectAllocations` for this inconsistent shared-object graph.
 - Exact-revision Go test validation is pending; no local Go execution is available through the GitHub editing connection.
+
+
+## Increment 5097 validation
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after the shared-image interpolation invariant and regression were committed to main.
+- Increment 5097 is recorded as completed based on this owner-reported full-suite result.
+
+## Increment 5098 — collision-safe PDF image deduplication
+
+- The page-local image digest index now stores candidate resource indexes per digest. Every candidate is compared against the source RGBA pixels and canonical serialized sample planes before its name is reused.
+- Exact comparison includes dimensions, color space, `/Interpolate`, RGB/Gray samples, and alpha-plane presence and values; cancellation is observed during row and wide-row scans.
+- Added direct regression coverage for exact matches, changed samples, interpolation mismatch, alpha mismatch, and pre-canceled contexts.
+- Exact-revision Go test validation is pending; no local Go test execution was performed through the GitHub editing connection.
