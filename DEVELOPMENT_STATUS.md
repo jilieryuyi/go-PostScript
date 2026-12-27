@@ -5508,3 +5508,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added one concentrated regression covering all 256 one-byte source codes, exact 100/100/56 CMap chunking, supplementary-plane UTF-16BE output, boundary ordering, and deterministic output across different map insertion orders.
 - Starting revision: 46cf6b451d3d0012c3e8e10da18b80d02fe58a24. The user reported go test ./... -json -timeout=300s passed on that starting revision.
 - Validation of the newly committed regression is pending; no post-change test or vet pass is claimed.
+
+
+## Increment 4918 — PDF ToUnicode Unicode-scalar boundary regression
+
+- Added a focused CMap regression for U+0000, U+D7FF, U+E000, U+FFFF, U+10000, and U+10FFFF.
+- Added rejection assertions for negative rune values, both surrogate endpoints, and U+110000.
+- The new test is committed but has not been executed on this revision; no post-change test pass is claimed.
