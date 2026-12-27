@@ -1,3 +1,12 @@
+## Increment 4945 — correct Unicode mark-category lookup
+
+- [x] Fix the combining-mark classifier to use Go's `unicode.Categories["M"]` range table; `unicode.M` is not a valid exported Go Unicode category identifier.
+- [x] Recheck the live `main` regression expectations: the SVG test now asserts device-space coordinates after page Y-axis inversion (baseline Y=25 for the 40-unit EPS page), not the older user-space Y=15 expectations shown in the reported failure log.
+- [x] Preserve the graphics-level zero-advance regression that verifies U+0301 contributes no width to a preceding base glyph.
+- [ ] Confirm the latest Go CI run and execute focused/full Go tests plus `go vet ./...`.
+- **Status: IMPLEMENTATION CORRECTED / VALIDATION PENDING.** The previous combining-mark fix used an invalid standard-library identifier, so its behavior was never established by a successful build. This increment corrects the category lookup. The supplied failure log also contains stale Y-coordinate expectations that no longer match the current `main` test fixture; the checkout used to produce that log should be synchronized before comparing results.
+- **Rationale:** A regression fix is not complete until the implementation compiles and the exact committed test revision is exercised. Keep Unicode mark classification and SVG device-coordinate assertions independently explicit.
+
 ## Increment 4944 — preserve zero advance for Unicode combining marks
 
 - [x] Diagnose the reported SVG spacing failures: `glyphNameAdvance` fell through to the generic printable-ASCII '?' fallback for `uni0301`, assigning a fabricated 556-unit advance and shifting the following glyph in `xshow`, `yshow`, and `xyshow`.
