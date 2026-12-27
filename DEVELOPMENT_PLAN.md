@@ -1,9 +1,19 @@
+## Increment 5037 — use exact sample lengths for unfiltered inline images
+
+- [x] Derive packed row/sample lengths for unfiltered DeviceGray, DeviceRGB, and DeviceCMYK inline images when dimensions and bit depth are explicit.
+- [x] Honor per-row byte padding for 1-, 2-, and 4-bit samples and guard arithmetic against integer overflow.
+- [x] Prefer the exact declared sample boundary over heuristic `EI` scanning, preventing marker-like bytes inside supported unfiltered sample data from truncating the image.
+- [x] Preserve the existing heuristic for filtered images and unsupported color spaces.
+- [x] Add regression coverage for a false `EI` sequence inside unfiltered samples and helper cases for packed rows, aliases, unsupported depths, and filters.
+- [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment; this GitHub-only editing environment cannot execute Go tests.
+
 ## Increment 5036 — reject operator-like inline-image dictionary keys
 
 - [x] Extend malformed inline-image dictionary regression coverage with bare `EI` and `Do` in key positions.
 - [x] Keep the positive regression proving the same spellings are accepted as opaque values.
-- [ ] Run the focused malformed/valid inline-image tests and the full Go suite on this exact test-only revision.
-- **Status: TEST COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passing immediately before these additional negative cases were added.
+- [x] User reported `go test ./... -json -timeout=300s` passing with these negative cases included.
+- **Status: REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5035 — close out the inline-image tokenization regression
 
