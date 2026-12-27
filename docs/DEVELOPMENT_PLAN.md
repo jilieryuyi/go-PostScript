@@ -1,3 +1,13 @@
+## Increment 4918 — cover PDF reference integer parser boundaries
+
+- [x] Add direct table-driven tests for the PDF indirect-reference integer parser.
+- [x] Cover zero, signed positive/negative values, leading zeroes, platform `int` minimum/maximum, empty/sign-only tokens, decimal and non-digit tokens, embedded/outer whitespace, and positive/negative overflow.
+- [x] Derive integer limits from the running architecture so the regression remains portable across 32-bit and 64-bit builds.
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on parent HEAD `732fd6a33c0c3aab221a470a1d085d9641983556` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run 'TestParsePDFReferenceIntegerToken|TestValidatePDFObjectReferences' -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TESTS ADDED / EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the user's reported full-suite pass predates this increment.
+- **Rationale:** Reference validation relies on parsing signed decimal integers without platform overflow. Existing end-to-end fixtures covered overflow in reference operands, but the parser's full lexical and integer-boundary contract lacked direct, architecture-portable unit coverage.
+
 ## Increment 4917 — harden PDF literal-string escape boundaries
 
 - [x] Reject a trailing backslash at the end of a literal-string extent with an explicit malformed-escape error.
