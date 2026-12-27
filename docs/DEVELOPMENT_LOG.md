@@ -10827,3 +10827,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
+
+## 2026-12-27 — Increment 4961: mathematical order-relation glyph mappings
+
+- Added Unicode mappings for twelve Adobe glyph names covering negated less/greater comparisons, much-less/much-greater, precedes/succeeds relations and their curly/similar variants, plus negated precedes/succeeds.
+- Added unit coverage for scalar and sequence decoding and an EPS integration regression asserting SVG text plus PDF Encoding Differences and UTF-16BE ToUnicode mappings.
+- Exact-revision gofmt, focused tests, full Go suite, and vet remain pending; no local Go toolchain is available through the GitHub editing connection.
