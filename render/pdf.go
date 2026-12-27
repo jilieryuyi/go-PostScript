@@ -3676,7 +3676,6 @@ type pdfOutputWriter interface {
 	Len() int
 	WriteString(string) (int, error)
 	Bytes() []byte
-	Err() error
 }
 
 type pdfOutputBuffer struct {
@@ -3711,6 +3710,13 @@ func (output *pdfOutputBuffer) Err() error {
 	return output.writeErr
 }
 
+func pdfOutputWriteError(output pdfOutputWriter) error {
+	if checked, ok := output.(interface{ Err() error }); ok {
+		return checked.Err()
+	}
+	return nil
+}
+
 func writeCompressedPDFStreamObjectFromWriter(output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
 	return writeCompressedPDFStreamObjectFromWriterContext(nil, output, offsets, number, dictionaryPrefix, dictionarySuffix, writeSamples)
 }
@@ -3732,7 +3738,7 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	output.WriteString(strings.Repeat("0", lengthWidth))
 	output.WriteString(dictionarySuffix)
 	output.WriteString("\nstream\n")
-	if err := output.Err(); err != nil { return err }
+	if err := pdfOutputWriteError(output); err != nil { return err }
 	streamOffset := output.Len()
 	compressor := zlib.NewWriter(output)
 	if err := writeSamples(pdfContextWriter{ctx: ctx, writer: compressor}); err != nil {
@@ -3749,7 +3755,7 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	}
 	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
 	output.WriteString("\nendstream\nendobj\n")
-	return output.Err()
+	return pdfOutputWriteError(output)
 }
 
 func writeCompressedPDFRasterImageObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, pixels *image.RGBA) error {
@@ -3868,7 +3874,7 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutput
 	}
 	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
 	output.WriteString("\nendstream\nendobj\n")
-	return output.Err()
+	return pdfOutputWriteError(output)
 }
 
 
@@ -3882,7 +3888,7 @@ func writePDFObjectString(output pdfOutputWriter, offsets []int, number int, bod
 	fmt.Fprintf(output, "%d 0 obj\n", number)
 	output.WriteString(body)
 	output.WriteString("\nendobj\n")
-	return output.Err()
+	return pdfOutputWriteError(output)
 }
 
 // writePDFStreamObject writes an uncompressed stream without constructing an
@@ -3897,7 +3903,7 @@ func writePDFStreamObject(output pdfOutputWriter, offsets []int, number int, dic
 	output.WriteString("\nstream\n")
 	output.Write(payload)
 	output.WriteString("\nendstream\nendobj\n")
-	return output.Err()
+	return pdfOutputWriteError(output)
 }
 
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
