@@ -7153,6 +7153,28 @@ func TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("q\nQ\n"),
+		width: 8,
+		height: 8,
+	}}
+	expected, err := buildVectorPagesPDFContext(nil, pages, 8, 8)
+	if err != nil {
+		t.Fatalf("build unbounded PDF: %v", err)
+	}
+	exact, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 8, 8, int64(len(expected)))
+	if err != nil {
+		t.Fatalf("build PDF at exact output budget: %v", err)
+	}
+	if !bytes.Equal(exact, expected) {
+		t.Fatal("PDF output changed when exact byte budget was configured")
+	}
+	if _, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 8, 8, int64(len(expected)-1)); !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("build PDF below required byte budget error = %v; want ErrOutputTooLarge", err)
+	}
+}
+
 func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 	alpha := []byte{64, 128, 192, 255}
 	pages := []pdfVectorPage{
