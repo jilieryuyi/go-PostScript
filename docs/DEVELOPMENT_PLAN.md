@@ -1,3 +1,12 @@
+## Increment 4915 — reject overflowing PDF indirect-reference integers
+
+- [x] Reject indirect-reference candidates whose object-number or generation-number operand cannot be represented as a Go `int`, instead of silently skipping the candidate.
+- [x] Add regression fixtures for overflowing object numbers and overflowing generation numbers, deriving object offsets from fixture contents.
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on parent HEAD `d9f5058f5dd748ae4b7719abad3c3c1cf2f81c70` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / NEW REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the user's reported full-suite pass predates this increment.
+- **Rationale:** The reference scanner previously ignored a three-token candidate ending in `R` when either integer operand overflowed. A malformed external reference could therefore evade resolution checks instead of being rejected as invalid PDF syntax.
+
 ## Increment 4914 — reject trailing operands in PDF resource dictionary values
 
 - [x] Tighten PDF resource dictionary scalar/name/reference value validation: after the expected value, require the next significant token to be a valid next dictionary key or the dictionary close.
