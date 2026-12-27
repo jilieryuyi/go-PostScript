@@ -13477,3 +13477,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Next implementation: strengthen font-resource fallback behavior for PS/EPS files whose selected font is not in the built-in Core 14 metrics catalog. Preserve source glyph bytes and names in PDF where possible, avoid invented Unicode, and keep SVG's explicit unsupported-text diagnostic deterministic.
 - [ ] Add a focused cross-backend regression for missing/unsupported font metrics, including page state and text-position behavior; inspect current behavior before changing implementation.
 - **Status: PARENT REVISION VALIDATED / NEXT COMPATIBILITY TASK OPEN.**
+
+## Increment 4963 — explicit unknown-font metrics behavior (2026-12-27)
+
+- [x] Add graphics regressions for `show`, `ashow`, and `widthshow` with a non-Core-14 font whose AFM metrics are unavailable.
+- [x] Assert each operation returns `ErrUnsupportedFontMetrics` without changing the text cursor, recording partial text operations, or painting raster pixels.
+- [x] Add EPS integration regressions asserting SVG and PDF backends both return the explicit unsupported-metrics error for Symbol text rather than silently substituting a Core 14 font or inventing advances.
+- [ ] Run gofmt, focused graphics/render tests, and `go test ./... -json -timeout=300s` against this increment.
+- **Status: REGRESSION COVERAGE ADDED / VALIDATION PENDING.** The user's previous all-pass report applies to the parent revision, not these new tests.
