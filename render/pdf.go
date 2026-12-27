@@ -3146,15 +3146,20 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 	reachable := make([]bool, len(offsets))
 	pending := make([]int, 1, len(objects))
 	pending[0] = 1
+	reachable[1] = true
 	for len(pending) > 0 {
 		if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 		object := pending[len(pending)-1]
 		pending = pending[:len(pending)-1]
-		if reachable[object] {
-			continue
+		for _, target := range references[referenceStarts[object]:referenceEnds[object]] {
+			if reachable[target] {
+				continue
+			}
+			// Mark on enqueue, not on dequeue, so repeated references and
+			// cycles cannot grow the traversal stack beyond the object count.
+		reachable[target] = true
+			pending = append(pending, target)
 		}
-		reachable[object] = true
-		pending = append(pending, references[referenceStarts[object]:referenceEnds[object]]...)
 	}
 	for index, object := range objects {
 		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
