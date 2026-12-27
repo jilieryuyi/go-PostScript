@@ -14662,9 +14662,17 @@ func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T
 
 func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	toUnicode := []byte("begincmap\nendcmap")
+	var encoding [256]string
+	for code := range encoding {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "Aacute"
 	fonts := map[string]pdfFontResource{
 		"F1": {
-			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true,
+			ToUnicode: toUnicode,
+			ToUnicodeMap: map[byte]rune{65: 'Á', 66: 'ß'},
+			ToUnicodeSequences: map[byte][]rune{65: {'Á'}, 66: {'s', 's'}},
 			ToUnicodeObjectNumber: 71,
 		},
 	}
@@ -14672,10 +14680,56 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 		content: []byte("/F1 12 Tf\n"),
 		fonts: fonts,
 	}}
+
+	cloneFontMap := func(source map[string]pdfFontResource) map[string]pdfFontResource {
+		cloned := make(map[string]pdfFontResource, len(source))
+		for name, font := range source {
+			font.ToUnicode = append([]byte(nil), font.ToUnicode...)
+			if font.ToUnicodeMap != nil {
+				font.ToUnicodeMap = make(map[byte]rune, len(font.ToUnicodeMap))
+				for code, value := range source[name].ToUnicodeMap {
+					font.ToUnicodeMap[code] = value
+				}
+			}
+			if font.ToUnicodeSequences != nil {
+				font.ToUnicodeSequences = make(map[byte][]rune, len(font.ToUnicodeSequences))
+				for code, sequence := range source[name].ToUnicodeSequences {
+					font.ToUnicodeSequences[code] = append([]rune(nil), sequence...)
+				}
+			}
+			cloned[name] = font
+		}
+		return cloned
+	}
+	beforeFonts := cloneFontMap(fonts)
+	beforePages := append([]pdfVectorPage(nil), pages...)
+	beforePages[0].content = append([]byte(nil), pages[0].content...)
+	beforePages[0].fonts = cloneFontMap(pages[0].fonts)
+
+	toUnicodeData := &fonts["F1"].ToUnicode[0]
+	sequenceData := &fonts["F1"].ToUnicodeSequences[66][0]
+	assertUnchanged := func(stage string) {
+		t.Helper()
+		if !reflect.DeepEqual(fonts, beforeFonts) {
+			t.Fatalf("caller font resources changed after %s:\n got: %#v\nwant: %#v", stage, fonts, beforeFonts)
+		}
+		if !reflect.DeepEqual(pages, beforePages) {
+			t.Fatalf("caller page/font records changed after %s:\n got: %#v\nwant: %#v", stage, pages, beforePages)
+		}
+		if &fonts["F1"].ToUnicode[0] != toUnicodeData {
+			t.Fatalf("caller ToUnicode backing storage changed after %s", stage)
+		}
+		if &fonts["F1"].ToUnicodeSequences[66][0] != sequenceData {
+			t.Fatalf("caller ToUnicode sequence backing storage changed after %s", stage)
+		}
+	}
+
 	first, err := buildVectorPagesPDF(pages, 10, 10)
 	if err != nil {
 		t.Fatalf("first PDF build: %v", err)
 	}
+	assertUnchanged("first unbounded serialization")
+
 	second, err := buildVectorPagesPDF(pages, 10, 10)
 	if err != nil {
 		t.Fatalf("second PDF build: %v", err)
@@ -14683,12 +14737,16 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	if !bytes.Equal(first, second) {
 		t.Fatal("reusing the same page resources produced different PDF output")
 	}
-	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
-		t.Fatalf("caller ToUnicode object number = %d; want unchanged value 71", got)
+	assertUnchanged("second unbounded serialization")
+
+	exact, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 10, 10, int64(len(first)))
+	if err != nil {
+		t.Fatalf("build PDF at exact output budget: %v", err)
 	}
-	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
-		t.Fatal("caller ToUnicode bytes were modified")
+	if !bytes.Equal(exact, first) {
+		t.Fatal("PDF output changed when exact byte budget was configured")
 	}
+	assertUnchanged("exact-budget serialization")
 
 	const workers = 12
 	outputs := make([][]byte, workers)
@@ -14710,9 +14768,7 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 			t.Fatalf("concurrent worker %d produced different PDF output", index)
 		}
 	}
-	if got := fonts["F1"].ToUnicodeObjectNumber; got != 71 {
-		t.Fatalf("caller ToUnicode object number after concurrent builds = %d; want 71", got)
-	}
+	assertUnchanged("concurrent serializations")
 }
 
 func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T) {
