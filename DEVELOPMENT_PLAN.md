@@ -1,3 +1,13 @@
+## Increment 5038 — support indexed and image-mask inline sample lengths
+
+- [x] Apply the PDF default 8-bit component depth when ordinary inline images omit `BPC`.
+- [x] Recognize Indexed (`/I` and `/Indexed`) samples as single-component palette indices.
+- [x] Recognize image masks (`/IM true` and `/ImageMask true`) as one-bit single-component samples with the mask-specific default.
+- [x] Reject contradictory image-mask dictionaries that also declare a color space or non-one-bit sample depth.
+- [x] Add tokenization and sample-length regression cases, including a false `EI` sequence inside default-depth Indexed image data.
+- [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5037 — use exact sample lengths for unfiltered inline images
 
 - [x] Derive packed row/sample lengths for unfiltered DeviceGray, DeviceRGB, and DeviceCMYK inline images when dimensions and bit depth are explicit.
@@ -5,8 +15,8 @@
 - [x] Prefer the exact declared sample boundary over heuristic `EI` scanning, preventing marker-like bytes inside supported unfiltered sample data from truncating the image.
 - [x] Preserve the existing heuristic for filtered images and unsupported color spaces.
 - [x] Add regression coverage for a false `EI` sequence inside unfiltered samples and helper cases for packed rows, aliases, unsupported depths, and filters.
-- [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment; this GitHub-only editing environment cannot execute Go tests.
+- [x] User reported `go test ./... -json -timeout=300s` passing after this increment was committed.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5036 — reject operator-like inline-image dictionary keys
 
