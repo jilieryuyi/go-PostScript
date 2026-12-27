@@ -12478,3 +12478,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a page-resource regression containing a stray single closing angle bracket inside `/Resources`.
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4819 — validate array boundaries during resource dictionary extraction
+
+- [x] Track nested PDF array depth while extracting a page /Resources dictionary.
+- [x] Reject unmatched `]`, an unterminated array, and an outer dictionary close encountered before the array closes.
+- [x] Add malformed resource-array regressions.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
