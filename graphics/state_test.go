@@ -7968,3 +7968,28 @@ func TestCurrentRGBColorAndGrayReflectFillColor(t *testing.T) {
 	if r,g,b:=nilState.CurrentRGBColor(); r!=0 || g!=0 || b!=0 {t.Fatalf("nil RGB = (%g,%g,%g)",r,g,b)}
 	if got:=nilState.CurrentGray(); got!=0 {t.Fatalf("nil gray = %g, want 0",got)}
 }
+
+func TestCurrentCMYKColorConvertsFillColor(t *testing.T) {
+	surface,err:=raster.NewSurface(1,1); if err!=nil {t.Fatal(err)}
+	state,err:=NewState(surface); if err!=nil {t.Fatal(err)}
+	tests:=[]struct{name string;r,g,b float64;want [4]float64}{
+		{name:"red",r:1,want:[4]float64{0,1,1,0}},
+		{name:"green",g:1,want:[4]float64{1,0,1,0}},
+		{name:"blue",b:1,want:[4]float64{1,1,0,0}},
+		{name:"white",r:1,g:1,b:1,want:[4]float64{0,0,0,0}},
+		{name:"black",want:[4]float64{0,0,0,1}},
+		{name:"gray",r:128.0/255,g:128.0/255,b:128.0/255,want:[4]float64{0,0,0,127.0/255}},
+	}
+	for _,test:=range tests {
+		t.Run(test.name,func(t *testing.T) {
+			if err:=state.SetRGB(test.r,test.g,test.b); err!=nil {t.Fatal(err)}
+			c,m,y,k:=state.CurrentCMYKColor()
+			got:=[4]float64{c,m,y,k}
+			for i:=range got {if math.Abs(got[i]-test.want[i])>1e-12 {t.Fatalf("CurrentCMYKColor() = %v, want %v",got,test.want)}}
+		})
+	}
+	var nilState *State
+	if c,m,y,k:=nilState.CurrentCMYKColor(); c!=0 || m!=0 || y!=0 || k!=1 {
+		t.Fatalf("nil CMYK = (%g,%g,%g,%g), want (0,0,0,1)",c,m,y,k)
+	}
+}
