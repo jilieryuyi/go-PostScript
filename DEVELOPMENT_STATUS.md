@@ -5675,4 +5675,4 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added SVG/PDF end-to-end coverage for diaeresis U+0308 and cedilla U+0327 as zero-advance Unicode glyphs.
 - Checks source-order extraction, unchanged following-glyph origin, PDF Differences, and ToUnicode destinations.
 - Test-only change; production behavior unchanged.
-- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment.
+- **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this increment was committed. `go vet ./...` and gofmt remain pending.
