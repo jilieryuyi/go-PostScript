@@ -18278,6 +18278,6 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-27 — Increment 4830: fix offsets after escaped PDF keys
 
 - Investigated the reported `TestValidatePDFResourceObjectTypes` failure. The shared lookup decoded `/K#69ds` correctly, but the `/Kids` parser advanced by `len("/Kids")`; this landed inside the encoded name token rather than at the value.
-- Updated `/Kids` and nested dictionary extraction to scan to the encoded name token's actual delimiter.
+- Updated `/Kids`, `/Count`, and nested dictionary extraction to scan to the encoded name token's actual delimiter.
 - Updated resource-category lookup to use the shared syntax-aware decoded-name scanner, so escaped `/Resources` and `/Font` keys are handled consistently.
 - The user-reported failing test applies to starting HEAD `16ae2e5a1495376b147285e619d1bfd99f8776ec`. This fix, formatting, focused tests, full tests, and vet have not been independently run in the GitHub editing environment.
