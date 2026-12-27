@@ -204,6 +204,14 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 	// Cross-page deduplication is complete. Drop its hash indexes before
 	// PDF object construction; page resources still own the canonical samples.
 	imageSamples.release()
+	// The ordered slice now owns the page records and their serialized content.
+	// Release the capture map and interpreter raster state before building the
+	// PDF object graph, avoiding overlap between the full raster surface and
+	// the comparatively large vector serialization working set.
+	pagesByIndex = nil
+	finalEvents = nil
+	state = nil
+	surface = nil
 
 	pdf, err := buildVectorPagesPDFContext(options.Context, pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
