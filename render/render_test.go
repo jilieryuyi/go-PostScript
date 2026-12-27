@@ -12219,6 +12219,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("stream dictionary with an empty key after /Length error = %v; want ErrInvalidOptions", err)
 	}
 
+	malformedStreamDictionaryKey := mutateSameLength("7 /ABCD >>\\nstream", "7 /#GCD >>\\nstream")
+	if err := validatePDFResourceObjectTypes(malformedStreamDictionaryKey, objectOffsets, resources, len(malformedStreamDictionaryKey)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("stream dictionary with malformed escaped key after /Length error = %v; want ErrInvalidOptions", err)
+	}
+
 	invalidSoftMasks := []struct {
 		name string
 		pdf  []byte
