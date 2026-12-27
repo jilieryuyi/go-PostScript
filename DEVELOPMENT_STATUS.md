@@ -1,3 +1,8 @@
+## Current validation correction
+
+- Increment 5098's direct image matching fixture was corrected: semi-transparent `image.RGBA` stores premultiplied channels, while expected PDF RGB samples must use the same unpremultiplication as serialization. The exact-match fixture now expects canonical samples `79, 99, 119` for its stored channels `40, 50, 60` at alpha 128.
+- The user reported the exact-match subtest failing; the comparator was not relaxed. Revalidation is pending.
+
 ## Increment 5099
 
 - Hardened the raster PDF multi-page resource cache against digest collisions. Image and soft-mask digest indexes now retain candidate page indexes instead of trusting a single digest hit.
@@ -12,8 +17,8 @@
 - Reworked the page-local PDF image digest index to retain candidate indexes instead of a single resource name per digest. Digest collisions no longer imply image equality.
 - Added exact pixel-to-canonical-resource comparison before reusing a candidate. The comparison verifies dimensions, color space, interpolation, sample bytes, and alpha presence/values, and checks Context cancellation during scans.
 - Added regression tests for exact matches, sample mismatches, interpolation mismatches, alpha mismatches, and cancellation.
-- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing after the changes were committed to main.
-- **Status: COMPLETED (owner-reported full-suite validation).**
+- **Validation:** a subsequent owner-reported full-suite run exposed an incorrect premultiplied-alpha fixture; the fixture has been corrected and exact-revision validation is pending.
+- **Status: IMPLEMENTED / REVALIDATION PENDING.**
 
 ## Increment 5097
 
