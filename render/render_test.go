@@ -10380,11 +10380,11 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both ashow glyphs and origins: %s", pdf)
 	}
-	if !strings.Contains(pdf, "-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm") {
+	if !strings.Contains(pdf, "-0.0195 -0.011 0.0035 -0.0315 24.967500 29.900000 Tm") {
 		t.Errorf("PDF ashow first glyph origin or basis is incorrect: %s", pdf)
 	}
 
-	if !strings.Contains(pdf, "-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm") {
+	if !strings.Contains(pdf, "-0.0195 -0.011 0.0035 -0.0315 10.461000 16.063000 Tm") {
 		t.Errorf("PDF ashow second glyph origin is incorrect: %s", pdf)
 	}
 }
@@ -10729,8 +10729,8 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("PDF did not preserve mixed widthshow glyph sequence: %s", pdf)
 	}
 	for _, matrix := range []string{
-		"-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm",
-		"-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.0195 -0.011 0.0035 -0.0315 24.967500 29.900000 Tm",
+		"-0.0195 -0.011 0.0035 -0.0315 10.461000 16.063000 Tm",
 		"-0.019500 -0.011000 0.003500 -0.031500 -2.545500 8.726000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
@@ -10770,8 +10770,8 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("PDF did not preserve both widthshow glyphs: %s", pdf)
 	}
 	for _, matrix := range []string{
-		"-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm",
-		"-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.0195 -0.011 0.0035 -0.0315 24.967500 29.900000 Tm",
+		"-0.0195 -0.011 0.0035 -0.0315 10.461000 16.063000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
 			t.Errorf("PDF reflected FontMatrix widthshow missing matrix %q: %s", matrix, pdf)
@@ -10809,7 +10809,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both non-matching widthshow glyphs: %s", pdf)
 	}
-	wantPDF := "-0.019500 -0.011000 0.003500 -0.031500 11.961000 22.563000 Tm"
+	wantPDF := "-0.0195 -0.011 0.0035 -0.0315 11.961000 22.563000 Tm"
 	if !strings.Contains(pdf, wantPDF) {
 		t.Errorf("PDF applied widthshow displacement to a non-matching character; missing %q: %s", wantPDF, pdf)
 	}
@@ -15713,8 +15713,8 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 		t.Fatalf("content stream should select the shared font resource for both text runs: %s", content)
 	}
 	normalizedContent := strings.Join(strings.Fields(content), " ")
-	if !strings.Contains(normalizedContent, "0.012000 0 0 -0.012000 5.000000 15.000000 Tm") ||
-		!strings.Contains(normalizedContent, "0.024000 0 0 -0.024000 5.000000 45.000000 Tm") {
+	if !strings.Contains(normalizedContent, "0.012 0 0 -0.012 5.000000 15.000000 Tm") ||
+		!strings.Contains(normalizedContent, "0.024 0 0 -0.024 5.000000 45.000000 Tm") {
 		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
 	}
 }
