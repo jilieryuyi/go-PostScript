@@ -10978,7 +10978,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	escapedFontType, escapedFontTypeOffsets := mutateObject(
 		5,
 		"/Type /Font",
-		"/T#79pe % font subtype follows\n\f /F#6Font",
+		"/T#79pe % font subtype follows\n\f /F#6Fnt",
 	)
 	if err := validatePDFResourceObjectTypes(escapedFontType, escapedFontTypeOffsets, resources, len(escapedFontType)); err != nil {
 		t.Fatalf("font object with escaped /Type and /Font names separated by PDF trivia was rejected: %v", err)
