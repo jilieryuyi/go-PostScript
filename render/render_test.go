@@ -25908,6 +25908,24 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 
 var svgPathDataBenchmarkSink string
 
+func TestSVGPNGDataURIContextStopsDuringLargeImageEncoding(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 512, 512))
+	for y := 0; y < 512; y++ {
+		for x := 0; x < 512; x++ {
+			pixels.SetRGBA(x, y, color.RGBA{R: uint8(x), G: uint8(y), B: uint8(x + y), A: 255})
+		}
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	var output bytes.Buffer
+	err := writeSVGPNGDataURIContext(ctx, &output, pixels)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("writeSVGPNGDataURIContext() error = %v; want context.Canceled during PNG encoding", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation at check 3", ctx.checks)
+	}
+}
+
 func TestSVGPathDataContextStopsDuringLargePathSerialization(t *testing.T) {
 	subpath := graphics.Subpath{Points: make([]graphics.Point, 1025)}
 	for i := range subpath.Points {
