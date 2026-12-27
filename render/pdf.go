@@ -433,6 +433,71 @@ func validatePDFImageResources(images []pdfImageResource) error {
 // excluding comments, literal strings, and hexadecimal strings. Resource
 // validators must not mistake operator-like text inside those constructs for
 // executable PDF operators.
+// skipPDFContentArray skips one complete array operand, including nested arrays
+// and composite values. Operators and resource-looking names inside an array
+// are operands, not executable content-stream operations.
+func skipPDFContentArray(content []byte, start int) int {
+	if start >= len(content) || content[start] != '[' {
+		return start
+	}
+	depth := 1
+	for index := start + 1; index < len(content); {
+		switch content[index] {
+		case 0, '\t', '\n', '\f', '\r', ' ':
+			index++
+		case '%':
+			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
+				index++
+			}
+		case '(':
+			stringDepth := 1
+			index++
+			for index < len(content) && stringDepth > 0 {
+				if content[index] == '\\\\' {
+					index += 2
+					continue
+				}
+				if content[index] == '(' {
+					stringDepth++
+				} else if content[index] == ')' {
+					stringDepth--
+				}
+				index++
+			}
+		case '<':
+			if index+1 < len(content) && content[index+1] == '<' {
+				index += 2
+			} else {
+				index++
+				for index < len(content) && content[index] != '>' {
+					index++
+				}
+				if index < len(content) {
+					index++
+				}
+			}
+		case '>':
+			if index+1 < len(content) && content[index+1] == '>' {
+				index += 2
+			} else {
+				index++
+			}
+		case '[':
+			depth++
+			index++
+		case ']':
+			depth--
+			index++
+			if depth == 0 {
+				return index
+			}
+		default:
+			index++
+		}
+	}
+	return len(content)
+}
+
 func pdfContentTokens(content []byte) []string {
 	isWhiteSpace := func(value byte) bool {
 		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
@@ -448,8 +513,12 @@ func pdfContentTokens(content []byte) []string {
 	tokens := make([]string, 0, len(content)/4)
 	for index := 0; index < len(content); {
 		value := content[index]
-		if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
+		if isWhiteSpace(value) || value == ']' || value == '{' || value == '}' {
 			index++
+			continue
+		}
+		if value == '[' {
+			index = skipPDFContentArray(content, index)
 			continue
 		}
 		if value == '%' {
