@@ -2259,6 +2259,9 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 					}
 					index++
 				}
+				if depth != 0 {
+					return fmt.Errorf("object %d contains an unterminated literal string: %w", number, ErrInvalidOptions)
+				}
 				continue
 			}
 			if value == '<' {
@@ -2271,9 +2274,10 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				for index < len(body) && body[index] != '>' {
 					index++
 				}
-				if index < len(body) {
-					index++
+				if index >= len(body) {
+					return fmt.Errorf("object %d contains an unterminated hexadecimal string: %w", number, ErrInvalidOptions)
 				}
+				index++
 				continue
 			}
 			if value == '>' {
