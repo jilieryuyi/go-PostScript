@@ -210,13 +210,13 @@ func TestIsStandardEncoding(t *testing.T) {
 
 func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
 	cases := map[string]string{
-		"u0000":     "\u0000",
-		"uD7FF":     "\uD7FF",
-		"uE000":     "\uE000",
-		"uFFFF":     "\uFFFF",
-		"u10000":    "\U00010000",
-		"u10FFFF":   "\U0010FFFF",
-		"u1F600.alt": "\U0001F600",
+		"u0000":          "\u0000",
+		"uD7FF":          "\uD7FF",
+		"uE000":          "\uE000",
+		"uFFFF":          "\uFFFF",
+		"u10000":         "\U00010000",
+		"u10FFFF":        "\U0010FFFF",
+		"u1F600.alt":     "\U0001F600",
 		"u1F600_u10FFFF": "\U0001F600\U0010FFFF",
 	}
 	for name, want := range cases {
