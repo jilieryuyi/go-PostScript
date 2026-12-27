@@ -4302,6 +4302,114 @@ func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
 	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
 	if strings.Contains(pdf, "/Subtype /Image") { t.Fatal("PDF unexpectedly embeds a raster image") }
 }
+
+func TestVectorBackendsPreserveRotatedAndShearedImageMatrices(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		wantRotation bool
+	}{
+		{
+			name: "rotated-nonsquare",
+			source: `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: -2 0 0 3
+90 rotate
+8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ffffff> put image
+%%EOF
+`,
+			wantRotation: true,
+		},
+		{
+			name: "sheared",
+			source: `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 3 2
+[1 0 0.5 1 0 0] concat
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put image
+%%EOF
+`,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var svg bytes.Buffer
+			if _, err := RenderSVG([]byte(tc.source), &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svg.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG image: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			matrixText := strings.TrimPrefix(strings.TrimSuffix(svgDocument.Images[0].Transform, ")"), "matrix(")
+			matrixFields := strings.Fields(matrixText)
+			if len(matrixFields) != 6 {
+				t.Fatalf("SVG image transform = %q; want six matrix coefficients", svgDocument.Images[0].Transform)
+			}
+			var svgMatrix [6]float64
+			for index, field := range matrixFields {
+				value, err := strconv.ParseFloat(field, 64)
+				if err != nil {
+					t.Fatalf("parse SVG matrix coefficient %q: %v", field, err)
+				}
+				svgMatrix[index] = value
+			}
+			if tc.wantRotation {
+				if math.Abs(svgMatrix[1]) < 0.1 || math.Abs(svgMatrix[2]) < 0.1 {
+					t.Fatalf("SVG rotation matrix = %v; want both image axes rotated", svgMatrix)
+				}
+			} else if math.Abs(svgMatrix[1]) < 0.1 && math.Abs(svgMatrix[2]) < 0.1 {
+				t.Fatalf("SVG shear matrix = %v; want an off-diagonal shear component", svgMatrix)
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF([]byte(tc.source), &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			operators, err := pdfContentOperators(pdf.String())
+			if err != nil {
+				t.Fatalf("read PDF content operators: %v", err)
+			}
+			imageMatrixFound := false
+			for index, operator := range operators {
+				if operator != "/Im1" || index < 8 || operators[index-1] != "cm" || operators[index+1] != "Do" {
+					continue
+				}
+				var coefficients [6]float64
+				valid := true
+				for coefficient := range coefficients {
+					coefficients[coefficient], err = strconv.ParseFloat(operators[index-8+coefficient], 64)
+					if err != nil {
+						valid = false
+						break
+					}
+				}
+				if !valid {
+					continue
+				}
+				imageMatrixFound = true
+				if tc.wantRotation {
+					if math.Abs(coefficients[1]) < 0.1 || math.Abs(coefficients[2]) < 0.1 {
+						t.Fatalf("PDF rotation matrix = %v; want both image axes rotated", coefficients)
+					}
+				} else if math.Abs(coefficients[1]) < 0.1 && math.Abs(coefficients[2]) < 0.1 {
+					t.Fatalf("PDF shear matrix = %v; want an off-diagonal shear component", coefficients)
+				}
+				break
+			}
+			if !imageMatrixFound {
+				t.Fatalf("PDF image transformation matrix before /Im1 Do not found: %v", operators)
+			}
+		})
+	}
+}
+
+
 func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
