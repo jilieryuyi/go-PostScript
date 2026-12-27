@@ -477,10 +477,10 @@ func validatePDFImageResources(images []pdfImageResource) error {
 // excluding comments, literal strings, and hexadecimal strings. Resource
 // validators must not mistake operator-like text inside those constructs for
 // executable PDF operators.
-// skipPDFContentComposite skips one complete array or dictionary operand,
+// skipPDFContentCompositeContext skips one complete array or dictionary operand,
 // including nested composites. Delimiter order is significant: malformed
 // nesting consumes the rest of the stream so resource-like text cannot escape
-// into executable-token validation.
+// into executable-token validation. Long scans periodically observe cancellation.
 func skipPDFContentCompositeContext(ctx context.Context, content []byte, start int) (int, error) {
 	if start >= len(content) {
 		return start, nil
@@ -612,9 +612,10 @@ func isPDFContentDelimiter(value byte) bool {
 	}
 }
 
-// skipPDFInlineImage consumes an inline image from the ID data separator
+// skipPDFInlineImageContext consumes an inline image from the ID data separator
 // through its EI terminator. Inline image bytes are opaque and must never be
-// interpreted as content-stream operators or resource references.
+// interpreted as content-stream operators or resource references; long payload
+// scans periodically observe cancellation.
 func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (int, error) {
 	isBoundary := func(index int) bool {
 		return index >= len(content) || isPDFContentWhiteSpace(content[index]) || isPDFContentDelimiter(content[index])
