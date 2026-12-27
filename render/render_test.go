@@ -11744,22 +11744,22 @@ func TestPDFContentTokensRejectTruncatedUnfilteredInlineImage(t *testing.T) {
 
 func TestPDFInlineImageUnfilteredLength(t *testing.T) {
 	tests := []struct {
-		name string
-		values map[string]string
-		want int
-		wantOK bool
+		name    string
+		values  map[string]string
+		want    int
+		wantOK  bool
 	}{
-		{name: "gray packed rows", values: map[string]string{"W":"9", "H":"2", "BPC":"1", "CS":"/G"}, want: 4, wantOK: true},
-		{name: "indexed default depth", values: map[string]string{"W":"4", "H":"1", "CS":"/I"}, want: 4, wantOK: true},
-		{name: "image mask default depth", values: map[string]string{"W":"9", "H":"2", "IM":"true"}, want: 4, wantOK: true},
-		{name: "long image mask alias", values: map[string]string{"Width":"8", "Height":"1", "ImageMask":"true"}, want: 1, wantOK: true},
-		{name: "mask rejects color space", values: map[string]string{"W":"1", "H":"1", "IM":"true", "CS":"/G"}, wantOK: false},
-		{name: "rgb long keys", values: map[string]string{"Width":"2", "Height":"3", "BitsPerComponent":"8", "ColorSpace":"/DeviceRGB"}, want: 18, wantOK: true},
-		{name: "cmyk sixteen bit", values: map[string]string{"W":"1", "H":"2", "BPC":"16", "CS":"/CMYK"}, want: 16, wantOK: true},
-		{name: "filtered fallback", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/G", "F":"/Fl"}, wantOK: false},
-		{name: "unsupported colorspace", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/Separation"}, wantOK: false},
-		{name: "missing dimensions", values: map[string]string{"W":"1", "BPC":"8", "CS":"/G"}, wantOK: false},
-		{name: "unsupported depth", values: map[string]string{"W":"1", "H":"1", "BPC":"3", "CS":"/G"}, wantOK: false},
+		{name: "gray packed rows", values: map[string]string{"W": "9", "H": "2", "BPC": "1", "CS": "/G"}, want: 4, wantOK: true},
+		{name: "indexed default depth", values: map[string]string{"W": "4", "H": "1", "CS": "/I"}, want: 4, wantOK: true},
+		{name: "image mask default depth", values: map[string]string{"W": "9", "H": "2", "IM": "true"}, want: 4, wantOK: true},
+		{name: "long image mask alias", values: map[string]string{"Width": "8", "Height": "1", "ImageMask": "true"}, want: 1, wantOK: true},
+		{name: "mask rejects color space", values: map[string]string{"W": "1", "H": "1", "IM": "true", "CS": "/G"}, wantOK: false},
+		{name: "rgb long keys", values: map[string]string{"Width": "2", "Height": "3", "BitsPerComponent": "8", "ColorSpace": "/DeviceRGB"}, want: 18, wantOK: true},
+		{name: "cmyk sixteen bit", values: map[string]string{"W": "1", "H": "2", "BPC": "16", "CS": "/CMYK"}, want: 16, wantOK: true},
+		{name: "filtered fallback", values: map[string]string{"W": "1", "H": "1", "BPC": "8", "CS": "/G", "F": "/Fl"}, wantOK: false},
+		{name: "unsupported colorspace", values: map[string]string{"W": "1", "H": "1", "BPC": "8", "CS": "/Separation"}, wantOK: false},
+		{name: "missing dimensions", values: map[string]string{"W": "1", "BPC": "8", "CS": "/G"}, wantOK: false},
+		{name: "unsupported depth", values: map[string]string{"W": "1", "H": "1", "BPC": "3", "CS": "/G"}, wantOK: false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
