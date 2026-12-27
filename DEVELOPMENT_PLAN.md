@@ -1,3 +1,11 @@
+## Increment 4989 — exercise partial io.StringWriter writes under SVG output budgets
+
+- [x] Extend the existing SVG writer regression to cover a writer that implements both `io.Writer` and `io.StringWriter` but accepts only a short prefix per string write.
+- [x] Verify the SVG serializer retries partial string progress and produces byte-for-byte identical output at the exact `MaxOutputBytes` ceiling.
+- [x] Keep the regression in the existing render test file rather than creating a one-purpose test file.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXECUTION PENDING.** GitHub editing tools do not provide a Go execution environment in this session; no test pass is claimed.
+
 ## Increment 4988 — remove the SVG context-writer interface hop
 
 - [x] Fold context cancellation checks into `svgOutputBudgetWriter` for both byte and string writes.
