@@ -12570,7 +12570,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("resource validation rejected objects serialized in reverse physical order: %v", err)
 	}
 }
-func TestParsePDFReferenceIntegerToken(t *testing.T) {
+func TestParsePDFReferenceIntegerTokenBoundaries(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	minInt := -maxInt - 1
 	tests := []struct {
