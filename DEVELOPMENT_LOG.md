@@ -1,3 +1,9 @@
+## 2026-12-27 — build fix: remove unused PDF helper
+
+- Removed the now-unreferenced `containsPDFTokens` local closure from `validatePDFResourceObjectTypes`, resolving the reported Go compiler error at the declaration.
+- This is dead-code removal only; no validation behavior or accepted PDF syntax was intentionally changed.
+- Test execution remains pending; no passing result is claimed.
+
 ## 2026-12-27 — follow-up: make ToUnicode length regression reachable
 
 - Investigated the reported failure: the test created a CMap object 9 and mutated its `/Length`, but the fixture font object did not reference object 9 and its `pdfFontReference.toUnicodeObject` remained zero. Consequently the validator correctly skipped ToUnicode stream validation, making the test assertion ineffective.
