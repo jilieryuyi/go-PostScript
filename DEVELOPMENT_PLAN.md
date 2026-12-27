@@ -1,3 +1,13 @@
+## Increment 4801 — validate precomputed PDF object extents before slicing (2026-12-27)
+
+- [x] Validate every supplied extent's object number, positive in-buffer offset, and correspondence with the xref offset table before slicing PDF bytes.
+- [x] Require precomputed extents to be strictly increasing by physical file offset.
+- [x] Add malformed-index regressions for negative/zero/out-of-range offsets, unsorted extents, xref-offset mismatches, and invalid object numbers.
+- [x] Preserve valid out-of-order-by-object-number PDFs: physical extents remain sorted by byte position while their object numbers may appear in any order.
+- [ ] Run focused PDF object extent tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** This GitHub editing session cannot execute Go commands; no test result is claimed.
+- **Rationale:** The shared extent index is produced by a trusted helper in the current serializer, but the consumer previously trusted its shape before using offsets as slice boundaries. A malformed or future incorrectly constructed index could panic or validate an object against a mismatched xref entry. Fail-closed preflight checks make the helper robust without weakening complete-PDF offset rules.
+
 ## Increment 4800 — keep out-of-order PDF fixture structurally valid (2026-12-27)
 
 - [x] Trace the reported zero-offset failure to `TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects` constructing raw object fragments without a PDF file header.
