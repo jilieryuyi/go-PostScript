@@ -29705,7 +29705,6 @@ func TestRenderUnicodeGlyphSequencesAgreeAcrossSVGAndPDF(t *testing.T) {
 	}
 }
 
-
 func TestPDFToUnicodeCMapSequencesCoversEntireByteCodeSpace(t *testing.T) {
 	forward := make(map[byte][]rune, 256)
 	reverse := make(map[byte][]rune, 256)
