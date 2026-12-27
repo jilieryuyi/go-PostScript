@@ -1,6 +1,6 @@
 ## Increment 4933 — reject unmatched right parenthesis in inline-image dictionaries (2026-12-27)
 
-- [x] Reject a top-level unmatched `) `-style closing delimiter (literal `)`) while scanning an inline-image dictionary, rather than silently skipping it.
+- [x] Reject an unmatched top-level closing parenthesis (`)`) while scanning an inline-image dictionary, rather than silently skipping it.
 - [x] Extend the existing malformed-inline-image regression table to cover the unmatched right parenthesis.
 - [x] Assert the context-aware tokenizer returns an `ErrInvalidOptions`-wrapped error and exposes no tokens for malformed dictionaries.
 - [ ] Run focused inline-image tests and `go test ./... -json -timeout=300s` on this exact revision.
