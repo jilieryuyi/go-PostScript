@@ -685,18 +685,31 @@ func svgFormatFloat(value float64) string {
 // it round-trips exactly, falling back to a lossless decimal only when needed.
 func svgFormatFloatPrecision(value float64, precision int) string {
 	fixed := strconv.FormatFloat(value, 'f', precision, 64)
-	if rounded, err := strconv.ParseFloat(fixed, 64); err == nil {
-		// Geometry transformed through affine matrices can accumulate a few
-		// ULPs of binary floating-point noise (for example, 5.999999999999999).
-		// Canonicalize that noise to the established decimal representation,
-		// while retaining genuinely distinct sub-precision source values.
+	rounded, err := strconv.ParseFloat(fixed, 64)
+	if err != nil {
+		return strconv.FormatFloat(value, 'f', -1, 64)
+	}
+
+	// Keep ordinary fractional geometry in the stable fixed-decimal SVG
+	// representation. Near integral coordinates, however, distinguish affine
+	// arithmetic noise from meaningful sub-precision offsets: only collapse
+	// values within a few ULPs of the integer, preserving offsets such as
+	// 0.0000000004 and 1.0000000004.
+	scale := math.Pow10(precision)
+	nearestInteger := math.Round(value*scale) / scale
+	integerDistance := math.Abs(value - math.Round(value))
+	precisionUnit := 1 / scale
+	if integerDistance <= precisionUnit/2 {
 		magnitude := math.Abs(value)
 		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
-		if math.Abs(rounded-value) <= 32*ulp {
+		if math.Abs(value-math.Round(value)) <= 32*ulp {
 			return fixed
 		}
+		if math.Abs(value-nearestInteger) > 32*ulp {
+			return strconv.FormatFloat(value, 'f', -1, 64)
+		}
 	}
-	return strconv.FormatFloat(value, 'f', -1, 64)
+	return fixed
 }
 
 func appendSVGPathFloat(dst []byte, value float64) []byte {
