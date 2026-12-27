@@ -1,3 +1,13 @@
+## Increment 4903 — validate serialized PDF Type1 font dictionaries
+
+- [x] Require exactly one top-level `/Type` entry with value `/Font`.
+- [x] Require exactly one top-level `/Subtype` entry with value `/Type1`, matching the font subtype emitted by this writer.
+- [x] Require exactly one top-level `/BaseFont` entry whose value is a non-empty, syntactically valid PDF name (including valid hexadecimal escapes).
+- [x] Add regressions for an unsupported font subtype and a non-name `/BaseFont` value.
+- [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing before this increment; the new font-dictionary checks have not yet been run in this environment.
+- **Rationale:** Resource validation previously checked only the font's `/Type` and optional `/ToUnicode`. A malformed or unsupported `/Subtype`, or a non-name `/BaseFont`, could pass the writer's structural validation even though this backend serializes simple Type1 font dictionaries. Validate the complete identifying fields before accepting the resource.
+
 ## Increment 4902 — bound PDF reference-graph traversal memory
 
 - [x] Mark PDF objects reachable when they are enqueued rather than when dequeued.
