@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4881: restore arcto start angle
+
+- Restored the start-angle derivation from the first tangent radius vector after the signed sweep refactor.
+- Kept the signed minor-sweep calculation and existing tangent-arc geometry intact.
+- Existing `TestGraphicsArcToOperatorBuildsTangentArcAndReturnsPoints` covers right-angle, mirrored-turn, zero-radius, and collinear behavior; the focused and full suites still require execution on this revision.
+
 ## 2026-12-27 — Increment 4880: fix arcto sweep and CTM regression
 
 - Fixed the circle-center side selection for left and right turns.
