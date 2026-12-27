@@ -32212,3 +32212,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `TestRenderSVGStreamsAndPropagatesWriterErrors`, focused cancellation tests, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The reported failure was caused by the cancellation wrapper hiding the destination's `io.StringWriter` interface. The wrapper now preserves that interface without bypassing cancellation checks.
 - **Rationale:** `svgOutputWriter` deliberately detects `io.StringWriter` to avoid allocating byte slices for strings. Wrapping the destination with an `io.Writer`-only type changed that behavior and broke the existing streaming regression.
+
+
+## Increment 4832 — unify PDF structural-value and stream-length lookup
+
+- [x] Route top-level dictionary value matching through the shared findPDFDictionaryValueStart helper instead of independently advancing past the encoded key token.
+- [x] Route stream /Length lookup through the same helper, keeping escaped-name decoding, top-level uniqueness, and PDF trivia handling consistent.
+- [x] Add end-to-end resource-validator regressions for escaped /Type and /Font names separated from their values by comments/form-feed whitespace.
+- [x] Add an end-to-end Flate image regression for an escaped /L#65ngth key with a comment and legal form-feed whitespace before its integer value.
+- [ ] Run focused TestValidatePDFResourceObjectTypes, gofmt, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; no test or formatting pass is claimed.
+- **Rationale:** The shared locator was already used for page-tree and resource-dictionary extraction, but structural value matching and stream-length parsing retained duplicate key-offset logic. Reusing one locator prevents escaped-name offset regressions from reappearing in these validation paths.
