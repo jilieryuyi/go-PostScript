@@ -1,3 +1,12 @@
+## Increment 4942 — correct combining-glyph fixture byte mapping
+
+- [x] Diagnose the reported SVG regression: byte 66 was mapped to U+0301, so `(ABC)` correctly decoded as `A`, combining mark, `C`; the test incorrectly expected `B`.
+- [x] Correct the fixture to map byte 67 and render `(ACB)`, producing the intended `A` + U+0301 + `B` sequence without changing renderer behavior.
+- [x] Align PDF Differences, source-byte order, and ToUnicode assertions with the corrected encoding.
+- [x] Correct all five spacing-operator fixtures to use the same intended byte/glyph sequence; `widthshow` targets byte 67 (the combining glyph).
+- [ ] Re-run the focused SVG/PDF and spacing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST FIX COMMITTED / VALIDATION PENDING.**
+
 ## Increment 4941 — spacing operators around zero-advance glyphs
 
 - [x] Add SVG integration coverage for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a Unicode-mapped zero-advance combining glyph between ordinary glyphs.
