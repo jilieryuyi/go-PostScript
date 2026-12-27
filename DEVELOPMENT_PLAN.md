@@ -1,9 +1,16 @@
+## Increment 5047 — verify every alpha sample in SVG embedded PNG resources
+
+- [x] Add a lossless round-trip regression for the SVG PNG data-URI writer using a non-zero-origin NRGBA image.
+- [x] Exercise every 8-bit alpha value from 0 through 255 with independently varying RGB samples, then decode the embedded PNG and compare every pixel.
+- [ ] Run the focused SVG alpha round-trip test and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: SVG ALPHA ROUND-TRIP REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5046 — exhaustively verify PDF alpha conversion parity
 
 - [x] Add an exhaustive regression over all 256 values of each RGB channel and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
 - [x] Use independent odd-multiplier permutations for green and blue so RGB channels vary independently across all 65,536 alpha/channel combinations; include zero-alpha, opaque, premultiplied, and out-of-range samples.
-- [ ] Run the focused exhaustive test and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: EXHAUSTIVE INDEPENDENT-CHANNEL REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding implementation revision was reported by the user to pass the full test suite; the strengthened test has not yet been run.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the exhaustive independent-channel regression was committed.
+- **Status: EXHAUSTIVE INDEPENDENT-CHANNEL REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
 
