@@ -815,8 +815,11 @@ func operatorArcTo(context *ExecutionContext) error {
 		distance := radius / math.Tan(angle/2)
 		tangent1X, tangent1Y = x1+ux*distance, y1+uy*distance
 		tangent2X, tangent2Y = x1+vx*distance, y1+vy*distance
+		// cross is computed from corner-to-current and corner-to-next
+		// vectors; the actual path turn uses current-to-corner, so its
+		// orientation is the opposite sign.
 		direction := 1.0
-		if cross < 0 {
+		if cross > 0 {
 			direction = -1
 		}
 		normalX, normalY := -uy*direction, ux*direction

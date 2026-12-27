@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4877: correct arcto sweep orientation
+
+- Corrected the circular sweep direction: the corner-to-current vector is opposite to the incoming path direction, so the turn orientation is the negative sign of the cross product used for tangent construction.
+- Tightened the right-angle/mirrored-turn tests to reject a 270-degree sweep where a 90-degree tangent arc is required.
+- Exact-revision formatting and Go tests remain pending.
+
 ## 2026-12-27 — Increment 4876: native PostScript arcto paths
 
 - Added standard `arcto` registration and geometry for its two tangent points.

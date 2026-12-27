@@ -1,4 +1,12 @@
 
+## Increment 4877 — correct arcto sweep orientation
+
+- [x] Correct the arc sweep sign by accounting for the reversed corner-to-current vector used to derive the tangent geometry.
+- [x] Strengthen right-angle and mirrored-turn regressions to require a single quarter-circle cubic segment rather than accepting a long-way-around sweep.
+- [ ] Run gofmt, focused arcto tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** This is a correctness follow-up to Increment 4876.
+
+
 ## Increment 4876 — native PostScript arcto path construction
 
 - [x] Register `arcto` as a standard graphics operator.

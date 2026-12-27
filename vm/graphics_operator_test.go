@@ -204,8 +204,10 @@ func TestGraphicsArcToOperatorBuildsTangentArcAndReturnsPoints(t *testing.T) {
 				t.Fatalf("arcto did not append tangent line: %+v",path)
 			}
 			hasCurve:=false
-			for _,segment:=range path[0].Segments{if segment.Command==graphics.PathSegmentCubic{hasCurve=true}}
+			curveCount:=0
+			for _,segment:=range path[0].Segments{if segment.Command==graphics.PathSegmentCubic{hasCurve=true;curveCount++}}
 			if hasCurve!=tc.wantCurve{t.Fatalf("curve present=%v; want %v; path=%+v",hasCurve,tc.wantCurve,path)}
+			if tc.wantCurve && curveCount!=1 { t.Fatalf("right-angle arcto emitted %d cubic segments; want one quarter-circle segment",curveCount) }
 		})
 	}
 }
