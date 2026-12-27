@@ -32487,18 +32487,21 @@ func TestPDFUnpremultiplyRGBAMatchesNRGBAModel(t *testing.T) {
 func TestPDFUnpremultiplyRGBAExhaustivelyMatchesNRGBAModel(t *testing.T) {
 	for alpha := 0; alpha <= 255; alpha++ {
 		for channel := 0; channel <= 255; channel++ {
+			// Odd multipliers permute the complete byte range independently
+			// for green and blue, so every channel is exercised at every alpha
+			// without constraining RGB components to equal values.
 			pixel := color.RGBA{
 				R: uint8(channel),
-				G: uint8(channel),
-				B: uint8(channel),
+				G: uint8(channel*73 + 19),
+				B: uint8(channel*151 + 7),
 				A: uint8(alpha),
 			}
 			want := color.NRGBAModel.Convert(pixel).(color.NRGBA)
 			red, green, blue := pdfUnpremultiplyRGBA(pixel.R, pixel.G, pixel.B, pixel.A)
 			if red != want.R || green != want.G || blue != want.B {
 				t.Fatalf(
-					"pdfUnpremultiplyRGBA(%d, %d) = (%d, %d, %d), want color.NRGBAModel.Convert = (%d, %d, %d)",
-					channel, alpha, red, green, blue, want.R, want.G, want.B,
+					"pdfUnpremultiplyRGBA(%d, %d, %d, %d) = (%d, %d, %d), want color.NRGBAModel.Convert = (%d, %d, %d)",
+					pixel.R, pixel.G, pixel.B, pixel.A, red, green, blue, want.R, want.G, want.B,
 				)
 			}
 		}
