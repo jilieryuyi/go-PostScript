@@ -859,12 +859,14 @@ func (s *State) Show(data []byte) error {
 		advance       Point
 		paint         bool
 		markMask      [7]byte
+		anchorOrigin  Point
 		anchorAdvance float64
 	}
 	runs := make([]textRun, 0, len(data))
 	var ordinary textRun
 	position := s.textPosition
 	lastGlyphAdvance := 0.0
+	lastGlyphOrigin := s.textPosition
 
 	flushOrdinary := func() {
 		if len(ordinary.data) == 0 {
@@ -921,7 +923,7 @@ func (s *State) Show(data []byte) error {
 					}
 				}
 				if combiningOnly && markMask != ([7]byte{}) {
-					runs = append(runs, textRun{data: []byte{code}, paint: true, markMask: markMask, anchorAdvance: lastGlyphAdvance})
+					runs = append(runs, textRun{data: []byte{code}, paint: true, markMask: markMask, anchorOrigin: lastGlyphOrigin, anchorAdvance: lastGlyphAdvance})
 				} else {
 					runs = append(runs, textRun{data: []byte{code}})
 				}
@@ -970,6 +972,10 @@ func (s *State) Show(data []byte) error {
 			}
 		}
 		lastGlyphAdvance = glyphAdvance
+		lastGlyphOrigin = Point{
+			X: position.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
+			Y: position.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
+		}
 		position.X += deviceAdvance.X
 		position.Y += deviceAdvance.Y
 		if !finite(position.X, position.Y) {
@@ -988,8 +994,7 @@ func (s *State) Show(data []byte) error {
 		}
 		if run.paint {
 			if run.markMask != ([7]byte{}) {
-				anchor := Point{X: glyphOrigin.X - matrix.A*run.anchorAdvance, Y: glyphOrigin.Y - matrix.B*run.anchorAdvance}
-				if err := s.drawStandaloneCombiningMark(run.markMask, matrix, anchor, run.anchorAdvance, s.fillColor); err != nil {
+				if err := s.drawStandaloneCombiningMark(run.markMask, matrix, run.anchorOrigin, run.anchorAdvance, s.fillColor); err != nil {
 					return err
 				}
 			} else if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
