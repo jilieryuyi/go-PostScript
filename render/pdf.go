@@ -311,6 +311,11 @@ func pdfResourceCompareChunkEnd(offset, total int) int {
 }
 
 func internPDFToUnicodePayloadContext(ctx context.Context, index map[int]*pdfToUnicodePayload, object int, payload []byte) (*pdfToUnicodePayload, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	if object <= 0 || len(payload) == 0 {
 		return nil, ErrInvalidOptions
 	}

@@ -33126,4 +33126,9 @@ func TestPDFToUnicodePayloadIndexSharesCanonicalPayload(t *testing.T) {
 	if _, err := internPDFToUnicodePayloadContext(nil, index, 12, []byte("different cmap")); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("conflicting payload error = %v, want ErrInvalidOptions", err)
 	}
+	canceled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := internPDFToUnicodePayloadContext(canceled, index, 13, []byte("new cmap")); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled payload intern error = %v, want context.Canceled", err)
+	}
 }
