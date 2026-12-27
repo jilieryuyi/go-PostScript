@@ -28311,6 +28311,27 @@ func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testi
 	}
 }
 
+func TestAppendPDFAlphaReferencesContextCancelsDuringLargeScan(t *testing.T) {
+	tokens := make([]string, 512)
+	for index := range tokens {
+		tokens[index] = "q"
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	nextObject := 3
+	references, err := appendPDFAlphaReferencesContext(
+		ctx, tokens, nil, make(map[uint8]int), &nextObject,
+	)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("appendPDFAlphaReferencesContext error = %v, want context.Canceled", err)
+	}
+	if references != nil {
+		t.Fatalf("canceled alpha resource scan returned %d references, want nil", len(references))
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the second token batch", ctx.checks)
+	}
+}
+
 func TestValidatePDFReferenceTokensContextCancelsDuringLargeScans(t *testing.T) {
 	tokens := make([]string, 512)
 	for index := range tokens {
