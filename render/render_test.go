@@ -30153,3 +30153,67 @@ pop
 	}
 }
 
+
+func TestRenderLogicAndArrowGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 240 40
+/Helvetica findfont dup /Encoding get
+dup 65 /logicaland put
+dup 66 /logicalor put
+dup 67 /universal put
+dup 68 /existential put
+dup 69 /equivalence put
+dup 70 /identical put
+dup 71 /notidentical put
+dup 72 /arrowleft put
+dup 73 /arrowup put
+dup 74 /arrowright put
+dup 75 /arrowdown put
+dup 76 /arrowboth put
+dup 77 /arrowdblleft put
+dup 78 /arrowdblup put
+dup 79 /arrowdblright put
+dup 80 /arrowdbldown put
+dup 81 /arrowdblboth put
+pop
+12 scalefont setfont
+5 20 moveto (ABCDEFGHIJKLMNOPQ) show
+%%EOF
+`)
+
+	glyphs := []struct {
+		text string
+	}{
+		{"∧"}, {"∨"}, {"∀"}, {"∃"}, {"≡"}, {"≡"}, {"≢"},
+		{"←"}, {"↑"}, {"→"}, {"↓"}, {"↔"}, {"⇐"}, {"⇑"},
+		{"⇒"}, {"⇓"}, {"⇔"},
+	}
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with logic and arrow glyph names: %v", err)
+	}
+	for _, glyph := range glyphs {
+		if !strings.Contains(svgOutput.String(), ">"+glyph.text+"</text>") {
+			t.Errorf("SVG output is missing Unicode text %q", glyph.text)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with logic and arrow glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /logicaland /logicalor /universal /existential /equivalence /identical /notidentical /arrowleft /arrowup /arrowright /arrowdown /arrowboth /arrowdblleft /arrowdblup /arrowdblright /arrowdbldown /arrowdblboth ]",
+		"<41> <2227>", "<42> <2228>", "<43> <2200>", "<44> <2203>",
+		"<45> <2261>", "<46> <2261>", "<47> <2262>", "<48> <2190>",
+		"<49> <2191>", "<4A> <2192>", "<4B> <2193>", "<4C> <2194>",
+		"<4D> <21D0>", "<4E> <21D1>", "<4F> <21D2>", "<50> <21D3>",
+		"<51> <21D4>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing logic/arrow Unicode mapping %q", expected)
+		}
+	}
+}
+
