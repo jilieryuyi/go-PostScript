@@ -1,3 +1,13 @@
+## Increment 5146 — stabilize vector text numeric serialization
+
+- [x] SVG text matrix coefficients now use nine fixed decimal places whenever that representation preserves the input within the established arithmetic-noise tolerance; meaningful sub-nanounit values still use lossless decimal output.
+- [x] PDF text matrices now trim insignificant trailing fractional zeroes without changing the shared PDF geometry number formatter. This preserves compact matrix spellings expected by the CTM × FontMatrix regressions.
+- [ ] Resolve the remaining SVG D-basis sign discrepancy between ordinary scaled text and makefont/reflected/sheared text by tracing the producer's coordinate-space contract; do not infer it from determinant alone.
+- [ ] Run focused and full Go tests, gofmt, and go vet on the exact revision.
+- **Status: NUMERIC FORMAT FIXES COMMITTED; SVG BASIS SEMANTICS STILL UNDER INVESTIGATION; VALIDATION PENDING.**
+- SVG formatter commit: `ef18928b66b97c88142905f346dfe535dea833ef`.
+- PDF formatter commit: `26fa0538e6e563488098c881214e9c96b97efd3d`.
+
 ## Increment 5145 — remove determinant heuristics from text matrix serialization
 
 - [x] Remove determinant-based B/D sign flipping from SVG and PDF text serialization. The determinant heuristic conflated the orientation of the complete device matrix with the backend's fixed coordinate-basis conversion, and flipped valid makefont matrices.
