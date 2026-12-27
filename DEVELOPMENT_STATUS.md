@@ -6603,3 +6603,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The zero-advance `xyshow` regressions also showed that text origins must not use the compact matrix formatter. Added `svgFormatTextOriginFloat`: ordinary values keep exactly nine decimal places, exact signed zero is normalized to `0.000000000`, and values that cannot round-trip at nine decimals retain their shortest exact decimal representation.
 - Matrix components continue using `svgFormatTextFloat` so concise fractions and sub-nanounit precision are retained. These changes are isolated to text serialization; source glyph bytes and VM text positioning are unchanged.
 - Production commits: SVG `dd23ac7d523528a1728b8b7ae0e931edecb8b8c7`; PDF `80dd21e0a7f658f7d19a8d9826e6ce6f0920a129`. No Go tests were run in this environment; the updated full suite must be validated by the user.
+
+
+## 2026-12-28 — Preserve SVG text X-basis and align array-show assertions
+
+- The 16-failure run exposed a remaining SVG basis error: `TextOperation.Matrix` is documented in `graphics/state.go` as mapping glyph space into device space. SVG flips the glyph-space Y input axis, so only the second matrix column changes sign. The correct SVG serialization is `[A, B, -C, -D]`; negating B as well was incorrect. Restored B unchanged. This matches the MakeFont CTM assertion while retaining reflected/sheared array-show geometry.
+- The reflected/sheared array-show tests still expected nine padded decimal places for matrix coefficients, while the renderer's established compact text-matrix formatter intentionally emits `-0.02`, `-0.005`, and `-0.0025`. Updated only those three stale expected strings; origin coordinates remain fixed to nine decimals and are still asserted exactly.
+- Production change: `e970e6e9ef24811347c5290d026601d8a57a7cca`. Regression assertion update: `436d69529e341c21a3308089af1a6464649bb924`. Go tests were not run in this environment; full-suite verification remains pending.
