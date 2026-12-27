@@ -11299,12 +11299,12 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeClosingBrace, objectOffsets, resources, len(fontTypeClosingBrace)); err != nil {
 		t.Fatalf("font type followed by a closing-brace delimiter was rejected: %v", err)
 	}
-	fontTypeOpeningBraceEmptyKey := bytes.Replace(output.Bytes(), []byte("/Type /Font /Subtype"), []byte("/Type /Font{ / /Subtype"), 1)
-	if err := validatePDFResourceObjectTypes(fontTypeOpeningBraceEmptyKey, objectOffsets, resources, len(fontTypeOpeningBraceEmptyKey)); err == nil {
+	fontTypeOpeningBraceEmptyKey, fontTypeOpeningBraceEmptyKeyOffsets := mutateObject(5, "/Type /Font /Subtype", "/Type /Font{ / /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeOpeningBraceEmptyKey, fontTypeOpeningBraceEmptyKeyOffsets, resources, len(fontTypeOpeningBraceEmptyKey)); err == nil {
 		t.Fatal("font type followed by an opening brace and an empty dictionary key was accepted")
 	}
-	fontTypeClosingBraceEmptyKey := bytes.Replace(output.Bytes(), []byte("/Type /Font /Subtype"), []byte("/Type /Font} / /Subtype"), 1)
-	if err := validatePDFResourceObjectTypes(fontTypeClosingBraceEmptyKey, objectOffsets, resources, len(fontTypeClosingBraceEmptyKey)); err == nil {
+	fontTypeClosingBraceEmptyKey, fontTypeClosingBraceEmptyKeyOffsets := mutateObject(5, "/Type /Font /Subtype", "/Type /Font} / /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeClosingBraceEmptyKey, fontTypeClosingBraceEmptyKeyOffsets, resources, len(fontTypeClosingBraceEmptyKey)); err == nil {
 		t.Fatal("font type followed by a closing brace and an empty dictionary key was accepted")
 	}
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
