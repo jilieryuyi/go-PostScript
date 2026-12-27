@@ -29810,6 +29810,26 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 // TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
 // cross-page image and soft-mask digest indexes compare full payloads even
 // after multiple distinct resources occupy the same digest collision bucket.
+func TestPDFResourceDigestContextObservesCancellation(t *testing.T) {
+	payload := bytes.Repeat([]byte{0x6d}, 3*pdfResourceCompareChunkSize)
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	if _, err := pdfResourceDigestContext(ctx, payload); !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfResourceDigestContext() error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("digest checked context %d times, want cancellation on second chunk", ctx.checks)
+	}
+
+	want := sha256.Sum256(payload)
+	got, err := pdfResourceDigestContext(context.Background(), payload)
+	if err != nil {
+		t.Fatalf("pdfResourceDigestContext() error = %v", err)
+	}
+	if got != want {
+		t.Fatalf("PDF resource digest = %x, want %x", got, want)
+	}
+}
+
 func TestPDFResourcePayloadComparisonsObserveContextCancellation(t *testing.T) {
 	samples := bytes.Repeat([]byte{0x5a}, 2*pdfResourceCompareChunkSize)
 	image := pdfImageResource{
