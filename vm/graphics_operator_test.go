@@ -177,10 +177,12 @@ func TestGraphicsArcToOperatorBuildsTangentArcAndReturnsPoints(t *testing.T) {
 	for _, tc := range []struct {
 		name, source string
 		want [4]float64
-		wantCurve bool
+		wantCurveCount int
 	}{
-		{name:"right angle",source:"newpath 0 0 moveto 10 0 10 10 2 arcto",want:[4]float64{8,0,10,2},wantCurve:true},
-		{name:"mirrored turn",source:"newpath 0 0 moveto 10 0 10 -10 2 arcto",want:[4]float64{8,0,10,-2},wantCurve:true},
+		{name:"right angle",source:"newpath 0 0 moveto 10 0 10 10 2 arcto",want:[4]float64{8,0,10,2},wantCurveCount:1},
+		{name:"mirrored turn",source:"newpath 0 0 moveto 10 0 10 -10 2 arcto",want:[4]float64{8,0,10,-2},wantCurveCount:1},
+		{name:"acute corner",source:"newpath 0 0 moveto 10 0 0 10 2 arcto",want:[4]float64{5.17157287525381,0,6.585786437626905,3.414213562373095},wantCurveCount:2},
+		{name:"obtuse corner",source:"newpath 0 0 moveto 10 0 20 10 2 arcto",want:[4]float64{9.17157287525381,0,10.585786437626905,0.585786437626905},wantCurveCount:1},
 		{name:"zero radius",source:"newpath 0 0 moveto 10 0 10 10 0 arcto",want:[4]float64{10,0,10,0}},
 		{name:"collinear",source:"newpath 0 0 moveto 10 0 20 0 2 arcto",want:[4]float64{10,0,10,0}},
 	} {
@@ -203,11 +205,9 @@ func TestGraphicsArcToOperatorBuildsTangentArcAndReturnsPoints(t *testing.T) {
 			if len(path)!=1||len(path[0].Segments)==0||path[0].Segments[0].Command!=graphics.PathSegmentLine{
 				t.Fatalf("arcto did not append tangent line: %+v",path)
 			}
-			hasCurve:=false
 			curveCount:=0
-			for _,segment:=range path[0].Segments{if segment.Command==graphics.PathSegmentCubic{hasCurve=true;curveCount++}}
-			if hasCurve!=tc.wantCurve{t.Fatalf("curve present=%v; want %v; path=%+v",hasCurve,tc.wantCurve,path)}
-			if tc.wantCurve && curveCount!=1 { t.Fatalf("right-angle arcto emitted %d cubic segments; want one quarter-circle segment",curveCount) }
+			for _,segment:=range path[0].Segments{if segment.Command==graphics.PathSegmentCubic{curveCount++}}
+			if curveCount!=tc.wantCurveCount{t.Fatalf("arcto emitted %d cubic segments; want %d; path=%+v",curveCount,tc.wantCurveCount,path)}
 		})
 	}
 }
