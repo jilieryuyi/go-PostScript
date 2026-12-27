@@ -5994,7 +5994,11 @@ func pdfFormatMatrixNumber(value float64) string {
 }
 
 func pdfFormatTextNumber(value float64) string {
-	return pdfFormatPreciseNumber(value)
+	formatted := pdfFormatPreciseNumber(value)
+	if strings.Contains(formatted, ".") {
+		formatted = strings.TrimRight(strings.TrimRight(formatted, "0"), ".")
+	}
+	return formatted
 }
 
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
