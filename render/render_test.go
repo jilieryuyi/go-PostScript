@@ -27246,3 +27246,49 @@ func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 		t.Fatalf("SVG page transform discarded sub-nanounit offset: %s", encoded)
 	}
 }
+
+func TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision(t *testing.T) {
+	pageBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	deviceBounds := pageBounds
+	var page strings.Builder
+	if err := writeSVGDocumentForPageAtScale(&page, nil, 0.9999999996, 1, 10, 10, 10, deviceBounds, pageBounds); err != nil {
+		t.Fatalf("writeSVGDocumentForPageAtScale: %v", err)
+	}
+	if !strings.Contains(page.String(), `scale(1.0000000004 1.000000000)`) {
+		t.Fatalf("SVG page scale lost sub-nanounit precision: %s", page.String())
+	}
+
+	textOperation := graphics.TextOperation{
+		FontName: "Helvetica", Text: "A",
+		Origin: graphics.Point{X: 0.0000000004, Y: 2},
+		Matrix: graphics.Matrix{A: 1.0000000004, D: 1},
+		Color: color.RGBA{A: 255},
+	}
+	textSVG, err := renderSVGDocumentWithViewport([]paintEvent{{text: &textOperation}}, 10, 10, "", 10)
+	if err != nil {
+		t.Fatalf("renderSVGDocumentWithViewport: %v", err)
+	}
+	if !strings.Contains(string(textSVG), `matrix(1.0000000004 0.000000000 0.000000000 -1.000000000 0.0000000004 2.000000000)`) {
+		t.Fatalf("SVG text matrix or origin lost sub-nanounit precision: %s", textSVG)
+	}
+
+	stroke := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 9, Y: 1}}}},
+		Stroke: true, StrokeColor: color.RGBA{A: 255},
+		LineWidth: 0.0000000004, VectorLineWidth: 0.0000000004,
+		MiterLimit: 0.0000000004, StrokeCTM: graphics.Matrix{A: 1.0000000004, D: 1},
+	}
+	var strokeSVG strings.Builder
+	if err := writeSVGPaintOperation(&strokeSVG, stroke, 0); err != nil {
+		t.Fatalf("writeSVGPaintOperation: %v", err)
+	}
+	for _, want := range []string{
+		`matrix(1.0000000004 0.000000000 0.000000000 1.000000000 0.000000000 0.000000000)`,
+		`stroke-width="0.0000000004"`,
+		`stroke-miterlimit="0.0000000004"`,
+	} {
+		if !strings.Contains(strokeSVG.String(), want) {
+			t.Errorf("SVG stroke output missing precision-preserving attribute %q: %s", want, strokeSVG.String())
+		}
+	}
+}
