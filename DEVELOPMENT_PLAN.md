@@ -1,3 +1,11 @@
+## Increment 5152 — restore SVG orientation-aware affine text basis
+
+- [x] Apply the composed CTM × FontMatrix orientation correction to SVG B/D coefficients together, while retaining the independent C-axis basis conversion.
+- [x] Use scale-normalized determinant evaluation, matching PDF's overflow-safe sign calculation.
+- [x] Add direct preserving/reversing/degenerate SVG orientation tests; retain end-to-end makefont, sheared-makefont, and sub-nanounit precision checks.
+- [ ] Run focused and full Go test suites on this exact revision; runtime validation remains external.
+- **Status: SOURCE AND REGRESSION TESTS COMMITTED; RUNTIME VALIDATION PENDING.**
+
 ## Increment 5151 — preserve PDF makefont orientation and SVG integral precision
 
 - [x] Restore determinant-aware PDF glyph-basis handling for B/D only: orientation-reversing composed CTM × FontMatrix reverses both coefficients together, while C retains its independent PDF basis conversion.
