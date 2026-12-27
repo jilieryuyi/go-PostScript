@@ -19007,3 +19007,10 @@ The initial inventory note overstated the object package production-file count. 
 - Independently simulated the exact contour traversal and area invariant for all 512 masks; no mismatches were found.
 - The user's reported boundary-edge and NW/SE failures were compared against current main: the old assertion text is absent from current main, and the current left-turn traversal yields two loops for both diagonal orientations. The report therefore appears to come from a stale checkout or a different test revision.
 - **Validation pending:** no repository Go test, gofmt, or vet command was executed in this GitHub editing environment.
+
+## 2026-12-28 — Increment 4978: correct contour test expectations
+
+- The charpath test still required each returned subpath to contain exactly five points/four segments, which encoded the superseded one-rectangle-per-ink-cell representation. Updated it to require a closed multi-edge boundary contour with a matching segment count.
+- The all-glyph boundary test treated an empty bitmap glyph as though it must have a contour. Added an explicit skip for all-zero masks; blank glyphs correctly produce no boundary loops.
+- Kept the 512-mask directed-edge and signed-area invariants unchanged. No production algorithm change was made.
+- **Validation pending:** this GitHub editing environment has not executed the repository's Go tests, gofmt, or go vet.
