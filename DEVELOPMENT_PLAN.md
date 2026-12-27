@@ -33011,3 +33011,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD `2ddc655254fd2ca9bb85ea401de8d069ff6dd542`; that result predates this fix.
 - **Rationale:** Previously, suffix stripping occurred at the first dot before composite-name parsing. A suffix marker before a later underscore could cause trailing glyph components to be silently lost, producing incorrect SVG/PDF text extraction. Suffix validation now applies to the complete glyph name.
+
+
+## Increment 4921 — correct Unicode glyph-name test expectations
+
+- [x] Treat `u1234` as a valid scalar glyph name mapping to U+1234.
+- [x] Treat the one-character glyph name `u` as literal text, consistent with PostScript glyph-name decoding.
+- [x] Keep malformed `u123`, invalid hexadecimal, surrogate, and out-of-range names in the rejection matrix.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TEST EXPECTATIONS CORRECTED / VALIDATION PENDING.** The reported failure was caused by incorrectly classifying two valid names as invalid; no decoder behavior change was required.
