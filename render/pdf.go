@@ -1207,24 +1207,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return -1
 	}
-	findPDFToken := func(body, expected []byte) int {
-		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
-			index := bytes.Index(body[searchFrom:], expected)
-			if index < 0 {
-				return -1
-			}
-			index += searchFrom
-			end := index + len(expected)
-			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
-			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
-			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, index) {
-				return index
-			}
-			searchFrom = index + 1
-		}
-		return -1
-	}
-
 	// pdfDictionaryEntryMatches verifies a value against the unique top-level
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
