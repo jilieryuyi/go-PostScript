@@ -1,3 +1,12 @@
+## Increment 4933 — make SVG glyph decoding promptly cancellable
+
+- [x] Add a context-aware SVG text-run decoder while preserving the existing context-free helper for focused unit tests and internal compatibility.
+- [x] Check cancellation before decoding and periodically during long per-glyph Unicode/advance processing.
+- [x] Route SVG document serialization through the writer's existing context so cancellation reaches glyph decoding, not only subsequent output writes.
+- [x] Add a regression proving a pre-canceled context returns `context.Canceled` from glyph decoding.
+- [ ] Run gofmt, focused SVG context/text tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go execution is available through the GitHub editing interface; no passing test result is claimed.
+
 ## Increment 4932 — align remaining font-metrics and SVG helper tests with current contracts
 
 - [x] Replace the stale `Symbol` fixture in `TestStringWidthRejectsFontsWithoutMetrics` with `UnregisteredTestFont`; Symbol is an implemented Core 14 font and its AFM width lookup must succeed.
