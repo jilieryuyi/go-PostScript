@@ -29683,6 +29683,39 @@ func TestPDFToUnicodeCMapSequencesHandlesChunkingAndSupplementaryRunes(t *testin
 	}
 }
 
+
+func TestRenderPrecomposedLatinBaseCombiningGlyphSequenceAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /uni00C10301 put pop
+12 scalefont setfont
+5 20 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with precomposed-base combining sequence: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), ">Á́</text>") {
+		t.Fatalf("SVG output did not preserve U+00C1 followed by U+0301: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with precomposed-base combining sequence: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uni00C10301 ]",
+		"<41> <00C10301>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing Unicode glyph mapping %q", expected)
+		}
+	}
+}
+
 func TestRenderUnicodeGlyphSequencesAgreeAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 40
