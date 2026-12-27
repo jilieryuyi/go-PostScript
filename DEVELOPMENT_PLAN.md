@@ -33415,3 +33415,19 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Review expanded-mark quadrilateral bounds and pixel-center clipping after the placement change.
 - [ ] Run focused graphics and render tests on commit `f7ce2dd`, then the complete test suite and vet.
 - **Status: CODE REVIEW FOLLOW-UP COMMITTED / TESTS PENDING.**
+
+
+## Increment 4964 — rasterize leading standalone combining marks
+
+- [x] When a supported zero-advance combining glyph appears before any advancing glyph in a `show` string, anchor its raster mask to the first following glyph with a positive AFM advance.
+- [x] Preserve the combining glyph's zero advance, original encoded byte, and vector text event.
+- [x] Add a regression for a leading acute followed by `AB`, requiring visible ink and unchanged final text position.
+- [ ] Run gofmt, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4965 — cover all supported leading combining marks
+
+- [x] Expand the leading-mark regression to all 13 raster-supported marks: grave, acute, circumflex, tilde, macron, breve, dot above, diaeresis, ring, double acute, caron, cedilla, and ogonek.
+- [x] For every mark, require visible raster ink relative to plain `AB` and an identical final text position.
+- [ ] Run gofmt, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: TEST EXPANSION COMMITTED / EXECUTION PENDING.**
