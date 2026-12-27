@@ -7847,3 +7847,59 @@ func TestDrawImageInterpolationUsesBilinearSamplesAndSnapshotsHint(t *testing.T)
 		t.Fatal("mutating returned image snapshot changed stored interpolation hint")
 	}
 }
+
+func TestSetHSBColorConvertsAndValidatesComponents(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		h, s, b float64
+		want color.RGBA
+	}{
+		{name: "red", h: 0, s: 1, b: 1, want: color.RGBA{R: 255, A: 255}},
+		{name: "green", h: 1.0 / 3, s: 1, b: 1, want: color.RGBA{G: 255, A: 255}},
+		{name: "blue", h: 2.0 / 3, s: 1, b: 1, want: color.RGBA{B: 255, A: 255}},
+		{name: "cyan", h: 0.5, s: 1, b: 1, want: color.RGBA{G: 255, B: 255, A: 255}},
+		{name: "gray", h: 0.75, s: 0, b: 0.5, want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{name: "black", h: 0.2, s: 1, b: 0, want: color.RGBA{A: 255}},
+		{name: "wrapped hue", h: 1, s: 1, b: 1, want: color.RGBA{R: 255, A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := state.SetHSBColor(test.h, test.s, test.b); err != nil {
+				t.Fatalf("SetHSBColor: %v", err)
+			}
+			if err := state.MoveTo(0, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.LineTo(1, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Stroke(); err != nil {
+				t.Fatal(err)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("stroke color = %+v, want %+v", got, test.want)
+			}
+		})
+	}
+	for _, invalid := range [][3]float64{
+		{-0.1, 0, 0}, {1.1, 0, 0}, {0, -0.1, 0}, {0, 1.1, 0},
+		{0, 0, -0.1}, {0, 0, 1.1}, {math.NaN(), 0, 0}, {0, math.Inf(1), 0},
+	} {
+		if err := state.SetHSBColor(invalid[0], invalid[1], invalid[2]); !errors.Is(err, ErrInvalidNumber) {
+			t.Errorf("SetHSBColor(%v) error = %v, want ErrInvalidNumber", invalid, err)
+		}
+	}
+	var nilState *State
+	if err := nilState.SetHSBColor(0, 0, 0); !errors.Is(err, ErrNilSurface) {
+		t.Fatalf("nil SetHSBColor error = %v, want ErrNilSurface", err)
+	}
+}
+
