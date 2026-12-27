@@ -27221,3 +27221,28 @@ showpage
 		t.Fatalf("delivered pages = %d; want exactly the first page before cancellation", delivered)
 	}
 }
+
+func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
+	const offset = 0.0000000004
+	path := []graphics.Subpath{{Points: []graphics.Point{
+		{X: offset, Y: 1},
+		{X: 2, Y: 1},
+	}}}
+	pathData, err := svgPathData(path)
+	if err != nil {
+		t.Fatalf("svgPathData: %v", err)
+	}
+	if !strings.Contains(pathData, "0.0000000004") {
+		t.Fatalf("SVG path discarded sub-nanounit coordinate: %s", pathData)
+	}
+
+	deviceBounds := document.Box{LLX: offset, LLY: 0, URX: 10 + offset, URY: 10}
+	pageBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	encoded, err := renderSVGDocumentForPageAtScale(nil, 1, 1, 10, 10, 10, deviceBounds, pageBounds)
+	if err != nil {
+		t.Fatalf("renderSVGDocumentForPageAtScale: %v", err)
+	}
+	if !strings.Contains(string(encoded), `transform="translate(0.0000000004 0.000000000)"`) {
+		t.Fatalf("SVG page transform discarded sub-nanounit offset: %s", encoded)
+	}
+}
