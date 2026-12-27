@@ -606,3 +606,5 @@ Greek glyph-name Unicode extraction now covers the remaining common uppercase Gr
 Glyph-name Unicode extraction additionally covers common mathematical operators and set-relation symbols, with SVG/PDF end-to-end regressions.
 
 Glyph-name decoding also covers logical operators, quantifiers, and directional arrow symbols, with cross-format SVG/PDF regression coverage.
+
+Mathematical glyph-name decoding includes gradient (nabla) and suchthat (contains-as-member), with EPS-to-SVG/PDF regressions.
