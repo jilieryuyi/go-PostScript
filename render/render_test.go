@@ -28352,6 +28352,59 @@ func TestSVGImageClipPathContextStopsDuringLargeGeometryCopy(t *testing.T) {
 	}
 }
 
+func TestSVGPNGDataURIContextStopsAfterFinalBase64Flush(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+	pixels.SetNRGBA(0, 0, color.NRGBA{R: 73, G: 121, B: 207, A: 139})
+
+	var encodedPNG bytes.Buffer
+	if err := png.Encode(&encodedPNG, pixels); err != nil {
+		t.Fatalf("png.Encode() fixture error = %v", err)
+	}
+	if encodedPNG.Len()%3 == 0 {
+		t.Fatalf("PNG fixture length = %d; want a partial final base64 quantum", encodedPNG.Len())
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	const prefix = `href="data:image/png;base64,`
+	writer := &svgPNGCancelAfterPayloadWriter{
+		prefix: prefix, payloadBytes: base64.StdEncoding.EncodedLen(encodedPNG.Len()), cancel: cancel,
+	}
+	err := writeSVGPNGDataURIContext(ctx, writer, pixels)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("writeSVGPNGDataURIContext() error = %v; want context.Canceled after final base64 flush", err)
+	}
+	if writer.cancel != nil {
+		t.Fatal("destination did not cancel the context after accepting the complete base64 payload")
+	}
+	if !strings.HasPrefix(writer.output.String(), prefix) {
+		t.Fatalf("SVG PNG output does not contain data URI prefix: %q", writer.output.String())
+	}
+	wantLength := len(prefix) + base64.StdEncoding.EncodedLen(encodedPNG.Len())
+	if writer.output.Len() != wantLength {
+		t.Fatalf("SVG PNG output length = %d; want %d", writer.output.Len(), wantLength)
+	}
+	if strings.HasSuffix(writer.output.String(), `"`) {
+		t.Fatal("canceled SVG PNG resource unexpectedly appended its closing quote")
+	}
+}
+
+type svgPNGCancelAfterPayloadWriter struct {
+	output      bytes.Buffer
+	prefix      string
+	payloadBytes int
+	cancel      context.CancelFunc
+}
+
+func (writer *svgPNGCancelAfterPayloadWriter) Write(data []byte) (int, error) {
+	n, err := writer.output.Write(data)
+	if err == nil && writer.cancel != nil && strings.HasPrefix(writer.output.String(), writer.prefix) &&
+		writer.output.Len()-len(writer.prefix) >= writer.payloadBytes {
+		writer.cancel()
+		writer.cancel = nil
+	}
+	return n, err
+}
 func TestSVGPNGDataURIContextStopsDuringLargeImageEncoding(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 512, 512))
 	for y := 0; y < 512; y++ {
