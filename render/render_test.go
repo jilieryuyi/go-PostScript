@@ -11480,6 +11480,14 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(nestedHexOpener, []byte("2 0 obj")),
 		bytes.Index(nestedHexOpener, []byte("3 0 obj")),
 	}
+	unterminatedArray := []byte("1 0 obj\n<< /Items [2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	unterminatedArrayOffsets := []int{0, bytes.Index(unterminatedArray, []byte("1 0 obj")), bytes.Index(unterminatedArray, []byte("2 0 obj")), bytes.Index(unterminatedArray, []byte("3 0 obj"))}
+	unmatchedArrayCloser := []byte("1 0 obj\n<< /Items ] /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	unmatchedArrayOffsets := []int{0, bytes.Index(unmatchedArrayCloser, []byte("1 0 obj")), bytes.Index(unmatchedArrayCloser, []byte("2 0 obj")), bytes.Index(unmatchedArrayCloser, []byte("3 0 obj"))}
+	unterminatedDictionary := []byte("1 0 obj\n<< /Nested << /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	unterminatedDictionaryOffsets := []int{0, bytes.Index(unterminatedDictionary, []byte("1 0 obj")), bytes.Index(unterminatedDictionary, []byte("2 0 obj")), bytes.Index(unterminatedDictionary, []byte("3 0 obj"))}
+	unmatchedDictionaryCloser := []byte("1 0 obj\n>> /Pages 2 0 R\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	unmatchedDictionaryOffsets := []int{0, bytes.Index(unmatchedDictionaryCloser, []byte("1 0 obj")), bytes.Index(unmatchedDictionaryCloser, []byte("2 0 obj")), bytes.Index(unmatchedDictionaryCloser, []byte("3 0 obj"))}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -11505,6 +11513,10 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "unterminated hexadecimal string is rejected", output: unterminatedHexString, offsets: unterminatedHexOffsets, wantErr: true},
 		{name: "non-hexadecimal data in hex string is rejected", output: malformedHexString, offsets: malformedHexOffsets, wantErr: true},
 		{name: "nested hex-string opener is rejected", output: nestedHexOpener, offsets: nestedHexOffsets, wantErr: true},
+		{name: "unterminated array is rejected", output: unterminatedArray, offsets: unterminatedArrayOffsets, wantErr: true},
+		{name: "unmatched array closer is rejected", output: unmatchedArrayCloser, offsets: unmatchedArrayOffsets, wantErr: true},
+		{name: "unterminated nested dictionary is rejected", output: unterminatedDictionary, offsets: unterminatedDictionaryOffsets, wantErr: true},
+		{name: "unmatched dictionary closer is rejected", output: unmatchedDictionaryCloser, offsets: unmatchedDictionaryOffsets, wantErr: true},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
