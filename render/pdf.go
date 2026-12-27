@@ -6176,13 +6176,14 @@ func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 	out.WriteString(cmapPrefix)
 	out.WriteString(cmapCodeSpace)
 
+	remainingMappings := validCount
 	blockRemaining := 0
 	for code, valid := range validMappings {
 		if !valid {
 			continue
 		}
 		if blockRemaining == 0 {
-			blockRemaining = validCount
+			blockRemaining = remainingMappings
 			if blockRemaining > 100 {
 				blockRemaining = 100
 			}
@@ -6206,9 +6207,10 @@ func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 		blockRemaining--
 		if blockRemaining == 0 {
 			out.WriteString(bfcharFooter)
-			validCount -= 100
-			if validCount < 0 {
-				validCount = 0
+			if remainingMappings > 100 {
+				remainingMappings -= 100
+			} else {
+				remainingMappings = 0
 			}
 		}
 	}
