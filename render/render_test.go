@@ -4188,6 +4188,36 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func TestPDFRasterPixelSamplesContextStopsWithinWideScanline(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(pixels.Pix); offset += 4 {
+		pixels.Pix[offset] = 255
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	_, _, err := pdfRasterPixelSamplesContext(ctx, pixels)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF raster sample conversion error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation within the scanline", ctx.checks)
+	}
+}
+
+func TestPDFImagePixelsAlphaDigestContextStopsWithinWideScanline(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(pixels.Pix); offset += 4 {
+		pixels.Pix[offset] = 255
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	_, _, err := pdfImagePixelsAlphaDigestContext(ctx, pixels)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF alpha digest error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation within the scanline", ctx.checks)
+	}
+}
+
 func TestBuildRasterPagesPDFContextStopsDuringWideImageDigest(t *testing.T) {
 	surface, err := raster.NewSurface(8193, 1)
 	if err != nil {
