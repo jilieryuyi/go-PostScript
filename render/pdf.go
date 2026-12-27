@@ -763,7 +763,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			}
 			continue
 		}
-		if content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
+		if content[index] == ')' || content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
 			return index, fmt.Errorf("unexpected top-level delimiter in inline-image dictionary: %w", ErrInvalidOptions)
 		}
 		tokenStart := index
