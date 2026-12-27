@@ -1,3 +1,10 @@
+## Increment 4985 — restore SVG partial-write compatibility (2026-12-28)
+
+- Root cause: the generic `outputBudgetWriter` followed the strict `io.Writer` short-write contract and converted `(n < len(p), nil)` into `io.ErrShortWrite`. SVG's established `svgOutputWriter` intentionally retries positive partial progress, so the outer budget wrapper prevented that retry.
+- Added `svgOutputBudgetWriter`, which checks the requested chunk against the remaining budget before forwarding it, retries positive short writes, counts actual bytes accepted, and makes zero-progress/invalid-count/underlying errors sticky.
+- Extended the existing SVG streaming/error-propagation test with exact-budget partial-writer parity and one-byte-under-budget rejection cases.
+- **Validation pending:** source/test changes are committed, but gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and go vet still need to run on the exact new HEAD.
+
 ## Increment 4984 — incremental PDF serialization budget (2026-12-28)
 
 - Added `pdfOutputBuffer`, an output buffer that rejects each append before the configured `MaxOutputBytes` ceiling is crossed. `RenderPDFPageSelection` passes the limit into the vector PDF builder, so PDF serialization no longer builds an arbitrarily large final byte buffer and checks only afterward.
