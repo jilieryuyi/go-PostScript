@@ -12934,3 +12934,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused PDF resource validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
 - **Rationale:** PDF names are semantically decoded before key comparison. This regression protects valid `#xx` escapes on a font's `/ToUnicode` entry and prevents a parser from relying on raw textual spelling.
+
+## Increment 4918 — reject duplicate PDF image metadata keys (2026-12-27)
+
+- [x] Require exactly one top-level /Width, /Height, /ColorSpace, /BitsPerComponent, and /Filter entry in each serialized image XObject.
+- [x] Apply the same uniqueness checks to soft-mask image dictionaries.
+- [x] Add regressions for duplicate image and soft-mask metadata keys, including duplicate /Filter entries with otherwise valid values.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; this GitHub editing environment does not execute Go commands.
+- **Rationale:** A generated PDF dictionary must not contain conflicting duplicate structural keys. Checking only that one matching value exists can accept ambiguous image dimensions, color spaces, sample depths, or filter declarations.
