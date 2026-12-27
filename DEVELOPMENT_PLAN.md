@@ -33301,6 +33301,8 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Assert SVG preserves the ordered Unicode sequence U+00C1 U+0301.
 - [x] Assert PDF preserves the original glyph-name Difference and emits the complete UTF-16BE ToUnicode sequence `00C10301`.
 - [x] Keep the test in the existing `render/render_test.go` integration suite.
-- [ ] Execute the focused regression and `go test ./... -json -timeout=300s` on the new commit; run `go vet ./...`.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after this regression was committed.
+- [ ] Run `go vet ./...`.
+- **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; VET PENDING.**
 - **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user reported that the previous full test suite passed; that result predates this test. The GitHub editing connection cannot execute Go commands.
 - **Rationale:** The preceding graphics-level regression validates AFM width only. This increment verifies that the same multi-scalar glyph survives PostScript encoding, SVG text generation, and PDF text extraction metadata.
