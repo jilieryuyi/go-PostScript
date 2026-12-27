@@ -18312,3 +18312,12 @@ The initial inventory note overstated the object package production-file count. 
 - User-reported full-suite build failure identified an unused local `key` in `validatePDFResourceObjectTypes`' `parseResourceDictionary` closure (`render/pdf.go:1626`).
 - Removed the obsolete declaration; resource category lookup already uses `findPDFDictionaryValueStart`, so the variable had no remaining purpose.
 - Committed the source correction. A fresh `go test ./... -json -timeout=300s` run is still required; no successful compilation or test result is claimed without executing it.
+
+
+## 2026-12-27 — Increment 4835: exclude /stream names from syntax-position scanning
+
+- Investigated the user-reported `TestValidatePDFResourceObjectTypes` failure for a Flate image stream preceded by a `/stream` dictionary name.
+- Found an inconsistency: `findPDFStreamStart` excluded slash-prefixed names, but `isPDFSyntaxPosition` still recognized the `stream` substring inside `/stream` as a stream keyword. That caused the later real stream keyword to be considered outside PDF syntax.
+- Updated the shared syntax-position scanner to require that the left delimiter is not `/`, matching the stream-start scanner's rule.
+- The existing end-to-end regression at `render/render_test.go` covers the exact `/stream` decoy followed by a real Flate image stream, so no redundant test fixture was added.
+- Validation remains pending: no local Go runtime is exposed by the GitHub editing connection. Focused tests, the full suite, formatting, and vet have not been run here.
