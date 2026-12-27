@@ -33026,5 +33026,6 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Extend the full-scalar glyph-name regression to verify `GlyphNameUnicode` agrees with `GlyphNameUnicodeSequence` for every single-scalar case, including `u1234` and the literal glyph name `u`.
 - [x] Verify the scalar-only API rejects names that decode to multiple Unicode scalars.
-- [ ] Run focused graphics tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: API-CONSISTENCY REGRESSION COMMITTED / VALIDATION PENDING.** No production behavior was changed; this adds direct coverage of the scalar-versus-sequence API contract.
+- [x] The user confirmed `go test ./... -json -timeout=300s` passed on HEAD `b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`.
+- [ ] Run `go vet ./...` on this exact revision.
+- **Status: API-CONSISTENCY REGRESSION COMMITTED / FULL SUITE USER-REPORTED PASS; VET NOT REPORTED.** No production behavior was changed; this adds direct coverage of the scalar-versus-sequence API contract.
