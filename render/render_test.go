@@ -30384,3 +30384,33 @@ dup 73 /precsim put dup 74 /succsim put dup 75 /nprec put dup 76 /nsucc put pop
 		}
 	}
 }
+
+
+// TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends verifies that
+// Symbol text is not silently substituted or assigned invented Core 14 widths.
+func TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 120 30
+/Symbol findfont 12 scalefont setfont
+5 15 moveto (ABC) show
+%%EOF
+`)
+	tests := []struct {
+		name string
+		render func([]byte, io.Writer, Options) (int, error)
+	}{
+		{name: "SVG", render: RenderSVG},
+		{name: "PDF", render: RenderPDF},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			var output bytes.Buffer
+			if _, err := test.render(source, &output, Options{}); !errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+				t.Fatalf("%s error = %v, want graphics.ErrUnsupportedFontMetrics", test.name, err)
+			}
+			if output.Len() != 0 {
+				t.Errorf("%s emitted %d bytes despite unsupported font metrics", test.name, output.Len())
+			}
+		})
+	}
+}
