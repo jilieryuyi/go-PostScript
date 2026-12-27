@@ -845,10 +845,9 @@ func svgTextBasisOrientation(matrix graphics.Matrix) float64 {
 }
 
 func svgFormatTextFloat(value float64) string {
-	// Preserve the sign of exact zero: it records the orientation of
-	// transformed basis vectors (for example, the SVG glyph-space Y axis).
-	// Returning fixed precision also prevents trimming "-0" into an
-	// ambiguous representation.
+	// Preserve the sign of exact zero, but use compact decimals for nonzero
+	// matrix coefficients whenever nine places faithfully represent them.
+	// Meaningful sub-nanounit values retain shortest round-trip precision.
 	if value == 0 {
 		if math.Signbit(value) {
 			return "-0.000000000"
@@ -859,7 +858,7 @@ func svgFormatTextFloat(value float64) string {
 	parsed, err := strconv.ParseFloat(fixed, 64)
 	tolerance := 1e-12 * math.Max(1, math.Abs(value))
 	if err == nil && math.Abs(parsed-value) <= tolerance {
-		return fixed
+		return strings.TrimRight(strings.TrimRight(fixed, "0"), ".")
 	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
 }
