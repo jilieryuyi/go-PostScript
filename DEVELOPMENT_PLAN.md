@@ -1,9 +1,18 @@
+## Increment 5098 — collision-safe PDF image digest buckets
+
+- [x] Change the per-page image digest index from one name per digest to candidate buckets, preserving distinct resources when digest keys collide.
+- [x] Resolve every candidate against canonical serialized samples, dimensions, color space, alpha presence/bytes, and interpolation semantics before reusing its resource name.
+- [x] Keep exact candidate comparisons cancellation-aware and bounded to scanline/chunk checkpoints.
+- [x] Add regression coverage for same-sized sample mismatches, interpolation mismatch, alpha-plane mismatch, exact reuse, and pre-canceled comparison.
+- [ ] Run focused PDF image deduplication tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5097 — validate interpolation semantics for shared PDF image objects
 
 - [x] Extend canonical image-object allocation validation to compare the PDF `/Interpolate` semantic flag, not only dimensions, color space, sample bytes, and soft-mask reference.
 - [x] Add a regression where two pages reuse one image object number and identical samples but disagree on interpolation; the allocation graph must be rejected.
-- [ ] Run focused PDF object-allocation tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5096 — honor cancellation at PDF resource-index lookup entry points
 
