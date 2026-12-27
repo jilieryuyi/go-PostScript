@@ -1,3 +1,10 @@
+## Increment 4809 — PDF resource category lookup ordering regression (2026-12-27)
+
+- Fixed `parseResourceDictionary` so the unique category token is selected only when it is at the resource dictionary's top level.
+- Prevented an earlier nested custom `/Font` key from shadowing the actual page-level `/Font` dictionary during parsing.
+- Added an end-to-end resource-object validation regression with the nested decoy before the real category.
+- **Validation: pending.** This GitHub editing session cannot resolve github.com for a local checkout; no `gofmt`, Go test, or vet result is claimed.
+
 ## Increment 4752 — precise PDF image placement matrices (2026-12-27)
 
 - User-reported full-suite validation passed on the parent revision (Increment 4751).
