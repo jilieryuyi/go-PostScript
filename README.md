@@ -598,3 +598,5 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 
 
 Vector text regression coverage includes end-to-end uppercase Greek glyph-name encoding checks across SVG text and PDF ToUnicode CMaps, in addition to supplementary-plane and multi-scalar glyph tests.
+
+Unicode text extraction now includes the Adobe `Omicron` and `omicron` glyph names, with SVG and PDF regression coverage for U+039F and U+03BF.
