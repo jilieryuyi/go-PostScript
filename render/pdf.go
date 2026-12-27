@@ -442,10 +442,15 @@ func validatePDFImageResources(images []pdfImageResource) error {
 }
 
 func validatePDFImageResourcesContext(ctx context.Context, images []pdfImageResource) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	seenNames := make(map[string]struct{}, len(images))
 	maxInt := int64(^uint(0) >> 1)
 	for index, image := range images {
-		if index&63 == 0 && ctx != nil {
+		if index > 0 && index&63 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
