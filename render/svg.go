@@ -1189,8 +1189,12 @@ func svgTextRunsContext(ctx context.Context, operation graphics.TextOperation) (
 		EncodingSet: operation.EncodingSet,
 	}
 	position := operation.Origin
-	var runs []svgTextRun
-	for index, code := range []byte(operation.Text) {
+	// A PostScript string stores one source character code per byte. Iterate
+	// the immutable string directly instead of allocating a duplicate byte
+	// slice, and reserve the maximum possible number of glyph runs up front.
+	runs := make([]svgTextRun, 0, len(operation.Text))
+	for index := 0; index < len(operation.Text); index++ {
+		code := operation.Text[index]
 		if index%256 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
 				return nil, err
