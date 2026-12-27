@@ -32421,3 +32421,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Rationale:** The scanner previously ignored stray top-level delimiters in an inline-image dictionary. Malformed syntax could therefore be skipped and a later ID-like token accepted as the data boundary, exposing bytes that should remain fail-closed.
+
+
+## Increment 4853 — recognize an empty inline-image payload
+
+- [x] Allow the EI terminator to begin immediately after the required ID separator when the inline-image payload is empty.
+- [x] Preserve strict preceding-whitespace and following-token-boundary checks for EI.
+- [x] Add a regression ensuring content after an empty inline image remains visible to the content scanner.
+- [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Rationale:** The terminator search started one byte after the first payload position, implicitly requiring at least one payload byte. That left an empty inline image unterminated and caused the rest of the page content to be discarded.
