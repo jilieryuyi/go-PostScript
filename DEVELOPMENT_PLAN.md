@@ -32826,3 +32826,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused dimension-identity regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: SERIALIZED-RESOURCE REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full test suite passed before this increment; that result predates the new test. The connected GitHub editing environment cannot execute Go tooling.
 - **Rationale:** Existing tests verify dimensions in sample-plane identity and resource digests independently. This increment checks the end-to-end PDF serialization boundary, ensuring identical bytes with different pixel geometry cannot be represented by one shared image object.
+
+
+## Increment 4906 — verify PDF alpha-presence semantics across serialized resources
+
+- [x] Add a three-page vector PDF regression with identical RGB samples represented as no Alpha plane, an explicit fully opaque Alpha plane, and a partially transparent Alpha plane.
+- [x] Resolve each page's XObject reference and assert the three image resources remain distinct.
+- [x] Verify only explicit Alpha resources carry soft-mask references, and the opaque and partial masks remain distinct DeviceGray objects.
+- [x] Decode serialized RGB and soft-mask streams and check exact sample preservation, including the all-255 opaque mask.
+- [ ] Run gofmt, the focused alpha-presence regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: SERIALIZED-RESOURCE REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full test suite passed before this increment; that result predates the new test. The connected GitHub editing environment cannot execute Go tooling.
+- **Rationale:** Prior coverage separately exercises opaque-image reuse, distinct alpha payloads, and soft-mask object sharing. This increment verifies their combined boundary: absence of an Alpha plane must not be confused with an explicit all-opaque plane, while different alpha payloads must retain their own masks.
