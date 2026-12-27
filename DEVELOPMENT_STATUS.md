@@ -6610,3 +6610,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The 16-failure run exposed a remaining SVG basis error: `TextOperation.Matrix` is documented in `graphics/state.go` as mapping glyph space into device space. SVG flips the glyph-space Y input axis, so only the second matrix column changes sign. The correct SVG serialization is `[A, B, -C, -D]`; negating B as well was incorrect. Restored B unchanged. This matches the MakeFont CTM assertion while retaining reflected/sheared array-show geometry.
 - The reflected/sheared array-show tests still expected nine padded decimal places for matrix coefficients, while the renderer's established compact text-matrix formatter intentionally emits `-0.02`, `-0.005`, and `-0.0025`. Updated only those three stale expected strings; origin coordinates remain fixed to nine decimals and are still asserted exactly.
 - Production change: `e970e6e9ef24811347c5290d026601d8a57a7cca`. Regression assertion update: `436d69529e341c21a3308089af1a6464649bb924`. Go tests were not run in this environment; full-suite verification remains pending.
+
+
+## 2026-12-28 — Correct SVG text D coefficient and normalize origin roundoff
+
+- A new 33-failure run showed the SVG text matrix still inverted the fourth coefficient. With `TextOperation.Matrix` mapping glyph space to device space, the SVG glyph-space Y flip changes the third coefficient only: serialize `[A, B, -C, D]`. This fixes the MakeFont CTM and sheared-font expected signs while preserving the reflected/sheared array-show basis.
+- Zero-advance Unicode spacing exposed ordinary floating-point accumulation noise in an origin (`16.003999999999998`). The origin formatter now rounds to nine decimals when the difference is within a scale-aware `1e-12` tolerance, but falls back to shortest exact formatting for meaningful sub-nanounit values. Existing precision regression tests for values around `4e-10` remain intended to guard this distinction.
+- Production change: `9092dabe46b5fdad4d7d0fb94b3c54da09222f2f`. Full Go test suite was not run in this environment; validation remains pending.
