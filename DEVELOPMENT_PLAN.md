@@ -33314,6 +33314,7 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Assert SVG preserves the ordered Unicode sequence for both uppercase and lowercase cases.
 - [x] Assert PDF preserves each original Encoding Difference and complete UTF-16BE ToUnicode destination.
 - [x] Keep both cases in the existing `render/render_test.go` integration test.
-- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates the preceding uppercase-only revision (Increment 4952), not this expanded test.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after the lowercase case was committed.
+- [ ] Run `go vet ./...`.
+- **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; VET PENDING.**
 - **Rationale:** Core 14 metric coverage already exercises uppercase and lowercase precomposed Latin bases. The vector conversion chain must preserve both forms, rather than relying on uppercase-only evidence.
