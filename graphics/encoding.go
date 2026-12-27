@@ -210,6 +210,18 @@ func stripGlyphNameSuffix(name string) (string, bool) {
 }
 
 func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
+	return glyphNameUnicodeSequence(name, false)
+}
+
+// GlyphNameUnicodeSequenceForFont resolves a glyph name using the font-specific
+// rules in the Adobe Glyph List Specification. The ITC Zapf Dingbats list is
+// consulted only for the ZapfDingbats PostScript font; all other fonts use AGL
+// and the standard uni/u glyph-name conventions.
+func GlyphNameUnicodeSequenceForFont(fontName, name string) ([]rune, bool) {
+	return glyphNameUnicodeSequence(name, fontName == "ZapfDingbats")
+}
+
+func glyphNameUnicodeSequence(name string, zapfDingbats bool) ([]rune, bool) {
 	var ok bool
 	name, ok = stripGlyphNameSuffix(name)
 	if !ok {
@@ -222,7 +234,7 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 			if part == "" {
 				return nil, false
 			}
-			values, ok := GlyphNameUnicodeSequence(part)
+			values, ok := glyphNameUnicodeSequence(part, zapfDingbats)
 			if !ok {
 				return nil, false
 			}
@@ -232,6 +244,11 @@ func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
 	}
 	if strings.HasPrefix(name, "uni") && len(name) >= 7 && (len(name)-3)%4 == 0 {
 		return decodeUniGlyphNameSequence(name)
+	}
+	if zapfDingbats {
+		if value, ok := zapfDingbatsUnicodeByGlyphName[name]; ok {
+			return []rune{value}, true
+		}
 	}
 	value, ok := GlyphNameUnicode(name)
 	if !ok {
@@ -537,8 +554,7 @@ func GlyphNameUnicode(name string) (rune, bool) {
 	if r, ok := unicodeByGlyphName[name]; ok {
 		return r, true
 	}
-	r, ok := zapfDingbatsUnicodeByGlyphName[name]
-	return r, ok
+	return 0, false
 }
 
 // IsStandardEncoding reports whether an explicit vector is identical to
