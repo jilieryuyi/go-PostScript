@@ -27227,6 +27227,16 @@ func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 	if got := svgFormatFloat(math.Nextafter(6, 0)); got != "6.000000000" {
 		t.Fatalf("SVG formatter did not normalize one-ULP affine noise: %s", got)
 	}
+	nearTwo := 2.0
+	for i := 0; i < 16; i++ {
+		nearTwo = math.Nextafter(nearTwo, 0)
+	}
+	if got := svgFormatFloat(nearTwo); got != "2.000000000" {
+		t.Fatalf("SVG formatter did not normalize accumulated affine ULP drift: %s", got)
+	}
+	if got := svgFormatFloat(math.Nextafter(0.95, math.Inf(1))); got != "0.950000000" {
+		t.Fatalf("SVG formatter did not normalize fractional page scale noise: %s", got)
+	}
 	if got := svgFormatFloat(offset); got != "0.0000000004" {
 		t.Fatalf("SVG formatter discarded meaningful sub-nanounit value: %s", got)
 	}
