@@ -1,3 +1,15 @@
+## Increment 4940 — combining glyph sequence positioning (2026-12-27)
+
+- Expanded `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF` to encode `A`, U+0301, and `B` as three consecutive source bytes.
+- The SVG regression checks source-order extraction and verifies the zero-advance combining mark and subsequent `B` are positioned at the same x origin after the AFM advance of `A`.
+- The PDF regression checks that each source byte is emitted as a separate text operation, all three ToUnicode mappings remain exact, and text matrices preserve the expected origins.
+- **Validation pending:** the user reports the full test suite passed on the previous Increment 4939 revision; this expanded regression is newer and has not been executed here.
+
+## Increment 4939 validation update (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing the zero-advance Unicode glyph implementation and its initial SVG/PDF regression.
+- This is user-reported validation; Go commands are not executable through the GitHub file-editing connector.
+
 ## Increment 4939 — zero-advance Unicode glyphs (2026-12-27)
 
 - Reviewed the `State.Show` unknown-glyph path and identified that the `glyphNameAdvance <= 0` classification conflated unknown glyphs with valid Unicode-mapped zero-advance glyphs.
