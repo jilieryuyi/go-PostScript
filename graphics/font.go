@@ -272,6 +272,18 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0b00001, 0b00010, 0b00010, 0b00100, 0b01000, 0b01000, 0b10000}
 	case "perthousand":
 		return [7]byte{0b11001, 0b11010, 0b00100, 0b01000, 0b10110, 0b00110, 0b00000}
+	case "exclamdown":
+		return [7]byte{0b00100, 0, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100}
+	case "questiondown":
+		return [7]byte{0b00100, 0, 0b00100, 0b00010, 0b00100, 0b01000, 0b00111}
+	case "section":
+		return [7]byte{0b01110, 0b10000, 0b01100, 0b10010, 0b01100, 0b00010, 0b11100}
+	case "paragraph":
+		return [7]byte{0b11110, 0b10010, 0b11110, 0b10010, 0b11110, 0b00010, 0b00010}
+	case "ordfeminine":
+		return [7]byte{0, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111, 0}
+	case "ordmasculine":
+		return [7]byte{0, 0b01110, 0b10001, 0b10001, 0b01111, 0, 0}
 	default:
 		return [7]byte{}
 	}
@@ -332,6 +344,18 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '/', true
 	case "perthousand":
 		return '%', true
+	case "exclamdown":
+		return '!', true
+	case "questiondown":
+		return '?', true
+	case "section":
+		return 'S', true
+	case "paragraph":
+		return 'P', true
+	case "ordfeminine":
+		return 'a', true
+	case "ordmasculine":
+		return 'o', true
 	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
