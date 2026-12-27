@@ -1,3 +1,11 @@
+## Increment 4806 — repair PDF resource-validation fixtures (2026-12-27)
+
+- [x] Supply the allocated `cmap` payload on the font reference in the valid resource-object fixture, matching object 9's actual stream bytes.
+- [x] Add the declared `/Font` resource dictionary to the soft-mask diagnostic page fixture so its serialized page resources agree with the expected resource metadata and image validation can run.
+- [ ] Re-run `TestValidatePDFResourceObjectTypes`, `TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIXTURE CORRECTION IMPLEMENTED / VALIDATION PENDING.** The reported failures were caused by incomplete test fixture metadata, not by a demonstrated production regression.
+- **Rationale:** Resource validators must receive internally consistent fixtures so each regression reaches the intended validation stage and reports the intended diagnostic.
+
 ## Increment 4805 — enforce Encoding-to-ToUnicode glyph consistency (2026-12-27)
 
 - [x] Validate every emitted ToUnicode sequence against the Unicode sequence resolved from the exact glyph name at the same one-byte Encoding slot.
