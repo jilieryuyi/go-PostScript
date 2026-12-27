@@ -1,3 +1,14 @@
+## Increment 4940 — combining sequence positioning
+
+- Expanded the zero-advance Unicode integration regression from a single custom glyph to `A` + U+0301 + `B`.
+- SVG assertions verify ordered text nodes and confirm the zero-advance mark and following `B` share the origin immediately after the advance of `A`.
+- PDF assertions verify the three original encoded bytes, exact ToUnicode mappings (`0041`, `0301`, `0042`), and expected text matrix positions.
+- **Validation pending on this exact revision.** User-reported full-suite success applies to the preceding Increment 4939 revision.
+
+## Increment 4939 validation update
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4939 was committed. This validates the zero-advance Unicode glyph implementation and its initial single-glyph SVG/PDF regression on that revision.
+
 ## Increment 4939 — zero-advance Unicode glyphs
 
 - `graphics.State.Show` now explicitly separates unmapped zero-width glyphs from Unicode-mapped zero-width glyphs.
