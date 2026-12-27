@@ -16,7 +16,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"unicode/utf16"
 	"unicode/utf8"
 
 	"github.com/jilieryuyi/go-PostScript/document"
@@ -6138,29 +6137,72 @@ func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 	}
 	sort.Ints(codes)
 
-	var out strings.Builder
-	out.WriteString("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n")
-	out.WriteString("/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n")
-	out.WriteString("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")
+	const (
+		cmapPrefix = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n"
+		cmapCodeSpace = "1 begincodespacerange\n<00> <FF>\nendcodespacerange\n"
+		cmapSuffix = "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend"
+		bfcharHeader = " beginbfchar\n"
+		bfcharFooter = "endbfchar\n"
+	)
+	// Compute the complete output size before serialization. A supplementary
+	// scalar occupies two UTF-16 code units; all other valid scalars occupy one.
+	// The source code is one byte, so its hex representation is always two digits.
+	capacity := len(cmapPrefix) + len(cmapCodeSpace) + len(cmapSuffix)
 	for start := 0; start < len(codes); start += 100 {
 		end := start + 100
 		if end > len(codes) {
 			end = len(codes)
 		}
-		fmt.Fprintf(&out, "%d beginbfchar\n", end-start)
+		capacity += len(strconv.Itoa(end-start)) + len(bfcharHeader) + len(bfcharFooter)
 		for _, code := range codes[start:end] {
-			value := mapping[byte(code)]
-			units := utf16.Encode(value)
-			fmt.Fprintf(&out, "<%02X> <", code)
-			for _, unit := range units {
-				fmt.Fprintf(&out, "%04X", unit)
+			capacity += 8
+			for _, value := range mapping[byte(code)] {
+				capacity += 4
+				if value > 0xFFFF {
+					capacity += 4
+				}
+			}
+		}
+	}
+	var out strings.Builder
+	out.Grow(capacity)
+	out.WriteString(cmapPrefix)
+	out.WriteString(cmapCodeSpace)
+	for start := 0; start < len(codes); start += 100 {
+		end := start + 100
+		if end > len(codes) {
+			end = len(codes)
+		}
+		fmt.Fprintf(&out, "%d%s", end-start, bfcharHeader)
+		for _, code := range codes[start:end] {
+			out.WriteByte('<')
+			out.WriteByte(pdfHexDigits[(code>>4)&0x0F])
+			out.WriteByte(pdfHexDigits[code&0x0F])
+			out.WriteString("> <")
+			for _, value := range mapping[byte(code)] {
+				if value <= 0xFFFF {
+					writePDFHex16(&out, uint16(value))
+					continue
+				}
+				adjusted := uint32(value) - 0x10000
+				writePDFHex16(&out, uint16(0xD800+(adjusted>>10)))
+				writePDFHex16(&out, uint16(0xDC00+(adjusted&0x3FF)))
 			}
 			out.WriteString(">\n")
 		}
-		out.WriteString("endbfchar\n")
+		out.WriteString(bfcharFooter)
 	}
-	out.WriteString("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend")
+	out.WriteString(cmapSuffix)
 	return []byte(out.String())
+}
+
+const pdfHexDigits = "0123456789ABCDEF"
+
+func writePDFHex16(output *strings.Builder, value uint16) {
+	output.WriteByte(pdfHexDigits[(value>>12)&0x0F])
+	output.WriteByte(pdfHexDigits[(value>>8)&0x0F])
+	output.WriteByte(pdfHexDigits[(value>>4)&0x0F])
+	output.WriteByte(pdfHexDigits[value&0x0F])
 }
 
 func validPDFUnicodeSequence(values []rune) bool {
