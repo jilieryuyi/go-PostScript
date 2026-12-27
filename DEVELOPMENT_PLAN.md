@@ -7,23 +7,23 @@
 - [ ] Run gofmt, focused PDF content-token tests (including `TestPDFContentTokensIgnoreNonExecutableText`), `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION COMMITTED / LOCAL VALIDATION PENDING.** User reported a single failing test on `06feecd`; this revision restores permissive composite scanning to address that regression.
 
-## Increment 5028 — recognize PDF indirect references as single dictionary values
+## Increment 5028 — recognize PDF indirect references as single dictionary values (superseded)
 
 - [x] Parse object-number, generation-number, and `R` sequences as one dictionary value instead of three independent tokens.
 - [x] Permit PDF whitespace and comments between indirect-reference components.
 - [x] Preserve cancellation checks while scanning reference separators and tokens.
 - [x] Add valid-reference regressions, including comment-separated syntax, and reject an incomplete reference.
 - [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `64fd848` revision; the Increment 5028 changes require a fresh run.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Composite operands are now skipped opaquely, so dictionary-specific indirect-reference token grouping is unnecessary in this scanner.
 
-## Increment 5027 — validate PDF composite dictionary key-value structure
+## Increment 5027 — validate PDF composite dictionary key-value structure (superseded)
 
 - [x] Track nested dictionary frames and require dictionary keys to be PDF name objects.
 - [x] Reject dictionary keys without corresponding values, including trailing keys immediately before `>>`.
 - [x] Account for name, literal-string, hexadecimal-string, array, nested-dictionary, and bare-token values while maintaining nested frame state.
 - [x] Add regressions for missing values, non-name keys, dangling subsequent keys, and empty names.
 - [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `d5b9669` revision; the Increment 5027 changes require a fresh run.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Strict dictionary key/value validation was removed from the opaque content-token skip path because it rejected established non-executable-text input.
 
 ## Increment 5026 — reject malformed tokens inside PDF composite operands
 
