@@ -2240,7 +2240,12 @@ func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects 
 		if index+1 < len(objects) {
 			end = objects[index+1].offset
 		}
-		header := []byte(fmt.Sprintf("%d 0 obj\n", object.number))
+		// Format the common object header into stack storage. This validator
+		// visits every indirect object, so fmt.Sprintf would otherwise create
+		// one short-lived string and byte slice per object.
+		var headerBuffer [32]byte
+		header := strconv.AppendInt(headerBuffer[:0], int64(object.number), 10)
+		header = append(header, " 0 obj\n"...)
 		if index > 0 && objects[index-1].offset == object.offset {
 			return fmt.Errorf("objects %d and %d share byte offset %d: %w", objects[index-1].number, object.number, object.offset, ErrInvalidOptions)
 		}
