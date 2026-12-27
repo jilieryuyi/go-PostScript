@@ -12505,3 +12505,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add invalid-digit and missing-terminator regression cases.
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4822 — enforce literal-string termination in resource extraction
+
+- [x] Track successful closure of nested PDF literal strings while extracting /Resources.
+- [x] Reject a trailing escape marker and unterminated literal strings rather than advancing beyond the input.
+- [x] Consume escaped CRLF line continuations as one continuation.
+- [x] Add unterminated-string and dangling-escape regressions.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
