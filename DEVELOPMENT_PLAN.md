@@ -1,3 +1,13 @@
+## Increment 5142 — preserve SVG text basis orientation and signed zero
+
+- [x] Serialize SVG text matrices as `[A, B, -C, -D]`, matching the executable makefont/CTM regression expectations and the glyph-space basis mapping.
+- [x] Preserve the IEEE-754 sign of exact zero in text-matrix components: positive zero remains `0.000000000`; negative zero remains `-0.000000000`. Do not normalize basis-orientation information away.
+- [x] Retain shortest lossless formatting for nonzero sub-nanounit matrix values and the existing text-origin precision behavior.
+- [ ] Investigate reflected/sheared array-show PDF matrix signs as a separate backend issue.
+- [ ] Run focused SVG regressions, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: SVG MATRIX BASIS AND SIGNED-ZERO FIX COMMITTED; EXACT-REVISION VALIDATION PENDING.**
+- **Production commit:** `3c3826177a457a009424733555663f927c01b881`.
+
 ## Increment 5141 — restore SVG text Y-basis inversion
 
 - [x] Restore the SVG text transform's documented glyph-space conversion to `[A, -B, -C, -D]`. The prior change incorrectly emitted the device-space B coefficient directly, reversing the expected SVG Y basis for interpreter-generated `makefont`/CTM text.
