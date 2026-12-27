@@ -2729,6 +2729,35 @@ func TestAWidthShowCombinesUniformAndSelectedCharacterSpacing(t *testing.T) {
 	}
 }
 
+func TestCharPathBuildsGlyphContoursAndAdvancesText(t *testing.T) {
+	surface,err:=raster.NewSurface(64,48); if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface); if err!=nil{t.Fatal(err)}
+	font,err:=NewFont("Helvetica",Matrix{A:0.01,D:-0.01}); if err!=nil{t.Fatal(err)}
+	if err:=state.SetFont(font);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(8,24);err!=nil{t.Fatal(err)}
+	if err:=state.CharPath([]byte("A"),false);err!=nil{t.Fatal(err)}
+	path:=state.Path()
+	if len(path)==0{t.Fatal("charpath did not append glyph contours")}
+	closed:=0
+	for _,subpath:=range path { if subpath.Closed&&len(subpath.Points)==5&&len(subpath.Segments)==4 {closed++} }
+	if closed==0{t.Fatal("charpath produced no closed bitmap-cell contours")}
+	position,err:=state.TextPosition();if err!=nil{t.Fatal(err)}
+	if math.Abs(position.X-14.67)>1e-9||position.Y!=24{t.Fatalf("charpath text position = %+v; want (14.67,24)",position)}
+}
+
+func TestCharPathRejectsUnsupportedGlyphAtomically(t *testing.T) {
+	surface,err:=raster.NewSurface(32,24);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	font,err:=NewFont("Helvetica",Matrix{A:0.01,D:-0.01});if err!=nil{t.Fatal(err)}
+	var encoding [256]string;encoding['X']="notARealGlyph"
+	if err:=state.SetFont(font.WithEncoding(encoding));err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(3,12);err!=nil{t.Fatal(err)}
+	beforePath:=state.Path();beforePosition,_:=state.TextPosition()
+	if err:=state.CharPath([]byte("X"),false);!errors.Is(err,ErrUnsupportedGlyphOutline){t.Fatalf("charpath error = %v; want unsupported outline",err)}
+	if !reflect.DeepEqual(state.Path(),beforePath){t.Fatal("failed charpath partially modified path")}
+	afterPosition,_:=state.TextPosition();if afterPosition!=beforePosition{t.Fatalf("failed charpath changed text position to %+v",afterPosition)}
+}
+
 func TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding(t *testing.T) {
 	newState := func(t *testing.T) (*State, *raster.Surface) {
 		t.Helper()
