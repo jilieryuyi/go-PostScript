@@ -5356,3 +5356,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Add deterministic tests for both long-running preparation stages.
 - [ ] Run gofmt, focused SVG cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4886 — arcto test compile fix
+
+- [x] Fix the `OperandStack.Peek` error return check in the rotated/non-uniform CTM regression.
+- [x] Use a distinct boolean for the numeric conversion result.
+- [ ] Run the focused arcto regression and `go test ./... -json -timeout=300s` on this exact HEAD.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.**
