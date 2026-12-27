@@ -922,6 +922,9 @@ func (w *outputBudgetWriter) Write(p []byte) (int, error) {
 		return 0, fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, w.limit)
 	}
 	n, err := w.writer.Write(p)
+	if n < 0 || n > len(p) {
+		return 0, fmt.Errorf("render: invalid output writer count %d for %d-byte write", n, len(p))
+	}
 	w.written += int64(n)
 	if n != len(p) && err == nil {
 		err = io.ErrShortWrite
