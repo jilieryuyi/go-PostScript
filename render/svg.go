@@ -840,14 +840,13 @@ func svgFormatTextFloat(value float64) string {
 		}
 		return "0.000000000"
 	}
-	formatted := svgFormatFloat(value)
-	if value == math.Round(value) {
-		return formatted
+	fixed := strconv.FormatFloat(value, 'f', 9, 64)
+	parsed, err := strconv.ParseFloat(fixed, 64)
+	tolerance := 1e-12 * math.Max(1, math.Abs(value))
+	if err == nil && math.Abs(parsed-value) <= tolerance {
+		return fixed
 	}
-	if strings.Contains(formatted, ".") {
-		formatted = strings.TrimRight(strings.TrimRight(formatted, "0"), ".")
-	}
-	return formatted
+	return strconv.FormatFloat(value, 'f', -1, 64)
 }
 
 // svgFormatFloatPrecision preserves the historical fixed-decimal output when
