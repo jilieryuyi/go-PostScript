@@ -1,3 +1,10 @@
+## Increment 4986 — correct SVG budget/retry layering (2026-12-28)
+
+- The previous fix incorrectly placed a second partial-write retry loop inside `svgOutputBudgetWriter`. This duplicated `svgOutputWriter`'s established retry responsibility and did not resolve the user's reported failure.
+- Simplified the budget wrapper to enforce the byte ceiling before forwarding, account accepted bytes, validate writer counts, preserve sticky underlying errors, and return partial progress unchanged. `svgOutputWriter` now exclusively handles repeated writes and zero-progress `io.ErrShortWrite` behavior.
+- Retained the regression cases for ordinary partial writers, exact-budget byte parity, and one-byte-under-budget rejection.
+- **Validation pending:** the exact new HEAD has not been run through gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, or go vet.
+
 ## Increment 4985 — restore SVG partial-write compatibility (2026-12-28)
 
 - Root cause: the generic `outputBudgetWriter` followed the strict `io.Writer` short-write contract and converted `(n < len(p), nil)` into `io.ErrShortWrite`. SVG's established `svgOutputWriter` intentionally retries positive partial progress, so the outer budget wrapper prevented that retry.
