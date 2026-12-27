@@ -1,3 +1,14 @@
+## Increment 4941 — rasterize extended Roman ligatures (2026-12-27)
+
+- [x] Add dedicated compact bitmap masks for AE, OE, ae, oe, and germandbls glyphs.
+- [x] Route each glyph name through an appropriate readable base code while preserving the original name in text operations and Unicode/vector extraction.
+- [x] Add regression coverage for exact masks, one-scalar Unicode mappings, positive Core 14 advances, actual `Show()` raster output, and preserved custom Encoding metadata.
+- [x] Assert exact face-specific AFM advances for Courier, Helvetica, Helvetica-Bold, Times-Roman, and Times-Bold.
+- [x] Update PNG/JPEG capability documentation.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports that the parent revision (Increment 4940) passed the full `go test ./... -json -timeout=300s` suite; this editing connection has not executed Go tests on Increment 4941.
+- **Rationale:** The glyph-name Unicode table and face-specific Core 14 extended Roman AFM tables already contain these ligatures, but raster output previously used generic placeholders. Dedicated masks improve readability without replacing the distinct glyph widths or source names.
+
 ## Increment 4940 — rasterize standalone Latin diacritics (2026-12-27)
 
 - [x] Add dedicated compact bitmap masks for spacing grave, acute, circumflex, tilde, macron, breve, dot accent, dieresis, ring, cedilla, ogonek, caron, and hungarumlaut glyphs.
