@@ -33293,3 +33293,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run the focused Core 14 metric regression and `go test ./... -json -timeout=300s` on this exact commit; run `go vet ./...`.
 - **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass preceded this new test. The connected GitHub editing interface cannot execute Go commands, so no new test pass is claimed.
 - **Rationale:** Increment 4950 repaired the decomposed metric lookup for a precomposed Latin base, but its direct regression exercised only Helvetica and uppercase A acute. The same Core 14 metric contract must hold for each built-in Courier/Helvetica/Times face and for lowercase accented bases.
+
+ 
+## Increment 4952 — verify precomposed-base combining glyphs across SVG and PDF
+
+- [x] Add an end-to-end PostScript regression that encodes `uni00C10301` in Helvetica and sends it through both vector backends.
+- [x] Assert SVG preserves the ordered Unicode sequence U+00C1 U+0301.
+- [x] Assert PDF preserves the original glyph-name Difference and emits the complete UTF-16BE ToUnicode sequence `00C10301`.
+- [x] Keep the test in the existing `render/render_test.go` integration suite.
+- [ ] Execute the focused regression and `go test ./... -json -timeout=300s` on the new commit; run `go vet ./...`.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user reported that the previous full test suite passed; that result predates this test. The GitHub editing connection cannot execute Go commands.
+- **Rationale:** The preceding graphics-level regression validates AFM width only. This increment verifies that the same multi-scalar glyph survives PostScript encoding, SVG text generation, and PDF text extraction metadata.
