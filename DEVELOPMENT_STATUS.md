@@ -5126,3 +5126,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated `pageRasterScaleForSelection` to iterate requested ranges directly, avoiding a full metadata scan for sparse selections; all-page rendering retains its full scan.
 - Added an end-to-end PNG regression using a 100x100 selected page and a 1x1 unselected page with a constrained pixel budget. Added a 100,000-page sparse-versus-all scale benchmark.
 - The production change, regression test, benchmark, and full suite remain pending execution on this revision. No benchmark measurements or local test results are claimed.
+
+
+## 2026-12-27 — PDF content-array delimiter hardening (Increment 4847)
+
+- Updated skipPDFContentArray to track nested array and dictionary delimiters in stack order while continuing to treat comments, literal strings, and hexadecimal strings as opaque.
+- Mismatched closing delimiters and unterminated nested composites now fail closed by consuming the remainder of the content stream for resource-token scanning.
+- Added focused regression cases for valid nested composites and malformed cross-nesting.
+- Validation is pending on the exact revision: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./.... Earlier user-reported full-suite passes do not validate this increment.
