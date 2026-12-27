@@ -1,3 +1,12 @@
+## Increment 4923 — reject stray PDF content-stream delimiters
+
+- [x] Record the user-reported `go test ./... -json -timeout=300s` pass on the pre-change main revision `3e6a88317b27affae53f0bd2c493ea6f6ea03214`; this is a baseline only and does not validate this increment.
+- [x] Make `pdfContentTokensContext` reject unmatched array closers (`]`), unmatched dictionary closers (`>` / `>>`), and PostScript procedure braces (`{` / `}`) instead of silently discarding them.
+- [x] Extend the existing malformed PDF content-string regression table with five malformed-delimiter cases; keep related coverage in `render/render_test.go`.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The container has Go installed, but network DNS prevents cloning the repository; the GitHub editing connection does not execute Go commands. No test pass is claimed for this increment.
+- **Rationale:** The tokenizer already treats arrays and dictionaries as opaque composite operands. Silently skipping their unmatched closing delimiters, or accepting PostScript procedure braces in a PDF content stream, weakens fail-closed validation and can allow malformed content to be treated as valid. These delimiters now produce `ErrInvalidOptions`.
+
 ## Increment 4922 — fail closed on malformed PDF content strings
 
 - [x] Record the user's `go test ./... -json -timeout=300s` full-suite pass report on parent HEAD `6e5fb13bc05e6249b41b19eabecf27c6d750ae41` (2026-12-27). This pass validates the duplicate-test cleanup and defensive test rename before the current increment.
