@@ -32815,3 +32815,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused shared-soft-mask regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: REFERENCE-GRAPH REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full Go test suite passed before this increment; that result predates this test change. The connected GitHub editing environment does not execute Go tooling.
 - **Rationale:** The pre-existing test verified the count and decoded contents of the shared soft-mask stream, but did not prove that both distinct page image objects referenced that same object. The added graph assertions close this cross-reference integrity gap without changing production serialization.
+
+
+## Increment 4905 — verify PDF image identity includes dimensions end to end
+
+- [x] Add a multi-page PDF regression using identical DeviceGray sample bytes with transposed 1×2 and 2×1 dimensions.
+- [x] Resolve both page XObject references and assert the serialized image objects remain distinct.
+- [x] Check each image dictionary retains its own width and height.
+- [x] Decode both Flate-compressed DeviceGray streams and verify their sample payloads remain unchanged.
+- [ ] Run gofmt, the focused dimension-identity regression, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: SERIALIZED-RESOURCE REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full test suite passed before this increment; that result predates the new test. The connected GitHub editing environment cannot execute Go tooling.
+- **Rationale:** Existing tests verify dimensions in sample-plane identity and resource digests independently. This increment checks the end-to-end PDF serialization boundary, ensuring identical bytes with different pixel geometry cannot be represented by one shared image object.
