@@ -11455,6 +11455,9 @@ func TestPDFDifferencesKeepsSpaceExplicitOnlyForZapfDingbats(t *testing.T) {
 	for code := range encoding {
 		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
 	}
+	// PostScript's standard font Encoding includes /space at byte 0x20;
+	// the glyph-name lookup intentionally does not provide that control slot.
+	encoding[0x20] = "space"
 	encoding[66] = "notARealGlyph"
 
 	if got, want := pdfDifferencesForFont(encoding, "Helvetica"), "[ 66 /notARealGlyph ]"; got != want {
