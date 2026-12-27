@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4848: preserve cancellation precedence in payload comparisons
+
+- Fixed an edge case in `pdfBytesEqualContext`: it previously returned immediately for unequal payload lengths without first observing an already-cancelled context.
+- The helper now checks the context on entry, before the length fast path, and continues checking between bounded comparison chunks.
+- Added a regression ensuring cancellation is returned even when payload lengths differ.
+- **Validation pending:** this GitHub-only editing pass did not run gofmt, focused tests, the full suite, or vet.
+
 ## 2026-12-27 — Increment 4847: make PDF resource allocation cancellable
 
 - Added `validatePDFObjectAllocationsContext`; the original helper remains as a context-free wrapper for compatibility.
