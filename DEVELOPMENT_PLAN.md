@@ -1,3 +1,12 @@
+## Increment 4842 — preserve all PDF name delimiter boundaries
+
+- [x] Fix the regression reported by `TestValidatePDFResourceObjectTypes`: a valid `/Font` name followed by the PDF opening-brace delimiter is accepted.
+- [x] Treat every byte recognized by the shared `isPDFDelimiter` predicate as a legal name-token boundary, while continuing to reject a bare slash as an empty following name.
+- [x] Preserve the existing opening- and closing-brace compatibility regressions and the empty-name rejection regression.
+- [ ] Run `gofmt`, `go test ./render -run '^TestValidatePDFResourceObjectTypes$' -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failing test has not been rerun in this editing environment; no passing result is claimed.
+- **Rationale:** PDF name-token delimiters include braces, brackets, parentheses, and angle brackets in addition to whitespace, slash, and percent. Restricting the value boundary to slash or `>>` incorrectly rejected valid delimiter-terminated names.
+
 ## Increment 4841 — require valid PDF dictionary keys at value boundaries
 
 - [x] Tighten PDF dictionary entry matching: after the expected value, accept either the dictionary close or a complete, non-empty, decodable PDF name token as the next key.
