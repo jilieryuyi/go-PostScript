@@ -1,8 +1,8 @@
 ## Increment 5117 — cross-backend CMYK fill consistency
 
 - Added a PS/EPS end-to-end regression that paints a mixed CMYK rectangle and checks the resulting 8-bit RGB color in PNG, SVG, and PDF outputs.
-- **Validation:** not yet run on this revision.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on main after this increment was committed.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5116 — CMYK setter/query quantization regression
 
