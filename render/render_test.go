@@ -12300,6 +12300,18 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(imageDimensionDecoy, imageDimensionDecoyOffsets, resources, len(imageDimensionDecoy)); err == nil {
 		t.Fatal("nested image dimensions were accepted instead of the incorrect top-level dimensions")
 	}
+	nestedArrayImageDimension, nestedArrayImageDimensionOffsets := mutateObjectDictionary(
+		7, "/Width 1 /Height 1", "/Metadata [ /Width 1 ] /Width 1 /Height 1",
+	)
+	if err := validatePDFResourceObjectTypes(nestedArrayImageDimension, nestedArrayImageDimensionOffsets, resources, len(nestedArrayImageDimension)); err != nil {
+		t.Fatalf("image dimensions inside a metadata array were counted as duplicate top-level keys: %v", err)
+	}
+	escapedDuplicateImageWidth, escapedDuplicateImageWidthOffsets := mutateObjectDictionary(
+		7, "/Width 1 /Height 1", "/W#69dth 2 /Width 1 /Height 1",
+	)
+	if err := validatePDFResourceObjectTypes(escapedDuplicateImageWidth, escapedDuplicateImageWidthOffsets, resources, len(escapedDuplicateImageWidth)); err == nil {
+		t.Fatal("PDF name-escaped duplicate image width keys were accepted")
+	}
 	badImageColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceRGB /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), 1)
 	if err := validatePDFResourceObjectTypes(badImageColorSpace, objectOffsets, resources, len(badImageColorSpace)); err == nil {
 		t.Fatal("image color space that differs from the declared resource was accepted")
