@@ -12890,3 +12890,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add unterminated-string and dangling-escape regressions.
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+## Increment 4913 — cover additional PDF resource-token string decoys (2026-12-27)
+
+- [x] Extend the existing `TestValidatePDFResourceObjectTypes` regression group; no new test file.
+- [x] Verify hexadecimal-string payload bytes that spell `/Type /Font` cannot satisfy a PDF dictionary type check.
+- [x] Verify a literal-string candidate after an escaped line continuation remains string data rather than a top-level dictionary token.
+- [x] Keep the real top-level `/Type /Pages` mutation in place so each case exercises rejection of a false-positive decoy.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; this GitHub-only editing step does not execute Go commands.
+- **Rationale:** PDF dictionary validation must treat literal and hexadecimal strings as opaque values. This adds coverage for hex-string boundaries and escaped line continuations alongside the existing nested, escaped-parenthesis, and comment decoys.
+
