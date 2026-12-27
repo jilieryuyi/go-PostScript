@@ -1556,7 +1556,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if scopeErr != nil {
 			return nil, fmt.Errorf("extract /Resources dictionary: %w", scopeErr)
 		}
-		pageBody = resourceBody
+		// extractPDFDictionary returns the bytes inside the enclosing
+		// delimiters. Re-wrap the fragment before top-level key counting and
+		// entry parsing so the dictionary parser sees an ordinary PDF object.
+		pageBody = make([]byte, 0, len(resourceBody)+4)
+		pageBody = append(pageBody, '<', '<')
+		pageBody = append(pageBody, resourceBody...)
+		pageBody = append(pageBody, '>', '>')
 		key := []byte("/" + category)
 		keyCount := countPDFDictionaryKeys(pageBody, category)
 		if keyCount == 0 {
