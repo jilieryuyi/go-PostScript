@@ -995,3 +995,13 @@
 - [x] Replace the multiline raw-string concatenation in the rotated/non-square EPS test's `cases` slice with ordinary escaped PostScript strings. This removes the ambiguous/malformed composite-literal boundary that persisted after the first syntax-only correction.
 - [ ] Re-run `go test ./... -json -timeout=300s` and confirm the render package compiles.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 5086 — compare non-square affine image geometry across SVG and PDF
+
+- [x] Add a public-API EPS fixture containing a 3×2 RGB image under a combined shear/translation CTM.
+- [x] Parse the emitted SVG image matrix and compare its page-coordinate equivalent with the PDF image XObject placement matrix.
+- [x] Verify PDF scales the image's independent X and Y basis vectors by the source width and height respectively; the non-square fixture detects accidental uniform-dimension scaling.
+- [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: CROSS-BACKEND REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner reports the parent revision's full suite passes; this new regression has not yet been executed in a local Go workspace.
