@@ -1,3 +1,12 @@
+## Increment 4813 — keep PDF indirect-reference operands syntactically adjacent (2026-12-27)
+
+- [x] Reset the rolling three-token reference window when the scanner crosses PDF name objects, literal/hex strings, dictionary delimiters, or container boundaries; preserve legal whitespace and comments between reference operands.
+- [x] Add regressions where an otherwise unresolved object number could previously be combined with a later `0 R` across an intervening name or literal string.
+- [x] Correct fixture offsets to the exact serialized object starts.
+- [ ] Run focused reference tests and `go test ./... -json -timeout=300s` on this revision; run gofmt and go vet.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** User confirmed the full suite passed on the parent revision. This increment has not yet been executed in a Go environment.
+- **Rationale:** A sliding token window must not synthesize an indirect reference from operands separated by a non-whitespace PDF object. Such false references can reject otherwise valid PDFs or corrupt reachability analysis.
+
 ## Increment 4812 — resolve PDF dictionary fields at their actual top-level scope (2026-12-27)
 
 - [x] Add a shared top-level dictionary-key locator that uses the same lexical and nesting rules as top-level key counting.
