@@ -17077,6 +17077,19 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
 	}
 
+	// A payload may legitimately contain the bytes "endstream". The
+	// validator must trust the declared /Length boundary rather than scanning
+	// binary or uncompressed stream data for the first matching keyword.
+	contentPayload := []byte("prefix\nendstream\nsuffix")
+	contentBody := fmt.Sprintf("<< /Length %d >>\nstream\n%s\nendstream", len(contentPayload), contentPayload)
+	embeddedEndstream := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>\nstream\ncontent\nendstream"), []byte(contentBody), 1)
+	if bytes.Equal(embeddedEndstream, output.Bytes()) {
+		t.Fatal("embedded-endstream fixture did not replace the page content stream")
+	}
+	if err := validateFixture(embeddedEndstream); err != nil {
+		t.Fatalf("valid stream payload containing an embedded endstream token was rejected: %v", err)
+	}
+
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
 	if err := validateFixture(wrongXObjectReference); err == nil ||
 		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
