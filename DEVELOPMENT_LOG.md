@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4810: enforce PDF dictionary-scope type validation
+
+- Fixed structural validation so PDF object type checks resolve the immediate value of the unique top-level `/Type` key, not a matching token in nested metadata.
+- Applied the same scope-aware matching to catalog/page-tree/page/font/ExtGState/image type checks and page parent/content references.
+- Added regression coverage for a nested `/Encoding` `/Type /Font` decoy paired with an incorrect top-level font type; preserved the valid nested Encoding case.
+- **Validation pending:** source and test changes are committed, but `gofmt`, focused Go tests, full suite, and `go vet` remain unexecuted because no local Go runtime is exposed by this editing session.
+
 ## 2026-12-27 — Increment 4809: resolve top-level PDF resource categories unambiguously
 
 - Production fix in `render/pdf.go`: after counting a unique top-level resource category, locate that same top-level key rather than the first syntactic token with matching text.
