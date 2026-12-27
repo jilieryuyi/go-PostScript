@@ -1,9 +1,17 @@
+## Increment 5055 — observe cancellation during PDF compressed output
+
+- [x] Wrap the compressed stream destination in `pdfContextWriter`, not only the sample input, so zlib output and close-time flushes observe cancellation.
+- [x] Add a deterministic 2 MiB sample test whose destination cancels after the first compressed-output write.
+- [x] Assert cancellation stops further compressed writes and prevents `endstream` / `endobj` finalization.
+- [ ] Run focused PDF stream tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: PDF COMPRESSION CANCELLATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e`; that result validates Increment 5054, not these new changes.
+
 ## Increment 5054 — classify invalid PDF context-writer counts as short writes
 
 - [x] Wrap invalid negative and oversized destination byte counts with `io.ErrShortWrite` while retaining diagnostic context.
 - [x] Add explicit `errors.Is` assertions for invalid counts and a short write with a nil underlying error.
-- [ ] Run focused PDF context-writer tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: PDF WRITER ERROR-CLASSIFICATION CHANGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`; that result validates Increment 5053, not these new changes.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e`.
+- **Status: PDF WRITER SHORT-WRITE CLASSIFICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5053 — validate SVG context writer byte counts
 
