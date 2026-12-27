@@ -899,7 +899,14 @@ func (s *State) Show(data []byte) error {
 		// A known AFM glyph may not have a bitmap in the compact raster
 		// font. Keep its source byte, exact advance, and vector text event;
 		// simply skip raster painting rather than rejecting PDF/SVG output.
-		if _, rasterSupported := rasterGlyphCode(glyphName); !rasterSupported {
+		// ZapfDingbats glyph names such as a1 have authoritative AFM
+		// advances and vector/PDF identities, but the compact raster font
+		// has no faithful bitmap repertoire for this face. Never turn those
+		// symbols into the generic '?' raster fallback.
+		if fontName == "ZapfDingbats" {
+			flushOrdinary()
+			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance})
+		} else if _, rasterSupported := rasterGlyphCode(glyphName); !rasterSupported {
 			flushOrdinary()
 			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance})
 		} else {
