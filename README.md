@@ -595,3 +595,6 @@ Do not interpret this specific missing-cache-artifact failure as a source regres
 - Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing on the current working revision after the PDF page paint-event delivery-boundary change.
 - This is explicitly user-reported validation; this GitHub editing session cannot execute Go tests, `gofmt`, or `go vet ./...`.
 - The PDF page-delivery optimization remains subject to continued real-document and memory-profile validation; a passing unit/integration suite is not a claim of complete PDF fidelity.
+
+
+Vector text regression coverage includes end-to-end uppercase Greek glyph-name encoding checks across SVG text and PDF ToUnicode CMaps, in addition to supplementary-plane and multi-scalar glyph tests.
