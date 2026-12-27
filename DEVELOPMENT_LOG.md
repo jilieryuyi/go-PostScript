@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4806: repair PDF resource-validation fixtures
+
+- Updated the valid resource-object fixture's `pdfFontReference` to carry the exact `cmap` payload allocated to object 9, matching the ToUnicode payload identity contract.
+- Updated the soft-mask diagnostic fixture's page dictionary to include the `/Font` resource entry already declared in its expected `pdfVectorPageResources`; this lets the deliberately corrupted `/SMask` reference reach image validation instead of failing earlier on a fixture inconsistency.
+- No production validation behavior was weakened. Both reported failures were traced to missing fixture metadata.
+- Awaiting focused and full Go test execution on the corrected revision.
+
 ## 2026-12-27 — Increment 4805: enforce font Encoding/ToUnicode agreement
 
 - Added `validatePDFFontUnicodeMappings` to verify each emitted extraction mapping against the Unicode sequence resolved from the glyph name at the same Encoding byte.
