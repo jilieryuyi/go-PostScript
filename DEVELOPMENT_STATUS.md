@@ -1,3 +1,8 @@
+## Increment 4972 — charpath winding and junction topology
+
+- Added synthetic ring and diagonal-contact regressions to validate opposite signed winding for exterior/hole contours and independent loops at diagonal contacts.
+- Exact-revision formatting and test execution remain pending.
+
 ## Increment 4971 follow-up
 
 - Expanded contour edge-count and closed-loop checks to every registered 5×7 glyph mask, not only A.

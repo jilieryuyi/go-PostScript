@@ -7655,3 +7655,55 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 		})
 	}
 }
+
+
+func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T) {
+	signedArea := func(loop []glyphGridPoint) int {
+		area := 0
+		for i := 0; i+1 < len(loop); i++ {
+			area += loop[i].x*loop[i+1].y - loop[i+1].x*loop[i].y
+		}
+		return area
+	}
+	tests := []struct {
+		name string
+		mask [7]byte
+		wantAreas []int
+	}{
+		{
+			name: "counterclockwise exterior and clockwise hole",
+			mask: [7]byte{0, 0, 14, 10, 14, 0, 0},
+			wantAreas: []int{18, -2},
+		},
+		{
+			name: "diagonally touching cells remain separate",
+			mask: [7]byte{0, 8, 4, 0, 0, 0, 0},
+			wantAreas: []int{2, 2},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			loops := glyphMaskBoundaryLoops(tc.mask, 0, 7)
+			if len(loops) != len(tc.wantAreas) {
+				t.Fatalf("got %d boundary loops, want %d: %#v", len(loops), len(tc.wantAreas), loops)
+			}
+			areas := make([]int, 0, len(loops))
+			for _, loop := range loops {
+				if len(loop) < 4 || loop[0] != loop[len(loop)-1] {
+					t.Fatalf("boundary is not a closed loop: %#v", loop)
+				}
+				area := signedArea(loop)
+				if area == 0 {
+					t.Fatalf("boundary has zero signed area: %#v", loop)
+				}
+				areas = append(areas, area)
+			}
+			sort.Ints(areas)
+			want := append([]int(nil), tc.wantAreas...)
+			sort.Ints(want)
+			if !reflect.DeepEqual(areas, want) {
+				t.Fatalf("signed loop areas = %v, want %v", areas, want)
+			}
+		})
+	}
+}

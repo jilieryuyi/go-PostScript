@@ -18953,3 +18953,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Expanded the contour regression to iterate over every registered 5×7 glyph mask, verifying that all exposed edges are retained exactly once, every emitted loop is closed, and no shared interior edges remain.
 - This broadens coverage for disconnected components, counters, and diagonal-touch junctions in the compact glyph repertoire.
+
+
+## 2026-12-28 — Increment 4972: contour winding and diagonal-contact regressions
+
+- Added a synthetic 3×3 ring mask test. It requires the exterior contour to have positive signed area and the hole contour to have negative signed area, preserving non-zero winding semantics.
+- Added a diagonal-contact mask test requiring two independent closed one-cell contours, preventing a figure-eight/self-touching contour at a shared vertex.
+- Existing all-glyph edge-count coverage remains in place. gofmt, focused tests, full tests, and vet on this exact commit remain pending.

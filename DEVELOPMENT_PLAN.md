@@ -1,3 +1,11 @@
+## Increment 4972 — validate charpath contour winding and junction topology
+
+- [x] Add a synthetic ring-mask regression requiring a positive-area exterior loop and a negative-area hole loop.
+- [x] Add a diagonal-touch regression requiring two independent closed contours rather than a self-touching figure-eight.
+- [ ] Run focused graphics/render tests and the complete `go test ./... -json -timeout=300s` suite on this exact revision; run gofmt and go vet.
+- **Status: TOPOLOGY REGRESSIONS COMMITTED / EXECUTION PENDING.**
+- **Acceptance:** ring winding is exterior-positive / hole-negative; diagonal components remain separate; prior all-glyph exposed-edge checks continue to pass.
+
 ## Increment 4971 follow-up — complete glyph-mask topology coverage
 
 - [x] Expand boundary-loop regression coverage from the A sample to every registered 5×7 glyph mask, including disconnected/diagonal-touch cases.
