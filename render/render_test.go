@@ -10731,7 +10731,7 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 	for _, matrix := range []string{
 		"-0.0195 -0.011 0.0035 -0.0315 24.967500 29.900000 Tm",
 		"-0.0195 -0.011 0.0035 -0.0315 10.461000 16.063000 Tm",
-		"-0.019500 -0.011000 0.003500 -0.031500 -2.545500 8.726000 Tm",
+		"-0.0195 -0.011 0.0035 -0.0315 -2.545500 8.726000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
 			t.Errorf("PDF mixed widthshow missing glyph matrix %q: %s", matrix, pdf)
