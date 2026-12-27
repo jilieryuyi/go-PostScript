@@ -6561,7 +6561,7 @@ func TestRasterTypographicDashesAndQuotes(t *testing.T) {
 		code byte
 		mask [7]byte
 	}{
-		{"endash", '-', [7]byte{0, 0, 0, 0b11111, 0, 0, 0}},
+		{"endash", '-', [7]byte{0, 0, 0, 0b01110, 0, 0, 0}},
 		{"emdash", '-', [7]byte{0, 0, 0b11111, 0b11111, 0b11111, 0, 0}},
 		{"minus", '-', [7]byte{0, 0, 0, 0b11111, 0, 0, 0}},
 		{"quoteleft", '\'', [7]byte{0b00110, 0b00100, 0b01000}},

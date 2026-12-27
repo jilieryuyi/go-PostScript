@@ -243,7 +243,7 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 	case "Euro":
 		return [7]byte{0b01110, 0b10000, 0b11110, 0b11111, 0b11110, 0b10000, 0b01110}
 	case "endash":
-		return [7]byte{0, 0, 0, 0b11111, 0, 0, 0}
+		return [7]byte{0, 0, 0, 0b01110, 0, 0, 0}
 	case "emdash":
 		return [7]byte{0, 0, 0b11111, 0b11111, 0b11111, 0, 0}
 	case "minus":
