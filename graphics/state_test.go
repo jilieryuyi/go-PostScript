@@ -6953,3 +6953,46 @@ func TestZapfDingbatsAFMOnlyGlyphsRemainVectorTextWithoutRasterBitmap(t *testing
 		})
 	}
 }
+
+func TestShowPreservesUnknownEncodedGlyphForVectorBackends(t *testing.T) {
+	surface, err := raster.NewSurface(32, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.012, D: 0.012})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var encoding [256]string
+	encoding['A'] = "customGlyphWithoutUnicode"
+	if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(3, 7); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte{'A'}); err != nil {
+		t.Fatalf("Show must preserve an unknown encoded glyph for vector backends: %v", err)
+	}
+	operations := state.TextOperations()
+	if len(operations) != 1 {
+		t.Fatalf("text operation count = %d; want 1", len(operations))
+	}
+	if operations[0].Text != "A" || operations[0].Encoding['A'] != "customGlyphWithoutUnicode" || !operations[0].EncodingSet {
+		t.Fatalf("recorded text operation lost source encoding: %+v", operations[0])
+	}
+	position, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if position != (Point{X: 3, Y: 7}) {
+		t.Fatalf("unknown glyph advanced text position to %+v; want zero-advance (3,7)", position)
+	}
+	if got := surface.RGBA().RGBAAt(3, 7); got != (color.RGBA{}) {
+		t.Fatalf("unknown glyph unexpectedly painted raster pixels: %+v", got)
+	}
+}
