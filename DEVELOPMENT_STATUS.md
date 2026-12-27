@@ -6211,3 +6211,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The full-suite result covers the strengthened PDF serializer input boundary: private page records and independently copied image-resource arrays, with image sample payloads shared read-only.
 - No separate `go vet`, benchmark, or race-detector result was reported.
 - Next: inspect and strengthen existing regression assertions for repeated serialization, page/image metadata immutability, and unchanged image sample payload bytes; add only coverage that is currently missing.
+
+## 2026-12-28 — Increment 5071: strengthen PDF serialization immutability regression
+
+- Expanded the existing `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources` in `render/render_test.go`; no new test file was added.
+- The fixture now exercises both RGB+Alpha and Gray+Alpha image resources across multiple pages.
+- A deep snapshot covers page records, content buffers, image-resource records and RGB/Gray/Alpha sample bytes. `reflect.DeepEqual` assertions verify the caller-owned values remain unchanged after each serialization.
+- The regression now serializes the same input twice without a budget and once with an exact output budget, requiring deterministic byte-identical PDF output.
+- The test and plan updates are committed to `main`. This GitHub-only workflow cannot run Go commands, so focused tests and the full `go test ./... -json -timeout=300s` run remain pending; no pass is claimed for this revision.
