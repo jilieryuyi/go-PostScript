@@ -1,3 +1,11 @@
+## Increment 4980 — CLI raster pixel budget (2026-12-28)
+
+- Exposed the existing `render.Options.MaxPixels` safety control as `gops -max-pixels`, ensuring the command-line converter can constrain raster canvas allocation instead of relying only on the library default.
+- The flag applies to the shared render pipeline used by PNG, JPEG, SVG, and PDF; zero preserves the renderer's default cap and negative values are rejected during CLI preflight.
+- Added integration coverage using a 20×20 EPS render with a 100-pixel budget, asserting rejection occurs before an output file is created, plus a negative-limit validation case.
+- Updated the README CLI example and option description.
+- **Validation pending:** this GitHub editing environment cannot run Go commands or gofmt. Run focused CLI tests, `go test ./... -json -timeout=300s`, gofmt, and `go vet ./...` on this exact revision.
+
 ## Increment 4979 — bounded CLI input buffering (2026-12-28)
 
 - Exposed the render API's input-size safety concept at the command line with `-max-input-bytes`. The option applies consistently to file inputs and stdin; zero retains the existing unlimited default.
