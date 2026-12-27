@@ -11868,3 +11868,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Existing SVG text tests already exercise per-glyph AFM advances, ligature boundaries, ashow/widthshow positioning, transformed font matrices, and PDF ToUnicode multi-scalar/page-local mappings.
 - Next priority is the behavior of unknown font resources and unavailable metrics across raster, SVG, and PDF, with no fabricated widths or Unicode mappings.
 - **Status: VALIDATION RECORDED / IMPLEMENTATION OPEN.**
+
+## Increment 4963 — unknown-font metrics regression coverage (2026-12-27)
+
+- Added graphics tests for atomic rejection of `show`, `ashow`, and `widthshow` when the selected Symbol font has no known AFM metrics.
+- The tests require a stable `ErrUnsupportedFontMetrics`, unchanged text position, no recorded text operations, and no raster writes.
+- Added EPS-to-SVG/PDF integration tests requiring the same explicit diagnostic and no partial output for unsupported font metrics.
+- No source-font program or AFM data is bundled by this change; it deliberately does not fabricate widths or Unicode.
+- Exact-revision test execution remains pending.
+- **Status: TEST COVERAGE ADDED / VALIDATION PENDING.**
