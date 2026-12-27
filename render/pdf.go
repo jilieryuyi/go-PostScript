@@ -2245,6 +2245,20 @@ func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects 
 	if len(offsets) < 4 || len(output) == 0 || len(objects) != len(offsets)-1 {
 		return fmt.Errorf("invalid object table size (offsets=%d output=%d): %w", len(offsets), len(output), ErrInvalidOptions)
 	}
+	// The shared extent index is expected to be sorted by physical position
+	// and to contain exactly one entry for each xref object number. Validate
+	// that contract before using offsets as slice boundaries, so malformed
+	// precomputed extents fail closed instead of causing a panic.
+	for index, object := range objects {
+		if object.number <= 0 || object.number >= len(offsets) ||
+			object.offset <= 0 || object.offset >= len(output) ||
+			offsets[object.number] != object.offset {
+			return fmt.Errorf("invalid extent for object %d at offset %d: %w", object.number, object.offset, ErrInvalidOptions)
+		}
+		if index > 0 && objects[index-1].offset >= object.offset {
+			return fmt.Errorf("object extents are not strictly ordered at object %d offset %d: %w", object.number, object.offset, ErrInvalidOptions)
+		}
+	}
 	terminator := []byte("\nendobj\n")
 	for index, object := range objects {
 		end := len(output)
