@@ -1,3 +1,10 @@
+## Increment 4924 — consecutive UTF-16 glyph scalar regression coverage (2026-12-27)
+
+- Extended `graphics/encoding_test.go` to cover multiple adjacent UTF-16 surrogate pairs in a single Adobe `uni` glyph name, preserving scalar order across BMP/supplementary boundaries.
+- Asserted `GlyphNameUnicode` rejects multi-scalar sequences even when every surrogate pair is valid.
+- Added malformed sequences with unpaired low/high surrogates and invalid pair ordering.
+- **Validation pending:** the GitHub editing connection has no local Go runtime; gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain to be run on this exact revision.
+
 ## Increment 4892 — restore mixed clipping rules through grestore
 
 - [x] Add an EPS integration fixture that establishes an even-odd outer clip, adds a nonzero clip inside `gsave`, then executes `grestore`.
