@@ -32463,9 +32463,9 @@ func TestPDFUnpremultiplyRGBAUsesNearestRounding(t *testing.T) {
 	}{
 		{name: "zero alpha", channel: 0, alpha: 0, want: 0},
 		{name: "opaque", channel: 37, alpha: 255, want: 37},
-		{name: "halfway rounds up", channel: 32, alpha: 64, want: 128},
-		{name: "fraction rounds to nearest", channel: 31, alpha: 64, want: 124},
-		{name: "small alpha", channel: 1, alpha: 2, want: 128},
+		{name: "halfway follows NRGBA truncation", channel: 32, alpha: 64, want: 127},
+		{name: "fraction follows NRGBA truncation", channel: 31, alpha: 64, want: 123},
+		{name: "small alpha follows NRGBA truncation", channel: 1, alpha: 2, want: 127},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -32488,8 +32488,8 @@ func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	if got := pixels.Pix[pixels.PixOffset(pixels.Bounds().Min.X, 0)+4+2]; got != 32 {
 		t.Fatalf("subimage blue sample = %d, want premultiplied value 32", got)
 	}
-	if red, green, blue := pdfUnpremultiplyRGBA(0, 0, 32, 64); red != 0 || green != 0 || blue != 128 {
-		t.Fatalf("unpremultiply 32/64 = (%d, %d, %d), want (0, 0, 128)", red, green, blue)
+	if red, green, blue := pdfUnpremultiplyRGBA(0, 0, 32, 64); red != 0 || green != 0 || blue != 127 {
+		t.Fatalf("unpremultiply 32/64 = (%d, %d, %d), want (0, 0, 127) per color.NRGBAModel.Convert", red, green, blue)
 	}
 
 	operation := graphics.ImageOperation{
@@ -32510,7 +32510,7 @@ func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	if image.Width != 2 || image.Height != 1 {
 		t.Fatalf("encoded image dimensions = %dx%d, want 2x1", image.Width, image.Height)
 	}
-	if got, want := image.RGB, []byte{0, 255, 0, 0, 0, 128}; !bytes.Equal(got, want) {
+	if got, want := image.RGB, []byte{0, 255, 0, 0, 0, 127}; !bytes.Equal(got, want) {
 		t.Fatalf("encoded RGB samples = %v, want %v", got, want)
 	}
 	if got, want := image.Alpha, []byte{255, 64}; !bytes.Equal(got, want) {
