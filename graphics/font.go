@@ -317,6 +317,28 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0b00100, 0b01010, 0b01010, 0b10001, 0b10001, 0b11111, 0}
 	case "Omega":
 		return [7]byte{0b01110, 0b10001, 0b10001, 0b10001, 0b01010, 0b11011, 0}
+	case "Alpha":
+		return [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001}
+	case "Beta":
+		return [7]byte{0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110}
+	case "Gamma":
+		return [7]byte{0b11111, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000}
+	case "Theta":
+		return [7]byte{0b01110, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b01110}
+	case "Lambda":
+		return [7]byte{0b00100, 0b01010, 0b01010, 0b10001, 0b10001, 0b10001, 0b10001}
+	case "Xi":
+		return [7]byte{0b11111, 0b00100, 0b00100, 0b01110, 0b00100, 0b00100, 0b11111}
+	case "Pi":
+		return [7]byte{0b11111, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001}
+	case "Sigma":
+		return [7]byte{0b11111, 0b10000, 0b01000, 0b00100, 0b01000, 0b10000, 0b11111}
+	case "Upsilon":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100}
+	case "Phi":
+		return [7]byte{0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100}
+	case "Psi":
+		return [7]byte{0b10101, 0b10101, 0b10101, 0b01110, 0b00100, 0b00100, 0b00100}
 	case "mu":
 		return [7]byte{0, 0, 0b10001, 0b10001, 0b10011, 0b11101, 0b10000}
 	case "alpha":
