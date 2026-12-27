@@ -11563,3 +11563,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Removed the unused local `findPDFToken` closure at the reported location in `validatePDFResourceObjectTypes`. It had no call sites; active token/dictionary validation helpers remain unchanged.
 - The reported compiler error is addressed in source. Go compilation and tests have not been run from the GitHub editing environment; local validation remains pending.
+
+
+## Increment 4817 — malformed nested-resource fixture corrected
+
+- The failing regression fixture omitted the closing >> for its /Custom dictionary. Consequently, the supposed page-level /Resources key was still nested, and the validator correctly reported zero top-level /Resources keys.
+- Added the missing dictionary close in the test fixture. No production parser behavior was weakened or changed.
+- Go test execution remains pending in a Go-enabled environment.
