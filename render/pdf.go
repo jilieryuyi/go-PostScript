@@ -3946,7 +3946,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			return nil, err
 		}
 	}
-	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
+	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 || maxOutputBytes < 0 {
 		return nil, ErrInvalidOptions
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
