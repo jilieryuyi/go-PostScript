@@ -1921,22 +1921,26 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			_, validKey := decodePDFName(body[keyStart:keyEnd])
 			return validKey
 		}
-		// A scalar/name/reference value must end at the next dictionary key
-		// or the dictionary close. Without this boundary check, malformed
-		// extra operands (for example, "/Type /Font true") can be accepted
-		// after an otherwise matching prefix.
-		if position >= len(body) || !isPDFDelimiter(body[position]) {
-			return false
-		}
-		// PDF name tokens may be followed by any delimiter character, not
-		// only another dictionary key or ">>". A slash is special here:
-		// it starts the next name and must not be accepted on its own.
-		if body[position] != '/' {
+		// A scalar/name/reference value must be followed by the next
+		// dictionary key or the dictionary close. Merely seeing whitespace
+		// or another delimiter is insufficient: otherwise "/Type /Font true"
+		// is accepted as a valid /Type entry with an ignored extra operand.
+		next := skipPDFTrivia(body, lastValueEnd, len(body))
+		if next >= len(body) || next+1 < len(body) && body[next] == '>' && body[next+1] == '>' {
 			return true
 		}
-		// A slash alone is not a valid dictionary key. Require a complete,
-		// non-empty PDF name token so malformed "/ " cannot terminate a value.
-		keyStart := position + 1
+		// Keep compatibility with the writer's historical brace delimiters,
+		// but still require a real following key or dictionary close.
+		if body[next] == '{' || body[next] == '}' {
+			next = skipPDFTrivia(body, next+1, len(body))
+			if next >= len(body) || next+1 < len(body) && body[next] == '>' && body[next+1] == '>' {
+				return true
+			}
+		}
+		if body[next] != '/' {
+			return false
+		}
+		keyStart := next + 1
 		keyEnd := keyStart
 		for keyEnd < len(body) && !isPDFDelimiter(body[keyEnd]) {
 			keyEnd++
