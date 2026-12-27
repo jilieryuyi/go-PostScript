@@ -12615,6 +12615,10 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(commentSeparatedReferences, []byte("2 0 obj")),
 		bytes.Index(commentSeparatedReferences, []byte("3 0 obj")),
 	}
+	escapedCRLFContinuation := []byte("1 0 obj\n<< /Note (continued \\\r\n2 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	escapedCRLFOffsets := []int{0, bytes.Index(escapedCRLFContinuation, []byte("1 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("2 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("3 0 obj"))}
+	danglingLiteralEscape := []byte("1 0 obj\n<< /Note (dangling \\") 
+	danglingLiteralOffsets := []int{0, bytes.Index(danglingLiteralEscape, []byte("1 0 obj"))}
 	escapedLiteralSeparator := []byte("1 0 obj\n<< /Noise 9 (escaped \\(nested\\) 0 R) 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	escapedLiteralOffsets := []int{
 		0,
@@ -12707,6 +12711,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "shared and cyclic references remain reachable", output: cyclicReferences, offsets: cyclicReferenceOffsets},
 		{name: "many duplicate references remain reachable", output: repeatedReferences, offsets: repeatedReferenceOffsets},
 		{name: "comments remain valid whitespace between reference operands", output: commentSeparatedReferences, offsets: commentSeparatedOffsets},
+		{name: "escaped CRLF continuation remains inside literal string", output: escapedCRLFContinuation, offsets: escapedCRLFOffsets},
+		{name: "dangling literal-string escape is rejected", output: danglingLiteralEscape, offsets: danglingLiteralOffsets, wantErr: true},
 		{name: "escaped nested literal strings cannot synthesize references", output: escapedLiteralSeparator, offsets: escapedLiteralOffsets},
 		{name: "hex strings cannot synthesize references", output: hexStringSeparator, offsets: hexStringOffsets},
 		{name: "array boundaries cannot synthesize references", output: arrayBoundarySeparator, offsets: arrayBoundaryOffsets},
