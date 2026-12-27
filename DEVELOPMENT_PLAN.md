@@ -32234,3 +32234,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused TestValidatePDFResourceObjectTypes, gofmt, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go execution is available in the GitHub editing environment; tests and formatting are not claimed as run.
 - **Rationale:** The stream scanner checked only the left token boundary. A longer bare token beginning with `stream` could therefore be treated as a stream introducer if followed by a line ending. Slash-delimited names also need to remain distinct from the keyword. The scanner now enforces both sides of the keyword boundary.
+
+
+## Increment 4834 — remove unused PDF resource parser local
+
+- [x] Remove the obsolete `key` byte-slice declaration from `parseResourceDictionary`; category lookup now uses `findPDFDictionaryValueStart` directly.
+- [x] Address the compiler diagnostic reported by the user at `render/pdf.go:1626` (`declared and not used: key`).
+- [ ] Re-run `go test ./... -json -timeout=300s` and continue fixing any subsequent compiler or test failures.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The reported compile error is directly addressed, but this environment cannot execute Go tests and does not claim the full build now passes.
