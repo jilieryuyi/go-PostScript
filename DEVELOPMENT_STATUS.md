@@ -1,3 +1,10 @@
+## Increment 4924 — consecutive UTF-16 glyph-name regression coverage
+
+- Added table-driven coverage for adjacent supplementary Unicode scalars encoded as consecutive UTF-16 surrogate pairs.
+- Verified scalar decoding preserves pair order, while the single-scalar API rejects multi-scalar names.
+- Added malformed pair-order and unpaired-surrogate cases.
+- **Validation: pending on this exact revision.** No local Go toolchain is available through the GitHub editing connection; gofmt, focused tests, full tests, and vet have not been run.
+
 ## Increment 4892 — restore mixed clipping rules through grestore
 
 - [x] Add an EPS integration fixture that establishes an even-odd outer clip, adds a nonzero clip inside `gsave`, then executes `grestore`.
