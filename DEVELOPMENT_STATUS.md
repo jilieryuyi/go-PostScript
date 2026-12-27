@@ -5697,3 +5697,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Supported combining marks are painted over the base bitmap instead of rendering the generic `?` placeholder; original glyph names and advances remain unchanged for SVG/PDF and text positioning.
 - Added a regression requiring the decomposed A+acute bitmap to differ from plain A and from the question-mark fallback, while preserving A's advance.
 - **Status: IMPLEMENTATION COMMITTED / VALIDATION PENDING.** Exact-revision gofmt, focused tests, full suite, and vet have not been run in this GitHub-only editing session.
+
+## Increment 4958 — combining-mark resolver regression coverage
+
+- Expanded table-driven graphics tests to cover 13 supported combining marks and unsupported-mark behavior.
+- Tests assert the decomposed glyph name retains its ASCII base bitmap and receives the exact combining mask.
+- **Status: TEST COMMITTED / EXECUTION PENDING.** No test pass is claimed for this revision.
