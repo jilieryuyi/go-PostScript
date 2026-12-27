@@ -5471,3 +5471,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run gofmt, focused Reader tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4913 main revision. That result does not validate these changes; the connected GitHub editing environment cannot execute Go tooling.
 - **Rationale:** Reader wrappers previously buffered the entire input before the byte-slice API rejected malformed selectors, invalid JPEG quality, or nil callbacks. Early validation avoids needless I/O and buffering, especially for large or slow sources, while retaining the same error types and precedence.
+
+
+## Increment 4914 — PDF ToUnicode CMap regression coverage
+
+- [x] Add direct coverage for CMap chunking at the PDF 100-entry `beginbfchar` limit using 101 valid source-code mappings.
+- [x] Verify supplementary-plane characters are emitted as UTF-16BE surrogate pairs.
+- [x] Verify multi-scalar glyph mappings (for example, `ffi`) are emitted as a single source-code destination sequence.
+- [x] Verify empty and invalid Unicode destinations are omitted and source codes remain sorted.
+- [ ] Run gofmt, focused CMap tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4914 revision; that result does not validate this added test. Go tooling is unavailable in the connected GitHub editing environment.
+- **Rationale:** The PDF writer builds ToUnicode CMaps from one-byte source codes and Unicode sequences. Chunk boundaries, supplementary-plane UTF-16 encoding, and malformed destination filtering are important interoperability edges that need explicit regression coverage.
