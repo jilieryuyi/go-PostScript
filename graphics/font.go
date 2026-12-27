@@ -889,16 +889,25 @@ func glyphNameAdvance(fontName, glyphName string) float64 {
 	// glyph's AFM width, not zero and not the generic '?' fallback width.
 	if sequence, ok := GlyphNameUnicodeSequenceForFont(fontName, glyphName); ok && len(sequence) > 1 {
 		base := sequence[0]
-		if base >= 32 && base <= 126 {
-			combiningTail := true
-			for _, scalar := range sequence[1:] {
-				if !unicode.Is(unicode.Categories["M"], scalar) {
-					combiningTail = false
-					break
-				}
+		combiningTail := true
+		for _, scalar := range sequence[1:] {
+			if !unicode.Is(unicode.Categories["M"], scalar) {
+				combiningTail = false
+				break
 			}
-			if combiningTail {
+		}
+		if combiningTail {
+			if base >= 32 && base <= 126 {
 				return glyphAdvance(fontName, byte(base))
+			}
+			// Core 14 AFM data stores common precomposed Latin bases under
+			// Adobe glyph names (for example Aacute), while a decomposed
+			// uniXXXXYYYY name carries only Unicode scalars. Resolve that
+			// scalar back through the existing accent-to-base metric table.
+			for accentName, code := range latinAccentMetricCodes {
+				if scalar, ok := GlyphNameUnicodeForFont(fontName, accentName); ok && scalar == base {
+					return glyphAdvance(fontName, code)
+				}
 			}
 		}
 	}
