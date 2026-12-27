@@ -19174,3 +19174,15 @@ The initial inventory note overstated the object package production-file count. 
 - Added a table-driven test covering dimension mismatches, alpha mismatches, traversal to a later exact collision candidate, missing canonical image objects, and canonical image entries with no soft-mask object number.
 - The new test exercises `findPDFSoftMaskResourceObjectContext` and distinguishes invalid index state from ordinary nonmatching candidates.
 - Exact-revision Go test validation is pending; no local Go execution is available through the GitHub editing connection.
+
+
+## Increment 5095 validation
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after the soft-mask index regression was added to main.
+- Increment 5095 is recorded as completed based on this owner-reported full-suite result.
+
+## Increment 5096 — PDF resource-index cancellation preflight
+
+- Added cancellation preflight checks to image-object, soft-mask-object, and soft-mask-reference lookup helpers.
+- Added tests proving pre-canceled contexts are returned even when dimensions mismatch or candidate indexes are empty, cases that otherwise avoid the chunked byte-comparison cancellation checks.
+- Validation on the exact new revision is pending; this GitHub editing connection did not execute Go tests.
