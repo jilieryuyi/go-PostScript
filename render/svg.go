@@ -1107,7 +1107,7 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 		if !ok {
 			return nil, false
 		}
-		sequence, ok := graphics.GlyphNameUnicodeSequence(name)
+		sequence, ok := graphics.GlyphNameUnicodeSequenceForFont(operation.FontName, name)
 		if !ok {
 			return nil, false
 		}
@@ -1150,7 +1150,7 @@ func svgTextFromEncoding(operation graphics.TextOperation) (string, bool) {
 		if name == "" {
 			return "", false
 		}
-		sequence, ok := graphics.GlyphNameUnicodeSequence(name)
+		sequence, ok := graphics.GlyphNameUnicodeSequenceForFont(operation.FontName, name)
 		if !ok {
 			return "", false
 		}
