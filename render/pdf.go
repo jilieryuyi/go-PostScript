@@ -3375,7 +3375,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	if err := validatePDFObjectReferencesWithExtents(output.Bytes(), offsets, xrefOffset, objectExtents); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
-	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
+	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
@@ -3825,7 +3825,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
-	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, pdfPageResources, xrefOffset); err != nil {
+	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, pdfPageResources, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
