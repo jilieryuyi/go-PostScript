@@ -886,20 +886,21 @@ func (s *State) Show(data []byte) error {
 		}
 		_, hasUnicodeSequence := GlyphNameUnicodeSequenceForFont(fontName, glyphName)
 		glyphAdvance := glyphNameAdvance(fontName, glyphName)
-		if glyphAdvance <= 0 {
+		if glyphAdvance <= 0 && !hasUnicodeSequence {
+			// An unmapped glyph with no AFM width is not decodable.
+			// Preserve its original byte for PDF, but do not invent
+			// either a Unicode value or a text advance.
 			flushOrdinary()
-			if hasUnicodeSequence {
-				// A Unicode-mapped glyph can legitimately have zero AFM
-				// advance (for example, a combining mark). Keep it as a
-				// vector text event without sending it through the bitmap
-				// rasterizer, which requires a positive glyph width.
-				runs = append(runs, textRun{data: []byte{code}})
-			} else {
-				// An unmapped glyph with no AFM width is not decodable.
-				// Preserve its original byte for PDF, but do not invent
-				// either a Unicode value or a text advance.
-				runs = append(runs, textRun{data: []byte{code}})
-			}
+			runs = append(runs, textRun{data: []byte{code}})
+			continue
+		}
+		if glyphAdvance <= 0 {
+			// A Unicode-mapped glyph can legitimately have zero AFM
+			// advance (for example, a combining mark). Keep it as a
+			// vector text event without sending it through the bitmap
+			// rasterizer, which requires a positive glyph width.
+			flushOrdinary()
+			runs = append(runs, textRun{data: []byte{code}})
 			continue
 		}
 		advance, err := s.font.StringWidth([]byte{code})
