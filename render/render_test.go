@@ -16920,6 +16920,16 @@ func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 	if want := pdfImageResourceDigest(2, 2, rgb, alpha); got != want {
 		t.Fatalf("streamed pixel digest = %x; serialized sample digest = %x", got, want)
 	}
+	combinedDigest, combinedHasAlpha, alphaDigest, err := pdfImagePixelsDigestsContext(nil, pixels, graphics.ImageColorSpaceRGB)
+	if err != nil {
+		t.Fatalf("compute combined PDF image digests: %v", err)
+	}
+	if combinedDigest != got || !combinedHasAlpha {
+		t.Fatalf("combined image digest = %x (has alpha %t), want %x (has alpha true)", combinedDigest, combinedHasAlpha, got)
+	}
+	if want := sha256.Sum256(alpha); alphaDigest != want {
+		t.Fatalf("combined alpha digest = %x; serialized alpha digest = %x", alphaDigest, want)
+	}
 }
 
 
