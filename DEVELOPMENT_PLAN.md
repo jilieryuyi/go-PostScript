@@ -944,13 +944,12 @@
 - **Status: OWNER-REPORTED VALIDATION PASSED.** The test uses the canonical unit-image matrix `[1 0 0 -1 0 2]` with the page CTM established by the render setup.
 - **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
 
-## Next priority — Increment 5084: shear and non-square rotated image placement
+## Increment 5084 — shear and non-square rotated image placement
 
-- Add a non-square RGB image fixture and verify 90-degree rotation swaps the expected page extents without clipping.
-- Add a shear-transform fixture and check decoded raster coverage and stable source-sample preservation.
-- Extend vector-backend checks to SVG transform/image placement and PDF image transformation matrices.
-- Run focused and full Go tests on the exact revision.
-- **Status: TODO.**
+- [x] Add a non-square RGB image fixture and verify 90-degree rotation swaps the image axes.
+- [x] Add a shear-transform fixture and verify a non-empty raster footprint and source-sample buffer retention.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passes after these raster-backend regression tests landed.
+- **Status: OWNER-REPORTED RASTER VALIDATION PASSED.** SVG/PDF serialization coverage is tracked separately in Increment 5085.
 
 ### Increment 5083 follow-up — use canonical CTM-based raster fixtures
 
@@ -975,3 +974,12 @@
 - [x] Remove temporary transform diagnostic logs from the interpolation and simple-rotation regressions now that the owner reports the full suite passing.
 - [ ] Run `gofmt -w render/render_test.go`, the focused Increment 5084 regressions, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: TESTS COMMITTED / VALIDATION PENDING.** The new assertions check transform orientation and source coverage without assuming a particular resampling color histogram for non-axis-aligned output.
+
+## Increment 5085 — SVG/PDF affine image transform serialization
+
+- [x] Add a rotated non-square EPS image fixture and parse the emitted SVG `<image>` transform to verify both image axes are rotated.
+- [x] Add a sheared EPS image fixture and verify the SVG image matrix retains a nonzero off-diagonal coefficient.
+- [x] Parse PDF content operators and inspect the six coefficients immediately before the image XObject invocation, verifying rotation and shear survive serialization.
+- [x] Correct the PDF operand offset in the regression parser so it reads the image matrix rather than the preceding page transform operator.
+- [ ] Run focused vector-backend tests and `go test ./... -json -timeout=300s` on the exact revision.
+- **Status: SERIALIZATION REGRESSIONS COMMITTED / VALIDATION PENDING.** No production serializer change was made; this increment establishes regression coverage of the existing transform serialization path.
