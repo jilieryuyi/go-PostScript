@@ -4132,6 +4132,32 @@ func pdfOutputWriteError(output pdfOutputWriter) error {
 	return nil
 }
 
+const pdfStreamLengthFieldWidth = 20
+
+// patchPDFStreamLength writes a zero-padded decimal /Length field in place.
+// A stack-backed strconv buffer avoids allocating both a repeated-zero string
+// and a formatted decimal string for every compressed PDF stream.
+func patchPDFStreamLength(output pdfOutputWriter, lengthOffset, compressedLength int) error {
+	if output == nil || lengthOffset < 0 || compressedLength < 0 {
+		return ErrInvalidOptions
+	}
+	end := lengthOffset + pdfStreamLengthFieldWidth
+	if end < lengthOffset || end > len(output.Bytes()) {
+		return ErrInvalidOptions
+	}
+	var digits [pdfStreamLengthFieldWidth]byte
+	encoded := strconv.AppendInt(digits[:0], int64(compressedLength), 10)
+	if len(encoded) > pdfStreamLengthFieldWidth {
+		return ErrInvalidOptions
+	}
+	field := output.Bytes()[lengthOffset:end]
+	for index := range field {
+		field[index] = '0'
+	}
+	copy(field[pdfStreamLengthFieldWidth-len(encoded):], encoded)
+	return nil
+}
+
 func writeCompressedPDFStreamObjectFromWriter(output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
 	return writeCompressedPDFStreamObjectFromWriterContext(nil, output, offsets, number, dictionaryPrefix, dictionarySuffix, writeSamples)
 }
@@ -4150,7 +4176,7 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	fmt.Fprintf(output, "%d 0 obj\n", number)
 	output.WriteString(dictionaryPrefix)
 	lengthOffset := output.Len()
-	output.WriteString(strings.Repeat("0", lengthWidth))
+	output.WriteString("00000000000000000000")
 	output.WriteString(dictionarySuffix)
 	output.WriteString("\nstream\n")
 	if err := pdfOutputWriteError(output); err != nil { return err }
@@ -4175,11 +4201,9 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 		}
 	}
 	compressedLength := output.Len() - streamOffset
-	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
-	if len(lengthText) != lengthWidth {
-		return ErrInvalidOptions
+	if err := patchPDFStreamLength(output, lengthOffset, compressedLength); err != nil {
+		return err
 	}
-	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
 	output.WriteString("\nendstream\nendobj\n")
 	return pdfOutputWriteError(output)
 }
@@ -4274,7 +4298,7 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutput
 	fmt.Fprintf(output, "%d 0 obj\n", number)
 	output.WriteString(dictionaryPrefix)
 	lengthOffset := output.Len()
-	output.WriteString(strings.Repeat("0", lengthWidth))
+	output.WriteString("00000000000000000000")
 	output.WriteString(dictionarySuffix)
 	output.WriteString("\nstream\n")
 	streamOffset := output.Len()
@@ -4305,11 +4329,9 @@ func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutput
 		}
 	}
 	compressedLength := output.Len() - streamOffset
-	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
-	if len(lengthText) != lengthWidth {
-		return ErrInvalidOptions
+	if err := patchPDFStreamLength(output, lengthOffset, compressedLength); err != nil {
+		return err
 	}
-	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
 	output.WriteString("\nendstream\nendobj\n")
 	return pdfOutputWriteError(output)
 }

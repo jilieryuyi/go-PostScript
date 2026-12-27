@@ -6177,3 +6177,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Each page content buffer is cleared after its bytes are copied into the output buffer.
 - After resource-object type validation, canonical image payload and page-resource tables are cleared before cross-reference emission.
 - Exact-revision validation for Increment 5067 remains pending.
+
+
+## 2026-12-28 — Increment 5068: allocation-free PDF stream length patching
+
+- The user's full-suite pass report applies to baseline HEAD `c92fc817b96e844c6710177bd3de7839a3244264`.
+- Both compressed PDF stream writers now use a shared in-place fixed-width decimal patcher backed by a stack array and `strconv.AppendInt`; repeated-zero and formatted-decimal temporary strings are removed from the per-stream path.
+- The existing fixed-width PDF `/Length` representation and stream bytes remain unchanged.
+- Added tests for representative lengths, bounds errors, negative values, and preservation of surrounding bytes.
+- Exact-revision validation for Increment 5068 remains pending.

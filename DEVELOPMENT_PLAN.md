@@ -777,3 +777,13 @@
 - [x] Preserve image/font/soft-mask serialization and post-write validation ordering.
 - [ ] Run focused PDF rendering tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5068 — allocation-free PDF stream length patching
+
+- [x] Replace per-stream `strings.Repeat` placeholder allocation with a fixed-width literal.
+- [x] Patch compressed stream lengths using stack-backed `strconv.AppendInt` and in-place zero padding, avoiding per-stream formatted-string allocations.
+- [x] Apply the same helper to writer-based and byte-slice compressed PDF streams.
+- [x] Add regression coverage for zero, small, and large lengths plus invalid offsets/values and adjacent-byte preservation.
+- [ ] Run focused stream writer tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**

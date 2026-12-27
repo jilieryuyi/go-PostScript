@@ -33198,3 +33198,45 @@ func TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
 		t.Fatalf("missing indexed mask object = (found %v, err %v), want an error", found, err)
 	}
 }
+
+
+// TestPatchPDFStreamLength writes fixed-width decimal lengths without changing
+// adjacent PDF dictionary or stream bytes.
+func TestPatchPDFStreamLength(t *testing.T) {
+	for _, test := range []struct {
+		length int
+		want   string
+	}{
+		{length: 0, want: "00000000000000000000"},
+		{length: 7, want: "00000000000000000007"},
+		{length: 123456, want: "00000000000000123456"},
+	} {
+		buffer := &pdfOutputBuffer{}
+		_, _ = buffer.WriteString("prefix")
+		_, _ = buffer.WriteString("00000000000000000000")
+		_, _ = buffer.WriteString("suffix")
+		if err := patchPDFStreamLength(buffer, len("prefix"), test.length); err != nil {
+			t.Fatalf("patch length %d: %v", test.length, err)
+		}
+		got := string(buffer.Bytes()[len("prefix") : len("prefix")+pdfStreamLengthFieldWidth])
+		if got != test.want {
+			t.Errorf("patch length %d = %q, want %q", test.length, got, test.want)
+		}
+		if got := string(buffer.Bytes()[:len("prefix")]); got != "prefix" {
+			t.Errorf("prefix changed: %q", got)
+		}
+		if got := string(buffer.Bytes()[len("prefix")+pdfStreamLengthFieldWidth:]); got != "suffix" {
+			t.Errorf("suffix changed: %q", got)
+		}
+	}
+	buffer := &pdfOutputBuffer{}
+	if err := patchPDFStreamLength(buffer, 0, 1); err == nil {
+		t.Fatal("expected out-of-range patch to fail")
+	}
+	if err := patchPDFStreamLength(buffer, -1, 1); err == nil {
+		t.Fatal("expected negative offset to fail")
+	}
+	if err := patchPDFStreamLength(buffer, 0, -1); err == nil {
+		t.Fatal("expected negative length to fail")
+	}
+}
