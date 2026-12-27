@@ -2757,13 +2757,16 @@ func TestCharPathBuildsGlyphContoursAndAdvancesText(t *testing.T) {
 		t.Fatal("charpath did not append glyph contours")
 	}
 	closed := 0
-	for _, subpath := range path {
-		if subpath.Closed && len(subpath.Points) == 5 && len(subpath.Segments) == 4 {
-			closed++
+	for _, subpath := range path[1:] {
+		if !subpath.Closed || len(subpath.Points) < 5 ||
+			len(subpath.Segments) != len(subpath.Points)-1 ||
+			subpath.Points[0] != subpath.Points[len(subpath.Points)-1] {
+			continue
 		}
+		closed++
 	}
 	if closed == 0 {
-		t.Fatal("charpath produced no closed bitmap-cell contours")
+		t.Fatal("charpath produced no closed glyph boundary contours")
 	}
 	position, err := state.TextPosition()
 	if err != nil {
@@ -7632,9 +7635,12 @@ func TestCharPathSupportsZeroAdvanceCombiningMarks(t *testing.T) {
 func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 	for glyph, mask := range rasterGlyph5x7 {
 		t.Run(string(glyph), func(t *testing.T) {
+			if mask == ([7]byte{}) {
+				t.Skip("blank glyph has no boundary")
+			}
 			loops := glyphMaskBoundaryLoops(mask, 0, 7)
 			if len(loops) == 0 {
-				t.Fatal("glyph produced no closed boundary loops")
+				t.Fatal("nonblank glyph produced no closed boundary loops")
 			}
 			inkCells, exposedEdges, sharedCellAdjacencies := 0, 0, 0
 			for row := 0; row < 7; row++ {
