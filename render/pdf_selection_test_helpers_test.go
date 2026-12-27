@@ -64,3 +64,43 @@ func TestParsePDFReferenceIntegerToken(t *testing.T) {
 		})
 	}
 }
+
+func TestPDFObjectExtentsSortsPhysicalOffsetsAndRejectsInvalidTables(t *testing.T) {
+	objects, err := pdfObjectExtents([]int{0, 90, 30, 60}, 100)
+	if err != nil {
+		t.Fatalf("pdfObjectExtents returned error: %v", err)
+	}
+	want := []pdfObjectExtent{
+		{number: 2, offset: 30},
+		{number: 3, offset: 60},
+		{number: 1, offset: 90},
+	}
+	if len(objects) != len(want) {
+		t.Fatalf("got %d extents, want %d", len(objects), len(want))
+	}
+	for index := range want {
+		if objects[index] != want[index] {
+			t.Fatalf("extent %d = %+v, want %+v", index, objects[index], want[index])
+		}
+	}
+
+	tests := []struct {
+		name string
+		offsets []int
+		limit int
+	}{
+		{name: "too few objects", offsets: []int{0, 10, 20}, limit: 100},
+		{name: "zero offset", offsets: []int{0, 0, 20, 30}, limit: 100},
+		{name: "negative offset", offsets: []int{0, -1, 20, 30}, limit: 100},
+		{name: "offset at limit", offsets: []int{0, 10, 20, 100}, limit: 100},
+		{name: "duplicate offsets", offsets: []int{0, 10, 10, 30}, limit: 100},
+		{name: "nonpositive limit", offsets: []int{0, 10, 20, 30}, limit: 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := pdfObjectExtents(test.offsets, test.limit); err == nil {
+				t.Fatalf("pdfObjectExtents(%v, %d) succeeded, want error", test.offsets, test.limit)
+			}
+		})
+	}
+}
