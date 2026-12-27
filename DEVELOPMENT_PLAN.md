@@ -1,3 +1,11 @@
+## Increment 4939 — preserve zero-advance Unicode glyphs
+
+- [x] Distinguish Unicode-mapped glyphs with zero AFM advance from unmapped glyphs with unavailable metrics in `graphics.State.Show`.
+- [x] Keep zero-advance mapped glyphs as vector text events without passing them to the bitmap rasterizer, which requires positive glyph widths.
+- [x] Add EPS-to-SVG/PDF integration coverage for `/uni0301`, requiring the combining mark to remain extractable and the PDF ToUnicode entry to map the original byte to U+0301.
+- [ ] Run focused render/graphics tests and full `go test ./... -json -timeout=300s` on this exact revision; run `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 4938 — diagnose mixed-run ToUnicode regression failures
 
 - [x] Compare the reported `xshow`, `yshow`, and `xyshow` PDF output with the current regression assertions.
