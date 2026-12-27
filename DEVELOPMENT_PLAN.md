@@ -1,9 +1,9 @@
 ## Increment 5046 — exhaustively verify PDF alpha conversion parity
 
-- [x] Add an exhaustive regression over all 256 channel values and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
-- [x] Cover zero-alpha, opaque, valid premultiplied, and out-of-range channel/alpha combinations in one deterministic 65,536-case test.
+- [x] Add an exhaustive regression over all 256 values of each RGB channel and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
+- [x] Use independent odd-multiplier permutations for green and blue so RGB channels vary independently across all 65,536 alpha/channel combinations; include zero-alpha, opaque, premultiplied, and out-of-range samples.
 - [ ] Run the focused exhaustive test and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: EXHAUSTIVE REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding implementation revision was reported by the user to pass the full test suite; this newly added test has not yet been run.
+- **Status: EXHAUSTIVE INDEPENDENT-CHANNEL REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding implementation revision was reported by the user to pass the full test suite; the strengthened test has not yet been run.
 
 ## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
 
