@@ -6107,3 +6107,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Hardened the Context-aware PDF font ToUnicode digest loop against overflow in the chunk-end calculation by comparing the remaining payload length before adding the chunk size.
 - Added focused regression coverage for SHA-256 of an empty payload with nil and active contexts, plus pre-canceled empty-payload behavior.
 - Exact-revision formatting, focused tests, full test suite, and vet are pending. The user's reported full-suite pass on earlier revisions is not attributed to this change.
+
+ 
+## 2026-12-28 — Increment 5062: overflow-safe PDF resource chunking
+
+- Unified chunk-end arithmetic for PDF resource hashing and equality comparison so the final chunk is bounded by remaining length before any offset addition.
+- Updated the older PDF byte comparator to advance using the computed end offset, preventing fixed-step offset overflow.
+- Added allocation-free arithmetic tests for boundary cases near the maximum representable int.
+- Exact-revision Go test execution remains pending; the user's full-suite pass report applies to HEAD before this increment.

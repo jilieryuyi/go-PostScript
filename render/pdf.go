@@ -299,6 +299,13 @@ type pdfSoftMaskReference struct {
 
 const pdfResourceCompareChunkSize = 32 * 1024
 
+func pdfResourceCompareChunkEnd(offset, total int) int {
+	if remaining := total - offset; remaining > pdfResourceCompareChunkSize {
+		return offset + pdfResourceCompareChunkSize
+	}
+	return total
+}
+
 func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -312,10 +319,7 @@ func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, er
 				return [32]byte{}, err
 			}
 		}
-		end := len(payload)
-		if remaining := len(payload) - offset; remaining > pdfResourceCompareChunkSize {
-			end = offset + pdfResourceCompareChunkSize
-		}
+		end := pdfResourceCompareChunkEnd(offset, len(payload))
 		_, _ = hasher.Write(payload[offset:end])
 		offset = end
 	}
@@ -339,10 +343,7 @@ func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool
 				return false, err
 			}
 		}
-		end := offset + pdfResourceCompareChunkSize
-		if end > len(left) {
-			end = len(left)
-		}
+		end := pdfResourceCompareChunkEnd(offset, len(left))
 		if !bytes.Equal(left[offset:end], right[offset:end]) {
 			return false, nil
 		}
@@ -1486,17 +1487,18 @@ func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error)
 		return false, nil
 	}
 	const chunkSize = 32 * 1024
-	for offset := 0; offset < len(left); offset += chunkSize {
+	for offset := 0; offset < len(left); {
 		if err := ctx.Err(); err != nil {
 			return false, err
 		}
 		end := offset + chunkSize
-		if end > len(left) {
+		if remaining := len(left) - offset; remaining <= chunkSize {
 			end = len(left)
 		}
 		if !bytes.Equal(left[offset:end], right[offset:end]) {
 			return false, nil
 		}
+		offset = end
 	}
 	if err := ctx.Err(); err != nil {
 		return false, err

@@ -695,3 +695,12 @@
 - [ ] Run gofmt, focused PDF resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 - **Scope:** PDF font ToUnicode resource digest robustness; digest bytes and resource-sharing semantics are unchanged.
+
+## Increment 5062 — make PDF resource comparison chunk boundaries overflow-safe
+
+- [x] Centralize 32 KiB resource chunk-end calculation in `pdfResourceCompareChunkEnd`, using remaining length before addition.
+- [x] Apply the safe boundary calculation to cancellable PDF font-digest and resource-payload comparisons.
+- [x] Change the PDF byte-comparison loop to advance by the computed end offset rather than incrementing the offset by a fixed chunk size.
+- [x] Add arithmetic boundary tests covering empty, short, exact, multiple-chunk, and near-`MaxInt` ranges without allocating huge buffers.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**

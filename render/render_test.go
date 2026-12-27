@@ -29810,6 +29810,29 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 // TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
 // cross-page image and soft-mask digest indexes compare full payloads even
 // after multiple distinct resources occupy the same digest collision bucket.
+func TestPDFResourceCompareChunkEndAvoidsIntegerOverflow(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	for _, tt := range []struct {
+		name   string
+		offset int
+		total  int
+		want   int
+	}{
+		{name: "empty", offset: 0, total: 0, want: 0},
+		{name: "short final chunk", offset: 10, total: 20, want: 20},
+		{name: "exact chunk", offset: 0, total: pdfResourceCompareChunkSize, want: pdfResourceCompareChunkSize},
+		{name: "multiple chunks", offset: 0, total: 2 * pdfResourceCompareChunkSize, want: pdfResourceCompareChunkSize},
+		{name: "near max int", offset: maxInt - 8, total: maxInt, want: maxInt},
+		{name: "max int chunk", offset: maxInt - pdfResourceCompareChunkSize, total: maxInt, want: maxInt},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := pdfResourceCompareChunkEnd(tt.offset, tt.total); got != tt.want {
+				t.Fatalf("pdfResourceCompareChunkEnd(%d, %d) = %d, want %d", tt.offset, tt.total, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestPDFResourceDigestContextObservesCancellation(t *testing.T) {
 	payload := bytes.Repeat([]byte{0x6d}, 3*pdfResourceCompareChunkSize)
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
