@@ -18289,3 +18289,11 @@ The initial inventory note overstated the object package production-file count. 
 - The helper resolves the syntax-aware decoded key, scans to the actual end of its encoded `#xx` name token, validates the name encoding, and skips PDF trivia before returning the value offset.
 - Reused the helper for page-tree `/Kids`, page-tree `/Count`, nested dictionary extraction, and resource-category values to avoid divergent offset calculations.
 - The reported failure applies to starting HEAD `747ab6ec0fca1b54e321c05da08230890f59f3d2`. The consolidated revision has not been independently tested, formatted, or vetted in this environment.
+
+
+## 2026-12-27 — Increment 4832: unify PDF structural-value and stream-length lookup
+
+- Reused findPDFDictionaryValueStart in pdfDictionaryEntryMatches and findPDFLengthIndex; these paths no longer calculate encoded key boundaries independently.
+- Added positive end-to-end regressions for escaped structural /Type and /Font names with intervening comments/form-feed whitespace, and escaped image /Length with equivalent trivia.
+- This is a focused PDF validator consistency improvement; it does not change the generated PDF format or claim broader PostScript feature support.
+- Validation remains pending: no local Go runtime is available through the GitHub editing connection, so gofmt, focused tests, the full suite, and go vet were not executed here.
