@@ -6684,3 +6684,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Retained sign-aware zero formatting and the lossless nonzero SVG precision formatter.
 - SVG commit: `a27ac4f02c9e5fa5ad5b271628b808f91fbad642`; PDF commit: `31f230269b94340190192acac92da4d4e52e3a65`.
 - Go tests, gofmt, and go vet have not been run in this GitHub-only editing environment.
+
+
+## 2026-12-28 — Vector text number formatting
+
+- SVG text matrix coefficients retain the established nine-decimal spelling when rounding is within tolerance, while meaningful sub-nanounit values remain lossless.
+- PDF text matrix operands trim insignificant fractional zeroes locally; general PDF geometry serialization is unchanged.
+- SVG formatter: `ef18928b66b97c88142905f346dfe535dea833ef`; PDF formatter: `26fa0538e6e563488098c881214e9c96b97efd3d`.
+- A remaining ordinary-scaled-text versus makefont/reflected-text D-basis sign discrepancy is explicitly left open for matrix-producer analysis.
+- Go tests, gofmt, and go vet were not run in this environment.
