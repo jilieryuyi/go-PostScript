@@ -27164,6 +27164,68 @@ func (writer *cancelAfterFirstPDFWrite) Write(data []byte) (int, error) {
 	return n, err
 }
 
+type pdfContextWriterFunc func([]byte) (int, error)
+
+func (writer pdfContextWriterFunc) Write(data []byte) (int, error) {
+	return writer(data)
+}
+
+func TestPDFContextWriterSplitsLargeWritesIntoBoundedChunks(t *testing.T) {
+	payload := bytes.Repeat([]byte("p"), pdfContextWriteChunkSize*2+5)
+	var output bytes.Buffer
+	var chunkSizes []int
+	writer := pdfContextWriterFunc(func(data []byte) (int, error) {
+		chunkSizes = append(chunkSizes, len(data))
+		return output.Write(data)
+	})
+
+	written, err := (pdfContextWriter{writer: writer}).Write(payload)
+	if err != nil {
+		t.Fatalf("PDF context writer error = %v", err)
+	}
+	if written != len(payload) || !bytes.Equal(output.Bytes(), payload) {
+		t.Fatalf("PDF context writer wrote %d bytes; output matches = %t, want %d bytes", written, bytes.Equal(output.Bytes(), payload), len(payload))
+	}
+	wantSizes := []int{pdfContextWriteChunkSize, pdfContextWriteChunkSize, 5}
+	if !reflect.DeepEqual(chunkSizes, wantSizes) {
+		t.Fatalf("PDF write chunk sizes = %v; want %v", chunkSizes, wantSizes)
+	}
+}
+
+func TestPDFContextWriterPreservesPartialWriteErrors(t *testing.T) {
+	writeErr := errors.New("underlying PDF destination failed")
+	calls := 0
+	writer := pdfContextWriterFunc(func(data []byte) (int, error) {
+		calls++
+		return 7, writeErr
+	})
+
+	written, err := (pdfContextWriter{writer: writer}).Write(bytes.Repeat([]byte("p"), pdfContextWriteChunkSize+1))
+	if !errors.Is(err, writeErr) {
+		t.Fatalf("PDF context writer error = %v; want underlying error %v", err, writeErr)
+	}
+	if written != 7 || calls != 1 {
+		t.Fatalf("PDF context writer wrote %d bytes in %d calls; want 7 bytes in one call", written, calls)
+	}
+}
+
+func TestPDFContextWriterRejectsInvalidWriteCounts(t *testing.T) {
+	for _, invalidCount := range []int{-1, pdfContextWriteChunkSize + 1} {
+		t.Run(strconv.Itoa(invalidCount), func(t *testing.T) {
+			writer := pdfContextWriterFunc(func([]byte) (int, error) {
+				return invalidCount, nil
+			})
+			written, err := (pdfContextWriter{writer: writer}).Write(bytes.Repeat([]byte("p"), pdfContextWriteChunkSize))
+			if err == nil {
+				t.Fatal("PDF context writer error = nil; want invalid write count error")
+			}
+			if written != 0 {
+				t.Fatalf("PDF context writer reported %d bytes; want 0", written)
+			}
+		})
+	}
+}
+
 func TestPDFContextWriterChecksCancellationBetweenBoundedWrites(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
