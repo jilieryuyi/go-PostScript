@@ -27724,3 +27724,31 @@ func TestPDFContentTokensContextCancelsDuringInlineImagePayload(t *testing.T) {
 		t.Fatalf("context checked %d times, want cancellation check during payload scan", ctx.checks)
 	}
 }
+
+
+func TestValidatePDFObjectAllocationsContextCancelsDuringResourceTraversal(t *testing.T) {
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	resources := []pdfVectorPageResources{{
+		fonts: []pdfFontReference{{name: "F1"}},
+	}}
+	err := validatePDFObjectAllocationsContext(ctx, resources, 2)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFObjectAllocationsContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times, want cancellation during font traversal", ctx.checks)
+	}
+}
+
+func TestPDFBytesEqualContextCancelsDuringLargeEqualPayload(t *testing.T) {
+	left := bytes.Repeat([]byte("x"), 128*1024)
+	right := append([]byte(nil), left...)
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	_, err := pdfBytesEqualContext(ctx, left, right)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfBytesEqualContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation during payload comparison", ctx.checks)
+	}
+}
