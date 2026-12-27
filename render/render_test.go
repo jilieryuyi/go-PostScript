@@ -29858,8 +29858,9 @@ dup 66 /uniD83DDE00D800DC00 put pop
 func TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 80 30
-/Helvetica findfont dup /Encoding get dup 65 /uni0301 put pop
-12 scalefont setfont 5 15 moveto (A) show
+/Helvetica findfont dup /Encoding get
+dup 66 /uni0301 put pop
+12 scalefont setfont 5 15 moveto (ABC) show
 %%EOF
 `)
 
@@ -29869,14 +29870,31 @@ func TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF(t *testing.T) {
 	}
 	var svgDocument struct {
 		Group struct {
-			Text []string `xml:"text"`
+			Text []struct {
+				Transform string `xml:"transform,attr"`
+				Content   string `xml:",chardata"`
+			} `xml:"text"`
 		} `xml:"g"`
 	}
 	if err := xml.Unmarshal(svg.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("SVG with zero-advance glyph is not well-formed XML: %v", err)
 	}
-	if len(svgDocument.Group.Text) != 1 || svgDocument.Group.Text[0] != "\u0301" {
-		t.Fatalf("SVG text runs = %#v; want one combining acute accent", svgDocument.Group.Text)
+	texts := svgDocument.Group.Text
+	if len(texts) != 3 {
+		t.Fatalf("SVG text operation count = %d; want A, combining mark, B: %s", len(texts), svg.String())
+	}
+	wantText := []string{"A", "\\u0301", "B"}
+	for i, want := range wantText {
+		if texts[i].Content != want {
+			t.Errorf("SVG text operation %d = %q; want %q", i, texts[i].Content, want)
+		}
+	}
+	// Helvetica A has a 667-unit AFM width. At 12 points, the mark and
+	// following B both begin 8.004 points after the initial x=5 origin.
+	if !strings.Contains(texts[0].Transform, " 5 15)") ||
+		!strings.Contains(texts[1].Transform, " 13.004 15)") ||
+		!strings.Contains(texts[2].Transform, " 13.004 15)") {
+		t.Fatalf("SVG glyph origins do not preserve the zero-advance position: %+v", texts)
 	}
 
 	var pdf bytes.Buffer
@@ -29888,9 +29906,15 @@ func TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF(t *testing.T) {
 		t.Fatalf("PDF page count = %d; want 1", info.Pages)
 	}
 	for _, expected := range []string{
-		"/Differences [ 65 /uni0301 ]",
+		"/Differences [ 66 /uni0301 ]",
 		"<41> Tj",
-		"<41> <0301>",
+		"<42> Tj",
+		"<43> Tj",
+		"<41> <0041>",
+		"<42> <0301>",
+		"<43> <0042>",
+		"5.000000 15.000000 Tm",
+		"13.004000 15.000000 Tm",
 	} {
 		if !strings.Contains(pdf.String(), expected) {
 			t.Errorf("PDF output is missing %q: %s", expected, pdf.String())
