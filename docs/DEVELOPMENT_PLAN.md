@@ -1,3 +1,12 @@
+## Increment 4927 — repair malformed PDF whitespace rune literals
+
+- [x] Record the user's compile-stage failure on Increment 4926: `render/pdf.go:747-748: more than one character in rune literal`.
+- [x] Correct the four PDF whitespace rune literals in inline-image hexadecimal-string validation to Go's single-character escapes: `'\\t'`, `'\\n'`, `'\\f'`, and `'\\r'`.
+- [x] Preserve the intended PDF whitespace validation and the Increment 4926 `EI` boundary behavior.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SOURCE PATCHED / REMOTE REVIEW PENDING / VALIDATION PENDING.**
+- **Rationale:** The previous source-writing operation double-escaped the backslashes in rune literals, making each literal contain two characters and preventing the render package from compiling. This increment fixes the syntax defect directly.
+
 ## Increment 4926 — tighten inline-image EI token boundaries
 
 - [x] Record the user's `go test ./... -json -timeout=300s` pass report for parent revision `a194ea07f7f0e2953917eefaacf9fa58ea18a000` (2026-12-27); this is a baseline only.
