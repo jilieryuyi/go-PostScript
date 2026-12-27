@@ -291,8 +291,21 @@ func writeSVGString(output io.Writer, value string) error {
 // through the base64 encoder avoids retaining both a complete PNG byte slice
 // and a second, base64-expanded copy while constructing large SVG documents.
 func writeSVGPNGDataURI(output io.Writer, pixels image.Image) error {
+	return writeSVGPNGDataURIContext(nil, output, pixels)
+}
+
+// writeSVGPNGDataURIContext keeps large embedded PNG resources cancellable.
+// The context-aware writer checks each encoder write, including compressed
+// image-data chunks, without buffering a second copy of the PNG payload.
+func writeSVGPNGDataURIContext(ctx context.Context, output io.Writer, pixels image.Image) error {
 	if output == nil || pixels == nil {
 		return ErrInvalidOptions
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		output = svgContextWriter{ctx: ctx, writer: output}
 	}
 	if err := writeSVGString(output, `href="data:image/png;base64,`); err != nil {
 		return err
@@ -304,6 +317,11 @@ func writeSVGPNGDataURI(output io.Writer, pixels image.Image) error {
 	}
 	if err := encoder.Close(); err != nil {
 		return fmt.Errorf("render: finish SVG image resource: %w", err)
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	return writeSVGString(output, `"`)
 }
@@ -421,7 +439,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 			fmt.Fprintf(output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%s %s %s %s %s %s)\" ",
 				operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
 				svgFormatFloat(matrix.A), svgFormatFloat(matrix.B), svgFormatFloat(matrix.C), svgFormatFloat(matrix.D), svgFormatFloat(matrix.TX), svgFormatFloat(matrix.TY))
-			if err := writeSVGPNGDataURI(output, operation.Pixels); err != nil {
+			if err := writeSVGPNGDataURIContext(svgWriterContext(output), output, operation.Pixels); err != nil {
 				return err
 			}
 			fmt.Fprintf(output, "%s/>\n", clipAttribute)
