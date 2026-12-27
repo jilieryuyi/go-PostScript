@@ -3695,6 +3695,15 @@ type pdfRasterPage struct {
 // set aligned with validatePDFImageResources and validatePDFObjectAllocations
 // used by the vector PDF backend.
 func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) error {
+	return validatePDFRasterPageStructureContext(nil, pages, objectCount)
+}
+
+func validatePDFRasterPageStructureContext(ctx context.Context, pages []pdfRasterPage, objectCount int) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	if len(pages) == 0 || objectCount < 2 {
 		return ErrInvalidOptions
 	}
@@ -3745,7 +3754,12 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 	}
 	resources := make(map[int]rasterResource, len(pages))
 	softMasks := make(map[int]rasterSoftMask, len(pages))
-	for _, page := range pages {
+	for index, page := range pages {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if page.width <= 0 || page.height <= 0 {
 			return ErrInvalidOptions
 		}
@@ -3784,6 +3798,11 @@ func validatePDFRasterPageStructure(pages []pdfRasterPage, objectCount int) erro
 		}
 	}
 	for number := 3; number <= objectCount; number++ {
+		if number > 3 && number&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if owners[number] == 0 {
 			return ErrInvalidOptions
 		}
@@ -3809,7 +3828,7 @@ func validatePDFRasterPageSamples(page pdfRasterPage) error {
 // validatePDFRasterPages checks image payloads and the indirect-object graph
 // before the raster PDF serializer writes any objects.
 func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
-	if err := validatePDFRasterPageStructure(pages, objectCount); err != nil {
+	if err := validatePDFRasterPageStructureContext(ctx, pages, objectCount); err != nil {
 		return err
 	}
 	for _, page := range pages {
