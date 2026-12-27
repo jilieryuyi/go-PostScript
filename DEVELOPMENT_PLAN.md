@@ -5222,7 +5222,17 @@
 - [x] Upgrade the procedure-backed RGB fixture from 2×1 to 2×2 samples, using distinct red, green, blue, and black source pixels.
 - [x] Require actual PNG and JPEG pixels to contain blended contributions from all three RGB channels, exercising vertical as well as horizontal interpolation.
 - [x] Retain quarter-turn and general-shear coverage and the SVG/PDF interpolation-hint and affine-matrix assertions.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
-- **Status: TWO-DIMENSIONAL RGB REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed after the 2×2 RGB fixture and corrected sample payload were committed.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; TWO-DIMENSIONAL RGB REGRESSION CLOSED.**
 - **Code:** `render/render_test.go`, `TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
-- **Validation boundary:** The owner-reported pass applies to the prior committed revision; it does not validate this new 2×2 fixture.
+
+## Increment 5166 — preserve nearest-neighbor RGB sampling under affine transforms
+
+- [x] Add a procedure-backed 2×2 DeviceRGB image with the default `Interpolate=false` behavior.
+- [x] Cover quarter-turn and general-shear transforms.
+- [x] Check decoded PNG visible pixels remain in the exact source palette instead of acquiring interpolated colors.
+- [x] Check SVG does not enable `optimizeQuality` and PDF does not serialize `/Interpolate true`.
+- [ ] Run the focused nearest-neighbor regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: NEAREST-NEIGHBOR AFFINE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestRenderNonInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
+- **Validation boundary:** The owner-reported full-suite pass applies to the previous 2×2 interpolated RGB revision, not this newly added nearest-neighbor case.
