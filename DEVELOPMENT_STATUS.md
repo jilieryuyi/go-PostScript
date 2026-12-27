@@ -6219,3 +6219,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - A deep snapshot covers page records, content buffers, image-resource records and RGB/Gray/Alpha sample bytes. `reflect.DeepEqual` plus explicit backing-pointer and capacity checks verify caller-owned values and content/sample slice headers remain unchanged after each serialization.
 - The regression now serializes the same input twice without a budget and once with an exact output budget, requiring deterministic byte-identical PDF output.
 - The test and plan updates are committed to `main`. This GitHub-only workflow cannot run Go commands, so focused tests and the full `go test ./... -json -timeout=300s` run remain pending; no pass is claimed for this revision.
+
+
+## 2026-12-28 — Increment 5071 validation and Increment 5072 implementation
+
+- User reported `go test ./... -json -timeout=300s` passed on `main` HEAD `8277aee4b8e7f8dffec692f9df8673b70664729a`, validating the Increment 5071 image-resource regression on that revision.
+- Increment 5072 extends the existing `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` regression. Its fixture now exercises a complete encoding vector, ToUnicode stream bytes, scalar mappings, and multi-rune mappings.
+- The test deep-snapshots caller-owned font/page structures and checks CMap/sequence backing storage across repeated, exact-budget, and concurrent serialization.
+- Increment 5072 test changes are committed, but the reported full-suite pass predates these changes. Exact-revision Go test execution remains pending; no pass is claimed for Increment 5072.
