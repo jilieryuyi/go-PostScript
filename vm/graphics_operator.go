@@ -840,6 +840,7 @@ func operatorArcTo(context *ExecutionContext) error {
 		centerX, centerY := tangent1X+normalX*radius, tangent1Y+normalY*radius
 		startRadiusX, startRadiusY := tangent1X-centerX, tangent1Y-centerY
 		endRadiusX, endRadiusY := tangent2X-centerX, tangent2Y-centerY
+		startAngle := math.Atan2(startRadiusY, startRadiusX)
 		delta := math.Atan2(
 			startRadiusX*endRadiusY-startRadiusY*endRadiusX,
 			startRadiusX*endRadiusX+startRadiusY*endRadiusY,
