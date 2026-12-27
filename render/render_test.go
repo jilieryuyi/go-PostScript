@@ -29976,9 +29976,10 @@ func TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF(t *testing.T) {
 		name string
 		glyph string
 		unicode string
+		mark string
 	}{
-		{name: "diaeresis", glyph: "uni0308", unicode: "0308"},
-		{name: "cedilla", glyph: "uni0327", unicode: "0327"},
+		{name: "diaeresis", glyph: "uni0308", unicode: "0308", mark: "\u0308"},
+		{name: "cedilla", glyph: "uni0327", unicode: "0327", mark: "\u0327"},
 	}
 
 	for _, test := range tests {
@@ -29994,10 +29995,10 @@ func TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF(t *testing.T) {
 			var document struct {
 				Group struct {
 					Text []struct {
-						Transform string `xml:\"transform,attr\"`
-						Content string `xml:\",chardata\"`
-					} `xml:\"text\"`
-				} `xml:\"g\"`
+						Transform string `xml:"transform,attr"`
+						Content string `xml:",chardata"`
+					} `xml:"text"`
+				} `xml:"g"`
 			}
 			if err := xml.Unmarshal(svg.Bytes(), &document); err != nil {
 				t.Fatalf("decode %s SVG: %v", test.name, err)
@@ -30005,7 +30006,7 @@ func TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF(t *testing.T) {
 			if len(document.Group.Text) != 3 {
 				t.Fatalf("SVG text operations = %d; want A, mark, B: %s", len(document.Group.Text), svg.String())
 			}
-			wantText := []string{"A", string([]rune{rune(0x0308)}), "B"}
+			wantText := []string{"A", test.mark, "B"}
 			for i, want := range wantText {
 				if document.Group.Text[i].Content != want {
 					t.Errorf("SVG text operation %d = %q; want %q", i, document.Group.Text[i].Content, want)
