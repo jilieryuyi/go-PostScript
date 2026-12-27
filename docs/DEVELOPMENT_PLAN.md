@@ -1,3 +1,13 @@
+## Increment 4928 — eliminate fragile whitespace rune literals
+
+- [x] Record the repeated user-reported compile error at `render/pdf.go:747-748` on the previously reported revision.
+- [x] Replace the inline-image hex validator's duplicated byte-by-byte whitespace comparisons with the existing `isPDFContentWhiteSpace(value)` helper, eliminating the four rune literals from this validation branch entirely.
+- [x] Add a regression proving PDF whitespace (space, tab, CR, LF) remains accepted inside an inline-image hexadecimal string.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.**
+- **Diagnostic note:** The fetched `main` source at the start of this increment already contained valid Go rune literals. The reported diagnostics therefore appear to come from a checkout older than commit `d9721bcd7f7266471e4dba344eec80116ca2177a`, or from a different revision. This change removes the disputed literals from the branch to avoid recurrence; ensure the test checkout is updated to the new `main` HEAD.
+- **Rationale:** Reuse the canonical PDF whitespace predicate to keep accepted whitespace semantics centralized and prevent future source-generation escaping errors.
+
 ## Increment 4927 — repair malformed PDF whitespace rune literals
 
 - [x] Record the user's compile-stage failure on Increment 4926: `render/pdf.go:747-748: more than one character in rune literal`.
