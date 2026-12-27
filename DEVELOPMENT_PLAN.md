@@ -1,3 +1,18 @@
+## Increment 4793 — add callback-based streaming SVG page conversion (2026-12-27)
+
+- [x] Add `RenderSVGPageSelectionEach` for selected pages and `RenderSVGPagesEach` for all-page output.
+- [x] Serialize and deliver each selected SVG as soon as its page boundary is reached instead of retaining a map of all encoded SVG documents.
+- [x] Preserve zero-based source page indexes and document-order callback delivery, including selectors whose ranges are specified out of order.
+- [x] Preserve the existing collecting API's requested selector order by adapting it on top of the callback implementation.
+- [x] Propagate callback errors with page context and stop further interpretation/delivery.
+- [x] Check Context before serialization, before callback delivery, and immediately after callback return so callback-triggered cancellation stops the next page.
+- [x] Add regressions for complete SVG output, callback cancellation, callback error propagation, and source-order delivery.
+- [ ] Run `gofmt -w render/svg.go render/context_cancel_test.go`.
+- [ ] Run focused streaming SVG tests and `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSIONS COMMITTED / VALIDATION PENDING.** User reports the full test suite passed on the preceding HEAD; that pass is not claimed as validation of this increment.
+- **Rationale:** The existing SVG page-selection API retains every serialized SVG in a map before returning. The new callback APIs provide immediate page delivery for large multi-page conversions while keeping the existing collecting API behavior and selector-order contract intact.
+
 ## Increment 4792 — add callback-based streaming PNG/JPEG page conversion (2026-12-27)
 
 - [x] Add `RenderPNGPageSelectionEach` and `RenderJPEGPageSelectionEach` APIs that encode one selected page and deliver it immediately through a callback in document order.
