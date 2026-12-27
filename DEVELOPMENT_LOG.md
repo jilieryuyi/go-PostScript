@@ -18245,3 +18245,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added a per-object delimiter stack to indirect-reference scanning. Arrays and dictionaries must close in matching LIFO order; unmatched closing delimiters and unclosed containers now fail validation.
 - Added four malformed-object regressions covering unterminated arrays, stray array closers, unterminated nested dictionaries, and stray dictionary closers.
 - User reported the complete Go test suite passed on the starting HEAD (Increment 4824). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4826: validate PDF name escapes
+
+- Added strict `#xx` escape validation to indirect-object name scanning. Truncated and non-hexadecimal escapes are rejected, while valid encoded bytes remain part of the name and cannot affect delimiter or reference parsing.
+- Added two malformed-name cases and one valid escaped-name regression.
+- User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4825). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
