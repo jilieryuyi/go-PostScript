@@ -27222,6 +27222,19 @@ showpage
 	}
 }
 
+func TestSVGPageScaleSerializationPreservesFractionalHiResPrecision(t *testing.T) {
+	pageBounds := document.Box{LLX: 0, LLY: 0, URX: 10.5, URY: 10}
+	encoded, err := renderSVGDocumentForPageAtScale(
+		nil, 1.0476190476190477, 1, 10, 10.5, 10, pageBounds, pageBounds,
+	)
+	if err != nil {
+		t.Fatalf("renderSVGDocumentForPageAtScale: %v", err)
+	}
+	if !strings.Contains(string(encoded), `scale(0.954545455 1.000000000)`) {
+		t.Fatalf("SVG page scale did not retain fixed fractional HiRes precision: %s", encoded)
+	}
+}
+
 func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 	const offset = 0.0000000004
 	if got := svgFormatFloat(math.Nextafter(6, 0)); got != "6.000000000" {
