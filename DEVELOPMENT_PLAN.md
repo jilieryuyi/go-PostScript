@@ -872,7 +872,12 @@
 
 - Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
 - [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `212f811e952c63cd5e7b90ecc8f963d46b2051f1`, validating the conversion-fidelity audit and planning baseline.
-- [x] Re-audit the ImageType 1 dictionary path: it consumes `Width`, `Height`, `BitsPerComponent`, `ImageMatrix`, `ColorSpace`, `DataSource`, and optional `Decode`, but does not read the standard optional `Interpolate` boolean.
+- [x] Re-audit the ImageType 1 dictionary path and identify the missing optional `Interpolate` handling as a concrete conversion-fidelity gap.
+- **Status: AUDIT COMPLETE / FOLLOW-UP PRODUCTION WORK TRACKED IN INCREMENT 5078.**
+
+
+## Next priority — Increment 5078: preserve PostScript image interpolation intent
+
 - [x] Carry optional `Interpolate` through graphics image snapshots and deferred VM image-source continuations; omitted values default to false and non-boolean values fail with a PostScript typecheck.
 - [x] Apply bilinear sampling to the raster image paint path when interpolation is true; preserve nearest-neighbor sampling otherwise.
 - [x] Preserve true interpolation in SVG with `image-rendering="optimizeQuality"` and in PDF image XObjects with `/Interpolate true`.
