@@ -4918,9 +4918,15 @@ func TestPDFRasterRGBSamplesContextOmitsAlphaPlane(t *testing.T) {
 	if err != nil {
 		t.Fatalf("convert RGB-only PDF samples: %v", err)
 	}
-	want := []byte{255, 0, 0, 0, 128, 0, 7, 8, 9}
+	// Match Go's color.NRGBAModel conversion: unpremultiplying a
+	// stored channel value of 64 at alpha 128 truncates to 127.
+	want := []byte{255, 0, 0, 0, 127, 0, 7, 8, 9}
 	if !bytes.Equal(got, want) {
 		t.Fatalf("RGB-only samples = %v; want %v", got, want)
+	}
+	standard := color.NRGBAModel.Convert(pixels.At(0, 2)).(color.NRGBA)
+	if got[4] != standard.G {
+		t.Fatalf("RGB-only green sample = %d; want Go NRGBA conversion value %d", got[4], standard.G)
 	}
 	if _, err := pdfRasterRGBSamplesContext(nil, nil); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("nil RGB-only source error = %v; want ErrInvalidOptions", err)
