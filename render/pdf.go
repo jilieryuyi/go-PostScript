@@ -4163,7 +4163,6 @@ func writeCompressedPDFStreamObjectFromWriter(output pdfOutputWriter, offsets []
 }
 
 func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, writeSamples func(io.Writer) error) error {
-	const lengthWidth = 20
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -4285,7 +4284,6 @@ func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number 
 }
 
 func writeCompressedPDFStreamObjectContext(ctx context.Context, output pdfOutputWriter, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
-	const lengthWidth = 20
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return err
