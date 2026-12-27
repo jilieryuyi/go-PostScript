@@ -1,3 +1,13 @@
+## Increment 5149 — restore text-origin and compact affine-matrix serialization
+
+- [x] Separate PDF glyph-origin formatting from matrix-coefficient formatting: retain six decimal places for ordinary accumulated text positions, including `5.000000` and `13.004000`, while preserving meaningful sub-micro precision through the lossless fallback.
+- [x] Keep SVG text matrix coefficients compact when nine decimal places faithfully represent them, so composed CTM × FontMatrix values serialize as shortest decimals such as `0.00275` and `-0.0059375`.
+- [x] Preserve signed zero and the existing shortest-round-trip path for meaningful sub-nanounit SVG coefficients.
+- [x] Reuse the existing end-to-end combining-mark, makefont/CTM, and sheared-makefont regressions; do not weaken their expected behavior.
+- [ ] Run focused render regressions, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision in a Go-enabled environment.
+- **Status: SOURCE FIX COMMITTED; RUNTIME VALIDATION PENDING.** This GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+- **Scope:** PDF text-origin serialization and SVG text-matrix number formatting only. No PostScript execution or graphics semantics changed.
+
 ## Increment 5148 — preserve PDF glyph-origin precision; isolate remaining SVG matrix regression
 
 - [x] PDF text matrix coefficients retain the compact decimal formatter, while glyph origins use the established fixed-precision formatter. This restores stable Tm origins such as `5.000000 15.000000` and `13.004000 15.000000`, including zero-advance combining-mark events.
