@@ -1,3 +1,10 @@
+## Increment 5111 — preserve geometry in cross-page PDF sample sharing
+
+- [x] Add a regression using identical RGB and alpha bytes with equal pixel counts but different dimensions (2×1 versus 1×2).
+- [x] Verify both RGB and alpha sample planes remain distinct across the differently shaped images, while their byte payloads remain unchanged.
+- [ ] Run the focused sample-sharing regression and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REGRESSION ADDED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5104 — derive RGB-only expectations from canonical color conversion
 
 - [x] Remove the hard-coded disputed green-channel expectation from the RGB-only sample regression.
