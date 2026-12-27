@@ -1,3 +1,9 @@
+## Increment 4977
+
+- Expanded the exhaustive 512-mask contour regression with signed-area conservation: the sum of signed loop areas must equal twice the number of ink cells.
+- This catches winding reversals or area loss that a directed-edge set comparison alone would not report.
+- Independent traversal simulation passed all 512 masks; repository Go tests, gofmt, and vet remain unexecuted in this environment.
+
 ## Increment 4976
 
 - Fixed the diagonal-junction pairing rule: NW/SE and SW/NE contacts both follow the left-turn pairing so each diagonally touching cell remains its own closed contour.
