@@ -206,3 +206,28 @@ func TestIsStandardEncoding(t *testing.T) {
 		t.Fatal("custom Encoding was incorrectly recognized as StandardEncoding")
 	}
 }
+
+
+func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
+	cases := map[string]string{
+		"u0000":     "\u0000",
+		"uD7FF":     "\uD7FF",
+		"uE000":     "\uE000",
+		"uFFFF":     "\uFFFF",
+		"u10000":    "\U00010000",
+		"u10FFFF":   "\U0010FFFF",
+		"u1F600.alt": "\U0001F600",
+		"u1F600_u10FFFF": "\U0001F600\U0010FFFF",
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicodeSequence(name)
+		if !ok || string(got) != want {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
+		}
+	}
+	for _, name := range []string{"uD800", "uDFFF", "u110000", "uXYZ1", "u1234", "u"} {
+		if got, ok := GlyphNameUnicodeSequence(name); ok {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, unexpectedly succeeded", name, string(got))
+		}
+	}
+}
