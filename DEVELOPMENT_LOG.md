@@ -19268,3 +19268,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `BenchmarkBuildRasterPagesPDFSoftMaskReuse` with shared-soft-mask and distinct-soft-mask sub-benchmarks over eight 256×256 pages.
 - The benchmark reports allocations and processed pixel throughput, enabling reproducible comparisons of the memory/performance impact of alpha resource reuse.
 - Benchmark execution and full-suite validation for this exact documentation/benchmark revision remain pending; no benchmark numbers are claimed.
+
+
+## Increment 5103 — correct RGB-only unpremultiplication fixture
+
+- The project owner reported that `TestPDFRasterRGBSamplesContextOmitsAlphaPlane` expected green sample 128, while the existing PDF unpremultiplication helper correctly produced 127 for premultiplied channel 64 at alpha 128.
+- The helper intentionally matches Go's `color.NRGBAModel.Convert` integer truncation semantics; changing production conversion to force 128 would break established cross-backend color compatibility.
+- Corrected the expected sample to 127 and added a direct comparison with the standard-library NRGBA conversion. Focused and full-suite validation of this exact correction remain pending.
