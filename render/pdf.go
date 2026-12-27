@@ -453,7 +453,7 @@ func skipPDFContentArray(content []byte, start int) int {
 			stringDepth := 1
 			index++
 			for index < len(content) && stringDepth > 0 {
-				if content[index] == '\\\\' {
+				if content[index] == '\\' {
 					index += 2
 					continue
 				}
