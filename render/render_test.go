@@ -11602,6 +11602,26 @@ func TestValidatePDFCrossReference(t *testing.T) {
 	}
 }
 
+func TestValidatePDFCrossReferenceContextCancelsDuringLargeOffsetScan(t *testing.T) {
+	const objectCount = 512
+	offsets := make([]int, objectCount+1)
+	var output bytes.Buffer
+	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+	for number := 1; number <= objectCount; number++ {
+		offsets[number] = number
+		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
+	}
+
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, 0)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFCrossReferenceContext error = %v, want context.Canceled during object-entry scan", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the first periodic object-entry boundary", ctx.checks)
+	}
+}
+
 func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	compressSamples := func(samples []byte) []byte {
 		t.Helper()
