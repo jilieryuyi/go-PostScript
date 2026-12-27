@@ -33151,3 +33151,16 @@ func TestPDFSerializedFontUsesCanonicalToUnicodeHolder(t *testing.T) {
 		t.Fatalf("shared payload = %q, want %q", got, payload)
 	}
 }
+
+
+// TestPDFToUnicodePayloadBytesHandlesAbsentPayload preserves empty-CMap
+// behavior for fonts that do not carry a ToUnicode stream.
+func TestPDFToUnicodePayloadBytesHandlesAbsentPayload(t *testing.T) {
+	if got := pdfToUnicodePayloadBytes(nil); got != nil {
+		t.Fatalf("nil holder payload = %#v, want nil", got)
+	}
+	payload := []byte("cmap")
+	if got := pdfToUnicodePayloadBytes(&pdfToUnicodePayload{payload: payload}); !bytes.Equal(got, payload) {
+		t.Fatalf("holder payload = %q, want %q", got, payload)
+	}
+}

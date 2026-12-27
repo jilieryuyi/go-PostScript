@@ -267,6 +267,13 @@ type pdfToUnicodePayload struct {
 	payload []byte
 }
 
+func pdfToUnicodePayloadBytes(payload *pdfToUnicodePayload) []byte {
+	if payload == nil {
+		return nil
+	}
+	return payload.payload
+}
+
 type pdfFontReference struct {
 	name                string
 	baseFont            string
@@ -4410,7 +4417,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				}
 				// Keep digest bucketing collision-safe: equal hashes are only a
 				// lookup accelerator, never proof that CMap payloads are equal.
-				equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.object].ToUnicode.payload, font.ToUnicode)
+				equal, compareErr := pdfResourceBytesEqualContext(ctx, pdfToUnicodePayloadBytes(fontObjects[candidate.object].ToUnicode), font.ToUnicode)
 				if compareErr != nil {
 					return nil, fmt.Errorf("render: compare shared PDF font ToUnicode maps: %w", compareErr)
 				}
@@ -4444,7 +4451,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							return nil, err
 						}
 					}
-					equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.fontObject].ToUnicode.payload, font.ToUnicode)
+					equal, compareErr := pdfResourceBytesEqualContext(ctx, pdfToUnicodePayloadBytes(fontObjects[candidate.fontObject].ToUnicode), font.ToUnicode)
 					if compareErr != nil {
 						return nil, fmt.Errorf("render: compare shared PDF ToUnicode CMaps: %w", compareErr)
 					}

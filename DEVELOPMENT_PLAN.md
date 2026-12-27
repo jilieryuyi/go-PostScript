@@ -752,6 +752,7 @@
 
 - [x] Store the canonical ToUnicode payload holder directly in `pdfSerializedFont`, avoiding a second byte-slice header alongside the payload index.
 - [x] Reuse the holder for font-sharing and CMap-sharing collision checks, and serialize stream bytes through the holder.
+- [x] Preserve nil/empty ToUnicode behavior for fonts without a CMap stream.
 - [x] Preserve the serialization-local object-number index and exact-byte collision checks.
 - [x] Add a regression test that serialized font objects share the canonical holder.
 - [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.

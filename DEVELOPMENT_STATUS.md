@@ -6156,3 +6156,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Font-sharing and CMap-sharing comparisons continue to compare exact payload bytes after digest bucketing; CMap stream serialization reads the canonical holder's payload.
 - Added a regression test for canonical-holder sharing across serialized font objects.
 - The user's full-suite pass report applies to HEAD `16aafdeb7efb554e0bd66f2cb9593bd5323a5653`; exact-revision validation for Increment 5065 remains pending.
+
+
+- Follow-up hardening: nil-safe payload access preserves the no-ToUnicode font path and has dedicated regression coverage.
