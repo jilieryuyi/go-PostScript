@@ -6,7 +6,7 @@
 - [x] Reject contradictory image-mask dictionaries that also declare a color space or non-one-bit sample depth.
 - [x] Reject explicitly invalid bit-depth values rather than silently applying defaults.
 - [x] Add tokenization and sample-length regression cases, including a false `EI` sequence inside default-depth Indexed image data.
-- [x] Correct the legacy arbitrary-payload scanner fixture to declare `/F /Fl`, so it exercises filtered-image fallback rather than contradicting its own one-byte unfiltered sample declaration.
+- [x] Correct the legacy arbitrary-payload scanner fixture to omit dimensions and color-space declarations, so it intentionally exercises the unknown-length `EI` fallback instead of entering the exact-sample-length path.
 - [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 
