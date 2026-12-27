@@ -395,3 +395,47 @@ func TestGlyphNameUnicodeAdditionalOrderRelations(t *testing.T) {
 		}
 	}
 }
+
+
+func TestZapfDingbatsGlyphNamesDecodeToUnicode(t *testing.T) {
+	want := map[string]rune{
+		"a1": 0x2701, "a2": 0x2702, "a202": 0x2703, "a3": 0x2704,
+		"a4": 0x260E, "a5": 0x2706, "a119": 0x2707, "a118": 0x2708,
+		"a117": 0x2709, "a11": 0x261B, "a12": 0x261E, "a13": 0x270C,
+		"a14": 0x270D, "a15": 0x270E, "a16": 0x270F, "a105": 0x2710,
+		"a17": 0x2711, "a18": 0x2712, "a19": 0x2713, "a20": 0x2714,
+		"a21": 0x2715, "a22": 0x2716, "a23": 0x2717, "a24": 0x2718,
+		"a25": 0x2719, "a26": 0x271A, "a27": 0x271B, "a28": 0x271C,
+		"a6": 0x271D, "a7": 0x271E, "a8": 0x271F, "a9": 0x2720,
+		"a10": 0x2721, "a29": 0x2722, "a30": 0x2723, "a31": 0x2724,
+		"a32": 0x2725, "a33": 0x2726, "a34": 0x2727, "a35": 0x2605,
+		"a36": 0x2729, "a37": 0x272A, "a109": 0x2660, "a110": 0x2665,
+		"a111": 0x2666, "a112": 0x2663,
+	}
+	for name, expected := range want {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != expected {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, expected)
+		}
+		sequence, sequenceOK := GlyphNameUnicodeSequence(name)
+		if !sequenceOK || len(sequence) != 1 || sequence[0] != expected {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want [%U]", name, string(sequence), sequenceOK, expected)
+		}
+	}
+
+	// Every glyph exposed by the built-in ZapfDingbats encoding must have a
+	// Unicode extraction mapping, including glyphs outside the basic symbol row.
+	font, err := NewFont("ZapfDingbats", Identity())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for code := 0; code < 256; code++ {
+		name, ok := font.GlyphName(byte(code))
+		if !ok {
+			continue
+		}
+		if _, mapped := GlyphNameUnicodeSequence(name); !mapped {
+			t.Errorf("ZapfDingbats code 0x%02X glyph %q has no Unicode mapping", code, name)
+		}
+	}
+}
