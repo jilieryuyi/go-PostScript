@@ -1,3 +1,12 @@
+## Increment 4912 — expand PDF literal-string dictionary-token regressions
+
+- [x] Add a nested-parenthesis literal-string decoy containing `/Type /Font` while the actual top-level font type is invalid.
+- [x] Add an escaped-parenthesis literal-string decoy to verify escaped delimiters do not terminate string scanning early.
+- [x] Preserve the original Encoding entry and update later xref offsets through the shared font-dictionary mutation helper.
+- [ ] Run gofmt, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, and go test ./... -json -timeout=300s.
+- **Status: REGRESSIONS COMMITTED / EXECUTION PENDING.** Go tests cannot be executed in the current GitHub-only environment.
+- **Rationale:** The existing regression covered a simple literal string. Nested and escaped parentheses are important lexical boundaries because name-like text inside those strings must remain opaque to dictionary-key matching.
+
 ## Increment 4911 — align PDF font dictionary mutation with fixture ordering
 
 - [x] Match the mutation helper's search token to the actual font object, whose /Encoding entry precedes /Type /Font.
