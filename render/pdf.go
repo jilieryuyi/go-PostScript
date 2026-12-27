@@ -531,7 +531,7 @@ func skipPDFContentArray(content []byte, start int) int {
 }
 
 func isPDFContentWhiteSpace(value byte) bool {
-	return value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' '
+	return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 }
 
 func isPDFContentDelimiter(value byte) bool {
@@ -561,7 +561,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			continue
 		}
 		if content[index] == '%' {
-			for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
 				index++
 			}
 			continue
@@ -570,7 +570,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
-				if content[index] == '\\\\' {
+				if content[index] == '\\' {
 					index += 2
 					continue
 				}
@@ -615,7 +615,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
 				return len(content)
 			}
-			if content[index] == '\\r' && index+1 < len(content) && content[index+1] == '\\n' {
+			if content[index] == '\r' && index+1 < len(content) && content[index+1] == '\n' {
 				index += 2
 			} else {
 				index++
