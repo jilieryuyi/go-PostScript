@@ -25908,6 +25908,21 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 
 var svgPathDataBenchmarkSink string
 
+func TestSVGImageClipPathContextStopsDuringLargeGeometryCopy(t *testing.T) {
+	subpath := graphics.Subpath{Points: make([]graphics.Point, 1025)}
+	for i := range subpath.Points {
+		subpath.Points[i] = graphics.Point{X: float64(i), Y: float64(i % 19)}
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+	_, err := svgImageClipPathDataContext(ctx, []graphics.Subpath{subpath}, 1024)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("svgImageClipPathDataContext() error = %v; want context.Canceled during geometry copy", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("context checked %d times; want cancellation at check 3", ctx.checks)
+	}
+}
+
 func TestSVGPNGDataURIContextStopsDuringLargeImageEncoding(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 512, 512))
 	for y := 0; y < 512; y++ {
