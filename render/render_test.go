@@ -35123,3 +35123,38 @@ func TestRenderCMYKFillAndStrokeColorsAgreeAcrossBackends(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderGSaveGRestoreRestoresFillColorAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor
+gsave
+0 0 1 setrgbcolor
+1 1 3 8 rectfill
+grestore
+5 1 3 8 rectfill
+%%EOF
+`)
+	options := Options{Width: 10, Height: 10}
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil { t.Fatalf("RenderPNG gsave/grestore: %v", err) }
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil { t.Fatalf("decode gsave/grestore PNG: %v", err) }
+	for _, sample := range []struct { name string; point image.Point; want color.RGBA }{
+		{name: "temporary blue fill", point: image.Pt(2, 4), want: color.RGBA{B: 255, A: 255}},
+		{name: "restored red fill", point: image.Pt(6, 4), want: color.RGBA{R: 255, A: 255}},
+	} {
+		got := color.RGBAModel.Convert(decodedPNG.At(sample.point.X, sample.point.Y)).(color.RGBA)
+		if got != sample.want { t.Errorf("%s PNG pixel = %+v, want %+v", sample.name, got, sample.want) }
+	}
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil { t.Fatalf("RenderSVG gsave/grestore: %v", err) }
+	for _, fragment := range []string{`fill="#0000ff"`, `fill="#ff0000"`} {
+		if !strings.Contains(svgOutput.String(), fragment) { t.Errorf("SVG missing save/restore color %q", fragment) }
+	}
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil { t.Fatalf("RenderPDF gsave/grestore: %v", err) }
+	for _, fragment := range [][]byte{[]byte("0.000000 0.000000 1.000000 rg"), []byte("1.000000 0.000000 0.000000 rg")} {
+		if !bytes.Contains(pdfOutput.Bytes(), fragment) { t.Errorf("PDF missing save/restore color operator %q", fragment) }
+	}
+}
