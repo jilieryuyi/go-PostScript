@@ -1,3 +1,11 @@
+## Increment 4982
+
+- Added `Options.MaxPages` and `ErrTooManyPages`; a positive limit caps selected pages captured/delivered by multi-page raster, SVG, and PDF APIs. Zero remains unlimited; negative values are rejected as invalid options.
+- Enforced the ceiling before creating the excess raster snapshot, SVG output payload, or retained PDF page record. The final page (which may not end in `showpage`) is subject to the same limit.
+- Added CLI `-max-pages` and propagated it through the shared render options for PNG, JPEG, SVG, and PDF. Added render/CLI regressions for all backends, exact-limit success, over-limit rejection, and negative limits.
+- Updated README and development records.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the previous revision. The new Increment 4982 code has not yet been executed with Go tests, gofmt, or vet in this GitHub editing environment.
+
 ## Increment 4981
 
 - Expanded the CLI integration test to exercise `-max-pixels 100` against PNG, JPEG, SVG, and PDF conversions using the same 20×20 EPS fixture.
