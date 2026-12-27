@@ -33018,8 +33018,8 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Treat `u1234` as a valid scalar glyph name mapping to U+1234.
 - [x] Treat the one-character glyph name `u` as literal text, consistent with PostScript glyph-name decoding.
 - [x] Keep malformed `u123`, invalid hexadecimal, surrogate, and out-of-range names in the rejection matrix.
-- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: TEST EXPECTATIONS CORRECTED / VALIDATION PENDING.** The reported failure was caused by incorrectly classifying two valid names as invalid; no decoder behavior change was required.
+- [x] The user confirmed `go test ./... -json -timeout=300s` passed on HEAD `b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`; this includes the glyph-name regression.
+- **Status: TEST EXPECTATIONS CORRECTED / FULL SUITE USER-REPORTED PASS.** The reported failure was caused by incorrectly classifying two valid names as invalid; no decoder behavior change was required.
 
 
 ## Increment 4922 — cross-check scalar and sequence glyph APIs
