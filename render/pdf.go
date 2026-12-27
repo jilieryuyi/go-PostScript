@@ -5206,6 +5206,18 @@ func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
 }
 
 func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]byte, []byte, error) {
+	return pdfRasterPixelSamplesModeContext(ctx, pixels, true)
+}
+
+// pdfRasterRGBSamplesContext converts only the color plane. It is used when a
+// page reuses an already materialized soft mask, avoiding a temporary alpha
+// allocation that would immediately be discarded.
+func pdfRasterRGBSamplesContext(ctx context.Context, pixels *image.RGBA) ([]byte, error) {
+	rgb, _, err := pdfRasterPixelSamplesModeContext(ctx, pixels, false)
+	return rgb, err
+}
+
+func pdfRasterPixelSamplesModeContext(ctx context.Context, pixels *image.RGBA, includeAlpha bool) ([]byte, []byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, nil, err
@@ -5240,7 +5252,7 @@ func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]by
 			offset := rowOffset + column*4
 			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
 			rgb[rgbOffset], rgb[rgbOffset+1], rgb[rgbOffset+2] = red, green, blue
-			if pixels.Pix[offset+3] != 255 && alpha == nil {
+			if includeAlpha && pixels.Pix[offset+3] != 255 && alpha == nil {
 				alpha = make([]byte, pixelCount)
 				for index := 0; index < alphaOffset; index++ {
 					if ctx != nil && index > 0 && index%4096 == 0 {
@@ -5251,7 +5263,7 @@ func pdfRasterPixelSamplesContext(ctx context.Context, pixels *image.RGBA) ([]by
 					alpha[index] = 255
 				}
 			}
-			if alpha != nil {
+			if includeAlpha && alpha != nil {
 				alpha[alphaOffset] = pixels.Pix[offset+3]
 			}
 			rgbOffset += 3
@@ -5456,16 +5468,22 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 			}
 		}
 		if _, exists := imagePayloads[page.imageObject]; !exists {
-			rgbSamples, alphaSamples, sampleErr := pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
-			if sampleErr != nil {
-				return nil, fmt.Errorf("render: inspect PDF raster page %d samples: %w", index+1, sampleErr)
-			}
+			var rgbSamples, alphaSamples []byte
 			if page.maskObject != 0 {
 				if sharedAlpha, exists := alphaSamplesByObject[page.maskObject]; exists {
+					rgbSamples, sampleErr = pdfRasterRGBSamplesContext(ctx, surfaces[index].RGBA())
 					alphaSamples = sharedAlpha
 				} else {
-					alphaSamplesByObject[page.maskObject] = alphaSamples
+					rgbSamples, alphaSamples, sampleErr = pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
+					if sampleErr == nil {
+						alphaSamplesByObject[page.maskObject] = alphaSamples
+					}
 				}
+			} else {
+				rgbSamples, alphaSamples, sampleErr = pdfRasterPixelSamplesContext(ctx, surfaces[index].RGBA())
+			}
+			if sampleErr != nil {
+				return nil, fmt.Errorf("render: inspect PDF raster page %d samples: %w", index+1, sampleErr)
 			}
 			imagePayloads[page.imageObject] = pdfImageResource{
 				Width: page.width, Height: page.height,
