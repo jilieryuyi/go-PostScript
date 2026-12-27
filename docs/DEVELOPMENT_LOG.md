@@ -10809,3 +10809,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
+
+
+## Increment 4959 — nabla aliases and set-relation glyph mappings (2026-12-27)
+
+- [x] Add `nabla` as an alias for U+2207 and map `subset`, `superset`, `notsubset`, `notsuperset`, `subseteq`, and `superseteq` to U+2282–U+2287.
+- [x] Extend graphics glyph-name unit coverage and add an EPS-to-SVG/PDF regression validating visible Unicode text, PDF Encoding Differences, and ToUnicode CMap entries for all seven glyphs.
+- [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
