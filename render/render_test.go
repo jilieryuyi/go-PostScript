@@ -10946,14 +10946,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	streamNameDecoy, streamNameDecoyOffsets := mutateObject(
 		7,
-		"/SMask 8 0 R >>\\nstream\\n",
-		"/SMask 8 0 R /stream\\n /Marker true >>\\nstream\\n",
+		"/SMask 8 0 R >>\nstream\n",
+		"/SMask 8 0 R /stream\n /Marker true >>\nstream\n",
 	)
 	if err := validatePDFResourceObjectTypes(streamNameDecoy, streamNameDecoyOffsets, resources, len(streamNameDecoy)); err != nil {
 		t.Fatalf("Flate image stream preceded by a /stream dictionary name was rejected: %v", err)
 	}
 
-	streamKeywordPrefix, streamKeywordPrefixOffsets := mutateObject(7, "\\nstream\\n", "\\nstreaming\\n")
+	streamKeywordPrefix, streamKeywordPrefixOffsets := mutateObject(7, "\nstream\n", "\nstreaming\n")
 	if err := validatePDFResourceObjectTypes(streamKeywordPrefix, streamKeywordPrefixOffsets, resources, len(streamKeywordPrefix)); err == nil {
 		t.Fatal("Flate image stream using the non-keyword token streaming was accepted")
 	}
