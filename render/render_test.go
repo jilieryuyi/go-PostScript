@@ -35992,3 +35992,49 @@ func TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends(t *testing.T) 
 		}
 	}
 }
+
+
+// TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator verifies that
+// font-specific glyph-name decoding remains intact when PostScript advances
+// text through each supported spacing operator, not only plain show.
+func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
+	tests := []struct {
+		name string
+		show string
+	}{
+		{name: "show", show: "(!) show"},
+		{name: "ashow", show: "1 0 (!) ashow"},
+		{name: "widthshow", show: "1 0 33 (!) widthshow"},
+		{name: "xshow", show: "(!) [1] xshow"},
+		{name: "yshow", show: "(!) [1] yshow"},
+		{name: "xyshow", show: "(!) [1 2] xyshow"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+				"%%BoundingBox: 0 0 100 40\n" +
+				"/ZapfDingbats findfont 12 scalefont setfont " +
+				"5 20 moveto " + test.show + "\n%%EOF\n")
+
+			var svg bytes.Buffer
+			if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s: %v", test.name, err)
+			}
+			if !strings.Contains(svg.String(), `font-family="ZapfDingbats"`) ||
+				!strings.Contains(svg.String(), ">✁</text>") {
+				t.Errorf("SVG %s lost the ZapfDingbats a1 → U+2701 mapping: %s", test.name, svg.String())
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s: %v", test.name, err)
+			}
+			for _, expected := range []string{"/BaseFont /ZapfDingbats", "/a1", "<21> <2701>"} {
+				if !strings.Contains(pdf.String(), expected) {
+					t.Errorf("PDF %s is missing %q: %s", test.name, expected, pdf.String())
+				}
+			}
+		})
+	}
+}
