@@ -29344,8 +29344,8 @@ func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *tes
 		firstEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
 		secondEncoding[code] = firstEncoding[code]
 	}
-	firstEncoding[65] = "A"
-	secondEncoding[65] = "B"
+	firstEncoding[66] = "A"
+	secondEncoding[66] = "B"
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
 			"F1": {BaseFont: "Helvetica", Encoding: firstEncoding, EncodingSet: true, ToUnicode: cmap},
@@ -29390,10 +29390,10 @@ func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *tes
 		t.Fatalf("different encoding vectors unexpectedly share font object %d", firstFont)
 	}
 	firstBody, secondBody := objectBody(firstFont), objectBody(secondFont)
-	if !strings.Contains(firstBody, "/Differences [ 65 /A") {
+	if !strings.Contains(firstBody, "/Differences [ 66 /A") {
 		t.Fatalf("first font dictionary does not preserve its /A encoding: %s", firstBody)
 	}
-	if !strings.Contains(secondBody, "/Differences [ 65 /B") {
+	if !strings.Contains(secondBody, "/Differences [ 66 /B") {
 		t.Fatalf("second font dictionary does not preserve its /B encoding: %s", secondBody)
 	}
 }
