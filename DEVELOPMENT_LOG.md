@@ -18837,3 +18837,8 @@ The initial inventory note overstated the object package production-file count. 
 - Revisited the repeated acute/diaeresis raster failures after the seven-row sampling change. The previous implementation placed marks inside the base glyph's 0..1000 em box, where accent pixels could coincide with the base glyph (notably the top strokes of uppercase letters). A single-row diaeresis could also be thinner than one device pixel and disappear during pixel-center sampling.
 - Updated standalone mark geometry: top accents occupy 1000..1300 font units, bottom accents occupy -300..0, and masks containing both regions expand in both directions. Added a cell-center paint pass to preserve thin mark components at small sizes. Text advances and vector text events remain unchanged.
 - Focused regression tests, full suite, gofmt, vet, and CI are pending; no passing result is claimed.
+
+### Increment 4963 implementation follow-up
+
+- Follow-up review corrected the expanded quadrilateral bounds to use all four transformed corners and made the cell-center bounds check explicit. This avoids a package-name shadowing compile issue and keeps rotated/sheared font matrices bounded correctly.
+- Commit: `f7ce2ddba7f2f38e78517e2cc0db06742f8951a9`. No successful build/test result is claimed.
