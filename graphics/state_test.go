@@ -7648,7 +7648,7 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 						sharedCellAdjacencies++
 					}
 					if row < 6 && mask[row+1]&(byte(1<<uint(4-column))) != 0 {
-						sharedCellEdges++
+						sharedCellAdjacencies++
 					}
 					if row == 0 || mask[row-1]&(byte(1<<uint(4-column))) == 0 {
 						exposedEdges++
