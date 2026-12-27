@@ -1,3 +1,13 @@
+## Increment 4858 — cover accumulated affine ULP drift and fractional page scales
+
+- [x] Re-examine the follow-up failures: fractional HiRes page scaling exposed one-ULP decimal drift, while affine clip vertices accumulated up to sixteen ULPs from repeated matrix operations.
+- [x] Increase the formatter's noise window from eight to thirty-two ULPs so accumulated arithmetic noise canonicalizes to the stable nine-decimal representation.
+- [x] Add direct formatter regressions for fractional page-scale noise, sixteen-ULP drift near 2, and preservation of meaningful `0.0000000004` source geometry.
+- [ ] Re-run all fifteen reported failures, especially fractional/negative HiRes page-bound tests and EPS affine dashed-stroke clipping.
+- [ ] Run `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FOLLOW-UP FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The user's failure report describes the preceding eight-ULP revision; this follow-up has not been executed locally.
+- **Rationale:** The reported clip coordinates such as `1.9999999999999964` differ from their stable decimal value by sixteen ULPs after composed affine transforms. An eight-ULP threshold was too narrow. A thirty-two-ULP window covers this bounded arithmetic drift while a meaningful sub-nanounit input remains many orders of magnitude outside the tolerance.
+
 ## Increment 4857 — normalize affine floating-point noise without losing source precision
 
 - [x] Trace the reported shear, dashed affine clip, and EPS affine-stroke regressions to the round-trip formatter introduced in Increment 4855/4856.
