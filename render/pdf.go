@@ -431,6 +431,13 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 		if _, valid := decodePDFName(data[keyStart:keyEnd]); !valid {
 			return 0, keyEnd, ErrInvalidOptions
 		}
+		// A following dictionary key must itself have a value. Otherwise
+		// malformed input such as "/Length 7 /Filter >> stream" can pass
+		// the length check even though the stream dictionary is incomplete.
+		valueStart := skipPDFTrivia(data, keyEnd, limit)
+		if valueStart >= limit || data[valueStart] == '>' && valueStart+1 < limit && data[valueStart+1] == '>' {
+			return 0, valueStart, ErrInvalidOptions
+		}
 	} else if !(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
 		return 0, next, ErrInvalidOptions
 	}
