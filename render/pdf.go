@@ -89,7 +89,7 @@ func (writer pdfContextWriter) Write(data []byte) (int, error) {
 		}
 		n, err := writer.writer.Write(chunk)
 		if n < 0 || n > len(chunk) {
-			return written, fmt.Errorf("render: PDF writer returned invalid write count %d for %d bytes", n, len(chunk))
+			return written, fmt.Errorf("%w: PDF writer returned invalid write count %d for %d bytes", io.ErrShortWrite, n, len(chunk))
 		}
 		written += n
 		data = data[n:]
