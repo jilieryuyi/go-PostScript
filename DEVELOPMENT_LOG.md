@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4880: fix arcto sweep and CTM regression
+
+- Fixed the circle-center side selection for left and right turns.
+- Replaced direction-based angle normalization with the signed minor sweep computed from the start/end radius vectors. This prevents a right-angle corner from being represented as four quarter-circle cubic segments.
+- Adjusted the CTM test's initial point so the expected 90-degree geometry is preserved in user space after translation.
+- Focused and full Go test execution remain pending for this exact commit.
+
 ## 2026-12-27 — Increment 4879: native PostScript flattenpath
 
 - Added a graphics-state path transformation that replaces native cubic commands with line commands using the exact flattened point sequence already maintained for raster painting.

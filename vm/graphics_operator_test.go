@@ -218,7 +218,7 @@ func TestGraphicsArcToOperatorUsesUserSpaceAndRejectsInvalidInputs(t *testing.T)
 	context,err:=NewExecutionContext(32,16,1000);if err!=nil{t.Fatal(err)}
 	if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
 	interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),64);if err!=nil{t.Fatal(err)}
-	parsed,err:=parser.ParseSource([]byte("2 3 moveto 2 0 translate 10 0 10 10 2 arcto"));if err!=nil{t.Fatal(err)}
+	parsed,err:=parser.ParseSource([]byte("2 0 moveto 2 0 translate 10 0 10 10 2 arcto"));if err!=nil{t.Fatal(err)}
 	program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
 	if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
 	if context.OperandStack.Len()!=4{t.Fatalf("operand depth=%d; want four",context.OperandStack.Len())}

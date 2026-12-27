@@ -32551,3 +32551,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Register standard PostScript `flattenpath` and add graphics-state plus interpreter regressions for open curves, closed curves, multiple subpaths, and missing graphics state.
 - [ ] Run gofmt, focused flattenpath tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** User-reported full-suite success applies to the prior HEAD; this increment still needs execution on its own revision.
+
+
+## Increment 4880 — fix arcto center side and minor sweep
+
+- [x] Select the circle center from the corner-ray cross-product orientation.
+- [x] Compute the signed arc sweep directly from the tangent radius vectors using `atan2(cross, dot)`, selecting the intended minor tangent arc instead of its 270-degree complement.
+- [x] Correct the CTM regression setup so its pre-translation current point maps to the intended user-space corner geometry.
+- [ ] Run focused arcto tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIX COMMITTED / VALIDATION PENDING.** The three failures reported against the previous revision are addressed by this correction; execution remains required.

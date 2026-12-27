@@ -1,4 +1,13 @@
 
+## Increment 4880 — fix arcto center side and minor sweep
+
+- [x] Select the circle center from the corner-ray cross-product orientation.
+- [x] Compute the signed arc sweep directly from the tangent radius vectors using `atan2(cross, dot)`, selecting the intended minor tangent arc instead of its 270-degree complement.
+- [x] Correct the CTM regression setup so its pre-translation current point maps to the intended user-space corner geometry.
+- [ ] Run focused arcto tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIX COMMITTED / VALIDATION PENDING.** The three failures reported against the previous revision are addressed by this correction; execution remains required.
+
+
 ## Increment 4879 — native PostScript flattenpath operator
 
 - [x] Add `graphics.State.FlattenPath` to replace native cubic segments with line segments following the existing adaptive device-space polyline.

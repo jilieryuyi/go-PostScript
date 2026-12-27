@@ -829,23 +829,21 @@ func operatorArcTo(context *ExecutionContext) error {
 		distance := radius / math.Tan(angle/2)
 		tangent1X, tangent1Y = x1+ux*distance, y1+uy*distance
 		tangent2X, tangent2Y = x1+vx*distance, y1+vy*distance
-		// cross is computed from corner-to-current and corner-to-next
-		// vectors; the actual path turn uses current-to-corner, so its
-		// orientation is the opposite sign.
+		// The center is on the side selected by the cross product of
+		// the two corner rays. Derive the signed sweep from the tangent
+		// radius vectors so the intended minor arc is selected directly.
 		direction := 1.0
-		if cross > 0 {
+		if cross < 0 {
 			direction = -1
 		}
 		normalX, normalY := -uy*direction, ux*direction
 		centerX, centerY := tangent1X+normalX*radius, tangent1Y+normalY*radius
-		startAngle := math.Atan2(tangent1Y-centerY, tangent1X-centerX)
-		endAngle := math.Atan2(tangent2Y-centerY, tangent2X-centerX)
-		delta := endAngle-startAngle
-		if direction > 0 && delta < 0 {
-			delta += 2*math.Pi
-		} else if direction < 0 && delta > 0 {
-			delta -= 2*math.Pi
-		}
+		startRadiusX, startRadiusY := tangent1X-centerX, tangent1Y-centerY
+		endRadiusX, endRadiusY := tangent2X-centerX, tangent2Y-centerY
+		delta := math.Atan2(
+			startRadiusX*endRadiusY-startRadiusY*endRadiusX,
+			startRadiusX*endRadiusX+startRadiusY*endRadiusY,
+		)
 		segments := int(math.Ceil(math.Abs(delta)/(math.Pi/2)))
 		if segments > 4 {
 			return postScriptLanguageError(ErrRangeCheck, "vm: arcto generated an invalid circular sweep")
