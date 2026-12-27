@@ -224,7 +224,7 @@ func rasterLigatureMask(glyphName string) [7]byte {
 	}
 }
 
-// rasterSpecialGlyphMask returns dedicated compact masks for punctuation whose
+// rasterSpecialGlyphMask returns dedicated compact masks for symbols whose
 // visual form is poorly represented by a single ASCII fallback character.
 func rasterSpecialGlyphMask(glyphName string) [7]byte {
 	switch glyphName {
@@ -264,7 +264,7 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 }
 
 // rasterGlyphCode resolves glyph names supported by the compact bitmap rasterizer.
-// Selected typographic punctuation uses readable ASCII approximations; other
+// Selected punctuation and symbols use readable ASCII approximations; other
 // Unicode-mappable glyphs use '?' while retaining their names for vector/text extraction.
 func rasterGlyphCode(glyphName string) (byte, bool) {
 	if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
