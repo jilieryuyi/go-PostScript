@@ -32223,3 +32223,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused TestValidatePDFResourceObjectTypes, gofmt, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub source editing does not provide a Go execution environment; no test or formatting pass is claimed.
 - **Rationale:** The shared locator was already used for page-tree and resource-dictionary extraction, but structural value matching and stream-length parsing retained duplicate key-offset logic. Reusing one locator prevents escaped-name offset regressions from reappearing in these validation paths.
+
+
+## Increment 4833 — enforce complete PDF stream keyword boundaries
+
+- [x] Require the `stream` keyword to have a valid right token boundary before accepting its following CR/LF stream-data delimiter.
+- [x] Reject `/stream` name tokens as stream delimiters even though slash is a general PDF token delimiter.
+- [x] Add a positive regression with a `/stream` dictionary-name decoy before a real Flate stream.
+- [x] Add a negative regression proving that `streaming` cannot be mistaken for the `stream` keyword.
+- [ ] Run focused TestValidatePDFResourceObjectTypes, gofmt, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go execution is available in the GitHub editing environment; tests and formatting are not claimed as run.
+- **Rationale:** The stream scanner checked only the left token boundary. A longer bare token beginning with `stream` could therefore be treated as a stream introducer if followed by a line ending. Slash-delimited names also need to remain distinct from the keyword. The scanner now enforces both sides of the keyword boundary.
