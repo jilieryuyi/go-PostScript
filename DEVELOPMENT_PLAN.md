@@ -5240,7 +5240,17 @@
 
 - [x] Extend the existing string-backed DeviceGray `Interpolate=false` regression to JPEG as well as PNG.
 - [x] Decode JPEG at the centers of enlarged black and white source cells and assert all channels remain close to the respective source values, allowing for JPEG's lossy encoding.
-- [ ] Run the focused grayscale nearest-neighbor regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
-- **Status: JPEG DEFAULT-SAMPLING REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed on the revision containing the JPEG nearest-neighbor assertion.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; GRAYSCALE JPEG DEFAULT-SAMPLING REGRESSION CLOSED.**
 - **Code:** `render/render_test.go`, `TestNonInterpolatedStringGrayImageRemainsNearestNeighbor`.
-- **Validation boundary:** The owner-reported full-suite pass applies to the prior affine RGB nearest-neighbor revision, not this new JPEG assertion.
+
+## Increment 5168 — preserve interpolation intent with partial-alpha affine images
+
+- [x] Extend the reflected/sheared partial-alpha image regression to set `ImageOperation.Interpolate=true`.
+- [x] Verify SVG retains `image-rendering="optimizeQuality"` while its embedded PNG still preserves each unassociated RGB and alpha sample exactly.
+- [x] Verify the PDF image resource and serialized image dictionary retain interpolation intent and the `/SMask` soft-mask reference.
+- [x] Verify serialized PDF RGB and soft-mask streams continue to match the source samples under the reflected/sheared image transform.
+- [ ] Run the focused partial-alpha affine regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: INTERPOLATED PARTIAL-ALPHA AFFINE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`.
+- **Validation boundary:** The owner-reported full-suite pass applies to the prior grayscale JPEG nearest-neighbor revision, not this new interpolation-plus-soft-mask assertion.
