@@ -30397,7 +30397,7 @@ func TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends(t *testing.T) {
 `)
 	tests := []struct {
 		name string
-		render func([]byte, io.Writer, Options) (int, error)
+		render func([]byte, io.Writer, Options) (document.Info, error)
 	}{
 		{name: "SVG", render: RenderSVG},
 		{name: "PDF", render: RenderPDF},
