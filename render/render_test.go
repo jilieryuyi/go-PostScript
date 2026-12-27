@@ -15516,6 +15516,19 @@ func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.
 	}
 }
 
+func TestSVGTextRunsHonorCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := svgTextRunsContext(ctx, graphics.TextOperation{
+		Text: "text",
+		FontName: "Helvetica",
+		Matrix: graphics.Matrix{A: 0.01, D: 0.01},
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("svgTextRunsContext error = %v; want context.Canceled", err)
+	}
+}
+
 func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) {
 	font, err := graphics.NewFont("Helvetica", graphics.Identity())
 	if err != nil {
