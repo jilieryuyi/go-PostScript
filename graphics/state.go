@@ -1002,10 +1002,10 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 	for i, code := range data {
 		glyphName, ok := s.font.GlyphName(code)
 		if !ok { return ErrUnsupportedFontMetrics }
-		glyphCode, ok := rasterGlyphCode(glyphName)
+		glyphCode, accentMask, ok := rasterGlyphPresentation(fontName, glyphName)
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
-		accentMasks[i] = rasterAccentMask(glyphName)
+		accentMasks[i] = accentMask
 		ligatureMasks[i] = rasterLigatureMask(glyphName)
 		specialMasks[i] = rasterSpecialGlyphMask(glyphName)
 		advance := glyphNameAdvance(fontName, glyphName)
