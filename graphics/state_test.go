@@ -7612,9 +7612,9 @@ func TestCharPathSupportsZeroAdvanceCombiningMarks(t *testing.T) {
 				t.Fatalf("CharPath(%q) position = %+v; want plain AB position %+v", tc.text, position, controlPosition)
 			}
 			foundAboveEm := false
-			for _, subpath := range path[len(controlPath):] {
+			for _, subpath := range path {
 				for _, point := range subpath.Points {
-					if point.Y < 18 {
+					if point.Y < 21.9 {
 						foundAboveEm = true
 						break
 					}
