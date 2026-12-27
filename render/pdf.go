@@ -3851,7 +3851,9 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 
 func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+		if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
 	}
 	if !validPDFRGBAPixelBuffer(pixels) {
 		return [32]byte{}, false, ErrInvalidOptions
@@ -3871,12 +3873,16 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+			if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			if ctx != nil && column > 0 && column%4096 == 0 {
-				if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+				if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
 			}
 			offset := rowOffset + column*4
 			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
@@ -3897,7 +3903,9 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 				}
 				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
 					if ctx != nil && (previousRow-bounds.Min.Y)%32 == 0 {
-						if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+						if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
 					}
 					_, _ = alphaHash.Write(alphaRow)
 				}
@@ -4039,7 +4047,9 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 
 func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, events []paintEvent, scaleX, scaleY float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+		if err := ctx.Err(); err != nil {
+			return nil, nil, nil, err
+		}
 	}
 	if !finite(scaleX, scaleY, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
@@ -4067,7 +4077,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	imageNamesByDigest := make(map[[32]byte]string)
 	for _, event := range events {
 		if ctx != nil {
-			if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+			if err := ctx.Err(); err != nil {
+			return nil, nil, nil, err
+		}
 		}
 		if event.image != nil {
 			operation := *event.image
@@ -4088,7 +4100,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				colorSpace = graphics.ImageColorSpaceRGB
 			}
 			digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, operation.Pixels, colorSpace)
-			if digestErr != nil { return nil, nil, nil, digestErr }
+			if digestErr != nil {
+				return nil, nil, nil, digestErr
+			}
 			name := imageNamesByDigest[digest]
 			if name == "" {
 				var rgb, gray []byte
@@ -4104,11 +4118,15 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				offset, alphaOffset := 0, 0
 				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 					if ctx != nil {
-						if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+						if err := ctx.Err(); err != nil {
+			return nil, nil, nil, err
+		}
 					}
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
 						if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
-							if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+							if err := ctx.Err(); err != nil {
+			return nil, nil, nil, err
+		}
 						}
 						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
 						if colorSpace == graphics.ImageColorSpaceGray {
