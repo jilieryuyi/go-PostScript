@@ -391,7 +391,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
             // coordinate conversion twice.
             clipID := ""
             for clipIndex, clip := range operation.ClipPaths {
-                clipData, err := svgImageClipPathData(clip.Path, clipHeight)
+                clipData, err := svgImageClipPathDataContext(svgWriterContext(output), clip.Path, clipHeight)
                 if err != nil { return err }
                 rule, err := svgClipRule(clip.Rule)
                 if err != nil { return err }
