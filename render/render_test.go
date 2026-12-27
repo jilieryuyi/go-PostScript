@@ -29337,6 +29337,39 @@ func TestBuildVectorPagesPDFSharesFontsWithoutToUnicodeAndSeparatesMappedFonts(t
 	}
 }
 
+func TestPDFFontResourceSerializationKeyCanonicalizesEncodingSemantics(t *testing.T) {
+	var standardEncoding [256]string
+	for code := range standardEncoding {
+		standardEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	defaultEncoding := pdfFontResource{BaseFont: "Helvetica"}
+	explicitStandardEncoding := pdfFontResource{
+		BaseFont: "Helvetica", Encoding: standardEncoding, EncodingSet: true,
+	}
+	defaultKey := pdfFontResourceSerializationKey(defaultEncoding)
+	if got := pdfFontResourceSerializationKey(explicitStandardEncoding); got != defaultKey {
+		t.Fatalf("explicit StandardEncoding key differs from omitted Encoding: got %q, want %q", got, defaultKey)
+	}
+
+	ignoredEncoding := defaultEncoding
+	ignoredEncoding.Encoding[66] = "C"
+	if got := pdfFontResourceSerializationKey(ignoredEncoding); got != defaultKey {
+		t.Fatalf("unset Encoding unexpectedly affects serialization key: got %q, want %q", got, defaultKey)
+	}
+
+	customEncoding := explicitStandardEncoding
+	customEncoding.Encoding[66] = "C"
+	if got := pdfFontResourceSerializationKey(customEncoding); got == defaultKey {
+		t.Fatal("nonstandard Encoding unexpectedly shares the StandardEncoding serialization key")
+	}
+
+	differentBaseFont := defaultEncoding
+	differentBaseFont.BaseFont = "Times-Roman"
+	if got := pdfFontResourceSerializationKey(differentBaseFont); got == defaultKey {
+		t.Fatal("different BaseFont unexpectedly shares the Helvetica serialization key")
+	}
+}
+
 func TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding(t *testing.T) {
 	cmap := []byte("begincmap\n% standard-encoding-font\nendcmap")
 	var standardEncoding [256]string
