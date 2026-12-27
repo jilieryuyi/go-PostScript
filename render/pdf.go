@@ -2217,7 +2217,13 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 		tokenCount := 0
 		for index := 0; index < len(body); {
 			value := body[index]
-			if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
+			if isWhiteSpace(value) {
+				index++
+				continue
+			}
+			if value == '[' || value == ']' || value == '{' || value == '}' {
+				// References cannot be assembled across container boundaries.
+				tokenCount = 0
 				index++
 				continue
 			}
@@ -2228,6 +2234,9 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				continue
 			}
 			if value == '/' {
+				// A name object separates adjacent operands; do not let numeric
+				// tokens on either side form a synthetic indirect reference.
+				tokenCount = 0
 				index++
 				for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
 					index++
@@ -2235,6 +2244,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				continue
 			}
 			if value == '(' {
+				tokenCount = 0
 				depth := 1
 				index++
 				for index < len(body) && depth > 0 {
@@ -2252,6 +2262,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				continue
 			}
 			if value == '<' {
+				tokenCount = 0
 				if index+1 < len(body) && body[index+1] == '<' {
 					index += 2
 					continue
@@ -2266,6 +2277,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				continue
 			}
 			if value == '>' {
+				tokenCount = 0
 				index++
 				if index < len(body) && body[index] == '>' {
 					index++
