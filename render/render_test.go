@@ -5343,6 +5343,41 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 	}
 }
 
+// TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions
+// ensures identical sample bytes are not treated as interchangeable resources
+// when their raster geometry differs.
+func TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions(t *testing.T) {
+	wide, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tall, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The underlying RGB and alpha byte sequences match, but the image
+	// dimensions are intentionally different (2x1 versus 1x2).
+	copy(wide.RGBA().Pix, []byte{128, 0, 0, 128, 0, 64, 0, 128})
+	copy(tall.RGBA().Pix, []byte{128, 0, 0, 128, 0, 64, 0, 128})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{wide, tall}, 2, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF with different image dimensions: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask XObjects = %d; want two color images and two masks", got)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 2 {
+		t.Fatalf("soft-mask references = %d; want one per differently sized image", got)
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")); got != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want two differently sized images", got)
+	}
+	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceGray")); got != 2 {
+		t.Fatalf("decoded soft-mask streams = %d; want two differently sized masks", got)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 	transparent, err := raster.NewSurface(1, 1)
 	if err != nil {
