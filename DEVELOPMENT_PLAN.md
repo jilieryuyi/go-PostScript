@@ -5193,3 +5193,15 @@
 - [ ] Run focused text-matrix regressions and the full Go test suite on the resulting revision.
 - [ ] Resolve the repository-wide gofmt check reported by the earlier CI run; no formatter-only bulk rewrite has been applied yet.
 - **Status: REPORTED ASSERTION MISMATCHES CORRECTED / GO TEST AND FORMATTING VALIDATION PENDING.**
+
+## Increment 5161 — isolate the remaining PDF sub-micro text-matrix regression
+
+- [x] Re-read the current `main` revision of the PDF text serializer and its focused precision regression rather than changing matrix signs from expectation alone.
+- [x] Confirm the focused regression constructs a direct `graphics.TextOperation` with sub-micro matrix coefficients and sub-micro glyph origins; the expected PDF `Tm` values include all six components.
+- [x] Confirm the current serializer routes matrix coefficients through `pdfFormatTextNumber` / `pdfFormatPreciseNumber` and glyph origins through `pdfFormatTextOriginNumber`; the matrix basis conversion is separately controlled by `pdfTextBasisOrientation`.
+- [ ] Reproduce the three failures reported by the latest user test run on the exact current `main` revision, capturing the complete failure output rather than inferring from the retained tail.
+- [ ] Trace the first differing emitted `Tm` operand to its producer or formatter; add a regression for the exact failing float values and preserve the existing reflected/sheared FontMatrix and array-show cases.
+- [ ] Run focused PDF text-matrix tests and `go test ./... -json -timeout=300s` after the source fix.
+- **Status: INVESTIGATION PREPARED; SOURCE CHANGE NOT YET JUSTIFIED WITHOUT REPRODUCIBLE FAILURE DETAILS; EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Inspected source:** `render/pdf.go` and `render/render_test.go` on `main`.
+- **Validation boundary:** GitHub file access can inspect and commit repository content but does not provide a Go runtime; no test pass is claimed.
