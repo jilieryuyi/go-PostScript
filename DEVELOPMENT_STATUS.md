@@ -5759,3 +5759,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Expanded `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph` from acute-only to all 13 currently supported standalone combining-mark masks.
 - Each subtest checks that a leading mark before `AB` changes raster pixels and leaves the final text position identical to plain `AB`.
 - Increment 4964 implementation and Increment 4965 regression expansion are committed. No test/gofmt/vet result is claimed for these commits; the user-reported full-suite pass predates them.
+
+
+## 2026-12-28 — Increment 4966: PostScript `awidthshow`
+
+- Implemented `State.AWidthShow` and registered the VM `awidthshow` operator.
+- Supports the documented operand order `wx wy charcode ax ay string awidthshow`: `(ax, ay)` is added after every character, including the final character, and `(wx, wy)` is additionally added after each matching byte.
+- Both displacement vectors are transformed by CTM. The implementation validates glyph availability and cumulative coordinates before painting and retains per-character text operations for all output backends.
+- Added graphics-level and interpreter-level regressions for `ABA`, expected character origins/final cursor, operand consumption, and operand preservation on type errors.
+- Exact-revision gofmt, focused tests, full test suite, and vet have not been executed in this GitHub editing session. The previous user-reported full-suite pass predates Increment 4966.
