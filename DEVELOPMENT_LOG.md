@@ -18321,3 +18321,11 @@ The initial inventory note overstated the object package production-file count. 
 - Updated the shared syntax-position scanner to require that the left delimiter is not `/`, matching the stream-start scanner's rule.
 - The existing end-to-end regression at `render/render_test.go` covers the exact `/stream` decoy followed by a real Flate image stream, so no redundant test fixture was added.
 - Validation remains pending: no local Go runtime is exposed by the GitHub editing connection. Focused tests, the full suite, formatting, and vet have not been run here.
+
+
+## 2026-12-27 — Increment 4836: centralize PDF stream-keyword boundaries
+
+- Added `isPDFStreamKeywordAt` as the single source of truth for the `stream` keyword's complete left/right token boundaries and the exclusion of slash-prefixed PDF names.
+- Reused it in both `isPDFSyntaxPosition` and `findPDFStreamStart`, removing the duplicated boundary conditions that had diverged in the preceding regression.
+- Existing `TestValidatePDFResourceObjectTypes` cases continue to exercise `/stream` before a real Flate stream and reject `streaming` as a keyword prefix; no duplicate fixture was added.
+- Validation remains pending: the GitHub editing connection does not provide Go execution. No focused test, full-suite, gofmt, or vet pass is claimed.
