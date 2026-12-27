@@ -1,3 +1,10 @@
+## Increment 4981 — cross-backend pixel-budget regression (2026-12-28)
+
+- Replaced the PNG-only CLI pixel-limit check with a table-driven integration regression for PNG, JPEG, SVG, and PDF.
+- All four output paths are required to reject the same 20×20 request under a 100-pixel budget before creating an output file.
+- This verifies that the CLI's shared `render.Options.MaxPixels` setting remains effective across all conversion backends.
+- **Validation pending:** no Go runtime is exposed through the GitHub editing connector; run gofmt, focused CLI tests, the full suite, and go vet on the exact HEAD.
+
 ## Increment 4980 — CLI raster pixel budget (2026-12-28)
 
 - Exposed the existing `render.Options.MaxPixels` safety control as `gops -max-pixels`, ensuring the command-line converter can constrain raster canvas allocation instead of relying only on the library default.
