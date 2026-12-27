@@ -1116,6 +1116,68 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSNestedRectClipIntersectsAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+2 2 10 10 rectclip
+6 6 8 8 rectclip
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for _, point := range []struct {
+		point image.Point
+		want  color.RGBA
+	}{
+		{image.Pt(8, 8), color.RGBA{R: 255, A: 255}},
+		{image.Pt(4, 4), color.RGBA{}},
+		{image.Pt(14, 14), color.RGBA{}},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(point.point.X, point.point.Y)).(color.RGBA)
+		if got != point.want {
+			t.Errorf("PNG pixel at %v = %+v; want %+v", point.point, got, point.want)
+		}
+	}
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	if got := strings.Count(svg.String(), "<clipPath id="); got < 2 {
+		t.Fatalf("SVG emitted %d clip paths, want both nested clip regions: %s", got, svg.String())
+	}
+	if !strings.Contains(svg.String(), "clip-path=\"url(#clip-") {
+		t.Fatalf("SVG did not chain the nested clip regions: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	clipOperators := 0
+	for _, operator := range operators {
+		if operator == "W" || operator == "W*" {
+			clipOperators++
+		}
+	}
+	if clipOperators < 2 {
+		t.Fatalf("PDF emitted %d clipping operators, want both nested clip regions: %v", clipOperators, operators)
+	}
+}
+
 func TestRenderEPSInitClipRestoresDeviceRegionAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 16 16
