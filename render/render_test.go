@@ -11271,6 +11271,30 @@ func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T)
 	}
 }
 
+func TestPDFContentTokensRejectMalformedInlineImageStrings(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+	}{
+		{name: "dangling literal escape", content: "BI /Label (dangling " + string([]byte{92})},
+		{name: "unterminated literal string", content: "BI /Label (unterminated ID\n/Hidden Do EI Q"},
+		{name: "invalid hexadecimal digit", content: "BI /Label <30G2> ID\n/Hidden Do EI Q"},
+		{name: "nested hexadecimal opener", content: "BI /Label <30<32> ID\n/Hidden Do EI Q"},
+		{name: "unterminated hexadecimal string", content: "BI /Label <3020 ID\n/Hidden Do EI Q"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := pdfContentTokensContext(context.Background(), []byte(test.content))
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+			}
+			if len(got) != 0 {
+				t.Fatalf("malformed inline-image dictionary exposed tokens: %#v", got)
+			}
+		})
+	}
+}
+
 func TestPDFContentTokensUnterminatedInlineImageFailsClosed(t *testing.T) {
 	content := "BI /W 1 /H 1 ID\n/Hidden Do /Im1 Do"
 	if got := pdfContentTokens([]byte(content)); len(got) != 0 {
