@@ -11001,6 +11001,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page dictionary with duplicate /Resources keys was accepted")
 	}
 
+	malformedResourceDictionaryClose, malformedResourceDictionaryCloseOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> >",
+	)
+	if err := validatePDFResourceObjectTypes(malformedResourceDictionaryClose, malformedResourceDictionaryCloseOffsets, resources, len(malformedResourceDictionaryClose)); err == nil {
+		t.Fatal("page resource dictionary with a stray single closing angle bracket was accepted")
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
