@@ -1,11 +1,21 @@
+## Increment 5099 — collision-safe raster PDF image and soft-mask sharing
+
+- [x] Replace single-value raster image digest lookup with candidate-index buckets.
+- [x] Verify normalized RGB and alpha samples against each candidate before sharing an image object.
+- [x] Replace single-value soft-mask digest lookup with candidate-index buckets and compare exact alpha samples before sharing a mask object.
+- [x] Keep comparisons Context-aware, checking cancellation during row and wide-row scans.
+- [x] Add regression coverage for exact raster equality, RGB mismatch, alpha-only mismatch, dimensions, and pre-canceled contexts.
+- [ ] Run focused raster PDF resource tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5098 — collision-safe PDF image digest buckets
 
 - [x] Change the per-page image digest index from one name per digest to candidate buckets, preserving distinct resources when digest keys collide.
 - [x] Resolve every candidate against canonical serialized samples, dimensions, color space, alpha presence/bytes, and interpolation semantics before reusing its resource name.
 - [x] Keep exact candidate comparisons cancellation-aware and bounded to scanline/chunk checkpoints.
 - [x] Add regression coverage for same-sized sample mismatches, interpolation mismatch, alpha-plane mismatch, exact reuse, and pre-canceled comparison.
-- [ ] Run focused PDF image deduplication tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5097 — validate interpolation semantics for shared PDF image objects
 
