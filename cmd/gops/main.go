@@ -35,6 +35,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	background := flags.String("background", "#ffffff", "JPEG background color (#RRGGBB)")
 	pageSelection := flags.String("pages", "", "pages to render (for example 1,3-5; default: all)")
 	maxInputBytes := flags.Int64("max-input-bytes", 0, "maximum input size in bytes (0: unlimited)")
+	maxPixels := flags.Int64("max-pixels", 0, "maximum output raster pixels (0: use renderer default)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -48,8 +49,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if *maxInputBytes < 0 {
-		return fmt.Errorf("maximum input size cannot be negative")
+	if *maxInputBytes < 0 || *maxPixels < 0 {
+		return fmt.Errorf("maximum input size and pixel limit cannot be negative")
 	}
 	if *dpi <= 0 || *width < 0 || *height < 0 {
 		return fmt.Errorf("DPI must be positive and output dimensions cannot be negative")
@@ -82,7 +83,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if document.Detect(input) == document.FormatUnknown {
 		return document.ErrUnknownFormat
 	}
-	options := render.Options{DPI: *dpi, Width: *width, Height: *height, MaxInputBytes: *maxInputBytes}
+	options := render.Options{DPI: *dpi, Width: *width, Height: *height, MaxInputBytes: *maxInputBytes, MaxPixels: *maxPixels}
 
 	if format == "pdf" {
 		var encoded bytes.Buffer
