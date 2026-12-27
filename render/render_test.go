@@ -11715,6 +11715,23 @@ func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
 }
 
 
+func TestPDFContentTokensAcceptInlineImageScalarValues(t *testing.T) {
+	content := "BI /W 1 /H 1 /BPC 8 /Flag true /Mask false /Optional null /Scale -1.25 ID\npayload EI Q"
+	want := []string{"Q"}
+	got, err := pdfContentTokensContext(context.Background(), []byte(content))
+	if err != nil {
+		t.Fatalf("pdfContentTokensContext() error = %v", err)
+	}
+	if len(got) != len(want) {
+		t.Fatalf("pdfContentTokensContext() = %#v, want %#v", got, want)
+	}
+	for index := range want {
+		if got[index] != want[index] {
+			t.Fatalf("pdfContentTokensContext() = %#v, want %#v", got, want)
+		}
+	}
+}
+
 func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T) {
 	for _, content := range []string{
 		"BI /W 1 ) /H 1 ID\n/Hidden Do EI Q",
