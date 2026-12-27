@@ -1,3 +1,14 @@
+## Increment 4798 — avoid per-object allocations in PDF boundary validation (2026-12-27)
+
+- [x] Replace per-object `fmt.Sprintf` plus string-to-byte-slice conversion with stack-backed integer formatting for indirect-object headers.
+- [x] Keep the existing header, extent, and terminator validation semantics unchanged.
+- [x] Add regression coverage for valid objects serialized out of numeric order, through both the shared-index validator and its compatibility wrapper.
+- [ ] Run `gofmt -w render/pdf.go render/pdf_selection_test_helpers_test.go`.
+- [ ] Run focused PDF object validation and serialization tests, then `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / VALIDATION PENDING.** User reports the full test suite passed on the preceding HEAD before this header-formatting optimization.
+- **Rationale:** The PDF boundary validator checks every indirect object. Formatting each expected header with `fmt.Sprintf` allocated a temporary string and byte slice per object; stack-backed `strconv.AppendInt` removes those success-path allocations without changing emitted bytes or validation behavior.
+
 ## Increment 4797 — share PDF physical object extents across validation passes (2026-12-27)
 
 - [x] Extract one sorted physical-object-offset index from the PDF xref offset table.
