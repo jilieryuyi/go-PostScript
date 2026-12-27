@@ -1,3 +1,9 @@
+## Increment 4987 — retain SVG io.StringWriter capability (2026-12-28)
+
+- Root cause: inserting `svgOutputBudgetWriter` into the output chain hid the wrapped writer's `io.StringWriter` interface. `svgContextWriter.WriteString` therefore fell back to `Write([]byte)`, and the regression test observed zero `WriteString` calls.
+- Added a budget-aware `WriteString` method that forwards to the underlying `io.StringWriter` where available, validates counts, accounts accepted bytes, preserves sticky errors, and returns partial progress for the existing SVG writer retry loop.
+- **Validation pending:** the exact new HEAD has not been run through gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, or go vet.
+
 ## Increment 4986 — correct SVG budget/retry layering (2026-12-28)
 
 - The previous fix incorrectly placed a second partial-write retry loop inside `svgOutputBudgetWriter`. This duplicated `svgOutputWriter`'s established retry responsibility and did not resolve the user's reported failure.
