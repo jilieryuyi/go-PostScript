@@ -29638,3 +29638,40 @@ func TestPDFToUnicodeCMapSequencesHandlesChunkingAndSupplementaryRunes(t *testin
 		t.Fatal("CMap source codes are not emitted in ascending order")
 	}
 }
+
+func TestRenderUnicodeGlyphSequencesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /uniD83DDE00 put dup 66 /f_f_i put pop
+12 scalefont setfont
+5 20 moveto (AB) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with supplementary-plane and ligature glyphs: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, ">😀</text>") {
+		t.Errorf("SVG output is missing the supplementary-plane glyph text: %s", svg)
+	}
+	if !strings.Contains(svg, ">ffi</text>") {
+		t.Errorf("SVG output is missing the multi-scalar ligature text: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with supplementary-plane and ligature glyphs: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uniD83DDE00 /f_f_i ]",
+		"<41> <D83DDE00>",
+		"<42> <006600660069>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing Unicode glyph mapping %q", expected)
+		}
+	}
+}
