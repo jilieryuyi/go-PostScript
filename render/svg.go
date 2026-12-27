@@ -334,7 +334,7 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 	}
 	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%s %s)", svgFormatFloat(transformScaleX), svgFormatFloat(transformScaleY))
+		transform += fmt.Sprintf(" scale(%s %s)", svgFormatPageScale(transformScaleX), svgFormatPageScale(transformScaleY))
 	}
 	return renderSVGDocumentWithViewport(events, width, height, transform, clipHeight)
 }
@@ -365,7 +365,7 @@ func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scale
 	}
 	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
-		transform += fmt.Sprintf(" scale(%s %s)", svgFormatFloat(transformScaleX), svgFormatFloat(transformScaleY))
+		transform += fmt.Sprintf(" scale(%s %s)", svgFormatPageScale(transformScaleX), svgFormatPageScale(transformScaleY))
 	}
 	return writeSVGDocumentWithViewport(writer, events, width, height, transform, clipHeight)
 }
@@ -675,6 +675,16 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], svgFormatFloatPrecision(miterLimit, 6))
 	}
 	return nil
+}
+
+// svgFormatPageScale keeps ordinary fractional viewport scales at the
+// established nine-decimal precision while preserving meaningful offsets
+// immediately around integral scales.
+func svgFormatPageScale(value float64) string {
+	if math.Abs(value-math.Round(value)) > 0.0000000005 {
+		return strconv.FormatFloat(value, 'f', 9, 64)
+	}
+	return svgFormatFloat(value)
 }
 
 func svgFormatFloat(value float64) string {
