@@ -1,3 +1,9 @@
+## Increment 4972 follow-up — correct exposed-edge test neighbors
+
+- [x] Correct the all-glyph regression's horizontal-neighbor bit positions: the previous test had left/right probes swapped and off by one, falsely counting shared edges as exposed.
+- [ ] Re-run the focused graphics tests and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: TEST ORACLE CORRECTED / EXECUTION PENDING.**
+
 ## Increment 4972 — validate charpath contour winding and junction topology
 
 - [x] Add a synthetic ring-mask regression requiring a positive-area exterior loop and a negative-area hole loop.

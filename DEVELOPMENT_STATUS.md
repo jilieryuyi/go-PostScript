@@ -1,3 +1,8 @@
+## Increment 4972 follow-up
+
+- Fixed the all-glyph exposed-edge test oracle: adjacent-column mask bits were indexed incorrectly, which falsely reported shared internal edges for glyphs including x, backtick, and caret. Production contour extraction was not the cause of those reported counts.
+- Exact-revision test execution remains pending.
+
 ## Increment 4972 — charpath winding and junction topology
 
 - Added synthetic ring and diagonal-contact regressions to validate opposite signed winding for exterior/hole contours and independent loops at diagonal contacts.

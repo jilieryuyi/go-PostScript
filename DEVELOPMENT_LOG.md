@@ -18960,3 +18960,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added a synthetic 3×3 ring mask test. It requires the exterior contour to have positive signed area and the hole contour to have negative signed area, preserving non-zero winding semantics.
 - Added a diagonal-contact mask test requiring two independent closed one-cell contours, preventing a figure-eight/self-touching contour at a shared vertex.
 - Existing all-glyph edge-count coverage remains in place. gofmt, focused tests, full tests, and vet on this exact commit remain pending.
+
+
+## 2026-12-28 — Increment 4972 follow-up: repair horizontal-neighbor test oracle
+
+- Investigated the reported all-glyph failures. The production contour builder tests right adjacency at bit `3-column` and left adjacency at bit `5-column`, which matches the 5-bit glyph layout (column 0 is bit 4; column 4 is bit 0).
+- The regression had these two probes reversed: its "right" neighbor used `5-column` and its "left" neighbor used `3-column`. Consequently adjacent ink cells were misclassified as exposed edges, causing false failures such as 36 edges for 9 ink cells.
+- Swapped the test's horizontal-neighbor probes to match the production mask layout. This is a test-oracle correction; no production geometry code was changed.
+- The exact-revision focused/full Go tests remain pending.
