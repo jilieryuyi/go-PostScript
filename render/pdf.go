@@ -281,6 +281,11 @@ type pdfFontResourceShareKey struct {
 	toUnicodeDigest  [32]byte
 }
 
+type pdfToUnicodeReference struct {
+	object  int
+	payload []byte
+}
+
 type pdfSoftMaskReference struct {
 	width  int
 	height int
@@ -3975,6 +3980,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 	sharedSoftMasks := make(map[[32]byte]pdfSoftMaskReference)
 	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
+	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
+	// across otherwise distinct font dictionaries when their exact payloads
+	// match; the digest is only a bucket key, never an equality proof.
+	sharedToUnicode := make(map[[32]byte][]pdfToUnicodeReference)
 	sharedAlphas := make(map[uint8]int)
 	// Font names are consumed in-page and sorted deterministically. The
 	// context-aware collector bounds cancellation latency during map scans.
@@ -4048,8 +4057,26 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			fontObject := nextObject
 			nextObject++
 			if len(font.ToUnicode) > 0 {
-				font.ToUnicodeObjectNumber = nextObject
-				nextObject++
+				var sharedCMap bool
+				for candidateIndex, candidate := range sharedToUnicode[digest] {
+					if candidateIndex > 0 && candidateIndex&63 == 0 && ctx != nil {
+						if err := ctx.Err(); err != nil {
+							return nil, err
+						}
+					}
+					if bytes.Equal(candidate.payload, font.ToUnicode) {
+						font.ToUnicodeObjectNumber = candidate.object
+						sharedCMap = true
+						break
+					}
+				}
+				if !sharedCMap {
+					font.ToUnicodeObjectNumber = nextObject
+					nextObject++
+					sharedToUnicode[digest] = append(sharedToUnicode[digest], pdfToUnicodeReference{
+						object: font.ToUnicodeObjectNumber, payload: font.ToUnicode,
+					})
+				}
 			}
 			fontObjects[fontObject] = pdfSerializedFont{
 				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
@@ -4263,6 +4290,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 		writtenSoftMask
 		writtenFont
 		writtenAlpha
+		writtenToUnicode
 	)
 	writtenObjects := make([]uint8, objectCount+1)
 	for index := range resources {
@@ -4300,7 +4328,8 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			if err := writePDFObjectString(output, offsets, fontRef.object, body); err != nil {
 				return nil, err
 			}
-			if font.ToUnicodeObjectNumber != 0 {
+			if font.ToUnicodeObjectNumber != 0 && writtenObjects[font.ToUnicodeObjectNumber]&writtenToUnicode == 0 {
+				writtenObjects[font.ToUnicodeObjectNumber] |= writtenToUnicode
 				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode))
 				if err := writePDFStreamObject(output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode); err != nil {
 					return nil, fmt.Errorf("render: write PDF ToUnicode CMap: %w", err)
