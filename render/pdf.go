@@ -587,7 +587,18 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 	invalid := func(message string, index int) (int, error) {
 		return index, fmt.Errorf("%s: %w", message, ErrInvalidOptions)
 	}
-	stack := []byte{root}
+	type compositeFrame struct {
+		kind byte
+		expectKey bool
+	}
+	stack := []compositeFrame{{kind: root, expectKey: true}}
+	consumeParentValue := func(index int) error {
+		if len(stack) == 0 || stack[len(stack)-1].kind != '<' { return nil }
+		parent := &stack[len(stack)-1]
+		if parent.expectKey { return fmt.Errorf("dictionary value without a preceding key at %d: %w", index, ErrInvalidOptions) }
+		parent.expectKey = true
+		return nil
+	}
 	index := start + 1
 	if root == '<' {
 		index++
@@ -642,7 +653,8 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			}
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
-				stack = append(stack, '<')
+				if err := consumeParentValue(index); err != nil { return invalid("dictionary value without a key", index) }
+				stack = append(stack, compositeFrame{kind: '<', expectKey: true})
 				index += 2
 				continue
 			}
@@ -676,19 +688,21 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if index+1 >= len(content) || content[index+1] != '>' {
 				return invalid("unmatched dictionary closer in composite", index)
 			}
-			if len(stack) == 0 || stack[len(stack)-1] != '<' {
+			if len(stack) == 0 || stack[len(stack)-1].kind != '<' {
 				return invalid("mismatched dictionary closer in composite", index)
 			}
+			if !stack[len(stack)-1].expectKey { return invalid("dictionary key without a value", index) }
 			stack = stack[:len(stack)-1]
 			index += 2
 			if len(stack) == 0 {
 				return index, nil
 			}
 		case '[':
-			stack = append(stack, '[')
+			if err := consumeParentValue(index); err != nil { return invalid("array value without a dictionary key", index) }
+			stack = append(stack, compositeFrame{kind: '[', expectKey: true})
 			index++
 		case ']':
-			if len(stack) == 0 || stack[len(stack)-1] != '[' {
+			if len(stack) == 0 || stack[len(stack)-1].kind != '[' {
 				return invalid("mismatched array closer in composite", index)
 			}
 			stack = stack[:len(stack)-1]
@@ -704,12 +718,22 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			for nameEnd < len(content) && !isPDFContentWhiteSpace(content[nameEnd]) && !isPDFContentDelimiter(content[nameEnd]) {
 				nameEnd++
 			}
+			if nameEnd == nameStart { return invalid("empty name in composite", nameStart) }
 			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
 				return invalid("invalid escaped name in composite", nameStart)
 			}
+			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
+				frame := &stack[len(stack)-1]
+				frame.expectKey = !frame.expectKey
+			}
 			index = nameEnd
 		default:
-			index++
+			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
+				frame := &stack[len(stack)-1]
+				if frame.expectKey { return invalid("non-name dictionary key in composite", index) }
+				frame.expectKey = true
+			}
+			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) { index++ }
 		}
 	}
 	return invalid("unterminated composite operand", index)
