@@ -32486,7 +32486,7 @@ func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	copy(source.Pix[4:8], []byte{0, 255, 0, 255})
 	copy(source.Pix[8:12], []byte{0, 0, 32, 64})
 	pixels := source.SubImage(image.Rect(1, 0, 3, 1)).(*image.RGBA)
-	if got := pixels.Pix[pixels.PixOffset(pixels.Bounds().Min.X, 0)+2]; got != 32 {
+	if got := pixels.Pix[pixels.PixOffset(pixels.Bounds().Min.X, 0)+4+2]; got != 32 {
 		t.Fatalf("subimage blue sample = %d, want premultiplied value 32", got)
 	}
 	if red, green, blue := pdfUnpremultiplyRGBA(0, 0, 32, 64); red != 0 || green != 0 || blue != 128 {
