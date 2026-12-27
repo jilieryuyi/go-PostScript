@@ -33480,8 +33480,6 @@ dup /Interpolate true put image
 	}
 }
 
-
-
 // TestRenderInterpolatedStringGrayImageAcrossRasterBackends verifies that
 // ImageType 1 interpolation is applied to a string-backed DeviceGray source.
 // The translated, enlarged image makes the midpoint sample observable in
@@ -33548,10 +33546,6 @@ dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put image
 	}
 }
 
-// TestRenderInterpolatedProcedureRGBImageAcrossBackends verifies that the
-// ImageType 1 Interpolate flag survives a procedure-backed RGB source and an
-// affine enlargement in all four output backends. The raster assertions check
-// an actual blended pixel rather than merely checking that encoding succeeds.
 // TestRenderPDFKeepsMultiPageImagesWithDifferentInterpolationSeparate verifies
 // that identical image samples on separate pages are not merged when their
 // PostScript Interpolate flags differ.
@@ -33591,6 +33585,10 @@ showpage
 	}
 }
 
+// TestRenderInterpolatedProcedureRGBImageAcrossBackends verifies that the
+// ImageType 1 Interpolate flag survives a procedure-backed RGB source and an
+// affine enlargement in all four output backends. The raster assertions check
+// an actual blended pixel rather than merely checking that encoding succeeds.
 func TestRenderInterpolatedProcedureRGBImageAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 40 4
