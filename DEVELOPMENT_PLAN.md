@@ -33329,3 +33329,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused regression, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; GOFMT AND VET PENDING.**
 - **Rationale:** The existing zero-advance integration test covered acute only. Additional combining classes help prevent accidental metric assignment or cursor movement from being hidden by a single-mark fixture.
+
+## Increment 4955 — exercise additional combining marks across spacing operators
+
+- [x] Extend the zero-advance spacing-operator regression to cover acute U+0301, diaeresis U+0308, and cedilla U+0327.
+- [x] Exercise `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` for each mark.
+- [x] Preserve assertions for SVG Unicode extraction and each glyph's independently computed text origin.
+- [x] Reuse `render/render_test.go`; no production code or new test files.
+- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates Increment 4954, before this expansion.
+- **Rationale:** Increment 4954 checks two additional marks through ordinary `show`, while spacing-operator coverage previously exercised acute only. This closes the cross-product gap without changing renderer behavior.
