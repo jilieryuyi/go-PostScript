@@ -1,10 +1,19 @@
+## Increment 4995 — isolate cross-page fonts with distinct encoding vectors
+
+- [x] Add an integration regression with the same BaseFont and byte-identical ToUnicode CMap but different page-local Encoding Differences vectors.
+- [x] Verify the pages receive distinct indirect font objects rather than sharing a font with the wrong glyph encoding.
+- [x] Verify each serialized font dictionary retains its own expected Differences entry.
+- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4994, before this increment.
+
 ## Increment 4994 — verify canonical cross-page PDF font sharing
 
 - [x] Add a positive regression proving byte-identical font resources on separate pages share the same indirect font object.
 - [x] Verify the shared font retains its ToUnicode stream and that page-local resource names remain independent.
 - [x] Keep the existing negative regression proving distinct CMap payloads do not share font or ToUnicode objects.
-- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4993, before this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4994.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
 
 ## Increment 4993 — make PDF soft-mask digest collision scans cancellation-aware
 
