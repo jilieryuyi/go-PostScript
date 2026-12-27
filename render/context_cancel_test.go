@@ -273,3 +273,69 @@ showpage
 		})
 	}
 }
+
+
+func TestStreamingSVGPageCallbacksStopAfterCancellation(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 0 0 4 4 rectfill
+showpage
+%%Page: second 2
+0 0 1 setrgbcolor 4 4 8 8 rectfill
+showpage
+%%EOF
+`)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	delivered := 0
+	_, err := RenderSVGPagesEach(source, Options{Context: ctx}, func(pageIndex int, encoded []byte) error {
+		delivered++
+		if pageIndex != 0 {
+			t.Fatalf("first delivered page index = %d; want 0", pageIndex)
+		}
+		if !bytes.Contains(encoded, []byte("<svg")) || !bytes.Contains(encoded, []byte("</svg>")) {
+			t.Fatalf("page %d is not a complete SVG document", pageIndex+1)
+		}
+		cancel()
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("render error = %v; want context.Canceled", err)
+	}
+	if delivered != 1 {
+		t.Fatalf("delivered page count = %d; want 1 after cancellation", delivered)
+	}
+}
+
+func TestStreamingSVGPageCallbacksPropagateDeliveryErrorAndPreserveSourceOrder(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 0 0 4 4 rectfill
+showpage
+%%Page: second 2
+0 0 1 setrgbcolor 4 4 8 8 rectfill
+showpage
+%%EOF
+`)
+	deliveryErr := errors.New("stop SVG delivery")
+	delivered := make([]int, 0, 2)
+	_, err := RenderSVGPageSelectionEach(source, Options{}, "2,1", func(pageIndex int, encoded []byte) error {
+		delivered = append(delivered, pageIndex)
+		if len(encoded) == 0 {
+			t.Fatalf("page %d has empty SVG output", pageIndex+1)
+		}
+		return deliveryErr
+	})
+	if !errors.Is(err, deliveryErr) {
+		t.Fatalf("render error = %v; want delivery error", err)
+	}
+	if len(delivered) != 1 || delivered[0] != 0 {
+		t.Fatalf("delivered page indexes = %v; want [0] (source order, stop on error)", delivered)
+	}
+}
