@@ -35440,7 +35440,7 @@ func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
 		t.Fatalf("RenderSVG transformed font with CTM: %v", err)
 	}
 	svg := svgOutput.String()
-	// SVG's glyph-space basis conversion serializes [A, -B, -C, -D].
+	// SVG's glyph-space basis conversion serializes [A, B, -C, -|D|].
 	svgMatrix := "matrix(0.00275 0.0015 0.001875 -0.0059375 "
 	if !strings.Contains(svg, svgMatrix) {
 		t.Fatalf("SVG text does not contain CTM × FontMatrix %q: %s", svgMatrix, svg)
