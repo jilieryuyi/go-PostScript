@@ -1,3 +1,11 @@
+## Increment 5127 — paint-time clip snapshot isolation (2026-12-28)
+
+- Added a regression that records vector, text, and image operations with the same active clip geometry.
+- Mutated the live clip rule, point slice, both cubic control points, and segment endpoint after recording.
+- Verified the vector, text, and image operation accessors still return the original paint-time clip snapshot.
+- **Validation:** user reports the preceding full suite passed. This increment's test, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5126 — nested clip geometry snapshot isolation (2026-12-28)
 
 - Added a two-level Save/Restore regression using a clip region with flattened points and a native cubic segment.
