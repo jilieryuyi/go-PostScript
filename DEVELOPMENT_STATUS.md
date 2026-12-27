@@ -5795,3 +5795,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The implementation is deliberately bounded: it is a vectorization of the renderer's approximate bitmap glyphs, not native Type 1 outlines. Unsupported glyph outlines (including unsupported faces and zero-advance marks) fail explicitly rather than fabricating geometry. The stroke flag is accepted but does not select Type 3-specific behavior because Type 3 char procedures are not implemented.
 - Added graphics regressions for contour generation, text advancement, and all-or-nothing rejection, plus VM tests for execution and operand preservation on type errors.
 - Exact-revision gofmt, focused tests, full suite, and vet remain pending; the user's full-suite result above applies to the parent revision only.
+
+
+### Increment 4968 compile-failure follow-up — 2026-12-28
+
+- User reported a package compile error in `graphics/state_test.go` from `TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding`: undefined identifier `ok` in the glyph mapping failure message.
+- Fixed the stale assertion from formatting both `got` and nonexistent `ok` to formatting only `got`. The actual assertion still checks `operations[0].Encoding[0] == "A"`.
+- Fix committed as `07388f4a4d21bb58e672cab8d1a2779c17ffea40`.
+- The fix has not been executed under Go in this environment. No push workflow run was returned for this commit; exact-revision test status remains pending.
