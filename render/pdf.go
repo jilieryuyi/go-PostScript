@@ -2023,8 +2023,46 @@ func parsePDFReferenceIntegerToken(token []byte) (int, bool) {
 	return int(value), true
 }
 
+type pdfObjectExtent struct {
+	number int
+	offset int
+}
+
+// pdfObjectExtents sorts the offset table once so object-boundary and
+// reference validators can share the same physical-order index.
+func pdfObjectExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
+	if len(offsets) < 4 || limit <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	objects := make([]pdfObjectExtent, 0, len(offsets)-1)
+	for number := 1; number < len(offsets); number++ {
+		offset := offsets[number]
+		if offset <= 0 || offset >= limit {
+			return nil, fmt.Errorf("object %d has invalid offset %d (limit %d): %w", number, offset, limit, ErrInvalidOptions)
+		}
+		objects = append(objects, pdfObjectExtent{number: number, offset: offset})
+	}
+	sort.Slice(objects, func(i, j int) bool {
+		return objects[i].offset < objects[j].offset
+	})
+	for index := 1; index < len(objects); index++ {
+		if objects[index-1].offset == objects[index].offset {
+			return nil, fmt.Errorf("objects %d and %d share byte offset %d: %w", objects[index-1].number, objects[index].number, objects[index].offset, ErrInvalidOptions)
+		}
+	}
+	return objects, nil
+}
+
 func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
-	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
+	objects, err := pdfObjectExtents(offsets, xrefOffset)
+	if err != nil {
+		return err
+	}
+	return validatePDFObjectReferencesWithExtents(output, offsets, xrefOffset, objects)
+}
+
+func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
+	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
 		return ErrInvalidOptions
 	}
 	isWhiteSpace := func(value byte) bool {
@@ -2038,23 +2076,6 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			return false
 		}
 	}
-	type objectOffset struct {
-		number int
-		offset int
-	}
-	objects := make([]objectOffset, 0, len(offsets)-1)
-	for number := 1; number < len(offsets); number++ {
-		offset := offsets[number]
-		if offset < 0 || offset >= xrefOffset {
-			return fmt.Errorf("object %d has invalid reference-scan offset %d: %w", number, offset, ErrInvalidOptions)
-		}
-		objects = append(objects, objectOffset{number: number, offset: offset})
-	}
-	// Xref entries are indexed by object number, not physical serialization
-	// order. Determine each object's byte range from sorted physical offsets.
-	sort.Slice(objects, func(i, j int) bool {
-		return objects[i].offset < objects[j].offset
-	})
 	references := make([]int, 0, len(objects))
 	referenceStarts := make([]int, len(offsets))
 	referenceEnds := make([]int, len(offsets))
@@ -2202,26 +2223,17 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	return nil
 }
 func validatePDFWrittenObjects(output []byte, offsets []int) error {
-	if len(offsets) < 4 || len(output) == 0 {
+	objects, err := pdfObjectExtents(offsets, len(output))
+	if err != nil {
+		return err
+	}
+	return validatePDFWrittenObjectsWithExtents(output, offsets, objects)
+}
+
+func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects []pdfObjectExtent) error {
+	if len(offsets) < 4 || len(output) == 0 || len(objects) != len(offsets)-1 {
 		return fmt.Errorf("invalid object table size (offsets=%d output=%d): %w", len(offsets), len(output), ErrInvalidOptions)
 	}
-	type objectExtent struct {
-		number int
-		offset int
-	}
-	objects := make([]objectExtent, 0, len(offsets)-1)
-	for number := 1; number < len(offsets); number++ {
-		offset := offsets[number]
-		if offset <= 0 || offset >= len(output) {
-			return fmt.Errorf("object %d has out-of-range offset %d (output length %d): %w", number, offset, len(output), ErrInvalidOptions)
-		}
-		objects = append(objects, objectExtent{number: number, offset: offset})
-	}
-	// Xref offsets are indexed by object number, but serializers may emit
-	// objects in a different order. Derive each extent from physical order.
-	sort.Slice(objects, func(i, j int) bool {
-		return objects[i].offset < objects[j].offset
-	})
 	terminator := []byte("\nendobj\n")
 	for index, object := range objects {
 		end := len(output)
@@ -2804,11 +2816,15 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			}
 		}
 	}
-	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+	xrefOffset := output.Len()
+	objectExtents, err := pdfObjectExtents(offsets, xrefOffset)
+	if err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
-	xrefOffset := output.Len()
-	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFWrittenObjectsWithExtents(output.Bytes(), offsets, objectExtents); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
+	}
+	if err := validatePDFObjectReferencesWithExtents(output.Bytes(), offsets, xrefOffset, objectExtents); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
