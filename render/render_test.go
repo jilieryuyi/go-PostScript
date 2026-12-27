@@ -30604,8 +30604,15 @@ func TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators(t *testing.T)
 			if !strings.Contains(pdf, "<42> Tj") {
 				t.Fatalf("PDF %s did not preserve source byte 0x42: %s", test.name, pdf)
 			}
-			if strings.Contains(pdf, "<42> <0000>") || strings.Contains(pdf, "<42> <0042>") || strings.Contains(pdf, "begincmap") {
-				t.Fatalf("PDF %s fabricated Unicode extraction data for unknown glyph: %s", test.name, pdf)
+			// The neighboring A and C glyphs are decodable and must retain
+			// their extraction mappings. Only byte 0x42 (the unknown glyph)
+			// must be absent from ToUnicode; a CMap is expected for this
+			// mixed known/unknown text run.
+			if !strings.Contains(pdf, "<41> <0041>") || !strings.Contains(pdf, "<43> <0043>") {
+				t.Fatalf("PDF %s lost valid neighboring Unicode mappings: %s", test.name, pdf)
+			}
+			if strings.Contains(pdf, "<42> <0000>") || strings.Contains(pdf, "<42> <0042>") {
+				t.Fatalf("PDF %s fabricated a Unicode extraction mapping for the unknown glyph: %s", test.name, pdf)
 			}
 
 			var svgOutput bytes.Buffer
