@@ -1,3 +1,12 @@
+## Increment 4890 — preserve even-odd clipping holes across backends
+
+- [x] Add an EPS integration fixture with two same-direction nested contours and apply PostScript `eoclip`.
+- [x] Verify PNG paints the outer ring, leaves the inner hole transparent, and excludes the exterior.
+- [x] Verify SVG serializes the `evenodd` clip rule.
+- [x] Verify PDF uses the even-odd clipping operator `W*`.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSEvenOddClipHoleAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the complete test suite passed on the immediately preceding HEAD; this new regression has not yet been executed.
+
 ## Increment 4889 — nested rectangular clipping across backends
 
 - [x] Add an EPS integration fixture with two sequential `rectclip` operations whose intersection is smaller than either input region.
@@ -5,7 +14,7 @@
 - [x] Verify SVG emits and chains both clip regions.
 - [x] Verify PDF preserves both clipping operators in its content stream.
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSNestedRectClipIntersectsAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** No Go runtime is available in the GitHub editing connection; no test pass is claimed.
+- **Status: USER-REPORTED FULL-SUITE PASS.** The user confirmed `go test ./... -json -timeout=300s` passed on HEAD `71ba4981bf3a6c56f82b0f2fa2349d6c1a488c14`.
 
 ## Increment 4888 — verify initclip across rendering backends
 
