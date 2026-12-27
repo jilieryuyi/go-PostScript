@@ -18413,3 +18413,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added deterministic cancellation tests for object validation, large reference-token scans, and large cross-reference tables.
 - Validation of the exact HEAD remains pending: gofmt, focused PDF structural-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...`. Earlier user-reported full-suite passes predate this increment and are not attributed to it.
 - Next priority: make PDF content-stream tokenization and inline-image payload scanning cancellation-aware.
+
+
+## 2026-12-27 — Increment 4872: cancellable PDF content tokenization
+
+- Implemented a context-aware PDF content tokenizer and propagated the render context into nested composite and inline-image scanning.
+- The vector-page PDF builder now uses the cancellable tokenizer; the context-free tokenizer remains available for existing callers.
+- Added a deterministic regression for cancellation during a large inline-image payload.
+- Exact-revision gofmt, focused tests, full go test ./... -json -timeout=300s, and go vet ./... are pending. The GitHub-only editing environment has no local checkout; no test pass is claimed.
