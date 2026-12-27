@@ -1,3 +1,13 @@
+## Increment 4940 — rasterize standalone Latin diacritics (2026-12-27)
+
+- [x] Add dedicated compact bitmap masks for spacing grave, acute, circumflex, tilde, macron, breve, dot accent, dieresis, ring, cedilla, ogonek, caron, and hungarumlaut glyphs.
+- [x] Map each diacritic name to a readable compact base code while retaining its original glyph name for Unicode/vector/text output.
+- [x] Add regression coverage for exact masks, fallback codes, Unicode mapping availability, positive Helvetica AFM advances, actual raster pixels through a custom Encoding vector, and preservation of text-operation Encoding metadata.
+- [x] Update PNG/JPEG capability documentation.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports that the parent revision (Increment 4939) passed the full `go test ./... -json -timeout=300s` suite; this editing connection has not executed Go tests on Increment 4940.
+- **Rationale:** The glyph-name Unicode table and Core 14 AFM table already recognize these spacing accents, but the raster path previously fell back to a generic placeholder. Dedicated masks improve raster legibility while preserving source glyph identity and existing metrics.
+
 ## Increment 4939 — rasterize additional StandardEncoding Latin symbols (2026-12-27)
 
 - [x] Add dedicated compact bitmap masks for inverted exclamation/question marks, section and paragraph signs, and feminine/masculine ordinal indicators.
