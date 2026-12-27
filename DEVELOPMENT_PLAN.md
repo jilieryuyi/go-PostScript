@@ -1,3 +1,12 @@
+## Increment 5140 — normalize signed zero in SVG text transforms
+
+- [x] Normalize exact positive and negative zero in `svgFormatTextFloat` to the stable `0.000000000` representation. Affine composition can produce IEEE-754 negative zero, which must not leak into deterministic SVG output.
+- [x] Keep nonzero sub-nanounit values on the existing precision-preserving formatter path.
+- [ ] Resolve the remaining interpreter-driven makefont/CTM SVG D-coefficient sign discrepancy. The reported output shows a positive SVG D term where the existing regression expects a negative term; do not mask this by changing the expected value or applying a blind global sign change.
+- [ ] Run focused SVG regressions, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on the exact revision.
+- **Status: SIGNED-ZERO FIX COMMITTED; MAKEFONT D-AXIS REGRESSION STILL OPEN; VALIDATION PENDING.**
+- **Production commit:** `6833cc66213ee6f654d26ec96be86dc471706ada`.
+
 ## Increment 5139 — restore SVG text affine basis and sub-nanounit fidelity
 
 - [x] Reconcile the current failing SVG matrix output against the PostScript-to-SVG coordinate mapping: SVG flips the glyph-space Y input axis, so serialize the affine coefficients as `[A, B, -C, -D]`.
