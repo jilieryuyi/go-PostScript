@@ -12209,7 +12209,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("font with malformed hexadecimal /BaseFont name escape error = %v; want ErrInvalidOptions", err)
 	}
 
-	unterminatedStreamDictionary := mutateSameLength("7 >>\\nstream", "7   \\nstream")
+	unterminatedStreamDictionary := mutateSameLength("7 >>\nstream", "7   \nstream")
 	if err := validatePDFResourceObjectTypes(unterminatedStreamDictionary, objectOffsets, resources, len(unterminatedStreamDictionary)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("stream dictionary with /Length but no closing delimiter error = %v; want ErrInvalidOptions", err)
 	}
