@@ -5669,3 +5669,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Checks source Encoding Differences and complete UTF-16BE ToUnicode mappings in PDF, plus ordered Unicode text in SVG.
 - Test-only change; production behavior unchanged.
 - **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this expansion was committed. `go vet ./...` remains pending.
+
+## Increment 4954 — additional zero-advance combining marks
+
+- Added SVG/PDF end-to-end coverage for diaeresis U+0308 and cedilla U+0327 as zero-advance Unicode glyphs.
+- Checks source-order extraction, unchanged following-glyph origin, PDF Differences, and ToUnicode destinations.
+- Test-only change; production behavior unchanged.
+- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment.
