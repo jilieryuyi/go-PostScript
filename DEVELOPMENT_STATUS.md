@@ -1,3 +1,10 @@
+## Increment 4975
+
+- Added exhaustive 3×3 occupancy coverage (512 masks) for glyph contour tracing.
+- Each generated contour set is compared as a set of directed edges against independently generated exposed cell edges, so the test catches omissions, duplicates, reversed edges, and spurious edges—not merely incorrect total counts.
+- Requires every returned loop to be closed.
+- **Validation:** no Go execution environment is available through the GitHub file-editing connector; focused/full tests, gofmt, and vet remain pending.
+
 ## Increment 4974
 
 - Boundary traversal now chooses left/right turn preference from the diagonal occupancy pattern, preserving separate loops for both NW/SE and SW/NE contacts.
