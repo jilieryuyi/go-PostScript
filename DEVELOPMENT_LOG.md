@@ -18337,3 +18337,11 @@ The initial inventory note overstated the object package production-file count. 
 - Updated `countPDFDictionaryKeys` to consume PDF whitespace bytes (NUL, TAB, LF, FF, CR, and SPACE) explicitly while preserving its `expectingKey` state. This prevents trivia between dictionary tokens from being misclassified as an empty value token or stalling the scan.
 - Kept the existing regression fixture in `render/render_test.go`; it directly exercises `/T#79pe % comment`, newline/form-feed trivia, and `/F#6Font`.
 - Validation remains pending: no local Go runtime is available through the GitHub editing connection. No focused test, full-suite, gofmt, or vet pass is claimed.
+
+
+## 2026-12-27 — Increment 4838: resilient escaped PDF dictionary matching
+
+- The user reran the full suite and reported the same `TestValidatePDFResourceObjectTypes` failure for `/T#79pe` followed by a comment, form-feed, and `/F#6Font`; Increment 4837's whitespace-state change was insufficient.
+- Refactored `pdfDictionaryEntryMatches` to use a single trivia-aware expected-value matcher and added a fallback candidate scan for escaped dictionary keys. The fallback validates decoded key identity and requires the top-level key counter to increase by exactly one, retaining the existing structural constraints.
+- Reuses the existing regression case at `render/render_test.go`; no duplicate fixture was added.
+- Go tests and vet were not executed in this editing environment; validation is pending and no pass is claimed.
