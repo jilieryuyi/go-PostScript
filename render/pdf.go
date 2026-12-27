@@ -926,14 +926,15 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		if !expectValue {
 			return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
 		}
-		// Treat a bare token in value position as opaque dictionary data.
-		// Inline-image dictionaries are skipped rather than interpreted, and
-		// operator-looking spellings (for example EI or Do) must not escape
-		// into the surrounding content stream merely because they are values.
-		// A bare token in key position remains invalid: dictionary keys must
-		// be PDF names, and the ID operator is handled above.
-		if !expectValue {
-			return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
+		value := string(content[tokenStart:index])
+		// EI and Do are content-stream operators, but they can also appear
+		// as opaque bare values in malformed-but-common inline-image
+		// dictionaries. Do not interpret them while scanning the dictionary.
+		// Keep rejecting arbitrary bare values so malformed dictionaries fail
+		// closed; the ID data separator is recognized separately above.
+		if value != "EI" && value != "Do" &&
+			!validPDFNumberToken(value) && value != "true" && value != "false" && value != "null" {
+			return index, fmt.Errorf("invalid bare value in inline-image dictionary: %w", ErrInvalidOptions)
 		}
 		expectValue = false
 	}
