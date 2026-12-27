@@ -32272,3 +32272,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The fix addresses the trivia transition in the top-level key scanner; execution of Go tests remains pending.
 - **Rationale:** The key counter previously had no explicit whitespace branch while a value was pending. PDF whitespace after a key or name value must be consumed as trivia, not treated as a token and not left unconsumed. This is required for escaped names separated by comments and form-feed whitespace.
+
+
+## Increment 4838 — make escaped PDF dictionary value matching resilient
+
+- [x] Centralize expected-value token matching in `pdfDictionaryEntryMatches`, including trivia skipping before the first value token.
+- [x] Add a constrained fallback scan for escaped top-level dictionary keys when the syntax-position pre-scan does not yield a usable value position; retain decoded-name and top-level-key-count checks.
+- [x] Reuse `TestValidatePDFResourceObjectTypes` escaped `/Type` and `/Font` regression fixture.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes` and full `go test ./... -json -timeout=300s` on this revision.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.**
+- **Rationale:** The prior whitespace-state correction did not resolve the reported case. The value matcher now retries escaped key candidates with an explicit trivia-aware value scan while requiring the candidate to increase the top-level decoded-key count by exactly one.
