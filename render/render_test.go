@@ -27695,3 +27695,32 @@ func TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision(t *testing.
 		}
 	}
 }
+
+
+type pdfCancelAfterChecksContext struct {
+	context.Context
+	checks int
+}
+
+func (ctx *pdfCancelAfterChecksContext) Err() error {
+	ctx.checks++
+	if ctx.checks > 1 {
+		return context.Canceled
+	}
+	return nil
+}
+
+func TestPDFContentTokensContextCancelsDuringInlineImagePayload(t *testing.T) {
+	content := make([]byte, 0, 1<<20)
+	content = append(content, []byte("BI /W 1 /H 1 ID ")...)
+	content = append(content, bytes.Repeat([]byte{'x'}, 1<<20)...)
+
+	ctx := &pdfCancelAfterChecksContext{Context: context.Background()}
+	_, err := pdfContentTokensContext(ctx, content)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfContentTokensContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks < 2 {
+		t.Fatalf("context checked %d times, want cancellation check during payload scan", ctx.checks)
+	}
+}
