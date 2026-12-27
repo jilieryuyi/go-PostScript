@@ -588,14 +588,18 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 		return index, fmt.Errorf("%s: %w", message, ErrInvalidOptions)
 	}
 	type compositeFrame struct {
-		kind byte
+		kind      byte
 		expectKey bool
 	}
 	stack := []compositeFrame{{kind: root, expectKey: true}}
 	consumeParentValue := func(index int) error {
-		if len(stack) == 0 || stack[len(stack)-1].kind != '<' { return nil }
+		if len(stack) == 0 || stack[len(stack)-1].kind != '<' {
+			return nil
+		}
 		parent := &stack[len(stack)-1]
-		if parent.expectKey { return fmt.Errorf("dictionary value without a preceding key at %d: %w", index, ErrInvalidOptions) }
+		if parent.expectKey {
+			return fmt.Errorf("dictionary value without a preceding key at %d: %w", index, ErrInvalidOptions)
+		}
 		parent.expectKey = true
 		return nil
 	}
@@ -651,10 +655,14 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if stringDepth != 0 {
 				return invalid("unterminated literal string in composite", index)
 			}
-			if err := consumeParentValue(index); err != nil { return invalid("literal-string value without a dictionary key", index) }
+			if err := consumeParentValue(index); err != nil {
+				return invalid("literal-string value without a dictionary key", index)
+			}
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
-				if err := consumeParentValue(index); err != nil { return invalid("dictionary value without a key", index) }
+				if err := consumeParentValue(index); err != nil {
+					return invalid("dictionary value without a key", index)
+				}
 				stack = append(stack, compositeFrame{kind: '<', expectKey: true})
 				index += 2
 				continue
@@ -685,7 +693,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if !closed {
 				return invalid("unterminated hexadecimal string in composite", index)
 			}
-			if err := consumeParentValue(index); err != nil { return invalid("hexadecimal-string value without a dictionary key", index) }
+			if err := consumeParentValue(index); err != nil {
+				return invalid("hexadecimal-string value without a dictionary key", index)
+			}
 		case '>':
 			if index+1 >= len(content) || content[index+1] != '>' {
 				return invalid("unmatched dictionary closer in composite", index)
@@ -693,14 +703,18 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if len(stack) == 0 || stack[len(stack)-1].kind != '<' {
 				return invalid("mismatched dictionary closer in composite", index)
 			}
-			if !stack[len(stack)-1].expectKey { return invalid("dictionary key without a value", index) }
+			if !stack[len(stack)-1].expectKey {
+				return invalid("dictionary key without a value", index)
+			}
 			stack = stack[:len(stack)-1]
 			index += 2
 			if len(stack) == 0 {
 				return index, nil
 			}
 		case '[':
-			if err := consumeParentValue(index); err != nil { return invalid("array value without a dictionary key", index) }
+			if err := consumeParentValue(index); err != nil {
+				return invalid("array value without a dictionary key", index)
+			}
 			stack = append(stack, compositeFrame{kind: '[', expectKey: true})
 			index++
 		case ']':
@@ -720,7 +734,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			for nameEnd < len(content) && !isPDFContentWhiteSpace(content[nameEnd]) && !isPDFContentDelimiter(content[nameEnd]) {
 				nameEnd++
 			}
-			if nameEnd == nameStart { return invalid("empty name in composite", nameStart) }
+			if nameEnd == nameStart {
+				return invalid("empty name in composite", nameStart)
+			}
 			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
 				return invalid("invalid escaped name in composite", nameStart)
 			}
@@ -732,7 +748,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 		default:
 			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
 				frame := &stack[len(stack)-1]
-				if frame.expectKey { return invalid("non-name dictionary key in composite", index) }
+				if frame.expectKey {
+					return invalid("non-name dictionary key in composite", index)
+				}
 				frame.expectKey = true
 			}
 			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) { index++ }
