@@ -1720,7 +1720,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			case 0, '\t', '\n', '\f', '\r', ' ':
 				index++
 			case '%':
-				for index < target && body[index] != '\n' && body[index] != '\r' { index++ }
+				for index < target && body[index] != '\n' && body[index] != '\r' {
+					index++
+				}
 			case '(':
 				nesting := 1
 				index++
@@ -1728,48 +1730,85 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					switch body[index] {
 					case '\\':
 						index++
-						if index < target && body[index] == '\r' && index+1 < target && body[index+1] == '\n' { index++ }
-					case '(': nesting++
-					case ')': nesting--
+						if index < target && body[index] == '\r' && index+1 < target && body[index+1] == '\n' {
+							index++
+						}
+					case '(':
+						nesting++
+					case ')':
+						nesting--
 					}
 					index++
 				}
-				if nesting > 0 { return false }
-				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				if nesting > 0 {
+					return false
+				}
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
 			case '<':
 				if index+1 < target && body[index+1] == '<' {
-					depth++; index += 2
+					depth++
+					index += 2
 				} else {
 					index++
-					for index < target && body[index] != '>' { index++ }
-					if index >= target { return false }; index++
-					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+					for index < target && body[index] != '>' {
+						index++
+					}
+					if index >= target {
+						return false
+					}
+					index++
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
+					}
 				}
 			case '>':
 				if index+1 < target && body[index+1] == '>' {
-					depth--; index += 2
-					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
-				} else { index++ }
-			case '[': arrayDepth++; index++
+					depth--
+					index += 2
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
+					}
+				} else {
+					index++
+				}
+			case '[':
+				arrayDepth++
+				index++
 			case ']':
-				if arrayDepth > 0 { arrayDepth-- }; index++
-				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				if arrayDepth > 0 {
+					arrayDepth--
+				}
+				index++
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
 			case '/':
 				index++
-				for index < target && !isPDFDelimiter(body[index]) { index++ }
+				for index < target && !isPDFDelimiter(body[index]) {
+					index++
+				}
 				if depth == 1 && arrayDepth == 0 {
-					if expectingKey { expectingKey = false } else { expectingKey = true }
+					if expectingKey {
+						expectingKey = false
+					} else {
+						expectingKey = true
+					}
 				}
 			default:
 				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					for index < target && !isPDFDelimiter(body[index]) { index++ }
+					for index < target && !isPDFDelimiter(body[index]) {
+						index++
+					}
 					expectingKey = true
-				} else { index++ }
+				} else {
+					index++
+				}
 			}
 		}
 		return depth == 1 && arrayDepth == 0 && expectingKey
 	}
-
 	findPDFDictionaryKey := func(body []byte, key string) int {
 		for candidate := 0; candidate < len(body); candidate++ {
 			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
