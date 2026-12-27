@@ -12680,6 +12680,10 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 	unterminatedDictionaryOffsets := []int{0, bytes.Index(unterminatedDictionary, []byte("1 0 obj")), bytes.Index(unterminatedDictionary, []byte("2 0 obj")), bytes.Index(unterminatedDictionary, []byte("3 0 obj"))}
 	unmatchedDictionaryCloser := []byte("1 0 obj\n>> /Pages 2 0 R\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	unmatchedDictionaryOffsets := []int{0, bytes.Index(unmatchedDictionaryCloser, []byte("1 0 obj")), bytes.Index(unmatchedDictionaryCloser, []byte("2 0 obj")), bytes.Index(unmatchedDictionaryCloser, []byte("3 0 obj"))}
+	overflowingObjectNumber := []byte("1 0 obj\n<< /Pages 999999999999999999999999999999999999 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	overflowingObjectNumberOffsets := []int{0, bytes.Index(overflowingObjectNumber, []byte("1 0 obj")), bytes.Index(overflowingObjectNumber, []byte("2 0 obj")), bytes.Index(overflowingObjectNumber, []byte("3 0 obj"))}
+	overflowingGenerationNumber := []byte("1 0 obj\n<< /Pages 2 999999999999999999999999999999999999 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	overflowingGenerationNumberOffsets := []int{0, bytes.Index(overflowingGenerationNumber, []byte("1 0 obj")), bytes.Index(overflowingGenerationNumber, []byte("2 0 obj")), bytes.Index(overflowingGenerationNumber, []byte("3 0 obj"))}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -12694,6 +12698,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "reference operands are not joined across intervening names", output: []byte("1 0 obj\n<< /Noise 9 /Label /Name 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 60, 93}},
 		{name: "reference operands are not joined across literal strings", output: []byte("1 0 obj\n<< /Noise 9 (separator) 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 59, 92}},
 		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
+		{name: "overflowing indirect object number is rejected", output: overflowingObjectNumber, offsets: overflowingObjectNumberOffsets, wantErr: true},
+		{name: "overflowing indirect generation number is rejected", output: overflowingGenerationNumber, offsets: overflowingGenerationNumberOffsets, wantErr: true},
 		{name: "references resolve when objects are serialized out of number order", output: outOfOrderObjects, offsets: outOfOrderOffsets},
 		{name: "reference is recognized after more than three ordinary tokens", output: rollingTokenWindow, offsets: rollingTokenOffsets},
 		{name: "shared and cyclic references remain reachable", output: cyclicReferences, offsets: cyclicReferenceOffsets},
