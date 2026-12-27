@@ -1,3 +1,13 @@
+## Increment 4944 — preserve zero advance for Unicode combining marks
+
+- [x] Diagnose the reported SVG spacing failures: `glyphNameAdvance` fell through to the generic printable-ASCII '?' fallback for `uni0301`, assigning a fabricated 556-unit advance and shifting the following glyph in `xshow`, `yshow`, and `xyshow`.
+- [x] Treat glyph names whose Unicode sequence consists entirely of Unicode Mark-category scalars as zero-advance metrics; retain ordinary advance for multi-scalar glyphs that include a spacing/base scalar.
+- [x] Add graphics-level regression coverage proving U+0301 has zero width and does not change the width of a preceding base glyph.
+- [x] Correct SVG assertions to compare device-space transform origins after the EPS page Y-axis flip, rather than expecting unflipped PostScript user coordinates.
+- [ ] Verify all five spacing operators, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: FIX COMMITTED / TEST VALIDATION PENDING.** The user's reported failures identify both an implementation defect (fabricated combining-mark advance) and incorrect SVG test coordinates (device-space Y is flipped). The implementation and regression tests are committed. GitHub Actions Go CI for the latest commit is queued; this environment cannot clone the repository because outbound DNS/network access is unavailable, so local Go test execution has not been performed.
+- **Rationale:** Unicode extraction and source-order tests are insufficient if generic font fallback invents a visible glyph advance. Combining marks must retain zero nominal advance so explicit PostScript spacing operators alone determine the subsequent origin.
+
 ## Increment 4943 — prioritize rendered glyph fidelity over extraction-only checks
 
 - [x] Add a PDF visual-regression fixture that rasterizes the combining-glyph EPS and a same-origin A/B control with Poppler, then requires visible pixel differences attributable to the zero-advance glyph.
