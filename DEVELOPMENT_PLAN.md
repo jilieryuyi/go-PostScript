@@ -1,3 +1,12 @@
+## Increment 4977 — exhaustively verify signed contour area conservation
+
+- [x] Extend the 512-mask 3×3 contour regression to count occupied cells and sum signed shoelace areas across all returned loops.
+- [x] Require the signed-area sum to equal twice the occupied-cell count, proving exterior loops, holes, and diagonal components preserve the bitmap's net filled area and winding.
+- [x] Independently simulate the exact traversal for all 512 masks; the area invariant held for every mask.
+- [ ] Run the focused Go contour tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / GO VALIDATION PENDING.**
+- **Scope:** The independent simulation is not a substitute for compiling or running the repository tests.
+
 ## Increment 4976 — correct diagonal contour pairing and shared-edge assertion
 
 - [x] Fix the contour junction rule: both diagonal occupancy orientations must pair each cell's incoming and outgoing edges with a left turn; the previous NW/SE-specific right turn incorrectly joined two separate cells into one loop.
