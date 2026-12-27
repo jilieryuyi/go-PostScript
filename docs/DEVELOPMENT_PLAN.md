@@ -5,6 +5,7 @@
 - [x] Validate standard fonts against `/Encoding /StandardEncoding`.
 - [x] Validate custom encoding dictionaries against the exact allocated `/Type`, `/BaseEncoding`, and `/Differences` values.
 - [x] Add regression coverage for a matching custom Differences array, a substituted glyph name, and a mismatched standard encoding.
+- [x] Update existing valid Type1 font fixtures to declare `/Encoding /StandardEncoding`, including soft-mask diagnostic fixtures, so earlier validation stages do not mask their intended assertions.
 - [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing immediately before this increment; the new encoding-resource validation has not yet been run in this environment.
 - **Rationale:** A PDF font dictionary can have a valid `/Type`, `/Subtype`, and `/BaseFont` while its `/Encoding` silently changes character-to-glyph selection. The validator now compares the serialized encoding against the exact encoding attached to the page-local canonical font resource, including custom Differences arrays.
