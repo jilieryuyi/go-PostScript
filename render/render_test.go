@@ -26596,6 +26596,102 @@ func TestBuildVectorPagesPDFKeepsIdenticalRGBWithDifferentAlphaDistinct(t *testi
 	if !bytes.Equal(alphaStreams[0], []byte{64}) || !bytes.Equal(alphaStreams[1], []byte{192}) {
 		t.Fatalf("soft-mask streams = %v; want [[64] [192]]", alphaStreams)
 	}
+
+	// Verify the page resource graph, not just the set of serialized streams:
+	// each page must reference its own RGB image and that image's matching
+	// soft mask. Otherwise two valid streams can still be cross-wired.
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	resourceObject := func(pageObject int) int {
+		t.Helper()
+		body := string(objectBody(pageObject))
+		start := strings.Index(body, "/XObject << /")
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject resources: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/XObject << /Im%d %d 0 R", new(int), &number); err != nil {
+			// Resource names are page-local; parse the indirect reference
+			// independently of the numeric suffix in the resource name.
+			fields := strings.Fields(body[start+len("/XObject << /Im"):])
+			if len(fields) == 0 {
+				t.Fatalf("page object %d has malformed image resources: %s", pageObject, body)
+			}
+			if _, scanErr := fmt.Sscanf(fields[0], "%d", &number); scanErr != nil {
+				t.Fatalf("parse page object %d image reference: %v", pageObject, scanErr)
+			}
+		}
+		return number
+	}
+	softMaskObject := func(imageObject int) int {
+		t.Helper()
+		body := string(objectBody(imageObject))
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return number
+	}
+	decodeGrayObject := func(number int) []byte {
+		t.Helper()
+		body := objectBody(number)
+		marker := []byte("stream\n")
+		streamAt := bytes.Index(body, marker)
+		if streamAt < 0 {
+			t.Fatalf("soft-mask object %d has no stream", number)
+		}
+		dictionary := string(body[:streamAt])
+		lengthAt := strings.Index(dictionary, "/Length ")
+		if lengthAt < 0 {
+			t.Fatalf("soft-mask object %d has no stream length", number)
+		}
+		var length int
+		if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &length); err != nil {
+			t.Fatalf("parse soft-mask object %d stream length: %v", number, err)
+		}
+		compressed := body[streamAt+len(marker):]
+		if length < 0 || length > len(compressed) {
+			t.Fatalf("soft-mask object %d has invalid stream length %d", number, length)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(compressed[:length]))
+		if err != nil {
+			t.Fatalf("open soft-mask object %d stream: %v", number, err)
+		}
+		samples, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode soft-mask object %d: %v", number, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close soft-mask object %d: %v", number, closeErr)
+		}
+		return samples
+	}
+	for index, wantAlpha := range []byte{64, 192} {
+		pageObject := 3 + index*2
+		imageObject := resourceObject(pageObject)
+		maskObject := softMaskObject(imageObject)
+		if got := decodeGrayObject(maskObject); !bytes.Equal(got, []byte{wantAlpha}) {
+			t.Errorf("page %d image %d soft mask %d samples = %v; want [%d]",
+				index+1, imageObject, maskObject, got, wantAlpha)
+		}
+	}
 }
 
 func TestPDFImageSampleSharingCanonicalizesGrayAndAlphaPlanesIndependently(t *testing.T) {
