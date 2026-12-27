@@ -6572,3 +6572,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Restored the SVG glyph-space serialization to `[A, B, -C, -D]`. SVG text's local glyph coordinate convention requires flipping the input Y basis (the C/D column), not negating B and then restoring D. This retains the expected CTM × FontMatrix affine transform for scaled, sheared, and rotated text.
 - Existing focused tests assert both the combined CTM/FontMatrix case and scaled/sheared case. No local Go test execution is available in this environment; validation must be confirmed by running `go test ./... -json -timeout=300s` on the updated `main`.
 - Fix committed as `1691d563ab885a33a998cb4d74ecd80c962e4b55`.
+
+
+## 2026-12-28 — SVG text transform decimal formatting
+
+- User-reported failures showed that the SVG text matrix had the correct affine component signs and values, but the shared fixed-nine-decimal formatter emitted padded values such as `0.002750000`, while cross-backend assertions and established text-matrix output expect concise decimals such as `0.00275`.
+- Added a text-transform-specific formatter. It retains the stable nine-decimal representation for exact integral components and signed zero, delegates precision preservation to `svgFormatFloat` for meaningful sub-nanounit offsets, and trims only redundant fractional trailing zeros. Applied it to all six SVG text matrix/origin components; other SVG geometry formatting is unchanged.
+- This is intended to satisfy both `TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision` and the CTM/shear text-matrix regressions without changing matrix math.
+- Production change committed as `84ca4961c50d3f2e3cc21856ffe1aed8ebcf41cb`. No Go tests were run in this environment; the reported 26 failures still require exact-revision full-suite validation.
