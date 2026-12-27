@@ -12716,6 +12716,10 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(nestedHexOpener, []byte("2 0 obj")),
 		bytes.Index(nestedHexOpener, []byte("3 0 obj")),
 	}
+	braceInReferenceOperand := []byte("1 0 obj\n<< /Pages 2 0 { R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	braceInReferenceOffsets := []int{0, bytes.Index(braceInReferenceOperand, []byte("1 0 obj")), bytes.Index(braceInReferenceOperand, []byte("2 0 obj")), bytes.Index(braceInReferenceOperand, []byte("3 0 obj"))}
+	braceAfterReferenceOperand := []byte("1 0 obj\n<< /Pages 2 { 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	braceAfterReferenceOffsets := []int{0, bytes.Index(braceAfterReferenceOperand, []byte("1 0 obj")), bytes.Index(braceAfterReferenceOperand, []byte("2 0 obj")), bytes.Index(braceAfterReferenceOperand, []byte("3 0 obj"))}
 	unterminatedArray := []byte("1 0 obj\n<< /Items [2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	unterminatedArrayOffsets := []int{0, bytes.Index(unterminatedArray, []byte("1 0 obj")), bytes.Index(unterminatedArray, []byte("2 0 obj")), bytes.Index(unterminatedArray, []byte("3 0 obj"))}
 	unmatchedArrayCloser := []byte("1 0 obj\n<< /Items ] /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
@@ -12763,6 +12767,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "truncated name hex escape is rejected", output: truncatedNameEscape, offsets: truncatedNameOffsets, wantErr: true},
 		{name: "valid escaped name remains accepted", output: validEscapedName, offsets: validEscapedNameOffsets},
 		{name: "escaped PDF delimiters remain inside names", output: escapedDelimiterName, offsets: escapedDelimiterNameOffsets},
+		{name: "brace is not a PDF delimiter inside reference operand", output: braceInReferenceOperand, offsets: braceInReferenceOffsets, wantErr: true},
+		{name: "brace is not a PDF delimiter between reference operands", output: braceAfterReferenceOperand, offsets: braceAfterReferenceOffsets, wantErr: true},
 		{name: "unterminated array is rejected", output: unterminatedArray, offsets: unterminatedArrayOffsets, wantErr: true},
 		{name: "unmatched array closer is rejected", output: unmatchedArrayCloser, offsets: unmatchedArrayOffsets, wantErr: true},
 		{name: "unterminated nested dictionary is rejected", output: unterminatedDictionary, offsets: unterminatedDictionaryOffsets, wantErr: true},
