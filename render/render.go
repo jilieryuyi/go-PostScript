@@ -26,6 +26,7 @@ var (
 	ErrUnsupportedGlyph = errors.New("render: unsupported text glyph")
 	ErrInputTooLarge     = errors.New("render: input exceeds configured maximum size")
 	ErrTooManyPages      = errors.New("render: page count exceeds configured maximum")
+	ErrOutputTooLarge    = errors.New("render: encoded output exceeds configured maximum size")
 	// ErrUnsupportedImageOutput is retained for source compatibility; PDF image alpha is serialized with SMask resources.
 	ErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
 )
@@ -43,6 +44,8 @@ type Options struct {
 	MaxPixels            int64
 	// MaxPages limits the number of selected pages retained or delivered by multi-page APIs; zero is unlimited.
 	MaxPages int
+	// MaxOutputBytes limits cumulative encoded bytes returned or written by one render operation; zero is unlimited.
+	MaxOutputBytes int64
 	// MaxInputBytes limits reader-based APIs; zero leaves input size unlimited.
 	MaxInputBytes         int64
 	OperandStackLimit    int
@@ -73,7 +76,7 @@ func validateRenderOptions(options Options) error {
 		return err
 	}
 	if !finite(options.DPI) || options.DPI < 0 ||
-		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 || options.MaxPages < 0 || options.MaxInputBytes < 0 ||
+		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 || options.MaxPages < 0 || options.MaxOutputBytes < 0 || options.MaxInputBytes < 0 ||
 		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
 		options.ExecutionStackLimit < 0 {
 		return ErrInvalidOptions
@@ -907,6 +910,41 @@ func hasVisiblePixels(surface *raster.Surface) bool {
 }
 
 // RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
+// outputBudgetWriter rejects a write before forwarding it when the complete
+// chunk would exceed the configured output budget.
+type outputBudgetWriter struct {
+	writer io.Writer
+	limit int64
+	written int64
+}
+
+func (w *outputBudgetWriter) Write(p []byte) (int, error) {
+	if int64(len(p)) > w.limit-w.written {
+		return 0, fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, w.limit)
+	}
+	n, err := w.writer.Write(p)
+	w.written += int64(n)
+	return n, err
+}
+
+func outputLimit(options Options) int64 {
+	if options.MaxOutputBytes <= 0 {
+		return int64(^uint64(0) >> 1)
+	}
+	return options.MaxOutputBytes
+}
+
+func checkOutputBudget(options Options, written *int64, size int) error {
+	if options.MaxOutputBytes <= 0 {
+		return nil
+	}
+	if int64(size) > options.MaxOutputBytes-*written {
+		return fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, options.MaxOutputBytes)
+	}
+	*written += int64(size)
+	return nil
+}
+
 func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PNG writer")
@@ -917,7 +955,7 @@ func RenderPNG(data []byte, writer io.Writer, options Options) (document.Info, e
 	}
 	// Encode directly to the caller's writer. Buffering the complete PNG
 	// duplicates the encoded image in memory for no functional benefit.
-	if err := surface.EncodePNG(writer); err != nil {
+	if err := surface.EncodePNG(&outputBudgetWriter{writer: writer, limit: outputLimit(options)}); err != nil {
 		return info, fmt.Errorf("render: encode PNG: %w", err)
 	}
 	return info, nil
@@ -943,7 +981,7 @@ func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Col
 	}
 	// Encode directly to the caller's writer. Keeping a complete encoded JPEG
 	// in an intermediate buffer duplicates the compressed image in memory.
-	if err := surface.EncodeJPEG(writer, quality, background); err != nil {
+	if err := surface.EncodeJPEG(&outputBudgetWriter{writer: writer, limit: outputLimit(options)}, quality, background); err != nil {
 		return info, fmt.Errorf("render: encode JPEG: %w", err)
 	}
 	return info, nil
