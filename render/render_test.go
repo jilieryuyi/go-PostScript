@@ -29202,6 +29202,69 @@ func TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate(t *testing.T) {
 // TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage verifies that
 // identical resource names on different pages do not couple their font or
 // ToUnicode objects when the page-specific CMap payloads differ.
+func TestBuildVectorPagesPDFSharesIdenticalFontsAndToUnicodeAcrossPages(t *testing.T) {
+	cmap := []byte("begincmap\n% shared-font-map\nendcmap")
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("BT /F1 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F1": {BaseFont: "Helvetica", ToUnicode: cmap},
+		}},
+		{content: []byte("BT /F2 12 Tf <41> Tj ET\n"), fonts: map[string]pdfFontResource{
+			"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)},
+		}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with identical cross-page fonts: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	fontObject := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + name + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no /%s font reference: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[at+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d /%s reference: %v", pageObject, name, err)
+		}
+		return number
+	}
+	firstFont, secondFont := fontObject(3, "F1"), fontObject(5, "F2")
+	if firstFont != secondFont {
+		t.Fatalf("identical cross-page fonts use objects %d and %d; want shared object", firstFont, secondFont)
+	}
+	fontBody := objectBody(firstFont)
+	at := strings.Index(fontBody, "/ToUnicode ")
+	if at < 0 {
+		t.Fatalf("shared font object %d has no ToUnicode reference: %s", firstFont, fontBody)
+	}
+	var cmapObject int
+	if _, err := fmt.Sscanf(fontBody[at:], "/ToUnicode %d 0 R", &cmapObject); err != nil {
+		t.Fatalf("parse shared ToUnicode reference: %v", err)
+	}
+	cmapBody := objectBody(cmapObject)
+	if !bytes.Contains([]byte(cmapBody), cmap) {
+		t.Fatalf("shared ToUnicode object %d does not retain the original CMap payload: %s", cmapObject, cmapBody)
+	}
+	if !strings.Contains(objectBody(3), "/F1 ") || !strings.Contains(objectBody(5), "/F2 ") {
+		t.Fatal("shared font object must retain distinct page-local resource names")
+	}
+}
+
 func TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage(t *testing.T) {
 	firstCMap := []byte("begincmap\n% page-one-unicode-map\nendcmap")
 	secondCMap := []byte("begincmap\n% page-two-unicode-map\nendcmap")
