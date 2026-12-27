@@ -260,6 +260,7 @@ type pdfVectorPage struct {
 
 type pdfFontReference struct {
 	name                string
+	baseFont            string
 	object              int
 	toUnicodeObject     int
 	serializationKey    string
@@ -2480,12 +2481,13 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				for baseFontEnd < len(fontBody) && !isPDFDelimiter(fontBody[baseFontEnd]) {
 					baseFontEnd++
 				}
-				_, baseFontValid = decodePDFName(fontBody[baseFontStart+1 : baseFontEnd])
-				baseFontValid = baseFontValid && baseFontEnd > baseFontStart+1
+				decodedBaseFont, validName := decodePDFName(fontBody[baseFontStart+1 : baseFontEnd])
+				baseFontValid = validName && baseFontEnd > baseFontStart+1 &&
+					font.baseFont != "" && bytes.Equal(decodedBaseFont, []byte(font.baseFont))
 			}
 			if fontTypeKeys != 1 || !fontTypeValid || fontSubtypeKeys != 1 ||
 				!fontSubtypeValid || baseFontKeys != 1 || !baseFontValid {
-				return fmt.Errorf("font object %d has invalid Type1 font dictionary (Type keys=%d valid=%t, Subtype keys=%d valid=%t, BaseFont keys=%d valid-name=%t): %w",
+				return fmt.Errorf("font object %d has invalid Type1 font dictionary (Type keys=%d valid=%t, Subtype keys=%d valid=%t, BaseFont keys=%d matches-expected=%t): %w",
 					font.object, fontTypeKeys, fontTypeValid, fontSubtypeKeys, fontSubtypeValid,
 					baseFontKeys, baseFontValid, ErrInvalidOptions)
 			}
@@ -3634,7 +3636,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				ToUnicode: font.ToUnicode, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
 			}
 			fontRef := pdfFontReference{
-				name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
+				name: name, baseFont: font.BaseFont, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
 				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
 			}
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], fontRef)
@@ -5608,7 +5610,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	for index, key := range fontKeys {
 		resource := fonts[key]
 		pageResources.fonts = append(pageResources.fonts, pdfFontReference{
-			name: key, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
+			name: key, baseFont: resource.BaseFont, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
 			serializationKey: pdfFontResourceSerializationKey(resource),
 			toUnicodeDigest: sha256.Sum256(resource.ToUnicode), toUnicode: resource.ToUnicode,
 		})
