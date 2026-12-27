@@ -1,3 +1,10 @@
+## Increment 4908 — repair PDF scanner rune literals
+
+- [x] Correct the backslash, carriage-return, and newline rune literals in `isPDFLiteralStringPosition` that prevented the `render` package from compiling.
+- [x] Inspect the complete affected scanner region after the correction.
+- [ ] Run `gofmt`, the focused PDF resource validation test, and `go test ./... -json -timeout=300s` on this revision.
+- **Status: COMPILE FIX COMMITTED / TEST VALIDATION PENDING.** The GitHub-only workspace does not provide a Go execution environment, so compilation and tests remain unverified.
+
 ## Increment 4907 — enforce top-level PDF dictionary-key positions
 
 - [x] Add a dedicated structural scanner that recognizes only keys at the current dictionary's top level.
