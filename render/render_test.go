@@ -11323,6 +11323,28 @@ func TestPDFContentTokensRejectMalformedInlineImageStrings(t *testing.T) {
 	}
 }
 
+func TestPDFContentTokensRejectMalformedInlineImageIDSeparators(t *testing.T) {
+	for _, separator := range []struct {
+		name string
+		tail string
+	}{
+		{name: "missing_at_eof", tail: "ID"},
+		{name: "delimiter", tail: "ID/Name"},
+		{name: "composite_delimiter", tail: "ID(payload)"},
+	} {
+		t.Run(separator.name, func(t *testing.T) {
+			content := []byte("BI /W 1 /H 1 " + separator.tail)
+			got, err := pdfContentTokensContext(context.Background(), content)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+			}
+			if len(got) != 0 {
+				t.Fatalf("malformed inline-image dictionary exposed tokens: %#v", got)
+			}
+		})
+	}
+}
+
 func TestPDFContentTokensRejectTruncatedInlineImagePayload(t *testing.T) {
 	content := []byte("BI /W 1 /H 1 ID\npayload without an EI marker")
 	got, err := pdfContentTokensContext(context.Background(), content)
