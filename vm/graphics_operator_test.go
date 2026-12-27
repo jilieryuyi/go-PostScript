@@ -3789,3 +3789,35 @@ func TestCurrentHSBColorOperatorFromSource(t *testing.T) {
 	}
 }
 
+
+func TestCurrentRGBColorAndGrayOperatorsFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want []float64
+	}{
+		{name:"rgb",source:"0.25 0.5 0.75 setrgbcolor currentrgbcolor",want:[]float64{64.0/255,128.0/255,191.0/255}},
+		{name:"gray from red",source:"1 0 0 setrgbcolor currentgray",want:[]float64{0.3}},
+		{name:"gray from green",source:"0 1 0 setrgbcolor currentgray",want:[]float64{0.59}},
+		{name:"gray from blue",source:"0 0 1 setrgbcolor currentgray",want:[]float64{0.11}},
+		{name:"gray",source:"0.5 setgray currentgray",want:[]float64{128.0/255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(1,1); if err!=nil {t.Fatal(err)}
+			state,err:=graphics.NewState(surface); if err!=nil {t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100); if err!=nil {t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state); err!=nil {t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32); if err!=nil {t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(test.source)); if err!=nil {t.Fatal(err)}
+			program,err:=object.Convert(parsed); if err!=nil {t.Fatal(err)}
+			if err:=interpreter.Execute(program); err!=nil {t.Fatal(err)}
+			if got:=context.OperandStack.Len(); got!=len(test.want) {t.Fatalf("operand stack depth = %d, want %d",got,len(test.want))}
+			for i,want:=range test.want {
+				value,_:=context.OperandStack.Peek(len(test.want)-1-i)
+				got,ok:=numeric(value)
+				if !ok || math.Abs(got-want)>1e-9 {t.Fatalf("component %d = %v, want %g",i,value,want)}
+			}
+		})
+	}
+}
