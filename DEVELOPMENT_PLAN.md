@@ -32431,3 +32431,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Rationale:** The terminator search started one byte after the first payload position, implicitly requiring at least one payload byte. That left an empty inline image unterminated and caused the rest of the page content to be discarded.
+
+
+## Increment 4871 — cancellation-aware PDF structural validation (2026-12-27)
+
+- [x] Add context-aware PDF object-extent validation while retaining context-free compatibility entry points.
+- [x] Propagate cancellation through PDF object-table validation, indirect-reference scans, token sub-scans, reachability traversal, and cross-reference validation.
+- [x] Add deterministic cancellation regressions for structural validation, long reference-token scans, and large cross-reference tables.
+- [ ] Run gofmt, focused PDF structural-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The previously reported full-suite passes predate this increment and do not validate this exact HEAD.
+- **Next priority:** apply the same bounded-cancellation discipline to long PDF content-stream scans, especially inline-image payload scanning, without changing the PDF resource-token interpretation.

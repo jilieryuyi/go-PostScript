@@ -5183,3 +5183,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - EI search now considers the first byte position after the ID separator, correctly handling an empty inline-image payload while retaining delimiter checks.
 - Added a regression that verifies following Q content is preserved after an empty inline image.
 - Validation of Increment 4853 remains pending on its exact revision.
+
+
+## Increment 4871 — cancellation-aware PDF structural validation
+
+- PDF structural validation now accepts a context-aware path and checks cancellation during object-extent checks, indirect-reference token scans, object reachability traversal, and cross-reference validation.
+- Added deterministic cancellation regressions for the major long-running validation paths.
+- State: implementation is present on `main`; exact-revision gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending. No test pass is claimed for this HEAD.
+- Next: close the remaining cancellation gap in PDF content-stream tokenization, including inline-image payload scans.

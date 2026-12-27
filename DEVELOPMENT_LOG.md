@@ -18404,3 +18404,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added a bounded array skipper for content-stream scanning. It skips nested arrays and safely traverses strings, hex strings, dictionaries, and comments without exposing their contents as executable operators.
 - Added regression coverage proving image, font, and ExtGState-like operands inside an array do not become resource references, while operations after the array remain visible.
 - The Increment 4846 implementation and tests are committed; this exact revision still needs gofmt, focused tests, the full suite, and go vet. No pass is claimed.
+
+
+## 2026-12-27 — Increment 4871: cancellation-aware PDF structural validation
+
+- Added context-aware PDF structural validation while preserving context-free compatibility wrappers.
+- Propagated cancellation checks through object-extent validation, long indirect-reference token scans, object reachability traversal, and cross-reference validation.
+- Added deterministic cancellation tests for object validation, large reference-token scans, and large cross-reference tables.
+- Validation of the exact HEAD remains pending: gofmt, focused PDF structural-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...`. Earlier user-reported full-suite passes predate this increment and are not attributed to it.
+- Next priority: make PDF content-stream tokenization and inline-image payload scanning cancellation-aware.

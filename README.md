@@ -6,7 +6,7 @@ go-PostScript is being developed as a practical PostScript (PS) and Encapsulated
 
 > **Project status:** Active implementation; not yet production-ready. The immediate product priority is a usable PS/EPS-to-PNG/JPEG/PDF/SVG conversion pipeline. Implement only the PostScript language and graphics features required by practical document workloads; complete LanguageLevel 1/2/3 conformance is not a release prerequisite. Tests are written alongside features; 100% Go statement coverage is a long-term quality objective, never a gate that may block conversion work. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
-### Current conversion support (2026-12-26)
+### Current conversion support (2026-12-27)
 
 | Output | Status | Verified implementation boundary |
 | --- | --- | --- |
