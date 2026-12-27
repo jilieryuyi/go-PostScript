@@ -10786,6 +10786,17 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("nested /Font key was mistaken for a page resource category: %v", err)
 	}
 
+	// The nested decoy deliberately precedes the real top-level category.
+	// The parser must not select the first textual /Font token merely because
+	// the dictionary contains exactly one top-level /Font entry.
+	nestedFontBeforeCategory, nestedFontBeforeCategoryOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Custom << /Font << /Decoy 99 0 R >> >> /Font << /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedFontBeforeCategory, nestedFontBeforeCategoryOffsets, resources, len(nestedFontBeforeCategory)); err != nil {
+		t.Fatalf("nested /Font key preceding the page resource category was selected: %v", err)
+	}
+
 	duplicateFontCategory, duplicateFontCategoryOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
 		"/Font << /F1 5 0 R >> /Font << /F2 5 0 R >>",
