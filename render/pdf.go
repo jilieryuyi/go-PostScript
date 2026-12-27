@@ -390,7 +390,30 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 // decodePDFFlateSamples inflates exactly the number of samples declared by
 // the image resource. Limiting the read to expectedLength+1 prevents a small
 // PDF stream from expanding without bound during validation.
+type pdfContextReader struct {
+	ctx context.Context
+	reader io.Reader
+}
+
+func (reader pdfContextReader) Read(buffer []byte) (int, error) {
+	if reader.ctx != nil {
+		if err := reader.ctx.Err(); err != nil {
+			return 0, err
+		}
+	}
+	return reader.reader.Read(buffer)
+}
+
 func decodePDFFlateSamples(compressedData []byte, expectedLength int) ([]byte, error) {
+	return decodePDFFlateSamplesContext(nil, compressedData, expectedLength)
+}
+
+func decodePDFFlateSamplesContext(ctx context.Context, compressedData []byte, expectedLength int) ([]byte, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
 	maxInt := int(^uint(0) >> 1)
 	if expectedLength < 0 || expectedLength == maxInt {
 		return nil, ErrInvalidOptions
@@ -400,7 +423,7 @@ func decodePDFFlateSamples(compressedData []byte, expectedLength int) ([]byte, e
 	if err != nil {
 		return nil, err
 	}
-	decoded, readErr := io.ReadAll(io.LimitReader(reader, int64(expectedLength)+1))
+	decoded, readErr := io.ReadAll(io.LimitReader(pdfContextReader{ctx: ctx, reader: reader}, int64(expectedLength)+1))
 	closeErr := reader.Close()
 	if readErr != nil {
 		return nil, readErr
@@ -1175,7 +1198,16 @@ func boolPDFTokenCount(present bool) int {
 	return 0
 }
 
-func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) (validationErr error) {
+func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) error {
+	return validatePDFResourceObjectTypesContext(nil, output, offsets, resources, xrefOffset, imagePayloadMaps...)
+}
+
+func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) (validationErr error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	var imagePayloads map[int]pdfImageResource
 	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
 	resolveImageForPage := func(page pdfVectorPageResources, reference pdfImageReference, index int) (pdfImageResource, bool) {
@@ -1639,7 +1671,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// bytes after the first complete zlib member unread, allowing us to
 		// reject trailing garbage and concatenated members rather than silently
 		// accepting a valid prefix of the declared PDF stream payload.
-		return decodePDFFlateSamples(body[start:end], expectedLength)
+		return decodePDFFlateSamplesContext(ctx, body[start:end], expectedLength)
 	}
 	type pdfObjectExtent struct {
 		number int
@@ -2056,6 +2088,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	validationStage = "page resource and object-role validation"
 	for _, page := range resources {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if err := claimObjectRole(page.pageObject, "page"); err != nil {
 			return err
 		}
@@ -2254,6 +2291,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		validationStage = fmt.Sprintf("page %d image object validation", page.pageObject)
 		for imageIndex, imageReference := range imageReferences {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return fmt.Errorf("page %d image object %d has no canonical payload: %w", page.pageObject, imageReference.ObjectNumber, ErrInvalidOptions) }
 			sourceSamples := image.RGB
