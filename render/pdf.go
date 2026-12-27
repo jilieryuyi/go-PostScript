@@ -2300,13 +2300,27 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 					continue
 				}
 				index++
-				for index < len(body) && body[index] != '>' {
+				closed := false
+				for index < len(body) {
+					value := body[index]
+					if value == '>' {
+						index++
+						closed = true
+						break
+					}
+					if value == '<' ||
+						(value < '0' || value > '9') &&
+							(value < 'A' || value > 'F') &&
+							(value < 'a' || value > 'f') &&
+							value != 0 && value != '\t' && value != '\n' &&
+							value != '\f' && value != '\r' && value != ' ' {
+						return fmt.Errorf("object %d contains invalid hexadecimal string data: %w", number, ErrInvalidOptions)
+					}
 					index++
 				}
-				if index >= len(body) {
+				if !closed {
 					return fmt.Errorf("object %d contains an unterminated hexadecimal string: %w", number, ErrInvalidOptions)
 				}
-				index++
 				continue
 			}
 			if value == '>' {
