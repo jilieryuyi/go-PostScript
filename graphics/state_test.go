@@ -7225,3 +7225,53 @@ func TestRasterCombiningMarkMasksResolveDecomposedGlyphs(t *testing.T) {
 	}
 }
 
+func TestRasterDecomposedCombiningMarksPaintVisibleInk(t *testing.T) {
+	tests := []struct {
+		name string
+		glyph string
+	}{
+		{name: "grave", glyph: "uni00410300"},
+		{name: "acute", glyph: "uni00410301"},
+		{name: "circumflex", glyph: "uni00410302"},
+		{name: "tilde", glyph: "uni00410303"},
+		{name: "macron", glyph: "uni00410304"},
+		{name: "breve", glyph: "uni00410306"},
+		{name: "dot-above", glyph: "uni00410307"},
+		{name: "diaeresis", glyph: "uni00410308"},
+		{name: "ring-above", glyph: "uni0041030A"},
+		{name: "double-acute", glyph: "uni0041030B"},
+		{name: "caron", glyph: "uni0041030C"},
+		{name: "cedilla", glyph: "uni00410327"},
+		{name: "ogonek", glyph: "uni00410328"},
+	}
+	render := func(t *testing.T, glyphName string) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	basePixels, basePosition := render(t, "A")
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pixels, position := render(t, test.glyph)
+			if bytes.Equal(pixels, basePixels) {
+				t.Fatalf("%s produced no visible pixel difference from plain A", test.name)
+			}
+			if math.Abs(position.X-basePosition.X) > 1e-9 || math.Abs(position.Y-basePosition.Y) > 1e-9 {
+				t.Fatalf("%s text position = %+v; want base A position %+v", test.name, position, basePosition)
+			}
+		})
+	}
+}
+
