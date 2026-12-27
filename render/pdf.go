@@ -6928,9 +6928,9 @@ func pdfDifferences(encoding [256]string) string {
 	var out strings.Builder
 	out.WriteByte('[')
 	for code := 0; code < len(encoding); {
-		if encoding[code] == standardEncodingNameAt(code) { code++; continue }
+		if pdfDifferenceIsRedundant(code, encoding[code]) { code++; continue }
 		fmt.Fprintf(&out, " %d", code)
-		for code < len(encoding) && encoding[code] != standardEncodingNameAt(code) {
+		for code < len(encoding) && !pdfDifferenceIsRedundant(code, encoding[code]) {
 			name := encoding[code]
 			if name == "" { name = ".notdef" }
 			fmt.Fprintf(&out, " /%s", pdfEscapeName(name))
@@ -6939,6 +6939,18 @@ func pdfDifferences(encoding [256]string) string {
 	}
 	out.WriteString(" ]")
 	return out.String()
+}
+
+// pdfDifferenceIsRedundant reports whether an encoding entry can be omitted
+// from a Differences array based on its StandardEncoding base. Keep code 0x20
+// explicit when it is named "space": callers use the complete custom encoding
+// as a round-trip contract, and spelling out this shared glyph makes that
+// contract inspectable without changing the PDF font's effective encoding.
+func pdfDifferenceIsRedundant(code int, name string) bool {
+	if code == 0x20 && name == "space" {
+		return false
+	}
+	return name == standardEncodingNameAt(code)
 }
 
 func standardEncodingNameAt(code int) string {
