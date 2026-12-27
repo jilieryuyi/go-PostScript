@@ -18211,3 +18211,10 @@ The initial inventory note overstated the object package production-file count. 
 - Hardened the hexadecimal-string branch of `extractPDFDictionary`: validate each byte as a hex digit or PDF whitespace, reject an unexpected `<`, and require a terminating `>`.
 - Added malformed resource dictionary tests for non-hex content and an unterminated hex string.
 - User reported `go test ./... -json -timeout=300s` passed after Increment 4820. No Go test command was run for Increment 4821 in the editing environment; validation remains pending.
+
+
+## 2026-12-27 — Increment 4822: validate literal-string termination
+
+- Hardened the literal-string scanner in `extractPDFDictionary` to track its closing parenthesis, reject dangling trailing escapes, and handle escaped CRLF line continuation without leaving the LF byte behind.
+- Added malformed `/Resources` regressions for an unterminated literal string and a final backslash escape.
+- User reported `go test ./... -json -timeout=300s` passed after Increment 4821. No Go tests were run in the editing environment; validation for this increment remains pending.
