@@ -30444,3 +30444,47 @@ func TestCore14SymbolAndZapfDingbatsUseTheirOwnAFMMetrics(t *testing.T) {
 		})
 	}
 }
+
+
+// TestSymbolAndZapfDingbatsPreserveCore14FontIdentity verifies the vector
+// backends retain symbolic base-font identity and Symbol's Unicode extraction.
+func TestSymbolAndZapfDingbatsPreserveCore14FontIdentity(t *testing.T) {
+	symbolSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 30
+/Symbol findfont 12 scalefont setfont
+5 15 moveto (A) show
+%%EOF
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(symbolSource, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG Symbol: %v", err)
+	}
+	if !strings.Contains(svg.String(), ">Α</text>") {
+		t.Errorf("Symbol SVG did not decode byte 65 as Greek Alpha: %s", svg.String())
+	}
+	var symbolPDF bytes.Buffer
+	if _, err := RenderPDF(symbolSource, &symbolPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF Symbol: %v", err)
+	}
+	for _, expected := range []string{"/BaseFont /Symbol", "/Alpha", "<41> <0391>"} {
+		if !strings.Contains(symbolPDF.String(), expected) {
+			t.Errorf("Symbol PDF missing %q", expected)
+		}
+	}
+
+	dingbatsSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 30
+/ZapfDingbats findfont 12 scalefont setfont
+5 15 moveto (!) show
+%%EOF
+`)
+	var dingbatsPDF bytes.Buffer
+	if _, err := RenderPDF(dingbatsSource, &dingbatsPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF ZapfDingbats: %v", err)
+	}
+	for _, expected := range []string{"/BaseFont /ZapfDingbats", "/a1"} {
+		if !strings.Contains(dingbatsPDF.String(), expected) {
+			t.Errorf("ZapfDingbats PDF missing %q", expected)
+		}
+	}
+}
