@@ -32716,6 +32716,17 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Replace the custom cancellation-check test double in the empty-resource regression with a standard-library context canceled before validation.
 - [x] Keep the large-resource traversal regression using deterministic cancellation at a periodic check boundary.
-- [ ] Run gofmt, focused PDF resource cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST HARDENED / VALIDATION PENDING.** The current validator checks `ctx.Err()` before allocating or iterating, and the updated test exercises that behavior with a real `context.WithCancel` context. Go tooling has not been executed through the GitHub editing connection.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4895 revision.
+- [ ] Run gofmt, focused PDF resource cancellation tests, and `go vet ./...` on this exact revision.
+- **Status: FULL SUITE USER-REPORTED PASS / FORMATTING AND VET PENDING.** The user confirmed the complete suite passes after pulling the real-context regression test.
 - **Rationale:** The prior failing report conflicts with the fetched `main` implementation, which already performs an initial `ctx.Err()` check. Using a real canceled context removes the custom test double as a possible source of ambiguity and directly verifies the public context contract.
+
+## Increment 4896 — cancellation-aware PDF resource-reference scans
+
+- [x] Preserve the existing context-free image, font, and alpha token validators as compatibility wrappers.
+- [x] Add context-aware reference validators and propagate the render context from the PDF content-stream validation entry points.
+- [x] Check cancellation before building resource-name lookup sets and periodically while traversing image/font maps and token streams.
+- [x] Add deterministic cancellation regressions for image, font, and alpha token scans.
+- [ ] Run gofmt, focused PDF reference/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The change is committed, but Go formatting and tests have not been run in the GitHub editing environment.
+- **Rationale:** Tokenization already checks cancellation while reading large PDF content streams, but the subsequent resource-reference passes performed complete token and resource-map traversals without observing the context. Large token arrays or font/image dictionaries could therefore delay cancellation after tokenization completed.
