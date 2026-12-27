@@ -413,8 +413,11 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 		return 0, end, ErrInvalidOptions
 	}
 	next := skipPDFTrivia(data, end, limit)
-	if next < limit && data[next] != '/' &&
-		!(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
+	// The integer must be a complete dictionary value. Reaching the stream
+	// keyword boundary without a following key or ">>" means the dictionary
+	// was never closed and must not be accepted as a valid /Length entry.
+	if next >= limit || (data[next] != '/' &&
+		!(next+1 < limit && data[next] == '>' && data[next+1] == '>')) {
 		return 0, next, ErrInvalidOptions
 	}
 	return value, end, nil
