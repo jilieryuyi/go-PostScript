@@ -1933,9 +1933,16 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		objectExtentByNumber[extent.number] = *extent
 	}
 	validationStage = "indirect object extent and body parsing"
+	// Resource validation may revisit shared objects (for example, fonts
+	// reused by several pages). Cache their immutable body slices so repeated
+	// lookups do not redo header and terminator validation.
+	objectBodies := make(map[int][]byte)
 	objectBody := func(number int) ([]byte, error) {
 		if number <= 0 || number >= len(objectExtentByNumber) {
 			return nil, ErrInvalidOptions
+		}
+		if body, cached := objectBodies[number]; cached {
+			return body, nil
 		}
 		extent := objectExtentByNumber[number]
 		if extent.end <= extent.start {
@@ -1960,6 +1967,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		} else {
 			return nil, ErrInvalidOptions
 		}
+		objectBodies[number] = body
 		return body, nil
 	}
 	validationStage = "catalog dictionary validation"
