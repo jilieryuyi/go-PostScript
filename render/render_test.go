@@ -36057,6 +36057,9 @@ func TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends(t *testing.
 	if !strings.Contains(pdfText, "/BaseFont /ZapfDingbats") || !strings.Contains(pdfText, "/ToUnicode") {
 		t.Fatal("PDF did not retain the ZapfDingbats font resource and ToUnicode map")
 	}
+	if !strings.Contains(pdfText, "/Differences [ 32 /space") {
+		t.Error("PDF font Differences must explicitly retain ZapfDingbats code 0x20 as /space")
+	}
 	for _, glyph := range expectedGlyphs {
 		unicodeValue := []rune(glyph.text)[0]
 		expected := fmt.Sprintf("<%02X> <%04X>", glyph.code, unicodeValue)
