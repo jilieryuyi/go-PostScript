@@ -949,8 +949,11 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			// depth determine the exact payload length. This avoids mistaking
 			// arbitrary binary sample bytes containing " EI " for the terminator.
 			if payloadLength, known := pdfInlineImageUnfilteredLength(dictionaryValues); known {
+				if payloadLength > len(content)-index {
+					return len(content), fmt.Errorf("truncated unfiltered inline-image samples: %w", ErrInvalidOptions)
+				}
 				dataEnd := index + payloadLength
-				if dataEnd >= index && dataEnd+2 < len(content) &&
+				if dataEnd+2 < len(content) &&
 					isPDFContentWhiteSpace(content[dataEnd]) &&
 					content[dataEnd+1] == 'E' && content[dataEnd+2] == 'I' &&
 					(dataEnd+3 == len(content) || isPDFContentWhiteSpace(content[dataEnd+3])) {
