@@ -32652,7 +32652,7 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Verify SVG serializes the `evenodd` clip rule.
 - [x] Verify PDF uses the even-odd clipping operator `W*`.
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSEvenOddClipHoleAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the complete test suite passed on the immediately preceding HEAD; this new regression has not yet been executed.
+- **Status: USER-REPORTED FULL-SUITE PASS ON PRIOR HEAD.** The user confirmed `go test ./... -json -timeout=300s` passed on `59149e9ba9413d83c1630e7283c92806cbd2817f`; the Increment 4890 regression was present on that HEAD.
 
 
 
