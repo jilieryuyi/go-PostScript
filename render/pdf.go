@@ -6194,13 +6194,20 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	if err := validatePDFImageResources(images); err != nil {
 		return nil, err
 	}
-	if err := validatePDFImageReferences(content, images); err != nil {
+	// Tokenize the page stream once and share the immutable token slice across
+	// resource validators. This keeps the single-page serializer aligned with
+	// the multi-page path and avoids three full scans/allocations per PDF page.
+		tokens, err := pdfContentTokensContext(nil, content)
+	if err != nil {
 		return nil, err
 	}
-	if err := validatePDFFontReferences(content, fonts); err != nil {
+	if err := validatePDFImageReferenceTokensContext(nil, tokens, images); err != nil {
 		return nil, err
 	}
-	if err := validatePDFAlphaReferences(content); err != nil {
+	if err := validatePDFFontReferenceTokensContext(nil, tokens, fonts); err != nil {
+		return nil, err
+	}
+	if err := validatePDFAlphaReferenceTokensContext(nil, tokens); err != nil {
 		return nil, err
 	}
 
