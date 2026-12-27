@@ -1188,6 +1188,25 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return count
 	}
+	findPDFDictionaryKey := func(body []byte, key string) int {
+		marker := []byte("/" + key)
+		for searchFrom := 0; searchFrom <= len(body)-len(marker); {
+			candidate := bytes.Index(body[searchFrom:], marker)
+			if candidate < 0 {
+				return -1
+			}
+			candidate += searchFrom
+			end := candidate + len(marker)
+			if (candidate == 0 || isPDFDelimiter(body[candidate-1])) &&
+				(end == len(body) || isPDFDelimiter(body[end])) &&
+				isPDFSyntaxPosition(body, candidate) &&
+				countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
+				return candidate
+			}
+			searchFrom = candidate + 1
+		}
+		return -1
+	}
 	findPDFToken := func(body, expected []byte) int {
 		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
 			index := bytes.Index(body[searchFrom:], expected)
@@ -1441,7 +1460,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	// The page tree is authoritative: its /Kids array must enumerate every
 	// declared page exactly once and in the same order as the page resources.
-	kidsIndex := findPDFToken(pageTree, []byte("/Kids"))
+	kidsIndex := findPDFDictionaryKey(pageTree, "Kids")
 	if kidsIndex < 0 {
 		return ErrInvalidOptions
 	}
@@ -1469,7 +1488,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		seenPageObjects[objectNumber] = struct{}{}
 	}
-	countIndex := findPDFToken(pageTree, []byte("/Count"))
+	countIndex := findPDFDictionaryKey(pageTree, "Count")
 	if countIndex < 0 {
 		return ErrInvalidOptions
 	}
@@ -1513,7 +1532,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
-		keyIndex := findPDFToken(parent, marker)
+		keyIndex := findPDFDictionaryKey(parent, key)
 		if keyIndex < 0 {
 			return nil, ErrInvalidOptions
 		}
