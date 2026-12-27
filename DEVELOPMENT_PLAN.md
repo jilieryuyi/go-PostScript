@@ -840,5 +840,13 @@
 - [x] Extend the existing font immutability regression with two distinct font dictionaries that intentionally reference the same caller-owned ToUnicode byte slice.
 - [x] Verify shared CMap deduplication does not mutate either font record or the shared byte backing array.
 - [x] Retain repeated, exact-budget, and 12-worker concurrent serialization determinism checks.
-- [ ] Run the focused font immutability regression and full Go test suite on this exact revision.
-- **Status: TEST COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `be17806e4b70697c3a9f3ad44506015772d01a62`.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5074: reject cross-kind PDF indirect-object aliases
+
+- [x] Extend `TestValidatePDFObjectAllocations` with font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha object-number collisions.
+- [x] Keep the fixtures minimal and verify the ownership validator rejects each alias rather than accepting an object number reused across incompatible PDF object types.
+- [ ] Run the focused allocation validator regression and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
