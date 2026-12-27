@@ -221,6 +221,16 @@ func GlyphNameUnicodeSequenceForFont(fontName, name string) ([]rune, bool) {
 	return glyphNameUnicodeSequence(name, fontName == "ZapfDingbats")
 }
 
+// GlyphNameUnicodeForFont resolves a single Unicode scalar using the
+// font-specific Adobe glyph-name rules. Multi-scalar glyph names are rejected.
+func GlyphNameUnicodeForFont(fontName, name string) (rune, bool) {
+	values, ok := GlyphNameUnicodeSequenceForFont(fontName, name)
+	if !ok || len(values) != 1 {
+		return 0, false
+	}
+	return values[0], true
+}
+
 func glyphNameUnicodeSequence(name string, zapfDingbats bool) ([]rune, bool) {
 	var ok bool
 	name, ok = stripGlyphNameSuffix(name)
