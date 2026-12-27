@@ -263,10 +263,10 @@ func operatorMakeFont(context *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	// FontMatrix maps glyph space into text space. Concatenating the
-	// makefont matrix on its right applies the requested affine transform
-	// in the font's coordinate system, matching PostScript matrix order.
-	combined := font.Matrix.Multiply(matrix)
+	// The makefont matrix is concatenated with the existing FontMatrix
+	// on the left: matrix × FontMatrix. This applies the same transform
+	// to glyphs as transforming user space by the supplied matrix.
+	combined := matrix.Multiply(font.Matrix)
 	transformed, err := graphics.NewFont(font.Name, combined)
 	if err != nil {
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
