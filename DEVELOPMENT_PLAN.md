@@ -5164,3 +5164,13 @@
 - [x] Preserve its six-decimal glyph origin and the mixed-widthshow displacement assertion.
 - [ ] Run all reflected FontMatrix vector-backend tests and the complete Go test suite on the exact revision.
 - **Status: REMAINING KNOWN PDF ASSERTION FORMAT FIXED / GO TEST VALIDATION PENDING.** Production code unchanged.
+
+
+## Increment 5160 — correct sheared text-matrix basis expectations from emitted streams
+
+- [x] Correct sheared `ashow` SVG D-basis expectations to match the emitted positive D coefficient.
+- [x] Correct the corresponding PDF `ashow` matrix expectations to use compact coefficients and the emitted negative C coefficient.
+- [x] Correct reflected/sheared CTM PDF C-basis expectations for all three `widthshow` glyphs; retain glyph-origin checks.
+- [x] Correct PDF shared-font-size matrix expectations to preserve the emitted positive D basis for both requested scales.
+- [ ] Run the focused sheared/reflected text-matrix regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REPORTED BASIS-SIGN AND FORMATTING EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.** Production matrix calculations and serialization remain unchanged.
