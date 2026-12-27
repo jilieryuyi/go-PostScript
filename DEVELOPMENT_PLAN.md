@@ -33473,3 +33473,9 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add graphics and VM tests for contour creation, text advancement, unsupported-glyph atomicity, and VM type-error operand preservation.
 - [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
 - **Status: BOUNDED IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+### Increment 4968 compile-failure follow-up
+
+- [x] Fixed `graphics/state_test.go` glyphshow assertion: removed stale reference to undefined `ok`; failure output now reports only the actual `got` encoding value.
+- [ ] Re-run `gofmt` and `go test ./... -json -timeout=300s` on the fix commit; no push-triggered workflow run was available when checked.
