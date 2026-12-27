@@ -28342,6 +28342,29 @@ func TestPDFObjectExtentsContextCancelsDuringLargeOffsetScan(t *testing.T) {
 	}
 }
 
+func TestPDFObjectExtentsContextStopsSortingPromptlyOnCancellation(t *testing.T) {
+	const objectCount = 1024
+	offsets := make([]int, objectCount+1)
+	for number := 1; number <= objectCount; number++ {
+		offsets[number] = objectCount - number + 1
+	}
+
+	// The first five checks cover entry and offset collection, the sixth
+	// check occurs immediately before sorting, and the seventh interrupts
+	// the sort itself. No further checks should occur after cancellation.
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 7}
+	objects, err := pdfObjectExtentsContext(ctx, offsets, objectCount+1)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfObjectExtentsContext error = %v, want context.Canceled during sorting", err)
+	}
+	if objects != nil {
+		t.Fatalf("canceled extent sort returned %d objects, want nil", len(objects))
+	}
+	if ctx.checks != 7 {
+		t.Fatalf("context checked %d times, want immediate return on the seventh check", ctx.checks)
+	}
+}
+
 func TestSortedPDFFontNamesContextCancelsDuringLargeScan(t *testing.T) {
 	fonts := make(map[string]pdfFontResource, 128)
 	for index := 0; index < 128; index++ {
