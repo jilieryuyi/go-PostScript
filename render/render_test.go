@@ -10529,6 +10529,54 @@ func TestPDFContentTokensIgnoreArrayOperands(t *testing.T) {
 	}
 }
 
+
+// TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters verifies that
+// nested dictionaries and arrays are balanced in their original order. A
+// malformed operand must consume the remainder rather than exposing fake
+// resource operators that follow its unmatched delimiter.
+func TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		wantEnd int
+	}{
+		{
+			name:    "nested dictionary and array",
+			content: "[ << /Items [1 2] /Label (text ] >> >> ] /Im1 Do",
+			wantEnd: len("[ << /Items [1 2] /Label (text ] >> >> ]"),
+		},
+		{
+			name:    "array closer inside dictionary",
+			content: "[ << /Label /Value ] >> ] /Im1 Do",
+			wantEnd: len("[ << /Label /Value ] >> ] /Im1 Do"),
+		},
+		{
+			name:    "dictionary closer inside array",
+			content: "[ << /Items [1 2 >> ] >> ] /Im1 Do",
+			wantEnd: len("[ << /Items [1 2 >> ] >> ] /Im1 Do"),
+		},
+		{
+			name:    "unclosed nested dictionary",
+			content: "[ << /Label /Value ] /Im1 Do",
+			wantEnd: len("[ << /Label /Value ] /Im1 Do"),
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := skipPDFContentArray([]byte(test.content), 0)
+			if got != test.wantEnd {
+				t.Fatalf("skipPDFContentArray() = %d, want %d", got, test.wantEnd)
+			}
+			if test.name != "nested dictionary and array" {
+				tokens := pdfContentTokens([]byte(test.content))
+				if len(tokens) != 0 {
+					t.Fatalf("malformed array exposed executable tokens: %#v", tokens)
+				}
+			}
+		})
+	}
+}
+
 func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
 	if err := validatePDFImageReferences([]byte("/Im#31 Do"), []pdfImageResource{{Name: "Im1"}}); err != nil {
 		t.Fatalf("escaped image resource name was rejected: %v", err)
