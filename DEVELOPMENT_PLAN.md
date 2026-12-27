@@ -1,3 +1,10 @@
+## Increment 5043 — isolate PDF vector-image half-alpha sample fixture
+
+- [x] Trace the persistent 127 result past the integer unpremultiplication helper: the helper's direct 32/64 test passes, while the end-to-end image fixture was creating its premultiplied pixels through image setters.
+- [x] Make the non-zero-origin subimage regression initialize the exact backing RGBA bytes consumed by the PDF encoder, explicitly assert the subimage's blue byte is 32, and assert 32/64 unpremultiplies to 128 before exercising PDF resource generation.
+- [ ] Run the focused test and full Go suite on this exact revision; inspect the new raw-byte assertion first if the end-to-end result still differs.
+- **Status: TEST FIXTURE HARDENED / EXACT-REVISION VALIDATION PENDING.** No claim of passing Go tests is made without executing them.
+
 ## Increment 5042 — round PDF vector-image unpremultiplication to nearest 8-bit sample
 
 - [x] Fix the direct RGBA-buffer conversion so exact half-way channel values round to nearest instead of being biased down by truncating a 16-bit intermediate.
