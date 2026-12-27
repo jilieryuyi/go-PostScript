@@ -989,3 +989,9 @@
 - [x] Close the unrotated case's anonymous struct literal in `TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage`; the missing brace caused the reported `missing ',' before newline in composite literal` parser error.
 - [ ] Re-run the focused render tests and `go test ./... -json -timeout=300s` on the corrected commit.
 - **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The syntax error is corrected in source; no test pass is claimed until CI or a fresh owner run confirms it.
+
+## Increment 5085 follow-up — rewrite malformed fixture declaration
+
+- [x] Replace the multiline raw-string concatenation in the rotated/non-square EPS test's `cases` slice with ordinary escaped PostScript strings. This removes the ambiguous/malformed composite-literal boundary that persisted after the first syntax-only correction.
+- [ ] Re-run `go test ./... -json -timeout=300s` and confirm the render package compiles.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
