@@ -19248,3 +19248,12 @@ The initial inventory note overstated the object package production-file count. 
 - Reused alpha sample backing arrays for different image objects that share one soft-mask object, reducing retained duplicate sample memory while preserving exact validation.
 - Added a regression that uses different RGB images with identical alpha and verifies two color streams share one DeviceGray soft-mask stream.
 - Implementation and regression commits are on main; exact-revision full-suite validation remains pending. No local Go test execution was performed through the GitHub editing connection.
+
+
+## Increment 5101 — avoid transient duplicate raster PDF alpha allocations
+
+- Added a Context-aware RGB-only sample conversion helper for image payloads whose soft-mask object already has a canonical alpha sample buffer.
+- Updated raster PDF payload collection to reuse that canonical alpha slice without first allocating a duplicate alpha plane for each distinct RGB image.
+- Kept full sample conversion for first-use soft masks and opaque images; the existing exact PDF object/resource validator still receives complete RGB and alpha payloads.
+- Added regression coverage for premultiplied RGB normalization, RGB-only conversion, invalid input, and pre-canceled contexts.
+- Exact-revision focused and full Go test execution is pending; no test pass is claimed for this increment.
