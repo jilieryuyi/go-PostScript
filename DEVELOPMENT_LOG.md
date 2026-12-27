@@ -19282,3 +19282,9 @@ The initial inventory note overstated the object package production-file count. 
 - A subsequent local failure still reported the old hard-coded expectation of 128, even though main had already been updated to 127. To remove the fragile duplicated numeric expectation entirely, the regression now builds its expected RGB byte plane by converting every source pixel with Go's `color.NRGBAModel.Convert`.
 - This verifies the RGB-only helper against the standard library over the entire non-zero-origin image, including all three channels, and avoids locking the test to a manually calculated rounding value.
 - Focused and full-suite validation on this exact revision remain pending.
+
+
+## Increment 5105 — cover RGB-only alpha conversion boundaries
+
+- Added a non-zero-origin RGBA fixture covering alpha values 0, 1, 2, 3, 127, 128, 129, 254, and 255. The expected RGB plane is generated with Go's `color.NRGBAModel.Convert`, exercising zero-alpha handling, low-alpha unpremultiplication, values around the half-alpha boundary, near-opaque conversion, and fully opaque samples.
+- The user reported the full `go test ./... -json -timeout=300s` suite passing after Increment 5104. The new boundary regression has not yet been run on its exact revision.
