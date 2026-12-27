@@ -3897,7 +3897,7 @@ func writePDFStreamObject(output pdfOutputWriter, offsets []int, number int, dic
 	output.WriteString("\nstream\n")
 	output.Write(payload)
 	output.WriteString("\nendstream\nendobj\n")
-	return nil
+	return output.Err()
 }
 
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
