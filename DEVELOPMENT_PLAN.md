@@ -32676,3 +32676,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSGRestoreRestoresMixedClipRulesAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on the prior HEAD; this new test has not yet been executed.
 
+## Increment 4850 — verify cancellation during PDF image inflation
+
+- [x] Add a compressed image-sample regression that cancels after decompression begins, at the first context-aware read boundary.
+- [x] Assert the decoder returns the original `context.Canceled` error and does not expose a partial sample buffer.
+- [ ] Run `gofmt -w render/render_test.go`, the focused PDF Flate/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go tooling; no test, formatting, or vet pass is claimed.
+- **Rationale:** Increment 4849 changed Flate cancellation propagation. This test exercises cancellation after the zlib stream has been opened and inflation has started, rather than only testing an already-cancelled context or cancellation during later payload comparison.
