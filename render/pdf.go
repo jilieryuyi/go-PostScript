@@ -3364,9 +3364,9 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfFontReference)
 	sharedAlphas := make(map[uint8]int)
-	// Font names are consumed in-page and never retained by the resource
-	// table. Reuse one scratch slice instead of allocating one per page.
-	fontNames := make([]string, 0)
+	// Font names are consumed in-page and sorted deterministically. The
+	// context-aware collector bounds cancellation latency during map scans.
+	var fontNames []string
 	for pageIndex, page := range pages {
 		if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 		if err := validatePDFImageResourcesContext(ctx, page.images); err != nil {
