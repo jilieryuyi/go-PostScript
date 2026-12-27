@@ -4765,31 +4765,41 @@ func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
 	}
 }
 
-func TestPDFCompressedStreamDoesNotFlushAfterSampleCancellation(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	var output bytes.Buffer
-	offsets := make([]int, 2)
-	prefixLength := -1
+func TestPDFCompressedStreamDoesNotFlushAfterCancellation(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		sampleError bool
+	}{
+		{name: "sample callback error"},
+		{name: "context canceled before compressor close", sampleError: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			var output bytes.Buffer
+			offsets := make([]int, 2)
+			prefixLength := -1
 
-	err := writeCompressedPDFStreamObjectFromWriterContext(
-		ctx, &output, offsets, 1, "<< /Length ", " >>", func(io.Writer) error {
-			prefixLength = output.Len()
-			cancel()
-			return ctx.Err()
-		},
-	)
-	if !errors.Is(err, context.Canceled) {
-		t.Fatalf("compressed PDF stream error = %v; want context.Canceled", err)
-	}
-	if prefixLength < 0 {
-		t.Fatal("sample callback was not invoked")
-	}
-	if got := output.Len(); got != prefixLength {
-		t.Fatalf("output length after canceled samples = %d; want unchanged prefix length %d", got, prefixLength)
-	}
-	if bytes.Contains(output.Bytes()[prefixLength:], []byte{0x78, 0x9c}) {
-		t.Fatal("canceled compressed stream unexpectedly flushed a zlib header")
+			err := writeCompressedPDFStreamObjectFromWriterContext(
+				ctx, &output, offsets, 1, "<< /Length ", " >>", func(io.Writer) error {
+					prefixLength = output.Len()
+					cancel()
+					if test.sampleError {
+						return ctx.Err()
+					}
+					return nil
+				},
+			)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("compressed PDF stream error = %v; want context.Canceled", err)
+			}
+			if prefixLength < 0 {
+				t.Fatal("sample callback was not invoked")
+			}
+			if got := output.Len(); got != prefixLength {
+				t.Fatalf("output length after cancellation = %d; want unchanged prefix length %d", got, prefixLength)
+			}
+		})
 	}
 }
 
