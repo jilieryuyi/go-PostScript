@@ -7642,8 +7642,8 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 					inkCells++
 					if row==0||mask[row-1]&(byte(1<<uint(4-column)))==0 { exposedEdges++ }
 					if row==6||mask[row+1]&(byte(1<<uint(4-column)))==0 { exposedEdges++ }
-					if column==4||mask[row]&(byte(1<<uint(5-column)))==0 { exposedEdges++ }
-					if column==0||mask[row]&(byte(1<<uint(3-column)))==0 { exposedEdges++ }
+					if column==0||mask[row]&(byte(1<<uint(5-column)))==0 { exposedEdges++ }
+					if column==4||mask[row]&(byte(1<<uint(3-column)))==0 { exposedEdges++ }
 				}
 			}
 			gotEdges:=0
@@ -7687,6 +7687,11 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 			loops := glyphMaskBoundaryLoops(tc.mask, 0, 7)
 			if len(loops) != len(tc.wantAreas) {
 				t.Fatalf("got %d boundary loops, want %d: %#v", len(loops), len(tc.wantAreas), loops)
+			}
+			if tc.name == "diagonally touching cells remain separate" {
+				edges := 0
+				for _, loop := range loops { edges += len(loop)-1 }
+				if edges != 8 { t.Fatalf("diagonal-contact boundary edges = %d, want 8", edges) }
 			}
 			areas := make([]int, 0, len(loops))
 			for _, loop := range loops {
