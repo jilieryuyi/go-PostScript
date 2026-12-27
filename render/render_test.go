@@ -11345,6 +11345,24 @@ func TestPDFContentTokensRejectMalformedInlineImageIDSeparators(t *testing.T) {
 	}
 }
 
+func TestPDFContentTokensRejectInlineImageDictionaryWithoutID(t *testing.T) {
+	for _, input := range []string{
+		"BI /W 1 /H 1",
+		"BI /W 1 /H 1 ]",
+		"BI /W 1 /H 1 >>",
+	} {
+		t.Run(input, func(t *testing.T) {
+			got, err := pdfContentTokensContext(context.Background(), []byte(input))
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+			}
+			if len(got) != 0 {
+				t.Fatalf("malformed inline-image dictionary exposed tokens: %#v", got)
+			}
+		})
+	}
+}
+
 func TestPDFContentTokensRejectTruncatedInlineImagePayload(t *testing.T) {
 	content := []byte("BI /W 1 /H 1 ID\npayload without a terminator")
 	got, err := pdfContentTokensContext(context.Background(), content)
