@@ -843,11 +843,20 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		if content[index] == '/' {
 			// A slash begins a PDF name. Consume the complete name so a name
 			// whose decoded spelling is ID cannot masquerade as the operator.
-			index++
-			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
-				index++
+			nameStart := index + 1
+			nameEnd := nameStart
+			for nameEnd < len(content) && !isPDFContentWhiteSpace(content[nameEnd]) && !isPDFContentDelimiter(content[nameEnd]) {
+				if nameEnd&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return nameEnd, err
+					}
+				}
+				nameEnd++
 			}
+			if _, valid := decodePDFName(content[nameStart:nameEnd]); !valid {
+				return nameEnd, fmt.Errorf("invalid escaped name in inline-image dictionary: %w", ErrInvalidOptions)
+			}
+			index = nameEnd
 			continue
 		}
 		if content[index] == ')' || content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
