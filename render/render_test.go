@@ -10716,6 +10716,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badKidsTail, badKidsTailOffsets, resources, len(badKidsTail)); err == nil {
 		t.Fatal("page tree /Kids array followed by bare data was accepted")
 	}
+	// A nested page-tree decoy must not shadow the actual top-level /Kids
+	// and /Count entries, even when it appears earlier in the dictionary.
+	nestedPageTreeDecoys, nestedPageTreeDecoysOffsets := mutatePageTree(
+		"/Kids [3 0 R] /Count 1",
+		"/Custom << /Kids [99 0 R] /Count 99 >> /Kids [3 0 R] /Count 1",
+	)
+	if err := validatePDFResourceObjectTypes(nestedPageTreeDecoys, nestedPageTreeDecoysOffsets, resources, len(nestedPageTreeDecoys)); err != nil {
+		t.Fatalf("nested page-tree /Kids and /Count decoys shadowed top-level entries: %v", err)
+	}
 	badKids, badKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [4 0 R]")
 	if err := validatePDFResourceObjectTypes(badKids, badKidsOffsets, resources, len(badKids)); err == nil {
 		t.Fatal("page tree referencing a non-page object was accepted")
@@ -10784,6 +10793,16 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	)
 	if err := validatePDFResourceObjectTypes(nestedFontCategory, nestedFontCategoryOffsets, resources, len(nestedFontCategory)); err != nil {
 		t.Fatalf("nested /Font key was mistaken for a page resource category: %v", err)
+	}
+
+	// A nested /Resources dictionary before the real page-level dictionary
+	// must not be selected by resource extraction.
+	nestedResourcesBeforeActual, nestedResourcesBeforeActualOffsets := mutatePageObject(
+		"/Resources << /Font << /F1 5 0 R >>",
+		"/Custom << /Resources << /Font << /Decoy 99 0 R >> >> /Resources << /Font << /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedResourcesBeforeActual, nestedResourcesBeforeActualOffsets, resources, len(nestedResourcesBeforeActual)); err != nil {
+		t.Fatalf("nested /Resources dictionary shadowed the page-level resource dictionary: %v", err)
 	}
 
 	// The nested decoy deliberately precedes the real top-level category.
