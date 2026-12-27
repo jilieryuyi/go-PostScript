@@ -35994,7 +35994,82 @@ func TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends(t *testing.T) 
 }
 
 
-// TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator verifies that
+// 
+// TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends verifies
+// every defined code in the built-in ZapfDingbats encoding, rather than only
+// the small representative subset used by the focused glyph-name tests.
+func TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
+	font, err := graphics.NewFont("ZapfDingbats", graphics.Identity())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var sourceCodes strings.Builder
+	expectedGlyphs := make([]struct {
+		code byte
+		name string
+		text string
+	}, 0, 256)
+	for code := 0; code < 256; code++ {
+		name, ok := font.GlyphName(byte(code))
+		if !ok {
+			continue
+		}
+		sequence, mapped := graphics.GlyphNameUnicodeSequenceForFont("ZapfDingbats", name)
+		if !mapped || len(sequence) != 1 {
+			t.Fatalf("built-in ZapfDingbats code 0x%02X glyph %q has no single-scalar Unicode mapping", code, name)
+		}
+		fmt.Fprintf(&sourceCodes, "%02X", code)
+		expectedGlyphs = append(expectedGlyphs, struct {
+			code byte
+			name string
+			text string
+		}{code: byte(code), name: name, text: string(sequence)})
+	}
+	if len(expectedGlyphs) == 0 {
+		t.Fatal("built-in ZapfDingbats encoding contains no mapped glyphs")
+	}
+
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 600 80\n" +
+		"/ZapfDingbats findfont 18 scalefont setfont " +
+		"5 35 moveto <" + sourceCodes.String() + "> show\n%%EOF\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG complete ZapfDingbats encoding: %v", err)
+	}
+	for _, glyph := range expectedGlyphs {
+		var escaped bytes.Buffer
+		if err := xml.EscapeText(&escaped, []byte(glyph.text)); err != nil {
+			t.Fatalf("escape expected SVG glyph %q: %v", glyph.name, err)
+		}
+		if !strings.Contains(svg.String(), escaped.String()) {
+			t.Errorf("SVG output is missing code 0x%02X glyph %q (Unicode %U)", glyph.code, glyph.name, []rune(glyph.text)[0])
+		}
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF complete ZapfDingbats encoding: %v", err)
+	}
+	pdfText := pdf.String()
+	if !strings.Contains(pdfText, "/BaseFont /ZapfDingbats") || !strings.Contains(pdfText, "/ToUnicode") {
+		t.Fatal("PDF did not retain the ZapfDingbats font resource and ToUnicode map")
+	}
+	for _, glyph := range expectedGlyphs {
+		unicodeValue := []rune(glyph.text)[0]
+		expected := fmt.Sprintf("<%02X> <%04X>", glyph.code, unicodeValue)
+		if !strings.Contains(pdfText, expected) {
+			t.Errorf("PDF ToUnicode map is missing code 0x%02X glyph %q mapping %s", glyph.code, glyph.name, expected)
+		}
+		if !strings.Contains(pdfText, "/"+glyph.name) {
+			t.Errorf("PDF font Differences is missing glyph name %q for code 0x%02X", glyph.name, glyph.code)
+		}
+	}
+}
+
+TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator verifies that
 // font-specific glyph-name decoding remains intact when PostScript advances
 // text through each supported spacing operator, not only plain show.
 func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
