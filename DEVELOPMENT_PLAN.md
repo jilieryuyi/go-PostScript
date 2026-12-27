@@ -5,6 +5,7 @@
 - [x] Serialize SVG nonzero text coefficients with shortest fixed-decimal representation after the existing nine-place fidelity check, retaining compact values such as `-0.02`, `0.03`, and `0.00275`.
 - [ ] Run reflected/sheared `xshow`, `yshow`, `xyshow`, makefont, sheared makefont, combining-mark, and full repository regressions on this exact revision.
 - **Status: SOURCE FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+- **Commits:** PDF fixed-basis `f40a79a`; SVG fixed-basis/compact decimals `1748efc`; obsolete determinant helpers removed in `f38034c` and `06db1fe`.
 - **Scope:** vector text matrix basis and SVG numeric serialization. No PostScript operator semantics or test expectations changed.
 
 ## Increment 5149 — restore text-origin and compact affine-matrix serialization
