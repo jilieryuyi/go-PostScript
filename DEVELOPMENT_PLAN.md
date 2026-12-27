@@ -32622,3 +32622,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go runtime; no test or formatting pass is claimed.
 
+
+
+## Increment 4888 — verify initclip across rendering backends
+
+- [x] Add an EPS integration regression that clips to a small rectangle, executes `initclip`, then paints the full page.
+- [x] Verify pixels outside the former clip are painted in PNG output.
+- [x] Verify SVG output has no stale `clip-path` and PDF output has no stale `W`/`W*` clipping operator.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSInitClipRestoresDeviceRegionAcrossBackends -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go runtime; no test pass is claimed.
+
