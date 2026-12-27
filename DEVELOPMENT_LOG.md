@@ -1,3 +1,9 @@
+## Increment 5054 — PDF context-writer short-write classification
+
+- Invalid negative and oversized write counts from PDF destinations now wrap `io.ErrShortWrite` with the original diagnostic context.
+- Added table-driven assertions for invalid counts and a short write that returns no explicit error.
+- The user's full-suite pass on `ffba7ead93d557793bc8cb9873123a6f5f42a54f` verifies the parent Increment 5053. The new PDF change remains unverified by a Go test run.
+
 ## Increment 5053 — SVG context writer byte-count validation
 
 - `svgContextWriter.Write` and `WriteString` now validate underlying writer counts. Invalid negative/oversized counts and short writes without an accompanying error are normalized to `io.ErrShortWrite`.
