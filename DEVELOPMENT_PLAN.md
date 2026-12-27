@@ -1,9 +1,17 @@
+## Increment 5021 — validate the next key after a PDF stream length
+
+- [x] When `/Length` is followed by another dictionary entry, require a non-empty, correctly escaped PDF name instead of accepting a bare slash.
+- [x] Add a same-length malformed stream-dictionary regression with an empty key after `/Length`.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DICTIONARY-KEY VALIDATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5020 — reject unterminated PDF stream dictionaries
 
 - [x] Require a parsed direct `/Length` value to be followed, after legal PDF trivia, by another dictionary key or the enclosing `>>`; reaching the stream keyword boundary is not a valid dictionary termination.
 - [x] Add a same-length mutation regression that removes the stream dictionary close while preserving the declared payload and stream marker.
-- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: STREAM-DICTIONARY VALIDATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9ea5d177b363429e0c48eca656b1a29823d22394`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE STREAM-DICTIONARY TERMINATION REVISION; VET PENDING.**
 
 ## Increment 5019 — require a structurally terminated page-tree Count value
 
