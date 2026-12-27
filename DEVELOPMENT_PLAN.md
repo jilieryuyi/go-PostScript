@@ -1,3 +1,11 @@
+## Increment 4946 — zero-advance SVG baseline expectation
+
+- [x] Diagnose the remaining `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF` failure: the fixture page is 30 units high and its PostScript baseline is y=15, so SVG's flipped device-space baseline is also y=15 (`30 - 15`), not y=25.
+- [x] Correct only the SVG origin assertions; retain the PDF text-matrix assertions in PostScript user coordinates.
+- [x] Keep the expected X origin shared by the combining mark and following glyph, proving the mark has zero advance.
+- [ ] Run the focused SVG/PDF regression, the spacing-operator regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST EXPECTATION FIX COMMITTED / VALIDATION PENDING.** This increment changes a stale expected Y coordinate only; it does not weaken the zero-advance X-position assertion. Go CI must still confirm the code and tests compile and pass.
+
 ## Increment 4945 — correct Unicode mark-category lookup
 
 - [x] Fix the combining-mark classifier to use Go's `unicode.Categories["M"]` range table; `unicode.M` is not a valid exported Go Unicode category identifier.
