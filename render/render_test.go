@@ -11025,6 +11025,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page resource dictionary with an unmatched array closer was accepted")
 	}
 
+	nestedUnterminatedResourceArray, nestedUnterminatedResourceArrayOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom [<< /Nested [1 2 >> >> ]",
+	)
+	if err := validatePDFResourceObjectTypes(nestedUnterminatedResourceArray, nestedUnterminatedResourceArrayOffsets, resources, len(nestedUnterminatedResourceArray)); err == nil {
+		t.Fatal("nested resource dictionary with an unterminated array was accepted")
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
