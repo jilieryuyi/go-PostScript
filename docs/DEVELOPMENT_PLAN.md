@@ -13530,3 +13530,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add graphics and VM regressions for ZapfDingbats `a1` across font dictionary scaling and all text-show variants.
 - [ ] Execute focused and full Go tests on the exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+- Follow-up refinement: the same raster-only rejection was removed from AShow, WidthShow, and ShowWithDisplacements preflight; their metric/position validation remains atomic. Exact-revision test execution is still pending.
