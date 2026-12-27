@@ -1,10 +1,20 @@
+## Increment 4979 — expose bounded input buffering in the CLI
+
+- [x] Add `-max-input-bytes` to cap PS/EPS input read from either a named file or stdin; zero preserves the existing unlimited default.
+- [x] Enforce the cap while buffering, using a one-byte probe to distinguish an exact-limit input from an oversized input without retaining excess bytes.
+- [x] Add CLI regressions for below-limit, exact-limit, over-limit, unlimited, negative-limit, and both input-source paths; reject oversized input before creating output files.
+- [x] Document the option and its default behavior.
+- [ ] Run `gofmt`, focused `cmd/gops` tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.**
+
 ## Increment 4978 — align charpath contour tests with merged boundaries
 
 - [x] Update the charpath regression to accept closed, multi-edge glyph boundary loops instead of requiring each subpath to be a single 5-point bitmap-cell rectangle.
 - [x] Skip the empty bitmap glyph in the non-empty contour assertion; a blank glyph correctly has no boundary loops.
 - [x] Preserve the exact exposed-edge, winding, diagonal-separation, and 512-mask signed-area regressions.
-- [ ] Run focused graphics contour/charpath tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
-- **Status: TEST EXPECTATIONS CORRECTED / GO VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passed after synchronizing to main revision `bd0020b8dda01d4819304d0492b2bdcce412052d`.
+- [ ] Run focused graphics contour/charpath tests, `gofmt`, and `go vet ./...` independently on that exact revision.
+- **Status: TEST EXPECTATIONS CORRECTED / FULL SUITE USER-VERIFIED; FOCUSED TESTS, FORMAT, AND VET PENDING.**
 
 ## Increment 4977 — exhaustively verify signed contour area conservation
 
