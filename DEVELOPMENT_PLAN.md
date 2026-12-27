@@ -1,3 +1,14 @@
+## Increment 4811 — bind PDF resource values to their top-level keys (2026-12-27)
+
+- [x] Extend scope-aware validation to ExtGState fill/stroke opacity values.
+- [x] Validate image dimensions, color space, bit depth, and filter against their own top-level dictionary keys.
+- [x] Validate soft-mask dimensions, color space, bit depth, and filter at dictionary scope.
+- [x] Validate ToUnicode and SMask indirect references against their top-level keys.
+- [x] Add a regression where nested image metadata contains expected dimensions while the actual top-level width is incorrect.
+- [ ] Run focused PDF resource tests, full Go suite, gofmt, and go vet on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go runtime is available through the GitHub editing tools; no test result is claimed.
+- **Rationale:** PDF validation must bind each expected scalar/reference to the key at the object's own dictionary level; matching a token sequence in nested metadata is not sufficient.
+
 ## Increment 4810 — validate PDF object type values at dictionary scope (2026-12-27)
 
 - [x] Add a structural dictionary-entry matcher that resolves a unique top-level key and compares its immediate value tokens.
