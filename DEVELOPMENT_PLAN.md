@@ -1,3 +1,12 @@
+## Increment 4938 — diagnose mixed-run ToUnicode regression failures
+
+- [x] Compare the reported `xshow`, `yshow`, and `xyshow` PDF output with the current regression assertions.
+- [x] Confirm the reported PDF correctly contains ToUnicode mappings for known bytes `0x41` and `0x43`, while byte `0x42` has no mapping. A CMap is therefore correct and must not itself be treated as fabricated Unicode.
+- [x] Confirm current `main` assertion checks only the forbidden mappings `<42> <0000>` and `<42> <0042>`, while requiring the valid A/C mappings.
+- [x] Correct the mixed `.notdef` test to expect three separate text-show operations, matching the graphics-state run segmentation.
+- [ ] Re-run the full suite after updating the local checkout to current `main` (`2210451cbc88540adb373b872e3b3b569fe28c65`); inspect the two omitted failures separately if they persist.
+- **Status: ROOT CAUSE IDENTIFIED FOR THREE DISPLAYED FAILURES / FULL VALIDATION PENDING.**
+
 ## Increment 4937 — mixed `.notdef` and Unicode text extraction
 
 - [x] Add a full EPS-to-PDF regression with a `.notdef` byte between two decodable glyphs.
