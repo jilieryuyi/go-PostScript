@@ -11921,3 +11921,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Corrected the unknown-font render fixture to construct a custom PostScript font dictionary rather than calling `findfont` on an unregistered name.
 - Exact-revision tests have not been executed in this environment.
 - **Status: FIX AND REGRESSIONS COMMITTED / VALIDATION PENDING.**
+
+- Follow-up refinement removed the raster-bitmap gate from AShow, WidthShow, and ShowWithDisplacements preflight. These operators now rely on AFM metric validation and delegate glyph event recording to Show, preserving the same no-fabricated-bitmap behavior.
