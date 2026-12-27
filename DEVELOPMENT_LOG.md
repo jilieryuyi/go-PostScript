@@ -19160,3 +19160,10 @@ The initial inventory note overstated the object package production-file count. 
 - The all-glyph boundary test treated an empty bitmap glyph as though it must have a contour. Added an explicit skip for all-zero masks; blank glyphs correctly produce no boundary loops.
 - Kept the 512-mask directed-edge and signed-area invariants unchanged. No production algorithm change was made.
 - **Validation pending:** this GitHub editing environment has not executed the repository's Go tests, gofmt, or go vet.
+
+
+## Increment 5094 validation
+
+- The project owner reports `go test ./... -json -timeout=300s` passing on exact main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`.
+- This validates the three-page canonical PDF soft-mask lifecycle regression added in the preceding test commit: repeated alpha planes share one DeviceGray mask object, while a different alpha plane retains a separate object.
+- Validation is recorded as owner-reported; no separate Go execution was available through the GitHub editing connection.
