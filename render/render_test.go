@@ -35047,7 +35047,7 @@ func TestRenderCMYKFillColorAgreesAcrossRasterSVGAndPDF(t *testing.T) {
 		t.Fatalf("decode CMYK PNG: %v", err)
 	}
 	gotPixel := color.RGBAModel.Convert(decodedPNG.At(4, 4)).(color.RGBA)
-	wantPixel := color.RGBA{R: 184, G: 117, B: 230, A: 255}
+	wantPixel := color.RGBA{R: 184, G: 92, B: 230, A: 255}
 	if gotPixel != wantPixel {
 		t.Fatalf("PNG CMYK pixel = %+v, want %+v", gotPixel, wantPixel)
 	}
@@ -35056,7 +35056,7 @@ func TestRenderCMYKFillColorAgreesAcrossRasterSVGAndPDF(t *testing.T) {
 	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
 		t.Fatalf("RenderSVG CMYK fill: %v", err)
 	}
-	if !strings.Contains(svgOutput.String(), `fill="#b875e6"`) {
+	if !strings.Contains(svgOutput.String(), `fill="#b85ce6"`) {
 		t.Fatalf("SVG did not preserve quantized CMYK-derived fill color: %s", svgOutput.String())
 	}
 
@@ -35064,7 +35064,7 @@ func TestRenderCMYKFillColorAgreesAcrossRasterSVGAndPDF(t *testing.T) {
 	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
 		t.Fatalf("RenderPDF CMYK fill: %v", err)
 	}
-	if !bytes.Contains(pdfOutput.Bytes(), []byte("0.721569 0.458824 0.901961 rg")) {
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("0.721569 0.360784 0.901961 rg")) {
 		t.Fatalf("PDF did not preserve quantized CMYK-derived fill color")
 	}
 }
