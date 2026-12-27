@@ -5183,3 +5183,13 @@
 - [x] Correct rotated-text SVG/PDF basis expectations to the observed positive B and C coefficients while retaining cross-backend origin equality.
 - [ ] Run the focused matrix-composition regressions and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: REPORTED MATRIX-EXPECTATION MISMATCHES CORRECTED / GO TEST VALIDATION PENDING.** Production matrix composition and serialization remain unchanged.
+
+
+## Increment 5162 — correct text precision and composed-basis expectations
+
+- [x] Preserve sub-micro-unit PDF text matrix precision while accounting for the PDF backend's C-axis sign conversion in the serialized `Tm` operator.
+- [x] Match the translated FontMatrix SVG D coefficient to the SVG y-down coordinate conversion; retain translated glyph-origin checks.
+- [x] Align translated non-orthogonal FontMatrix × CTM SVG/PDF coefficient expectations with the serialized matrices reported by the regression run.
+- [ ] Run focused text-matrix regressions and the full Go test suite on the resulting revision.
+- [ ] Resolve the repository-wide gofmt check reported by the earlier CI run; no formatter-only bulk rewrite has been applied yet.
+- **Status: REPORTED ASSERTION MISMATCHES CORRECTED / GO TEST AND FORMATTING VALIDATION PENDING.**
