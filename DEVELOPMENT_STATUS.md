@@ -6249,3 +6249,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `3715c468f71e8b5dad5a89b887524aa9d9dd09a9`, validating Increment 5074's cross-kind indirect-object collision cases.
 - Increment 5075 extends `TestValidatePDFResourceObjectTypes` with duplicate font dictionary key cases for `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`. The fixtures duplicate identical values intentionally: duplicate dictionary entries are ambiguous regardless of whether values happen to agree.
 - The test commit is `ec78d91d922ff2aa90b28e99546bb7f63fce8d3a`; exact-revision Go test execution remains pending.
+
+
+## 2026-12-28 — Increment 5075 validation and Increment 5076 implementation
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `c5e497aa191a68007b5c08093fd1e40516b343ba`, validating Increment 5075's duplicate font metadata cases.
+- Increment 5076 adds a duplicate top-level `/Type` key case to the same font dictionary validator regression. The duplicate `/Type /Font` values are identical; the test ensures dictionary-key ambiguity is rejected independently of value conflicts.
+- Test commit: `f48815e45dbf0e4bc95c18e31d72ea6c8e03100a`. Exact-revision Go test execution remains pending.
