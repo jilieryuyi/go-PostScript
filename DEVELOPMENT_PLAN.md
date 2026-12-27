@@ -202,3 +202,11 @@
 - [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on the previous main revision; that result does not validate this increment.
 
+## Increment 5005 — harden shared ToUnicode object-table regressions
+
+- [x] Assert the shared CMap indirect object has exactly one physical object definition in the serialized PDF.
+- [x] Assert its xref offset equals the physical object-header offset.
+- [x] Corrupt only the shared CMap xref entry while retaining the shared font references, and verify cross-reference validation rejects the damaged table.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
