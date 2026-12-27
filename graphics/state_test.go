@@ -6603,3 +6603,68 @@ func TestRasterTypographicDashesAndQuotes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRasterMathematicalAndFractionGlyphs verifies dedicated raster masks for
+// Unicode-mapped symbols that previously fell back to a generic question mark.
+func TestRasterMathematicalAndFractionGlyphs(t *testing.T) {
+	tests := []struct {
+		name string
+		unicode rune
+		mask [7]byte
+	}{
+		{"logicalnot", 0x00ac, [7]byte{0b11111, 0b10000, 0b10000, 0b10000}},
+		{"onesuperior", 0x00b9, [7]byte{0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}},
+		{"twosuperior", 0x00b2, [7]byte{0b01110, 0b10001, 0b00010, 0b00100, 0b01000, 0b11111}},
+		{"threesuperior", 0x00b3, [7]byte{0b11110, 0b00001, 0b00110, 0b00001, 0b00001, 0b11110}},
+		{"onequarter", 0x00bc, [7]byte{0b10000, 0b10000, 0b10100, 0b01000, 0b00100, 0b00010, 0b00001}},
+		{"onehalf", 0x00bd, [7]byte{0b10000, 0b10000, 0b10110, 0b01100, 0b00110, 0b00001, 0b00001}},
+		{"threequarters", 0x00be, [7]byte{0b11000, 0b00100, 0b00110, 0b01100, 0b00110, 0b00001, 0b00001}},
+		{"notequal", 0x2260, [7]byte{0b00001, 0b11110, 0b00100, 0b01000, 0b11110, 0b10000}},
+		{"infinity", 0x221e, [7]byte{0, 0b01010, 0b10101, 0b10001, 0b10101, 0b01010}},
+		{"partialdiff", 0x2202, [7]byte{0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b00111}},
+		{"summation", 0x2211, [7]byte{0b11111, 0b10000, 0b01000, 0b00100, 0b01000, 0b10000, 0b11111}},
+		{"product", 0x220f, [7]byte{0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11111}},
+		{"radical", 0x221a, [7]byte{0b00001, 0b00010, 0b00010, 0b10010, 0b10100, 0b11000, 0b10000}},
+		{"integral", 0x222b, [7]byte{0b00011, 0b00100, 0b00100, 0b01100, 0b00100, 0b00100, 0b11000}},
+		{"approxequal", 0x2248, [7]byte{0, 0b01001, 0b10110, 0, 0b01001, 0b10110}},
+		{"Delta", 0x2206, [7]byte{0b00100, 0b01010, 0b01010, 0b10001, 0b10001, 0b11111}},
+		{"Omega", 0x2126, [7]byte{0b01110, 0b10001, 0b10001, 0b10001, 0b01010, 0b11011}},
+		{"mu", 0x00b5, [7]byte{0, 0, 0b10001, 0b10001, 0b10011, 0b11101, 0b10000}},
+		{"alpha", 0x03b1, [7]byte{0, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b01111}},
+		{"beta", 0x03b2, [7]byte{0b10000, 0b10000, 0b10110, 0b11001, 0b10001, 0b11001, 0b10110}},
+		{"pi", 0x03c0, [7]byte{0, 0, 0b11111, 0b01010, 0b01010, 0b01010, 0b01001}},
+		{"sigma", 0x03c3, [7]byte{0, 0, 0b11111, 0b10000, 0b01110, 0b00001, 0b11110}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := rasterSpecialGlyphMask(test.name); got != test.mask {
+				t.Fatalf("mask(%q) = %07b; want %07b", test.name, got, test.mask)
+			}
+			values, ok := GlyphNameUnicodeSequence(test.name)
+			if !ok || !reflect.DeepEqual(values, []rune{test.unicode}) {
+				t.Fatalf("Unicode mapping for %q = %U, %v; want %U", test.name, values, ok, test.unicode)
+			}
+			if _, ok := rasterGlyphCode(test.name); !ok {
+				t.Fatalf("rasterGlyphCode(%q) rejected Unicode-mapped glyph", test.name)
+			}
+			if glyphNameAdvance("Helvetica", test.name) <= 0 {
+				t.Fatalf("glyphNameAdvance(%q) must be positive", test.name)
+			}
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			encoding := font.Encoding
+			encoding['X'] = test.name
+			if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", test.name, err) }
+			painted := false
+			for _, value := range surface.RGBA().Pix { if value != 0 { painted = true; break } }
+			if !painted { t.Fatalf("%q produced no raster pixels", test.name) }
+		})
+	}
+}

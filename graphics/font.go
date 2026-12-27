@@ -283,6 +283,50 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0b01000, 0b00100, 0b00010, 0b00100, 0b01000, 0b11111}
 	case "greaterequal":
 		return [7]byte{0b00010, 0b00100, 0b01000, 0b00100, 0b00010, 0b11111}
+	case "logicalnot":
+		return [7]byte{0b11111, 0b10000, 0b10000, 0b10000, 0, 0, 0}
+	case "onesuperior":
+		return [7]byte{0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110, 0}
+	case "twosuperior":
+		return [7]byte{0b01110, 0b10001, 0b00010, 0b00100, 0b01000, 0b11111, 0}
+	case "threesuperior":
+		return [7]byte{0b11110, 0b00001, 0b00110, 0b00001, 0b00001, 0b11110, 0}
+	case "onequarter":
+		return [7]byte{0b10000, 0b10000, 0b10100, 0b01000, 0b00100, 0b00010, 0b00001}
+	case "onehalf":
+		return [7]byte{0b10000, 0b10000, 0b10110, 0b01100, 0b00110, 0b00001, 0b00001}
+	case "threequarters":
+		return [7]byte{0b11000, 0b00100, 0b00110, 0b01100, 0b00110, 0b00001, 0b00001}
+	case "notequal":
+		return [7]byte{0b00001, 0b11110, 0b00100, 0b01000, 0b11110, 0b10000, 0b00000}
+	case "infinity":
+		return [7]byte{0, 0b01010, 0b10101, 0b10001, 0b10101, 0b01010, 0}
+	case "partialdiff":
+		return [7]byte{0b00110, 0b01001, 0b01000, 0b11100, 0b01000, 0b01000, 0b00111}
+	case "summation":
+		return [7]byte{0b11111, 0b10000, 0b01000, 0b00100, 0b01000, 0b10000, 0b11111}
+	case "product":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b11111}
+	case "radical":
+		return [7]byte{0b00001, 0b00010, 0b00010, 0b10010, 0b10100, 0b11000, 0b10000}
+	case "integral":
+		return [7]byte{0b00011, 0b00100, 0b00100, 0b01100, 0b00100, 0b00100, 0b11000}
+	case "approxequal":
+		return [7]byte{0, 0b01001, 0b10110, 0, 0b01001, 0b10110, 0}
+	case "Delta":
+		return [7]byte{0b00100, 0b01010, 0b01010, 0b10001, 0b10001, 0b11111, 0}
+	case "Omega":
+		return [7]byte{0b01110, 0b10001, 0b10001, 0b10001, 0b01010, 0b11011, 0}
+	case "mu":
+		return [7]byte{0, 0, 0b10001, 0b10001, 0b10011, 0b11101, 0b10000}
+	case "alpha":
+		return [7]byte{0, 0, 0b01110, 0b10001, 0b11111, 0b10001, 0b01111}
+	case "beta":
+		return [7]byte{0b10000, 0b10000, 0b10110, 0b11001, 0b10001, 0b11001, 0b10110}
+	case "pi":
+		return [7]byte{0, 0, 0b11111, 0b01010, 0b01010, 0b01010, 0b01001}
+	case "sigma":
+		return [7]byte{0, 0, 0b11111, 0b10000, 0b01110, 0b00001, 0b11110}
 	case "periodcentered":
 		return [7]byte{0, 0, 0b00100, 0, 0, 0, 0}
 	case "guilsinglleft":

@@ -1,3 +1,12 @@
+## Increment 4950 — mathematical, fraction, and Greek raster glyph coverage (2026-12-27)
+
+- [x] Add dedicated 5x7 masks for logical-not, superscript one/two/three, quarter/half/three-quarter, not-equal, infinity, partial differential, summation, product, radical, integral, approximate-equal, Delta, Omega, micro sign, and selected lowercase Greek letters.
+- [x] Keep existing Unicode glyph-name mappings and the generic fallback advance policy unchanged.
+- [x] Add table-driven tests for exact masks, Unicode scalar mappings, raster dispatch, positive Core 14 fallback advances, and actual `Show` pixel output.
+- [ ] Run `gofmt`, focused symbol tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The parent revision has a user-reported full-suite pass; this increment has not been run in a Go environment.
+- **Scope:** Compact bitmap rasterization only. PDF/SVG glyph names and Unicode extraction are unchanged.
+
 ## Increment 4949 — dedicated typographic dash and quotation raster masks (2026-12-27)
 
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after synchronizing to the current main revision.
