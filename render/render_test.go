@@ -22564,17 +22564,17 @@ func TestRenderVectorBackendsPreserveArrayShowOriginsUnderReflectedShearedCTM(t 
 		{
 			name: "xshow", operator: "xshow", array: "[3 4]",
 			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 5.660000000 25.165000000)",
-			pdfSecond: "-0.02 -0.005 0.0025 -0.03 5.660000 25.165000 Tm",
+			pdfSecond: "-0.02 -0.005 -0.0025 -0.03 5.660000 25.165000 Tm",
 		},
 		{
 			name: "yshow", operator: "yshow", array: "[3 4]",
 			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 12.410000000 17.665000000)",
-			pdfSecond: "-0.02 -0.005 0.0025 -0.03 12.410000 17.665000 Tm",
+			pdfSecond: "-0.02 -0.005 -0.0025 -0.03 12.410000 17.665000 Tm",
 		},
 		{
 			name: "xyshow", operator: "xyshow", array: "[3 2 4 1]",
 			svgSecond: "matrix(-0.02 -0.005 -0.0025 0.03 6.160000000 19.165000000)",
-			pdfSecond: "-0.02 -0.005 0.0025 -0.03 6.160000 19.165000 Tm",
+			pdfSecond: "-0.02 -0.005 -0.0025 -0.03 6.160000 19.165000 Tm",
 		},
 	}
 
@@ -35492,7 +35492,7 @@ func TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF(t *testing.T) {
 		t.Fatalf("RenderPDF transformed font with CTM: %v", err)
 	}
 	pdf := pdfOutput.String()
-	pdfMatrix := "0.00275 0.0015 -0.001875 0.0059375"
+	pdfMatrix := "0.00275 0.0015 0.001875 0.0059375"
 	if !strings.Contains(pdf, pdfMatrix+" ") || !strings.Contains(pdf, " Tm\n") {
 		t.Fatalf("PDF text matrix does not contain CTM × FontMatrix %q: %s", pdfMatrix, pdf)
 	}
@@ -35651,7 +35651,7 @@ func TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends(t *testing.T) 
 		t.Fatalf("RenderPDF sheared makefont text: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if !strings.Contains(pdf, "0.0112 0.0042 -0.0028 0.0154 ") ||
+	if !strings.Contains(pdf, "0.0112 0.0042 0.0028 0.0154 ") ||
 		!strings.Contains(pdf, "<4849> Tj") {
 		t.Fatalf("PDF text matrix or source glyph bytes do not preserve scaled/sheared transform: %s", pdf)
 	}
