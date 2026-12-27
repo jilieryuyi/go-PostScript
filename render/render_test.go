@@ -17245,7 +17245,7 @@ func TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples(t *testin
 	}{
 		{
 			name: "exact RGB samples and alpha",
-			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB},
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 79, 99, 119}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB},
 			colorSpace: graphics.ImageColorSpaceRGB,
 			want: true,
 		},
@@ -17256,7 +17256,7 @@ func TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples(t *testin
 		},
 		{
 			name: "same samples but different interpolation",
-			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB, Interpolate: true},
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 79, 99, 119}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB, Interpolate: true},
 			colorSpace: graphics.ImageColorSpaceRGB,
 		},
 		{
