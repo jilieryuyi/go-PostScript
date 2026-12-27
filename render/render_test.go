@@ -12127,12 +12127,32 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypePrefix, objectOffsets, resources, len(fontTypePrefix)); err == nil {
 		t.Fatal("font type name with an invalid token suffix was accepted")
 	}
-	fontTypeInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note (/Type /Font) /Type /Pages /Subtype"), 1)
-	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, objectOffsets, resources, len(fontTypeInLiteralString)); err == nil {
+	mutateFontDictionary := func(replacement string) ([]byte, []int) {
+		t.Helper()
+		original := []byte("<< /Type /Font /Subtype")
+		mutationIndex := bytes.Index(output.Bytes(), original)
+		if mutationIndex < 0 {
+			t.Fatal("font dictionary mutation target not found")
+		}
+		mutated := bytes.Replace(output.Bytes(), original, []byte(replacement), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatal("font dictionary mutation did not apply")
+		}
+		updatedOffsets := append([]int(nil), objectOffsets...)
+		delta := len(mutated) - output.Len()
+		for number := 1; number < len(updatedOffsets); number++ {
+			if updatedOffsets[number] > mutationIndex {
+				updatedOffsets[number] += delta
+			}
+		}
+		return mutated, updatedOffsets
+	}
+	fontTypeInLiteralString, fontTypeInLiteralStringOffsets := mutateFontDictionary("<< /Note (/Type /Font) /Type /Pages /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, fontTypeInLiteralStringOffsets, resources, len(fontTypeInLiteralString)); err == nil {
 		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
 	}
-	fontTypeInComment := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note % /Type /Font\n /Type /Pages /Subtype"), 1)
-	if err := validatePDFResourceObjectTypes(fontTypeInComment, objectOffsets, resources, len(fontTypeInComment)); err == nil {
+	fontTypeInComment, fontTypeInCommentOffsets := mutateFontDictionary("<< /Note % /Type /Font\n /Type /Pages /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeInComment, fontTypeInCommentOffsets, resources, len(fontTypeInComment)); err == nil {
 		t.Fatal("font type text inside a comment was accepted as a dictionary token")
 	}
 	imageTypeOnlyInStream := bytes.Replace(output.Bytes(), []byte("/Type /XObject /Subtype /Image"), []byte("/Type /Font /Subtype /Image"), 1)
