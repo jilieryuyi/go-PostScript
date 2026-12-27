@@ -35316,3 +35316,72 @@ reference: %s`,
 	}
 }
 
+// TestRenderNestedGSaveGRestoreRestoresEachGraphicsState verifies that nested
+// save frames restore in strict LIFO order on all three output backends.
+func TestRenderNestedGSaveGRestoreRestoresEachGraphicsState(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 10
+1 0 0 setrgbcolor
+gsave
+0 0 1 setrgbcolor
+gsave
+0 1 0 setrgbcolor
+1 1 3 8 rectfill
+grestore
+5 1 3 8 rectfill
+grestore
+9 1 2 8 rectfill
+%%EOF
+`)
+	options := Options{Width: 12, Height: 10}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG nested gsave/grestore: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode nested gsave/grestore PNG: %v", err)
+	}
+	for _, sample := range []struct {
+		name string
+		point image.Point
+		want color.RGBA
+	}{
+		{name: "inner frame green", point: image.Pt(2, 4), want: color.RGBA{G: 255, A: 255}},
+		{name: "outer frame restored blue", point: image.Pt(6, 4), want: color.RGBA{B: 255, A: 255}},
+		{name: "base frame restored red", point: image.Pt(10, 4), want: color.RGBA{R: 255, A: 255}},
+	} {
+		got := color.RGBAModel.Convert(decoded.At(sample.point.X, sample.point.Y)).(color.RGBA)
+		if got != sample.want {
+			t.Errorf("%s PNG pixel = %+v, want %+v", sample.name, got, sample.want)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG nested gsave/grestore: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{`fill="#00ff00"`, `fill="#0000ff"`, `fill="#ff0000"`} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("nested SVG output missing restored paint %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF nested gsave/grestore: %v", err)
+	}
+	pdf := pdfOutput.Bytes()
+	for _, fragment := range [][]byte{
+		[]byte("0.000000 1.000000 0.000000 rg"),
+		[]byte("0.000000 0.000000 1.000000 rg"),
+		[]byte("1.000000 0.000000 0.000000 rg"),
+	} {
+		if !bytes.Contains(pdf, fragment) {
+			t.Errorf("nested PDF output missing paint operator %q", fragment)
+		}
+	}
+}
+
