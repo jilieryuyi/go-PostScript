@@ -4054,11 +4054,16 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				}
 			}
 			if shared {
-				font.ToUnicodeObjectNumber = existing.toUnicodeObject
+				// The indirect font dictionary is serialized only once. Its
+				// encoding metadata must therefore come from that canonical
+				// serialized object, not from an equivalent page-local input
+				// representation (for example explicit StandardEncoding versus
+				// the PDF default). Keep only the resource name page-local.
+				canonical := fontObjects[existing.object]
 				resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{
-					name: name, baseFont: font.BaseFont, encoding: font.Encoding, encodingSet: font.EncodingSet,
+					name: name, baseFont: canonical.BaseFont, encoding: canonical.Encoding, encodingSet: canonical.EncodingSet,
 					object: existing.object, toUnicodeObject: existing.toUnicodeObject,
-					serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
+					serializationKey: key, toUnicodeDigest: digest, toUnicode: canonical.ToUnicode,
 				})
 				continue
 			}
