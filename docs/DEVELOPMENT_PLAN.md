@@ -12496,3 +12496,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a nested-dictionary / nested-array regression.
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4821 — validate PDF hexadecimal strings in resource extraction
+
+- [x] Validate hexadecimal-string contents against PDF hex digits and permitted whitespace.
+- [x] Reject nested opening delimiters and unterminated hexadecimal strings while extracting /Resources.
+- [x] Add invalid-digit and missing-terminator regression cases.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
