@@ -3928,6 +3928,9 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 		content.WriteString("Q\n")
 	}
 	for name, resource := range fontResources {
+		if err := validatePDFFontUnicodeMappings(resource); err != nil {
+			return nil, nil, nil, fmt.Errorf("render: font resource %s has inconsistent Encoding and ToUnicode data: %w", name, err)
+		}
 		if len(resource.ToUnicodeSequences) > 0 {
 			resource.ToUnicode = pdfToUnicodeCMapSequences(resource.ToUnicodeSequences)
 		} else if len(resource.ToUnicodeMap) > 0 {
@@ -3936,6 +3939,46 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 		fontResources[name] = resource
 	}
 	return content.Bytes(), fontResources, imageResources, nil
+}
+
+// validatePDFFontUnicodeMappings ensures every extraction entry is derived
+// from the glyph name selected by the exact one-byte font Encoding. This keeps
+// the serialized Differences array, PDF text bytes, and ToUnicode CMap in sync.
+func validatePDFFontUnicodeMappings(resource pdfFontResource) error {
+	if len(resource.ToUnicodeSequences) > 0 && len(resource.ToUnicodeMap) != len(resource.ToUnicodeSequences) {
+		return ErrInvalidOptions
+	}
+	for code, values := range resource.ToUnicodeSequences {
+		if !validPDFUnicodeSequence(values) {
+			return ErrInvalidOptions
+		}
+		glyphName := resource.Encoding[int(code)]
+		expected, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+		if !ok || len(expected) != len(values) {
+			return ErrInvalidOptions
+		}
+		for index := range expected {
+			if expected[index] != values[index] {
+				return ErrInvalidOptions
+			}
+		}
+		if mapped, ok := resource.ToUnicodeMap[code]; !ok || mapped != values[0] {
+			return ErrInvalidOptions
+		}
+	}
+	for code, value := range resource.ToUnicodeMap {
+		if len(resource.ToUnicodeSequences) > 0 {
+			if _, ok := resource.ToUnicodeSequences[code]; !ok {
+				return ErrInvalidOptions
+			}
+		}
+		glyphName := resource.Encoding[int(code)]
+		expected, ok := graphics.GlyphNameUnicodeSequence(glyphName)
+		if !ok || len(expected) == 0 || expected[0] != value {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
 }
 
 func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
