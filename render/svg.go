@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(svgTextBasisOrientation(operation.Matrix)*operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-svgTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -858,7 +858,7 @@ func svgFormatTextFloat(value float64) string {
 	parsed, err := strconv.ParseFloat(fixed, 64)
 	tolerance := 1e-12 * math.Max(1, math.Abs(value))
 	if err == nil && math.Abs(parsed-value) <= tolerance {
-		return strings.TrimRight(strings.TrimRight(fixed, "0"), ".")
+		return strconv.FormatFloat(parsed, 'f', -1, 64)
 	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
 }
