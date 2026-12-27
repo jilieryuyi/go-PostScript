@@ -5725,3 +5725,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Corrected standalone mark raster sampling to use the complete seven-row mask rather than the six-row compressed-body mapping used for composed glyphs. This specifically addresses one-row top marks such as diaeresis, whose mask could be missed by the previous sampling convention.
 - Existing composed-glyph sampling remains unchanged. The reported graphics/render failures still require execution against this exact commit; no passing result is claimed.
+
+## Increment 4963 — standalone mark placement correction
+
+- Standalone combining marks no longer occupy the base glyph's nominal 0..1000 em box. Above marks use an expanded region above the cap-height; cedilla/ogonek marks use a region below the baseline. This prevents accents from being hidden by the base glyph's own pixels.
+- Added cell-center raster painting so thin one-row marks remain visible at small point sizes even when area sampling misses their subpixel height.
+- The new revision is committed, but the reported graphics/render regressions have not yet been confirmed passing. Full-suite, formatting, vet, and CI validation remain pending.
