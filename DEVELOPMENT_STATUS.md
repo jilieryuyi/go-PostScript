@@ -1,3 +1,10 @@
+## Increment 4999
+
+- Corrected the cross-page PDF font-encoding regression fixture. StandardEncoding already maps byte 66 to glyph `B`, so the prior expectation that `/B` must appear in `Differences` was invalid; an empty Differences array for that page was correct.
+- Changed the second page's code-66 glyph to `C`, making both page-specific mappings nonstandard and requiring serialized entries `66 /A` and `66 /C` respectively.
+- Kept the distinct-font-object assertions, preserving coverage of cross-page encoding isolation.
+- **Validation:** source and regression fixture updated. `gofmt`, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` have not been run in this GitHub editing environment.
+
 ## Increment 4988
 
 - Simplified the `RenderSVG` output chain: context cancellation checks now live directly in `svgOutputBudgetWriter`, which is passed straight to SVG serialization. This removes the intermediate `svgContextWriter` interface-forwarding hop from the `RenderSVG` path.
