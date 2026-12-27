@@ -2729,6 +2729,42 @@ func TestAWidthShowCombinesUniformAndSelectedCharacterSpacing(t *testing.T) {
 	}
 }
 
+func TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding(t *testing.T) {
+	newState := func(t *testing.T) (*State, *raster.Surface) {
+		t.Helper()
+		surface, err := raster.NewSurface(48, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+		if err != nil { t.Fatal(err) }
+		if err := state.SetFont(font); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(8, 20); err != nil { t.Fatal(err) }
+		return state, surface
+	}
+	state, surface := newState(t)
+	originalEncoding := state.font.Encoding
+	if err := state.GlyphShow("A"); err != nil { t.Fatal(err) }
+	if state.font.Encoding != originalEncoding { t.Fatal("glyphshow changed the selected font encoding") }
+	operations := state.TextOperations()
+	if len(operations) != 1 || operations[0].Text != string([]byte{0}) {
+		t.Fatalf("glyphshow operations = %+v; want one source byte mapped through its private encoding", operations)
+	}
+	if got, ok := operations[0].Encoding[0]; !ok || got != "A" {
+		t.Fatalf("glyphshow recorded glyph mapping %q, %v; want A, true", got, ok)
+	}
+	baseline, baselineSurface := newState(t)
+	if err := baseline.Show([]byte("A")); err != nil { t.Fatal(err) }
+	if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+		t.Fatal("glyphshow raster output differs from showing the same encoded glyph")
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	baselinePosition, err := baseline.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if position != baselinePosition { t.Fatalf("glyphshow position = %+v; want %+v", position, baselinePosition) }
+}
+
 func TestSpacingShowRejectsOverflowBeforePainting(t *testing.T) {
 	tests := []struct {
 		name string
