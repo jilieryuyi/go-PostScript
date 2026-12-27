@@ -32604,3 +32604,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add deterministic regressions for both paths.
 - [ ] Run gofmt, focused SVG cancellation tests, full Go suite, and `go vet ./...` on this exact HEAD.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4886 — arcto test compile fix
+
+- [x] Correct the `OperandStack.Peek` error handling in the CTM regression test.
+- [ ] Re-run focused arcto tests and the complete Go test suite on the resulting revision.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
