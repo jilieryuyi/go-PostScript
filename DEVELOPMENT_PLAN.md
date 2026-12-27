@@ -1,3 +1,16 @@
+## Increment 4797 — share PDF physical object extents across validation passes (2026-12-27)
+
+- [x] Extract one sorted physical-object-offset index from the PDF xref offset table.
+- [x] Reuse the same sorted index for written-object boundary validation and indirect-reference graph validation in the vector PDF serializer.
+- [x] Preserve the existing standalone validator entry points by keeping wrappers that build their own index for direct callers and tests.
+- [x] Reject missing, out-of-range, zero, and duplicate object offsets before either validation pass.
+- [x] Add regression coverage for out-of-order object numbering and malformed offset tables.
+- [ ] Run `gofmt -w render/pdf.go render/pdf_selection_test_helpers_test.go`.
+- [ ] Run focused PDF object-extent and PDF serialization tests, then `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / VALIDATION PENDING.** User reports the full test suite passed on the preceding HEAD before this shared-index refactor.
+- **Rationale:** The PDF serializer previously allocated and sorted equivalent object-number/physical-offset slices independently in two consecutive validation passes. A shared immutable sorted index removes one allocation and sort while retaining the existing validation checks and direct-call wrappers.
+
 ## Increment 4796 — release PDF resource deduplication indexes before serialization (2026-12-27)
 
 - [x] Release image digest lookup and collision maps after page resource discovery completes.
