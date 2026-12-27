@@ -125,6 +125,59 @@ func TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects(t *testing
 	}
 }
 
+func TestValidatePDFWrittenObjectsWithExtentsRejectsMalformedIndexes(t *testing.T) {
+	output := []byte("%PDF-1.7\\n2 0 obj\\n<<>>\\nendobj\\n1 0 obj\\n<<>>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	offsets := []int{
+		0,
+		bytes.Index(output, []byte("1 0 obj\\n")),
+		bytes.Index(output, []byte("2 0 obj\\n")),
+		bytes.Index(output, []byte("3 0 obj\\n")),
+	}
+	valid, err := pdfObjectExtents(offsets, len(output))
+	if err != nil {
+		t.Fatalf("pdfObjectExtents returned error: %v", err)
+	}
+
+	tests := []struct {
+		name string
+		edit func([]pdfObjectExtent) []pdfObjectExtent
+	}{
+		{name: "negative offset", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].offset = -1
+			return objects
+		}},
+		{name: "zero offset", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].offset = 0
+			return objects
+		}},
+		{name: "offset beyond output", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].offset = len(output)
+			return objects
+		}},
+		{name: "unsorted extents", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0], objects[1] = objects[1], objects[0]
+			return objects
+		}},
+		{name: "offset does not match xref table", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].offset++
+			return objects
+		}},
+		{name: "object number out of range", edit: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].number = len(offsets)
+			return objects
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			objects := append([]pdfObjectExtent(nil), valid...)
+			objects = test.edit(objects)
+			if err := validatePDFWrittenObjectsWithExtents(output, offsets, objects); err == nil {
+				t.Fatal("validatePDFWrittenObjectsWithExtents succeeded with malformed extents, want error")
+			}
+		})
+	}
+}
+
 func TestPDFObjectReferenceExtentsAllowZeroBasedFragments(t *testing.T) {
 	objects, err := pdfObjectReferenceExtents([]int{0, 0, 40, 80}, 120)
 	if err != nil {
