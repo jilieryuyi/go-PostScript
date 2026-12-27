@@ -5725,6 +5725,16 @@ func pdfBaseFont(name string) (string, bool) {
 // emitted in the Type1 font dictionary. ToUnicode bytes are fingerprinted
 // separately and compared byte-for-byte in digest buckets, avoiding large
 // temporary string copies while keeping hash collisions safe.
+func pdfFontEncodingIsStandard(encoding [256]string) bool {
+	for code, glyphName := range encoding {
+		standardGlyphName, _ := graphics.StandardEncodingGlyphName(byte(code))
+		if glyphName != standardGlyphName {
+			return false
+		}
+	}
+	return true
+}
+
 func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	var key strings.Builder
 	writeField := func(value string) {
@@ -5736,7 +5746,7 @@ func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	// An omitted Encoding uses StandardEncoding. An explicitly supplied
 	// StandardEncoding vector has identical glyph semantics and can share the
 	// same font object; only nonstandard vectors need distinct cache keys.
-	if !font.EncodingSet || graphics.IsStandardEncoding(font.Encoding) {
+	if !font.EncodingSet || pdfFontEncodingIsStandard(font.Encoding) {
 		key.WriteByte(0)
 		return key.String()
 	}
