@@ -5522,3 +5522,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added coverage for the scalar `uXXXXX` glyph-name convention across BMP and supplementary-plane boundaries, including the maximum Unicode scalar.
 - Verified suffix and underscore-composition behavior, plus rejection of surrogate, out-of-range, malformed, and undersized names.
 - The user-reported full-suite pass applies to starting HEAD `a4a5556d015c4631fa16e4c8810ecb541c4c4de3`; validation of this increment is pending.
+
+
+## Increment 4920 — reject truncating suffixes in composite glyph names
+
+- Fixed glyph-name suffix parsing shared by the single-scalar and sequence APIs. A dot suffix is accepted only on the complete name, not before a later underscore; empty suffixes are rejected.
+- Added regressions for malformed `f.alt_i`, `A.swash_B`, `f._i`, and `A.`, and positive controls for `f_i.alt` and `A_B.swash`.
+- The user-reported full-suite pass corresponds to starting HEAD `2ddc655254fd2ca9bb85ea401de8d069ff6dd542`; tests for this increment remain unexecuted.
