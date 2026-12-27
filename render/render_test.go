@@ -5936,7 +5936,7 @@ func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
     if firstPath < 0 || textA <= firstPath || textAmp <= textA || textLess <= textAmp || secondPath <= textLess {
         t.Fatalf("SVG paint order or per-glyph XML escaping is incorrect: %s", svg)
     }
-    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000000 0.000000000 -0.000000000 0.012000000 10.000000000 80.000000000)`} {
+    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012 -0.000000000 -0.000000000 -0.012 10.000000000 80.000000000)`} {
         if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
     }
 }
@@ -10362,13 +10362,13 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both ashow glyphs: %s", svg)
 	}
-	if !strings.Contains(svg, "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)") {
+	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)") {
 		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
 	}
 
 	// The second origin includes the transformed Helvetica A advance and the
 	// ashow displacement (1,2) under the reflected/sheared user CTM.
-	if !strings.Contains(svg, "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)") {
+	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)") {
 		t.Errorf("SVG ashow second glyph origin is incorrect: %s", svg)
 	}
 
@@ -10535,8 +10535,8 @@ func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 	for _, fragment := range []string{
 		">A</text>",
 		">B</text>",
-		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 10.000000000 80.000000000)",
-		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 78.000000000)",
+		"matrix(0.01 -0.000000000 -0.000000000 -0.01 10.000000000 80.000000000)",
+		"matrix(0.01 -0.000000000 -0.000000000 -0.01 18.670000000 78.000000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG spaced text missing %q: %s", fragment, svg)
@@ -10574,8 +10574,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"matrix(0.020000000 -0.030000000 -0.040000000 0.050000000 20.000000000 67.000000000)",
-		"matrix(0.020000000 -0.030000000 -0.040000000 0.050000000 43.340000000 33.990000000)",
+		"matrix(0.02 -0.03 -0.04 -0.05 20.000000000 67.000000000)",
+		"matrix(0.02 -0.03 -0.04 -0.05 43.340000000 33.990000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
@@ -10711,9 +10711,9 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("SVG did not preserve mixed widthshow glyph sequence: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)",
-		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)",
-		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 -2.545500000 8.726000000)",
+		"matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)",
+		"matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)",
+		"matrix(-0.0195 -0.011 0.0035 -0.0315 -2.545500000 8.726000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
@@ -10753,8 +10753,8 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("SVG did not preserve both widthshow glyphs: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 24.967500000 29.900000000)",
-		"matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 10.461000000 16.063000000)",
+		"matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)",
+		"matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG reflected FontMatrix widthshow missing matrix %q: %s", matrix, svg)
@@ -10796,7 +10796,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both non-matching widthshow glyphs: %s", svg)
 	}
-	wantSVG := "matrix(-0.019500000 -0.011000000 0.003500000 0.031500000 11.961000000 22.563000000)"
+	wantSVG := "matrix(-0.0195 -0.011 0.0035 -0.0315 11.961000000 22.563000000)"
 	if !strings.Contains(svg, wantSVG) {
 		t.Errorf("SVG applied widthshow displacement to a non-matching character; missing %q: %s", wantSVG, svg)
 	}
@@ -10829,9 +10829,9 @@ func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	for _, fragment := range []string{
 		">A</text>",
 		">B</text>",
-		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 10.000000000 80.000000000)",
-		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 19.670000000 78.000000000)",
-		"matrix(0.010000000 0.000000000 -0.000000000 0.010000000 26.340000000 78.000000000)",
+		"matrix(0.01 -0.000000000 -0.000000000 -0.01 10.000000000 80.000000000)",
+		"matrix(0.01 -0.000000000 -0.000000000 -0.01 19.670000000 78.000000000)",
+		"matrix(0.01 -0.000000000 -0.000000000 -0.01 26.340000000 78.000000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG widthshow output missing %q: %s", fragment, svg)
@@ -22493,17 +22493,17 @@ func TestRenderVectorBackendsPreserveArrayShowGlyphOrigins(t *testing.T) {
 	}{
 		{
 			name: "xshow", operator: "xshow", array: "[2 3]",
-			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 80.000000000)",
+			svgSecond: "matrix(0.01 -0.000000000 -0.000000000 -0.01 18.670000000 80.000000000)",
 			pdfSecond: "18.670000 80.000000 Tm",
 		},
 		{
 			name: "yshow", operator: "yshow", array: "[2 3]",
-			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 16.670000000 78.000000000)",
+			svgSecond: "matrix(0.01 -0.000000000 -0.000000000 -0.01 16.670000000 78.000000000)",
 			pdfSecond: "16.670000 78.000000 Tm",
 		},
 		{
 			name: "xyshow", operator: "xyshow", array: "[2 1 3 2]",
-			svgSecond: "matrix(0.010000000 0.000000000 -0.000000000 0.010000000 18.670000000 79.000000000)",
+			svgSecond: "matrix(0.01 -0.000000000 -0.000000000 -0.01 18.670000000 79.000000000)",
 			pdfSecond: "18.670000 79.000000 Tm",
 		},
 	}
