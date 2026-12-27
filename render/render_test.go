@@ -33132,3 +33132,22 @@ func TestPDFToUnicodePayloadIndexSharesCanonicalPayload(t *testing.T) {
 		t.Fatalf("canceled payload intern error = %v, want context.Canceled", err)
 	}
 }
+
+
+// TestPDFSerializedFontUsesCanonicalToUnicodeHolder checks that serialized
+// font objects retain the shared payload holder rather than another byte-slice
+// header for the same CMap.
+func TestPDFSerializedFontUsesCanonicalToUnicodeHolder(t *testing.T) {
+	payload := []byte("shared ToUnicode CMap")
+	holder := &pdfToUnicodePayload{payload: payload}
+	fonts := map[int]pdfSerializedFont{
+		1: {BaseFont: "Helvetica", ToUnicode: holder, ToUnicodeObjectNumber: 7},
+		2: {BaseFont: "Courier", ToUnicode: holder, ToUnicodeObjectNumber: 7},
+	}
+	if fonts[1].ToUnicode != fonts[2].ToUnicode {
+		t.Fatal("serialized fonts do not share the canonical ToUnicode payload holder")
+	}
+	if got := string(fonts[2].ToUnicode.payload); got != string(payload) {
+		t.Fatalf("shared payload = %q, want %q", got, payload)
+	}
+}

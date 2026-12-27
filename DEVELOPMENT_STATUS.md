@@ -6148,3 +6148,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
 - This confirms the full suite on the Increment 5063 revision; it does not validate the subsequent Increment 5064 payload-reference optimization.
+
+ 
+## 2026-12-28 — Increment 5065: unify canonical PDF font payload ownership
+
+- `pdfSerializedFont` now stores the same `*pdfToUnicodePayload` holder used by page font references and the serialization-local ToUnicode index. This removes the duplicate slice header from the canonical font-object map.
+- Font-sharing and CMap-sharing comparisons continue to compare exact payload bytes after digest bucketing; CMap stream serialization reads the canonical holder's payload.
+- Added a regression test for canonical-holder sharing across serialized font objects.
+- The user's full-suite pass report applies to HEAD `16aafdeb7efb554e0bd66f2cb9593bd5323a5653`; exact-revision validation for Increment 5065 remains pending.

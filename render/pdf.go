@@ -4410,7 +4410,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				}
 				// Keep digest bucketing collision-safe: equal hashes are only a
 				// lookup accelerator, never proof that CMap payloads are equal.
-				equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.object].ToUnicode, font.ToUnicode)
+				equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.object].ToUnicode.payload, font.ToUnicode)
 				if compareErr != nil {
 					return nil, fmt.Errorf("render: compare shared PDF font ToUnicode maps: %w", compareErr)
 				}
@@ -4444,7 +4444,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							return nil, err
 						}
 					}
-					equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.fontObject].ToUnicode, font.ToUnicode)
+					equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.fontObject].ToUnicode.payload, font.ToUnicode)
 					if compareErr != nil {
 						return nil, fmt.Errorf("render: compare shared PDF ToUnicode CMaps: %w", compareErr)
 					}
@@ -4464,7 +4464,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			}
 			fontObjects[fontObject] = pdfSerializedFont{
 				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
-				ToUnicode: font.ToUnicode, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
+				ToUnicode: toUnicodePayload, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
 			}
 			var toUnicodePayload *pdfToUnicodePayload
 			if font.ToUnicodeObjectNumber != 0 {
@@ -4730,8 +4730,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			}
 			if font.ToUnicodeObjectNumber != 0 && writtenObjects[font.ToUnicodeObjectNumber]&writtenToUnicode == 0 {
 				writtenObjects[font.ToUnicodeObjectNumber] |= writtenToUnicode
-				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode))
-				if err := writePDFStreamObject(output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode); err != nil {
+				if font.ToUnicode == nil {
+					return nil, fmt.Errorf("render: missing canonical PDF ToUnicode payload for font object %d: %w", fontRef.object, ErrInvalidOptions)
+				}
+				cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(font.ToUnicode.payload))
+				if err := writePDFStreamObject(output, offsets, font.ToUnicodeObjectNumber, cmapDictionary, font.ToUnicode.payload); err != nil {
 					return nil, fmt.Errorf("render: write PDF ToUnicode CMap: %w", err)
 				}
 			}
@@ -5328,7 +5331,7 @@ type pdfSerializedFont struct {
 	BaseFont string
 	Encoding [256]string
 	EncodingSet bool
-	ToUnicode []byte
+	ToUnicode *pdfToUnicodePayload
 	ToUnicodeObjectNumber int
 }
 

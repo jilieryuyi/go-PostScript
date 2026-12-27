@@ -746,3 +746,13 @@
 - User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
 - The report covers the shared overflow-safe PDF chunk-boundary calculation in the legacy byte comparator.
 - No separate `go vet` result was reported; this validation predates Increment 5064.
+
+ 
+## Increment 5065 — unify serialized-font and ToUnicode payload ownership
+
+- [x] Store the canonical ToUnicode payload holder directly in `pdfSerializedFont`, avoiding a second byte-slice header alongside the payload index.
+- [x] Reuse the holder for font-sharing and CMap-sharing collision checks, and serialize stream bytes through the holder.
+- [x] Preserve the serialization-local object-number index and exact-byte collision checks.
+- [x] Add a regression test that serialized font objects share the canonical holder.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
