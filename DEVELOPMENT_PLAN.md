@@ -1,10 +1,20 @@
+## Increment 4937 — mixed `.notdef` and Unicode text extraction
+
+- [x] Add a full EPS-to-PDF regression with a `.notdef` byte between two decodable glyphs.
+- [x] Verify PDF preserves the complete encoded text bytes and explicit Encoding Differences.
+- [x] Verify valid neighboring A/C ToUnicode mappings remain present while the `.notdef` byte receives no fabricated mapping.
+- [x] Verify SVG reports contextual `ErrUnsupportedGlyph` for `.notdef` rather than silently substituting Unicode.
+- [ ] Run gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.**
+
 ## Increment 4936 — unknown glyphs across text-spacing operators
 
 - [x] Add EPS integration coverage for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a custom encoded glyph lacking Unicode mapping.
 - [x] Verify PDF retains the custom Encoding Differences entry and original source byte without inventing ToUnicode mappings.
 - [x] Verify SVG consistently returns `ErrUnsupportedGlyph` with font and glyph context for every spacing operator.
-- [ ] Run gofmt, focused render regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported a full-suite pass on the immediately preceding main revision; this new integration test has not yet been executed.
+- [x] User reports full `go test ./... -json -timeout=300s` passed after this regression was initially added.
+- [ ] Run gofmt, focused render regression, full suite, and `go vet ./...` after the follow-up assertion correction.
+- **Status: USER-REPORTED PASS ON INITIAL REVISION; FOLLOW-UP TEST CORRECTION REQUIRES VALIDATION.**
 
 ## Increment 4935 — lock down unknown encoded glyph preservation
 
