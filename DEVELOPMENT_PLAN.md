@@ -1,11 +1,20 @@
+## Increment 5058 — make PDF font and ToUnicode deduplication cancellable
+
+- [x] Reuse the 32 KiB Context-aware payload comparator for shared-font ToUnicode equality checks.
+- [x] Reuse it for standalone ToUnicode CMap object deduplication.
+- [x] Propagate cancellation with operation-specific error context.
+- [x] Reuse Increment 5057's large-payload cancellation regression coverage for the shared comparator.
+- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLABLE FONT/CMap DEDUPLICATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`; that result validates Increment 5057, not these new changes.
+
 ## Increment 5057 — bound cancellation latency during PDF resource equality checks
 
 - [x] Compare image sample and alpha payloads in 32 KiB chunks with Context checks.
 - [x] Apply cancellable comparisons to canonical image lookup, image digest-collision lookup, and SoftMask reuse/collision lookup.
 - [x] Preserve context-free equality wrappers for existing callers/tests.
 - [x] Add regression coverage proving large image and SoftMask comparisons stop on cancellation.
-- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: CANCELLABLE RESOURCE COMPARISONS COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`; that result validates Increment 5056, not these new changes.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`.
+- **Status: CANCELLABLE IMAGE AND SOFT-MASK COMPARISONS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5056 — detect cancellation triggered by the final zlib flush
 
