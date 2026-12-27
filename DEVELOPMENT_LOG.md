@@ -19294,3 +19294,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Extended `BenchmarkBuildRasterPagesPDFSoftMaskReuse` to report the final serialized document size as `PDF-B/op` for both shared-alpha and distinct-alpha cases. Existing `ReportAllocs` and `SetBytes` remain, so a benchmark run will report allocation cost, input throughput, and actual PDF output size together.
 - Benchmark measurements and full-suite validation on this exact revision remain pending; no performance numbers are inferred or fabricated.
+
+
+## Increment 5107 — benchmark full image and SoftMask reuse
+
+- Expanded the raster SoftMask benchmark to three explicit cases: identical RGB+alpha image resources reused across pages, distinct RGB images sharing one alpha mask, and distinct RGB images with distinct alpha masks. This separates full XObject reuse from mask-only reuse and no-mask-sharing behavior.
+- The previous Increment 5106 full-suite change is covered by the user's report that `go test ./... -json -timeout=300s` passed. No benchmark measurements have been run or inferred.
+- The new benchmark scenarios require focused benchmark execution and a full-suite run on this exact revision.
