@@ -696,7 +696,7 @@ func svgFormatFloatPrecision(value float64, precision int) string {
 	// values within a few ULPs of the integer, preserving offsets such as
 	// 0.0000000004 and 1.0000000004.
 	scale := math.Pow10(precision)
-	nearestInteger := math.Round(value*scale) / scale
+	nearestPrecisionValue := math.Round(value*scale) / scale
 	integerDistance := math.Abs(value - math.Round(value))
 	precisionUnit := 1 / scale
 	if integerDistance <= precisionUnit/2 {
@@ -705,7 +705,7 @@ func svgFormatFloatPrecision(value float64, precision int) string {
 		if math.Abs(value-math.Round(value)) <= 32*ulp {
 			return fixed
 		}
-		if math.Abs(value-nearestInteger) > 32*ulp {
+		if math.Abs(value-nearestPrecisionValue) > 32*ulp {
 			return strconv.FormatFloat(value, 'f', -1, 64)
 		}
 	}
