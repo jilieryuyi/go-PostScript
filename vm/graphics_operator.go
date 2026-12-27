@@ -75,6 +75,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"currenthsbcolor", operatorCurrentHSBColor},
 		{"currentrgbcolor", operatorCurrentRGBColor},
 		{"currentgray", operatorCurrentGray},
+		{"currentcmykcolor", operatorCurrentCMYKColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
 		{"rectclip", operatorRectClip},
@@ -1042,6 +1043,24 @@ func operatorCurrentRGBColor(context *ExecutionContext) error {
 	}
 	red, green, blue := state.CurrentRGBColor()
 	for _, component := range []float64{red, green, blue} {
+		if err := context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: component}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+
+func operatorCurrentCMYKColor(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: currentcmykcolor requires an operand stack")
+	}
+	state, err := graphicsState(context, "currentcmykcolor")
+	if err != nil {
+		return err
+	}
+	cyan, magenta, yellow, black := state.CurrentCMYKColor()
+	for _, component := range []float64{cyan, magenta, yellow, black} {
 		if err := context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: component}); err != nil {
 			return err
 		}
