@@ -1,3 +1,13 @@
+## Increment 4855 — preserve sub-nanounit SVG geometry
+
+- [x] Audit SVG page transforms, image-clip height transforms, and path-coordinate serialization for fixed nine-decimal truncation.
+- [x] Add a round-trip-aware SVG number formatter: retain the established nine-decimal output when it represents the original float exactly; otherwise emit the shortest round-trippable decimal.
+- [x] Apply precision preservation to page-local translation, image clip-height transforms, and SVG path coordinates without changing exact nine-decimal fixtures.
+- [x] Add a regression covering a 0.4-nanounit path coordinate and page-origin translation.
+- [ ] Run focused SVG geometry tests, all vector-backend regressions, `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: CODE AND REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no test pass is claimed.
+- **Rationale:** SVG geometry previously rounded all path coordinates and page translations to nine decimal places. Values smaller than half a nanounit could serialize as zero, silently changing the page origin or collapsing short path segments. The formatter now keeps legacy output for values that round-trip at nine places and preserves extra precision only when required.
+
 ## Increment 4854 — correct the empty inline-image regression fixture
 
 - [x] Correct the empty inline-image test input so the PDF `ID` operator is followed by an actual required whitespace separator (a Go newline escape), rather than the two literal bytes backslash and `n`.
