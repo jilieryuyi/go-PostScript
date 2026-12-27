@@ -32483,6 +32483,28 @@ func TestPDFUnpremultiplyRGBAMatchesNRGBAModel(t *testing.T) {
 	}
 }
 
+
+func TestPDFUnpremultiplyRGBAExhaustivelyMatchesNRGBAModel(t *testing.T) {
+	for alpha := 0; alpha <= 255; alpha++ {
+		for channel := 0; channel <= 255; channel++ {
+			pixel := color.RGBA{
+				R: uint8(channel),
+				G: uint8(channel),
+				B: uint8(channel),
+				A: uint8(alpha),
+			}
+			want := color.NRGBAModel.Convert(pixel).(color.NRGBA)
+			red, green, blue := pdfUnpremultiplyRGBA(pixel.R, pixel.G, pixel.B, pixel.A)
+			if red != want.R || green != want.G || blue != want.B {
+				t.Fatalf(
+					"pdfUnpremultiplyRGBA(%d, %d) = (%d, %d, %d), want color.NRGBAModel.Convert = (%d, %d, %d)",
+					channel, alpha, red, green, blue, want.R, want.G, want.B,
+				)
+			}
+		}
+	}
+}
+
 func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
 	// Populate the premultiplied RGBA backing bytes directly so the exact
