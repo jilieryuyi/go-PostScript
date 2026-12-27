@@ -12151,11 +12151,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, fontTypeInLiteralStringOffsets, resources, len(fontTypeInLiteralString)); err == nil {
 		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
 	}
-	fontTypeInNestedLiteralString, fontTypeInNestedLiteralStringOffsets := mutateFontDictionary(\`<< /Encoding /StandardEncoding /Note (outer (nested /Type /Font) text) /Type /Pages /Subtype\`)
+	fontTypeInNestedLiteralString, fontTypeInNestedLiteralStringOffsets := mutateFontDictionary(`<< /Encoding /StandardEncoding /Note (outer (nested /Type /Font) text) /Type /Pages /Subtype`)
 	if err := validatePDFResourceObjectTypes(fontTypeInNestedLiteralString, fontTypeInNestedLiteralStringOffsets, resources, len(fontTypeInNestedLiteralString)); err == nil {
 		t.Fatal("font type text inside a nested literal string was accepted as a dictionary token")
 	}
-	fontTypeInEscapedLiteralString, fontTypeInEscapedLiteralStringOffsets := mutateFontDictionary(\`<< /Encoding /StandardEncoding /Note (escaped \( /Type /Font \) text) /Type /Pages /Subtype\`)
+	fontTypeInEscapedLiteralString, fontTypeInEscapedLiteralStringOffsets := mutateFontDictionary(`<< /Encoding /StandardEncoding /Note (escaped \( /Type /Font \) text) /Type /Pages /Subtype`)
 	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLiteralString, fontTypeInEscapedLiteralStringOffsets, resources, len(fontTypeInEscapedLiteralString)); err == nil {
 		t.Fatal("font type text inside an escaped-parenthesis literal string was accepted as a dictionary token")
 	}
