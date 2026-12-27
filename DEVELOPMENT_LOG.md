@@ -18983,3 +18983,11 @@ The initial inventory note overstated the object package production-file count. 
 - Refined contour successor selection: a NW/SE-only diagonal contact requires a right turn to keep each pixel component separate, while SW/NE requires a left turn. A fixed left-turn preference was not topologically symmetric.
 - Added the mirrored two-cell diagonal fixture and applied the eight-edge/two-loop assertions to both orientations.
 - Validation remains pending; no test-pass claim is made.
+
+
+## 2026-12-28 — Increment 4975: exhaustive 3×3 glyph contour topology regression
+
+- Added a deterministic exhaustive test for all 512 binary 3×3 patterns embedded in the center of the 5×7 glyph mask.
+- The oracle independently enumerates each occupied cell's exposed directed sides and compares the exact edge set with all returned contour segments. It detects edge omissions, duplicates, reversals, and invented edges, while also requiring each contour to close.
+- This supplements the registered-glyph edge-count checks and the explicit ring/hole and mirrored diagonal-contact tests.
+- Go tests, gofmt, and vet are not available through the GitHub file-editing connector; validation remains pending.
