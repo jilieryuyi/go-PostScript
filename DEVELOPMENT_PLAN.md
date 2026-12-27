@@ -1,10 +1,17 @@
+## Increment 5033 — cover valid inline-image scalar values
+
+- [x] Add a positive regression covering numeric, boolean, and null inline-image dictionary values together.
+- [x] Verify the inline-image dictionary and binary payload remain fully suppressed from executable content tokens.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `f722c27` revision.
+
 ## Increment 5032 — validate inline-image scalar values
 
 - [x] Accept PDF numeric scalar values and the PDF keywords `true`, `false`, and `null` in inline-image value positions.
 - [x] Reject arbitrary bare words as inline-image dictionary values instead of treating malformed tokens as valid objects.
 - [x] Add a regression for an invalid bare scalar while preserving the existing name, string, and composite-value handling.
 - [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `f722c27` revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
 
 ## Increment 5031 — validate inline-image dictionary key/value pairs
 
