@@ -11904,3 +11904,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - This directly addresses the two reported SVG/PDF integration failures without weakening their assertions.
 - Exact-revision tests have not yet been run.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+## Increment 4966 — font integration regression follow-up (2026-12-27)
+
+- Corrected `TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends`: an unregistered name cannot legally pass `findfont` in this VM, so the fixture now constructs a valid custom font dictionary with `FontName` and `FontMatrix`. This exercises the unsupported-metrics failure at `show` rather than failing early with `undefinedname`.
+- Added a VM regression for ZapfDingbats through `findfont`, `scalefont`, `setfont`, and `show`, asserting the `a1` encoding and scaled AFM width.
+- The user-reported PDF failure still needs exact-revision test confirmation; do not treat the new VM test as proof of a fix until executed.
+- **Status: FIXTURE CORRECTED / ZAPF ROUND-TRIP CHECK ADDED / VALIDATION PENDING.**
