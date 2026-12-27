@@ -29824,3 +29824,45 @@ dup 66 /uniD83DDE00D800DC00 put pop
 		}
 	}
 }
+
+func TestRenderMixedSupplementaryCombiningGlyphSequenceAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 120 40
+/Helvetica findfont dup /Encoding get
+dup 65 /uniD800DC000301 put
+dup 66 /ampersand put pop
+12 scalefont setfont
+5 20 moveto (AB) show
+%%EOF
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG with supplementary-plus-combining glyph: %v", err)
+	}
+	const expectedSVGText = "\U00010000\u0301&amp;"
+	if !strings.Contains(svg.String(), ">"+expectedSVGText+"</text>") {
+		t.Fatalf("SVG text does not preserve the supplementary scalar, combining mark, and escaped ampersand: %s", svg.String())
+	}
+	if err := xml.Unmarshal(svg.Bytes(), new(struct{})); err != nil {
+		t.Fatalf("SVG with mixed Unicode glyph sequence is not well-formed XML: %v", err)
+	}
+
+	var pdf bytes.Buffer
+	info, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with supplementary-plus-combining glyph: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	for _, expected := range []string{
+		"/Differences [ 65 /uniD800DC000301 /ampersand ]",
+		"<41> <D800DC000301>",
+		"<42> <0026>",
+	} {
+		if !strings.Contains(pdf.String(), expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+}
