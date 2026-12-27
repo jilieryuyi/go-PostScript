@@ -26577,3 +26577,36 @@ func TestRenderBackendsHonorPreCanceledContextWithoutWriting(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRenderStopsPageDeliveryWhenContextIsCanceledBetweenPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 0 0 4 4 rectfill
+showpage
+%%Page: second 2
+0 0 1 setrgbcolor 4 4 8 8 rectfill
+showpage
+%%EOF
+`)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	delivered := 0
+	_, _, _, err := renderWithPageDelivery(source, Options{Context: ctx}, func(*graphics.State) error {
+		delivered++
+		if delivered == 1 {
+			cancel()
+		}
+		return nil
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("render error = %v; want context.Canceled", err)
+	}
+	if delivered != 1 {
+		t.Fatalf("delivered pages = %d; want exactly the first page before cancellation", delivered)
+	}
+}
