@@ -33318,3 +33318,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `go vet ./...`.
 - **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; VET PENDING.**
 - **Rationale:** Core 14 metric coverage already exercises uppercase and lowercase precomposed Latin bases. The vector conversion chain must preserve both forms, rather than relying on uppercase-only evidence.
+
+## Increment 4954 — broaden zero-advance combining mark vector coverage
+
+- [x] Add table-driven PS-to-SVG/PDF coverage for combining diaeresis U+0308 (`uni0308`) and cedilla U+0327 (`uni0327`).
+- [x] Verify each mark remains a separate Unicode text operation in SVG and does not shift the following glyph from the preceding base's advance.
+- [x] Verify PDF retains the glyph-name Difference, exact ToUnicode mapping, and shared text origin for the zero-advance mark and following glyph.
+- [x] Reuse the existing `render/render_test.go` integration suite.
+- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass applies to Increment 4953, before this increment.
+- **Rationale:** The existing zero-advance integration test covered acute only. Additional combining classes help prevent accidental metric assignment or cursor movement from being hidden by a single-mark fixture.
