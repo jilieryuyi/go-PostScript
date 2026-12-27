@@ -11851,3 +11851,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
+
+## Increment 4961 — mathematical order-relation glyph mappings (2026-12-27)
+
+- [x] Add Adobe glyph-name Unicode mappings for nless, ngtr, lessmuch, greatermuch, precedes, succeeds, preccurlyeq, succcurlyeq, precsim, succsim, nprec, nsucc.
+- [x] Extend the graphics tests to verify both scalar and sequence glyph-name APIs.
+- [x] Add an EPS-to-SVG/PDF regression verifying visible Unicode text, PDF Encoding Differences, and exact UTF-16BE ToUnicode destinations for all twelve glyphs.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this increment.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; the Increment 4961 changes have not been executed in a Go environment.
