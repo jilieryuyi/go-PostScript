@@ -896,19 +896,24 @@ func (s *State) Show(data []byte) error {
 			return ErrInvalidNumber
 		}
 
-		if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
-			return ErrUnsupportedFontMetrics
-		}
-		sequence, hasUnicodeSequence := GlyphNameUnicodeSequence(glyphName)
-		if hasUnicodeSequence && len(sequence) > 1 {
+		// A known AFM glyph may not have a bitmap in the compact raster
+		// font. Keep its source byte, exact advance, and vector text event;
+		// simply skip raster painting rather than rejecting PDF/SVG output.
+		if _, rasterSupported := rasterGlyphCode(glyphName); !rasterSupported {
 			flushOrdinary()
-			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance, paint: true})
+			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance})
 		} else {
-			ordinary.data = append(ordinary.data, code)
-			ordinary.advance.X += deviceAdvance.X
-			ordinary.advance.Y += deviceAdvance.Y
-			if !finite(ordinary.advance.X, ordinary.advance.Y) {
-				return ErrInvalidNumber
+			sequence, hasUnicodeSequence := GlyphNameUnicodeSequence(glyphName)
+			if hasUnicodeSequence && len(sequence) > 1 {
+				flushOrdinary()
+				runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance, paint: true})
+			} else {
+				ordinary.data = append(ordinary.data, code)
+				ordinary.advance.X += deviceAdvance.X
+				ordinary.advance.Y += deviceAdvance.Y
+				if !finite(ordinary.advance.X, ordinary.advance.Y) {
+					return ErrInvalidNumber
+				}
 			}
 		}
 		position.X += deviceAdvance.X
@@ -1083,11 +1088,6 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 		if !hasGlyph {
 			return ErrUnsupportedFontMetrics
 		}
-		if glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
-			if _, ok := rasterGlyphCode(glyphName); !ok {
-				return ErrUnsupportedFontMetrics
-			}
-		}
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
 			return err
@@ -1145,11 +1145,6 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 		glyphName, hasGlyph := s.font.GlyphName(code)
 		if !hasGlyph {
 			return ErrUnsupportedFontMetrics
-		}
-		if glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
-			if _, ok := rasterGlyphCode(glyphName); !ok {
-				return ErrUnsupportedFontMetrics
-			}
 		}
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
@@ -1227,11 +1222,6 @@ func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error 
 		// Unknown names and .notdef are preserved as nonpainting text
 		// operations by Show. Keep xshow's preflight policy aligned with
 		// Show so an undecodable byte cannot fail before that event is kept.
-		if ok && glyphName != ".notdef" && glyphNameAdvance(fontName, glyphName) > 0 {
-			if _, ok := rasterGlyphCode(glyphName); !ok {
-				return ErrUnsupportedFontMetrics
-			}
-		}
 		position.X += deviceAdvance.X + spacing[i].X
 		position.Y += deviceAdvance.Y + spacing[i].Y
 		if !finite(deviceAdvance.X, deviceAdvance.Y, position.X, position.Y) {
