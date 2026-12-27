@@ -3319,6 +3319,36 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	return buildVectorPagesPDFContext(nil, pages, width, height)
 }
 
+func sortedPDFFontNamesContext(ctx context.Context, fonts map[string]pdfFontResource) ([]string, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
+	names := make([]string, 0, len(fonts))
+	for index, name := 0, ""; ; index++ {
+		_ = name
+		break
+	}
+	index := 0
+	for name := range fonts {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		names = append(names, name)
+		index++
+	}
+	sort.Strings(names)
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+	}
+	return names, nil
+}
+
 func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -3365,16 +3395,20 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
-		fontNames = fontNames[:0]
-		for name := range page.fonts {
-			fontNames = append(fontNames, name)
+		fontNames, tokenErr = sortedPDFFontNamesContext(ctx, page.fonts)
+		if tokenErr != nil {
+			return nil, fmt.Errorf("render: sort PDF font resources on page %d: %w", pageIndex+1, tokenErr)
 		}
-		sort.Strings(fontNames)
 		// Resource references are page-local and their upper bounds are
 		// known before appending. Allocate once to avoid growth copies while
 		// retaining the canonical payloads only in the shared object indexes.
 		resources[pageIndex].fonts = make([]pdfFontReference, 0, len(fontNames))
-		for _, name := range fontNames {
+		for fontIndex, name := range fontNames {
+			if fontIndex > 0 && fontIndex&63 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
 			font := page.fonts[name]
 			// Object numbers belong to this serialization, never to caller resources.
 			font.ToUnicodeObjectNumber = 0
@@ -3383,7 +3417,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 			shareKey := pdfFontResourceShareKey{serializationKey: key, toUnicodeDigest: digest}
 			var existing pdfFontReference
 			shared := false
-			for _, candidate := range sharedFonts[shareKey] {
+			for candidateIndex, candidate := range sharedFonts[shareKey] {
+				if candidateIndex > 0 && candidateIndex&63 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
 				// Keep digest bucketing collision-safe: equal hashes are only a
 				// lookup accelerator, never proof that CMap payloads are equal.
 				if bytes.Equal(candidate.toUnicode, font.ToUnicode) {
@@ -3423,6 +3462,11 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		}
 		resources[pageIndex].imageReferences = make([]pdfImageReference, 0, len(page.images))
 		for imageIndex := range page.images {
+			if imageIndex > 0 && imageIndex&63 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
 			// Keep only the page-local resource name and object number here.
 			// The canonical image payload is retained once in imageObjects,
 			// rather than copied into every page's resource slice.
@@ -3445,7 +3489,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				if pdfImageResourcesEqual(candidate, image) {
 					existingImage, imageShared = candidate, true
 				} else {
-					for _, collision := range imageCollisions[digest] {
+					for collisionIndex, collision := range imageCollisions[digest] {
+						if collisionIndex > 0 && collisionIndex&63 == 0 && ctx != nil {
+							if err := ctx.Err(); err != nil {
+								return nil, err
+							}
+						}
 						if pdfImageResourcesEqual(collision, image) {
 							existingImage, imageShared = collision, true
 							break
@@ -3526,7 +3575,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	}
 	var kids strings.Builder
 	kids.WriteByte('[')
-	for _, resource := range resources {
+	for index, resource := range resources {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		fmt.Fprintf(&kids, " %d 0 R", resource.pageObject)
 	}
 	kids.WriteString(" ]")
@@ -3538,21 +3592,36 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		var pageResources strings.Builder
 		if len(resources[index].fonts) > 0 {
 			pageResources.WriteString(" /Font <<")
-			for _, font := range resources[index].fonts {
+			for itemIndex, font := range resources[index].fonts {
+				if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
 				fmt.Fprintf(&pageResources, " /%s %d 0 R", font.name, font.object)
 			}
 			pageResources.WriteString(" >>")
 		}
 		if len(resources[index].alphas) > 0 {
 			pageResources.WriteString(" /ExtGState <<")
-			for _, alpha := range resources[index].alphas {
+			for itemIndex, alpha := range resources[index].alphas {
+				if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
 				fmt.Fprintf(&pageResources, " /GS%03d %d 0 R", alpha.value, alpha.object)
 			}
 			pageResources.WriteString(" >>")
 		}
 		if len(resources[index].imageReferences) > 0 {
 			pageResources.WriteString(" /XObject <<")
-			for _, image := range resources[index].imageReferences {
+			for itemIndex, image := range resources[index].imageReferences {
+				if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return nil, err
+					}
+				}
 				fmt.Fprintf(&pageResources, " /%s %d 0 R", image.Name, image.ObjectNumber)
 			}
 			pageResources.WriteString(" >>")
@@ -3587,7 +3656,17 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	)
 	writtenObjects := make([]uint8, objectCount+1)
 	for index := range resources {
-		for _, fontRef := range resources[index].fonts {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		for itemIndex, fontRef := range resources[index].fonts {
+			if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
 			if writtenObjects[fontRef.object]&writtenFont != 0 {
 				continue
 			}
@@ -3618,7 +3697,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				}
 			}
 		}
-		for _, alpha := range resources[index].alphas {
+		for itemIndex, alpha := range resources[index].alphas {
+			if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
 			if writtenObjects[alpha.object]&writtenAlpha != 0 {
 				continue
 			}
@@ -3629,7 +3713,12 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 				return nil, err
 			}
 		}
-		for _, imageReference := range resources[index].imageReferences {
+		for itemIndex, imageReference := range resources[index].imageReferences {
+			if itemIndex > 0 && itemIndex&255 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
 			image, exists := imageObjects[imageReference.ObjectNumber]
 			if !exists {
 				return nil, fmt.Errorf("render: missing canonical PDF image object %d: %w", imageReference.ObjectNumber, ErrInvalidOptions)
@@ -3677,6 +3766,11 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
+		if number > 1 && number&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
