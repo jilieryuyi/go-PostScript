@@ -2648,21 +2648,50 @@ func operatorArrayShow(context *ExecutionContext, mode int) error {
 }
 
 func operatorCharPath(context *ExecutionContext) error {
-	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: charpath requires an operand stack") }
-	flag,err:=context.OperandStack.Peek(0); if err!=nil{return err}
-	if flag.Kind!=psobject.BooleanKind { return postScriptLanguageError(ErrTypeCheck,"charpath requires a boolean stroke flag") }
-	stroke,ok:=flag.Value.(bool); if !ok{return postScriptLanguageError(ErrTypeCheck,"charpath received a malformed boolean")}
-	value,err:=context.OperandStack.Peek(1); if err!=nil{return err}
-	if value.Kind!=psobject.StringKind{return postScriptLanguageError(ErrTypeCheck,"charpath requires a string")}
-	textValue,ok:=value.Value.(*psobject.String); if !ok||textValue==nil{return postScriptLanguageError(ErrTypeCheck,"charpath received a malformed string")}
-	data,err:=textValue.Bytes(); if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
-	state,err:=graphicsState(context,"charpath"); if err!=nil{return err}
-	if err:=state.CharPath(data,stroke); err!=nil {
-		if errors.Is(err,graphics.ErrUnsupportedFontMetrics)||errors.Is(err,graphics.ErrUnsupportedGlyphOutline) { return fmt.Errorf("%w: %w",postScriptLanguageError(ErrInvalidFont,err.Error()),err) }
-		if errors.Is(err,graphics.ErrNoCurrentPoint) { return postScriptLanguageError(ErrNoCurrentPoint,"charpath requires a current text position") }
-		return postScriptLanguageError(ErrRangeCheck,err.Error())
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: charpath requires an operand stack")
 	}
-	_,_=context.OperandStack.Pop(); _,_=context.OperandStack.Pop()
+	flag, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if flag.Kind != psobject.BooleanKind {
+		return postScriptLanguageError(ErrTypeCheck, "charpath requires a boolean stroke flag")
+	}
+	stroke, ok := flag.Value.(bool)
+	if !ok {
+		return postScriptLanguageError(ErrTypeCheck, "charpath received a malformed boolean")
+	}
+	value, err := context.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	if value.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "charpath requires a string")
+	}
+	textValue, ok := value.Value.(*psobject.String)
+	if !ok || textValue == nil {
+		return postScriptLanguageError(ErrTypeCheck, "charpath received a malformed string")
+	}
+	data, err := textValue.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	state, err := graphicsState(context, "charpath")
+	if err != nil {
+		return err
+	}
+	if err := state.CharPath(data, stroke); err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) || errors.Is(err, graphics.ErrUnsupportedGlyphOutline) {
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
+		}
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "charpath requires a current text position")
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
 	return nil
 }
 
