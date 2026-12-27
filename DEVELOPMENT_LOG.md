@@ -18281,3 +18281,11 @@ The initial inventory note overstated the object package production-file count. 
 - Updated `/Kids`, `/Count`, and nested dictionary extraction to scan to the encoded name token's actual delimiter.
 - Updated resource-category lookup to use the shared syntax-aware decoded-name scanner, so escaped `/Resources` and `/Font` keys are handled consistently.
 - The user-reported failing test applies to starting HEAD `16ae2e5a1495376b147285e619d1bfd99f8776ec`. This fix, formatting, focused tests, full tests, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4831: centralize PDF dictionary value positioning
+
+- Follow-up to the repeated user-reported `TestValidatePDFResourceObjectTypes` failure: consolidated key-to-value positioning into `findPDFDictionaryValueStart`.
+- The helper resolves the syntax-aware decoded key, scans to the actual end of its encoded `#xx` name token, validates the name encoding, and skips PDF trivia before returning the value offset.
+- Reused the helper for page-tree `/Kids`, page-tree `/Count`, nested dictionary extraction, and resource-category values to avoid divergent offset calculations.
+- The reported failure applies to starting HEAD `747ab6ec0fca1b54e321c05da08230890f59f3d2`. The consolidated revision has not been independently tested, formatted, or vetted in this environment.
