@@ -5437,3 +5437,18 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run gofmt, focused reader cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The connected GitHub editing tools cannot execute Go tooling; no local test pass is claimed.
 - **Rationale:** The previous loop checked cancellation before calling `Read`, but a Reader that unblocked after cancellation and returned bytes with EOF could bypass the next loop iteration and be reported as a successful read. This could allow a canceled conversion to continue into PostScript interpretation.
+
+
+## Increment 4910 validation update
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision ending at `5386deda`, including the Reader cancellation fix and regression.
+- **Validation scope:** This result predates Increment 4911; no validation of the newer selected-page Reader APIs is claimed.
+
+## Increment 4911 — reader-based selected-page and callback conversion APIs
+
+- [x] Add Reader variants for selected-page PNG/JPEG/SVG conversion.
+- [x] Add Reader variants for callback-based PNG/JPEG page delivery.
+- [x] Add parity and invalid-selector/callback regression tests.
+- [x] Update README with the public API names.
+- [ ] Run gofmt, focused tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
