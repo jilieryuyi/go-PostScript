@@ -7185,3 +7185,43 @@ func TestRasterDecomposedGlyphNamesPaintBaseAndCombiningMark(t *testing.T) {
 	}
 }
 
+func TestRasterCombiningMarkMasksResolveDecomposedGlyphs(t *testing.T) {
+	tests := []struct {
+		name string
+		glyph string
+		mark rune
+	}{
+		{name: "grave", glyph: "uni00410300", mark: '\u0300'},
+		{name: "acute", glyph: "uni00410301", mark: '\u0301'},
+		{name: "circumflex", glyph: "uni00410302", mark: '\u0302'},
+		{name: "tilde", glyph: "uni00410303", mark: '\u0303'},
+		{name: "macron", glyph: "uni00410304", mark: '\u0304'},
+		{name: "breve", glyph: "uni00410306", mark: '\u0306'},
+		{name: "dot-above", glyph: "uni00410307", mark: '\u0307'},
+		{name: "diaeresis", glyph: "uni00410308", mark: '\u0308'},
+		{name: "ring-above", glyph: "uni0041030A", mark: '\u030A'},
+		{name: "double-acute", glyph: "uni0041030B", mark: '\u030B'},
+		{name: "caron", glyph: "uni0041030C", mark: '\u030C'},
+		{name: "cedilla", glyph: "uni00410327", mark: '\u0327'},
+		{name: "ogonek", glyph: "uni00410328", mark: '\u0328'},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			wantMask, ok := rasterCombiningMarkMask(test.mark)
+			if !ok || wantMask == ([7]byte{}) {
+				t.Fatalf("rasterCombiningMarkMask(%U) = %07b, %v", test.mark, wantMask, ok)
+			}
+			code, gotMask, ok := rasterGlyphPresentation("Helvetica", test.glyph)
+			if !ok || code != 'A' {
+				t.Fatalf("rasterGlyphPresentation(%q) = %q, %07b, %v; want A with mark mask", test.glyph, code, gotMask, ok)
+			}
+			if gotMask != wantMask {
+				t.Fatalf("rasterGlyphPresentation(%q) mask = %07b; want %07b", test.glyph, gotMask, wantMask)
+			}
+		})
+	}
+	if mask, ok := rasterCombiningMarkMask('x'); ok || mask != ([7]byte{}) {
+		t.Fatalf("unsupported combining mark mask = %07b, %v; want zero, false", mask, ok)
+	}
+}
+
