@@ -1,3 +1,12 @@
+## Increment 4992 — verify PDF output-budget boundary and sticky failures
+
+- [x] Add focused coverage for both `pdfOutputBuffer.Write` and `WriteString` at the exact output-byte limit.
+- [x] Verify the first byte beyond the limit is rejected with `ErrOutputTooLarge`.
+- [x] Verify the output buffer retains its accepted prefix, exposes a sticky error, and rejects subsequent writes without mutating the buffer.
+- [x] Keep the test in the existing render test file.
+- [ ] Run gofmt, focused PDF budget tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passed on the preceding revision (Increment 4991); this new regression has not yet been executed.
+
 ## Increment 4991 — abort PDF zlib finalization on cancellation or sample errors
 
 - [x] Stop calling `zlib.Writer.Close` after the sample callback has failed; finalizing a failed stream could flush buffered compressed bytes after cancellation or an output error.
