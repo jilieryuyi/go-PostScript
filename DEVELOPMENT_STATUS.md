@@ -1,4 +1,11 @@
 
+## Increment 4878 — simplify arcto error-test setup
+
+- [x] Remove redundant nil-surface construction from arcto error subtests; each case now creates only the raster surface and graphics state it actually uses.
+- [ ] Run gofmt, focused arcto tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST CLEANUP / VALIDATION PENDING.**
+
+
 ## Increment 4877 — correct arcto sweep orientation
 
 - [x] Correct the arc sweep sign by accounting for the reversed corner-to-current vector used to derive the tangent geometry.

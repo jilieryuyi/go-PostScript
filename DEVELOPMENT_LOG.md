@@ -1,3 +1,8 @@
+## 2026-12-27 — Increment 4878: simplify arcto error-test setup
+
+- Removed an unnecessary nil-surface state construction from each arcto error test case. The tests now create a single valid surface and state.
+- Validation remains pending for this exact revision.
+
 ## 2026-12-27 — Increment 4877: correct arcto sweep orientation
 
 - Corrected the circular sweep direction: the corner-to-current vector is opposite to the incoming path direction, so the turn orientation is the negative sign of the cross product used for tangent construction.

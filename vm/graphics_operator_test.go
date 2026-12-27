@@ -234,10 +234,8 @@ func TestGraphicsArcToOperatorUsesUserSpaceAndRejectsInvalidInputs(t *testing.T)
 	}{
 		t.Run(tc.name,func(t *testing.T){
 			c,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
-			st,err:=graphics.NewState(nil);if err==nil{_ = st}
-			_ = st
 			surf,err:=raster.NewSurface(16,16);if err!=nil{t.Fatal(err)}
-			st,err=graphics.NewState(surf);if err!=nil{t.Fatal(err)}
+			st,err:=graphics.NewState(surf);if err!=nil{t.Fatal(err)}
 			if err:=c.AttachGraphicsState(st);err!=nil{t.Fatal(err)}
 			vm,err:=NewInterpreter(c,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
 			parsed,err:=parser.ParseSource([]byte(tc.source));if err!=nil{t.Fatal(err)}

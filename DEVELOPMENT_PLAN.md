@@ -32535,3 +32535,10 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Strengthen right-angle and mirrored-turn regressions to require a single quarter-circle cubic segment rather than accepting a long-way-around sweep.
 - [ ] Run gofmt, focused arcto tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** This is a correctness follow-up to Increment 4876.
+
+
+## Increment 4878 — simplify arcto error-test setup
+
+- [x] Remove redundant nil-surface construction from arcto error subtests; each case now creates only the raster surface and graphics state it actually uses.
+- [ ] Run gofmt, focused arcto tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST CLEANUP / VALIDATION PENDING.**
