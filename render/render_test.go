@@ -33934,3 +33934,118 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put im
 		t.Fatal("90-degree graphics-state rotation did not change the raster image layout")
 	}
 }
+
+
+// TestRenderVectorBackendsPreserveNonSquareAffineImageGeometry verifies that
+// SVG and PDF serialize the same rotated/sheared 3x2 RGB image geometry. The
+// unequal source dimensions are intentional: they detect serializers that
+// accidentally scale both image basis vectors by width (or height).
+func TestRenderVectorBackendsPreserveNonSquareAffineImageGeometry(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+[1 0.25 0.5 1 3 2] concat
+8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff000000ffff00> put image
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG non-square affine image: %v", err)
+	}
+	svg := svgOutput.String()
+	imageStart := strings.Index(svg, "<image ")
+	if imageStart < 0 {
+		t.Fatalf("SVG image element is missing: %s", svg)
+	}
+	imageEnd := strings.Index(svg[imageStart:], "/>")
+	if imageEnd < 0 {
+		t.Fatalf("SVG image element is unterminated: %s", svg)
+	}
+	imageTag := svg[imageStart : imageStart+imageEnd+2]
+	if !strings.Contains(imageTag, `width="3" height="2"`) {
+		t.Fatalf("SVG source image dimensions are not 3x2: %s", imageTag)
+	}
+	transformStart := strings.Index(imageTag, `transform="matrix(`)
+	if transformStart < 0 {
+		t.Fatalf("SVG image transform is missing: %s", imageTag)
+	}
+	matrixText := imageTag[transformStart+len(`transform="matrix(`):]
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(matrixText, "%f %f %f %f %f %f", &svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse SVG non-square image matrix (%d values, %v): %q", n, err, matrixText)
+	}
+	for i, value := range svgMatrix {
+		if !finite(value) {
+			t.Fatalf("SVG image matrix component %d is not finite: %v", i, value)
+		}
+	}
+
+	hrefStart := strings.Index(imageTag, `href="data:image/png;base64,`)
+	if hrefStart < 0 {
+		t.Fatalf("SVG image has no embedded PNG resource: %s", imageTag)
+	}
+	hrefStart += len(`href="data:image/png;base64,`)
+	hrefEnd := strings.Index(imageTag[hrefStart:], `"`)
+	if hrefEnd < 0 {
+		t.Fatalf("SVG embedded PNG URI is unterminated: %s", imageTag)
+	}
+	pngPayload, err := base64.StdEncoding.DecodeString(imageTag[hrefStart : hrefStart+hrefEnd])
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(pngPayload))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG image: %v", err)
+	}
+	if got := embeddedPNG.Bounds().Size(); got != (image.Point{X: 3, Y: 2}) {
+		t.Fatalf("SVG embedded image dimensions = %v; want 3x2", got)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF non-square affine image: %v", err)
+	}
+	pdf := pdfOutput.String()
+	paint := strings.Index(pdf, "/Im1 Do")
+	if paint < 0 {
+		t.Fatalf("PDF image paint operation is missing: %s", pdf)
+	}
+	pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
+	svgPDFMatrix := svgImageMatrixInPDFCoordinates(svgMatrix, 20)
+	wantPDFMatrix := [6]float64{
+		svgPDFMatrix[0] * 3, svgPDFMatrix[1] * 3,
+		svgPDFMatrix[2] * 2, svgPDFMatrix[3] * 2,
+		svgPDFMatrix[4], svgPDFMatrix[5],
+	}
+	for i, want := range wantPDFMatrix {
+		if math.Abs(pdfMatrix[i]-want) > 1e-6 {
+			t.Errorf("PDF/SVG non-square affine matrix differs at component %d: PDF=%v want=%v",
+				i, pdfMatrix, wantPDFMatrix)
+			break
+		}
+	}
+
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF RGB image streams = %d; want 1", len(pdfSamples))
+	}
+	wantSamples := []byte{
+		0xff, 0x00, 0x00, 0x00, 0xff, 0x00, 0x00, 0x00, 0xff,
+		0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0xff, 0xff, 0x00,
+	}
+	if !bytes.Equal(pdfSamples[0], wantSamples) {
+		t.Fatalf("PDF RGB image samples = %v; want %v", pdfSamples[0], wantSamples)
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 3; x++ {
+			got := color.NRGBAModel.Convert(embeddedPNG.At(x, y)).(color.NRGBA)
+			offset := (y*3 + x) * 3
+			want := color.NRGBA{R: wantSamples[offset], G: wantSamples[offset+1], B: wantSamples[offset+2], A: 0xff}
+			if got != want {
+				t.Errorf("SVG embedded RGB sample (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+}
