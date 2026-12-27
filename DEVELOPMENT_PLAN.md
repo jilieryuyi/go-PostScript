@@ -831,5 +831,14 @@
 - [x] Extend the existing caller-font regression to include a populated 256-entry encoding vector, ToUnicode bytes, scalar Unicode mappings, and multi-rune mappings.
 - [x] Deep-snapshot caller-owned font maps, page records, CMap bytes, and sequence backing storage.
 - [x] Verify immutability and deterministic output across repeated, exact-budget, and concurrent serializations.
-- [ ] Run the focused font-resource regression and the full Go test suite on this exact revision.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5e96ca9b0f13c8432aeecf152bf501e03402f3d9`, validating Increment 5072.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5073: shared caller-owned ToUnicode payload isolation
+
+- [x] Extend the existing font immutability regression with two distinct font dictionaries that intentionally reference the same caller-owned ToUnicode byte slice.
+- [x] Verify shared CMap deduplication does not mutate either font record or the shared byte backing array.
+- [x] Retain repeated, exact-budget, and 12-worker concurrent serialization determinism checks.
+- [ ] Run the focused font immutability regression and full Go test suite on this exact revision.
 - **Status: TEST COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
