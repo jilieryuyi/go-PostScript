@@ -1,3 +1,11 @@
+## Increment 5130 — PostScript makefont operator
+
+- [x] Register the standard `makefont` operator and compose an arbitrary affine matrix with the source font's FontMatrix.
+- [x] Preserve the source font dictionary's custom entries and 256-entry Encoding while returning an independent transformed dictionary.
+- [x] Keep operand-stack updates atomic for malformed, wrong-sized, and singular matrices.
+- [ ] Run focused VM font tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5129 — ordered event snapshot isolation
 
 - [x] Exercise the existing image → text → vector merge path with unique shared sequence values.
