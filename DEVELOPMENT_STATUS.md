@@ -1,3 +1,11 @@
+## Increment 5138 — scaled and sheared makefont text parity (2026-12-28)
+
+- Added a composite affine regression using a non-uniform scale, shear, and translation CTM applied after a transformed Helvetica font.
+- SVG and PDF assertions verify the composed CTM × FontMatrix coefficients while accounting for each backend's Y-axis convention and preserving the source glyph bytes.
+- PNG and JPEG outputs are decoded and checked for visible ink; their measured bounds must agree within a three-pixel JPEG tolerance.
+- **Validation:** the prior user-reported test failures were addressed in Increment 5137. This new test and exact current revision have not been executed in this environment; focused/full tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5137 — correct PostScript concat operands in font regressions (2026-12-28)
 
 - Root cause of the reported failures: PostScript `concat` consumes one six-element matrix array. The VM and renderer regression programs supplied six separate numeric operands, so execution correctly returned a type error.
