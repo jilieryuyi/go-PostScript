@@ -30036,72 +30036,65 @@ func TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF(t *testing.T) {
 	}
 }
 func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
-	tests := []struct {
+	marks := []struct {
+		name string
+		glyph string
+		mark string
+	}{
+		{name: "acute", glyph: "uni0301", mark: "\u0301"},
+		{name: "diaeresis", glyph: "uni0308", mark: "\u0308"},
+		{name: "cedilla", glyph: "uni0327", mark: "\u0327"},
+	}
+	operators := []struct {
 		name string
 		show string
 		want []string
 	}{
-		{
-			name: "ashow",
-			show: "1 0 (ACB) ashow",
-			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 15.004000000 25.000000000)"},
-		},
-		{
-			name: "widthshow",
-			show: "1 0 67 (ACB) widthshow",
-			want: []string{" 5.000000000 25.000000000)", " 13.004000000 25.000000000)", " 14.004000000 25.000000000)"},
-		},
-		{
-			name: "xshow",
-			show: "(ACB) [1 2 3] xshow",
-			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"},
-		},
-		{
-			name: "yshow",
-			show: "(ACB) [1 2 3] yshow",
-			want: []string{" 5.000000000 25.000000000)", " 13.004000000 24.000000000)", " 13.004000000 22.000000000)"},
-		},
-		{
-			name: "xyshow",
-			show: "(ACB) [1 0 2 0 3 0] xyshow",
-			want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"},
-		},
+		{name: "ashow", show: "1 0 (ACB) ashow", want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 15.004000000 25.000000000)"}},
+		{name: "widthshow", show: "1 0 67 (ACB) widthshow", want: []string{" 5.000000000 25.000000000)", " 13.004000000 25.000000000)", " 14.004000000 25.000000000)"}},
+		{name: "xshow", show: "(ACB) [1 2 3] xshow", want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"}},
+		{name: "yshow", show: "(ACB) [1 2 3] yshow", want: []string{" 5.000000000 25.000000000)", " 13.004000000 24.000000000)", " 13.004000000 22.000000000)"}},
+		{name: "xyshow", show: "(ACB) [1 0 2 0 3 0] xyshow", want: []string{" 5.000000000 25.000000000)", " 14.004000000 25.000000000)", " 16.004000000 25.000000000)"}},
 	}
 
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n" +
-				"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop " +
-				"12 scalefont setfont 5 15 moveto " + test.show + "\n%%EOF\n")
-			var output bytes.Buffer
-			if _, err := RenderSVG(source, &output, Options{}); err != nil {
-				t.Fatalf("RenderSVG zero-advance glyph with %s: %v", test.name, err)
-			}
-			var document struct {
-				Group struct {
-					Text []struct {
-						Transform string `xml:"transform,attr"`
-						Content string `xml:",chardata"`
-					} `xml:"text"`
-				} `xml:"g"`
-			}
-			if err := xml.Unmarshal(output.Bytes(), &document); err != nil {
-				t.Fatalf("decode SVG for %s: %v", test.name, err)
-			}
-			if len(document.Group.Text) != 3 {
-				t.Fatalf("%s produced %d text operations; want A, combining mark, B: %s",
-					test.name, len(document.Group.Text), output.String())
-			}
-			wantText := []string{"A", "\u0301", "B"}
-			for i := range wantText {
-				if document.Group.Text[i].Content != wantText[i] {
-					t.Errorf("%s text operation %d = %q; want %q",
-						test.name, i, document.Group.Text[i].Content, wantText[i])
-				}
-				if !strings.Contains(document.Group.Text[i].Transform, test.want[i]) {
-					t.Errorf("%s text operation %d transform = %q; want origin containing %q",
-						test.name, i, document.Group.Text[i].Transform, test.want[i])
-				}
+	for _, mark := range marks {
+		t.Run(mark.name, func(t *testing.T) {
+			for _, operator := range operators {
+				t.Run(operator.name, func(t *testing.T) {
+					source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 40\n"+
+						"/Helvetica findfont dup /Encoding get dup 67 /%s put pop "+
+						"12 scalefont setfont 5 15 moveto %s\n%%%%EOF\n", mark.glyph, operator.show))
+					var output bytes.Buffer
+					if _, err := RenderSVG(source, &output, Options{}); err != nil {
+						t.Fatalf("RenderSVG zero-advance %s with %s: %v", mark.name, operator.name, err)
+					}
+					var document struct {
+						Group struct {
+							Text []struct {
+								Transform string `xml:"transform,attr"`
+								Content string `xml:",chardata"`
+							} `xml:"text"`
+						} `xml:"g"`
+					}
+					if err := xml.Unmarshal(output.Bytes(), &document); err != nil {
+						t.Fatalf("decode SVG for %s/%s: %v", mark.name, operator.name, err)
+					}
+					if len(document.Group.Text) != 3 {
+						t.Fatalf("%s/%s produced %d text operations; want A, combining mark, B: %s",
+							mark.name, operator.name, len(document.Group.Text), output.String())
+					}
+					wantText := []string{"A", mark.mark, "B"}
+					for i := range wantText {
+						if document.Group.Text[i].Content != wantText[i] {
+							t.Errorf("%s/%s text operation %d = %q; want %q",
+								mark.name, operator.name, i, document.Group.Text[i].Content, wantText[i])
+						}
+						if !strings.Contains(document.Group.Text[i].Transform, operator.want[i]) {
+							t.Errorf("%s/%s text operation %d transform = %q; want origin containing %q",
+								mark.name, operator.name, i, document.Group.Text[i].Transform, operator.want[i])
+						}
+					}
+				})
 			}
 		})
 	}
