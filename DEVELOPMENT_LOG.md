@@ -18381,3 +18381,10 @@ The initial inventory note overstated the object package production-file count. 
 - Followed up on the repeated `TestValidatePDFResourceObjectTypes` failure. The boundary is now checked at the exact end of the matched value, before trivia handling can affect the position.
 - Opening/closing braces are accepted only when followed by a valid next dictionary key, dictionary close, or end of the extracted fragment; arbitrary scalar content after a brace remains rejected.
 - Validation commands remain pending because this GitHub editing environment does not provide a Go runtime. No test pass is claimed.
+
+## 2026-12-27 — Increment 4844: reject empty keys after PDF braces
+
+- User confirmed `go test ./... -json -timeout=300s` passed on the preceding Increment 4843 HEAD.
+- Tightened the brace-delimited continuation path so a following slash must introduce a non-empty, validly escaped PDF name; dictionary close and end-of-fragment remain valid terminal boundaries.
+- Added negative regressions for bare slash keys after both opening and closing braces.
+- The new source and tests are committed, but this exact revision still needs focused and full Go test execution, gofmt, and vet. No pass is claimed for Increment 4844.
