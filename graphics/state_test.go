@@ -8393,3 +8393,85 @@ func TestGraphicsStateNestedRestoreDeepCopiesClipPathGeometry(t *testing.T) {
 	}
 }
 
+func TestRecordedOperationsRetainClipGeometryAfterLiveStateMutation(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := []ClipRegion{{
+		Rule: ClipEvenOdd,
+		Path: []Subpath{{
+			Points: []Point{{X: 1, Y: 1}, {X: 7, Y: 1}, {X: 7, Y: 7}},
+			Segments: []PathSegment{{
+				Command: PathSegmentCubic,
+				Control1: Point{X: 2, Y: 3},
+				Control2: Point{X: 4, Y: 5},
+				End: Point{X: 7, Y: 7},
+			}},
+			Closed: true,
+		}},
+	}}
+	state.clipPaths = cloneClipPaths(original)
+
+	font, err := NewFont("Courier", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(6, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(6, 6); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Fill(); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := len(state.TextOperations()); got != 1 {
+		t.Fatalf("text operation count = %d; want 1", got)
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("image operation count = %d; want 1", got)
+	}
+	if got := len(state.Operations()); got != 1 {
+		t.Fatalf("vector operation count = %d; want 1", got)
+	}
+
+	// Change all mutable levels in the live clip stack after all three
+	// operation kinds have captured their paint-time clipping geometry.
+	state.clipPaths[0].Rule = ClipNonZero
+	state.clipPaths[0].Path[0].Points[0].X = 101
+	state.clipPaths[0].Path[0].Segments[0].Control1.Y = 102
+	state.clipPaths[0].Path[0].Segments[0].Control2.X = 103
+	state.clipPaths[0].Path[0].Segments[0].End.Y = 104
+
+	assertOriginal := func(name string, paths []ClipRegion) {
+		t.Helper()
+		if !reflect.DeepEqual(paths, original) {
+			t.Errorf("%s captured clip = %#v; want immutable paint-time geometry %#v", name, paths, original)
+		}
+	}
+	assertOriginal("vector", state.Operations()[0].ClipPaths)
+	assertOriginal("text", state.TextOperations()[0].ClipPaths)
+	assertOriginal("image", state.ImageOperations()[0].ClipPaths)
+}
+
