@@ -11591,3 +11591,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Refined `extractPDFDictionary` array tracking to record the dictionary depth owning each open array. A nested dictionary can no longer close while an array opened within it remains unclosed; arrays opened by an enclosing dictionary remain valid across nested dictionary values.
 - Added a regression with an outer resource array containing a nested dictionary whose own array is left open at the dictionary close.
 - The user reports the full Go suite passed after Increment 4819. Increment 4820 has not yet been run locally.
+
+
+## Increment 4821 — strict hexadecimal strings in resource dictionaries
+
+- `extractPDFDictionary` now validates each hexadecimal string: only hexadecimal digits and PDF whitespace are accepted, a closing `>` is required, and a nested `<` cannot be silently consumed as string data.
+- Added regressions for an invalid hex digit and a missing hex-string terminator inside page `/Resources`.
+- The user reports the full Go suite passed after Increment 4820. This increment's changes have not yet been run locally.
