@@ -5653,3 +5653,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Covered uppercase A acute and lowercase e acute decomposed Unicode glyph names against explicit precomposed glyph advances.
 - The change is test-only; the existing Increment 4950 metric implementation is unchanged.
 - **Status: COMMITTED / VALIDATION PENDING.** A user-reported full-suite pass was received before this test addition and does not validate this commit. No Go execution is available through the connected GitHub editing interface.
+
+ 
+## Increment 4952 — SVG/PDF precomposed-base combining sequence
+
+- Added an end-to-end PS input regression for a custom Helvetica encoding using `uni00C10301`.
+- SVG must preserve the U+00C1 + U+0301 sequence; PDF must retain the source glyph name and complete ToUnicode sequence.
+- No production code changed; this is an integration-level regression for the AFM behavior covered by Increment 4950/4951.
+- **Status: COMMITTED / VALIDATION PENDING.** The user's latest full-suite pass preceded this addition.
