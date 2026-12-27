@@ -196,6 +196,8 @@ func TestGlyphNameUnicodeExtendedAdobeGlyphNames(t *testing.T) {
 		"Euro": '\u20ac',
 		"trademark": '\u2122',
 		"alpha": '\u03b1',
+		"Omicron": '\u039f',
+		"omicron": '\u03bf',
 		"Omega": '\u2126',
 		"notequal": '\u2260',
 		"Eacute.alt": '\u00c9',
