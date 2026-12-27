@@ -29498,18 +29498,18 @@ func TestBuildVectorPagesPDFSharesToUnicodeStreamsAcrossDistinctFonts(t *testing
 
 	// A shared stream must still occupy exactly one live xref slot, and all
 	// page/font references must resolve through the serialized object table.
-	start := bytes.LastIndex(pdf, []byte("startxref\\n"))
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
 	if start < 0 {
 		t.Fatal("shared-CMap PDF has no startxref marker")
 	}
 	var xrefOffset int
-	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\\n%d", &xrefOffset); err != nil {
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
 		t.Fatalf("parse shared-CMap PDF startxref: %v", err)
 	}
 	if xrefOffset <= 0 || xrefOffset >= len(pdf) {
 		t.Fatalf("shared-CMap PDF xref offset %d is out of range", xrefOffset)
 	}
-	xrefLines := strings.Split(string(pdf[xrefOffset:]), "\\n")
+	xrefLines := strings.Split(string(pdf[xrefOffset:]), "\n")
 	if len(xrefLines) < 4 || xrefLines[0] != "xref" {
 		t.Fatalf("shared-CMap PDF has malformed xref table: %q", xrefLines[:min(len(xrefLines), 4)])
 	}
