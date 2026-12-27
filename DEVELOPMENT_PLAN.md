@@ -1,3 +1,10 @@
+## Increment 5017 — make CMap entry discovery independent of line-ending spelling
+
+- [x] Remove the newline suffix from the test's `beginbfchar` search token. The test still independently checks the expected 100/100/56 block headers and validates all 256 source codes exactly once.
+- [x] Keep the production CMap serializer unchanged: its block header and entry formatting already emit the expected structure.
+- [ ] Re-run the focused full-byte-domain test and complete repository suite on this exact commit.
+- **Status: TEST LOCATOR HARDENED / EXACT-REVISION VALIDATION PENDING.** The reported failure was in test-side section discovery; Go execution is not available through the repository connector.
+
 ## Increment 5016 — fix CMap assertion and canonical StandardEncoding sharing
 
 - [x] Fix the full-byte-domain regression's entry-section search to look for an actual newline after `beginbfchar`, matching the CMap serializer output rather than a literal backslash-plus-`n`.
