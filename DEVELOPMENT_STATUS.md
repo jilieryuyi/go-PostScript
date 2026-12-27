@@ -5460,3 +5460,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Confirm the updated file no longer contains an unused import declaration.
 - [ ] Re-run `go test ./... -json -timeout=300s` on commit `881aeb2e` and inspect any subsequent compiler/test failures.
 - **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The user-provided failure was a compile-time unused-import error. No passing test result is claimed for the fixed revision.
+
+
+## Increment 4913 — validate selected-page Reader arguments before consuming input
+
+- [x] Parse PNG/JPEG/SVG page selectors before reading from the supplied Reader.
+- [x] Reject JPEG qualities outside 1–100 before reading.
+- [x] Reject nil PNG/JPEG page-delivery callbacks before reading, preserving the byte-slice APIs' validation precedence.
+- [x] Add a counting Reader regression covering invalid selectors, invalid JPEG quality, and nil callbacks; assert zero calls to `Read`.
+- [ ] Run gofmt, focused Reader tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the full suite passed on the pre-4913 main revision. That result does not validate these changes; the connected GitHub editing environment cannot execute Go tooling.
+- **Rationale:** Reader wrappers previously buffered the entire input before the byte-slice API rejected malformed selectors, invalid JPEG quality, or nil callbacks. Early validation avoids needless I/O and buffering, especially for large or slow sources, while retaining the same error types and precedence.
