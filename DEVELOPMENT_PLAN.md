@@ -922,7 +922,7 @@
 - [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
 - [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
 - [ ] Re-run the focused grayscale string-source, default-nearest-neighbor, and procedure-backed RGB interpolation regressions after correcting the PostScript ImageMatrix fixtures; then run `go test ./... -json -timeout=300s`.
-- **Status: FIXTURE CORRECTED / VALIDATION PENDING.** The reported transparent samples came from test matrices that incorrectly encoded the image-to-user scale. PostScript ImageMatrix maps user space to image space; the fixtures now use the corresponding inverse-scale coefficients. No pass is claimed until rerun.
+- **Status: FIXTURE CORRECTED / VALIDATION PENDING.** The previous coefficient-only correction did not resolve the transparent samples. The raster fixtures now use the canonical PostScript pattern: a page-space CTM scale/translation plus the standard ImageMatrix `[1 0 0 -1 0 1]`. No pass is claimed until rerun.
 - **Scope:** Covers grayscale string-backed raster interpolation and default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
 
 
@@ -941,7 +941,7 @@
 - [x] Render the same image with and without a 90-degree PostScript graphics-state rotation and compare decoded raster samples.
 - [x] Assert that rotation preserves the complete source color histogram while changing pixel placement, detecting clipped samples, unexpected resampling, or ignored CTM rotation.
 - [ ] Run `gofmt -w render/render_test.go`, the focused rotated-image regression, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMAGE MATRIX FIXTURE CORRECTED / VALIDATION PENDING.** The initial test matrix used image-to-user coefficients where the PostScript operator expects user-to-image coefficients. The fixture now uses `[1 0 0 -1 0 2]`; the corrected test has not yet been executed.
+- **Status: IMAGE MATRIX FIXTURE CORRECTED / VALIDATION PENDING.** The initial test matrix used image-to-user coefficients where the PostScript operator expects user-to-image coefficients. The test now uses the canonical unit-image matrix `[1 0 0 -1 0 2]` with the page CTM established by the render setup; the corrected test has not yet been executed.
 - **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
 
 ## Next priority — Increment 5084: shear and non-square rotated image placement
@@ -954,9 +954,16 @@
 
 ### Increment 5083 follow-up — correct PostScript ImageMatrix fixtures
 
-- [x] Correct the grayscale string-source interpolation fixture to map its 2×1 image into the intended translated 40×4 page-space rectangle.
-- [x] Correct the default-nearest-neighbor and procedure-backed RGB fixtures to map the 2×1 image across the intended 40×4 rectangle.
-- [x] Correct the 2×2 rotation fixture to use a user-space-to-image-space matrix consistent with PostScript image semantics.
-- [x] Trace the transparent output to the test fixtures: ImageMatrix maps user coordinates to image coordinates; the renderer inverts it to obtain image-to-device placement.
-- [ ] Re-run the four focused raster regressions and full `go test ./... -json -timeout=300s`.
-- **Status: FIXTURE CORRECTION COMMITTED / VALIDATION PENDING.** The reported full-suite failure is addressed at its source; no new test pass is claimed.
+- [x] Replace enlarged raw ImageMatrix coefficients in the grayscale and procedure-backed RGB fixtures with the canonical unit-image matrix `[1 0 0 -1 0 1]`.
+- [x] Express image enlargement and translation through PostScript `scale`/`translate` operators, matching conventional EPS image programs and avoiding ambiguous matrix arithmetic in test setup.
+- [x] Keep the pixel assertions inside the image's translated/scaled device-space bounds.
+- [ ] Re-run the focused string-gray and procedure-RGB raster regressions and full `go test ./... -json -timeout=300s`.
+- **Status: CANONICAL CTM FIXTURE COMMITTED / VALIDATION PENDING.** The earlier fixture correction was insufficient; no new test pass is claimed.
+
+### Increment 5083 follow-up — use canonical CTM-based raster fixtures
+
+- [x] Grayscale EPS fixture now uses `2 2 translate 20 4 scale` with the conventional `[1 0 0 -1 0 1]` ImageMatrix.
+- [x] Procedure-backed RGB EPS fixture now uses `20 4 scale` with the same conventional ImageMatrix.
+- [x] Default-nearest-neighbor grayscale fixture now uses CTM scaling instead of embedding the enlargement in ImageMatrix.
+- [ ] Validate the exact latest commit with the focused tests and full Go test suite.
+- **Status: FIXTURE REWORK COMMITTED / VALIDATION PENDING.** The previous direct-coefficient correction still produced transparent samples, so this revision uses the same ImageMatrix convention as the existing passing Level 2 EPS image tests and places scaling in the graphics CTM.
