@@ -1,3 +1,10 @@
+## Increment 4942 — combining-glyph fixture correction (2026-12-27)
+
+- Triaged the user's failing `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF`: the custom Encoding changed byte 66 (`B`) to `/uni0301`, while the input remained `(ABC)`. Therefore the expected third glyph was actually `C`; the reported SVG origin x=19.676 was consistent with the ordinary advance of that third source position, not a zero-width placement bug.
+- Fixed the fixture by mapping byte 67 (`C`) to `/uni0301` and changing the source string to `(ACB)`. The resulting decoded sequence is `A`, U+0301, `B`, and both the mark and following `B` begin at x=13.004.
+- Updated PDF Differences (`67 /uni0301`), source-byte emission order, ToUnicode mappings, and the `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` fixtures. The widthshow target is now byte 67 so its extra displacement is applied after the combining mark.
+- **Validation pending:** the reported full-suite failure was on the previous fixture. Focused and full Go tests must be rerun on this commit.
+
 ## Increment 4941 — spacing operators around zero-advance glyphs (2026-12-27)
 
 - Added `TestRenderZeroAdvanceUnicodeGlyphSpacingOperators`, covering `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a custom Helvetica Encoding mapping for U+0301 between ordinary `A` and `B` glyphs.
