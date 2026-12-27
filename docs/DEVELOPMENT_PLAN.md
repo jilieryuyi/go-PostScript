@@ -1,3 +1,11 @@
+## Increment 4875 — correct empty PDF extent sort test expectation (2026-12-27)
+
+- [x] Fix the empty-input table case to expect a non-nil zero-length result, matching the test's `make([]int, len(objects))` projection.
+- [x] Preserve the production sort behavior; the failure was caused by `reflect.DeepEqual` distinguishing nil and non-nil empty slices, not by incorrect sorting.
+- [ ] Re-run `TestSortPDFObjectExtentsContextOrdersOffsetsInPlace/empty`.
+- [ ] Re-run `go test ./... -json -timeout=300s` and `go vet ./...` on the repaired revision.
+- **Status: TEST EXPECTATION FIXED / VALIDATION PENDING.** The reported failure was reproduced from the supplied assertion and corrected; this environment cannot execute Go tests.
+
 ## Increment 4874 — reduce PDF resource extent index allocations (2026-12-27)
 
 - [x] Replace the per-object-number hash map in PDF resource validation with a dense direct-indexed extent slice, matching the xref table's 1..N object-number model.
