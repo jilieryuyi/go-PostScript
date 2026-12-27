@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4804: verify allocated ToUnicode payload identity
+
+- Strengthened PDF resource validation to compare each referenced ToUnicode stream's exact uncompressed payload with the CMap bytes allocated to that font during serialization.
+- The check runs after direct /Length and stream-boundary validation, and rejects same-length substitutions or cross-font CMap swaps.
+- Extended the resource-object regression fixture with a font-to-CMap reference and a same-length payload mutation; the test requires an allocation-mismatch diagnostic.
+- User confirmed the full Go test suite passed on the preceding revision. This increment remains pending focused and full test execution on its HEAD.
+
 ## 2026-12-27 — Increment 4803: cover embedded endstream tokens inside payloads
 
 - Added a PDF resource-object validation regression with an uncompressed page-content payload containing an embedded newline-delimited `endstream` token.
