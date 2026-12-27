@@ -1,3 +1,14 @@
+## Increment 4920 — remove duplicate PDF parser test declaration
+
+- [x] Reproduce the reported package compile failure by inspecting both test source files on `main`.
+- [x] Keep the more comprehensive table-driven `TestParsePDFReferenceIntegerToken` in `render/render_test.go`.
+- [x] Remove the duplicate declaration from `render/pdf_selection_test_helpers_test.go`; retain the unrelated selection helper and PDF object extent/reference tests.
+- [x] Verify by source inspection that exactly one declaration remains across the two files.
+- [x] Record the user's compiler report against parent HEAD `c0460e485e84c8ad784d14216494584691445984` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run 'TestParsePDFReferenceIntegerToken|TestPDFObjectExtents|TestValidatePDFObjectReferences' -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: COMPILE FIX COMMITTED / GO TEST EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands.
+- **Root cause:** The same top-level test function was declared in both `render/render_test.go` and `render/pdf_selection_test_helpers_test.go`, so Go rejected the render package during test compilation before executing any test cases.
+
 ## Increment 4919 — honor PDF delimiter grammar for braces
 
 - [x] Remove curly braces from both PDF content-token and indirect-reference scanner delimiter sets; PDF delimiters are parentheses, angle brackets, square brackets, slash, and percent.
