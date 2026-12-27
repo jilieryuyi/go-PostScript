@@ -1,3 +1,12 @@
+## Increment 5129 — ordered event snapshot isolation
+
+- [x] Exercise the existing image → text → vector merge path with unique shared sequence values.
+- [x] Mutate sequence fields in all three accessor-returned operation snapshots.
+- [x] Mutate the previously returned merged event stream, including its copied payload sequence fields.
+- [x] Verify a fresh merge retains the original strictly increasing sequence and image → text → vector ordering.
+- [ ] Run focused render tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5128 — mixed operation sequence and reset lifecycle
 
 - [x] Record vector, text, and image paints in one interleaved sequence and verify their shared monotonically increasing sequence numbers.
