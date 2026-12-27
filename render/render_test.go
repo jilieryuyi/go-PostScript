@@ -17182,6 +17182,59 @@ func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T)
 }
 
 
+func TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(2, 3, 4, 4))
+	pixels.SetRGBA(2, 3, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+	pixels.SetRGBA(3, 3, color.RGBA{R: 40, G: 50, B: 60, A: 128})
+
+	tests := []struct {
+		name string
+		resource pdfImageResource
+		colorSpace graphics.ImageColorSpace
+		interpolate bool
+		want bool
+	}{
+		{
+			name: "exact RGB samples and alpha",
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB},
+			colorSpace: graphics.ImageColorSpaceRGB,
+			want: true,
+		},
+		{
+			name: "same dimensions but different RGB samples",
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 61}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB},
+			colorSpace: graphics.ImageColorSpaceRGB,
+		},
+		{
+			name: "same samples but different interpolation",
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60}, Alpha: []byte{255, 128}, ColorSpace: graphics.ImageColorSpaceRGB, Interpolate: true},
+			colorSpace: graphics.ImageColorSpaceRGB,
+		},
+		{
+			name: "opaque resource rejects transparent source",
+			resource: pdfImageResource{Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60}, ColorSpace: graphics.ImageColorSpaceRGB},
+			colorSpace: graphics.ImageColorSpaceRGB,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := pdfImageResourceMatchesPixelsContext(context.Background(), test.resource, pixels, test.colorSpace, test.interpolate)
+			if err != nil {
+				t.Fatalf("pdfImageResourceMatchesPixelsContext error: %v", err)
+			}
+			if got != test.want {
+				t.Fatalf("resource match = %t, want %t", got, test.want)
+			}
+		})
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := pdfImageResourceMatchesPixelsContext(ctx, tests[0].resource, pixels, graphics.ImageColorSpaceRGB, false); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled pixel comparison error = %v, want context.Canceled", err)
+	}
+}
+
 func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(2, 3, 4, 5))
 	pixels.SetRGBA(2, 3, color.RGBA{R: 120, G: 60, B: 30, A: 255})
