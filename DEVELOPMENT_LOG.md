@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4883: arcto under rotated non-uniform CTM
+
+- Added a VM-level regression that executes `arcto` with translation, non-uniform scaling, and rotation active.
+- The test checks that the four returned tangent coordinates remain in user space and that the line endpoint and final cubic endpoint are transformed into device space by the active CTM.
+- This extends the prior translation-only CTM regression without changing the implementation.
+- Exact-revision focused/full Go tests and formatting checks remain pending; no pass is claimed.
+
 ## 2026-12-27 — Increment 4882: expand arcto corner-angle regressions
 
 - Extended the existing VM graphics-operator test table with acute and obtuse tangent-corner cases.
