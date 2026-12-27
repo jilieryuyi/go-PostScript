@@ -841,6 +841,11 @@ func svgFormatTextFloat(value float64) string {
 		return "0.000000000"
 	}
 	fixed := strconv.FormatFloat(value, 'f', 9, 64)
+	// Keep exact integral coefficients in the stable fixed-nine-decimal
+	// representation; compact only fractional coefficients.
+	if value == math.Trunc(value) {
+		return fixed
+	}
 	parsed, err := strconv.ParseFloat(fixed, 64)
 	tolerance := 1e-12 * math.Max(1, math.Abs(value))
 	if err == nil && math.Abs(parsed-value) <= tolerance {
