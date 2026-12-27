@@ -33773,6 +33773,74 @@ func TestPDFImageResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
 
 // TestPDFSoftMaskResourceObjectIndexRejectsInvalidAndNonmatchingEntries keeps
 // malformed canonical-index entries distinct from ordinary digest collisions.
+
+func TestPDFResourceIndexLookupsHonorPreCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	imageObjects := map[int]pdfImageResource{
+		1: {Width: 1, Height: 1, SoftMaskObjectNumber: 11},
+	}
+	image := pdfImageResource{Width: 2, Height: 1}
+	softMask := pdfSoftMaskReference{width: 1, height: 1, object: 11}
+
+	tests := []struct {
+		name string
+		lookup func() error
+	}{
+		{
+			name: "image object index with mismatched dimensions",
+			lookup: func() error {
+				_, _, err := findPDFImageResourceObjectContext(ctx, []int{1}, imageObjects, image)
+				return err
+			},
+		},
+		{
+			name: "soft mask object index with mismatched dimensions",
+			lookup: func() error {
+				_, _, err := findPDFSoftMaskResourceObjectContext(ctx, []int{1}, imageObjects, 2, 1, nil)
+				return err
+			},
+		},
+		{
+			name: "soft mask reference index with mismatched dimensions",
+			lookup: func() error {
+				_, _, err := findPDFSoftMaskResourceContext(ctx, []pdfSoftMaskReference{softMask}, 2, 1, nil)
+				return err
+			},
+		},
+		{
+			name: "empty image object index",
+			lookup: func() error {
+				_, _, err := findPDFImageResourceObjectContext(ctx, nil, imageObjects, image)
+				return err
+			},
+		},
+		{
+			name: "empty soft mask object index",
+			lookup: func() error {
+				_, _, err := findPDFSoftMaskResourceObjectContext(ctx, nil, imageObjects, 2, 1, nil)
+				return err
+			},
+		},
+		{
+			name: "empty soft mask reference index",
+			lookup: func() error {
+				_, _, err := findPDFSoftMaskResourceContext(ctx, nil, 2, 1, nil)
+				return err
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := test.lookup(); !errors.Is(err, context.Canceled) {
+				t.Fatalf("lookup error = %v, want context.Canceled", err)
+			}
+		})
+	}
+}
+
 func TestPDFSoftMaskResourceObjectIndexRejectsInvalidAndNonmatchingEntries(t *testing.T) {
 	objects := map[int]pdfImageResource{
 		21: {Width: 2, Height: 1, Alpha: []byte{10, 20}, SoftMaskObjectNumber: 31},
