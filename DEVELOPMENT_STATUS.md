@@ -5781,3 +5781,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Registered the VM `glyphshow` operator for name and literal-name operands. The operand is popped only after successful graphics execution.
 - Added tests for raster equivalence to `show`, preservation of the original font Encoding, glyph-name retention in display-list metadata, successful VM execution, and stack preservation on type errors.
 - Exact-revision formatting, focused tests, full suite, and vet remain pending; no result from the pre-4967 full-suite pass is attributed to these changes.
+
+
+## 2026-12-28 — Increment 4967 validation
+
+- The user reported `go test ./... -json -timeout=300s` passed on exact main revision `af328077ccac77cb2c22ab517f9ca275425fe648`, including `glyphshow` implementation and tests.
+- This result predates Increment 4968 and does not validate the new `charpath` implementation.
+
+## 2026-12-28 — Increment 4968: bounded PostScript `charpath`
+
+- Registered VM `charpath` with PostScript operand order `string bool`; it validates both operands and only consumes them after successful graphics execution.
+- Added `graphics.State.CharPath`. For the existing compact bitmap font repertoire, it converts lit 5x7 glyph cells into transformed, closed vector rectangles appended to the current path and advances the text position by the selected font's AFM metrics through the CTM.
+- The implementation is deliberately bounded: it is a vectorization of the renderer's approximate bitmap glyphs, not native Type 1 outlines. Unsupported glyph outlines (including unsupported faces and zero-advance marks) fail explicitly rather than fabricating geometry. The stroke flag is accepted but does not select Type 3-specific behavior because Type 3 char procedures are not implemented.
+- Added graphics regressions for contour generation, text advancement, and all-or-nothing rejection, plus VM tests for execution and operand preservation on type errors.
+- Exact-revision gofmt, focused tests, full suite, and vet remain pending; the user's full-suite result above applies to the parent revision only.
