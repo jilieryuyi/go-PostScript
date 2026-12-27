@@ -5250,7 +5250,17 @@
 - [x] Verify SVG retains `image-rendering="optimizeQuality"` while its embedded PNG still preserves each unassociated RGB and alpha sample exactly.
 - [x] Verify the PDF image resource and serialized image dictionary retain interpolation intent and the `/SMask` soft-mask reference.
 - [x] Verify serialized PDF RGB and soft-mask streams continue to match the source samples under the reflected/sheared image transform.
-- [ ] Run the focused partial-alpha affine regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
-- **Status: INTERPOLATED PARTIAL-ALPHA AFFINE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed on the revision containing the partial-alpha interpolation regression.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; PARTIAL-ALPHA AFFINE INTERPOLATION REGRESSION CLOSED.**
 - **Code:** `render/render_test.go`, `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`.
-- **Validation boundary:** The owner-reported full-suite pass applies to the prior grayscale JPEG nearest-neighbor revision, not this new interpolation-plus-soft-mask assertion.
+
+## Increment 5169 — isolate multi-page alpha image resources by interpolation intent
+
+- [x] Extend the multi-page RGB/Gray/alpha PDF resource regression with two otherwise identical partial-alpha RGB images whose `Interpolate` flags differ.
+- [x] Assert the images serialize as distinct image XObjects, preventing cross-page reuse from discarding the interpolation flag.
+- [x] Assert both image XObjects retain their own expected interpolation dictionary state.
+- [x] Assert identical alpha samples still share one soft-mask object across the two image XObjects.
+- [ ] Run the focused multi-page alpha resource regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: MULTI-PAGE INTERPOLATION / SOFT-MASK RESOURCE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
+- **Validation boundary:** The owner-reported full-suite pass applies to the prior partial-alpha affine interpolation revision, not this new resource-key regression.
