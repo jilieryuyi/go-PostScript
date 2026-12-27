@@ -1280,7 +1280,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// In particular, braces are recognized by this parser as token
 		// delimiters and must not be lost while skipping intervening trivia.
 		if lastValueEnd < len(body) && (body[lastValueEnd] == '{' || body[lastValueEnd] == '}') {
-			return true
+			afterBrace := skipPDFTrivia(body, lastValueEnd+1, len(body))
+			if afterBrace == len(body) ||
+				body[afterBrace] == '/' ||
+				(afterBrace+1 < len(body) && body[afterBrace] == '>' && body[afterBrace+1] == '>') {
+				return true
+			}
+			return false
 		}
 		// A scalar/name/reference value must end at the next dictionary key
 		// or the dictionary close. Without this boundary check, malformed
