@@ -692,7 +692,7 @@ func svgFormatFloatPrecision(value float64, precision int) string {
 		// while retaining genuinely distinct sub-precision source values.
 		magnitude := math.Abs(value)
 		ulp := math.Nextafter(magnitude, math.Inf(1)) - magnitude
-		if math.Abs(rounded-value) <= 4*ulp {
+		if math.Abs(rounded-value) <= 8*ulp {
 			return fixed
 		}
 	}
