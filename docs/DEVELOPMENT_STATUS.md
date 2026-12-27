@@ -11598,3 +11598,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `extractPDFDictionary` now validates each hexadecimal string: only hexadecimal digits and PDF whitespace are accepted, a closing `>` is required, and a nested `<` cannot be silently consumed as string data.
 - Added regressions for an invalid hex digit and a missing hex-string terminator inside page `/Resources`.
 - The user reports the full Go suite passed after Increment 4820. This increment's changes have not yet been run locally.
+
+
+## Increment 4822 — strict literal strings in resource dictionaries
+
+- `extractPDFDictionary` now explicitly requires every nested literal string to close, rejects a final backslash without an escaped byte, and consumes escaped CRLF line continuations together.
+- Added regressions for an unterminated literal string and a dangling final escape in page `/Resources`.
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4821. This increment has not been run locally.
