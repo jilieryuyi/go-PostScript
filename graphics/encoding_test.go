@@ -234,6 +234,14 @@ func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
 		if !ok || string(got) != want {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
 		}
+		if len([]rune(want)) == 1 {
+			single, singleOK := GlyphNameUnicode(name)
+			if !singleOK || single != []rune(want)[0] {
+				t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U, true", name, single, singleOK, []rune(want)[0])
+			}
+		} else if single, singleOK := GlyphNameUnicode(name); singleOK {
+			t.Errorf("GlyphNameUnicode(%q) = %U, unexpectedly accepted a multi-scalar sequence", name, single)
+		}
 	}
 	for _, name := range []string{"uD800", "uDFFF", "u110000", "uXYZ1", "u123"} {
 		if got, ok := GlyphNameUnicodeSequence(name); ok {
