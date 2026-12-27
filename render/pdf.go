@@ -6020,6 +6020,9 @@ func pdfFormatTextNumber(value float64) string {
 // should remain deterministic, while meaningful sub-micro values must not
 // be rounded away.
 func pdfFormatTextOriginNumber(value float64) string {
+	if value == 0 {
+		return "0"
+	}
 	fixed := fmt.Sprintf("%.6f", value)
 	if math.Abs(value) < 1e10 {
 		if rounded, err := strconv.ParseFloat(fixed, 64); err == nil {
