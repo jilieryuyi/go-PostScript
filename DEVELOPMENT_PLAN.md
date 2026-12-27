@@ -1,3 +1,11 @@
+## Increment 5016 — fix CMap assertion and canonical StandardEncoding sharing
+
+- [x] Fix the full-byte-domain regression's entry-section search to look for an actual newline after `beginbfchar`, matching the CMap serializer output rather than a literal backslash-plus-`n`.
+- [x] Canonicalize explicit StandardEncoding to the PDF default representation (`/Encoding /StandardEncoding`) before font sharing keys and canonical font objects are created.
+- [x] Strengthen the cross-page sharing regression to require the canonical StandardEncoding representation, so shared object metadata and serialized dictionary cannot diverge.
+- [ ] Run `TestPDFToUnicodeCMapSequencesCoversFullByteDomain`, `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related PDF font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: BOTH REPORTED FAILURE CAUSES PATCHED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub repository editing connection; the user's next local test run remains necessary.
+
 ## Increment 5015 — preserve canonical encoding metadata for shared PDF fonts
 
 - [x] Fix shared-font page references to carry encoding metadata from the one canonical serialized font object, while keeping each page's resource name local.
