@@ -27910,6 +27910,13 @@ func TestRenderSVGStreamsAndPropagatesWriterErrors(t *testing.T) {
 	if stringWriter.stringWrites == 0 || !strings.Contains(stringWriter.target.String(), "</svg>") {
 		t.Fatalf("RenderSVG() did not use io.StringWriter or produce a complete document: writes=%d", stringWriter.stringWrites)
 	}
+	partialString := &partialStringSVGWriter{target: &bytes.Buffer{}, maxChunk: 7}
+	if _, err := RenderSVG(data, partialString, Options{MaxOutputBytes: int64(got.Len())}); err != nil {
+		t.Fatalf("RenderSVG() partial StringWriter at exact output budget = %v; want success", err)
+	}
+	if !bytes.Equal(partialString.target.Bytes(), got.Bytes()) {
+		t.Fatal("RenderSVG() partial StringWriter changed SVG bytes when output budget exactly matched")
+	}
 }
 type failingSVGWriter struct { err error }
 func (w failingSVGWriter) Write([]byte) (int, error) { return 0, w.err }
@@ -27924,6 +27931,18 @@ func (w *observedSVGStringWriter) WriteString(value string) (int, error) {
 	w.stringWrites++
 	return w.target.WriteString(value)
 }
+type partialStringSVGWriter struct {
+	target *bytes.Buffer
+	maxChunk int
+}
+func (w *partialStringSVGWriter) Write(data []byte) (int, error) {
+	return w.target.Write(data)
+}
+func (w *partialStringSVGWriter) WriteString(value string) (int, error) {
+	if len(value) > w.maxChunk { value = value[:w.maxChunk] }
+	return w.target.WriteString(value)
+}
+
 type partialSVGWriter struct { target *bytes.Buffer }
 func (w partialSVGWriter) Write(data []byte) (int, error) {
 	if len(data) > 7 { data = data[:7] }
