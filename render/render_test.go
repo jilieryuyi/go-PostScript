@@ -28352,6 +28352,52 @@ func TestSVGImageClipPathContextStopsDuringLargeGeometryCopy(t *testing.T) {
 	}
 }
 
+func TestSVGContextWriterRejectsInvalidByteCounts(t *testing.T) {
+	tests := []struct {
+		name string
+		writeString bool
+		written int
+		wantWritten int
+	}{
+		{name: "negative count", written: -1, wantWritten: 0},
+		{name: "oversized count", written: 5, wantWritten: 0},
+		{name: "short count without error", written: 1, wantWritten: 1},
+		{name: "string writer negative count", writeString: true, written: -1, wantWritten: 0},
+		{name: "string writer oversized count", writeString: true, written: 5, wantWritten: 0},
+		{name: "string writer short count without error", writeString: true, written: 1, wantWritten: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			destination := svgInvalidCountWriter{written: tt.written}
+			writer := svgContextWriter{ctx: context.Background(), writer: destination}
+			var n int
+			var err error
+			if tt.writeString {
+				n, err = writer.WriteString("test")
+			} else {
+				n, err = writer.Write([]byte("test"))
+			}
+			if n != tt.wantWritten {
+				t.Fatalf("write count = %d; want %d", n, tt.wantWritten)
+			}
+			if !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("write error = %v; want %v", err, io.ErrShortWrite)
+			}
+		})
+	}
+}
+
+type svgInvalidCountWriter struct {
+	written int
+}
+
+func (writer svgInvalidCountWriter) Write(data []byte) (int, error) {
+	return writer.written, nil
+}
+
+func (writer svgInvalidCountWriter) WriteString(value string) (int, error) {
+	return writer.written, nil
+}
 func TestSVGPNGDataURIContextStopsAfterFinalBase64Flush(t *testing.T) {
 	pixels := image.NewNRGBA(image.Rect(0, 0, 1, 1))
 	pixels.SetNRGBA(0, 0, color.NRGBA{R: 73, G: 121, B: 207, A: 139})
