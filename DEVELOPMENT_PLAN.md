@@ -1,11 +1,19 @@
+## Increment 5102 — benchmark raster PDF soft-mask reuse
+
+- [x] Add a focused benchmark comparing distinct RGB pages that share one alpha plane with pages that require distinct soft masks.
+- [x] Report allocations and processed pixel throughput so future serializer changes can be compared on identical page dimensions.
+- [ ] Run benchmark with `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measurements.
+- [ ] Run full `go test ./... -json -timeout=300s` after this benchmark change.
+- **Status: IMPLEMENTED / BENCHMARK AND EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5101 — avoid transient duplicate alpha-plane allocations in raster PDF reuse
 
 - [x] Add a Context-aware RGB-only sample conversion path for canonical raster PDF image payloads.
 - [x] When a distinct RGB image reuses an existing soft-mask object, reuse the canonical alpha slice and convert only its RGB samples; do not allocate and discard another full alpha plane.
 - [x] Preserve the existing full RGB/alpha conversion path for first-use masks and opaque images.
 - [x] Add focused tests for premultiplied RGB normalization, omission of the alpha plane, invalid input, and pre-canceled contexts.
-- [ ] Run focused PDF raster resource tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Owner reports `go test ./... -json -timeout=300s` passes after this increment's changes.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5100 — reuse canonical raster PDF validation payloads
 
