@@ -1,3 +1,10 @@
+## Increment 5132 — makefont to setfont/show integration (2026-12-28)
+
+- Added a full interpreter regression executing `findfont → makefont → setfont → moveto → show`.
+- Verified that the selected font and recorded text operation retain the expected nonuniform scale/shear matrix, font identity, and text payload.
+- **Validation:** this exact revision has not been executed in the current environment; focused/full Go tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5131 — makefont source-font immutability (2026-12-28)
 
 - Added a PostScript-level regression that retains the original font dictionary while creating a transformed copy, then reads both FontMatrix values.
