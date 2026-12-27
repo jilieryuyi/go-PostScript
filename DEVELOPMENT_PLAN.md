@@ -1,3 +1,16 @@
+## Increment 4928 — scope ZapfDingbats Unicode mappings to the source font
+
+- [x] Remove ITC Zapf Dingbats mappings from the generic glyph-name resolver.
+- [x] Add font-aware scalar and sequence APIs; consult the Dingbats list only when the PostScript font name is exactly `ZapfDingbats`, including composite glyph-name components.
+- [x] Update SVG text conversion to resolve each glyph with its source font identity.
+- [x] Update PDF ToUnicode generation and resource validation to use the resolved base-font identity.
+- [x] Add graphics regressions proving `a1` maps to U+2701 for ZapfDingbats but remains unmapped for Helvetica, Times-Roman, and custom fonts.
+- [x] Add an EPS regression using a Helvetica Encoding Differences entry named `a1`, ensuring it does not acquire a ZapfDingbats Unicode mapping in SVG or PDF.
+- [ ] Run `gofmt`, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go execution environment is exposed by the connected GitHub editing interface; no test or formatting pass is claimed.
+- **Rationale:** Adobe's glyph-list specification applies the ITC Zapf Dingbats list only when the source PostScript font is ZapfDingbats. A global `a1` mapping can silently corrupt extraction for unrelated fonts that reuse the same glyph name.
+- **Scope:** This corrects Unicode extraction and vector serialization; it does not embed the font program or guarantee faithful rasterization.
+
 ## Increment 4927 — Adobe ZapfDingbats Unicode glyph extraction
 
 - [x] Add the Adobe ITC Zapf Dingbats Glyph List v2.0 glyph-name-to-Unicode mappings to the shared resolver.
