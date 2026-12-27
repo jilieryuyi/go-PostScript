@@ -242,7 +242,8 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 
 	pdf, err := buildVectorPagesPDFContext(options.Context, pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil { return info, err }
-	if _, err := io.Copy(pdfContextWriter{ctx: options.Context, writer: writer}, bytes.NewReader(pdf)); err != nil {
+	if err := checkOutputBudget(options, new(int64), len(pdf)); err != nil { return info, err }
+	if _, err := io.Copy(pdfContextWriter{ctx: options.Context, writer: &outputBudgetWriter{writer: writer, limit: outputLimit(options)}}, bytes.NewReader(pdf)); err != nil {
 		return info, fmt.Errorf("render: write PDF: %w", err)
 	}
 	if err := renderContextError(options); err != nil {
