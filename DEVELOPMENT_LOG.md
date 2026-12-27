@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4811: scope-check PDF resource values
+
+- Extended dictionary-scope validation beyond object `/Type` values to PDF image and soft-mask dimensions, color space, bit depth, compression filter, SMask/ToUnicode references, and ExtGState opacity values.
+- Added regression coverage ensuring nested image metadata cannot satisfy the required top-level image dimensions.
+- Removed obsolete token-only reference variables and retained diagnostics based on the scope-aware validation result.
+- **Validation pending:** no local Go runtime is available in this session; no gofmt, tests, or vet result is claimed.
+
 ## 2026-12-27 — Increment 4810: enforce PDF dictionary-scope type validation
 
 - Fixed structural validation so PDF object type checks resolve the immediate value of the unique top-level `/Type` key, not a matching token in nested metadata.
