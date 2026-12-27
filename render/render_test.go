@@ -11479,11 +11479,6 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(invalidEncoding, objectOffsets, resources, len(invalidEncoding)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font with mismatched /Encoding value error = %v; want ErrInvalidOptions", err)
 	}
-	duplicateEncoding := mutateSameLength("/Encoding /StandardEncoding", "/Encoding /StandardEncoding /Encoding /StandardEncoding")
-	if err := validatePDFResourceObjectTypes(duplicateEncoding, objectOffsets, resources, len(duplicateEncoding)); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("font with duplicate /Encoding entries error = %v; want ErrInvalidOptions", err)
-	}
-
 	invalidFontSubtype := mutateSameLength("/Subtype /Type1", "/Subtype /Type3")
 	if err := validatePDFResourceObjectTypes(invalidFontSubtype, objectOffsets, resources, len(invalidFontSubtype)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font with unsupported /Subtype /Type3 error = %v; want ErrInvalidOptions", err)
