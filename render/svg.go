@@ -529,6 +529,8 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
             }
             clipAttribute := ""
             if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
+            interpolateAttribute := ""
+            if operation.Interpolate { interpolateAttribute = " image-rendering=\"optimizeQuality\"" }
 			matrix := operation.Matrix
 			fmt.Fprintf(output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%s %s %s %s %s %s)\" ",
 				operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
@@ -536,7 +538,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 			if err := writeSVGPNGDataURIContext(svgWriterContext(output), output, operation.Pixels); err != nil {
 				return err
 			}
-			fmt.Fprintf(output, "%s/>\n", clipAttribute)
+			fmt.Fprintf(output, "%s%s/>\n", clipAttribute, interpolateAttribute)
             continue
         }
 		if event.text != nil {
