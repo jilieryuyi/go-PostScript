@@ -12943,3 +12943,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; this GitHub editing environment does not execute Go commands.
 - **Rationale:** A generated PDF dictionary must not contain conflicting duplicate structural keys. Checking only that one matching value exists can accept ambiguous image dimensions, color spaces, sample depths, or filter declarations.
+
+## Increment 4919 — reject unreferenced image soft masks (2026-12-27)
+
+- [x] When canonical image resources have no alpha samples and no soft-mask object, reject any top-level /SMask entry in the serialized image dictionary.
+- [x] Preserve the valid opaque-image case when both alpha data and the serialized /SMask reference are absent.
+- [x] Add regression coverage for both the valid opaque case and an unexpected soft-mask reference.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
+- **Rationale:** Resource validation must be bidirectional. Requiring a mask when alpha exists is insufficient if an opaque canonical image can still carry an untracked transparency reference.
