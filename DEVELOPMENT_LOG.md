@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4813: prevent synthetic PDF references across syntax objects
+
+- Hardened `validatePDFObjectReferencesWithExtents`: the three-token rolling window is now cleared at PDF name objects, literal/hex strings, dictionary delimiters, and container boundaries. Whitespace/comments remain valid separators between the three operands of an indirect reference.
+- Added negative-regression fixtures where a nonexistent object number followed by a name or literal string and then `0 R` previously could be misread as an indirect reference. Corrected and verified the fixture offsets from the serialized byte positions.
+- User confirmed the full test suite passed on the parent revision. The current increment has not been run locally; gofmt, focused reference tests, full suite, and vet remain pending.
+
 ## 2026-12-27 — Increment 4812: bind PDF field extraction to top-level keys
 
 - Added a reusable top-level dictionary-key locator and applied it to page-tree /Kids, page-tree /Count, and page /Resources extraction. This closes the gap where top-level uniqueness was checked but a later first textual token lookup could still select a nested decoy.
