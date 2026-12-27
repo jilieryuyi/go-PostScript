@@ -1,3 +1,10 @@
+## Increment 4811 — validate PDF resource values at their own dictionary scope (2026-12-27)
+
+- Extended `pdfDictionaryEntryMatches` use to image/soft-mask dimensions, color space, bit depth, filters, SMask references, ToUnicode references, and ExtGState alpha values.
+- Added a nested image metadata decoy regression: nested expected dimensions must not hide an incorrect top-level image width.
+- Removed stale token-presence diagnostics after switching reference checks to scope-aware matching.
+- **Validation pending:** formatting, focused tests, full suite, and vet remain unexecuted in this GitHub-only editing environment.
+
 ## Increment 4810 — PDF object type validation respects dictionary scope (2026-12-27)
 
 - Added `pdfDictionaryEntryMatches` to bind expected values to unique top-level dictionary keys instead of accepting matching tokens anywhere in an object body.
