@@ -11475,6 +11475,33 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated
 	}
+	customEncoding := [256]string{}
+	for code := range customEncoding {
+		customEncoding[code] = standardEncodingNameAt(code)
+	}
+	customEncoding[65] = "A.alt"
+	customEncodingBody := "<< /Type /Encoding /BaseEncoding /StandardEncoding /Differences " + pdfDifferences(customEncoding) + " >>"
+	customEncodingPDF := bytes.Replace(output.Bytes(), []byte("/Encoding /StandardEncoding"), []byte("/Encoding "+customEncodingBody), 1)
+	if bytes.Equal(customEncodingPDF, output.Bytes()) {
+		t.Fatal("custom font encoding fixture did not replace the standard encoding")
+	}
+	customEncodingOffsets := append([]int(nil), objectOffsets...)
+	customEncodingDelta := len(customEncodingPDF) - output.Len()
+	for number := 6; number < len(customEncodingOffsets); number++ {
+		customEncodingOffsets[number] += customEncodingDelta
+	}
+	customEncodingResources := append([]pdfVectorPageResources(nil), resources...)
+	customEncodingResources[0].fonts = append([]pdfFontReference(nil), resources[0].fonts...)
+	customEncodingResources[0].fonts[0].encoding = customEncoding
+	customEncodingResources[0].fonts[0].encodingSet = true
+	if err := validatePDFResourceObjectTypes(customEncodingPDF, customEncodingOffsets, customEncodingResources, len(customEncodingPDF)); err != nil {
+		t.Fatalf("font with matching custom /Encoding dictionary was rejected: %v", err)
+	}
+	mismatchedCustomEncodingPDF := bytes.Replace(customEncodingPDF, []byte("/A.alt"), []byte("/B.alt"), 1)
+	if err := validatePDFResourceObjectTypes(mismatchedCustomEncodingPDF, customEncodingOffsets, customEncodingResources, len(mismatchedCustomEncodingPDF)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font with mismatched custom /Encoding /Differences error = %v; want ErrInvalidOptions", err)
+	}
+
 	invalidEncoding := mutateSameLength("/Encoding /StandardEncoding", "/Encoding /MacRomanEncoding")
 	if err := validatePDFResourceObjectTypes(invalidEncoding, objectOffsets, resources, len(invalidEncoding)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font with mismatched /Encoding value error = %v; want ErrInvalidOptions", err)
