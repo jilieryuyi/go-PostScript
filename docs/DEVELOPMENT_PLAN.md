@@ -1,3 +1,14 @@
+## Increment 4925 — validate inline-image dictionary strings
+
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report for parent revision `60895173fa3cf731c6d717abb890e9ce13bd07bc` (2026-12-27); this is a baseline only.
+- [x] Make inline-image dictionary literal-string scanning reject dangling escapes and unterminated nested strings, while consuming escaped CRLF as one continuation.
+- [x] Validate hexadecimal strings in inline-image dictionaries; reject invalid bytes, nested openers, and missing terminators.
+- [x] Preserve periodic context cancellation checks in the updated scans.
+- [x] Add focused context-aware tokenizer regression tests and assert malformed dictionaries expose no executable tokens.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The reported full-suite pass predates these changes.
+- **Rationale:** Inline-image dictionaries have their own scanner because they are not enclosed by `<< >>`. Its prior string branches silently skipped unterminated strings and accepted invalid hexadecimal data, bypassing the strict composite scanner added in Increment 4924.
+
 ## Increment 4924 — fail closed on malformed nested PDF composites
 
 - [x] Record the user's `go test ./... -json -timeout=300s` pass report for the prior `main` revision `046c1f5b5c0d0e65b5a8876f95d3df4aae14c344` (2026-12-27). This is a baseline and does not validate the current increment.
