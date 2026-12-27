@@ -2,8 +2,8 @@
 
 - [x] Add an end-to-end PostScript fixture using `setcmykcolor` and `rectfill`.
 - [x] Assert identical quantized RGB output in PNG pixels, SVG fill attributes, and PDF vector color operators.
-- [ ] Run focused render tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5116 — verify CMYK setter/query quantization
 
