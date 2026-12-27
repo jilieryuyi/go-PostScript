@@ -10362,8 +10362,10 @@ func TestRenderBackendsHandleUnknownGlyphNamesWithoutInventingUnicode(t *testing
 	}
 
 	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, Options{}); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("RenderSVG error = %v; want ErrInvalidOptions for an undecodable glyph", err)
+	if _, err := RenderSVG(source, &svgOutput, Options{}); !errors.Is(err, ErrUnsupportedGlyph) {
+		t.Fatalf("RenderSVG error = %v; want ErrUnsupportedGlyph for an undecodable glyph", err)
+	} else if !strings.Contains(err.Error(), "Helvetica") || !strings.Contains(err.Error(), "customGlyphWithoutUnicode") {
+		t.Fatalf("RenderSVG error lacks font/glyph context: %v", err)
 	}
 }
 func TestRenderPDFPreservesNotdefEncodingWithoutInventingUnicode(t *testing.T) {
