@@ -52,6 +52,37 @@ func (writer *svgOutputBudgetWriter) Write(data []byte) (int, error) {
 	return n, err
 }
 
+
+func (writer *svgOutputBudgetWriter) WriteString(value string) (int, error) {
+	if writer == nil || writer.writer == nil {
+		return 0, ErrInvalidOptions
+	}
+	if writer.err != nil {
+		return 0, writer.err
+	}
+	if int64(len(value)) > writer.limit-writer.written {
+		writer.err = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, writer.limit)
+		return 0, writer.err
+	}
+	var n int
+	var err error
+	if stringWriter, ok := writer.writer.(io.StringWriter); ok {
+		n, err = stringWriter.WriteString(value)
+	} else {
+		n, err = writer.writer.Write([]byte(value))
+	}
+	if n < 0 || n > len(value) {
+		writer.err = fmt.Errorf("render: invalid output writer count %d for %d-byte string write", n, len(value))
+		return 0, writer.err
+	}
+	writer.written += int64(n)
+	if err != nil {
+		writer.err = err
+	}
+	// Preserve partial progress for svgOutputWriter's retry loop.
+	return n, err
+}
+
 type svgContextWriter struct {
 	ctx    context.Context
 	writer io.Writer
