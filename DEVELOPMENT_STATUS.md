@@ -6159,3 +6159,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 
 - Follow-up hardening: nil-safe payload access preserves the no-ToUnicode font path and has dedicated regression coverage.
+
+
+## 2026-12-28 — Increment 5066: compact PDF image resource indexes
+
+- The user's full-suite pass report applies to baseline HEAD `8b3c67c3e79d5031d7158dea7711bf5ec51008eb`.
+- PDF image digest buckets and collision chains now retain integer object references rather than duplicate `pdfImageResource` values (and their RGB/gray/alpha slice headers).
+- Soft-mask digest buckets and collision chains now retain canonical image object numbers; mask payload comparisons resolve through `imageObjects`.
+- Exact byte comparisons, digest-collision handling, and context cancellation checks remain in the lookup path. Regression tests cover successful collision lookup and missing canonical-object detection.
+- Exact-revision validation for Increment 5066 is pending.

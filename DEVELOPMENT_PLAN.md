@@ -757,3 +757,13 @@
 - [x] Add a regression test that serialized font objects share the canonical holder.
 - [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5066 — compact PDF image and soft-mask indexes
+
+- [x] Store canonical image object numbers in digest buckets and collision chains instead of repeated full image-resource structs.
+- [x] Store canonical image object numbers in soft-mask buckets and resolve alpha payloads through the canonical image-object table.
+- [x] Preserve context-aware exact-byte collision checks and fail explicitly on stale index references.
+- [x] Add regression tests for image and soft-mask object-number collision lookup.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**

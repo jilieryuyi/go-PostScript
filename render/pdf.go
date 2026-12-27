@@ -4598,7 +4598,6 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 					maskDigest := pdfImageResourceDigestParts(
 						image.Width, image.Height, true, sha256.Sum256(nil), alphaDigest,
 					)
-					maskReference := pdfSoftMaskReference{width: image.Width, height: image.Height, alpha: image.Alpha}
 					maskShared := false
 					if candidateImageObject, ok := sharedSoftMasks[maskDigest]; ok {
 						candidate, exists := imageObjects[candidateImageObject]
