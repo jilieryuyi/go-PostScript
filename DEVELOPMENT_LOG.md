@@ -18764,3 +18764,11 @@ The initial inventory note overstated the object package production-file count. 
 - The EPS/PS input encodes Helvetica glyph `uni00C10301` and exercises both SVG and PDF conversion.
 - SVG is checked for the ordered U+00C1 U+0301 text sequence; PDF is checked for its glyph-name Difference and UTF-16BE ToUnicode mapping.
 - The user subsequently reported `go test ./... -json -timeout=300s` passed with this regression present. This is user-reported full-suite validation; `go vet ./...` remains unreported.
+
+ 
+## 2026-12-27 — Increment 4953: lowercase decomposed Latin glyphs in vector output
+
+- Expanded `TestRenderPrecomposedLatinBaseCombiningGlyphSequenceAcrossSVGAndPDF` into table-driven uppercase A acute and lowercase e acute cases.
+- Both cases exercise a real PostScript Helvetica Encoding override and assert SVG text plus PDF Differences/ToUnicode output.
+- This is test-only coverage in the existing integration test file; no production code changed.
+- The user-reported full-suite pass applies to Increment 4952, before this lowercase case was added. Validation of Increment 4953 remains pending.
