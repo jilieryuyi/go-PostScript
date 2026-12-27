@@ -18825,3 +18825,9 @@ The initial inventory note overstated the object package production-file count. 
 - Follow-up analysis of the repeated EPS-level failures found that standalone mark placement should not infer its anchor by subtracting a font-space advance from a later device-space cursor. `Show` now records the previous advancing glyph's device-space origin while validating the run and passes that origin directly to the raster overlay helper.
 - The raster helper still receives the previous glyph's AFM width for its cell geometry. This separates device-space placement from font-space dimensions and also provides a stable anchor for multiple consecutive marks.
 - The render-level failure report has not yet been re-run against this exact revision. No test success is claimed.
+
+## 2026-12-28 — Increment 4962: standalone mark row mapping
+
+- The follow-up failure showed that the standalone overlay must not reuse the composed-glyph six-row mapping. Composed glyphs compress their base body to reserve accent space, while a standalone combining mark is itself the entire seven-row bitmap.
+- Changed the standalone overlay to map font-space Y directly to all seven mask rows. This makes single-row top accents address row zero directly and preserves the bottom rows for cedilla/ogonek. The regular composed glyph renderer was not changed.
+- Formatting, focused graphics/render regressions, full test suite, and vet remain pending; no successful run is asserted.
