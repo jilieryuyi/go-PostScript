@@ -33480,6 +33480,74 @@ dup /Interpolate true put image
 	}
 }
 
+
+
+// TestRenderInterpolatedStringGrayImageAcrossRasterBackends verifies that
+// ImageType 1 interpolation is applied to a string-backed DeviceGray source.
+// The translated, enlarged image makes the midpoint sample observable in
+// both PNG and JPEG instead of merely checking successful encoding.
+func TestRenderInterpolatedStringGrayImageAcrossRasterBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 44 8
+9 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 2 6] put
+dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put
+dup /Interpolate true put image
+%%EOF
+`)
+	options := Options{Width: 44, Height: 8}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG interpolated string-backed grayscale image: %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode interpolated grayscale PNG: %v", err)
+	}
+	pngMiddle := color.RGBAModel.Convert(decodedPNG.At(21, 4)).(color.RGBA)
+	if pngMiddle.R < 80 || pngMiddle.R > 180 || pngMiddle.G != pngMiddle.R || pngMiddle.B != pngMiddle.R {
+		t.Fatalf("PNG grayscale midpoint = %+v; want an interpolated neutral gray", pngMiddle)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, options); err != nil {
+		t.Fatalf("RenderJPEG interpolated string-backed grayscale image: %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode interpolated grayscale JPEG: %v", err)
+	}
+	jpegMiddle := color.RGBAModel.Convert(decodedJPEG.At(21, 4)).(color.RGBA)
+	if jpegMiddle.R < 65 || jpegMiddle.R > 190 || jpegMiddle.G != jpegMiddle.R || jpegMiddle.B != jpegMiddle.R {
+		t.Fatalf("JPEG grayscale midpoint = %+v; want an interpolated neutral gray", jpegMiddle)
+	}
+}
+
+// TestNonInterpolatedStringGrayImageRemainsNearestNeighbor verifies that the
+// PostScript default Interpolate=false does not accidentally enable smoothing.
+func TestNonInterpolatedStringGrayImageRemainsNearestNeighbor(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 40 4
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 0 4] put
+dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put image
+%%EOF
+`)
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{Width: 40, Height: 4}); err != nil {
+		t.Fatalf("RenderPNG default-nearest-neighbor image: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode default-nearest-neighbor PNG: %v", err)
+	}
+	middle := color.RGBAModel.Convert(decoded.At(19, 2)).(color.RGBA)
+	if middle.R != 0 && middle.R != 255 {
+		t.Fatalf("non-interpolated midpoint = %+v; want an unsmoothed source sample", middle)
+	}
+}
+
 // TestRenderInterpolatedProcedureRGBImageAcrossBackends verifies that the
 // ImageType 1 Interpolate flag survives a procedure-backed RGB source and an
 // affine enlargement in all four output backends. The raster assertions check
