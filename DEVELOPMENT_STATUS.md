@@ -5417,3 +5417,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Use a distinct boolean for the numeric conversion result.
 - [ ] Run the focused arcto regression and `go test ./... -json -timeout=300s` on this exact HEAD.
 - **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 4909 — reader-based PS/EPS conversion API
+
+- [x] Add reader-based counterparts for single-page rendering, multi-page raster rendering, PNG, JPEG, SVG, and PDF output while reusing the existing byte-slice pipeline.
+- [x] Add chunked input consumption with context checks between reads and a configurable `Options.MaxInputBytes` limit; preserve the zero-value unlimited behavior for compatibility.
+- [x] Add regressions for exact/over-limit input, invalid limits, read failures, no-progress readers, pre-canceled contexts, and byte-slice/reader output equivalence.
+- [x] Document buffering behavior and the limitation that context cancellation cannot interrupt a blocked underlying `Read`.
+- [ ] Run gofmt, focused reader API tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; no test or formatting pass is claimed.
+- **Rationale:** The existing conversion entry points required callers to provide the entire PS/EPS source as a byte slice. Reader wrappers make the same conversion pipeline usable with streamed inputs while allowing callers to enforce a source-size ceiling without duplicating the interpreter or backend logic.
