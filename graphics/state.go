@@ -1318,6 +1318,76 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	return nil
 }
 
+// AWidthShow paints a text run with a uniform displacement after every
+// character and an additional displacement after each occurrence of the
+// selected single-byte character code. Glyphs are recorded independently so
+// raster, SVG, and PDF backends share the same exact character origins.
+func (s *State) AWidthShow(data []byte, wx, wy float64, character byte, ax, ay float64) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !s.hasTextPosition {
+		return ErrNoCurrentPoint
+	}
+	if s.font.Name == "" {
+		return ErrUnsupportedFontMetrics
+	}
+	if _, supported := Core14BaseFont(s.font.Name); !supported {
+		return ErrUnsupportedFontMetrics
+	}
+	if !finite(wx, wy, ax, ay) {
+		return ErrInvalidNumber
+	}
+	uniform := Point{
+		X: s.ctm.A*ax + s.ctm.C*ay,
+		Y: s.ctm.B*ax + s.ctm.D*ay,
+	}
+	selected := Point{
+		X: s.ctm.A*wx + s.ctm.C*wy,
+		Y: s.ctm.B*wx + s.ctm.D*wy,
+	}
+	if !finite(uniform.X, uniform.Y, selected.X, selected.Y) {
+		return ErrInvalidNumber
+	}
+	// Validate all glyphs and cumulative positions before painting. This keeps
+	// invalid encodings and numeric overflow from partially changing the page.
+	position := s.textPosition
+	for _, code := range data {
+		if _, hasGlyph := s.font.GlyphName(code); !hasGlyph {
+			return ErrUnsupportedFontMetrics
+		}
+		advance, err := s.font.StringWidth([]byte{code})
+		if err != nil {
+			return err
+		}
+		deviceAdvance := Point{
+			X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
+			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
+		}
+		position.X += deviceAdvance.X + uniform.X
+		position.Y += deviceAdvance.Y + uniform.Y
+		if code == character {
+			position.X += selected.X
+			position.Y += selected.Y
+		}
+		if !finite(deviceAdvance.X, deviceAdvance.Y, position.X, position.Y) {
+			return ErrInvalidNumber
+		}
+	}
+	for _, code := range data {
+		if err := s.Show([]byte{code}); err != nil {
+			return err
+		}
+		s.textPosition.X += uniform.X
+		s.textPosition.Y += uniform.Y
+		if code == character {
+			s.textPosition.X += selected.X
+			s.textPosition.Y += selected.Y
+		}
+	}
+	return nil
+}
+
 // WidthShow paints a text run and adds the supplied user-space displacement
 // after every occurrence of the selected single-byte character code.
 func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
