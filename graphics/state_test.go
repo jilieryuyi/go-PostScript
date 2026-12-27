@@ -2007,12 +2007,12 @@ func TestStandardFontMetricsTreatNotdefEncodingAsZeroAdvance(t *testing.T) {
 }
 
 func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
-	font, err := NewFont("Symbol", Matrix{A: 0.001, D: 0.001})
+	font, err := NewFont("UnregisteredTestFont", Matrix{A: 0.001, D: 0.001})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := font.StringWidth([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
-		t.Fatalf("Symbol StringWidth error = %v, want ErrUnsupportedFontMetrics", err)
+		t.Fatalf("UnregisteredTestFont StringWidth error = %v, want ErrUnsupportedFontMetrics", err)
 	}
 }
 
