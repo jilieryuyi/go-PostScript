@@ -11570,3 +11570,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The failing regression fixture omitted the closing >> for its /Custom dictionary. Consequently, the supposed page-level /Resources key was still nested, and the validator correctly reported zero top-level /Resources keys.
 - Added the missing dictionary close in the test fixture. No production parser behavior was weakened or changed.
 - Go test execution remains pending in a Go-enabled environment.
+
+
+## Increment 4818 — strict PDF dictionary closing delimiter
+
+- `extractPDFDictionary` now rejects a lone `>` encountered while scanning the enclosing dictionary. PDF dictionaries close with the two-byte `>>` delimiter; silently skipping a lone `>` could otherwise allow malformed resource dictionaries to pass extraction.
+- Added a regression for a stray `>` after a valid nested `/Font` dictionary within page `/Resources`.
+- Production and test changes are committed; Go validation remains pending.
