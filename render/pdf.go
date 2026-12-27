@@ -1674,8 +1674,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for end < len(body) && !isPDFDelimiter(body[end]) {
 				end++
 			}
-			decoded, valid := decodePDFName(body[candidate+1:end])
-			if !valid || string(decoded) != key {
+			if !pdfNameEquals(body[candidate+1:end], key) {
 				continue
 			}
 			if !isPDFSyntaxPosition(body, candidate) {
@@ -2853,6 +2852,36 @@ func validatePDFObjectReferencesContext(ctx context.Context, output []byte, offs
 
 func isPDFHexDigit(value byte) bool {
 	return value >= '0' && value <= '9' || value >= 'A' && value <= 'F' || value >= 'a' && value <= 'f'
+}
+
+// pdfNameEquals compares a possibly escaped PDF name without allocating a
+// decoded byte slice. Invalid # escapes never match.
+func pdfNameEquals(raw []byte, expected string) bool {
+	decodedIndex := 0
+	for index := 0; index < len(raw); index++ {
+		value := raw[index]
+		if value == '#' {
+			if index+2 >= len(raw) || !isPDFHexDigit(raw[index+1]) || !isPDFHexDigit(raw[index+2]) {
+				return false
+			}
+			hexValue := func(digit byte) byte {
+				if digit >= '0' && digit <= '9' {
+					return digit - '0'
+				}
+				if digit >= 'a' && digit <= 'f' {
+					return digit - 'a' + 10
+				}
+				return digit - 'A' + 10
+			}
+			value = hexValue(raw[index+1])<<4 | hexValue(raw[index+2])
+			index += 2
+		}
+		if decodedIndex >= len(expected) || expected[decodedIndex] != value {
+			return false
+		}
+		decodedIndex++
+	}
+	return decodedIndex == len(expected)
 }
 
 func decodePDFName(raw []byte) ([]byte, bool) {
