@@ -1,3 +1,13 @@
+## Increment 5002 — deduplicate independent PDF ToUnicode streams
+
+- [x] Separate ToUnicode stream identity from font-dictionary identity during multi-page PDF resource allocation.
+- [x] Reuse a ToUnicode object across different BaseFont/Encoding dictionaries only when SHA-256 buckets and exact payload comparison both match.
+- [x] Keep font dictionaries distinct when BaseFont or Encoding differs; preserve collision-safe CMap equality and context cancellation checks.
+- [x] Ensure each shared ToUnicode indirect object is serialized exactly once.
+- [x] Add a multi-page integration regression: distinct Helvetica/Courier font objects reference one byte-identical CMap stream.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5001 — lock down PDF font sharing-key invariants
 
 - [x] Add direct unit coverage that omitted Encoding and explicit StandardEncoding produce the same serialization key.
