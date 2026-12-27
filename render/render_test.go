@@ -2963,6 +2963,67 @@ func TestRenderRectStrokeArrayNegativeDimensionsWithCTMAndMatrixAcrossBackends(t
 	}
 }
 
+func TestSinglePageBackendsEnforceMaxOutputBytes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	options := Options{MaxOutputBytes: 1}
+	var png bytes.Buffer
+	if _, err := RenderPNG(source, &png, options); !errors.Is(err, ErrOutputTooLarge) {
+		t.Errorf("RenderPNG() error = %v; want ErrOutputTooLarge", err)
+	}
+	var jpeg bytes.Buffer
+	if _, err := RenderJPEG(source, &jpeg, 90, color.White, options); !errors.Is(err, ErrOutputTooLarge) {
+		t.Errorf("RenderJPEG() error = %v; want ErrOutputTooLarge", err)
+	}
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, options); !errors.Is(err, ErrOutputTooLarge) {
+		t.Errorf("RenderSVG() error = %v; want ErrOutputTooLarge", err)
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, options); !errors.Is(err, ErrOutputTooLarge) {
+		t.Errorf("RenderPDF() error = %v; want ErrOutputTooLarge", err)
+	}
+	if png.Len() > 1 || jpeg.Len() > 1 || svg.Len() > 1 || pdf.Len() > 1 {
+		t.Errorf("writers exceeded one-byte budget: PNG=%d JPEG=%d SVG=%d PDF=%d", png.Len(), jpeg.Len(), svg.Len(), pdf.Len())
+	}
+}
+
+func TestMultiPageBackendsEnforceCumulativeMaxOutputBytes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	options := Options{MaxOutputBytes: 1}
+	if pages, _, err := RenderPNGPages(source, options); !errors.Is(err, ErrOutputTooLarge) || pages != nil {
+		t.Errorf("RenderPNGPages() = (%d pages, %v); want nil pages and ErrOutputTooLarge", len(pages), err)
+	}
+	if pages, _, err := RenderJPEGPages(source, 90, color.White, options); !errors.Is(err, ErrOutputTooLarge) || pages != nil {
+		t.Errorf("RenderJPEGPages() = (%d pages, %v); want nil pages and ErrOutputTooLarge", len(pages), err)
+	}
+	if pages, _, err := RenderSVGPages(source, options); !errors.Is(err, ErrOutputTooLarge) || pages != nil {
+		t.Errorf("RenderSVGPages() = (%d pages, %v); want nil pages and ErrOutputTooLarge", len(pages), err)
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, options); !errors.Is(err, ErrOutputTooLarge) || pdf.Len() != 0 {
+		t.Errorf("RenderPDF() = (bytes=%d, %v); want zero bytes and ErrOutputTooLarge", pdf.Len(), err)
+	}
+}
+
+func TestRenderOptionsRejectNegativeMaxOutputBytesBeforeParsing(t *testing.T) {
+	options := Options{MaxOutputBytes: -1}
+	malformed := []byte("%!PS-Adobe-3.0\nthis is not valid PostScript")
+	var output bytes.Buffer
+	if _, err := RenderPNG(malformed, &output, options); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPNG() error = %v; want ErrInvalidOptions", err)
+	}
+	if _, err := RenderPDF(malformed, &output, options); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPDF() error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestMultiPageBackendsEnforceMaxPages(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
