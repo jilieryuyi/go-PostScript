@@ -433,19 +433,30 @@ func validatePDFImageResources(images []pdfImageResource) error {
 // excluding comments, literal strings, and hexadecimal strings. Resource
 // validators must not mistake operator-like text inside those constructs for
 // executable PDF operators.
-// skipPDFContentArray skips one complete array operand, including nested arrays
-// and composite values. Operators and resource-looking names inside an array
-// are operands, not executable content-stream operations.
-func skipPDFContentArray(content []byte, start int) int {
-	if start >= len(content) || content[start] != '[' {
+// skipPDFContentComposite skips one complete array or dictionary operand,
+// including nested composites. Delimiter order is significant: malformed
+// nesting consumes the rest of the stream so resource-like text cannot escape
+// into executable-token validation.
+func skipPDFContentComposite(content []byte, start int) int {
+	if start >= len(content) {
+		return start
+	}
+	var root byte
+	switch {
+	case content[start] == '[':
+		root = '['
+	case content[start] == '<' && start+1 < len(content) && content[start+1] == '<':
+		root = '<'
+	default:
 		return start
 	}
 
-	// Keep the nesting order, not just independent counters: a closing array
-	// delimiter inside a dictionary must not accidentally terminate the
-	// surrounding array, and malformed composite operands must fail closed.
-	stack := []byte{'['}
-	for index := start + 1; index < len(content); {
+	stack := []byte{root}
+	index := start + 1
+	if root == '<' {
+		index++
+	}
+	for index < len(content) {
 		switch content[index] {
 		case 0, '\t', '\n', '\f', '\r', ' ':
 			index++
@@ -473,8 +484,6 @@ func skipPDFContentArray(content []byte, start int) int {
 				stack = append(stack, '<')
 				index += 2
 			} else {
-				// A hexadecimal string is opaque; delimiters in its payload
-				// cannot change the enclosing array/dictionary structure.
 				index++
 				for index < len(content) && content[index] != '>' {
 					index++
@@ -490,6 +499,9 @@ func skipPDFContentArray(content []byte, start int) int {
 				}
 				stack = stack[:len(stack)-1]
 				index += 2
+				if len(stack) == 0 {
+					return index
+				}
 			} else {
 				index++
 			}
@@ -510,6 +522,12 @@ func skipPDFContentArray(content []byte, start int) int {
 		}
 	}
 	return len(content)
+}
+
+// skipPDFContentArray is retained as the array-specific entry point used by
+// existing callers and tests.
+func skipPDFContentArray(content []byte, start int) int {
+	return skipPDFContentComposite(content, start)
 }
 
 func pdfContentTokens(content []byte) []string {
@@ -560,57 +578,10 @@ func pdfContentTokens(content []byte) []string {
 		}
 		if value == '<' {
 			if index+1 < len(content) && content[index+1] == '<' {
-				// A content-stream dictionary is a single operand (for example,
-				// the property list passed to BDC). Tokens inside it are values,
-				// not executable operators, and must not participate in resource
-				// reference discovery.
-				index += 2
-				depth := 1
-				for index < len(content) && depth > 0 {
-					switch content[index] {
-					case '%':
-						for index < len(content) && content[index] != '\n' && content[index] != '\r' {
-							index++
-						}
-					case '(':
-						stringDepth := 1
-						index++
-						for index < len(content) && stringDepth > 0 {
-							if content[index] == '\\' {
-								index += 2
-								continue
-							}
-						if content[index] == '(' {
-							stringDepth++
-						} else if content[index] == ')' {
-							stringDepth--
-						}
-						index++
-						}
-					case '<':
-						if index+1 < len(content) && content[index+1] == '<' {
-						depth++
-						index += 2
-						} else {
-						index++
-						for index < len(content) && content[index] != '>' {
-							index++
-						}
-						if index < len(content) {
-							index++
-						}
-					}
-					case '>':
-						if index+1 < len(content) && content[index+1] == '>' {
-							depth--
-							index += 2
-						} else {
-							index++
-						}
-					default:
-						index++
-					}
-				}
+				// A content-stream dictionary is one operand, just like an
+				// array. Share the ordered composite scanner so malformed
+				// cross-nesting cannot expose values as executable operators.
+				index = skipPDFContentComposite(content, index)
 				continue
 			}
 			index++
