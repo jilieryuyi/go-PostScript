@@ -2006,6 +2006,30 @@ func TestStandardFontMetricsTreatNotdefEncodingAsZeroAdvance(t *testing.T) {
 	}
 }
 
+func TestStandardFontMetricsTreatUnicodeCombiningMarkAsZeroAdvance(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	encoding['X'] = "uni0301"
+	font = font.WithEncoding(encoding)
+
+	if sequence, ok := GlyphNameUnicodeSequenceForFont(font.Name, "uni0301"); !ok || len(sequence) != 1 || sequence[0] != '\u0301' {
+		t.Fatalf("combining glyph Unicode mapping = %U, %v; want U+0301", sequence, ok)
+	}
+	if got, err := font.StringWidth([]byte{'X'}); err != nil || got != (Point{}) {
+		t.Fatalf("StringWidth(combining mark) = %+v, %v; want zero advance", got, err)
+	}
+	base, err := font.StringWidth([]byte("A"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := font.StringWidth([]byte{'A', 'X'}); err != nil || got != base {
+		t.Fatalf("StringWidth(base + combining mark) = %+v, %v; want base advance %+v", got, err, base)
+	}
+}
+
 func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
 	font, err := NewFont("UnregisteredTestFont", Matrix{A: 0.001, D: 0.001})
 	if err != nil {
