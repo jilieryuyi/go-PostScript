@@ -1,3 +1,10 @@
+## Increment 4951 — additional marks on precomposed Latin bases
+
+- Added a table-driven graphics regression for U+00C1 + U+0308 and U+00E9 + U+0327 represented by decomposed glyph names.
+- The test verifies that raster presentation resolves the precomposed base to its Core 14 bitmap and combines the original precomposed accent mask with the additional combining-mark mask.
+- Both uppercase and lowercase paths are covered; the test asserts the exact seven-row mask and base bitmap code.
+- **Validation pending on this exact revision.** The user-reported full-suite pass applies to the starting HEAD; this new regression has not been run locally in this session.
+
 ## Increment 4942 — zero-width combining fixture correction
 
 - The reported failure was a test-fixture mismatch, not evidence of a renderer positioning defect: the test assigned U+0301 to encoding byte 66 (`B`) but used `(ABC)`, whose third byte is `C`. The renderer correctly emitted `C` at x=19.676 after the normal advance of `B`.

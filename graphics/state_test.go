@@ -7524,3 +7524,39 @@ func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
 		})
 	}
 }
+
+
+func TestRasterPrecomposedLatinBaseRetainsAdditionalCombiningMark(t *testing.T) {
+	tests := []struct {
+		name   string
+		glyph  string
+		base   byte
+		accent string
+	}{
+		{name: "A acute plus diaeresis", glyph: "uni00C10308", base: 'A', accent: "Aacute"},
+		{name: "e acute plus cedilla", glyph: "uni00E90327", base: 'e', accent: "eacute"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			extraMark := rune(0x0308)
+			if test.glyph == "uni00E90327" {
+				extraMark = 0x0327
+			}
+			markMask, ok := rasterCombiningMarkMask(extraMark)
+			if !ok {
+				t.Fatalf("rasterCombiningMarkMask(%U) is unsupported", extraMark)
+			}
+			wantMask := rasterAccentMask(test.accent)
+			for row := range wantMask {
+				wantMask[row] |= markMask[row]
+			}
+			code, gotMask, ok := rasterGlyphPresentation("Helvetica", test.glyph)
+			if !ok || code != test.base {
+				t.Fatalf("rasterGlyphPresentation(%q) = %q, %07b, %v; want base %q", test.glyph, code, gotMask, ok, test.base)
+			}
+			if gotMask != wantMask {
+				t.Fatalf("rasterGlyphPresentation(%q) mask = %07b; want precomposed and additional accents %07b", test.glyph, gotMask, wantMask)
+			}
+		})
+	}
+}

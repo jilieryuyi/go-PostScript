@@ -18898,3 +18898,12 @@ The initial inventory note overstated the object package production-file count. 
 - Reformatted the newly added `CharPath` implementation and related graphics/VM tests and handler to standard Go layout.
 - The formatting-only code commits culminated in `24ede4fa05c3d2bb86ae517881023f7e338976d2`.
 - GitHub Actions `Go CI` run `52140892546` was observed for that revision, but its job list was not yet available. No test or vet success is claimed until the run completes.
+
+## 2026-12-28 — Increment 4951: precomposed-base combining raster coverage
+
+- Added `TestRasterPrecomposedLatinBaseRetainsAdditionalCombiningMark` to the existing graphics state test file.
+- Covered a precomposed uppercase A-acute followed by diaeresis and a precomposed lowercase e-acute followed by cedilla.
+- The regression checks the recovered base bitmap code and the exact union of the precomposed accent mask with the additional mark mask.
+- No production behavior was changed; this increment locks down the existing raster composition contract before further font-rendering changes.
+- **Validation:** not executed in this GitHub editing environment. The user's previously reported full-suite pass predates this test addition.
+

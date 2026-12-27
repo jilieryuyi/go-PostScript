@@ -1,3 +1,12 @@
+## Increment 4951 — rasterize additional combining marks on precomposed Latin bases
+
+- [x] Add focused raster-presentation coverage for decomposed glyph names whose first scalar is already a precomposed Latin character and whose tail contains another combining mark.
+- [x] Verify both uppercase and lowercase Core 14 base recovery, retaining the precomposed accent mask and overlaying the additional supported mark.
+- [x] Keep the assertions at the graphics raster-presentation boundary so failures identify mask composition rather than downstream SVG/PDF text serialization.
+- [ ] Run the focused graphics regression and full `go test ./... -json -timeout=300s` on this exact commit; run `go vet ./...`.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.**
+- **Rationale:** Increment 4950 fixed AFM advance recovery for precomposed Latin bases, but metric equality alone does not prove raster composition retains the existing accent while adding a further combining mark.
+
 ## Increment 4950 — preserve precomposed Latin base metrics in decomposed glyph names
 
 - [x] Extend decomposed base-plus-Mark metric resolution to precomposed Latin base scalars represented by existing Adobe glyph names (for example U+00C1 via `Aacute`).
