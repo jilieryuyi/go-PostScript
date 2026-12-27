@@ -33479,3 +33479,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - [x] Fixed `graphics/state_test.go` glyphshow assertion: removed stale reference to undefined `ok`; failure output now reports only the actual `got` encoding value.
 - [ ] Re-run `gofmt` and `go test ./... -json -timeout=300s` on the fix commit; no push-triggered workflow run was available when checked.
+
+
+### Increment 4968 validation and formatting follow-up — 2026-12-28
+
+- [x] Re-read the exact `main` source and confirmed the reported `undefined: ok` glyphshow test diagnostic is corrected.
+- [x] Reformatted the `CharPath` implementation, its graphics regressions, the VM handler, and VM regressions to standard Go layout.
+- [x] Confirmed a `Go CI` workflow run was created for code commit `24ede4fa05c3d2bb86ae517881023f7e338976d2` (run `52140892546`).
+- [ ] Await and inspect the workflow result; focused/full tests and vet are not yet confirmed for this exact HEAD.
