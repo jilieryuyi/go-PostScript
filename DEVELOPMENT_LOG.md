@@ -18609,3 +18609,12 @@ The initial inventory note overstated the object package production-file count. 
 - User-reported package compile failure identified three accidental references to `ctx` in `buildPDFWithFontResourcesErr`, a compatibility function without a context parameter.
 - Replaced those three arguments with nil. This intentionally keeps the legacy serializer non-cancellable while the separate `buildVectorPagesPDFContext` path remains context-aware.
 - Verified by rereading the committed function that no `ctx` identifier remains there. Go compilation and the full test suite have not been run in this environment and remain pending.
+
+
+## 2026-12-27 — Increment 4912 follow-up: verify repeated unused-context report
+
+- The repeated user-reported error points to `render/reader.go:4`, but the current `main` branch already contains the fix from commit `881aeb2e79dc7e3e37c6a7bcd1e52a8cd9dafbe7`.
+- Re-fetched both the GitHub raw file at `main` and the repository file: the import block contains `errors`, `fmt`, `image/color`, and `io`, and does not import `context`.
+- Confirmed the current `main` branch head is `b4873313086122e17d31afcfbb0736b169d7e4f3`, which descends from the import-removal commit.
+- No redundant source edit was made: the reported diagnostic is consistent with testing a checkout predating `881aeb2e`, or a different workspace/branch. Update the local checkout to the current `main` head and rerun the exact command before diagnosing any new failure.
+- This is a source-state verification only; no Go tests or compiler were run here.
