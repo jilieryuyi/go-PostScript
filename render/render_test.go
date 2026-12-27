@@ -35131,30 +35131,62 @@ func TestRenderGSaveGRestoreRestoresFillColorAcrossBackends(t *testing.T) {
 gsave
 0 0 1 setrgbcolor
 1 1 3 8 rectfill
+1 1 3 8 rectstroke
 grestore
 5 1 3 8 rectfill
+5 1 3 8 rectstroke
 %%EOF
 `)
 	options := Options{Width: 10, Height: 10}
+
 	var pngOutput bytes.Buffer
-	if _, err := RenderPNG(source, &pngOutput, options); err != nil { t.Fatalf("RenderPNG gsave/grestore: %v", err) }
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG gsave/grestore: %v", err)
+	}
 	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
-	if err != nil { t.Fatalf("decode gsave/grestore PNG: %v", err) }
-	for _, sample := range []struct { name string; point image.Point; want color.RGBA }{
+	if err != nil {
+		t.Fatalf("decode gsave/grestore PNG: %v", err)
+	}
+	for _, sample := range []struct {
+		name  string
+		point image.Point
+		want  color.RGBA
+	}{
 		{name: "temporary blue fill", point: image.Pt(2, 4), want: color.RGBA{B: 255, A: 255}},
+		{name: "temporary blue stroke", point: image.Pt(1, 4), want: color.RGBA{B: 255, A: 255}},
 		{name: "restored red fill", point: image.Pt(6, 4), want: color.RGBA{R: 255, A: 255}},
+		{name: "restored red stroke", point: image.Pt(5, 4), want: color.RGBA{R: 255, A: 255}},
 	} {
 		got := color.RGBAModel.Convert(decodedPNG.At(sample.point.X, sample.point.Y)).(color.RGBA)
-		if got != sample.want { t.Errorf("%s PNG pixel = %+v, want %+v", sample.name, got, sample.want) }
+		if got != sample.want {
+			t.Errorf("%s PNG pixel = %+v, want %+v", sample.name, got, sample.want)
+		}
 	}
+
 	var svgOutput bytes.Buffer
-	if _, err := RenderSVG(source, &svgOutput, options); err != nil { t.Fatalf("RenderSVG gsave/grestore: %v", err) }
-	for _, fragment := range []string{`fill="#0000ff"`, `fill="#ff0000"`} {
-		if !strings.Contains(svgOutput.String(), fragment) { t.Errorf("SVG missing save/restore color %q", fragment) }
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG gsave/grestore: %v", err)
 	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{`fill="#0000ff"`, `stroke="#0000ff"`, `fill="#ff0000"`, `stroke="#ff0000"`} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG missing save/restore paint %q: %s", fragment, svg)
+		}
+	}
+
 	var pdfOutput bytes.Buffer
-	if _, err := RenderPDF(source, &pdfOutput, options); err != nil { t.Fatalf("RenderPDF gsave/grestore: %v", err) }
-	for _, fragment := range [][]byte{[]byte("0.000000 0.000000 1.000000 rg"), []byte("1.000000 0.000000 0.000000 rg")} {
-		if !bytes.Contains(pdfOutput.Bytes(), fragment) { t.Errorf("PDF missing save/restore color operator %q", fragment) }
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF gsave/grestore: %v", err)
+	}
+	pdf := pdfOutput.Bytes()
+	for _, fragment := range [][]byte{
+		[]byte("0.000000 0.000000 1.000000 rg"),
+		[]byte("0.000000 0.000000 1.000000 RG"),
+		[]byte("1.000000 0.000000 0.000000 rg"),
+		[]byte("1.000000 0.000000 0.000000 RG"),
+	} {
+		if !bytes.Contains(pdf, fragment) {
+			t.Errorf("PDF missing save/restore color operator %q", fragment)
+		}
 	}
 }
