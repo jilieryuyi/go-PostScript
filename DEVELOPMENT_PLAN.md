@@ -1,11 +1,20 @@
+## Increment 5113 — implement PostScript currenthsbcolor
+
+- [x] Expose the current fill color as normalized HSB components, including defined achromatic and black behavior.
+- [x] Register `currenthsbcolor` and push hue, saturation, and brightness in PostScript operand order.
+- [x] Add graphics-level conversion coverage for primary/secondary colors, grayscale, black, and nil state.
+- [x] Add interpreter source tests verifying returned components and operand-stack depth.
+- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5112 — implement PostScript HSB color selection
 
 - [x] Add validated hue/saturation/brightness conversion to the graphics state, mapping the normalized PostScript HSB domain to opaque RGB.
 - [x] Register the standard `sethsbcolor` operator with three-operand type/range validation and non-mutating failure behavior.
 - [x] Add graphics-level conversion tests for primary/secondary colors, grayscale, black, hue wraparound, invalid components, and nil state.
 - [x] Add interpreter-level source execution tests and verify operand consumption plus range-check precedence.
-- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5111 — preserve geometry in cross-page PDF sample sharing
 
