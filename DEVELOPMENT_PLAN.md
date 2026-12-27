@@ -822,5 +822,14 @@
 - [x] Cover RGB+alpha and grayscale+alpha resources without adding a separate test file.
 - [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization; separately verify content/sample slice backing pointers and capacities remain unchanged.
 - [x] Assert repeated unbounded output and exact-budget output are byte-for-byte identical.
-- [ ] Run focused PDF regressions and `go test ./... -json -timeout=300s` on this exact revision; no Go execution environment is available in this workflow.
-- **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on `main` HEAD `8277aee4b8e7f8dffec692f9df8673b70664729a` after Increment 5071 was committed.
+- [ ] Run focused PDF regressions on the exact test commit; this workflow has no Go execution environment.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL SUITE USER-REPORTED PASS ON PRE-5072 HEAD.**
+
+## Next priority — Increment 5072: strengthen PDF font-resource input isolation
+
+- [x] Extend the existing caller-font regression to include a populated 256-entry encoding vector, ToUnicode bytes, scalar Unicode mappings, and multi-rune mappings.
+- [x] Deep-snapshot caller-owned font maps, page records, CMap bytes, and sequence backing storage.
+- [x] Verify immutability and deterministic output across repeated, exact-budget, and concurrent serializations.
+- [ ] Run the focused font-resource regression and the full Go test suite on this exact revision.
+- **Status: TEST COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
