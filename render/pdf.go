@@ -2076,6 +2076,20 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
 		return ErrInvalidOptions
 	}
+	// Reference scanning also consumes precomputed extents as slice bounds
+	// and indexes per-object reference ranges by object number. Validate both
+	// contracts up front; unlike complete-PDF body validation, standalone
+	// reference fragments are allowed to begin at byte zero.
+	for index, object := range objects {
+		if object.number <= 0 || object.number >= len(offsets) ||
+			object.offset < 0 || object.offset >= xrefOffset ||
+			object.offset >= len(output) || offsets[object.number] != object.offset {
+			return fmt.Errorf("invalid reference extent for object %d at offset %d: %w", object.number, object.offset, ErrInvalidOptions)
+		}
+		if index > 0 && objects[index-1].offset >= object.offset {
+			return fmt.Errorf("reference extents are not strictly ordered at object %d offset %d: %w", object.number, object.offset, ErrInvalidOptions)
+		}
+	}
 	isWhiteSpace := func(value byte) bool {
 		return value == 0 || value == '	' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 	}
