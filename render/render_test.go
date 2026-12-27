@@ -28257,3 +28257,34 @@ func TestDecodePDFFlateSamplesContextPreservesCancellationDuringInflation(t *tes
 		t.Fatalf("context checked %d times, want cancellation at the first inflation read", ctx.checks)
 	}
 }
+
+func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testing.T) {
+	images := make([]pdfImageResource, 128)
+	for index := range images {
+		images[index] = pdfImageResource{
+			Name: fmt.Sprintf("Im%d", index+1),
+			Width: 1, Height: 1,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{0x10, 0x20, 0x30},
+		}
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	err := validatePDFImageResourcesContext(ctx, images)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFImageResourcesContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation at the second resource batch", ctx.checks)
+	}
+}
+
+func TestValidatePDFImageResourcesContextChecksCancellationBeforeEmptyScan(t *testing.T) {
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	err := validatePDFImageResourcesContext(ctx, nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("validatePDFImageResourcesContext error = %v, want context.Canceled", err)
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("context checked %d times, want one initial check", ctx.checks)
+	}
+}
