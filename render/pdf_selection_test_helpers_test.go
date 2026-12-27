@@ -106,7 +106,7 @@ func TestPDFObjectExtentsSortsPhysicalOffsetsAndRejectsInvalidTables(t *testing.
 }
 
 func TestValidatePDFWrittenObjectsWithExtentsAcceptsOutOfOrderObjects(t *testing.T) {
-	output := []byte("2 0 obj\n<<>>\nendobj\n1 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	output := []byte("%PDF-1.7\n2 0 obj\n<<>>\nendobj\n1 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	offsets := []int{
 		0,
 		bytes.Index(output, []byte("1 0 obj\n")),
