@@ -15407,7 +15407,7 @@ func TestPDFToUnicodeCMapSequencesCoversFullByteDomain(t *testing.T) {
 	}
 
 	const hexDigits = "0123456789ABCDEF"
-	entriesStart := strings.Index(cmap, "beginbfchar\\n")
+	entriesStart := strings.Index(cmap, "beginbfchar\n")
 	if entriesStart < 0 {
 		t.Fatal("full-byte-domain CMap has no bfchar entries")
 	}
@@ -29591,8 +29591,8 @@ func TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding(t *testing.
 		t.Fatalf("equivalent StandardEncoding fonts use objects %d and %d; want one shared object", firstFont, secondFont)
 	}
 	fontBody := objectBody(firstFont)
-	if !strings.Contains(fontBody, "/Encoding") {
-		t.Fatalf("shared font object %d has no serialized Encoding: %s", firstFont, fontBody)
+	if !strings.Contains(fontBody, "/Encoding /StandardEncoding") {
+		t.Fatalf("shared font object %d does not use canonical StandardEncoding: %s", firstFont, fontBody)
 	}
 	if got := strings.Count(fontBody, "/Type /Font"); got != 1 {
 		t.Fatalf("shared font object %d has %d font dictionary types; want 1", firstFont, got)
