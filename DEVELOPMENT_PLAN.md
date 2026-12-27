@@ -5128,3 +5128,12 @@
 - [x] Keep production serialization and glyph-origin calculations unchanged; this increment changes regression expectations only.
 - [ ] Run the focused cross-backend matrix tests and `go test ./... -json -timeout=300s` on the exact revision.
 - **Status: TEST EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.**
+
+
+## Increment 5156 — align SVG text-matrix regression expectations with canonical serialization
+
+- [x] Reconcile plain xshow/yshow/xyshow, ashow, widthshow, and reflected FontMatrix text assertions with the current SVG text-number formatter.
+- [x] Expect compact fractional basis coefficients, preserve the explicit negative-zero representation, and account for the SVG text basis's negative D coefficient under the page Y-axis convention.
+- [x] Keep glyph-origin assertions and all production rendering code unchanged.
+- [ ] Run focused array-show, ashow, widthshow, and reflected-FontMatrix regressions, then `go test ./... -json -timeout=300s`, on the exact revision.
+- **Status: SVG TEXT ASSERTION FORMATTING/ORIENTATION EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.**
