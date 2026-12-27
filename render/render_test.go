@@ -12159,6 +12159,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLiteralString, fontTypeInEscapedLiteralStringOffsets, resources, len(fontTypeInEscapedLiteralString)); err == nil {
 		t.Fatal("font type text inside an escaped-parenthesis literal string was accepted as a dictionary token")
 	}
+	fontTypeInHexString, fontTypeInHexStringOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note <2f54797065202f466f6e74> /Type /Pages /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeInHexString, fontTypeInHexStringOffsets, resources, len(fontTypeInHexString)); err == nil {
+		t.Fatal("font type bytes inside a hexadecimal string were accepted as a dictionary token")
+	}
+	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\\n /Type /Font) /Type /Pages /Subtype")
+	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets, resources, len(fontTypeInEscapedLineContinuation)); err == nil {
+		t.Fatal("font type text after an escaped line continuation was accepted as a dictionary token")
+	}
 	fontTypeInComment, fontTypeInCommentOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note % /Type /Font\n /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInComment, fontTypeInCommentOffsets, resources, len(fontTypeInComment)); err == nil {
 		t.Fatal("font type text inside a comment was accepted as a dictionary token")
