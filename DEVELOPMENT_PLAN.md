@@ -33350,3 +33350,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused raster regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates Increment 4955, before this raster test was added.
 - **Rationale:** SVG/PDF extraction and text-origin assertions do not establish that the raster backend paints a combining glyph. Pixel-level comparison closes that backend-specific gap.
+
+## Increment 4957 — rasterize decomposed Unicode base-plus-mark glyphs
+
+- [x] Resolve decomposed glyph-name sequences whose first scalar is an ASCII base and whose remaining scalars are supported combining marks.
+- [x] Paint the base glyph bitmap with the compact combining-mark mask while retaining the original glyph name, encoded byte, and AFM advance for vector output and text positioning.
+- [x] Add a graphics regression comparing `uni00410301` against plain `A` and the generic `question` fallback; require visible pixel differences and identical text advance to `A`.
+- [ ] Run `gofmt -w graphics/font.go graphics/state.go graphics/state_test.go`, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not expose a local Go runtime; no test or formatting pass is claimed.
+- **Scope:** compact raster presentation for decomposed Latin base-plus-mark glyph names. It does not change glyph-name decoding, vector serialization, AFM metrics, or claim full font fidelity.
