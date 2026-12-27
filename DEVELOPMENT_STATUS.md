@@ -5803,3 +5803,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed the stale assertion from formatting both `got` and nonexistent `ok` to formatting only `got`. The actual assertion still checks `operations[0].Encoding[0] == "A"`.
 - Fix committed as `07388f4a4d21bb58e672cab8d1a2779c17ffea40`.
 - The fix has not been executed under Go in this environment. No push workflow run was returned for this commit; exact-revision test status remains pending.
+
+
+### Increment 4968 validation and formatting follow-up — 2026-12-28
+
+- Rechecked the current branch after the reported compile failure. The glyphshow assertion now references only the in-scope `got` variable; the undefined `ok` diagnostic is gone.
+- Reformatted the newly added `CharPath` method, graphics tests, VM operator handler, and VM tests to conventional `gofmt` layout. This was a source formatting correction, not a behavioral change.
+- Code commits: `b7f1cdc40c64ec4abc801fda52f0a67738a6582e`, `e0f15355261ce76b6826586cc7c44c353f585e6e`, `21429e601cbadc6d4d848481a5fa1ddd19f432fc`, `24ede4fa05c3d2bb86ae517881023f7e338976d2`.
+- GitHub Actions `Go CI` run `52140892546` was created for the latest code commit. At the time of this update it had no jobs exposed yet; test, formatting, race, fuzz, and vet outcomes remain pending.
