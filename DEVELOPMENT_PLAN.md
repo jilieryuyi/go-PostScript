@@ -33431,3 +33431,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] For every mark, require visible raster ink relative to plain `AB` and an identical final text position.
 - [ ] Run gofmt, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
 - **Status: TEST EXPANSION COMMITTED / EXECUTION PENDING.**
+
+
+## Increment 4966 — implement PostScript `awidthshow`
+
+- [x] Add `graphics.State.AWidthShow` with the PLRM operand semantics: apply `(ax, ay)` after every character and add `(wx, wy)` after each occurrence of the selected byte code.
+- [x] Transform both displacement vectors through the current CTM and preserve independent per-glyph origins for raster, SVG, and PDF output.
+- [x] Validate all glyphs and cumulative positions before painting; preserve operands on VM type/range failures.
+- [x] Register the `awidthshow` VM operator with stack order `wx wy charcode ax ay string`.
+- [x] Add graphics and VM integration tests for `ABA`, including both glyph origins and final text position, plus VM operand preservation on type errors.
+- [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXECUTION PENDING.**
