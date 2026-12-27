@@ -7152,3 +7152,36 @@ func TestStandardFontMetricsPreservePrecomposedLatinBaseAdvanceAcrossCore14Faces
 	}
 }
 
+func TestRasterDecomposedGlyphNamesPaintBaseAndCombiningMark(t *testing.T) {
+	render := func(glyphName string) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil { t.Fatal(err) }
+		state, err := NewState(surface)
+		if err != nil { t.Fatal(err) }
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil { t.Fatal(err) }
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%q): %v", glyphName, err) }
+		position, err := state.TextPosition()
+		if err != nil { t.Fatal(err) }
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	basePixels, basePosition := render("A")
+	decomposedPixels, decomposedPosition := render("uni00410301")
+	if bytes.Equal(decomposedPixels, basePixels) {
+		t.Fatal("decomposed A + acute rendered without combining-mark ink")
+	}
+	if math.Abs(decomposedPosition.X-basePosition.X) > 1e-9 ||
+		math.Abs(decomposedPosition.Y-basePosition.Y) > 1e-9 {
+		t.Fatalf("decomposed glyph position = %+v; want base A position %+v", decomposedPosition, basePosition)
+	}
+	questionPixels, _ := render("question")
+	if bytes.Equal(decomposedPixels, questionPixels) {
+		t.Fatal("decomposed glyph rendered as the generic question-mark fallback")
+	}
+}
+
