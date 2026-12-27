@@ -1,3 +1,14 @@
+## Increment 4857 — normalize affine floating-point noise without losing source precision
+
+- [x] Trace the reported shear, dashed affine clip, and EPS affine-stroke regressions to the round-trip formatter introduced in Increment 4855/4856.
+- [x] Canonicalize fixed-decimal values when the difference is within eight ULPs, avoiding long binary floating-point tails produced by affine arithmetic.
+- [x] Preserve genuinely distinct values below the configured decimal precision; e.g. `0.0000000004` remains nonzero instead of being rounded to zero.
+- [x] Add direct regression assertions for one-ULP arithmetic noise and a meaningful sub-nanounit value.
+- [ ] Re-run the six reported failing tests, including `TestSVGCombinedAffineFillStrokeRoundTripsShearAndRotation`, `TestVectorBackendsCombinedAffineDashPreservesFillGeometryAndStrokeClip`, and `TestRenderEPSAffineDashedStrokeClipAcrossBackends`.
+- [ ] Run `gofmt`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The failure report applies to the previous revision. The current container cannot resolve `github.com`, so the repository cannot be cloned for local Go execution; no passing result is claimed for this fix.
+- **Root cause:** The previous formatter emitted shortest-round-trip decimals whenever the fixed-decimal string did not parse to the exact same float. Affine transforms can create harmless one-to-eight-ULP deviations from simple decimal geometry (for example, `5.999999999999999`), breaking stable SVG output expectations. The revised formatter suppresses only this machine-rounding noise and still emits extra digits for meaningful sub-precision values.
+
 ## Increment 4856 — preserve SVG transform and stroke-attribute precision
 
 - [x] Extend round-trip-aware formatting to page scale factors, image and text matrices, and affine stroke matrices.
