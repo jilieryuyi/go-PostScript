@@ -18883,3 +18883,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added graphics tests for generated closed contours, expected text advance, and atomic failure for unsupported glyph outlines; added VM tests for interpreter execution and operand preservation on type errors.
 - Scope is intentionally explicit: these are vectorized approximations of the engine's compact raster glyphs, not native Type 1 outlines. Unsupported outlines fail rather than being represented by invented bounding boxes. The boolean stroke hint is accepted but not interpreted for Type 3 fonts.
 - Focused/full tests, gofmt, and vet have not been run on the post-4968 revision.
+
+
+## 2026-12-28 — Increment 4968 compile failure fix
+
+- Fixed the user-reported compile error `undefined: ok` in the `TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding` failure message. The assertion continues checking the encoding entry against `"A"`; its diagnostic now prints only the in-scope `got` value.
+- Commit: `07388f4a4d21bb58e672cab8d1a2779c17ffea40`.
+- No Go test/gofmt execution is claimed for this fix commit. Push workflow lookup returned no runs, so validation remains pending.
