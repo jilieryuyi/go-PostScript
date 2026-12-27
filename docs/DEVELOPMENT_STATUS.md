@@ -2,7 +2,7 @@
 
 - Added periodic context checks inside the digest pixel loop and the serialized image-sample conversion loop, in addition to existing row-boundary checks.
 - Added a deterministic single-row wide-image regression that cancels during hashing.
-- Validation pending on this exact revision: gofmt, focused tests, full Go suite, and go vet. The user's latest full-suite pass predates this increment.
+- Validation pending on this exact revision: gofmt, focused tests, full Go suite, and go vet. The user subsequently reported a full-suite pass after Increment 4866 and before Increment 4867; focused tests, gofmt, and vet were not independently confirmed.
 
 ## Increment 4866 — cancelable PDF image resource conversion
 
