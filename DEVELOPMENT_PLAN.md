@@ -1076,5 +1076,5 @@
 - [x] Add a three-page PDF regression with two distinct RGB images sharing one identical alpha plane and a third image carrying a different alpha plane.
 - [x] Verify all three RGB images remain distinct, the first two reference one canonical mask, and the third references a separate mask.
 - [x] Verify both mask objects are DeviceGray, only two mask XObjects are serialized, and each compressed alpha stream retains its exact samples.
-- [ ] Run the focused canonical soft-mask lifecycle regression and `go test ./... -json -timeout=300s` on the exact revision containing this assertion.
-- **Status: CANONICAL MASK LIFECYCLE REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `1e5d2b44229f0ae67e75c921d12e7149f9f78bbf`, before this three-page lifecycle test.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`, which includes this three-page lifecycle regression.
+- **Status: COMPLETED (owner-reported exact-HEAD full-suite validation).**
