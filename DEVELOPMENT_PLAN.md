@@ -5156,3 +5156,11 @@
 - [x] Apply the compact coefficient representation consistently to the three repeated reflected FontMatrix expectations and the non-matching widthshow expectation.
 - [ ] Run the focused reflected-FontMatrix and PDF font-resource-sharing tests, then `go test ./... -json -timeout=300s`, on this exact revision.
 - **Status: ASSERTION-FORMAT MISMATCHES CORRECTED / GO TEST VALIDATION PENDING.** No production PDF matrix, font-size, or glyph-origin logic changed.
+
+
+## Increment 5159 — finish compact PDF basis expectations in mixed widthshow
+
+- [x] Update the remaining third reflected/sheared mixed-widthshow PDF matrix assertion to use compact basis coefficients.
+- [x] Preserve its six-decimal glyph origin and the mixed-widthshow displacement assertion.
+- [ ] Run all reflected FontMatrix vector-backend tests and the complete Go test suite on the exact revision.
+- **Status: REMAINING KNOWN PDF ASSERTION FORMAT FIXED / GO TEST VALIDATION PENDING.** Production code unchanged.
