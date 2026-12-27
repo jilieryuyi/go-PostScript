@@ -1,3 +1,9 @@
+## Increment 5005
+
+- Strengthened the shared-ToUnicode integration regression with physical object-table assertions: the shared stream must have exactly one serialized object header, and the xref entry must point to that exact header.
+- Added a negative mutation case that corrupts the shared CMap's xref offset while preserving both font dictionaries' shared ToUnicode references; the cross-reference validator must reject it with `ErrInvalidOptions`.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding revision. This increment's gofmt, focused tests, full suite, and go vet remain pending.
+
 ## Increment 5004
 
 - Extended the positive identical-CMap-across-distinct-fonts integration test to inspect the actual emitted xref table.
