@@ -32727,6 +32727,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add context-aware reference validators and propagate the render context from the PDF content-stream validation entry points.
 - [x] Check cancellation before building resource-name lookup sets and periodically while traversing image/font maps and token streams.
 - [x] Add deterministic cancellation regressions for image, font, and alpha token scans.
-- [ ] Run gofmt, focused PDF reference/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The change is committed, but Go formatting and tests have not been run in the GitHub editing environment.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4896 revision.
+- [ ] Run gofmt, focused PDF reference/cancellation tests, and `go vet ./...` on this exact revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.** The change is committed, but Go formatting and tests have not been run in the GitHub editing environment.
 - **Rationale:** Tokenization already checks cancellation while reading large PDF content streams, but the subsequent resource-reference passes performed complete token and resource-map traversals without observing the context. Large token arrays or font/image dictionaries could therefore delay cancellation after tokenization completed.
+
+## Increment 4897 — cancellation-aware raster PDF structure validation
+
+- [x] Keep the existing context-free raster structure validator as a compatibility wrapper.
+- [x] Add an initial context check before page/object validation and allocation.
+- [x] Check cancellation periodically while scanning page resources and verifying that every indirect object has an owner.
+- [x] Propagate the PDF build context into raster page structure validation.
+- [x] Add regressions for pre-canceled empty input and cancellation during a large page scan.
+- [ ] Run gofmt, focused raster PDF cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** This revision has not been run through Go tooling in the GitHub editing environment.
+- **Rationale:** Raster PDF image hashing and compression already observe cancellation, but the intervening structure validator allocated an object ownership table and traversed all page/object relationships without checking the caller context. Large multi-page jobs could therefore delay cancellation during a distinct validation phase.
