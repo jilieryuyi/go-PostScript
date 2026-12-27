@@ -1,9 +1,16 @@
+## Increment 5117 — cross-backend CMYK fill consistency
+
+- [x] Add an end-to-end PostScript fixture using `setcmykcolor` and `rectfill`.
+- [x] Assert identical quantized RGB output in PNG pixels, SVG fill attributes, and PDF vector color operators.
+- [ ] Run focused render tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5116 — verify CMYK setter/query quantization
 
 - [x] Add graphics-state coverage for `setcmykcolor` followed by `currentcmykcolor`, including mixed inks, black generation, and process black.
 - [x] Add an interpreter source regression proving the standard setter/query sequence returns the normalized quantized RGB-equivalent CMYK values.
-- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5115 — implement currentcmykcolor
 
@@ -11,8 +18,8 @@
 - [x] Register `currentcmykcolor` and push cyan, magenta, yellow, and black in PostScript order.
 - [x] Add graphics-state tests for primary colors, white, black, gray, and nil state.
 - [x] Add interpreter source tests for primary colors, black, and operand-stack shape.
-- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5114 — implement current RGB and gray color queries
 
