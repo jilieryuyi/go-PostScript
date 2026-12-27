@@ -1816,6 +1816,7 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 				if existing.Width != image.Width ||
 					existing.Height != image.Height ||
 					existing.ColorSpace != image.ColorSpace ||
+					existing.Interpolate != image.Interpolate ||
 					!rgbEqual || !grayEqual || !alphaEqual ||
 					existing.SoftMaskObjectNumber != image.SoftMaskObjectNumber {
 					return ErrInvalidOptions
