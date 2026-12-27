@@ -739,3 +739,10 @@
 - [x] Add regression coverage for canonical pointer reuse and rejection of conflicting bytes for the same object number; update allocation/resource-validation fixtures.
 - [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5063 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
+- The report covers the shared overflow-safe PDF chunk-boundary calculation in the legacy byte comparator.
+- No separate `go vet` result was reported; this validation predates Increment 5064.

@@ -6142,3 +6142,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The builder interns holders by serialization-local CMap object number; reuse is permitted only after exact payload equality, and allocation validation continues to verify digest plus payload bytes.
 - Added direct canonical-holder reuse/conflict regression coverage and updated PDF allocation/resource-validation fixtures.
 - The user's full-suite pass report applies to the preceding HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`; exact-revision Go validation for this increment remains pending.
+
+ 
+## 2026-12-28 — Increment 5063 validation
+
+- User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
+- This confirms the full suite on the Increment 5063 revision; it does not validate the subsequent Increment 5064 payload-reference optimization.
