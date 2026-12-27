@@ -32411,3 +32411,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - **Rationale:** PDF names begin with slash, which is itself a delimiter. Treating every delimiter as a valid left boundary allowed the scanner to reinterpret the suffix of a name such as /ID as the inline-image ID operator.
+
+
+## Increment 4852 — fail closed on malformed inline-image dictionary delimiters
+
+- [x] Reject unmatched top-level closing/opening delimiters while scanning inline-image dictionaries instead of continuing to search for ID.
+- [x] Preserve balanced nested array/dictionary handling through the shared composite scanner.
+- [x] Add regressions for stray array, hex/dictionary, and brace delimiters before a fake ID marker; trailing resource-like bytes must remain opaque.
+- [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Rationale:** The scanner previously ignored stray top-level delimiters in an inline-image dictionary. Malformed syntax could therefore be skipped and a later ID-like token accepted as the data boundary, exposing bytes that should remain fail-closed.
