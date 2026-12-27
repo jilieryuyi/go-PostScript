@@ -18421,3 +18421,10 @@ The initial inventory note overstated the object package production-file count. 
 - The vector-page PDF builder now uses the cancellable tokenizer; the context-free tokenizer remains available for existing callers.
 - Added a deterministic regression for cancellation during a large inline-image payload.
 - Exact-revision gofmt, focused tests, full go test ./... -json -timeout=300s, and go vet ./... are pending. The GitHub-only editing environment has no local checkout; no test pass is claimed.
+
+
+## 2026-12-27 — Increment 4872 follow-up: undefined context compile failure
+
+- User-reported package compile failure identified three accidental references to `ctx` in `buildPDFWithFontResourcesErr`, a compatibility function without a context parameter.
+- Replaced those three arguments with nil. This intentionally keeps the legacy serializer non-cancellable while the separate `buildVectorPagesPDFContext` path remains context-aware.
+- Verified by rereading the committed function that no `ctx` identifier remains there. Go compilation and the full test suite have not been run in this environment and remain pending.
