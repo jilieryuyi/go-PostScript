@@ -833,66 +833,139 @@ func (s *State) ResetPaintOperations() {
 // is represented by a transformed rectangle. The stroke flag is accepted for
 // PostScript compatibility; this compact-font backend has no Type 3 procedures.
 func (s *State) CharPath(data []byte, stroke bool) error {
-	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
-	if !s.hasTextPosition { return ErrNoCurrentPoint }
-	if s.font.Name == "" { return ErrUnsupportedFontMetrics }
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !s.hasTextPosition {
+		return ErrNoCurrentPoint
+	}
+	if s.font.Name == "" {
+		return ErrUnsupportedFontMetrics
+	}
 	fontName, supported := Core14BaseFont(s.font.Name)
-	if !supported { return ErrUnsupportedFontMetrics }
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
 	matrix := s.ctm.Multiply(s.font.Matrix)
 	matrix.TX, matrix.TY = 0, 0
-	if !finite(matrix.A, matrix.B, matrix.C, matrix.D) { return ErrInvalidNumber }
-	determinant := matrix.A*matrix.D-matrix.B*matrix.C
-	if !finite(determinant) || determinant == 0 { return ErrInvalidFontMatrix }
-	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Bold" || fontName == "Times-BoldItalic"
-	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Italic" || fontName == "Times-BoldItalic"
+	if !finite(matrix.A, matrix.B, matrix.C, matrix.D) {
+		return ErrInvalidNumber
+	}
+	determinant := matrix.A*matrix.D - matrix.B*matrix.C
+	if !finite(determinant) || determinant == 0 {
+		return ErrInvalidFontMatrix
+	}
+	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" ||
+		fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" ||
+		fontName == "Times-Bold" || fontName == "Times-BoldItalic"
+	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" ||
+		fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" ||
+		fontName == "Times-Italic" || fontName == "Times-BoldItalic"
+
 	position := s.textPosition
 	pending := make([]Subpath, 0, len(data)*12)
 	for _, code := range data {
 		glyphName, ok := s.font.GlyphName(code)
-		if !ok || glyphName == ".notdef" { continue }
+		if !ok || glyphName == ".notdef" {
+			continue
+		}
 		advance := glyphNameAdvance(fontName, glyphName)
-		if advance <= 0 { return ErrUnsupportedGlyphOutline }
+		if advance <= 0 {
+			return ErrUnsupportedGlyphOutline
+		}
 		glyphCode, accentMask, ok := rasterGlyphPresentation(fontName, glyphName)
-		if !ok || fontName == "ZapfDingbats" { return ErrUnsupportedGlyphOutline }
+		if !ok || fontName == "ZapfDingbats" {
+			return ErrUnsupportedGlyphOutline
+		}
 		glyph, ok := rasterGlyph5x7[glyphCode]
-		if !ok { return ErrUnsupportedGlyphOutline }
-		if mask := rasterLigatureMask(glyphName); mask != ([7]byte{}) { glyph = mask }
-		if mask := rasterSpecialGlyphMask(glyphName); mask != ([7]byte{}) { glyph = mask }
-		origin := Point{X:position.X+s.ctm.A*s.font.Matrix.TX+s.ctm.C*s.font.Matrix.TY,Y:position.Y+s.ctm.B*s.font.Matrix.TX+s.ctm.D*s.font.Matrix.TY}
-		if !finite(origin.X,origin.Y) { return ErrInvalidNumber }
-		for row:=0; row<7; row++ {
-			for column:=0; column<5; column++ {
-				mask:=byte(1<<uint(4-column))
-				ink:=glyph[row]&mask!=0 || accentMask[row]&mask!=0
-				if row==1 { ink=ink || accentMask[0]&mask!=0 }
-				if bold && column>0 { ink=ink || glyph[row]&(mask<<1)!=0 }
-				if !ink { continue }
-				x0:=float64(column)*advance/5
-				x1:=float64(column+1)*advance/5
-				y0:=float64(6-row)*1000/7
-				y1:=float64(7-row)*1000/7
-				if italic { x0+=y0*0.18; x1+=y1*0.18 }
-				corners:=[4]Point{{X:x0,Y:y0},{X:x1,Y:y0},{X:x1,Y:y1},{X:x0,Y:y1}}
-				points:=make([]Point,5)
-				for i,p:=range corners {
-					q:=matrix.Transform(p)
-					points[i]=Point{X:origin.X+q.X,Y:origin.Y+q.Y}
-					if !finite(points[i].X,points[i].Y) { return ErrInvalidNumber }
+		if !ok {
+			return ErrUnsupportedGlyphOutline
+		}
+		if mask := rasterLigatureMask(glyphName); mask != ([7]byte{}) {
+			glyph = mask
+		}
+		if mask := rasterSpecialGlyphMask(glyphName); mask != ([7]byte{}) {
+			glyph = mask
+		}
+
+		origin := Point{
+			X: position.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
+			Y: position.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
+		}
+		if !finite(origin.X, origin.Y) {
+			return ErrInvalidNumber
+		}
+		for row := 0; row < 7; row++ {
+			for column := 0; column < 5; column++ {
+				mask := byte(1 << uint(4-column))
+				ink := glyph[row]&mask != 0 || accentMask[row]&mask != 0
+				if row == 1 {
+					ink = ink || accentMask[0]&mask != 0
 				}
-				points[4]=points[0]
-				segments:=make([]PathSegment,4)
-				for i:=0;i<4;i++ { segments[i]=PathSegment{Command:PathSegmentLine,End:points[i+1]} }
-				pending=append(pending,Subpath{Points:points,Segments:segments,Closed:true})
+				if bold && column > 0 {
+					ink = ink || glyph[row]&(mask<<1) != 0
+				}
+				if !ink {
+					continue
+				}
+
+				x0 := float64(column) * advance / 5
+				x1 := float64(column+1) * advance / 5
+				y0 := float64(6-row) * 1000 / 7
+				y1 := float64(7-row) * 1000 / 7
+				if italic {
+					x0 += y0 * 0.18
+					x1 += y1 * 0.18
+				}
+				corners := [4]Point{
+					{X: x0, Y: y0},
+					{X: x1, Y: y0},
+					{X: x1, Y: y1},
+					{X: x0, Y: y1},
+				}
+				points := make([]Point, 5)
+				for i, corner := range corners {
+					transformed := matrix.Transform(corner)
+					points[i] = Point{
+						X: origin.X + transformed.X,
+						Y: origin.Y + transformed.Y,
+					}
+					if !finite(points[i].X, points[i].Y) {
+						return ErrInvalidNumber
+					}
+				}
+				points[4] = points[0]
+				segments := make([]PathSegment, 4)
+				for i := 0; i < 4; i++ {
+					segments[i] = PathSegment{
+						Command: PathSegmentLine,
+						End:     points[i+1],
+					}
+				}
+				pending = append(pending, Subpath{
+					Points:   points,
+					Segments: segments,
+					Closed:   true,
+				})
 			}
 		}
-		advanceVector:=Point{X:s.ctm.A*s.font.Matrix.A*advance+s.ctm.C*s.font.Matrix.B*advance,Y:s.ctm.B*s.font.Matrix.A*advance+s.ctm.D*s.font.Matrix.B*advance}
-		position.X+=advanceVector.X
-		position.Y+=advanceVector.Y
-		if !finite(position.X,position.Y) { return ErrInvalidNumber }
+
+		advanceVector := Point{
+			X: s.ctm.A*s.font.Matrix.A*advance + s.ctm.C*s.font.Matrix.B*advance,
+			Y: s.ctm.B*s.font.Matrix.A*advance + s.ctm.D*s.font.Matrix.B*advance,
+		}
+		position.X += advanceVector.X
+		position.Y += advanceVector.Y
+		if !finite(position.X, position.Y) {
+			return ErrInvalidNumber
+		}
 	}
-	if len(pending)>0 { s.path=append(s.path,pending...); s.current=len(s.path)-1 }
-	s.textPosition=position
-	s.hasTextPosition=true
+	if len(pending) > 0 {
+		s.path = append(s.path, pending...)
+		s.current = len(s.path) - 1
+	}
+	s.textPosition = position
+	s.hasTextPosition = true
 	_ = stroke
 	return nil
 }
