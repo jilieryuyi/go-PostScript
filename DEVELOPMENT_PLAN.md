@@ -1003,8 +1003,8 @@
 - [x] Parse the emitted SVG image matrix and compare its page-coordinate equivalent with the PDF image XObject placement matrix.
 - [x] Verify PDF scales the image's independent X and Y basis vectors by the source width and height respectively; the non-square fixture detects accidental uniform-dimension scaling.
 - [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: CROSS-BACKEND REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner reports the parent revision's full suite passes; this new regression has not yet been executed in a local Go workspace.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing after the non-square affine geometry and orientation regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The report validates the current main revision; it is not an independently reproduced run in this GitHub editing session.
 
 
 ## Increment 5087 — validate affine image orientation across SVG and PDF
@@ -1016,3 +1016,13 @@
 - [x] Verify the PDF determinant reflects both the page-axis inversion and the 3×2 source-pixel basis.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: AFFINE ORIENTATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The user reported the parent revision's full suite passes; this new regression has not been executed in a local Go workspace.
+
+
+## Increment 5088 — affine ImageType 1 interpolation fidelity
+
+- [x] Add public EPS integration fixtures for a quarter-turn rotation and a shear, each using a 2×2 DeviceGray ImageType 1 image with /Interpolate true.
+- [x] Decode PNG output and require both opaque coverage and actual intermediate gray samples, proving interpolation still runs after non-axis-aligned CTM transforms.
+- [x] Parse SVG image geometry and verify the interpolation rendering hint and non-axis-aligned image matrix survive serialization.
+- [x] Inspect PDF image XObject metadata and placement matrix to verify /Interpolate true and rotation/shear survive serialization.
+- [ ] Run the focused regression and go test ./... -json -timeout=300s on this exact revision.
+- **Status: AFFINE INTERPOLATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The project owner reported the previous main revision's full suite passing; the new regression awaits its own run.
