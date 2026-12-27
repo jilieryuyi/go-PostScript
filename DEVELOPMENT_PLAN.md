@@ -1,3 +1,11 @@
+## Increment 5053 — validate SVG context writer byte counts
+
+- [x] Validate byte counts returned by the underlying `io.Writer` and `io.StringWriter` in `svgContextWriter`.
+- [x] Convert negative or oversized counts and short writes without an explicit error into `io.ErrShortWrite`.
+- [x] Add table-driven coverage for byte writes and string writes, including invalid and short counts.
+- [ ] Run focused SVG writer tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: WRITER CONTRACT HARDENING COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `0f8f120d1b196a5f75c3e47cbac5e0a9abd8f335`; this does not validate Increment 5053.
+
 ## Increment 5052 — stop SVG PNG output when cancellation follows final base64 flush
 
 - [x] Build a PNG fixture that leaves the final base64 quantum buffered until encoder close.
