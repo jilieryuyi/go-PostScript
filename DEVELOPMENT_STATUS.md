@@ -5342,3 +5342,17 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Add deterministic cancellation regression during flattened-point emission.
 - [ ] Run gofmt, focused SVG path/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user's full-suite pass applies to Increment 4883, not this change.
+
+
+## Increment 4884 — validation update
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing context-aware SVG path serialization.
+- **Status: USER-REPORTED FULL-SUITE PASS.**
+
+## Increment 4885 — cancellable SVG image resource preparation
+
+- [x] Propagate render context into SVG embedded PNG data-URI encoding.
+- [x] Check cancellation while copying/flipping large image clip paths.
+- [x] Add deterministic tests for both long-running preparation stages.
+- [ ] Run gofmt, focused SVG cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact HEAD.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
