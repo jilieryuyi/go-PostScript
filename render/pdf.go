@@ -1040,7 +1040,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				}
 			default:
 				if index+6 <= len(body) && bytes.Equal(body[index:index+6], []byte("stream")) &&
-					(index == 0 || isPDFDelimiter(body[index-1])) &&
+					(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
 					(index+6 == len(body) || isPDFDelimiter(body[index+6])) {
 					streamEnd := index + 6
 					if streamEnd < len(body) && body[streamEnd] == '\r' {
