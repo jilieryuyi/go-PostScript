@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -851,7 +851,11 @@ func svgFormatTextOriginFloat(value float64) string {
 	}
 	fixed := strconv.FormatFloat(value, 'f', 9, 64)
 	parsed, err := strconv.ParseFloat(fixed, 64)
-	if err == nil && parsed == value {
+	// Collapse ordinary floating-point accumulation noise (for example,
+	// 16.003999999999998) to the established nine-decimal origin format,
+	// while retaining genuinely meaningful sub-nanounit coordinates.
+	tolerance := 1e-12 * math.Max(1, math.Abs(value))
+	if err == nil && math.Abs(parsed-value) <= tolerance {
 		return fixed
 	}
 	return strconv.FormatFloat(value, 'f', -1, 64)
