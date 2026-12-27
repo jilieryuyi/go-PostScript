@@ -1222,6 +1222,50 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return -1
 	}
+
+	// pdfDictionaryEntryMatches verifies a value against the unique top-level
+	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
+	// and comments must never satisfy an object's structural validation.
+	pdfDictionaryEntryMatches := func(body []byte, key string, expected []string) bool {
+		marker := []byte("/" + key)
+		for searchFrom := 0; searchFrom <= len(body)-len(marker); {
+			candidate := bytes.Index(body[searchFrom:], marker)
+			if candidate < 0 {
+				return false
+			}
+			candidate += searchFrom
+			end := candidate + len(marker)
+			leftBoundary := candidate == 0 || isPDFDelimiter(body[candidate-1])
+			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
+			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, candidate) &&
+				countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
+				position := skipPDFTrivia(body, end, len(body))
+				for _, want := range expected {
+					if position >= len(body) {
+						return false
+					}
+					start := position
+					if body[position] == '/' {
+						position++
+						for position < len(body) && !isPDFDelimiter(body[position]) {
+							position++
+						}
+					} else {
+						for position < len(body) && !isPDFDelimiter(body[position]) {
+							position++
+						}
+					}
+					if string(body[start:position]) != want {
+						return false
+					}
+					position = skipPDFTrivia(body, position, len(body))
+				}
+				return true
+			}
+			searchFrom = candidate + 1
+		}
+		return false
+	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
 		lengthMarker := []byte("/Length")
 		for searchFrom := 0; searchFrom <= len(body)-len(lengthMarker); {
@@ -1399,15 +1443,15 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	validationStage = "catalog dictionary validation"
 	catalog, err := objectBody(1)
 	if err != nil || countPDFDictionaryKeys(catalog, "Type") != 1 ||
-		!containsPDFTokens(catalog, []byte("/Type /Catalog")) ||
+		!pdfDictionaryEntryMatches(catalog, "Type", []string{"/Catalog"}) ||
 		countPDFDictionaryKeys(catalog, "Pages") != 1 ||
-		!containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
+		!pdfDictionaryEntryMatches(catalog, "Pages", []string{"2", "0", "R"}) {
 		return fmt.Errorf("invalid catalog dictionary: %w", ErrInvalidOptions)
 	}
 	validationStage = "page-tree dictionary validation"
 	pageTree, err := objectBody(2)
 	if err != nil || countPDFDictionaryKeys(pageTree, "Type") != 1 ||
-		!containsPDFTokens(pageTree, []byte("/Type /Pages")) ||
+		!pdfDictionaryEntryMatches(pageTree, "Type", []string{"/Pages"}) ||
 		countPDFDictionaryKeys(pageTree, "Kids") != 1 ||
 		countPDFDictionaryKeys(pageTree, "Count") != 1 {
 		return fmt.Errorf("invalid page-tree dictionary keys: %w", ErrInvalidOptions)
@@ -1805,12 +1849,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return fmt.Errorf("read page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
 		}
 		pageTypeKeys := countPDFDictionaryKeys(body, "Type")
-		pageTypeToken := containsPDFTokens(body, []byte("/Type /Page"))
+		pageTypeToken := pdfDictionaryEntryMatches(body, "Type", []string{"/Page"})
 		pageParentKeys := countPDFDictionaryKeys(body, "Parent")
-		pageParentToken := containsPDFTokens(body, []byte("/Parent 2 0 R"))
+		pageParentToken := pdfDictionaryEntryMatches(body, "Parent", []string{"2", "0", "R"})
 		pageContentsKeys := countPDFDictionaryKeys(body, "Contents")
 		pageResourcesKeys := countPDFDictionaryKeys(body, "Resources")
-		pageContentsToken := containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject)))
+		pageContentsToken := pdfDictionaryEntryMatches(body, "Contents", []string{strconv.Itoa(page.contentObject), "0", "R"})
 		if pageTypeKeys != 1 || !pageTypeToken || pageParentKeys != 1 ||
 			!pageParentToken || pageContentsKeys != 1 || pageResourcesKeys != 1 || !pageContentsToken {
 			return fmt.Errorf("invalid page dictionary for page object %d (Type keys=%d token=%t, Parent keys=%d token=%t, Contents keys=%d token=%t, Resources keys=%d): %w",
@@ -1876,7 +1920,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			// dictionaries such as /Encoding may declare their own /Type,
 			// while duplicate top-level /Type keys remain malformed.
 			fontTypeKeys := countPDFDictionaryKeys(fontBody, "Type")
-			fontTypeValid := containsPDFTokens(fontBody, []byte("/Type /Font"))
+			fontTypeValid := pdfDictionaryEntryMatches(fontBody, "Type", []string{"/Font"})
 			if fontTypeKeys != 1 || !fontTypeValid {
 				return fmt.Errorf("font object %d has %d top-level /Type keys (want 1), /Type /Font present=%t: %w",
 					font.object, fontTypeKeys, fontTypeValid, ErrInvalidOptions)
@@ -1931,7 +1975,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				countPDFDictionaryKeys(body, "Type") != 1 ||
 				countPDFDictionaryKeys(body, "ca") != 1 ||
 				countPDFDictionaryKeys(body, "CA") != 1 ||
-				!containsPDFTokens(body, []byte("/Type /ExtGState")) ||
+				!pdfDictionaryEntryMatches(body, "Type", []string{"/ExtGState"}) ||
 				!containsPDFTokens(body, []byte("/ca "+expectedOpacity)) ||
 				!containsPDFTokens(body, []byte("/CA "+expectedOpacity)) {
 				return fmt.Errorf("ExtGState object %d does not encode expected fill/stroke opacity %s: %w",
@@ -1952,8 +1996,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			if err != nil ||
 				countPDFDictionaryKeys(body, "Type") != 1 ||
 				countPDFDictionaryKeys(body, "Subtype") != 1 ||
-				!containsPDFTokens(body, []byte("/Type /XObject")) ||
-				!containsPDFTokens(body, []byte("/Subtype /Image")) ||
+				!pdfDictionaryEntryMatches(body, "Type", []string{"/XObject"}) ||
+				!pdfDictionaryEntryMatches(body, "Subtype", []string{"/Image"}) ||
 				!containsPDFTokens(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
 				!containsPDFTokens(body, []byte("/ColorSpace "+colorSpace)) ||
 				!containsPDFTokens(body, []byte("/BitsPerComponent 8")) ||
@@ -1998,9 +2042,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						image.ObjectNumber, image.SoftMaskObjectNumber, err)
 				}
 				maskTypeKeys := countPDFDictionaryKeys(mask, "Type")
-				maskTypeValid := containsPDFTokens(mask, []byte("/Type /XObject"))
+				maskTypeValid := pdfDictionaryEntryMatches(mask, "Type", []string{"/XObject"})
 				maskSubtypeKeys := countPDFDictionaryKeys(mask, "Subtype")
-				maskSubtypeValid := containsPDFTokens(mask, []byte("/Subtype /Image"))
+				maskSubtypeValid := pdfDictionaryEntryMatches(mask, "Subtype", []string{"/Image"})
 				maskColorSpaceValid := containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray"))
 				maskBitsValid := containsPDFTokens(mask, []byte("/BitsPerComponent 8"))
 				maskFilterValid := containsPDFTokens(mask, []byte("/Filter /FlateDecode"))
