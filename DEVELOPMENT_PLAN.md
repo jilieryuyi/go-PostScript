@@ -33401,3 +33401,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Re-run graphics and render regression tests for acute, diaeresis, and cedilla, followed by `go test ./... -json -timeout=300s`.
 - [ ] Run gofmt and go vet on the exact revision.
 - **Status: SAMPLING FIX COMMITTED / VALIDATION PENDING.**
+
+## Increment 4963 — standalone combining-mark placement
+
+- [x] Correct the placement model: above-base marks are rendered above the 1000-unit em box; cedilla/ogonek marks are rendered below the baseline instead of colliding with base-glyph pixels.
+- [x] Preserve thin one-row accents at small raster sizes by painting the center of each set bitmap cell in addition to area sampling.
+- [ ] Validate the focused graphics and EPS render regressions (acute, diaeresis, cedilla), then run `go test ./... -json -timeout=300s`.
+- [ ] Confirm gofmt, vet, and CI on the exact revision.
+- **Status: PLACEMENT FIX COMMITTED / VALIDATION PENDING.**
