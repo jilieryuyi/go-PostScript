@@ -1,3 +1,10 @@
+## Increment 4939 — zero-advance Unicode glyphs
+
+- `graphics.State.Show` now explicitly separates unmapped zero-width glyphs from Unicode-mapped zero-width glyphs.
+- Unicode-mapped zero-width glyphs remain vector text events and do not enter the bitmap rasterizer; their text position remains unchanged.
+- Added a full EPS-to-SVG/PDF regression using `/uni0301`, checking SVG text extraction and PDF Encoding Differences/ToUnicode mapping.
+- **Validation pending on this exact revision.** The user reports the full test suite passed immediately before this increment; that result does not cover these new changes.
+
 ## Increment 4938 — mixed-run ToUnicode failure triage
 
 - The reported `xshow`, `yshow`, and `xyshow` output contains valid ToUnicode entries for known neighboring bytes `0x41` and `0x43`; it correctly omits byte `0x42` for `/notARealGlyph`.
