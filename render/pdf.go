@@ -1481,34 +1481,41 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if target < 0 || target >= len(body) {
 			return false
 		}
-		depth := 0
-		for index := 0; index <= target; index++ {
-			if depth > 0 {
-				switch body[index] {
-				case '\\':
-					if index+1 <= target {
-						index++
-						if body[index] == '\r' && index+1 <= target && body[index+1] == '\n' {
-							index++
-						}
-					}
-				case '(':
-					depth++
-				case ')':
-					depth--
-				}
-				continue
-			}
+		// Scan complete literal strings rather than stopping at the candidate.
+		// This makes the candidate test independent of where the token falls
+		// relative to escaped delimiters and nested parentheses.
+		for index := 0; index < len(body); {
 			switch body[index] {
 			case '%':
-				for index+1 <= target && index+1 < len(body) && body[index+1] != '\n' && body[index+1] != '\r' {
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
 					index++
 				}
 			case '(':
-				depth = 1
+				start := index
+				depth := 1
+				index++
+				for index < len(body) && depth > 0 {
+					switch body[index] {
+					case '\\':
+						index++
+						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
+							index++
+						}
+					case '(':
+						depth++
+					case ')':
+						depth--
+					}
+					index++
+				}
+				if target > start && target < index {
+					return true
+				}
+			default:
+				index++
 			}
 		}
-		return depth > 0
+		return false
 	}
 	isPDFSyntaxPosition := func(body []byte, target int) bool {
 		if isPDFLiteralStringPosition(body, target) {
