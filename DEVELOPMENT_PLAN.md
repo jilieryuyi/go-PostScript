@@ -33457,3 +33457,19 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add graphics and VM tests for raster equivalence with `show`, glyph identity retention, encoding isolation, and type-error operand preservation.
 - [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+### Increment 4967 validation update
+
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact main revision `af328077ccac77cb2c22ab517f9ca275425fe648`.
+- [ ] Re-run focused tests, full suite, gofmt, and vet after subsequent Increment 4968 changes.
+
+## Increment 4968 — implement bounded PostScript `charpath`
+
+- [x] Register VM `charpath` and validate its `string bool` operand pair before consuming operands.
+- [x] Add `graphics.State.CharPath` to append transformed vector contours for supported compact 5x7 glyph masks and advance the text position using the active font matrix and CTM.
+- [x] Preserve the existing current path by appending closed cell contours; validate the full input before mutating path/text position.
+- [x] Reject glyphs without a supported bitmap outline rather than inventing a bounding-box outline.
+- [x] Add graphics and VM tests for contour creation, text advancement, unsupported-glyph atomicity, and VM type-error operand preservation.
+- [ ] Run gofmt, focused graphics/VM tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: BOUNDED IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
