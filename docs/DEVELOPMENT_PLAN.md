@@ -1,3 +1,14 @@
+## Increment 4922 — fail closed on malformed PDF content strings
+
+- [x] Record the user's `go test ./... -json -timeout=300s` full-suite pass report on parent HEAD `6e5fb13bc05e6249b41b19eabecf27c6d750ae41` (2026-12-27). This pass validates the duplicate-test cleanup and defensive test rename before the current increment.
+- [x] Harden `pdfContentTokensContext`: reject dangling literal-string escapes, unterminated literal strings, and unmatched literal-string closers instead of silently advancing beyond malformed input.
+- [x] Consume escaped CRLF line continuations as a single sequence.
+- [x] Validate hexadecimal-string digits and closure; preserve legal odd-nibble strings and whitespace.
+- [x] Add direct regressions for valid CRLF continuation, valid odd-nibble hex strings, dangling escapes, unterminated strings, unmatched closers, malformed/nested hex openers, and unterminated hex strings. Verify malformed input returns an error wrapping `ErrInvalidOptions` and exposes no tokens.
+- [ ] Run `gofmt`, `go test ./render -run 'TestPDFContentTokensRejectMalformedStringBoundaries|TestPDFContentTokensIgnoreNonExecutableText|TestPDFContentTokensIgnoreArrayOperands|TestPDFContentTokensRequireBalancedDictionaryComposites' -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / NEW TEST EXECUTION PENDING.** This GitHub editing environment cannot execute Go commands; the user's full-suite pass applies to the parent revision, not these new changes.
+- **Rationale:** The content-stream tokenizer previously skipped a backslash and the following byte without checking bounds, accepted unterminated literal and hexadecimal strings, and ignored unmatched literal-string closers. Because resource validators consume these tokens, malformed strings could be silently discarded while later resource-looking operands remained visible. The tokenizer now fails closed at those lexical boundaries.
+
 ## Increment 4921 — make the parser boundary test name collision-proof
 
 - [x] Re-check the exact reported files on remote `main`: the helper file no longer contains `TestParsePDFReferenceIntegerToken`, and the original declaration had already been removed in Increment 4920.
