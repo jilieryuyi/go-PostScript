@@ -3453,3 +3453,36 @@ func TestRectFillOperatorArrayFailureIsAtomic(t *testing.T) {
 		})
 	}
 }
+
+
+func TestShowPreservesUnsupportedFontMetricsCause(t *testing.T) {
+	surface, err := raster.NewSurface(32, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := graphics.NewFont("UnbundledPostScriptFont", graphics.Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 8); err != nil { t.Fatal(err) }
+
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("(A) show"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrInvalidFont) {
+		t.Errorf("show error = %v; want PostScript invalidfont classification", err)
+	}
+	if !errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+		t.Errorf("show error = %v; want original graphics.ErrUnsupportedFontMetrics cause", err)
+	}
+	if context.OperandStack.Len() != 1 || len(state.TextOperations()) != 0 {
+		t.Errorf("failed show was not atomic: stack=%d text operations=%d", context.OperandStack.Len(), len(state.TextOperations()))
+	}
+}
