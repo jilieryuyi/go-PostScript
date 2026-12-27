@@ -4034,6 +4034,13 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			font := page.fonts[name]
 			// Object numbers belong to this serialization, never to caller resources.
 			font.ToUnicodeObjectNumber = 0
+			// StandardEncoding is the PDF default. Canonicalize an explicitly
+			// supplied StandardEncoding vector to the same serialized form as an
+			// omitted Encoding entry before computing the sharing key and storing
+			// the canonical font object.
+			if font.EncodingSet && graphics.IsStandardEncoding(font.Encoding) {
+				font.EncodingSet = false
+			}
 			key := pdfFontResourceSerializationKey(font)
 			digest := sha256.Sum256(font.ToUnicode)
 			shareKey := pdfFontResourceShareKey{serializationKey: key, toUnicodeDigest: digest}
