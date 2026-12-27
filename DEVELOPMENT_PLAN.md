@@ -1,3 +1,14 @@
+## Increment 5144 — make vector text basis conversion reflection-aware
+
+- [x] Replace fixed SVG B/D sign assumptions with a determinant-aware glyph-basis conversion. A reflected device-space text matrix already carries the opposite orientation from a non-reflected matrix.
+- [x] Apply the corresponding determinant-aware B/D conversion to PDF text matrices while retaining the backend-specific C convention.
+- [x] Preserve explicit negative zero in the SVG cross-basis component and retain lossless sub-nanounit formatting.
+- [ ] Verify ordinary, reflected, and sheared makefont/array-show matrix expectations against exact Go tests; specifically recheck the PDF `xyshow` second-glyph origin and matrix.
+- [ ] Run full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this revision.
+- **Status: REFLECTION-AWARE SVG/PDF TEXT MATRIX SERIALIZATION COMMITTED; VALIDATION PENDING.**
+- **SVG commit:** `7b69227183af61deca7b81765befecd7f3358baa`.
+- **PDF commit:** `b24fff400522603fe83cdfd8192bffef72df28f4`.
+
 ## Increment 5143 — stabilize SVG glyph-space vertical basis
 
 - [x] Keep the SVG text B component in the device-space orientation expected by the makefont/CTM regressions.
