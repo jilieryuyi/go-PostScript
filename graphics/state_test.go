@@ -6827,3 +6827,47 @@ func TestRasterUppercaseGreekGlyphs(t *testing.T) {
 		})
 	}
 }
+
+
+// TestShowOperatorsRejectUnknownFontMetricsAtomically verifies that a font
+// without known AFM data is diagnosed before painting or moving the text cursor.
+func TestShowOperatorsRejectUnknownFontMetricsAtomically(t *testing.T) {
+	tests := []struct {
+		name string
+		show func(*State) error
+	}{
+		{name: "show", show: func(state *State) error { return state.Show([]byte("ABC")) }},
+		{name: "ashow", show: func(state *State) error { return state.AShow([]byte("ABC"), 1, 0) }},
+		{name: "widthshow", show: func(state *State) error { return state.WidthShow([]byte("ABC"), 1, 0, 'B') }},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(48, 24)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Symbol", Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(3, 7); err != nil { t.Fatal(err) }
+			before, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			pixelsBefore := append([]uint8(nil), surface.RGBA().Pix...)
+
+			if err := test.show(state); !errors.Is(err, ErrUnsupportedFontMetrics) {
+				t.Fatalf("%s error = %v, want ErrUnsupportedFontMetrics", test.name, err)
+			}
+			after, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			if after != before {
+				t.Errorf("text position changed after rejected %s: got %+v, want %+v", test.name, after, before)
+			}
+			if operations := state.TextOperations(); len(operations) != 0 {
+				t.Errorf("rejected %s recorded %d text operations, want none", test.name, len(operations))
+			}
+			if !bytes.Equal(surface.RGBA().Pix, pixelsBefore) {
+				t.Errorf("rejected %s modified raster pixels", test.name)
+			}
+		})
+	}
+}
