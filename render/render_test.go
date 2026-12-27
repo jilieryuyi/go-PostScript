@@ -27149,6 +27149,39 @@ func TestBuildVectorPagesPDFScopesFontNamesAndToUnicodePerPage(t *testing.T) {
 }
 
 
+type cancelAfterFirstPDFWrite struct {
+	cancel context.CancelFunc
+	target bytes.Buffer
+	writes int
+}
+
+func (writer *cancelAfterFirstPDFWrite) Write(data []byte) (int, error) {
+	writer.writes++
+	n, err := writer.target.Write(data)
+	if writer.writes == 1 {
+		writer.cancel()
+	}
+	return n, err
+}
+
+func TestPDFContextWriterChecksCancellationBetweenBoundedWrites(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	target := &cancelAfterFirstPDFWrite{cancel: cancel}
+	payload := bytes.Repeat([]byte("x"), pdfContextWriteChunkSize*2+1)
+
+	written, err := (pdfContextWriter{ctx: ctx, writer: target}).Write(payload)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF context writer error = %v; want context.Canceled", err)
+	}
+	if written != pdfContextWriteChunkSize {
+		t.Fatalf("PDF context writer wrote %d bytes; want exactly one %d-byte chunk", written, pdfContextWriteChunkSize)
+	}
+	if target.writes != 1 || target.target.Len() != pdfContextWriteChunkSize {
+		t.Fatalf("underlying writes = %d, bytes = %d; want one bounded write", target.writes, target.target.Len())
+	}
+}
+
 func TestRenderBackendsHonorPreCanceledContextWithoutWriting(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	ctx, cancel := context.WithCancel(context.Background())
