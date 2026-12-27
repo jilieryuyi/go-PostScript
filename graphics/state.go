@@ -1084,7 +1084,7 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	// first glyph, so malformed runs cannot leave a partially advanced cursor.
 	position := s.textPosition
 	for _, code := range data {
-		glyphName, hasGlyph := s.font.GlyphName(code)
+		_, hasGlyph := s.font.GlyphName(code)
 		if !hasGlyph {
 			return ErrUnsupportedFontMetrics
 		}
@@ -1142,7 +1142,7 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 	}
 	position := s.textPosition
 	for _, code := range data {
-		glyphName, hasGlyph := s.font.GlyphName(code)
+		_, hasGlyph := s.font.GlyphName(code)
 		if !hasGlyph {
 			return ErrUnsupportedFontMetrics
 		}
@@ -1218,10 +1218,7 @@ func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error 
 			X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
 			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
 		}
-		glyphName, ok := s.font.GlyphName(data[i])
-		// Unknown names and .notdef are preserved as nonpainting text
-		// operations by Show. Keep xshow's preflight policy aligned with
-		// Show so an undecodable byte cannot fail before that event is kept.
+		// Show records unknown and .notdef bytes as nonpainting text events.
 		position.X += deviceAdvance.X + spacing[i].X
 		position.Y += deviceAdvance.Y + spacing[i].Y
 		if !finite(deviceAdvance.X, deviceAdvance.Y, position.X, position.Y) {
