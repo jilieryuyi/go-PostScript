@@ -1,10 +1,18 @@
+## Increment 5020 — reject unterminated PDF stream dictionaries
+
+- [x] Require a parsed direct `/Length` value to be followed, after legal PDF trivia, by another dictionary key or the enclosing `>>`; reaching the stream keyword boundary is not a valid dictionary termination.
+- [x] Add a same-length mutation regression that removes the stream dictionary close while preserving the declared payload and stream marker.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: STREAM-DICTIONARY VALIDATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5019 — require a structurally terminated page-tree Count value
 
 - [x] Validate `/Count` using the shared PDF token-delimiter and trivia rules.
 - [x] After the integer, skip legal whitespace/comments and require the next dictionary item or the enclosing `>>` terminator; reject stray delimiters and unterminated page-tree dictionaries.
 - [x] Add regressions for legal comments after the count, unexpected closing delimiters, and a missing dictionary terminator.
-- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: STRUCTURAL VALIDATION AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `727f6dd3aa72d962554507993eb025e2e0e52549`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-TREE COUNT TERMINATION REVISION; VET PENDING.**
 
 ## Increment 5018 — reject malformed PDF page-tree Count tokens
 
