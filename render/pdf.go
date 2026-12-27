@@ -1485,10 +1485,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		for index := 0; index <= target; index++ {
 			if depth > 0 {
 				switch body[index] {
-				case '\\\\':
+				case '\\':
 					if index+1 <= target {
 						index++
-						if body[index] == '\\r' && index+1 <= target && body[index+1] == '\\n' {
+						if body[index] == '\r' && index+1 <= target && body[index+1] == '\n' {
 							index++
 						}
 					}
@@ -1501,7 +1501,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			switch body[index] {
 			case '%':
-				for index+1 <= target && index+1 < len(body) && body[index+1] != '\\n' && body[index+1] != '\\r' {
+				for index+1 <= target && index+1 < len(body) && body[index+1] != '\n' && body[index+1] != '\r' {
 					index++
 				}
 			case '(':
