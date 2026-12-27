@@ -880,7 +880,7 @@ func (s *State) Show(data []byte) error {
 	// Validate the complete show operand and compute every glyph advance
 	// before painting anything. This preserves Show's all-or-nothing behavior
 	// for unsupported glyphs and invalid metrics.
-	for _, code := range data {
+	for glyphIndex, code := range data {
 		glyphName, hasGlyph := s.font.GlyphName(code)
 		if !hasGlyph || glyphName == ".notdef" {
 			// Preserve undecodable source bytes as non-painting text events.
@@ -923,7 +923,29 @@ func (s *State) Show(data []byte) error {
 					}
 				}
 				if combiningOnly && markMask != ([7]byte{}) {
-					runs = append(runs, textRun{data: []byte{code}, paint: true, markMask: markMask, anchorOrigin: lastGlyphOrigin, anchorAdvance: lastGlyphAdvance})
+					anchorOrigin, anchorAdvance := lastGlyphOrigin, lastGlyphAdvance
+					// A leading combining mark has no preceding glyph to anchor
+					// against. Attach it to the first following advancing glyph,
+					// keeping the mark zero-advance and preserving source order.
+					if anchorAdvance <= 0 {
+						for _, nextCode := range data[glyphIndex+1:] {
+							nextName, ok := s.font.GlyphName(nextCode)
+							if !ok || nextName == ".notdef" {
+								continue
+							}
+						nextAdvance := glyphNameAdvance(fontName, nextName)
+							if nextAdvance <= 0 {
+								continue
+							}
+							anchorAdvance = nextAdvance
+							anchorOrigin = Point{
+								X: position.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
+								Y: position.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
+							}
+							break
+						}
+					}
+					runs = append(runs, textRun{data: []byte{code}, paint: true, markMask: markMask, anchorOrigin: anchorOrigin, anchorAdvance: anchorAdvance})
 				} else {
 					runs = append(runs, textRun{data: []byte{code}})
 				}
