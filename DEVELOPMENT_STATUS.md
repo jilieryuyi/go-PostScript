@@ -1,3 +1,9 @@
+## Increment 5007
+
+- Added output-limit regression coverage for compressed PDF stream serialization at three boundaries: object header, compressed payload, and endstream terminator.
+- The payload case intentionally ignores the callback's writer error and verifies that compressor finalization still propagates the sticky `ErrOutputTooLarge` instead of reporting a successful truncated stream.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`. This increment's gofmt, focused tests, full suite, and go vet remain pending.
+
 ## Increment 5006
 
 - Added direct malformed-index regression coverage for `validatePDFObjectReferencesWithExtents`: invalid object numbers, mismatched object-number/offset pairs, negative and xref-boundary offsets, duplicate offsets, and unsorted physical extents.
