@@ -266,7 +266,7 @@ func operatorStringWidth(context *ExecutionContext) error {
 	width, err := font.StringWidth(data)
 	if err != nil {
 		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
-			return postScriptLanguageError(ErrInvalidFont, err.Error())
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
 		}
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
 	}
@@ -2403,7 +2403,7 @@ func operatorAShow(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.AShow(data, ax, ay); err != nil {
 		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
-			return postScriptLanguageError(ErrInvalidFont, err.Error())
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
 		}
 		if errors.Is(err, graphics.ErrNoCurrentPoint) {
 			return postScriptLanguageError(ErrNoCurrentPoint, "ashow requires a current text position")
@@ -2470,7 +2470,7 @@ func operatorWidthShow(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.WidthShow(data, wx, wy, byte(character)); err != nil {
 		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
-			return postScriptLanguageError(ErrInvalidFont, err.Error())
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
 		}
 		if errors.Is(err, graphics.ErrNoCurrentPoint) {
 			return postScriptLanguageError(ErrNoCurrentPoint, "widthshow requires a current text position")
@@ -2554,7 +2554,7 @@ func operatorArrayShow(context *ExecutionContext, mode int) error {
 	if err != nil { return err }
 	if err := state.ShowWithDisplacements(data, displacements); err != nil {
 		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
-			return postScriptLanguageError(ErrInvalidFont, err.Error())
+			return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
 		}
 		if errors.Is(err, graphics.ErrNoCurrentPoint) {
 			return postScriptLanguageError(ErrNoCurrentPoint, err.Error())
@@ -2587,7 +2587,7 @@ func operatorShow(context *ExecutionContext) error {
     if err != nil { return err }
     if err := state.Show(data); err != nil {
         if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
-            return postScriptLanguageError(ErrInvalidFont, err.Error())
+            return fmt.Errorf("%w: %w", postScriptLanguageError(ErrInvalidFont, err.Error()), err)
         }
         if errors.Is(err, graphics.ErrNoCurrentPoint) {
             return postScriptLanguageError(ErrNoCurrentPoint, "show requires a current text position")
