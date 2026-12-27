@@ -11895,3 +11895,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Current limitation: ZapfDingbats byte encodings and AFM advances are supported, but its `a1`-style glyph names are not yet comprehensively mapped to Unicode. PDF should preserve glyph identity; SVG must continue to reject text it cannot decode rather than inventing characters.
 - Next task: add authoritative ZapfDingbats Unicode mappings and cross-backend extraction tests.
+
+## Increment 4965 — VM error cause preservation (2026-12-27)
+
+- Fixed the cause loss in the VM graphics operators: when missing font metrics are classified as PostScript `invalidfont`, the returned error now wraps both the language-level classification and the original `graphics.ErrUnsupportedFontMetrics`.
+- Applied consistently to `show`, `ashow`, `widthshow`, and the combined `xshow/yshow/xyshow` path.
+- Added `TestShowPreservesUnsupportedFontMetricsCause`, which checks `errors.Is` for both error identities and verifies failed show remains atomic.
+- This directly addresses the two reported SVG/PDF integration failures without weakening their assertions.
+- Exact-revision tests have not yet been run.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
