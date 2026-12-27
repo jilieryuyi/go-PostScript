@@ -34138,3 +34138,98 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff000000ff
 		})
 	}
 }
+
+
+// TestRenderInterpolatedAffineGrayImagesAcrossBackends verifies that
+// ImageType 1 interpolation remains active after a non-axis-aligned graphics
+// transform. It checks actual blended raster pixels as well as the interpolation
+// hints and image transforms serialized by SVG and PDF.
+func TestRenderInterpolatedAffineGrayImagesAcrossBackends(t *testing.T) {
+	transforms := []struct {
+		name   string
+		concat string
+	}{
+		{name: "quarter-turn", concat: "[0 4 -4 0 8 0] concat"},
+		{name: "shear", concat: "[4 1 1 4 0 0] concat"},
+	}
+	for _, transform := range transforms {
+		t.Run(transform.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 12\n" +
+				transform.concat + "\n" +
+				"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put\n" +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put\n" +
+				"dup /ColorSpace /DeviceGray put dup /DataSource <00ffff00> put\n" +
+				"dup /Interpolate true put image\n%%EOF\n")
+			options := Options{Width: 24, Height: 24}
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+				t.Fatalf("RenderPNG affine interpolated grayscale image: %v", err)
+			}
+			decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode affine interpolated PNG: %v", err)
+			}
+			var opaque, blended int
+			for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+				for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+					pixel := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+					if pixel.A == 0 {
+						continue
+					}
+					opaque++
+					if pixel.R > 0 && pixel.R < 255 && pixel.G == pixel.R && pixel.B == pixel.R {
+						blended++
+					}
+				}
+			}
+			if opaque == 0 || blended == 0 {
+				t.Fatalf("affine interpolated PNG has %d opaque and %d blended pixels; want both",
+					opaque, blended)
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+				t.Fatalf("RenderSVG affine interpolated grayscale image: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode affine interpolated SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			if !strings.Contains(svgOutput.String(), "image-rendering=\"optimizeQuality\"") {
+				t.Fatal("SVG did not preserve interpolation intent under affine transform")
+			}
+			var svgMatrix [6]float64
+			if n, err := fmt.Sscanf(svgDocument.Images[0].Transform,
+				"matrix(%f %f %f %f %f %f)",
+				&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+				&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != 6 {
+				t.Fatalf("parse SVG affine image matrix (%d values, %v): %q",
+					n, err, svgDocument.Images[0].Transform)
+			}
+			if math.Abs(svgMatrix[1]) < 1e-6 && math.Abs(svgMatrix[2]) < 1e-6 {
+				t.Fatalf("SVG image matrix lost rotation/shear: %v", svgMatrix)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+				t.Fatalf("RenderPDF affine interpolated grayscale image: %v", err)
+			}
+			pdf := pdfOutput.String()
+			if !strings.Contains(pdf, "/Interpolate true") {
+				t.Fatal("PDF image XObject lost interpolation intent under affine transform")
+			}
+			paint := strings.Index(pdf, "/Im1 Do")
+			if paint < 0 {
+				t.Fatal("PDF image paint operation is missing")
+			}
+			pdfMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paint])
+			if math.Abs(pdfMatrix[1]) < 1e-6 && math.Abs(pdfMatrix[2]) < 1e-6 {
+				t.Fatalf("PDF image matrix lost rotation/shear: %v", pdfMatrix)
+			}
+		})
+	}
+}
