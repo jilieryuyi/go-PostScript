@@ -166,6 +166,14 @@ func TestGlyphNameUnicodeSequenceSupportsLigaturesAndUniNames(t *testing.T) {
 		if !ok || string(got) != want {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
 		}
+		if len([]rune(want)) == 1 {
+			single, singleOK := GlyphNameUnicode(name)
+			if !singleOK || single != []rune(want)[0] {
+				t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U, true", name, single, singleOK, []rune(want)[0])
+			}
+		} else if single, singleOK := GlyphNameUnicode(name); singleOK {
+			t.Errorf("GlyphNameUnicode(%q) = %U, unexpectedly accepted a multi-scalar sequence", name, single)
+		}
 	}
 	for _, name := range []string{"f__i", "uni0066ZZZZ", "uniD8000061", "uniD83D", "uniDE00", "uniDE00D83D", "uniD83D0061", "unknown_part"} {
 		if _, ok := GlyphNameUnicodeSequence(name); ok {
