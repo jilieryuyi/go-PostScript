@@ -1535,7 +1535,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyIndex < 0 {
 			return nil, ErrInvalidOptions
 		}
-		index := keyIndex + len(marker)
+		index := keyIndex + len(key) + 1
 		for index < len(parent) && (parent[index] == ' ' || parent[index] == '\t' || parent[index] == '\r' || parent[index] == '\n') {
 			index++
 		}
