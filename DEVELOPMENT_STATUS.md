@@ -6234,3 +6234,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5e96ca9b0f13c8432aeecf152bf501e03402f3d9`, validating Increment 5072.
 - Increment 5073 extends the existing caller-font immutability regression to two distinct font dictionaries that share one caller-owned ToUnicode byte slice. The test checks both references retain the same backing address and the content remains unchanged after repeated, exact-budget, and concurrent builds.
 - The full-suite pass predates Increment 5073. Exact-revision test execution remains pending.
+
+
+## 2026-12-28 — Increment 5073 validation and Increment 5074 implementation
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `be17806e4b70697c3a9f3ad44506015772d01a62`, validating Increment 5073's shared caller-owned ToUnicode payload immutability coverage.
+- Increment 5074 extends `TestValidatePDFObjectAllocations` with cross-kind object-number alias cases: font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha.
+- The production validator already rejects these aliases through its object-owner-kind checks; this increment adds focused regression coverage. No production behavior was changed.
+- Increment 5074 has not yet been executed in a Go environment.
