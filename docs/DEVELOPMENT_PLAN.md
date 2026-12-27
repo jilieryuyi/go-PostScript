@@ -1,9 +1,17 @@
+## Increment 4879 — cache validated PDF object bodies during resource checks (2026-12-27)
+
+- [x] Add a validation-local cache keyed by indirect object number to the PDF resource validator's object-body accessor.
+- [x] Cache only bodies after object header and trailing `endobj` validation succeeds; subsequent references reuse the immutable slice.
+- [x] Preserve fail-closed behavior for invalid object numbers, extents, headers, and terminators.
+- [ ] Run PDF resource-validation tests, including shared-font/shared-resource cases, and the full `go test ./... -json -timeout=300s` suite on this revision.
+- **Status: REUSE OPTIMIZATION COMMITTED / VALIDATION PENDING.** Shared resources referenced by multiple pages no longer require repeated object-header and terminator checks. The current environment cannot execute Go tests.
+
 ## Increment 4878 — avoid per-object PDF header formatting allocations (2026-12-27)
 
 - [x] Replace `fmt.Sprintf` plus byte-slice conversion in the PDF resource validator's object-body accessor with `strconv.AppendInt` into a fixed stack buffer.
 - [x] Preserve exact object-header syntax and prefix validation while avoiding per-object formatted-string allocations.
-- [ ] Run PDF resource-validation regression tests and the full `go test ./... -json -timeout=300s` suite on this revision.
-- **Status: ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The change is limited to constructing the same header bytes without a formatted-string allocation. The current environment cannot execute Go tests.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing this optimization.
+- **Status: USER-REPORTED FULL TEST SUITE PASS.** The object-header allocation optimization passed the user's full test run.
 
 ## Increment 4877 — avoid redundant PDF dictionary prefix scans (2026-12-27)
 
