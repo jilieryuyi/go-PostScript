@@ -1,3 +1,13 @@
+## Increment 4936 — add readable raster fallbacks for common mathematical symbols (2026-12-27)
+
+- [x] Add dedicated 5×7 bitmap masks for degree, plus/minus, multiplication, division, less-than-or-equal, and greater-than-or-equal symbols.
+- [x] Resolve those glyph names to readable base bitmap codes while preserving the original glyph names for text/vector output.
+- [x] Add table-driven tests for all six raster codes, positive Helvetica AFM fallback advances, and exact bitmap masks.
+- [x] Update PNG/JPEG capability documentation to list the newly supported mathematical symbols.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** No Go test execution is claimed for these commits.
+- **Rationale:** These common symbols previously depended on generic Unicode question-mark fallback despite having compact, recognizable raster forms. Dedicated masks improve mathematical and technical document legibility without changing source glyph names or the vector backends.
+
 ## Increment 4935 — draw bullet and ellipsis with dedicated raster masks (2026-12-27)
 
 - [x] Add a centered, compact bitmap mask for the StandardEncoding bullet glyph.
