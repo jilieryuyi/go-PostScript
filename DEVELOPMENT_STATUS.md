@@ -1,3 +1,10 @@
+## Increment 4810 — PDF object type validation respects dictionary scope (2026-12-27)
+
+- Added `pdfDictionaryEntryMatches` to bind expected values to unique top-level dictionary keys instead of accepting matching tokens anywhere in an object body.
+- Applied it to catalog/page-tree/page/font/ExtGState/image type validation and page Parent/Contents references.
+- Added a regression rejecting a font with top-level `/Type /Other` even when a nested Encoding dictionary contains `/Type /Font`; retained the valid nested-Encoding case.
+- **Validation pending:** no local Go runtime is available in this GitHub editing session, so formatting, focused tests, full tests, and vet have not been run.
+
 ## Increment 4809 — PDF resource category lookup ordering regression (2026-12-27)
 
 - Fixed `parseResourceDictionary` so the unique category token is selected only when it is at the resource dictionary's top level.
