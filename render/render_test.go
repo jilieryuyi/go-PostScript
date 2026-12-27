@@ -33479,3 +33479,61 @@ dup /Interpolate true put image
 		t.Fatalf("PDF /Interpolate true count = %d; want 1", got)
 	}
 }
+
+// TestRenderInterpolatedProcedureRGBImageAcrossBackends verifies that the
+// ImageType 1 Interpolate flag survives a procedure-backed RGB source and an
+// affine enlargement in all four output backends. The raster assertions check
+// an actual blended pixel rather than merely checking that encoding succeeds.
+func TestRenderInterpolatedProcedureRGBImageAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 40 4
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 0 4] put
+dup /ColorSpace /DeviceRGB put dup /DataSource { <ff00000000ff> } put
+dup /Interpolate true put image
+%%EOF
+`)
+	options := Options{Width: 40, Height: 4}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG interpolated procedure-backed RGB image: %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode interpolated PNG: %v", err)
+	}
+	pngMiddle := color.RGBAModel.Convert(decodedPNG.At(19, 2)).(color.RGBA)
+	if pngMiddle.R == 0 || pngMiddle.B == 0 {
+		t.Fatalf("PNG boundary sample = %+v; want bilinear red/blue blend", pngMiddle)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, options); err != nil {
+		t.Fatalf("RenderJPEG interpolated procedure-backed RGB image: %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode interpolated JPEG: %v", err)
+	}
+	jpegMiddle := color.RGBAModel.Convert(decodedJPEG.At(19, 2)).(color.RGBA)
+	if jpegMiddle.R < 16 || jpegMiddle.B < 16 {
+		t.Fatalf("JPEG boundary sample = %+v; want visible red/blue interpolation", jpegMiddle)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG interpolated procedure-backed RGB image: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`) {
+		t.Fatal("SVG did not preserve interpolation intent for procedure-backed RGB image")
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF interpolated procedure-backed RGB image: %v", err)
+	}
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("/Interpolate true")) {
+		t.Fatal("PDF did not preserve interpolation intent for procedure-backed RGB image")
+	}
+}
