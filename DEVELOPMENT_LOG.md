@@ -18812,3 +18812,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRasterDecomposedCombiningMarksPaintVisibleInk` to exercise all 13 supported decomposed marks through `State.Show` and the actual raster surface.
 - Each mark must change rendered pixels relative to plain Helvetica `A` while preserving the base glyph's final text position.
 - This complements Increment 4958's resolver-level mask assertions with end-to-end raster evidence. Exact-revision gofmt, focused tests, full suite, and vet remain pending because the GitHub editing connection has no Go runtime.
+
+## 2026-12-28 — Increment 4960: standalone combining-mark raster fix
+
+- Investigated the reported failures in `TestRenderRasterCombiningMarksProduceVisibleInk`. `State.Show` correctly treated standalone Unicode combining marks as zero-advance glyphs, but queued them as vector-only operations, so the raster backend never painted their ink.
+- Added raster-only overlay painting anchored to the preceding glyph cell. The helper uses the existing affine transform and clipping path, handles top-row mask sampling consistently with the regular glyph rasterizer, and does not alter the text cursor or vector text operation.
+- Added graphics-level tests for acute, diaeresis, and cedilla requiring visible pixel differences from plain `AB` and identical final text position.
+- Exact-revision formatting, focused tests, full suite, and vet remain pending; no successful test run is asserted.
