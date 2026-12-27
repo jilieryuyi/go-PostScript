@@ -772,9 +772,15 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 	for index := 0; index < len(content); {
 		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 		value := content[index]
-		if isWhiteSpace(value) || value == ']' || value == '{' || value == '}' {
+		if isWhiteSpace(value) {
 			index++
 			continue
+		}
+		if value == ']' {
+			return nil, fmt.Errorf("unmatched array closer: %w", ErrInvalidOptions)
+		}
+		if value == '{' || value == '}' {
+			return nil, fmt.Errorf("unexpected procedure delimiter in PDF content stream: %w", ErrInvalidOptions)
 		}
 		if value == '[' {
 			var err error
@@ -862,11 +868,7 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			return nil, fmt.Errorf("unmatched literal-string closer: %w", ErrInvalidOptions)
 		}
 		if value == '>' {
-			index++
-			if index < len(content) && content[index] == '>' {
-				index++
-			}
-			continue
+			return nil, fmt.Errorf("unmatched dictionary closer: %w", ErrInvalidOptions)
 		}
 		tokenStart := index
 		if value == '/' {
