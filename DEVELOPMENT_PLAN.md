@@ -864,5 +864,14 @@
 
 - [x] Extend duplicate-key regression coverage to the top-level `/Type` key in addition to `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`.
 - [x] Keep duplicate values identical to demonstrate rejection is based on dictionary ambiguity, not merely conflicting values.
-- [ ] Run focused and full Go tests on the exact revision.
-- **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `a85ed8553e68a02fc452d385db293746bf0dfe5a`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5077: resume conversion fidelity work
+
+- Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
+- Re-audit the real PS/EPS conversion pipeline against the README's explicit PARTIAL boundaries, prioritizing a user-visible rendering improvement over validator-only coverage.
+- Select one bounded production change with a reproducible PS/EPS fixture and assertions across the affected output backends.
+- Run focused and full Go tests on the exact revision before marking the increment complete.
+- **Status: SCOPE SELECTED / IMPLEMENTATION NOT STARTED.**
