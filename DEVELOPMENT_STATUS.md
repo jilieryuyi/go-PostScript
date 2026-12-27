@@ -6675,3 +6675,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - SVG retains its negative cross-basis convention, including explicit negative zero; text-origin and nonzero sub-nanounit formatting are unchanged.
 - SVG commit: `7b69227183af61deca7b81765befecd7f3358baa`; PDF commit: `b24fff400522603fe83cdfd8192bffef72df28f4`.
 - Go tests, gofmt, and go vet were not executable in the GitHub editing environment; regression verification remains pending.
+
+
+## 2026-12-28 — Restore direct vector text basis mappings
+
+- Removed the determinant heuristic from both vector serializers. It was not a valid substitute for the renderer's explicit coordinate-basis conversion and caused ordinary makefont matrices to flip incorrectly.
+- SVG now serializes `[A, B, -C, -D]`; PDF serializes `[A, B, -C, D]`.
+- Retained sign-aware zero formatting and the lossless nonzero SVG precision formatter.
+- SVG commit: `a27ac4f02c9e5fa5ad5b271628b808f91fbad642`; PDF commit: `31f230269b94340190192acac92da4d4e52e3a65`.
+- Go tests, gofmt, and go vet have not been run in this GitHub-only editing environment.
