@@ -11717,6 +11717,20 @@ func TestPDFContentTokensUseDeclaredLengthForUnfilteredInlineImage(t *testing.T)
 	}
 }
 
+func TestPDFContentTokensUseDefaultBitsPerComponentForIndexedInlineImage(t *testing.T) {
+	// Indexed samples default to 8 bits and use one component. The embedded
+	// EI sequence is part of the four-byte palette-index payload.
+	content := "q BI /W 4 /H 1 /CS /I ID\nA EI EI Q"
+	want := []string{"q", "Q"}
+	got, err := pdfContentTokensContext(context.Background(), []byte(content))
+	if err != nil {
+		t.Fatalf("pdfContentTokensContext() error = %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("pdfContentTokensContext() = %#v, want %#v", got, want)
+	}
+}
+
 func TestPDFContentTokensRejectTruncatedUnfilteredInlineImage(t *testing.T) {
 	content := "BI /W 4 /H 1 /BPC 8 /CS /G ID\nA EI Q"
 	got, err := pdfContentTokensContext(context.Background(), []byte(content))
@@ -11736,6 +11750,10 @@ func TestPDFInlineImageUnfilteredLength(t *testing.T) {
 		wantOK bool
 	}{
 		{name: "gray packed rows", values: map[string]string{"W":"9", "H":"2", "BPC":"1", "CS":"/G"}, want: 4, wantOK: true},
+		{name: "indexed default depth", values: map[string]string{"W":"4", "H":"1", "CS":"/I"}, want: 4, wantOK: true},
+		{name: "image mask default depth", values: map[string]string{"W":"9", "H":"2", "IM":"true"}, want: 4, wantOK: true},
+		{name: "long image mask alias", values: map[string]string{"Width":"8", "Height":"1", "ImageMask":"true"}, want: 1, wantOK: true},
+		{name: "mask rejects color space", values: map[string]string{"W":"1", "H":"1", "IM":"true", "CS":"/G"}, wantOK: false},
 		{name: "rgb long keys", values: map[string]string{"Width":"2", "Height":"3", "BitsPerComponent":"8", "ColorSpace":"/DeviceRGB"}, want: 18, wantOK: true},
 		{name: "cmyk sixteen bit", values: map[string]string{"W":"1", "H":"2", "BPC":"16", "CS":"/CMYK"}, want: 16, wantOK: true},
 		{name: "filtered fallback", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/G", "F":"/Fl"}, wantOK: false},
