@@ -1,3 +1,13 @@
+## Increment 4868 — propagate cancellation through raster PDF assembly
+
+- [x] Add a context-aware raster PDF builder while preserving the existing context-free helper.
+- [x] Check cancellation during page validation, image digesting, alpha-mask digesting, sample materialization, and per-page object serialization.
+- [x] Add row and 4096-pixel checkpoints to streamed RGB and alpha raster image conversion.
+- [x] Add a deterministic wide-single-scanline regression proving raster PDF assembly stops during image digesting.
+- [ ] Run gofmt, focused raster PDF cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's latest full-suite pass was reported before Increment 4868; it is not treated as validation of these changes.
+- **Rationale:** The raster-page PDF builder still used context-free image hashing, alpha-mask hashing, sample materialization, and stream conversion. The context-aware path now bounds cancellation polling across those CPU-heavy stages without changing existing callers.
+
 ## Increment 4867 — bound PDF image cancellation latency within wide scanlines
 
 - [x] Check the context periodically inside the PDF image digest pixel loop, not only at row boundaries.
