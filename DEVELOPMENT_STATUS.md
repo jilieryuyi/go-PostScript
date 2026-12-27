@@ -1,3 +1,11 @@
+## Increment 5113 — PostScript currenthsbcolor support
+
+- Added `graphics.State.CurrentHSBColor` to convert the current fill color from its stored 8-bit RGB representation into normalized hue, saturation, and brightness. Achromatic colors return hue zero; black returns all zeroes.
+- Registered `currenthsbcolor`; it pushes three real operands in hue/saturation/brightness order.
+- Added graphics and interpreter tests for red, green, blue, yellow, gray, black, nil state, and operand-stack output.
+- **Validation:** user reports the full Go suite passing on the parent revision before this feature was added; this increment's tests have not been run in a Go environment in this session.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5112 — PostScript sethsbcolor support
 
 - Added `graphics.State.SetHSBColor`, validating all three normalized components and converting HSB sectors to RGB before updating the current paint color.
@@ -10,8 +18,7 @@
 
 - Added `TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate` to ensure byte-identical RGB and alpha planes with dimensions 2×1 and 1×2 are not canonicalized to the same backing arrays.
 - The test also checks that both payloads remain unchanged and that the geometry-specific indexes retain two entries per plane.
-- **Validation:** user reports `go test ./... -json -timeout=300s` passing after this regression was committed to main.
-- **Status: VERIFIED (owner-reported full-suite run).**
+- **Validation:** user reports `go test ./... -json -timeout=300s` passing on the current main revision.
 
 ## Increment 5110 — raster PDF benchmark resource-reuse assertions
 
