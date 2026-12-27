@@ -30651,6 +30651,58 @@ func TestPDFImagePixelsDigestContextStopsWithinWideScanline(t *testing.T) {
 	}
 }
 
+type cancelAfterFirstPDFStreamWrite struct {
+	bytes.Buffer
+	cancel       context.CancelFunc
+	streamStarted bool
+	streamWrites  int
+}
+
+func (writer *cancelAfterFirstPDFStreamWrite) Write(data []byte) (int, error) {
+	n, err := writer.Buffer.Write(data)
+	if writer.streamStarted {
+		writer.streamWrites++
+		if writer.streamWrites == 1 {
+			writer.cancel()
+		}
+	}
+	return n, err
+}
+
+func (writer *cancelAfterFirstPDFStreamWrite) WriteString(value string) (int, error) {
+	if value == "\nstream\n" {
+		writer.streamStarted = true
+	}
+	return writer.Buffer.WriteString(value)
+}
+
+func TestWriteCompressedPDFStreamObjectContextStopsDuringCompressedOutput(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	output := &cancelAfterFirstPDFStreamWrite{cancel: cancel}
+	// A deterministic, poorly compressible sample forces zlib to emit multiple
+	// output chunks instead of keeping the complete stream in its internal buffer.
+	samples := make([]byte, 2*1024*1024)
+	var state uint32 = 0x6d2b79f5
+	for index := range samples {
+		state ^= state << 13
+		state ^= state >> 17
+		state ^= state << 5
+		samples[index] = byte(state)
+	}
+	err := writeCompressedPDFStreamObjectContext(ctx, output, make([]int, 2), 1,
+		"<< /Filter /FlateDecode", " >>", samples)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("write compressed PDF stream error = %v; want context.Canceled during compressed output", err)
+	}
+	if output.streamWrites != 1 {
+		t.Fatalf("compressed stream destination writes = %d; want exactly one accepted write before cancellation", output.streamWrites)
+	}
+	if bytes.Contains(output.Bytes(), []byte("endstream")) || bytes.Contains(output.Bytes(), []byte("endobj")) {
+		t.Fatalf("canceled compressed stream was finalized: %q", output.Bytes())
+	}
+}
+
 func TestWriteCompressedPDFStreamObjectContextStopsBeforeFinalizingCanceledStream(t *testing.T) {
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
 	var output bytes.Buffer
