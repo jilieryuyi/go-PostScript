@@ -11366,6 +11366,20 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(arrayBoundarySeparator, []byte("2 0 obj")),
 		bytes.Index(arrayBoundarySeparator, []byte("3 0 obj")),
 	}
+	unterminatedLiteralString := []byte("1 0 obj\\n<< /Note (unterminated /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	unterminatedLiteralOffsets := []int{
+		0,
+		bytes.Index(unterminatedLiteralString, []byte("1 0 obj")),
+		bytes.Index(unterminatedLiteralString, []byte("2 0 obj")),
+		bytes.Index(unterminatedLiteralString, []byte("3 0 obj")),
+	}
+	unterminatedHexString := []byte("1 0 obj\\n<< /Note <302052 /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	unterminatedHexOffsets := []int{
+		0,
+		bytes.Index(unterminatedHexString, []byte("1 0 obj")),
+		bytes.Index(unterminatedHexString, []byte("2 0 obj")),
+		bytes.Index(unterminatedHexString, []byte("3 0 obj")),
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -11387,6 +11401,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "escaped nested literal strings cannot synthesize references", output: escapedLiteralSeparator, offsets: escapedLiteralOffsets},
 		{name: "hex strings cannot synthesize references", output: hexStringSeparator, offsets: hexStringOffsets},
 		{name: "array boundaries cannot synthesize references", output: arrayBoundarySeparator, offsets: arrayBoundaryOffsets},
+		{name: "unterminated literal string is rejected", output: unterminatedLiteralString, offsets: unterminatedLiteralOffsets, wantErr: true},
+		{name: "unterminated hexadecimal string is rejected", output: unterminatedHexString, offsets: unterminatedHexOffsets, wantErr: true},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
