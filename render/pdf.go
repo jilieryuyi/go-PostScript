@@ -530,6 +530,114 @@ func skipPDFContentArray(content []byte, start int) int {
 	return skipPDFContentComposite(content, start)
 }
 
+func isPDFContentWhiteSpace(value byte) bool {
+	return value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' '
+}
+
+func isPDFContentDelimiter(value byte) bool {
+	switch value {
+	case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+		return true
+	default:
+		return false
+	}
+}
+
+// skipPDFInlineImage consumes an inline image from the ID data separator
+// through its EI terminator. Inline image bytes are opaque and must never be
+// interpreted as content-stream operators or resource references.
+func skipPDFInlineImage(content []byte, start int) int {
+	isBoundary := func(index int) bool {
+		return index >= len(content) || isPDFContentWhiteSpace(content[index]) || isPDFContentDelimiter(content[index])
+	}
+
+	// Locate the bare ID operator in the inline-image dictionary. Ignore
+	// strings, hex strings, and comments so their contents cannot masquerade
+	// as the data-start marker.
+	index := start
+	for index < len(content) {
+		if isPDFContentWhiteSpace(content[index]) {
+			index++
+			continue
+		}
+		if content[index] == '%' {
+			for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+				index++
+			}
+			continue
+		}
+		if content[index] == '(' {
+			depth := 1
+			index++
+			for index < len(content) && depth > 0 {
+				if content[index] == '\\\\' {
+					index += 2
+					continue
+				}
+				if content[index] == '(' {
+					depth++
+				} else if content[index] == ')' {
+					depth--
+				}
+				index++
+			}
+			continue
+		}
+		if content[index] == '<' {
+			if index+1 < len(content) && content[index+1] == '<' {
+				index += 2
+				continue
+			}
+			index++
+			for index < len(content) && content[index] != '>' {
+				index++
+			}
+			if index < len(content) {
+				index++
+			}
+			continue
+		}
+		if content[index] == '>' || content[index] == '[' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
+			index++
+			continue
+		}
+		tokenStart := index
+		for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
+			index++
+		}
+		if tokenStart == index {
+			index++
+			continue
+		}
+		if string(content[tokenStart:index]) == "ID" && (tokenStart == start || isBoundary(tokenStart-1)) && isBoundary(index) {
+			// ID is followed by one required whitespace separator. CRLF is a
+			// single logical line ending and must be consumed together.
+			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
+				return len(content)
+			}
+			if content[index] == '\\r' && index+1 < len(content) && content[index+1] == '\\n' {
+				index += 2
+			} else {
+				index++
+			}
+			for candidate := index + 1; candidate+1 < len(content); candidate++ {
+				if content[candidate] != 'E' || content[candidate+1] != 'I' {
+					continue
+				}
+				if !isPDFContentWhiteSpace(content[candidate-1]) {
+					continue
+				}
+				if candidate+2 < len(content) && !isBoundary(candidate+2) {
+					continue
+				}
+				return candidate + 2
+			}
+			return len(content)
+		}
+	}
+	return len(content)
+}
+
 func pdfContentTokens(content []byte) []string {
 	isWhiteSpace := func(value byte) bool {
 		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
@@ -621,6 +729,10 @@ func pdfContentTokens(content []byte) []string {
 					// it rather than silently interpreting it as another name.
 					tokens = append(tokens, string(content[tokenStart:index]))
 				}
+			} else if string(content[tokenStart:index]) == "BI" {
+				// BI begins an inline image; its dictionary and binary payload
+				// are not ordinary executable content-stream tokens.
+				index = skipPDFInlineImage(content, index)
 			} else {
 				tokens = append(tokens, string(content[tokenStart:index]))
 			}
