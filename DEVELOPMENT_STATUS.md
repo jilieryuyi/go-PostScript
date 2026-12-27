@@ -1,3 +1,10 @@
+## Increment 4942 — zero-width combining fixture correction
+
+- The reported failure was a test-fixture mismatch, not evidence of a renderer positioning defect: the test assigned U+0301 to encoding byte 66 (`B`) but used `(ABC)`, whose third byte is `C`. The renderer correctly emitted `C` at x=19.676 after the normal advance of `B`.
+- Corrected the fixture to assign U+0301 to byte 67 (`C`) and show `(ACB)`, yielding the intended visible sequence `A` + U+0301 + `B`. The mark and following `B` now correctly share x=13.004.
+- Updated PDF encoding, source-byte order, ToUnicode expectations, and all five spacing-operator fixtures consistently. `widthshow` now selects byte 67 to exercise displacement after the combining mark.
+- **Validation pending on this exact revision.** The user's reported failure applies to the prior test fixture; no Go commands were run through the GitHub editing connector.
+
 ## Increment 4941 — zero-advance glyphs with text-spacing operators
 
 - Added a table-driven SVG integration test for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using `A` + U+0301 + `B`.
