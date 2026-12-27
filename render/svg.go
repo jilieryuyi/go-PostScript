@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(svgTextBasisOrientation(operation.Matrix)*operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-svgTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -829,6 +829,21 @@ func svgFormatFloat(value float64) string {
 // fixed-decimal representation while removing padding zeros from fractional
 // components. The underlying formatter preserves meaningful sub-nanounit
 // values, so trimming only removes zeros introduced by fixed precision.
+// svgTextBasisOrientation reports whether the device-space glyph basis
+// preserves or reverses orientation. Normalize first so the determinant test
+// cannot overflow for otherwise finite affine coefficients.
+func svgTextBasisOrientation(matrix graphics.Matrix) float64 {
+	scale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)), math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
+	if scale == 0 || math.IsInf(scale, 0) || math.IsNaN(scale) {
+		return 1
+	}
+	determinant := (matrix.A/scale)*(matrix.D/scale) - (matrix.B/scale)*(matrix.C/scale)
+	if determinant < 0 {
+		return -1
+	}
+	return 1
+}
+
 func svgFormatTextFloat(value float64) string {
 	// Preserve the sign of exact zero: it records the orientation of
 	// transformed basis vectors (for example, the SVG glyph-space Y axis).
