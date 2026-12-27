@@ -1,3 +1,8 @@
+## Build fix — remove unused PDF helper (2026-12-27)
+
+- Removed the obsolete `containsPDFTokens` closure reported as a compile error. No call sites remained after the PDF dictionary-scope validation refactor.
+- **Validation pending:** focused and full Go tests have not been run in this editing environment.
+
 ## Regression follow-up — repair ToUnicode length test fixture (2026-12-27)
 
 - Fixed `TestValidatePDFResourceObjectTypes` setup so the fixture font dictionary references CMap object 9 and its `pdfFontReference` includes matching ToUnicode object number, payload, digest, and serialization identity.
