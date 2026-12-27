@@ -1,3 +1,10 @@
+## Increment 5058
+
+- Cross-page shared-font lookup now compares ToUnicode payloads through the 32 KiB Context-aware comparator.
+- Independent ToUnicode CMap object reuse uses the same cancellable comparison, with cancellation propagated using operation-specific error context.
+- Reuses the large-payload cancellation regression coverage for the shared comparator introduced in Increment 5057; no second copy of the same byte-comparison test was added.
+- **Validation:** user reported full-suite success on parent HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`, verifying Increment 5057. Increment 5058 has not been executed in a Go environment.
+
 ## Increment 5057
 
 - PDF image RGB/Gray and alpha payload equality now checks Context at 32 KiB boundaries. SoftMask alpha equality uses the same bounded comparison.
