@@ -17429,6 +17429,18 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("valid stream payload containing an embedded endstream token was rejected: %v", err)
 	}
 
+	// Dictionary scalar values must not be followed by stray operands before
+	// the next key. A prefix-only matcher used to accept this malformed font.
+	trailingFontOperand := bytes.Replace(output.Bytes(),
+		[]byte("/Type /Font /Subtype"),
+		[]byte("/Type /Font true /Subtype"), 1)
+	if bytes.Equal(trailingFontOperand, output.Bytes()) {
+		t.Fatal("trailing-font-operand fixture did not mutate the font dictionary")
+	}
+	if err := validateFixture(trailingFontOperand); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font dictionary with a trailing scalar operand was accepted: %v", err)
+	}
+
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
 	if err := validateFixture(wrongXObjectReference); err == nil ||
 		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
