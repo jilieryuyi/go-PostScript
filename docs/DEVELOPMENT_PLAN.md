@@ -1,12 +1,23 @@
+## Increment 4863 — verify bounded PDF writer contracts and failure propagation
+
+- [x] Record the user's full-suite pass for Increment 4862; the report applies to the 32 KiB PDF write chunking and cancellation regression.
+- [x] Add a large-payload regression asserting exact chunk boundaries and byte-for-byte output preservation.
+- [x] Add a partial-write regression asserting that the underlying writer's error and accepted byte count are preserved and no retry occurs.
+- [x] Add invalid writer-count regressions for negative and over-length byte counts.
+- [ ] Run focused PDF writer tests and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Run `gofmt` and `go vet ./...`.
+- **Status: PDF WRITER CONTRACT REGRESSIONS COMMITTED / VALIDATION PENDING.**
+- **Rationale:** Increment 4862 established cancellation checkpoints, but bounded writes also need an explicit contract for chunk sizing, partial failures, and malformed `io.Writer` results. These tests pin down those edge cases so future writer refactors cannot silently retry, over-report, or alter output bytes.
+
 ## Increment 4862 — make PDF output cancellation responsive between bounded writes
 
 - [x] Record the user's full-suite pass for Increment 4861; the report applies to the shared SVG page-transform and byte-parity revision.
 - [x] Change the PDF context writer to split large output payloads into bounded 32 KiB writes and check the context before each chunk.
 - [x] Preserve writer errors and convert invalid short writes into `io.ErrShortWrite`, while reporting the exact number of bytes already accepted.
 - [x] Add a regression whose underlying writer cancels the context after accepting the first chunk; assert that no later chunk is sent.
-- [ ] Run focused PDF writer/cancellation tests and `go test ./... -json -timeout=300s` on this exact revision.
-- [ ] Run `gofmt` and `go vet ./...`.
-- **Status: BOUNDED PDF WRITE/CANCELLATION FIX AND REGRESSION COMMITTED / VALIDATION PENDING.**
+- [x] User reports `go test ./... -json -timeout=300s` passes on this Increment 4862 revision, including bounded writes and cancellation after the first chunk.
+- [ ] Run `gofmt` and `go vet ./...` on an executable checkout.
+- **Status: FULL TEST SUITE PASS (USER-REPORTED); FORMAT/VET NOT VERIFIED.**
 - **Rationale:** The previous context wrapper checked cancellation only once per `Write` call. Since `bytes.Reader` can pass the entire serialized PDF in one call through `io.Copy`, a large output could not observe cancellation until the underlying writer returned. Chunking bounds the cancellation latency and write size without changing PDF object serialization.
 
 ## Increment 4861 — share SVG page transform construction across output modes
