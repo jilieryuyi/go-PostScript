@@ -746,14 +746,55 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			}
 			index = nameEnd
 		default:
+			dictionaryValue := false
 			if len(stack) > 0 && stack[len(stack)-1].kind == '<' {
 				frame := &stack[len(stack)-1]
 				if frame.expectKey {
 					return invalid("non-name dictionary key in composite", index)
 				}
+				dictionaryValue = true
 				frame.expectKey = true
 			}
-			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) { index++ }
+			tokenStart := index
+			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
+				index++
+			}
+			// An indirect reference (object number, generation number, R) is
+			// one dictionary value, not three adjacent values.
+			if dictionaryValue {
+				if _, err := strconv.ParseInt(string(content[tokenStart:index]), 10, 64); err == nil {
+					skipSeparators := func(position int) int {
+						for position < len(content) {
+							if isPDFContentWhiteSpace(content[position]) {
+								position++
+								continue
+							}
+							if content[position] == '%' {
+								for position < len(content) && content[position] != '\n' && content[position] != '\r' {
+									position++
+								}
+								continue
+							}
+							break
+						}
+						return position
+					}
+					next := skipSeparators(index)
+					generationStart := next
+					for next < len(content) && !isPDFContentWhiteSpace(content[next]) && !isPDFContentDelimiter(content[next]) {
+						next++
+					}
+					if generationStart < next {
+						if _, err := strconv.ParseInt(string(content[generationStart:next]), 10, 64); err == nil {
+							reference := skipSeparators(next)
+							if reference+1 <= len(content) && reference < len(content) && content[reference] == 'R' &&
+								(reference+1 == len(content) || isPDFContentWhiteSpace(content[reference+1]) || isPDFContentDelimiter(content[reference+1])) {
+								index = reference + 1
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 	return invalid("unterminated composite operand", index)
