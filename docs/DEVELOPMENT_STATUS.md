@@ -11543,3 +11543,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Vector PDF image and soft-mask deduplication reuses those digests instead of hashing the same pixel planes again. Digest buckets still require exact byte equality, preserving collision safety.
 - Direct serializer callers without cached digests retain the original hashing fallback.
 - Added tests for cache values and validity; Increment 4743 validation pending.
+
+
+## Increment 4814 — PDF indirect-reference token boundary regressions
+
+- Added four cases to the existing PDF reference validation test: comments between valid reference operands, escaped nested literal strings, hex strings, and array-boundary separation.
+- No production code changed; the tests pin the scanner's intended lexical behavior and prevent false-positive object graph edges while retaining valid comment-separated references.
+- Validation pending: gofmt, focused PDF reference test, full Go suite, and `go vet ./...`. No result is claimed for this increment.
