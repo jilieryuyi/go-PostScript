@@ -1274,7 +1274,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			position = skipPDFTrivia(body, position, len(body))
 		}
-		return true
+		// A scalar/name/reference value must end at the next dictionary key
+		// or the dictionary close. Without this boundary check, malformed
+		// extra operands (for example, "/Type /Font true") can be accepted
+		// after an otherwise matching prefix.
+		return position < len(body) &&
+			(body[position] == '/' ||
+				position+1 < len(body) && body[position] == '>' && body[position+1] == '>')
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
 		return findPDFDictionaryValueStart(body, "Length")
