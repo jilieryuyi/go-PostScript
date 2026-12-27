@@ -32966,3 +32966,15 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused validator test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the pre-4915 revision; it does not validate this increment. Go tooling is unavailable in the connected GitHub editing environment.
 - **Rationale:** PDF font extraction metadata must remain a one-to-one, encoding-derived relation between the legacy first-scalar map and the full Unicode sequence map. This matrix makes malformed and partially populated states explicit.
+
+
+## Increment 4917 — full PDF ToUnicode byte-code-space regression
+
+- [x] Exercise all 256 one-byte source codes in a single ToUnicode CMap.
+- [x] Verify the 100/100/56 beginbfchar chunk boundaries and first/last byte mappings.
+- [x] Verify supplementary-plane UTF-16BE output at an interior byte code.
+- [x] Verify deterministic CMap serialization is independent of Go map insertion order.
+- [ ] Run gofmt, focused regression, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD 46cf6b451d3d0012c3e8e10da18b80d02fe58a24; that result predates this test. The connected GitHub editing environment has no local Go runtime.
+- **Rationale:** The PDF font encoding is byte-oriented, so the CMap serializer must correctly represent the complete 0x00–0xFF source-code domain, not just a small subset around common glyphs. This regression also checks chunking at both 100-entry boundaries and deterministic output.
+
