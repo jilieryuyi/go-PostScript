@@ -11824,3 +11824,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passed after Increment 4956. This is user-reported validation of the parent revision, not execution of the new Increment 4957 code in this session.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for Increment 4957.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4958 — gradient and suchthat mathematical glyph mappings (2026-12-27)
+
+- [x] Add Adobe glyph-name mappings `gradient` → U+2207 (NABLA) and `suchthat` → U+220B (CONTAINS AS MEMBER).
+- [x] Extend graphics glyph-name unit coverage and add a PostScript EPS regression checking SVG text plus PDF Encoding Differences and ToUnicode entries.
+- [x] Record the user-reported passing baseline `go test ./... -json -timeout=300s` for the parent revision.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` for this increment.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** New code has not been executed in a Go environment in this session.
