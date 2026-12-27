@@ -1,12 +1,24 @@
+## Increment 4791 — stop multi-page interpretation when cancellation occurs between pages (2026-12-27)
+
+- [x] Add a deterministic two-page PostScript fixture with distinct page paint operations.
+- [x] Cancel the render context from the first page-delivery callback.
+- [x] Assert execution returns an error matching `context.Canceled` and does not deliver the second page.
+- [x] Keep the regression in the existing `render/render_test.go` integration test file.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run `go test ./render -run '^TestRenderStopsPageDeliveryWhenContextIsCanceledBetweenPages$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on this exact HEAD.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The preceding full-suite pass was reported by the user for the earlier revision and is not represented as validation of this new test.
+- **Rationale:** A pre-canceled-context test proves only preflight behavior. This regression covers cancellation initiated during a multi-page render, verifies that page delivery stops at the boundary, and guards against continued work and retention of later-page results after cancellation.
+
 ## Increment 4790 — verify pre-canceled contexts stop every output backend (2026-12-27)
 
 - [x] Add one table-driven renderer regression covering PNG, JPEG, SVG, and PDF with an already-canceled context.
 - [x] Assert every backend returns an error matching `context.Canceled` before writing any bytes to the destination.
 - [x] Keep the test in the existing renderer integration test file; no per-format test file or new production abstraction is needed.
 - [ ] Run `gofmt -w render/render_test.go`.
-- [ ] Run `go test ./render -run '^TestRenderBackendsHonorPreCanceledContextWithoutWriting$' -count=1` and `go test ./... -json -timeout=300s`.
-- [ ] Run `go vet ./...`.
-- **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session can commit source changes but cannot execute Go commands. No post-change test, formatting, or vet pass is claimed.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the regression was added.
+- [ ] Run the focused regression and `go vet ./...` on the current exact HEAD.
+- **Status: FULL SUITE PASS (USER-REPORTED); FOCUSED TEST / VET PENDING.** Formatting and focused static validation have not been run in this GitHub editing session.
 - **Rationale:** `Options.Context` documents early cancellation. This regression makes the contract observable across all four encoders and prevents a canceled request from emitting a partial output document.
 
 ## Increment 4789 — assert unmapped spacing-show rejection leaves raster untouched (2026-12-27)
