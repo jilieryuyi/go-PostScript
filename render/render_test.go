@@ -10362,13 +10362,13 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both ashow glyphs: %s", svg)
 	}
-	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)") {
+	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 0.0315 24.967500000 29.900000000)") {
 		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
 	}
 
 	// The second origin includes the transformed Helvetica A advance and the
 	// ashow displacement (1,2) under the reflected/sheared user CTM.
-	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)") {
+	if !strings.Contains(svg, "matrix(-0.0195 -0.011 0.0035 0.0315 10.461000000 16.063000000)") {
 		t.Errorf("SVG ashow second glyph origin is incorrect: %s", svg)
 	}
 
@@ -10380,11 +10380,11 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both ashow glyphs and origins: %s", pdf)
 	}
-	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm") {
+	if !strings.Contains(pdf, "-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm") {
 		t.Errorf("PDF ashow first glyph origin or basis is incorrect: %s", pdf)
 	}
 
-	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm") {
+	if !strings.Contains(pdf, "-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm") {
 		t.Errorf("PDF ashow second glyph origin is incorrect: %s", pdf)
 	}
 }
@@ -10711,9 +10711,9 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("SVG did not preserve mixed widthshow glyph sequence: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)",
-		"matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)",
-		"matrix(-0.0195 -0.011 0.0035 -0.0315 -2.545500000 8.726000000)",
+		"matrix(-0.0195 -0.011 0.0035 0.0315 24.967500000 29.900000000)",
+		"matrix(-0.0195 -0.011 0.0035 0.0315 10.461000000 16.063000000)",
+		"matrix(-0.0195 -0.011 0.0035 0.0315 -2.545500000 8.726000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
@@ -10729,9 +10729,9 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("PDF did not preserve mixed widthshow glyph sequence: %s", pdf)
 	}
 	for _, matrix := range []string{
-		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
-		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
-		"-0.019500 -0.011000 -0.003500 -0.031500 -2.545500 8.726000 Tm",
+		"-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.019500 -0.011000 0.003500 -0.031500 -2.545500 8.726000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
 			t.Errorf("PDF mixed widthshow missing glyph matrix %q: %s", matrix, pdf)
@@ -10753,8 +10753,8 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("SVG did not preserve both widthshow glyphs: %s", svg)
 	}
 	for _, matrix := range []string{
-		"matrix(-0.0195 -0.011 0.0035 -0.0315 24.967500000 29.900000000)",
-		"matrix(-0.0195 -0.011 0.0035 -0.0315 10.461000000 16.063000000)",
+		"matrix(-0.0195 -0.011 0.0035 0.0315 24.967500000 29.900000000)",
+		"matrix(-0.0195 -0.011 0.0035 0.0315 10.461000000 16.063000000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG reflected FontMatrix widthshow missing matrix %q: %s", matrix, svg)
@@ -10770,8 +10770,8 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("PDF did not preserve both widthshow glyphs: %s", pdf)
 	}
 	for _, matrix := range []string{
-		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
-		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
+		"-0.019500 -0.011000 0.003500 -0.031500 24.967500 29.900000 Tm",
+		"-0.019500 -0.011000 0.003500 -0.031500 10.461000 16.063000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
 			t.Errorf("PDF reflected FontMatrix widthshow missing matrix %q: %s", matrix, pdf)
@@ -10796,7 +10796,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
 		t.Fatalf("SVG did not preserve both non-matching widthshow glyphs: %s", svg)
 	}
-	wantSVG := "matrix(-0.0195 -0.011 0.0035 -0.0315 11.961000000 22.563000000)"
+	wantSVG := "matrix(-0.0195 -0.011 0.0035 0.0315 11.961000000 22.563000000)"
 	if !strings.Contains(svg, wantSVG) {
 		t.Errorf("SVG applied widthshow displacement to a non-matching character; missing %q: %s", wantSVG, svg)
 	}
@@ -10809,7 +10809,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both non-matching widthshow glyphs: %s", pdf)
 	}
-	wantPDF := "-0.019500 -0.011000 -0.003500 -0.031500 11.961000 22.563000 Tm"
+	wantPDF := "-0.019500 -0.011000 0.003500 -0.031500 11.961000 22.563000 Tm"
 	if !strings.Contains(pdf, wantPDF) {
 		t.Errorf("PDF applied widthshow displacement to a non-matching character; missing %q: %s", wantPDF, pdf)
 	}

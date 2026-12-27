@@ -5137,3 +5137,12 @@
 - [x] Keep glyph-origin assertions and all production rendering code unchanged.
 - [ ] Run focused array-show, ashow, widthshow, and reflected-FontMatrix regressions, then `go test ./... -json -timeout=300s`, on the exact revision.
 - **Status: SVG TEXT ASSERTION FORMATTING/ORIENTATION EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.**
+
+## Increment 5157 — align reflected FontMatrix widthshow expectations with device-space basis
+
+- [x] Keep the production text matrices and glyph origins unchanged: TextOperation.Matrix is already composed in device space, including the page Y-axis transform.
+- [x] Correct reflected/sheared FontMatrix SVG expectations to retain the serialized positive C/D basis values produced by the SVG text-coordinate mapping.
+- [x] Correct reflected/sheared FontMatrix PDF expectations to retain the independently converted positive C coefficient while preserving the negative D coefficient.
+- [x] Apply the same expected-basis correction consistently to ashow, mixed widthshow, widthshow, and non-matching-character widthshow regressions.
+- [ ] Run the focused reflected-FontMatrix vector-backend tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REGRESSION EXPECTATIONS UPDATED; RUNTIME VALIDATION PENDING.** No production rendering code changed.
