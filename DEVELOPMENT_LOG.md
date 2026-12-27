@@ -1,3 +1,10 @@
+## Increment 5058 — cancellation-aware font and CMap resource sharing
+
+- Replaced the two remaining uninterruptible ToUnicode payload equality checks in PDF font sharing and CMap stream-object deduplication with the existing chunked Context-aware comparator.
+- Cancellation errors now identify whether shared-font lookup or standalone CMap lookup was interrupted.
+- Reused the Increment 5057 comparator cancellation coverage rather than duplicating an equivalent helper test.
+- The user's full-suite report on parent HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738` verifies Increment 5057 only; the new integration changes remain untested in a Go environment.
+
 ## Increment 5057 — cancellation-aware PDF resource equality
 
 - Replaced uninterruptible full-slice equality in PDF image and SoftMask resource deduplication with 32 KiB chunked comparisons that check the active Context between chunks.
