@@ -158,6 +158,7 @@ type ImageOperation struct {
 	Sequence uint64
 	Pixels *image.RGBA
 	ColorSpace ImageColorSpace
+	Interpolate bool
 	Matrix Matrix
 	ClipPaths []ClipRegion
 }
@@ -554,13 +555,19 @@ func (s *State) ClosePath() error {
 // imageMatrix maps user-space coordinates to image sample space; samples are
 // packed MSB-first and each row is padded to a byte boundary.
 func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, nil)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, nil, false)
 }
 
 // DrawImageWithDecode paints a grayscale image after applying its PostScript
 // Decode pair to each normalized sample.
 func (s *State) DrawImageWithDecode(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, decode)
+	return s.DrawImageWithDecodeAndInterpolation(width, height, bitsPerComponent, imageMatrix, data, decode, false)
+}
+
+// DrawImageWithDecodeAndInterpolation paints a grayscale image and preserves
+// the PostScript ImageType 1 Interpolate rendering hint in the paint snapshot.
+func (s *State) DrawImageWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, decode, interpolate)
 }
 
 // DrawImageMask paints the current fill color through a one-bit image mask.
@@ -646,16 +653,22 @@ func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byt
 // DrawColorImageBits paints an interleaved RGB image using packed 1-, 2-, 4-,
 // or 8-bit samples. Each scanline is independently byte-aligned.
 func (s *State) DrawColorImageBits(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil, false)
 }
 
 // DrawColorImageBitsWithDecode paints interleaved RGB samples after applying
 // the corresponding PostScript Decode pair to each color component.
 func (s *State) DrawColorImageBitsWithDecode(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, decode)
+	return s.DrawColorImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent, imageMatrix, data, decode, false)
 }
 
-func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64) error {
+// DrawColorImageBitsWithDecodeAndInterpolation paints interleaved RGB samples
+// and preserves the PostScript ImageType 1 Interpolate rendering hint.
+func (s *State) DrawColorImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, decode, interpolate)
+}
+
+func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -756,6 +769,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 		Sequence: s.nextOperationSequence,
 		Pixels: pixels,
 		ColorSpace: colorSpace,
+		Interpolate: interpolate,
 		Matrix: imageToDevice,
 		ClipPaths: cloneClipPaths(s.clipPaths),
 	}
@@ -774,14 +788,47 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 			if !s.clipContains(float64(x)+0.5, float64(y)+0.5) {
 				continue
 			}
-			sx, sy := int(math.Floor(point.X)), int(math.Floor(point.Y))
-			s.surface.RGBA().SetRGBA(x, y, pixels.RGBAAt(sx, sy))
+			if interpolate {
+				s.surface.RGBA().SetRGBA(x, y, interpolateImageSample(pixels, point.X, point.Y))
+			} else {
+				sx, sy := int(math.Floor(point.X)), int(math.Floor(point.Y))
+				s.surface.RGBA().SetRGBA(x, y, pixels.RGBAAt(sx, sy))
+			}
 		}
 	}
 	return nil
 }
 
- func inverseAffine(m Matrix)(Matrix,bool){
+ // interpolateImageSample performs bilinear interpolation at image-space
+// coordinates whose integer boundaries describe the image extent. Samples are
+// located at pixel centers, and edge coordinates clamp to the nearest sample.
+func interpolateImageSample(pixels *image.RGBA, x, y float64) color.RGBA {
+	bounds := pixels.Bounds()
+	fx, fy := x-0.5, y-0.5
+	x0, y0 := int(math.Floor(fx)), int(math.Floor(fy))
+	tx, ty := fx-float64(x0), fy-float64(y0)
+	x1, y1 := x0+1, y0+1
+	clamp := func(value, low, high int) int {
+		if value < low { return low }
+		if value > high { return high }
+		return value
+	}
+	x0, x1 = clamp(x0, 0, bounds.Dx()-1), clamp(x1, 0, bounds.Dx()-1)
+	y0, y1 = clamp(y0, 0, bounds.Dy()-1), clamp(y1, 0, bounds.Dy()-1)
+	p00, p10 := pixels.RGBAAt(bounds.Min.X+x0, bounds.Min.Y+y0), pixels.RGBAAt(bounds.Min.X+x1, bounds.Min.Y+y0)
+	p01, p11 := pixels.RGBAAt(bounds.Min.X+x0, bounds.Min.Y+y1), pixels.RGBAAt(bounds.Min.X+x1, bounds.Min.Y+y1)
+	blend := func(a, b, cc, d uint8) uint8 {
+		top := float64(a)*(1-tx) + float64(b)*tx
+		bottom := float64(cc)*(1-tx) + float64(d)*tx
+		return uint8(math.Round(top*(1-ty) + bottom*ty))
+	}
+	return color.RGBA{
+		R: blend(p00.R,p10.R,p01.R,p11.R), G: blend(p00.G,p10.G,p01.G,p11.G),
+		B: blend(p00.B,p10.B,p01.B,p11.B), A: blend(p00.A,p10.A,p01.A,p11.A),
+	}
+}
+
+func inverseAffine(m Matrix)(Matrix,bool){
   det:=m.A*m.D-m.B*m.C;if !finite(det)||det==0{return Matrix{},false}
   inv:=Matrix{A:m.D/det,B:-m.B/det,C:-m.C/det,D:m.A/det,TX:(m.C*m.TY-m.D*m.TX)/det,TY:(m.B*m.TX-m.A*m.TY)/det}
   return inv,finite(inv.A,inv.B,inv.C,inv.D,inv.TX,inv.TY)
@@ -808,6 +855,7 @@ func (s *State) ImageOperations() []ImageOperation {
 			Sequence: operation.Sequence,
 			Pixels: pixels,
 			ColorSpace: operation.ColorSpace,
+			Interpolate: operation.Interpolate,
 			Matrix: operation.Matrix,
 			ClipPaths: cloneClipPaths(operation.ClipPaths),
 		}
