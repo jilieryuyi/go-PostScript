@@ -18353,3 +18353,11 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the fixture to `/F#6Fnt`, which decodes to `/Font` while preserving the comment and form-feed trivia between `/T#79pe` and the value.
 - Removed the speculative fallback scan introduced in Increment 4838. The standard decoded-name matcher remains authoritative; the Increment 4837 PDF-whitespace handling remains in the top-level key counter.
 - Confirmed the corrected fixture and cleaned matcher were committed to `main`. Go tests were not run in this environment; validation remains pending.
+
+
+## 2026-12-27 — Increment 4840: reject trailing operands after PDF dictionary values
+
+- Tightened `pdfDictionaryEntryMatches` so the expected scalar/name/reference sequence must terminate at a following dictionary key or `>>`.
+- Added a resource-validation regression that injects a stray boolean operand after a valid-looking font `/Type /Font` value and requires rejection.
+- Updated the root development plan with the implementation boundary and explicit pending validation.
+- The GitHub editing environment does not provide a local Go runtime. Focused tests, the full suite, gofmt, and vet remain unexecuted on this revision; no pass is claimed.
