@@ -783,7 +783,9 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 		}
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
-				if err := checkContext(); err != nil { return "", err }
+				if err := checkContext(); err != nil {
+					return "", err
+				}
 				estimate := 32
 				if segment.Command == graphics.PathSegmentCubic {
 					estimate = 112
@@ -810,7 +812,9 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 	}
 	path := make([]byte, 0, initialCapacity)
 	for _, subpath := range subpaths {
-		if err := checkContext(); err != nil { return "", err }
+		if err := checkContext(); err != nil {
+			return "", err
+		}
 		if len(subpath.Points) == 0 {
 			continue
 		}
@@ -827,7 +831,9 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 		path = appendSVGPathFloat(path, subpath.Points[0].Y)
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
-				if err := checkContext(); err != nil { return "", err }
+				if err := checkContext(); err != nil {
+					return "", err
+				}
 				switch segment.Command {
 				case graphics.PathSegmentLine:
 					if !finite(segment.End.X, segment.End.Y) {
@@ -856,7 +862,9 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 			}
 		} else {
 			for _, point := range subpath.Points[1:] {
-				if err := checkContext(); err != nil { return "", err }
+				if err := checkContext(); err != nil {
+					return "", err
+				}
 				if !finite(point.X, point.Y) {
 					return "", ErrInvalidOptions
 				}
@@ -867,7 +875,11 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 			path = append(path, " Z"...)
 		}
 	}
-	if ctx != nil { if err := ctx.Err(); err != nil { return "", err } }
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+	}
 	return string(path), nil
 }
 
