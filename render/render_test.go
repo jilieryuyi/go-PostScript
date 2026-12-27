@@ -10639,7 +10639,7 @@ func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
 
 
 func TestPDFContentTokensEmptyInlineImagePreservesFollowingContent(t *testing.T) {
-	content := "q BI /W 1 /H 1 ID\\nEI Q"
+	content := "q BI /W 1 /H 1 ID\nEI Q"
 	want := []string{"q", "Q"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
