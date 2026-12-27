@@ -307,3 +307,28 @@ func TestRunSelectsOriginalPageNumbersAcrossOutputBackends(t *testing.T) {
 		})
 	}
 }
+
+func TestRunEnforcesConfiguredMaxPixels(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "input.eps")
+	if err := os.WriteFile(input, []byte(cliEPSFixture), 0600); err != nil {
+		t.Fatal(err)
+	}
+	output := filepath.Join(dir, "output.png")
+	var stdout, stderr bytes.Buffer
+	err := run([]string{"-o", output, "-width", "20", "-height", "20", "-max-pixels", "100", input}, strings.NewReader(""), &stdout, &stderr)
+	if err == nil || !strings.Contains(err.Error(), "pixel") {
+		t.Fatalf("run() error = %v, want raster pixel-limit error", err)
+	}
+	if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+		t.Fatalf("output exists after pixel-limit rejection: %v", statErr)
+	}
+}
+
+func TestRunRejectsNegativeMaxPixels(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	err := run([]string{"-o", "unused.png", "-max-pixels", "-1", "-"}, strings.NewReader(""), &stdout, &stderr)
+	if err == nil || !strings.Contains(err.Error(), "cannot be negative") {
+		t.Fatalf("run() error = %v, want negative pixel-limit error", err)
+	}
+}
