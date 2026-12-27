@@ -1396,6 +1396,17 @@ func (s *State) Clip() error { return s.clip(ClipNonZero) }
 // ClipEvenOdd intersects the current clipping region using the even-odd rule.
 func (s *State) ClipEvenOdd() error { return s.clip(ClipEvenOdd) }
 
+// InitClip restores the device's initial clipping region without changing the current path.
+// The initial region is represented by an empty clip stack; the raster surface bounds
+// continue to provide the physical device boundary.
+func (s *State) InitClip() error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	s.clipPaths = nil
+	return nil
+}
+
 // RectClip intersects the clipping region with a rectangle in user space.
 // It clears the current path after successfully updating the clip, as required
 // by PostScript rectclip.
