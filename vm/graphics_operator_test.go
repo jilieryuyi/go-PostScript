@@ -4064,7 +4064,7 @@ func TestMakeFontShowComposesCurrentTransformationMatrix(t *testing.T) {
 
 	// The CTM is concatenated after makefont. show must record CTM × FontMatrix,
 	// not just the font's local transform or the page transform alone.
-	source := "/Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont 1.5 0.25 -0.5 2 7 9 concat 8 24 moveto (Hi) show"
+	source := "/Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont [1.5 0.25 -0.5 2 7 9] concat 8 24 moveto (Hi) show"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
