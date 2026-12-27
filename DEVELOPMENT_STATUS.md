@@ -5645,3 +5645,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Preserved scalar API semantics: multi-scalar names such as `uni00660069` and `uniD83DDE000061` remain rejected, and malformed/unpaired surrogate sequences are rejected by both APIs.
 - Added a suffixed supplementary-scalar positive case and direct malformed-name rejection checks for the scalar API.
 - The user-reported failure occurred on starting HEAD `b4a5794eef74a2423a67274cf2d8764b57aef82d`. Focused tests, the full Go suite, gofmt, and vet have not been executed on the fix revision.
+
+
+## Increment 4951 — Core 14 decomposed Latin advance regression
+
+- Added cross-face regression coverage for all 12 Courier, Helvetica, and Times Core 14 faces.
+- Covered uppercase A acute and lowercase e acute decomposed Unicode glyph names against explicit precomposed glyph advances.
+- The change is test-only; the existing Increment 4950 metric implementation is unchanged.
+- **Status: COMMITTED / VALIDATION PENDING.** A user-reported full-suite pass was received before this test addition and does not validate this commit. No Go execution is available through the connected GitHub editing interface.
