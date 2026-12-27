@@ -7216,6 +7216,50 @@ func TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization(t *testing.T
 	}
 }
 
+func TestPDFOutputBufferBudgetIsExactAndSticky(t *testing.T) {
+	for _, method := range []string{"Write", "WriteString"} {
+		t.Run(method, func(t *testing.T) {
+			output := &pdfOutputBuffer{limit: 4}
+			if method == "WriteString" {
+				if n, err := output.WriteString("abcd"); n != 4 || err != nil {
+					t.Fatalf("WriteString() at exact budget = (%d, %v); want (4, nil)", n, err)
+				}
+			} else if n, err := output.Write([]byte("abcd")); n != 4 || err != nil {
+				t.Fatalf("Write() at exact budget = (%d, %v); want (4, nil)", n, err)
+			}
+			if got := output.String(); got != "abcd" {
+				t.Fatalf("exact-budget contents = %q; want %q", got, "abcd")
+			}
+
+			var n int
+			var err error
+			if method == "WriteString" {
+				n, err = output.WriteString("e")
+			} else {
+				n, err = output.Write([]byte("e"))
+			}
+			if n != 0 || !errors.Is(err, ErrOutputTooLarge) {
+				t.Fatalf("over-budget %s() = (%d, %v); want (0, ErrOutputTooLarge)", method, n, err)
+			}
+			if !errors.Is(output.Err(), ErrOutputTooLarge) {
+				t.Fatalf("sticky output error = %v; want ErrOutputTooLarge", output.Err())
+			}
+
+			if method == "WriteString" {
+				n, err = output.WriteString("z")
+			} else {
+				n, err = output.Write([]byte("z"))
+			}
+			if n != 0 || !errors.Is(err, ErrOutputTooLarge) {
+				t.Fatalf("write after budget failure = (%d, %v); want (0, ErrOutputTooLarge)", n, err)
+			}
+			if got := output.String(); got != "abcd" {
+				t.Fatalf("contents after rejected writes = %q; want unchanged %q", got, "abcd")
+			}
+		})
+	}
+}
+
 func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 	alpha := []byte{64, 128, 192, 255}
 	pages := []pdfVectorPage{
