@@ -3741,10 +3741,10 @@ func TestSetHSBColorOperatorFromSource(t *testing.T) {
 func TestSetHSBColorRangeCheckPrecedesGraphicsStateLookup(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 100)
 	if err != nil { t.Fatal(err) }
-	for _, value := range []psobject.Object{
-		{Kind: psobject.RealKind, Value: 0.0},
-		{Kind: psobject.RealKind, Value: 0.0},
-		{Kind: psobject.RealKind, Value: 1.5},
+	for _, value := range []object.Object{
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 1.5},
 	} {
 		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
