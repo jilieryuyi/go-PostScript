@@ -30811,3 +30811,71 @@ func TestRenderBackendsHandleMixedNotdefAndUnicodeGlyphs(t *testing.T) {
 		t.Fatalf("RenderSVG .notdef error lacks font/glyph context: %v", err)
 	}
 }
+
+ 
+// TestRenderPDFZeroAdvanceCombiningGlyphHasIndependentRenderedInk uses
+// Poppler as an independent PDF renderer. It compares the combining-glyph
+// sequence with an otherwise identical A/B sequence: the following B has the
+// same PostScript origin in both documents, so any pixel difference must come
+// from the zero-advance glyph rather than a changed B position.
+func TestRenderPDFZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.T) {
+	pdftoppm, err := exec.LookPath("pdftoppm")
+	if err != nil {
+		t.Skip("pdftoppm is not installed; install poppler-utils for independent PDF visual validation")
+	}
+
+	sources := map[string][]byte{
+		"with-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 80 30\n" +
+			"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop\n" +
+			"12 scalefont setfont 5 15 moveto (ACB) show\n%%EOF\n"),
+		"without-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 80 30\n" +
+			"/Helvetica findfont 12 scalefont setfont\n5 15 moveto (AB) show\n%%EOF\n"),
+	}
+
+	render := func(name string, source []byte) image.Image {
+		t.Helper()
+		var pdf bytes.Buffer
+		if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+			t.Fatalf("RenderPDF %s: %v", name, err)
+		}
+		directory := t.TempDir()
+		pdfPath := filepath.Join(directory, name+".pdf")
+		if err := os.WriteFile(pdfPath, pdf.Bytes(), 0600); err != nil {
+			t.Fatalf("write %s PDF: %v", name, err)
+		}
+		prefix := filepath.Join(directory, name)
+		command := exec.Command(pdftoppm, "-r", "144", "-singlefile", "-png", pdfPath, prefix)
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("pdftoppm %s: %v\n%s", name, err, output)
+		}
+		file, err := os.Open(prefix + ".png")
+		if err != nil {
+			t.Fatalf("open %s raster: %v", name, err)
+		}
+		defer file.Close()
+		decoded, err := png.Decode(file)
+		if err != nil {
+			t.Fatalf("decode %s raster: %v", name, err)
+		}
+		return decoded
+	}
+
+	withMark := render("with-combining-mark", sources["with-combining-mark"])
+	withoutMark := render("without-combining-mark", sources["without-combining-mark"])
+	if withMark.Bounds() != withoutMark.Bounds() {
+		t.Fatalf("independent PDF raster bounds differ: with mark %v, without mark %v",
+			withMark.Bounds(), withoutMark.Bounds())
+	}
+
+	differentPixels := 0
+	for y := withMark.Bounds().Min.Y; y < withMark.Bounds().Max.Y; y++ {
+		for x := withMark.Bounds().Min.X; x < withMark.Bounds().Max.X; x++ {
+			if color.RGBAModel.Convert(withMark.At(x, y)) != color.RGBAModel.Convert(withoutMark.At(x, y)) {
+				differentPixels++
+			}
+		}
+	}
+	if differentPixels == 0 {
+		t.Fatal("Poppler rendered no visible difference for the Unicode-mapped zero-advance combining glyph")
+	}
+}
