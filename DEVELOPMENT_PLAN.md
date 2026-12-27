@@ -1,10 +1,17 @@
+## Increment 5097 — validate interpolation semantics for shared PDF image objects
+
+- [x] Extend canonical image-object allocation validation to compare the PDF `/Interpolate` semantic flag, not only dimensions, color space, sample bytes, and soft-mask reference.
+- [x] Add a regression where two pages reuse one image object number and identical samples but disagree on interpolation; the allocation graph must be rejected.
+- [ ] Run focused PDF object-allocation tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5096 — honor cancellation at PDF resource-index lookup entry points
 
 - [x] Preflight Context cancellation before traversing image-object, soft-mask-object, and soft-mask-reference candidate indexes.
 - [x] Add regression coverage for pre-canceled contexts with dimension-mismatched candidates, which bypass byte-comparison cancellation checks.
 - [x] Cover empty candidate lists so canceled lookups do not silently report an ordinary cache miss.
-- [ ] Run focused PDF resource-index cancellation tests and `go test ./... -json -timeout=300s` on the exact revision containing these changes.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5095 — harden canonical PDF soft-mask index lookup
 
