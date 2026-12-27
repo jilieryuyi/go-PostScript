@@ -32978,3 +32978,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported the full suite passed on starting HEAD 46cf6b451d3d0012c3e8e10da18b80d02fe58a24; that result predates this test. The connected GitHub editing environment has no local Go runtime.
 - **Rationale:** The PDF font encoding is byte-oriented, so the CMap serializer must correctly represent the complete 0x00–0xFF source-code domain, not just a small subset around common glyphs. This regression also checks chunking at both 100-entry boundaries and deterministic output.
 
+
+
+## Increment 4918 — PDF ToUnicode Unicode-scalar boundary regression
+
+- [x] Cover the lowest valid scalar, both sides of the BMP surrogate interval, and the BMP maximum.
+- [x] Verify UTF-16BE encoding at the supplementary-plane boundary and Unicode maximum.
+- [x] Verify negative values, surrogate code points, and values above U+10FFFF are omitted.
+- [ ] Run gofmt, the focused scalar-boundary regression, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** No Go toolchain is available in the connected GitHub editing environment; the user-reported test pass predates this increment.
+- **Rationale:** The CMap serializer converts Go runes into UTF-16BE destinations. Explicit scalar-boundary cases guard against malformed surrogate output and off-by-one errors at the Unicode range limits.
+
