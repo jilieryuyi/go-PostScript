@@ -1,3 +1,10 @@
+## Increment 5124 — nested clipping and font restoration (2026-12-28)
+
+- Added a nested graphics-state regression covering base, outer, and inner fonts; the outer font carries a custom character encoding.
+- The same fixture applies nested clipping regions, restores one frame at a time, and checks raster pixels to prove the outer clip is reinstated before the base unclipped state.
+- **Validation:** user reports the preceding full suite passed. The new regression, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5123 — graphics-state stack boundaries (2026-12-28)
 
 - Added nested Save/Restore depth assertions (0 → 1 → 2 → 1 → 0) and raster-observed LIFO color restoration.
