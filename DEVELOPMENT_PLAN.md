@@ -1,3 +1,12 @@
+## Increment 5126 — deep-copy isolation for nested clip geometry
+
+- [x] Exercise clip snapshots containing both flattened `Points` and native `Segments`.
+- [x] Mutate nested point coordinates, cubic Bézier control points, and segment endpoints after the outer Save.
+- [x] Verify inner Restore reinstates its own independently mutated outer snapshot while the outer saved frame remains unchanged.
+- [x] Verify outer Restore returns the original geometry and does not alias the popped saved frame.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5125 — mutable graphics-state snapshot isolation
 
 - [x] Verify SetDash detaches caller-owned dash-pattern slices.
