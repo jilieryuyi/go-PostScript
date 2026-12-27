@@ -1,3 +1,11 @@
+## Increment 4951 — complete common lowercase Greek raster glyph masks (2026-12-27)
+
+- [x] Add dedicated compact masks for gamma, delta, epsilon, zeta, eta, theta, iota, kappa, lambda, nu, xi, rho, tau, upsilon, phi, chi, psi, and omega.
+- [x] Preserve the existing Adobe glyph-name to Unicode mappings and fallback advance behavior.
+- [x] Add table-driven Show regressions for exact masks, Unicode scalar identity, positive Core 14 fallback advances, and visible raster pixels.
+- [ ] Run gofmt, focused Greek glyph tests, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the starting main revision passes the full test suite; this follow-up has not been executed in a Go environment.
+- **Scope:** Improves compact PNG/JPEG text rendering only; SVG/PDF text extraction and glyph identities remain unchanged.
 ## Increment 4950 — mathematical, fraction, and Greek raster glyph coverage (2026-12-27)
 
 - [x] Add dedicated 5x7 masks for logical-not, superscript one/two/three, quarter/half/three-quarter, not-equal, infinity, partial differential, summation, product, radical, integral, approximate-equal, Delta, Omega, micro sign, and selected lowercase Greek letters.
