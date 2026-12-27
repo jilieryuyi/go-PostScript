@@ -983,3 +983,9 @@
 - [x] Correct the PDF operand offset in the regression parser so it reads the image matrix rather than the preceding page transform operator.
 - [ ] Run focused vector-backend tests and `go test ./... -json -timeout=300s` on the exact revision.
 - **Status: SERIALIZATION REGRESSIONS COMMITTED / VALIDATION PENDING.** No production serializer change was made; this increment establishes regression coverage of the existing transform serialization path.
+
+## Increment 5085 follow-up — fix test compilation
+
+- [x] Close the unrotated case's anonymous struct literal in `TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage`; the missing brace caused the reported `missing ',' before newline in composite literal` parser error.
+- [ ] Re-run the focused render tests and `go test ./... -json -timeout=300s` on the corrected commit.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The syntax error is corrected in source; no test pass is claimed until CI or a fresh owner run confirms it.
