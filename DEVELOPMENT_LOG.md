@@ -19224,3 +19224,9 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced the soft-mask digest map with candidate-index buckets and exact alpha-plane comparison before sharing mask objects independently across different RGB images.
 - Added Context-aware comparisons and regression coverage for exact equality, RGB/alpha differences, dimensions, and cancellation.
 - Exact-revision Go test validation is pending; no local Go test execution was performed through the GitHub editing connection.
+
+
+## Validation correction — Increment 5098 fixture
+
+- The project owner reported one full-suite failure in the exact RGB/alpha matching subtest. Inspection showed the test fixture expected straight RGB values although its semi-transparent `image.RGBA` pixel stores premultiplied channels; the production comparator correctly applies PDF sample unpremultiplication.
+- Corrected the fixture to expect the canonical serialized sample bytes and retained the mismatch/interpolation/alpha assertions. The corrected revision has not yet been validated by a subsequent test report.
