@@ -34058,8 +34058,8 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff000000ff
 // the source width and height after converting SVG's page Y axis to PDF space.
 func TestRenderVectorBackendsPreserveAffineImageOrientationAcrossTransforms(t *testing.T) {
 	transforms := []struct {
-		name string
-		concat string
+		name            string
+		concat          string
 		determinantSign float64
 	}{
 		{name: "quarter-turn", concat: "[0 1 -1 0 12 2] concat", determinantSign: 1},
