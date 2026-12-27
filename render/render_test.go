@@ -2963,6 +2963,63 @@ func TestRenderRectStrokeArrayNegativeDimensionsWithCTMAndMatrixAcrossBackends(t
 	}
 }
 
+func TestMultiPageBackendsEnforceMaxPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	options := Options{MaxPages: 2}
+
+	if pages, _, err := RenderPages(source, options); !errors.Is(err, ErrTooManyPages) || pages != nil {
+		t.Errorf("RenderPages() = (%d pages, %v); want nil pages and ErrTooManyPages", len(pages), err)
+	}
+
+	if pages, _, err := RenderSVGPages(source, options); !errors.Is(err, ErrTooManyPages) || pages != nil {
+		t.Errorf("RenderSVGPages() = (%d pages, %v); want nil pages and ErrTooManyPages", len(pages), err)
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, options); !errors.Is(err, ErrTooManyPages) {
+		t.Errorf("RenderPDF() error = %v; want ErrTooManyPages", err)
+	}
+	if pdf.Len() != 0 {
+		t.Errorf("RenderPDF() wrote %d bytes before page-limit rejection; want no output", pdf.Len())
+	}
+}
+
+func TestMultiPageBackendsAllowExactMaxPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill
+`)
+	options := Options{MaxPages: 2}
+	if pages, info, err := RenderPages(source, options); err != nil || len(pages) != 2 || info.Pages != 2 {
+		t.Errorf("RenderPages() = (%d pages, %+v, %v); want 2 pages", len(pages), info, err)
+	}
+	if pages, info, err := RenderSVGPages(source, options); err != nil || len(pages) != 2 || info.Pages != 2 {
+		t.Errorf("RenderSVGPages() = (%d pages, %+v, %v); want 2 pages", len(pages), info, err)
+	}
+	var pdf bytes.Buffer
+	if info, err := RenderPDF(source, &pdf, options); err != nil || info.Pages != 2 || pdf.Len() == 0 {
+		t.Errorf("RenderPDF() = (%+v, %v), bytes=%d; want 2 pages and output", info, err, pdf.Len())
+	}
+}
+
+func TestRenderOptionsRejectNegativeMaxPagesBeforeParsing(t *testing.T) {
+	options := Options{MaxPages: -1}
+	malformed := []byte("%!PS-Adobe-3.0\nthis is not valid PostScript")
+	if _, _, err := RenderPages(malformed, options); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPages() error = %v; want ErrInvalidOptions", err)
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(malformed, &pdf, options); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPDF() error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
