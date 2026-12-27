@@ -298,19 +298,60 @@ type pdfSoftMaskReference struct {
 	object int
 }
 
-func pdfImageResourcesEqual(left, right pdfImageResource) bool {
+const pdfResourceCompareChunkSize = 32 * 1024
+
+func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool, error) {
+	if len(left) != len(right) {
+		return false, nil
+	}
+	for offset := 0; offset < len(left); {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+		}
+		end := offset + pdfResourceCompareChunkSize
+		if end > len(left) {
+			end = len(left)
+		}
+		if !bytes.Equal(left[offset:end], right[offset:end]) {
+			return false, nil
+		}
+		offset = end
+	}
+	return true, nil
+}
+
+func pdfImageResourcesEqualContext(ctx context.Context, left, right pdfImageResource) (bool, error) {
 	if left.Width != right.Width || left.Height != right.Height || left.ColorSpace != right.ColorSpace {
-		return false
+		return false, nil
 	}
 	leftSamples, rightSamples := left.RGB, right.RGB
 	if left.ColorSpace == graphics.ImageColorSpaceGray {
 		leftSamples, rightSamples = left.Gray, right.Gray
 	}
-	return bytes.Equal(leftSamples, rightSamples) && bytes.Equal(left.Alpha, right.Alpha)
+	equal, err := pdfResourceBytesEqualContext(ctx, leftSamples, rightSamples)
+	if err != nil || !equal {
+		return equal, err
+	}
+	return pdfResourceBytesEqualContext(ctx, left.Alpha, right.Alpha)
+}
+
+func pdfImageResourcesEqual(left, right pdfImageResource) bool {
+	equal, _ := pdfImageResourcesEqualContext(nil, left, right)
+	return equal
+}
+
+func pdfSoftMaskResourcesEqualContext(ctx context.Context, left pdfSoftMaskReference, width, height int, alpha []byte) (bool, error) {
+	if left.width != width || left.height != height {
+		return false, nil
+	}
+	return pdfResourceBytesEqualContext(ctx, left.alpha, alpha)
 }
 
 func pdfSoftMaskResourcesEqual(left pdfSoftMaskReference, width, height int, alpha []byte) bool {
-	return left.width == width && left.height == height && bytes.Equal(left.alpha, alpha)
+	equal, _ := pdfSoftMaskResourcesEqualContext(nil, left, width, height, alpha)
+	return equal
 }
 
 func findPDFSoftMaskResourceContext(ctx context.Context, candidates []pdfSoftMaskReference, width, height int, alpha []byte) (int, bool, error) {
@@ -320,7 +361,11 @@ func findPDFSoftMaskResourceContext(ctx context.Context, candidates []pdfSoftMas
 				return 0, false, err
 			}
 		}
-		if pdfSoftMaskResourcesEqual(candidate, width, height, alpha) {
+		equal, err := pdfSoftMaskResourcesEqualContext(ctx, candidate, width, height, alpha)
+		if err != nil {
+			return 0, false, err
+		}
+		if equal {
 			return candidate.object, true, nil
 		}
 	}
@@ -4387,7 +4432,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 			var existingImage pdfImageResource
 			imageShared := false
 			if candidate, ok := sharedImages[digest]; ok {
-				if pdfImageResourcesEqual(candidate, image) {
+				if equal, compareErr := pdfImageResourcesEqualContext(ctx, candidate, image); compareErr != nil {
+					return nil, fmt.Errorf("render: compare PDF image resources: %w", compareErr)
+				} else if equal {
 					existingImage, imageShared = candidate, true
 				} else {
 					for collisionIndex, collision := range imageCollisions[digest] {
@@ -4396,7 +4443,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 								return nil, err
 							}
 						}
-						if pdfImageResourcesEqual(collision, image) {
+						if equal, compareErr := pdfImageResourcesEqualContext(ctx, collision, image); compareErr != nil {
+							return nil, fmt.Errorf("render: compare colliding PDF image resources: %w", compareErr)
+						} else if equal {
 							existingImage, imageShared = collision, true
 							break
 						}
@@ -4416,7 +4465,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 					maskReference := pdfSoftMaskReference{width: image.Width, height: image.Height, alpha: image.Alpha}
 					maskShared := false
 					if candidate, ok := sharedSoftMasks[maskDigest]; ok {
-						if pdfSoftMaskResourcesEqual(candidate, image.Width, image.Height, image.Alpha) {
+						if equal, compareErr := pdfSoftMaskResourcesEqualContext(ctx, candidate, image.Width, image.Height, image.Alpha); compareErr != nil {
+							return nil, fmt.Errorf("render: compare PDF soft-mask resources: %w", compareErr)
+						} else if equal {
 							image.SoftMaskObjectNumber = candidate.object
 							maskShared = true
 						} else {
