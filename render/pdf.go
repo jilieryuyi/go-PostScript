@@ -1981,6 +1981,48 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	return nil
 }
+// parsePDFReferenceIntegerToken parses the decimal integer tokens used by
+// indirect-object references without allocating temporary strings.
+func parsePDFReferenceIntegerToken(token []byte) (int, bool) {
+	if len(token) == 0 {
+		return 0, false
+	}
+	negative := false
+	switch token[0] {
+	case '+':
+		token = token[1:]
+	case '-':
+		negative = true
+		token = token[1:]
+	}
+	if len(token) == 0 {
+		return 0, false
+	}
+	maxInt := uint(^uint(0) >> 1)
+	limit := maxInt
+	if negative {
+		limit++
+	}
+	var value uint
+	for _, digit := range token {
+		if digit < '0' || digit > '9' {
+			return 0, false
+		}
+		number := uint(digit - '0')
+		if value > (limit-number)/10 {
+			return 0, false
+		}
+		value = value*10 + number
+	}
+	if negative {
+		if value == maxInt+1 {
+			return -int(maxInt) - 1, true
+		}
+		return -int(value), true
+	}
+	return int(value), true
+}
+
 func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
@@ -2117,9 +2159,9 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			if tokenCount < len(tokenWindow) || !bytes.Equal(tokenWindow[2], []byte("R")) {
 				continue
 			}
-			target, objectErr := strconv.Atoi(string(tokenWindow[0]))
-			generation, generationErr := strconv.Atoi(string(tokenWindow[1]))
-			if objectErr != nil || generationErr != nil {
+			target, objectOK := parsePDFReferenceIntegerToken(tokenWindow[0])
+			generation, generationOK := parsePDFReferenceIntegerToken(tokenWindow[1])
+			if !objectOK || !generationOK {
 				continue
 			}
 			// This writer emits a single, generation-zero object for every
