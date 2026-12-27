@@ -114,6 +114,51 @@ func TestEncodeJPEGCompositesPartialAlphaOverRequestedBackground(t *testing.T) {
 	}
 }
 
+
+func TestEncodeJPEGTreatsTranslucentBackgroundAsOpaque(t *testing.T) {
+	background := color.NRGBA{R: 20, G: 180, B: 70, A: 64}
+	foreground := color.NRGBA{R: 220, G: 40, B: 100, A: 128}
+	abs := func(value int) int {
+		if value < 0 {
+			return -value
+		}
+		return value
+	}
+	for _, alpha := range []uint8{0, 128, 255} {
+		t.Run(fmt.Sprintf("foreground_alpha_%d", alpha), func(t *testing.T) {
+			surface, err := NewSurface(16, 16)
+			if err != nil {
+				t.Fatalf("NewSurface: %v", err)
+			}
+			foreground.A = alpha
+			surface.Fill(foreground)
+
+			var encoded bytes.Buffer
+			if err := surface.EncodeJPEG(&encoded, 100, background); err != nil {
+				t.Fatalf("EncodeJPEG: %v", err)
+			}
+			decoded, err := jpeg.Decode(bytes.NewReader(encoded.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			blend := func(source, backdrop uint8) uint8 {
+				return uint8((int(source)*int(alpha) + int(backdrop)*(255-int(alpha)) + 127) / 255)
+			}
+			want := color.RGBA{
+				R: blend(foreground.R, background.R),
+				G: blend(foreground.G, background.G),
+				B: blend(foreground.B, background.B),
+				A: 255,
+			}
+			got := color.RGBAModel.Convert(decoded.At(8, 8)).(color.RGBA)
+			if got.A != 255 || abs(int(got.R)-int(want.R)) > 4 ||
+				abs(int(got.G)-int(want.G)) > 4 || abs(int(got.B)-int(want.B)) > 4 {
+				t.Fatalf("JPEG pixel = %+v; want opaque composite %+v (tolerance 4)", got, want)
+			}
+		})
+	}
+}
+
 func TestSurfaceEncodingRejectsInvalidPixelStorage(t *testing.T) {
 	tests := []struct {
 		name   string
