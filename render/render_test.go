@@ -10712,6 +10712,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(commentedKids, commentedKidsOffsets, resources, len(commentedKids)); err != nil {
 		t.Fatalf("page tree /Kids with legal whitespace and comments was rejected: %v", err)
 	}
+	escapedPageTreeNames, escapedPageTreeNameOffsets := mutatePageTree(
+		"/Type /Pages /Kids [3 0 R] /Count 1",
+		"/T#79pe /P#61ges /K#69ds [3 0 R] /C#6Funt 1",
+	)
+	if err := validatePDFResourceObjectTypes(escapedPageTreeNames, escapedPageTreeNameOffsets, resources, len(escapedPageTreeNames)); err != nil {
+		t.Fatalf("page tree with valid hexadecimal name escapes was rejected: %v", err)
+	}
 	badKidsTail, badKidsTailOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R] unexpected")
 	if err := validatePDFResourceObjectTypes(badKidsTail, badKidsTailOffsets, resources, len(badKidsTail)); err == nil {
 		t.Fatal("page tree /Kids array followed by bare data was accepted")
