@@ -72,7 +72,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","arcto","flattenpath","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","arc","arcn","arcto","flattenpath","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show","glyphshow"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -2350,6 +2350,37 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnMalformedIntegerPayload(t *
 	err = NewStandardOperatorRegistry().Execute("widthshow", context)
 	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("widthshow malformed integer error = %v; want ErrTypeCheck", err) }
 	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow malformed integer left %d operands; want 4", context.OperandStack.Len()) }
+}
+
+func TestGraphicsGlyphShowOperatorUsesGlyphName(t *testing.T) {
+	surface, err := raster.NewSurface(48, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 8 20 moveto /A glyphshow"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("glyphshow left %d operands; want 0", context.OperandStack.Len()) }
+	operations := state.TextOperations()
+	if len(operations) != 1 || operations[0].Encoding[0] != "A" {
+		t.Fatalf("glyphshow text operations = %+v; want glyph A mapped at code 0", operations)
+	}
+}
+
+func TestGraphicsGlyphShowOperatorPreservesOperandOnTypeError(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("A")}); err != nil { t.Fatal(err) }
+	err = NewStandardOperatorRegistry().Execute("glyphshow", context)
+	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("glyphshow type error = %v; want ErrTypeCheck", err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("glyphshow type error left %d operands; want 1", context.OperandStack.Len()) }
 }
 
 func TestGraphicsAWidthShowOperatorCombinesCharacterSpacing(t *testing.T) {
