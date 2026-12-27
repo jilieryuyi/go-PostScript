@@ -349,6 +349,41 @@ func (s *State) SetHSBColor(hue, saturation, brightness float64) error {
 	return s.SetRGB(red, green, blue)
 }
 
+// CurrentHSBColor returns the current fill color as normalized hue,
+// saturation, and brightness components. Achromatic colors have zero hue.
+func (s *State) CurrentHSBColor() (hue, saturation, brightness float64) {
+	if s == nil {
+		return 0, 0, 0
+	}
+	red := float64(s.fillColor.R) / 255
+	green := float64(s.fillColor.G) / 255
+	blue := float64(s.fillColor.B) / 255
+	maximum := math.Max(red, math.Max(green, blue))
+	minimum := math.Min(red, math.Min(green, blue))
+	delta := maximum - minimum
+	brightness = maximum
+	if maximum == 0 {
+		return 0, 0, 0
+	}
+	saturation = delta / maximum
+	if delta == 0 {
+		return 0, saturation, brightness
+	}
+	switch maximum {
+	case red:
+		hue = (green - blue) / delta
+		if green < blue {
+			hue += 6
+		}
+	case green:
+		hue = (blue-red)/delta + 2
+	default:
+		hue = (red-green)/delta + 4
+	}
+	hue /= 6
+	return hue, saturation, brightness
+}
+
 // SetStrokeRGB sets the stroke color independently.
 func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
