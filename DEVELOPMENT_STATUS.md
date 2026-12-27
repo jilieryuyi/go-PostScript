@@ -1,3 +1,9 @@
+## Increment 5052
+
+- Added `TestSVGPNGDataURIContextStopsAfterFinalBase64Flush` to cover cancellation triggered by the destination immediately after it accepts the complete base64 payload flushed by encoder close.
+- The regression verifies the post-flush context check returns `context.Canceled` and the incomplete SVG resource is not terminated with a closing quote.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on parent HEAD `8888eaed750d24ecf31d8f7a41c7e0c1bff3f3c5`. The new test and current HEAD have not been executed in a Go environment.
+
 ## Increment 5051
 
 - Added `TestWriteSVGPNGDataURIPropagatesFinalBase64FlushShortWrites` to force a destination short write only when the base64 encoder flushes its buffered final quantum.
