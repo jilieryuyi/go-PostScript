@@ -11450,6 +11450,25 @@ func TestPDFDifferencesSerializesNotdefOverride(t *testing.T) {
 	}
 }
 
+func TestPDFDifferencesKeepsSpaceExplicitOnlyForZapfDingbats(t *testing.T) {
+	var encoding [256]string
+	for code := range encoding {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[66] = "notARealGlyph"
+
+	if got, want := pdfDifferencesForFont(encoding, "Helvetica"), "[ 66 /notARealGlyph ]"; got != want {
+		t.Fatalf("Helvetica Differences = %q, want %q", got, want)
+	}
+	if got, want := pdfDifferencesForFont(encoding, "ZapfDingbats"), "[ 32 /space 66 /notARealGlyph ]"; got != want {
+		t.Fatalf("ZapfDingbats Differences = %q, want %q", got, want)
+	}
+	encoding[66] = ""
+	if got, want := pdfDifferencesForFont(encoding, "Helvetica"), "[ 66 /.notdef ]"; got != want {
+		t.Fatalf("Helvetica .notdef Differences = %q, want %q", got, want)
+	}
+}
+
 func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
 	var encoding [256]string
 	for code := 0; code < 256; code++ {
