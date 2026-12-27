@@ -1,3 +1,11 @@
+## Increment 4974 — preserve both diagonal-contact orientations
+
+- [x] Select the contour turn at a diagonal junction from the occupied quadrant pair: NW/SE contacts prefer a right turn; SW/NE contacts prefer a left turn.
+- [x] Add both diagonal orientations to the synthetic two-cell regression and require two positive-area loops with all eight exposed edges.
+- [ ] Run focused graphics/render tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION PREPARED / EXECUTION PENDING.**
+- **Rationale:** A fixed left-turn preference preserves one diagonal orientation but joins the opposite orientation incorrectly. The local occupancy pattern determines the correct pairing.
+
 ## Increment 4973 — preserve contour cycles at shared vertices
 
 - [x] Restore the all-glyph exposed-edge oracle to the correct 5-bit neighbor mapping: left uses bit `5-column` with the left boundary at column 0; right uses bit `3-column` with the right boundary at column 4.
