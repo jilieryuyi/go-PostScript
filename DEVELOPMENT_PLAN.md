@@ -1,3 +1,11 @@
+## Increment 5135 — rasterized transformed-font geometry parity
+
+- [x] Render a rotated `makefont` font under a nontrivial CTM through PNG and JPEG encoders.
+- [x] Decode both raster formats and measure visible glyph bounds rather than relying only on serialized text operators.
+- [x] Require non-degenerate rotated glyph coverage and bound PNG/JPEG ink-bound divergence to three pixels.
+- [ ] Run focused raster regression, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5134 — vector backend transformed-font matrix parity
 
 - [x] Render a PostScript program combining `makefont` and a nontrivial CTM to both SVG and PDF.
