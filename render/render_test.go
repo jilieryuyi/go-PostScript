@@ -12212,6 +12212,25 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badUnicodeReference, objectOffsets, resources, len(badUnicodeReference)); err == nil {
 		t.Fatal("font ToUnicode reference pointing to a page content stream was accepted")
 	}
+
+	// Xref object numbers remain dense even when the physical serialization
+	// order differs. The resource validator's direct-indexed extent table must
+	// therefore resolve each object by number, not by its position after sorting.
+	original := output.Bytes()
+	reordered := make([]byte, 0, len(original))
+	reorderedOffsets := make([]int, len(objectOffsets))
+	for number := len(objects); number >= 1; number-- {
+		start := objectOffsets[number]
+		end := len(original)
+		if number < len(objects) {
+			end = objectOffsets[number+1]
+		}
+		reorderedOffsets[number] = len(reordered)
+		reordered = append(reordered, original[start:end]...)
+	}
+	if err := validatePDFResourceObjectTypes(reordered, reorderedOffsets, resources, len(reordered)); err != nil {
+		t.Fatalf("resource validation rejected objects serialized in reverse physical order: %v", err)
+	}
 }
 func TestValidatePDFObjectReferences(t *testing.T) {
 	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
