@@ -953,7 +953,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 					return len(content), fmt.Errorf("truncated unfiltered inline-image samples: %w", ErrInvalidOptions)
 				}
 				dataEnd := index + payloadLength
-				if dataEnd+2 < len(content) &&
+				if dataEnd <= len(content)-3 &&
 					isPDFContentWhiteSpace(content[dataEnd]) &&
 					content[dataEnd+1] == 'E' && content[dataEnd+2] == 'I' &&
 					(dataEnd+3 == len(content) || isPDFContentWhiteSpace(content[dataEnd+3])) {
