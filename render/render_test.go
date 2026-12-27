@@ -33488,7 +33488,7 @@ func TestRenderInterpolatedStringGrayImageAcrossRasterBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 44 8
 9 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 2 6] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [0.05 0 0 -0.25 -0.1 1.5] put
 dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put
 dup /Interpolate true put image
 %%EOF
@@ -33528,7 +33528,7 @@ func TestNonInterpolatedStringGrayImageRemainsNearestNeighbor(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 40 4
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 0 4] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [0.05 0 0 -0.25 0 1] put
 dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put image
 %%EOF
 `)
@@ -33593,7 +33593,7 @@ func TestRenderInterpolatedProcedureRGBImageAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 40 4
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [40 0 0 -4 0 4] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [0.05 0 0 -0.25 0 1] put
 dup /ColorSpace /DeviceRGB put dup /DataSource { <ff00000000ff> } put
 dup /Interpolate true put image
 %%EOF
@@ -33650,7 +33650,7 @@ dup /Interpolate true put image
 // dimensions and pixel histograms but must not have identical pixel layouts.
 func TestRenderRotatedEPSImagePreservesRasterSamples(t *testing.T) {
 	imageProgram := `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 2] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put image
 `
 	unrotated := []byte(`%!PS-Adobe-3.0 EPSF-3.0
