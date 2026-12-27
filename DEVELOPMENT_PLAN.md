@@ -1,9 +1,17 @@
+## Increment 5023 — require values for keys following PDF stream lengths
+
+- [x] Reject a stream dictionary where the next syntactically valid key after `/Length` has no value before the dictionary close.
+- [x] Add a same-length regression while retaining valid-next-key and malformed-name coverage.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: INCOMPLETE-DICTIONARY VALIDATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5022 — reject malformed escaped keys after PDF stream lengths
 
 - [x] Add a same-length mutation regression for an invalid hexadecimal escape in a dictionary key immediately following `/Length`.
 - [x] Keep the empty-key regression and the parser's decoded-name validation in place.
-- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: MALFORMED-NAME REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `e41a1ecff8187e76c6a25b0fdf5d2faa8587cad5`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE MALFORMED-NAME REVISION; VET PENDING.**
 
 ## Increment 5021 — validate the next key after a PDF stream length
 
