@@ -388,7 +388,7 @@ func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool
 }
 
 func pdfImageResourcesEqualContext(ctx context.Context, left, right pdfImageResource) (bool, error) {
-	if left.Width != right.Width || left.Height != right.Height || left.ColorSpace != right.ColorSpace {
+	if left.Width != right.Width || left.Height != right.Height || left.ColorSpace != right.ColorSpace || left.Interpolate != right.Interpolate {
 		return false, nil
 	}
 	leftSamples, rightSamples := left.RGB, right.RGB
@@ -3300,7 +3300,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				countPDFDictionaryKeys(body, "Decode") != 0 ||
 				countPDFDictionaryKeys(body, "DecodeParms") != 0 ||
 				countPDFDictionaryKeys(body, "Mask") != 0 ||
-				countPDFDictionaryKeys(body, "Interpolate") != 0 ||
+				countPDFDictionaryKeys(body, "Interpolate") != boolPDFKeyCount(image.Interpolate) ||
+				(image.Interpolate && !pdfDictionaryEntryMatches(body, "Interpolate", []string{"true"})) ||
 				countPDFDictionaryKeys(body, "Intent") != 0 ||
 				countPDFDictionaryKeys(body, "Alternates") != 0 ||
 				countPDFDictionaryKeys(body, "OPI") != 0 ||
@@ -4868,8 +4869,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			if image.SoftMaskObjectNumber != 0 {
 				mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
 			}
+			interpolate := ""
+			if image.Interpolate { interpolate = " /Interpolate true" }
 			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
-			if err := writeCompressedPDFStreamObjectContext(ctx, output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
+			if err := writeCompressedPDFStreamObjectContext(ctx, output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+interpolate+" >>", samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
 			if image.SoftMaskObjectNumber != 0 && writtenObjects[image.SoftMaskObjectNumber]&writtenSoftMask == 0 {
@@ -5409,6 +5412,7 @@ type pdfImageResource struct {
 	RGB                  []byte
 	Gray                 []byte
 	ColorSpace           graphics.ImageColorSpace
+	Interpolate          bool
 	Alpha                []byte
 	ObjectNumber         int
 	SoftMaskObjectNumber int
@@ -5433,6 +5437,23 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 	return content, fonts, err
 }
 
+
+func boolPDFKeyCount(value bool) int {
+	if value { return 1 }
+	return 0
+}
+
+// pdfImageRenderingDigest keeps otherwise identical image resources separate
+// when their PDF interpolation semantics differ.
+func pdfImageRenderingDigest(digest [32]byte, interpolate bool) [32]byte {
+	if !interpolate { return digest }
+	hash := sha256.New()
+	_, _ = hash.Write([]byte{1})
+	_, _ = hash.Write(digest[:])
+	var result [32]byte
+	copy(result[:], hash.Sum(nil))
+	return result
+}
 
 func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
 	return pdfImageResourceDigestWithColorSpace(width, height, graphics.ImageColorSpaceRGB, rgb, alpha)
@@ -5841,6 +5862,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			if digestErr != nil {
 				return nil, nil, nil, digestErr
 			}
+			digest = pdfImageRenderingDigest(digest, operation.Interpolate)
 			name := imageNamesByDigest[digest]
 			if name == "" {
 				var rgb, gray []byte
@@ -5888,7 +5910,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				}
 				name = fmt.Sprintf("Im%d", len(imageResources)+1)
 				imageNamesByDigest[digest] = name
-				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Alpha: alpha})
+				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
 			}
 			content.WriteString("q\n")
 			fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
