@@ -32262,3 +32262,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REFACTOR COMMITTED / VALIDATION PENDING.** This increment consolidates the just-corrected rule without changing the accepted PDF syntax; Go tests have not been executed in this environment.
 - **Rationale:** Increment 4835 fixed two independent checks that had disagreed about slash-prefixed names. Keeping that rule in one predicate prevents future changes to token boundaries from reintroducing the same class of false-positive.
+
+
+## Increment 4837 — preserve dictionary-key state across PDF trivia
+
+- [x] Teach `countPDFDictionaryKeys` to consume PDF whitespace explicitly without changing whether the next token is expected to be a key or a value.
+- [x] Preserve comment skipping and escaped-name decoding while counting top-level dictionary keys.
+- [x] Reuse the existing `TestValidatePDFResourceObjectTypes` case for `/T#79pe` followed by a comment, form-feed whitespace, and `/F#6Font`.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** The fix addresses the trivia transition in the top-level key scanner; execution of Go tests remains pending.
+- **Rationale:** The key counter previously had no explicit whitespace branch while a value was pending. PDF whitespace after a key or name value must be consumed as trivia, not treated as a token and not left unconsumed. This is required for escaped names separated by comments and form-feed whitespace.
