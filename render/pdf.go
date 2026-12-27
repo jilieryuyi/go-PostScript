@@ -5754,25 +5754,28 @@ func pdfBaseFont(name string) (string, bool) {
 // separately and compared byte-for-byte in digest buckets, avoiding large
 // temporary string copies while keeping hash collisions safe.
 func pdfFontResourceSerializationKey(font pdfFontResource) string {
-	var key strings.Builder
-	writeField := func(value string) {
-		key.WriteString(strconv.Itoa(len(value)))
-		key.WriteByte(':')
-		key.WriteString(value)
+	// Append decimal length prefixes directly to one byte buffer. Using
+	// strconv.Itoa for every glyph name creates hundreds of short-lived
+	// strings for each nonstandard encoding vector.
+	key := make([]byte, 0, len(font.BaseFont)+2*len(font.Encoding))
+	appendField := func(value string) {
+		key = strconv.AppendInt(key, int64(len(value)), 10)
+		key = append(key, ':')
+		key = append(key, value...)
 	}
-	writeField(font.BaseFont)
+	appendField(font.BaseFont)
 	// An omitted Encoding uses StandardEncoding. An explicitly supplied
 	// StandardEncoding vector has identical glyph semantics and can share the
 	// same font object; only nonstandard vectors need distinct cache keys.
 	if !font.EncodingSet || graphics.IsStandardEncoding(font.Encoding) {
-		key.WriteByte(0)
-		return key.String()
+		key = append(key, 0)
+		return string(key)
 	}
-	key.WriteByte(1)
+	key = append(key, 1)
 	for _, glyphName := range font.Encoding {
-		writeField(glyphName)
+		appendField(glyphName)
 	}
-	return key.String()
+	return string(key)
 }
 
 func pdfFontResourceKey(baseFont string, encoding [256]string) string {
