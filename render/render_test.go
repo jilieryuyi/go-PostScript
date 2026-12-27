@@ -30391,7 +30391,7 @@ dup 73 /precsim put dup 74 /succsim put dup 75 /nprec put dup 76 /nsucc put pop
 func TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 120 30
-/UnbundledPostScriptFont findfont 12 scalefont setfont
+10 dict dup /FontName /UnbundledPostScriptFont put dup /FontMatrix [0.001 0 0 0.001 0 0] put setfont
 5 15 moveto (ABC) show
 %%EOF
 `)
