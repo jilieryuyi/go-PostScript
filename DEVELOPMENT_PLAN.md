@@ -1,3 +1,12 @@
+## Increment 4987 — preserve io.StringWriter through SVG output budgeting
+
+- [x] Implement `WriteString` on `svgOutputBudgetWriter`, forwarding to the underlying `io.StringWriter` when available.
+- [x] Apply the same pre-write byte-budget check, accepted-byte accounting, invalid-count validation, and sticky-error behavior as `Write`.
+- [x] Return partial string-write progress unchanged so `svgOutputWriter` remains the sole retry owner.
+- [x] Reuse `TestRenderSVGStreamsAndPropagatesWriterErrors` coverage for `io.StringWriter` dispatch and complete output.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 4986 — delegate SVG short-write retries to the SVG writer
 
 - [x] Change the SVG budget wrapper to preflight the requested chunk, account only bytes actually accepted, and return the underlying `(n, err)` unchanged.
