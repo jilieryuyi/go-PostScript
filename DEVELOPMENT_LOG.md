@@ -1,3 +1,15 @@
+## Increment 4936 — unknown glyph preservation across spacing operators (2026-12-27)
+
+- Added `TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators` in the existing render integration test file.
+- The table covers `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using a custom Encoding entry `/notARealGlyph` for byte `0x42`.
+- Each case asserts PDF retains `/Differences` and the original `<42>` text byte without synthesizing ToUnicode mappings, while SVG returns `ErrUnsupportedGlyph` containing both Helvetica and the custom glyph name.
+- **Validation pending:** the user reported the full Go test suite passed on the parent revision before this new regression was added. The new test and `go vet` have not been executed here.
+
+## Increment 4935 validation update (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passed on parent main revision `99ba94406be627cb9944cc7339937a3ac4dc8bcb`, which includes the Increment 4935 graphics-state regression and its documentation.
+- This is recorded as user-reported validation; no local Go execution is available through the GitHub editing interface.
+
 ## Increment 4935 — preserve unknown encoded glyphs through graphics show (2026-12-27)
 
 - Added `TestShowPreservesUnknownEncodedGlyphForVectorBackends` in the existing graphics state test file.
