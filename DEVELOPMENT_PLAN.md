@@ -9,8 +9,9 @@
 
 - [x] Add a focused benchmark comparing distinct RGB pages that share one alpha plane with pages that require distinct soft masks.
 - [x] Report allocations and processed pixel throughput so future serializer changes can be compared on identical page dimensions.
-- [x] Correct the RGB-only conversion regression fixture to expect Go's truncating NRGBA result (`64` premultiplied at alpha `128` becomes `127`), and assert agreement with `color.NRGBAModel.Convert`.
-- [ ] Run benchmark with `go test ./render -run '^
+- [ ] Run benchmark with `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measurements.
+- [ ] Run full `go test ./... -json -timeout=300s` after this benchmark change.
+- **Status: IMPLEMENTED / BENCHMARK AND EXACT-REVISION VALIDATION PENDING.**
 
 ## Increment 5101 — avoid transient duplicate alpha-plane allocations in raster PDF reuse
 
