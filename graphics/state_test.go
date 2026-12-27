@@ -7317,3 +7317,50 @@ func TestRasterStandaloneCombiningMarksOverlayPreviousGlyphWithoutAdvance(t *tes
 	}
 }
 
+
+
+func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
+	render := func(t *testing.T, includeMark bool) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(64, 40)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		font, err := NewFont("Helvetica", Matrix{A: 0.012, D: -0.012})
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoding := font.Encoding
+		encoding['X'] = "uni0301"
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(3, 30); err != nil {
+			t.Fatal(err)
+		}
+		text := []byte{'A', 'B'}
+		if includeMark {
+			text = []byte{'X', 'A', 'B'}
+		}
+		if err := state.Show(text); err != nil {
+			t.Fatalf("Show(%q): %v", text, err)
+		}
+		position, err := state.TextPosition()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+	controlPixels, controlPosition := render(t, false)
+	pixels, position := render(t, true)
+	if bytes.Equal(pixels, controlPixels) {
+		t.Fatal("leading acute produced no visible raster ink")
+	}
+	if math.Abs(position.X-controlPosition.X) > 1e-9 || math.Abs(position.Y-controlPosition.Y) > 1e-9 {
+		t.Fatalf("leading combining mark changed text position: got %+v, want %+v", position, controlPosition)
+	}
+}
