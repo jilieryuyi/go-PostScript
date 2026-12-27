@@ -33664,12 +33664,12 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ff
 		{name: "unrotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 3 2
 ` + imageProgram + `%%EOF
-`) },
+`),
 		{name: "rotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: -2 0 0 3
 90 rotate
 ` + imageProgram + `%%EOF
-`)},
+`), rotated: true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
