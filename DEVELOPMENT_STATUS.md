@@ -6134,3 +6134,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Reused `pdfResourceCompareChunkEnd` in `pdfBytesEqualContext` instead of computing `offset + chunkSize` before checking remaining length.
 - Retained all existing context cancellation checks and byte-comparison behavior.
 - Exact-revision focused and full Go tests are pending.
+
+ 
+## 2026-12-28 — Increment 5064: reduce repeated PDF font-reference payload headers
+
+- Page-local `pdfFontReference` values now hold a pointer to a canonical ToUnicode payload holder rather than carrying a 24-byte slice header for every reference.
+- The builder interns holders by serialization-local CMap object number; reuse is permitted only after exact payload equality, and allocation validation continues to verify digest plus payload bytes.
+- Added direct canonical-holder reuse/conflict regression coverage and updated PDF allocation/resource-validation fixtures.
+- The user's full-suite pass report applies to the preceding HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`; exact-revision Go validation for this increment remains pending.

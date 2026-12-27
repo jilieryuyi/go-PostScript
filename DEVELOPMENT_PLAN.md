@@ -729,3 +729,13 @@
 - [x] Preserve existing early cancellation, per-chunk cancellation, byte equality, and final cancellation semantics.
 - [ ] Run focused PDF comparison tests and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5064 — compact cross-page PDF ToUnicode payload references
+
+- [x] Replace the per-page font-reference ToUnicode byte-slice header with a pointer to one canonical payload holder per serialized ToUnicode object.
+- [x] Intern shared CMap payload holders by serialization-local object number and compare exact bytes before reusing an existing holder.
+- [x] Keep the SHA-256 digest as a bucket/check value and preserve byte-for-byte collision verification in object-allocation validation.
+- [x] Add regression coverage for canonical pointer reuse and rejection of conflicting bytes for the same object number; update allocation/resource-validation fixtures.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**

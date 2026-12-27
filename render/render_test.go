@@ -12253,7 +12253,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		objectOffsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap"), toUnicodeDigest: sha256.Sum256([]byte("cmap")), serializationKey: "Helvetica"}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}, toUnicodeDigest: sha256.Sum256([]byte("cmap")), serializationKey: "Helvetica"}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
@@ -13737,7 +13737,7 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 		count     int
 		wantErr   bool
 	}{
-		{name: "complete allocation", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5, toUnicodeObject: 6}}, alphas: []pdfAlphaReference{{object: 7}}, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 8}}}}, count: 8},
+		{name: "complete allocation", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5, toUnicodeObject: 6, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}}, alphas: []pdfAlphaReference{{object: 7}}, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 8}}}}, count: 8},
 		{name: "duplicate object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 4}}}}, count: 4, wantErr: true},
 		{name: "image and soft mask object collision", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 5, SoftMaskObjectNumber: 5}}}}, count: 5, wantErr: true},
 		{name: "object number below reserved range", resources: []pdfVectorPageResources{{pageObject: 1, contentObject: 4}}, count: 4, wantErr: true},
@@ -13752,8 +13752,8 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
 		}, count: 8, wantErr: true},
 		{name: "shared font retains same ToUnicode object", resources: []pdfVectorPageResources{
-			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
-			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}}},
 		}, count: 8},
 		{name: "shared font object changes serialization semantics", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingA"}}},
@@ -13764,12 +13764,12 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b"))}}},
 		}, count: 9, wantErr: true},
 		{name: "shared ToUnicode object rejects digest collision with different stream bytes", resources: []pdfVectorPageResources{
-			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: []byte("cmap-a")}}},
-			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: []byte("cmap-b")}}},
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: &pdfToUnicodePayload{payload: []byte("cmap-a")}}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: &pdfToUnicodePayload{payload: []byte("cmap-b")}}}},
 		}, count: 9, wantErr: true},
 		{name: "shared ToUnicode object retains stream bytes", resources: []pdfVectorPageResources{
-			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
-			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}}},
 		}, count: 9},
 		{name: "shared alpha object changes value", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
@@ -33100,5 +33100,30 @@ func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
 	}
 	if got, want := image.Alpha, []byte{255, 64}; !bytes.Equal(got, want) {
 		t.Fatalf("encoded alpha samples = %v, want %v", got, want)
+	}
+}
+
+
+// TestPDFToUnicodePayloadIndexSharesCanonicalPayload ensures page-local font
+// references can share one immutable payload holder without weakening the
+// exact-byte check when an object number is reused.
+func TestPDFToUnicodePayloadIndexSharesCanonicalPayload(t *testing.T) {
+	index := make(map[int]*pdfToUnicodePayload)
+	first, err := internPDFToUnicodePayloadContext(nil, index, 12, []byte("shared cmap"))
+	if err != nil {
+		t.Fatalf("intern first payload: %v", err)
+	}
+	second, err := internPDFToUnicodePayloadContext(nil, index, 12, []byte("shared cmap"))
+	if err != nil {
+		t.Fatalf("intern equal payload: %v", err)
+	}
+	if first != second {
+		t.Fatal("equal payload references did not reuse the canonical holder")
+	}
+	if got := len(index); got != 1 {
+		t.Fatalf("canonical payload index size = %d, want 1", got)
+	}
+	if _, err := internPDFToUnicodePayloadContext(nil, index, 12, []byte("different cmap")); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("conflicting payload error = %v, want ErrInvalidOptions", err)
 	}
 }

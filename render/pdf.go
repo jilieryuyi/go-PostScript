@@ -263,6 +263,10 @@ type pdfVectorPage struct {
 	height float64
 }
 
+type pdfToUnicodePayload struct {
+	payload []byte
+}
+
 type pdfFontReference struct {
 	name                string
 	baseFont            string
@@ -272,7 +276,7 @@ type pdfFontReference struct {
 	toUnicodeObject     int
 	serializationKey    string
 	toUnicodeDigest     [32]byte
-	toUnicode           []byte
+	toUnicode           *pdfToUnicodePayload
 }
 
 type pdfFontResourceShareKey struct {
@@ -304,6 +308,25 @@ func pdfResourceCompareChunkEnd(offset, total int) int {
 		return offset + pdfResourceCompareChunkSize
 	}
 	return total
+}
+
+func internPDFToUnicodePayloadContext(ctx context.Context, index map[int]*pdfToUnicodePayload, object int, payload []byte) (*pdfToUnicodePayload, error) {
+	if object <= 0 || len(payload) == 0 {
+		return nil, ErrInvalidOptions
+	}
+	if existing := index[object]; existing != nil {
+		equal, err := pdfResourceBytesEqualContext(ctx, existing.payload, payload)
+		if err != nil {
+			return nil, err
+		}
+		if !equal {
+			return nil, ErrInvalidOptions
+		}
+		return existing, nil
+	}
+	canonical := &pdfToUnicodePayload{payload: payload}
+	index[object] = canonical
+	return canonical, nil
 }
 
 func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, error) {
@@ -1594,7 +1617,7 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 	fontToUnicode := make(map[int]int)
 	fontSerializationKeys := make(map[int]string)
 	toUnicodeDigests := make(map[int][32]byte)
-	toUnicodePayloads := make(map[int][]byte)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
 	alphaValues := make(map[int]uint8)
 	sharedImageResources := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[int]pdfImageResource)
@@ -1653,13 +1676,19 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 				if existing, ok := toUnicodeDigests[font.toUnicodeObject]; ok {
 					// A digest is only a lookup accelerator. Confirm the actual
 					// CMap payload too before allowing a shared stream object.
-					payloadsEqual, compareErr := pdfBytesEqualContext(ctx, toUnicodePayloads[font.toUnicodeObject], font.toUnicode)
+					if font.toUnicode == nil {
+						return ErrInvalidOptions
+					}
+					payloadsEqual, compareErr := pdfBytesEqualContext(ctx, toUnicodePayloads[font.toUnicodeObject].payload, font.toUnicode.payload)
 					if compareErr != nil { return compareErr }
 					if existing != font.toUnicodeDigest || !payloadsEqual {
 						return ErrInvalidOptions
 					}
 				} else {
 					toUnicodeDigests[font.toUnicodeObject] = font.toUnicodeDigest
+					if font.toUnicode == nil {
+						return ErrInvalidOptions
+					}
 					toUnicodePayloads[font.toUnicodeObject] = font.toUnicode
 				}
 			}
@@ -3130,7 +3159,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) {
 					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
-				cmapMatches, compareErr := pdfBytesEqualContext(ctx, cmap[streamStart:payloadEnd], font.toUnicode)
+				if font.toUnicode == nil {
+					return fmt.Errorf("font object %d ToUnicode object %d has no canonical payload: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
+				}
+				cmapMatches, compareErr := pdfBytesEqualContext(ctx, cmap[streamStart:payloadEnd], font.toUnicode.payload)
 				if compareErr != nil {
 					return compareErr
 				}
@@ -4300,6 +4332,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 	sharedSoftMasks := make(map[[32]byte]pdfSoftMaskReference)
 	softMaskCollisions := make(map[[32]byte][]pdfSoftMaskReference)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
 	// across otherwise distinct font dictionaries when their exact payloads
 	// match; the digest is only a bucket key, never an equality proof.
@@ -4392,7 +4425,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{
 					name: name, baseFont: canonical.BaseFont, encoding: canonical.Encoding, encodingSet: canonical.EncodingSet,
 					object: existing.object, toUnicodeObject: existing.toUnicodeObject,
-					serializationKey: key, toUnicodeDigest: digest, toUnicode: canonical.ToUnicode,
+					serializationKey: key, toUnicodeDigest: digest, toUnicode: toUnicodePayloads[existing.toUnicodeObject],
 				})
 				continue
 			}
@@ -4428,10 +4461,18 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
 				ToUnicode: font.ToUnicode, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
 			}
+			var toUnicodePayload *pdfToUnicodePayload
+			if font.ToUnicodeObjectNumber != 0 {
+				var payloadErr error
+				toUnicodePayload, payloadErr = internPDFToUnicodePayloadContext(ctx, toUnicodePayloads, font.ToUnicodeObjectNumber, font.ToUnicode)
+				if payloadErr != nil {
+					return nil, fmt.Errorf("render: index PDF ToUnicode payload: %w", payloadErr)
+				}
+			}
 			fontRef := pdfFontReference{
 				name: name, baseFont: font.BaseFont, encoding: font.Encoding, encodingSet: font.EncodingSet,
 				object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
-				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
+				serializationKey: key, toUnicodeDigest: digest, toUnicode: toUnicodePayload,
 			}
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], pdfSharedFontIndexEntry{
 				object: fontRef.object, toUnicodeObject: fontRef.toUnicodeObject,
@@ -6461,7 +6502,8 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 			name: key, baseFont: resource.BaseFont, encoding: resource.Encoding, encodingSet: resource.EncodingSet,
 			object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
 			serializationKey: pdfFontResourceSerializationKey(resource),
-			toUnicodeDigest: sha256.Sum256(resource.ToUnicode), toUnicode: resource.ToUnicode,
+			toUnicodeDigest: sha256.Sum256(resource.ToUnicode),
+			toUnicode: &pdfToUnicodePayload{payload: resource.ToUnicode},
 		})
 	}
 	for _, alpha := range alphaKeys {
