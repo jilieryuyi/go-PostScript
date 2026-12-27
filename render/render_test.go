@@ -15531,9 +15531,9 @@ func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) 
 		Origin: graphics.Point{X: 5, Y: 15},
 		Matrix: graphics.Matrix{A: 0.012, D: 0.012},
 	}
-	runs, ok := svgTextRuns(operation)
-	if !ok {
-		t.Fatal("svgTextRuns rejected valid ligature encoding")
+	runs, err := svgTextRuns(operation)
+	if err != nil {
+		t.Fatalf("svgTextRuns rejected valid ligature encoding: %v", err)
 	}
 	if len(runs) != 4 {
 		t.Fatalf("SVG text run count = %d; want 4 independently positioned glyphs: %#v", len(runs), runs)
@@ -15574,9 +15574,9 @@ func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) 
 				Origin: graphics.Point{X: 17, Y: -9},
 				Matrix: fixture.matrix,
 			}
-			got, ok := svgTextRuns(transformed)
-			if !ok || len(got) != 2 {
-				t.Fatalf("svgTextRuns = %#v, %v; want two glyph runs", got, ok)
+			got, err := svgTextRuns(transformed)
+			if err != nil || len(got) != 2 {
+				t.Fatalf("svgTextRuns = %#v, %v; want two glyph runs", got, err)
 			}
 			width, err := font.StringWidth([]byte{'A'})
 			if err != nil {
@@ -15595,20 +15595,20 @@ func TestSVGTextRunsPreservePerGlyphAdvancesAndLigatureBoundaries(t *testing.T) 
 
 	// Operations captured without an explicit Encoding must still use
 	// PostScript StandardEncoding rather than an all-zero encoding vector.
-	standardRuns, ok := svgTextRuns(graphics.TextOperation{
+	standardRuns, err := svgTextRuns(graphics.TextOperation{
 		Text: "fi",
 		FontName: "Helvetica",
 		Origin: graphics.Point{X: 2, Y: 3},
 		Matrix: graphics.Matrix{A: 0.01, D: 0.01},
 	})
-	if !ok || len(standardRuns) != 2 || standardRuns[0].text != "f" || standardRuns[1].text != "i" {
-		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want two independently positioned glyphs", standardRuns, ok)
+	if err != nil || len(standardRuns) != 2 || standardRuns[0].text != "f" || standardRuns[1].text != "i" {
+		t.Errorf("StandardEncoding SVG text runs = %#v, %v; want two independently positioned glyphs", standardRuns, err)
 	}
 
 	invalid := operation
 	invalid.Encoding[65] = "notARealGlyph"
-	if runs, ok := svgTextRuns(invalid); ok {
-		t.Errorf("svgTextRuns accepted an unknown glyph name: %#v", runs)
+	if runs, err := svgTextRuns(invalid); !errors.Is(err, ErrUnsupportedGlyph) {
+		t.Errorf("svgTextRuns unknown glyph error = %v (runs %#v); want ErrUnsupportedGlyph", err, runs)
 	}
 }
 
