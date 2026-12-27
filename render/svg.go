@@ -96,7 +96,7 @@ func renderSVGPagesSelected(data []byte, options Options, spec string) ([][]byte
 		return nil, info, err
 	}
 	pages := make([][]byte, 0, len(encoded))
-	for _, index := range selection.indices(info.Pages + (len(encoded)-info.Pages)) {
+	for _, index := range selection.indices(len(encoded)) {
 		if page, ok := encoded[index]; ok {
 			pages = append(pages, page)
 		}
