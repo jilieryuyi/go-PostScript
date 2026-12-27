@@ -1,3 +1,11 @@
+## Increment 5003 — protect distinct ToUnicode stream identities
+
+- [x] Add a cross-page regression with different BaseFont resources and different ToUnicode payloads.
+- [x] Assert each font points to a distinct indirect CMap object and each exact stream payload is serialized once.
+- [x] Retain the complementary identical-payload test proving safe sharing across distinct font dictionaries.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5002 — deduplicate independent PDF ToUnicode streams
 
 - [x] Separate ToUnicode stream identity from font-dictionary identity during multi-page PDF resource allocation.
