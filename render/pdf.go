@@ -782,7 +782,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			// ID is followed by one required whitespace separator. CRLF is a
 			// single logical line ending and must be consumed together.
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
-				return len(content), nil
+				return index, fmt.Errorf("inline-image ID operator is missing its required whitespace separator: %w", ErrInvalidOptions)
 			}
 			if content[index] == '\r' && index+1 < len(content) && content[index+1] == '\n' {
 				index += 2
