@@ -8134,3 +8134,110 @@ func TestGraphicsStateRestoreUnderflowLeavesStateUnchanged(t *testing.T) {
 	}
 }
 
+func TestGraphicsStateNestedRestoreRestoresClipAndFontEncoding(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseFont, err := NewFont("Times-Roman", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(baseFont); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+
+	var encoding [256]string
+	encoding['A'] = "Alpha"
+	outerFont, err := NewFont("Helvetica", Matrix{A: 0.002, D: 0.002})
+	if err != nil {
+		t.Fatal(err)
+	}
+	outerFont = outerFont.WithEncoding(encoding)
+	if err := state.SetFont(outerFont); err != nil {
+		t.Fatal(err)
+	}
+	addRectPath := func(x, y, width, height float64) {
+		t.Helper()
+		points := []Point{{X: x, Y: y}, {X: x + width, Y: y}, {X: x + width, Y: y + height}, {X: x, Y: y + height}}
+		for i, point := range points {
+			if i == 0 {
+				err = state.MoveTo(point.X, point.Y)
+			} else {
+				err = state.LineTo(point.X, point.Y)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := state.ClosePath(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	addRectPath(1, 1, 6, 6)
+	if err := state.Clip(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+
+	innerFont, err := NewFont("Courier", Matrix{A: 0.003, D: 0.003})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(innerFont); err != nil {
+		t.Fatal(err)
+	}
+	addRectPath(3, 3, 2, 2)
+	if err := state.ClipEvenOdd(); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore inner frame: %v", err)
+	}
+	if got, ok := state.CurrentFont(); !ok || got != outerFont {
+		t.Fatalf("font after inner restore = %+v, selected=%v; want outer font and encoding", got, ok)
+	}
+	state.NewPath()
+	if err := state.SetFillRGB(0, 0, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RectFill(0, 0, 12, 12); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(2, 2); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("outer clip interior = %+v; want blue", got)
+	}
+	if got := surface.RGBA().RGBAAt(8, 8); got.A != 0 {
+		t.Fatalf("outer clip leaked outside saved region: %+v", got)
+	}
+
+	if err := state.Restore(); err != nil {
+		t.Fatalf("restore base frame: %v", err)
+	}
+	if got, ok := state.CurrentFont(); !ok || got != baseFont {
+		t.Fatalf("font after base restore = %+v, selected=%v; want base font", got, ok)
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("graphics state depth after both restores = %d; want 0", got)
+	}
+	if err := state.SetFillRGB(1, 0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RectFill(0, 0, 12, 12); err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("base clip after restore still constrained painting: %+v", got)
+	}
+}
+
