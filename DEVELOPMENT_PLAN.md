@@ -1,3 +1,18 @@
+## Increment 4823 — accept valid escaped PDF literal strings
+
+- [x] Extend the PDF resource-dictionary regression matrix with escaped opening/closing parentheses and escaped backslashes inside literal strings.
+- [x] Cover PDF literal-string line continuation using escaped LF, CR, and CRLF sequences.
+- [ ] Run the focused resource-validation regression, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TESTS COMMITTED / VALIDATION PENDING.** The user reported a full-suite pass on the preceding HEAD (Increment 4822); this new test matrix has not been executed in the GitHub editing environment.
+- **Rationale:** The dictionary scanner must skip valid literal-string contents without treating escaped delimiters or line continuations as structural dictionary syntax.
+
+## Increment 4822 — validate literal-string termination
+
+- [x] Harden the literal-string scanner in `extractPDFDictionary` to track its closing parenthesis, reject dangling trailing escapes, and handle escaped CRLF line continuation without leaving the LF byte behind.
+- [x] Add malformed resource regressions for an unterminated literal string and a final backslash escape.
+- [x] User reported `go test ./... -json -timeout=300s` passed after this increment.
+- **Status: IMPLEMENTED / USER-REPORTED FULL SUITE PASS.** No independent Go test execution was available in the GitHub editing environment.
+
 ## Increment 4813 — keep PDF indirect-reference operands syntactically adjacent (2026-12-27)
 
 - [x] Reset the rolling three-token reference window when the scanner crosses PDF name objects, literal/hex strings, dictionary delimiters, or container boundaries; preserve legal whitespace and comments between reference operands.
