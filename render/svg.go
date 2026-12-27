@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatFloat(operation.Matrix.A), svgFormatFloat(-operation.Matrix.B), svgFormatFloat(-operation.Matrix.C), svgFormatFloat(operation.Matrix.D),
+					svgFormatFloat(operation.Matrix.A), svgFormatFloat(operation.Matrix.B), svgFormatFloat(-operation.Matrix.C), svgFormatFloat(-operation.Matrix.D),
 					svgFormatFloat(run.origin.X), svgFormatFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
