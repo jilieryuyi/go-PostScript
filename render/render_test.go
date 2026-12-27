@@ -7173,6 +7173,9 @@ func TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization(t *testing.T
 	if _, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 8, 8, int64(len(expected)-1)); !errors.Is(err, ErrOutputTooLarge) {
 		t.Fatalf("build PDF below required byte budget error = %v; want ErrOutputTooLarge", err)
 	}
+	if _, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 8, 8, -1); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("build PDF with negative output budget error = %v; want ErrInvalidOptions", err)
+	}
 }
 
 func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
