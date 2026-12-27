@@ -12292,12 +12292,18 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page tree with an incorrect /Count was accepted")
 	}
 
+	commentedCount, commentedCountOffsets := mutatePageTree("/Count 1", "/Count 1 % legal count comment\n")
+	if err := validatePDFResourceObjectTypes(commentedCount, commentedCountOffsets, resources, len(commentedCount)); err != nil {
+		t.Fatalf("page tree /Count followed by a legal comment was rejected: %v", err)
+	}
 	for _, malformedCount := range []struct {
 		name  string
 		value string
 	}{
 		{name: "adjacent keyword", value: "/Count 1junk"},
 		{name: "decimal number", value: "/Count 1.0"},
+		{name: "unexpected closing delimiter", value: "/Count 1]"},
+		{name: "unterminated dictionary value", value: "/Count 1 "},
 		{name: "signed integer", value: "/Count +1"},
 		{name: "missing integer", value: "/Count /One"},
 	} {
