@@ -32775,3 +32775,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF extent/written-object/reference tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; no test or formatting result is claimed for this increment.
 - **Rationale:** The vector builder passed context into downstream object validators, but the shared physical object extent index was still collected and sorted through a context-free helper. Large PDFs could therefore remain busy during a distinct O(n log n) preparation stage after serialization.
+
+
+## Increment 4901 — verify cancellation during PDF cross-reference validation
+
+- [x] Add a regression with a 512-entry cross-reference table and a deterministic context that cancels at the first periodic object-entry check.
+- [x] Assert that `validatePDFCrossReferenceContext` returns the original `context.Canceled` error and stops at the expected check boundary.
+- [ ] Run `gofmt -w render/render_test.go`, the focused cross-reference validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user-reported full-suite pass predates this additional test; the GitHub editing connection cannot execute Go tooling, so no result is claimed for the new regression.
+- **Rationale:** The context-aware cross-reference validator already checks cancellation periodically, but that behavior lacked a direct regression through the public validation path. This test protects cancellation during a large serialized xref table without relying on timing or goroutine scheduling.
