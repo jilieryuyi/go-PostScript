@@ -1441,7 +1441,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if kidsIndex < 0 {
 		return ErrInvalidOptions
 	}
-	kidsStart := kidsIndex + len("/Kids")
+	kidsStart := kidsIndex + 1
+	for kidsStart < len(pageTree) && !isPDFDelimiter(pageTree[kidsStart]) {
+		kidsStart++
+	}
 	for kidsStart < len(pageTree) && isPDFDelimiter(pageTree[kidsStart]) &&
 		(pageTree[kidsStart] == ' ' || pageTree[kidsStart] == '\t' ||
 			pageTree[kidsStart] == '\r' || pageTree[kidsStart] == '\n') {
@@ -1512,7 +1515,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyIndex < 0 {
 			return nil, ErrInvalidOptions
 		}
-		index := keyIndex + len(key) + 1
+		index := keyIndex + 1
+		for index < len(parent) && !isPDFDelimiter(parent[index]) {
+			index++
+		}
 		for index < len(parent) && (parent[index] == ' ' || parent[index] == '\t' || parent[index] == '\r' || parent[index] == '\n') {
 			index++
 		}
@@ -1641,30 +1647,15 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return nil, fmt.Errorf("resource category %s: expected one category key, found %d", category, keyCount)
 		}
 		// Locate the category key at the resource dictionary's top level.
-		// A nested custom resource may contain the same name before the actual
-		// category; findPDFToken alone would select that decoy even though the
-		// top-level key count above correctly reports exactly one category.
-		keyIndex := -1
-		for searchFrom := 0; searchFrom <= len(pageBody)-len(key); {
-			candidate := bytes.Index(pageBody[searchFrom:], key)
-			if candidate < 0 {
-				break
-			}
-			candidate += searchFrom
-			end := candidate + len(key)
-			leftBoundary := candidate == 0 || isPDFDelimiter(pageBody[candidate-1])
-			rightBoundary := end == len(pageBody) || isPDFDelimiter(pageBody[end])
-			if leftBoundary && rightBoundary && isPDFSyntaxPosition(pageBody, candidate) &&
-				countPDFDictionaryKeys(pageBody[:end], category) == 1 {
-				keyIndex = candidate
-				break
-			}
-			searchFrom = candidate + 1
-		}
+		// Decode #xx escapes just as the shared dictionary-key scanner does.
+		keyIndex := findPDFDictionaryKey(pageBody, strings.TrimPrefix(category, "/"))
 		if keyIndex < 0 {
 			return nil, fmt.Errorf("resource category %s: category key is not in PDF syntax position", category)
 		}
-		index := keyIndex + len(key)
+		index := keyIndex + 1
+		for index < len(pageBody) && !isPDFDelimiter(pageBody[index]) {
+			index++
+		}
 		// PDF permits all six whitespace bytes and comments between a
 		// dictionary key and its value. Do not use strings.Fields here:
 		// form-feed and NUL are legal PDF whitespace as well.
