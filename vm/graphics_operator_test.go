@@ -78,6 +78,96 @@ func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 }
 
 
+func TestGraphicsArcOperatorsAppendNativeCurves(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		wantX, wantY float64
+	}{
+		{name: "counterclockwise", source: "newpath 10 0 5 0 90 arc currentpoint", wantX: 10, wantY: 5},
+		{name: "clockwise", source: "newpath 10 0 5 0 -90 arcn currentpoint", wantX: 10, wantY: -5},
+		{name: "wrapped counterclockwise", source: "newpath 0 0 2 350 10 arc currentpoint", wantX: 2*math.Cos(10*math.Pi/180), wantY: 2*math.Sin(10*math.Pi/180)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 2 { t.Fatalf("operand stack depth = %d; want currentpoint pair", context.OperandStack.Len()) }
+			xObject, _ := context.OperandStack.Peek(1)
+			yObject, _ := context.OperandStack.Peek(0)
+			x, xOK := numeric(xObject)
+			y, yOK := numeric(yObject)
+			if !xOK || !yOK || math.Abs(x-tc.wantX) > 1e-9 || math.Abs(y-tc.wantY) > 1e-9 {
+				t.Fatalf("currentpoint = (%v,%v); want (%v,%v)", xObject.Value, yObject.Value, tc.wantX, tc.wantY)
+			}
+			path := state.Path()
+			if len(path) != 1 || len(path[0].Segments) == 0 || path[0].Segments[len(path[0].Segments)-1].Command != graphics.PathSegmentCubic {
+				t.Fatalf("arc path does not retain native cubic segments: %+v", path)
+			}
+		})
+	}
+}
+
+func TestGraphicsArcOperatorConnectsToExistingPathAndHonorsCTM(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := "2 3 moveto 2 0 translate 10 0 5 0 90 arc"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Segments) < 2 || path[0].Segments[0].Command != graphics.PathSegmentLine {
+		t.Fatalf("arc did not connect to existing current point: %+v", path)
+	}
+	if context.OperandStack.Len() != 0 { t.Fatalf("arc left %d operands", context.OperandStack.Len()) }
+}
+
+func TestGraphicsArcOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
+	for _, tc := range []struct{name, source string; want error}{
+		{name:"negative radius", source:"0 0 -1 0 90 arc", want:ErrRangeCheck},
+		{name:"wrong type", source:"0 0 1 (zero) 90 arc", want:ErrTypeCheck},
+		{name:"stack underflow", source:"0 0 1 0 arc", want:ErrStackUnderflow},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, tc.want) {
+				t.Fatalf("arc error = %v; want %v", err, tc.want)
+			}
+			wantDepth := 5
+			if tc.want == ErrStackUnderflow { wantDepth = 4 }
+			if got := context.OperandStack.Len(); got != wantDepth {
+				t.Fatalf("failed arc operand depth = %d; want %d", got, wantDepth)
+			}
+		})
+	}
+}
+
 func TestRectClipOperatorClearsCurrentPathAndClipsPaint(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }

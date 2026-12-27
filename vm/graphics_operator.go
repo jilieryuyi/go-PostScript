@@ -55,6 +55,8 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
 		{"curveto", operatorCurveTo},
+		{"arc", operatorArc},
+		{"arcn", operatorArcNegative},
 		{"closepath", operatorClosePath},
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
@@ -627,6 +629,120 @@ func operatorCurveTo(context *ExecutionContext) error {
 	}
 	stack.values = stack.values[:stack.Len()-6]
 	return nil
+}
+
+// operatorArc and operatorArcNegative append a circular arc using native
+// cubic Bézier segments. Angles are expressed in degrees, as required by
+// PostScript; each segment spans at most 90 degrees.
+func operatorArc(context *ExecutionContext) error {
+	return operatorCircularArc(context, "arc", false)
+}
+
+func operatorArcNegative(context *ExecutionContext) error {
+	return operatorCircularArc(context, "arcn", true)
+}
+
+func operatorCircularArc(context *ExecutionContext, name string, clockwise bool) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an operand stack", name)
+	}
+	stack := context.OperandStack
+	if stack.Len() < 5 {
+		return ErrStackUnderflow
+	}
+	values := make([]float64, 5)
+	for i := range values {
+		value, _ := stack.Peek(4-i)
+		number, ok := numeric(value)
+		if !ok {
+			return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires five finite numeric operands", name))
+		}
+		values[i] = number
+	}
+	cx, cy, radius, startAngle, endAngle := values[0], values[1], values[2], values[3], values[4]
+	if radius < 0 {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s radius must not be negative", name))
+	}
+	state, err := graphicsState(context, name)
+	if err != nil {
+		return err
+	}
+	start := math.Mod(startAngle, 360) * (math.Pi / 180)
+	end := math.Mod(endAngle, 360) * (math.Pi / 180)
+	delta := end - start
+	if clockwise {
+		if delta > 0 { delta -= 2 * math.Pi }
+	} else if delta < 0 {
+		delta += 2 * math.Pi
+	}
+	segments := int(math.Ceil(math.Abs(delta) / (math.Pi / 2)))
+	if segments == 0 {
+		segments = 0
+	}
+	points := make([][6]float64, segments)
+	for i := 0; i < segments; i++ {
+		a0 := start + delta*float64(i)/float64(segments)
+		a1 := start + delta*float64(i+1)/float64(segments)
+		step := a1 - a0
+		k := (4.0 / 3.0) * math.Tan(step/4)
+		p0x, p0y := cx+radius*math.Cos(a0), cy+radius*math.Sin(a0)
+		p3x, p3y := cx+radius*math.Cos(a1), cy+radius*math.Sin(a1)
+		c1x, c1y := p0x-k*radius*math.Sin(a0), p0y+k*radius*math.Cos(a0)
+		c2x, c2y := p3x+k*radius*math.Sin(a1), p3y-k*radius*math.Cos(a1)
+		points[i] = [6]float64{c1x, c1y, c2x, c2y, p3x, p3y}
+	}
+	startX, startY := cx+radius*math.Cos(start), cy+radius*math.Sin(start)
+	if !finiteGraphicsArcValues(cx, cy, radius, startX, startY) {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s coordinates exceed the supported range", name))
+	}
+	ctm := state.CTM()
+	deviceStart := ctm.Transform(graphics.Point{X: startX, Y: startY})
+	if !finiteGraphicsArcValues(deviceStart.X, deviceStart.Y) {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s transformed coordinates exceed the supported range", name))
+	}
+	for _, segment := range points {
+		for i := 0; i < len(segment); i += 2 {
+			if !finiteGraphicsArcValues(segment[i], segment[i+1]) {
+				return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s curve coordinates exceed the supported range", name))
+			}
+			device := ctm.Transform(graphics.Point{X: segment[i], Y: segment[i+1]})
+			if !finiteGraphicsArcValues(device.X, device.Y) {
+				return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s transformed curve coordinates exceed the supported range", name))
+			}
+		}
+	}
+	current, currentErr := state.CurrentPoint()
+	if currentErr != nil && !errors.Is(currentErr, graphics.ErrNoCurrentPoint) {
+		return currentErr
+	}
+	if errors.Is(currentErr, graphics.ErrNoCurrentPoint) {
+		if err := state.MoveTo(startX, startY); err != nil {
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s: %v", name, err))
+		}
+	} else if math.Hypot(current.X-deviceStart.X, current.Y-deviceStart.Y) > 1e-9 {
+		if err := state.LineTo(startX, startY); err != nil {
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s: %v", name, err))
+		}
+	}
+	for _, segment := range points {
+		if err := state.CurveTo(segment[0], segment[1], segment[2], segment[3], segment[4], segment[5]); err != nil {
+			if errors.Is(err, graphics.ErrNoCurrentPoint) {
+				return postScriptLanguageError(ErrNoCurrentPoint, fmt.Sprintf("vm: %s: no current point", name))
+			}
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s: %v", name, err))
+		}
+	}
+	stack.values = stack.values[:stack.Len()-5]
+	return nil
+}
+
+func finiteGraphicsArcValues(values ...float64) bool {
+	for _, value := range values {
+		if math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return true
 }
 
 func operatorClosePath(context *ExecutionContext) error {

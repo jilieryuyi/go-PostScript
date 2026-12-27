@@ -1,3 +1,12 @@
+## 2026-12-27 — Increment 4873: native PostScript arc/arcn paths
+
+- Registered `arc` and `arcn` in the standard graphics operator set.
+- Circular arcs are represented as cubic Bézier path segments, split so each segment covers at most a quarter turn; this preserves vector commands for SVG/PDF and uses the existing graphics state for CTM transformation.
+- Implemented current-point connection semantics and counterclockwise/clockwise degree normalization.
+- Added source-level tests for direction, wraparound, transformed paths, joining an existing subpath, native cubic retention, invalid types, negative radius, and stack underflow.
+- Validation pending on this exact commit: gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`. No local test result is claimed.
+- `arcto` remains the next path-operator task.
+
 ## 2026-12-27 — Increment 4849: preserve cancellation during PDF stream sample validation
 
 - Replaced non-cancellable full-buffer comparisons for ToUnicode stream payloads, decoded image samples, and decoded soft-mask samples with `pdfBytesEqualContext`.

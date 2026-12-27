@@ -32488,3 +32488,15 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 
 - Corrected the three undefined `ctx` identifiers in `buildPDFWithFontResourcesErr` by passing nil to context-aware validators. This preserves the context-free compatibility entry point; context-aware rendering still propagates its actual context.
 - Run gofmt, the focused PDF scanner tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the updated HEAD before considering Increment 4872 verified.
+
+
+## Increment 4873 — native PostScript arc/arcn path construction
+
+- [x] Register the PostScript `arc` and `arcn` operators.
+- [x] Convert circular sweeps into native cubic Bézier segments of no more than 90 degrees each, preserving vector output in SVG/PDF.
+- [x] Apply the current transformation matrix through the existing graphics-state path API.
+- [x] Connect the arc start to the existing current point, or create a new subpath when no current point exists.
+- [x] Add source-level tests for clockwise/counterclockwise sweeps, angle wraparound, CTM handling, existing-path connection, native cubic retention, and operand/error behavior.
+- [ ] Run gofmt, focused arc tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go toolchain; no formatting or test pass is claimed.
+- **Known boundary:** `arcto` is not included in this increment. It requires tangent-point and radius geometry plus the PostScript four-result operand behavior and will be handled separately.
