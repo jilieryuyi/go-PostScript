@@ -232,6 +232,8 @@ func TestGlyphNameUnicodeExtendedAdobeGlyphNames(t *testing.T) {
 		"logicalor": '\u2228',
 		"universal": '\u2200',
 		"existential": '\u2203',
+		"gradient": '\u2207',
+		"suchthat": '\u220b',
 		"equivalence": '\u2261',
 		"identical": '\u2261',
 		"notidentical": '\u2262',
