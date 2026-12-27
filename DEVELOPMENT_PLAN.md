@@ -5232,7 +5232,15 @@
 - [x] Cover quarter-turn and general-shear transforms.
 - [x] Check decoded PNG visible pixels remain in the exact source palette instead of acquiring interpolated colors.
 - [x] Check SVG does not enable `optimizeQuality` and PDF does not serialize `/Interpolate true`.
-- [ ] Run the focused nearest-neighbor regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
-- **Status: NEAREST-NEIGHBOR AFFINE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed on the revision containing this regression.
+- **Status: OWNER-REPORTED FULL-SUITE PASS; AFFINE RGB NEAREST-NEIGHBOR REGRESSION CLOSED.**
 - **Code:** `render/render_test.go`, `TestRenderNonInterpolatedProcedureRGBImagesAcrossAffineTransforms`.
-- **Validation boundary:** The owner-reported full-suite pass applies to the previous 2×2 interpolated RGB revision, not this newly added nearest-neighbor case.
+
+## Increment 5167 — verify default grayscale sampling in JPEG output
+
+- [x] Extend the existing string-backed DeviceGray `Interpolate=false` regression to JPEG as well as PNG.
+- [x] Decode JPEG at the centers of enlarged black and white source cells and assert all channels remain close to the respective source values, allowing for JPEG's lossy encoding.
+- [ ] Run the focused grayscale nearest-neighbor regression and `go test ./... -json -timeout=300s` on the exact resulting `main` revision.
+- **Status: JPEG DEFAULT-SAMPLING REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestNonInterpolatedStringGrayImageRemainsNearestNeighbor`.
+- **Validation boundary:** The owner-reported full-suite pass applies to the prior affine RGB nearest-neighbor revision, not this new JPEG assertion.
