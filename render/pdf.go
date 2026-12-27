@@ -5609,20 +5609,27 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 							return nil, nil, nil, err
 						}
 					}
+					rowOffset := operation.Pixels.PixOffset(bounds.Min.X, y)
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
 						if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
 							if err := ctx.Err(); err != nil {
 								return nil, nil, nil, err
 							}
 						}
-						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
+						pixelOffset := rowOffset + (x-bounds.Min.X)*4
+						red, green, blue := pdfUnpremultiplyRGBA(
+							operation.Pixels.Pix[pixelOffset],
+							operation.Pixels.Pix[pixelOffset+1],
+							operation.Pixels.Pix[pixelOffset+2],
+							operation.Pixels.Pix[pixelOffset+3],
+						)
 						if colorSpace == graphics.ImageColorSpaceGray {
-							gray[offset/3] = pixel.R
+							gray[offset/3] = red
 						} else {
-							rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+							rgb[offset], rgb[offset+1], rgb[offset+2] = red, green, blue
 						}
 						if hasTransparency {
-							alpha[alphaOffset] = pixel.A
+							alpha[alphaOffset] = operation.Pixels.Pix[pixelOffset+3]
 							alphaOffset++
 						}
 						offset += 3
