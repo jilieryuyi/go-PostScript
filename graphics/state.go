@@ -1128,12 +1128,41 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 	if !finite(determinant) || determinant == 0 {
 		return ErrInvalidFontMatrix
 	}
+
+	// A combining mark must add ink outside the base glyph's nominal
+	// 0..1000 em box. Otherwise accents can land directly on existing
+	// cap-height strokes (for example the two dots over an uppercase A),
+	// producing no visible difference at raster resolution.
+	hasTop, hasBottom := false, false
+	for row, bits := range markMask {
+		if bits == 0 {
+			continue
+		}
+		if row <= 4 {
+			hasTop = true
+		} else {
+			hasBottom = true
+		}
+	}
+	const markHeight = 300.0
+	minGlyphY, maxGlyphY := 0.0, 0.0
+	switch {
+	case hasTop && hasBottom:
+		minGlyphY, maxGlyphY = -markHeight, 1000+markHeight
+	case hasBottom:
+		minGlyphY, maxGlyphY = -markHeight, 0
+	default:
+		minGlyphY, maxGlyphY = 1000, 1000+markHeight
+	}
 	corners := [4]Point{
 		origin,
-		{X: origin.X + matrix.A*anchorAdvance, Y: origin.Y + matrix.B*anchorAdvance},
-		{X: origin.X + matrix.C*1000, Y: origin.Y + matrix.D*1000},
-		{X: origin.X + matrix.A*anchorAdvance + matrix.C*1000, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*1000},
+		{X: origin.X + matrix.A*anchorAdvance + matrix.C*minGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*minGlyphY},
+		{X: origin.X + matrix.C*maxGlyphY, Y: origin.Y + matrix.D*maxGlyphY},
+		{X: origin.X + matrix.A*anchorAdvance + matrix.C*maxGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*maxGlyphY},
 	}
+	// Include the opposite horizontal edge at minGlyphY; the first corner
+	// is the glyph origin and is not necessarily on the expanded mark box.
+	corners[0] = Point{X: origin.X + matrix.C*minGlyphY, Y: origin.Y + matrix.D*minGlyphY}
 	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
 	for _, point := range corners[1:] {
 		if !finite(point.X, point.Y) {
@@ -1142,6 +1171,11 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
 		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
 	}
+	// The second corner must be the other horizontal edge at minGlyphY.
+	minEdge := Point{X: origin.X + matrix.A*anchorAdvance + matrix.C*minGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*minGlyphY}
+	minX, maxX = math.Min(minX, minEdge.X), math.Max(maxX, minEdge.X)
+	minY, maxY = math.Min(minY, minEdge.Y), math.Max(maxY, minEdge.Y)
+
 	bounds := s.surface.RGBA().Bounds()
 	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
 	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
@@ -1154,20 +1188,24 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 			dx, dy := float64(x)+0.5-origin.X, float64(y)+0.5-origin.Y
 			glyphX := (matrix.D*dx - matrix.C*dy) / determinant
 			glyphY := (-matrix.B*dx + matrix.A*dy) / determinant
-			if glyphX < 0 || glyphX >= anchorAdvance || glyphY < 0 || glyphY >= 1000 {
+			if glyphX < 0 || glyphX >= anchorAdvance {
+				continue
+			}
+			var normalizedY float64
+			switch {
+			case hasTop && glyphY >= 1000 && glyphY <= 1000+markHeight:
+				normalizedY = (glyphY - 1000) / markHeight
+			case hasBottom && glyphY >= -markHeight && glyphY <= 0:
+				normalizedY = (glyphY + markHeight) / markHeight
+			default:
 				continue
 			}
 			column := int(glyphX / anchorAdvance * 5)
-			// Standalone marks use the complete seven-row mask. Unlike a
-			// composed base glyph, there is no six-row body to compress;
-			// mapping the top row directly is essential for one-row marks
-			// such as diaeresis and macron.
-			row := 6 - int(glyphY/1000*7)
+			row := 6 - int(normalizedY*7)
 			if column < 0 || column >= 5 || row < 0 || row >= 7 {
 				continue
 			}
-			rowMask := markMask[row]
-			if rowMask&(1<<uint(4-column)) == 0 {
+			if markMask[row]&(1<<uint(4-column)) == 0 {
 				continue
 			}
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) {
