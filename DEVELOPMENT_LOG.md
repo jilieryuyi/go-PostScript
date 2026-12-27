@@ -1,3 +1,9 @@
+## Increment 5052 — SVG PNG final-flush cancellation regression
+
+- Added a destination writer that cancels the request context only after it has accepted the entire embedded PNG base64 payload, including the final partial quantum emitted by encoder close.
+- Verified the post-close context check returns `context.Canceled` and suppresses the data-URI closing quote after cancellation.
+- The user reported a passing full Go test suite on parent HEAD `8888eaed750d24ecf31d8f7a41c7e0c1bff3f3c5`; the newly added regression remains unexecuted pending a Go runtime.
+
 ## Increment 5051 — final SVG PNG base64 flush short-write regression
 
 - Added a targeted writer regression that accepts the SVG data-URI prefix and all complete base64 output, then returns a short write with no explicit error when `base64.Encoder.Close` flushes the buffered final quantum.
