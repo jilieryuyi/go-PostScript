@@ -940,6 +940,8 @@ func glyphAdvance(fontName string, code byte) float64 {
 }
 
 
+// Symbol and ZapfDingbats AFM character metrics are based on Adobe's published
+// Core 14 font metric data (also distributed in Apache PDFBox's AFM resources).
 // Symbol and ZapfDingbats are the two symbolic members of the PDF Core 14
 // fonts. Their built-in encodings and AFM advances are kept separate from
 // StandardEncoding because the same byte values name different glyphs.
