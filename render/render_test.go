@@ -33164,3 +33164,37 @@ func TestPDFToUnicodePayloadBytesHandlesAbsentPayload(t *testing.T) {
 		t.Fatalf("holder payload = %q, want %q", got, payload)
 	}
 }
+
+
+// TestPDFImageResourceObjectIndexResolvesCanonicalObjects covers digest-bucket
+// lookup through compact object-number entries and exact resource comparison.
+func TestPDFImageResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
+	objects := map[int]pdfImageResource{
+		11: {Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB},
+		12: {Width: 1, Height: 1, RGB: []byte{4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB},
+	}
+	want := pdfImageResource{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB}
+	got, found, err := findPDFImageResourceObjectContext(nil, []int{11, 12}, objects, want)
+	if err != nil || !found || got != 12 {
+		t.Fatalf("image object lookup = (%d, %v, %v), want (12, true, nil)", got, found, err)
+	}
+	if _, found, err := findPDFImageResourceObjectContext(nil, []int{99}, objects, want); err == nil || found {
+		t.Fatalf("missing indexed image object = (found %v, err %v), want an error", found, err)
+	}
+}
+
+// TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects verifies that
+// soft-mask collision buckets resolve alpha bytes from canonical image objects.
+func TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
+	objects := map[int]pdfImageResource{
+		21: {Width: 1, Height: 1, Alpha: []byte{10}, SoftMaskObjectNumber: 31},
+		22: {Width: 1, Height: 1, Alpha: []byte{20}, SoftMaskObjectNumber: 32},
+	}
+	got, found, err := findPDFSoftMaskResourceObjectContext(nil, []int{21, 22}, objects, 1, 1, []byte{20})
+	if err != nil || !found || got != 32 {
+		t.Fatalf("soft-mask object lookup = (%d, %v, %v), want (32, true, nil)", got, found, err)
+	}
+	if _, found, err := findPDFSoftMaskResourceObjectContext(nil, []int{99}, objects, 1, 1, []byte{20}); err == nil || found {
+		t.Fatalf("missing indexed mask object = (found %v, err %v), want an error", found, err)
+	}
+}
