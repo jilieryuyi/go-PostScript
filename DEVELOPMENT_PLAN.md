@@ -1,3 +1,12 @@
+## Increment 4926 — mixed supplementary and combining glyph sequences across SVG/PDF
+
+- [x] Add an EPS integration fixture whose first encoded glyph contains a supplementary scalar followed by a combining mark, and whose next glyph is an XML-sensitive ampersand.
+- [x] Assert SVG preserves the Unicode scalar order, escapes the ampersand, and remains well-formed XML.
+- [x] Assert PDF retains the exact Encoding Differences and UTF-16BE ToUnicode destinations for both glyphs.
+- [ ] Run the focused regression, full go test ./... -json -timeout=300s, gofmt, and go vet ./... on this increment.
+- **Status: INTEGRATION REGRESSION ADDED / VALIDATION PENDING.** User reported the full test suite passes on starting HEAD 013b6decfc4b54608222e8950f5e5a84f65e434f; that result predates this test.
+- **Rationale:** Consecutive supplementary-pair coverage does not exercise a mixed UTF-16 destination where a surrogate pair is immediately followed by a BMP combining mark. Including an XML-sensitive following glyph also verifies escaping does not corrupt the decoded sequence.
+
 ## Increment 4925 — exercise consecutive UTF-16 glyph pairs through SVG and PDF
 
 - [x] Add an EPS integration fixture that assigns two distinct multi-scalar glyph names containing consecutive UTF-16 surrogate pairs to adjacent character codes.
