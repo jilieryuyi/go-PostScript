@@ -11450,7 +11450,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		objectOffsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap"), toUnicodeDigest: sha256.Sum256([]byte("cmap")), serializationKey: "Helvetica"}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap"), toUnicodeDigest: sha256.Sum256([]byte("cmap")), serializationKey: "Helvetica"}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
@@ -11482,6 +11482,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	invalidBaseFont := mutateSameLength("/BaseFont /Helvetica", "/BaseFont (Helvetica")
 	if err := validatePDFResourceObjectTypes(invalidBaseFont, objectOffsets, resources, len(invalidBaseFont)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font with non-name /BaseFont value error = %v; want ErrInvalidOptions", err)
+	}
+	mismatchedBaseFont := mutateSameLength("/BaseFont /Helvetica", "/BaseFont /Courier")
+	if err := validatePDFResourceObjectTypes(mismatchedBaseFont, objectOffsets, resources, len(mismatchedBaseFont)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("font with mismatched /BaseFont value error = %v; want ErrInvalidOptions", err)
 	}
 
 	invalidSoftMasks := []struct {
@@ -18217,7 +18221,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
-		fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap")}},
+		fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap")}},
 		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
 	validateFixture := func(pdf []byte) error {
