@@ -1,3 +1,11 @@
+## Increment 4953 — uppercase Greek SVG/PDF Unicode integration regressions (2026-12-27)
+
+- [x] Add an end-to-end PS fixture that assigns the 11 built-in uppercase Greek glyph names to a custom font encoding and emits one text run.
+- [x] Verify SVG contains the exact Unicode scalar for Alpha, Beta, Gamma, Theta, Lambda, Xi, Pi, Sigma, Upsilon, Phi, and Psi.
+- [x] Verify PDF preserves the ordered Encoding Differences and emits the matching UTF-16BE ToUnicode entry for every source byte.
+- [ ] Run gofmt, the focused render regression, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent main revision passes the complete Go test suite; the new integration test has not been executed in this GitHub-only editing session.
+- **Rationale:** Increment 4952 added raster masks; this increment independently validates that vector backends preserve the same Adobe glyph-name/Unicode identity rather than silently substituting or dropping text.
 ## Increment 4952 — uppercase Greek raster glyph masks (2026-12-27)
 
 - [x] Add dedicated masks for the 11 uppercase Greek glyph names already present in the built-in AGL map: Alpha, Beta, Gamma, Theta, Lambda, Xi, Pi, Sigma, Upsilon, Phi, and Psi.
