@@ -5752,3 +5752,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The mark retains zero advance and its original encoded text event; the fallback does not invent a base glyph or alter final text position.
 - Added `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph` to require visible acute ink and unchanged final text position compared with plain `AB`.
 - The user-reported full-suite pass applies to parent revision `73d0813d5d91d0d12ce4896949142419bf628ac7`, before this implementation and test. Increment 4964 has not yet been executed; gofmt, focused tests, full suite, and vet remain pending.
+
+
+## 2026-12-28 — Increment 4965: expanded leading combining-mark coverage
+
+- Expanded `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph` from acute-only to all 13 currently supported standalone combining-mark masks.
+- Each subtest checks that a leading mark before `AB` changes raster pixels and leaves the final text position identical to plain `AB`.
+- Increment 4964 implementation and Increment 4965 regression expansion are committed. No test/gofmt/vet result is claimed for these commits; the user-reported full-suite pass predates them.
