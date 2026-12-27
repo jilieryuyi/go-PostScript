@@ -35028,3 +35028,43 @@ func TestRenderInterpolatedAffineGrayImagesAcrossBackends(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderCMYKFillColorAgreesAcrossRasterSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+0.2 0.6 0 0.1 setcmykcolor
+1 1 8 8 rectfill
+%%EOF
+`)
+	options := Options{Width: 10, Height: 10}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG CMYK fill: %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode CMYK PNG: %v", err)
+	}
+	gotPixel := color.RGBAModel.Convert(decodedPNG.At(4, 4)).(color.RGBA)
+	wantPixel := color.RGBA{R: 184, G: 117, B: 230, A: 255}
+	if gotPixel != wantPixel {
+		t.Fatalf("PNG CMYK pixel = %+v, want %+v", gotPixel, wantPixel)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG CMYK fill: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), `fill="#b875e6"`) {
+		t.Fatalf("SVG did not preserve quantized CMYK-derived fill color: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF CMYK fill: %v", err)
+	}
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("0.721569 0.458824 0.901961 rg")) {
+		t.Fatalf("PDF did not preserve quantized CMYK-derived fill color")
+	}
+}
