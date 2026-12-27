@@ -800,7 +800,11 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 				if !isPDFContentWhiteSpace(content[candidate-1]) {
 					continue
 				}
-				if candidate+2 < len(content) && !isBoundary(candidate+2) {
+				// EI is a complete operator token. A following PDF
+				// delimiter such as '/' is not a valid substitute for the
+				// required token separator and can occur in arbitrary binary
+				// image data. Accept only whitespace or end-of-stream.
+				if candidate+2 < len(content) && !isPDFContentWhiteSpace(content[candidate+2]) {
 					continue
 				}
 				return candidate + 2, nil
