@@ -1,3 +1,12 @@
+## Increment 4916 — reject unmatched PDF literal-string closers
+
+- [x] Reject a closing parenthesis encountered outside a literal string instead of silently skipping it as a generic delimiter.
+- [x] Add a malformed PDF object fixture with an unmatched literal-string closer and verify reference validation rejects it.
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on parent HEAD `7a2242e6afe9312bb8704f8ccf55abd597e75b6e` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / NEW REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the user's reported full-suite pass predates this increment.
+- **Rationale:** The scanner already rejected unmatched array and dictionary closers, but an unmatched literal-string closer `)` fell through the generic delimiter path and was silently ignored. This allowed malformed object syntax to pass the lexical validation stage.
+
 ## Increment 4915 — reject overflowing PDF indirect-reference integers
 
 - [x] Reject indirect-reference candidates whose object-number or generation-number operand cannot be represented as a Go `int`, instead of silently skipping the candidate.
