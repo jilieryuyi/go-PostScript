@@ -551,9 +551,10 @@ func skipPDFInlineImage(content []byte, start int) int {
 		return index >= len(content) || isPDFContentWhiteSpace(content[index]) || isPDFContentDelimiter(content[index])
 	}
 
-	// Locate the bare ID operator in the inline-image dictionary. Ignore
-	// strings, hex strings, and comments so their contents cannot masquerade
-	// as the data-start marker.
+	// Inline-image dictionaries are not wrapped in << >>, but values may
+	// themselves contain nested arrays or dictionaries. Only a bare ID at
+	// dictionary depth zero starts the image data section.
+	var composites []byte
 	index := start
 	for index < len(content) {
 		if isPDFContentWhiteSpace(content[index]) {
@@ -583,11 +584,11 @@ func skipPDFInlineImage(content []byte, start int) int {
 			}
 			continue
 		}
+		if content[index] == '[' || (content[index] == '<' && index+1 < len(content) && content[index+1] == '<') {
+			index = skipPDFContentComposite(content, index)
+			continue
+		}
 		if content[index] == '<' {
-			if index+1 < len(content) && content[index+1] == '<' {
-				index += 2
-				continue
-			}
 			index++
 			for index < len(content) && content[index] != '>' {
 				index++
@@ -597,7 +598,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			}
 			continue
 		}
-		if content[index] == '>' || content[index] == '[' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
+		if content[index] == '>' || content[index] == ']' || content[index] == '{' || content[index] == '}' {
 			index++
 			continue
 		}
@@ -609,7 +610,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			index++
 			continue
 		}
-		if string(content[tokenStart:index]) == "ID" && (tokenStart == start || isBoundary(tokenStart-1)) && isBoundary(index) {
+		if string(content[tokenStart:index]) == "ID" && isBoundary(tokenStart-1) && isBoundary(index) {
 			// ID is followed by one required whitespace separator. CRLF is a
 			// single logical line ending and must be consumed together.
 			if index >= len(content) || !isPDFContentWhiteSpace(content[index]) {
