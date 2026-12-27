@@ -18368,3 +18368,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added a regression rejecting a bare slash as a purported next dictionary key, while retaining the prior trailing-operand regression.
 - Updated the project development plan with exact implementation and validation status.
 - Formatting, focused tests, full tests, and vet remain unexecuted because this GitHub editing environment has no local Go runtime. No passing result is claimed.
+
+## 2026-12-27 — Increment 4842: preserve PDF name delimiter boundaries
+
+- Fixed the reported `TestValidatePDFResourceObjectTypes` regression: PDF name tokens followed by opening/closing braces are now accepted as delimiter-terminated tokens.
+- The boundary check now uses the shared `isPDFDelimiter` predicate for all PDF delimiters, while a slash still requires a non-empty, decodable following name.
+- Existing tests cover both brace delimiters and rejection of a bare slash key.
+- The focused test, full suite, gofmt, and vet have not been run in this environment. Validation remains pending; no passing result is claimed.
