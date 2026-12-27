@@ -29993,3 +29993,43 @@ pop
 	}
 }
 
+
+func TestRenderOmicronGlyphsAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 80 40
+/Helvetica findfont dup /Encoding get
+dup 65 /Omicron put
+dup 66 /omicron put
+pop
+12 scalefont setfont
+5 20 moveto (AB) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with Omicron glyphs: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, expected := range []string{">Ο</text>", ">ο</text>"} {
+		if !strings.Contains(svg, expected) {
+			t.Errorf("SVG output is missing Omicron Unicode text %q: %s", expected, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with Omicron glyphs: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /Omicron /omicron ]",
+		"<41> <039F>",
+		"<42> <03BF>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing Omicron Unicode mapping %q", expected)
+		}
+	}
+}
+
