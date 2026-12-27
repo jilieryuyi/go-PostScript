@@ -1,3 +1,11 @@
+## Increment 4847 — cancellable PDF resource allocation
+
+- Added a context-aware object-allocation validator while retaining the existing context-free wrapper.
+- The vector PDF builder now passes its caller context through allocation validation; page/resource traversal and ownership-table verification periodically observe cancellation.
+- Large shared image, soft-mask, and ToUnicode payload identity comparisons are chunked with cancellation checks. Context-free callers retain the direct byte-comparison fast path.
+- Added regressions for cancellation during resource traversal and large equal-payload comparison.
+- **Validation pending:** the user reported the full suite passed on the parent HEAD. This increment still needs gofmt, focused tests, full-suite tests, and vet.
+
 ## Increment 4813 — PDF reference token boundaries
 
 - Reset the indirect-reference token window across names, literal and hex strings, dictionary delimiters, and array/brace boundaries. Whitespace and comments remain legal separators.
