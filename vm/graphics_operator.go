@@ -71,6 +71,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"initclip", operatorInitClip},
 		{"setrgbcolor", operatorSetRGBColor},
 		{"setcmykcolor", operatorSetCMYKColor},
+		{"sethsbcolor", operatorSetHSBColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
 		{"rectclip", operatorRectClip},
@@ -1022,6 +1023,41 @@ func operatorSetCMYKColor(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setcmykcolor: %v", err))
 	}
 	stack.values = stack.values[:stack.Len()-4]
+	return nil
+}
+
+
+func operatorSetHSBColor(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: sethsbcolor requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 3 {
+		return ErrStackUnderflow
+	}
+	objects := make([]psobject.Object, 3)
+	values := make([]float64, 3)
+	for index := range objects {
+		objects[index], _ = stack.Peek(2 - index)
+		value, ok := numeric(objects[index])
+		if !ok {
+			return postScriptLanguageError(ErrTypeCheck, "vm: sethsbcolor requires three finite numeric operands")
+		}
+		values[index] = value
+	}
+	for _, value := range values {
+		if value < 0 || value > 1 {
+			return postScriptLanguageError(ErrRangeCheck, "vm: sethsbcolor components must be within [0,1]")
+		}
+	}
+	state, err := graphicsState(context, "sethsbcolor")
+	if err != nil {
+		return err
+	}
+	if err := state.SetHSBColor(values[0], values[1], values[2]); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: sethsbcolor: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-3]
 	return nil
 }
 
