@@ -27170,6 +27170,52 @@ func (writer pdfContextWriterFunc) Write(data []byte) (int, error) {
 	return writer(data)
 }
 
+func TestWriteCompressedPDFStreamObjectContextPreservesLargePayload(t *testing.T) {
+	samples := bytes.Repeat([]byte("PDF stream sample "), pdfContextWriteChunkSize/3+17)
+	var output bytes.Buffer
+	if err := writeCompressedPDFStreamObjectContext(context.Background(), &output, make([]int, 2), 1, "<< /Filter /FlateDecode", " >>", samples); err != nil {
+		t.Fatalf("write compressed PDF stream: %v", err)
+	}
+	streamMarker := []byte("\nstream\n")
+	streamStart := bytes.Index(output.Bytes(), streamMarker)
+	if streamStart < 0 {
+		t.Fatal("compressed PDF stream marker not found")
+	}
+	streamStart += len(streamMarker)
+	streamEnd := bytes.Index(output.Bytes()[streamStart:], []byte("\nendstream"))
+	if streamEnd < 0 {
+		t.Fatal("compressed PDF stream terminator not found")
+	}
+	reader, err := zlib.NewReader(bytes.NewReader(output.Bytes()[streamStart : streamStart+streamEnd]))
+	if err != nil {
+		t.Fatalf("open compressed PDF stream: %v", err)
+	}
+	decoded, readErr := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if readErr != nil {
+		t.Fatalf("read compressed PDF stream: %v", readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close compressed PDF stream: %v", closeErr)
+	}
+	if !bytes.Equal(decoded, samples) {
+		t.Fatalf("decoded PDF stream length = %d; want %d and exact sample preservation", len(decoded), len(samples))
+	}
+}
+
+func TestWriteCompressedPDFStreamObjectContextRejectsCanceledContextBeforeWriting(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	var output bytes.Buffer
+	err := writeCompressedPDFStreamObjectContext(ctx, &output, make([]int, 2), 1, "<< /Filter /FlateDecode", " >>", []byte("sample"))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("write compressed PDF stream error = %v; want context.Canceled", err)
+	}
+	if output.Len() != 0 {
+		t.Fatalf("compressed PDF output contains %d bytes after pre-cancellation; want 0", output.Len())
+	}
+}
+
 func TestPDFContextWriterSplitsLargeWritesIntoBoundedChunks(t *testing.T) {
 	payload := bytes.Repeat([]byte("p"), pdfContextWriteChunkSize*2+5)
 	var output bytes.Buffer
