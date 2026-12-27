@@ -10492,8 +10492,8 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 
 
 func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
-	content := []byte("/Im1 Do % /Comment Do\n(Note /Literal Do (nested) and \\(escaped\\)) Tj <2F486578446F> << /Fake /GS001 gs /Image /ImGhost Do /Font /F1 12 Tf /Nested << /Alpha /GS002 gs >> >> /F1 12 Tf /GS128 gs")
-	want := []string{"/Im1", "Do", "Tj", "/F1", "12", "Tf", "/GS128", "gs"}
+	content := []byte("/Im1 Do /Im#32 Do % /Comment Do\n(Note /Literal Do (nested) and \\(escaped\\)) Tj <2F486578446F> << /Fake /GS001 gs /Image /ImGhost Do /Font /F1 12 Tf /Nested << /Alpha /GS002 gs >> >> /F#31 12 Tf /GS#31#32#38 gs")
+	want := []string{"/Im1", "Do", "/Im2", "Do", "Tj", "/F1", "12", "Tf", "/GS128", "gs"}
 	got := pdfContentTokens(content)
 	if len(got) != len(want) {
 		t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
@@ -10502,6 +10502,21 @@ func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
 		if got[index] != want[index] {
 			t.Fatalf("pdfContentTokens() = %#v, want %#v", got, want)
 		}
+	}
+}
+
+func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
+	if err := validatePDFImageReferences([]byte("/Im#31 Do"), []pdfImageResource{{Name: "Im1"}}); err != nil {
+		t.Fatalf("escaped image resource name was rejected: %v", err)
+	}
+	if err := validatePDFFontReferences([]byte("/F#31 12 Tf"), map[string]pdfFontResource{"F1": {}}); err != nil {
+		t.Fatalf("escaped font resource name was rejected: %v", err)
+	}
+	if err := validatePDFAlphaReferences([]byte("/GS#31#32#38 gs")); err != nil {
+		t.Fatalf("escaped ExtGState resource name was rejected: %v", err)
+	}
+	if err := validatePDFImageReferences([]byte("/Im#G1 Do"), []pdfImageResource{{Name: "Im1"}}); err == nil {
+		t.Fatal("malformed escaped image resource name was accepted")
 	}
 }
 
