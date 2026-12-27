@@ -32391,3 +32391,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused inline-image/content-token tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The EI delimiter is recognized using PDF token boundaries; as with conventional PDF inline-image parsing, a matching EI sequence inside arbitrary binary data remains inherently ambiguous without decoding the image filter.
 - **Rationale:** Inline image bytes are embedded directly in page content streams. Treating their payload as ordinary tokens can create false resource references or operator detections, rejecting otherwise valid documents. This increment isolates the binary payload from executable content scanning.
+
+
+## Increment 4850 — restrict inline-image ID detection to dictionary top level
+
+- [x] Ensure the inline-image ID marker is recognized only at the top level of the BI dictionary.
+- [x] Skip nested array and dictionary values with the shared balanced composite scanner before considering a bare ID token.
+- [x] Add a regression where a nested array contains a fake ID, fake EI, and resource-like payload before the actual data separator.
+- [ ] Run gofmt, focused inline-image tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Rationale:** The first inline-image scanner skipped strings and hex strings but did not track composite depth. A bare ID word nested inside an array or dictionary value could be mistaken for the image data boundary, leaking the remaining binary bytes back into executable-token scanning.
