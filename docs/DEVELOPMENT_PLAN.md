@@ -12900,4 +12900,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; this GitHub-only editing step does not execute Go commands.
 - **Rationale:** PDF dictionary validation must treat literal and hexadecimal strings as opaque values. This adds coverage for hex-string boundaries and escaped line continuations alongside the existing nested, escaped-parenthesis, and comment decoys.
+## Increment 4914 — protect PDF dictionary key nesting and name decoding (2026-12-27)
 
+- [x] Extend the existing PDF resource validation regression group.
+- [x] Verify a /Width-looking name inside an array-valued metadata entry does not count as a duplicate top-level image dictionary key.
+- [x] Verify the escaped PDF name /W#69dth is decoded as /Width for duplicate-key detection.
+- [x] Keep both mutations against the generated image XObject so the tests exercise end-to-end resource validation.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; the new regressions have not yet been executed in a Go environment.
+- **Rationale:** PDF dictionary keys are names, not raw byte strings, and only keys at the dictionary's own nesting level count toward duplicate-key validation. These cases guard array nesting and `#xx` name decoding.
