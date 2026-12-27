@@ -11911,3 +11911,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added a VM regression for ZapfDingbats through `findfont`, `scalefont`, `setfont`, and `show`, asserting the `a1` encoding and scaled AFM width.
 - The user-reported PDF failure still needs exact-revision test confirmation; do not treat the new VM test as proof of a fix until executed.
 - **Status: FIXTURE CORRECTED / ZAPF ROUND-TRIP CHECK ADDED / VALIDATION PENDING.**
+
+## Increment 4967 — AFM-only symbolic glyph support
+
+- Fixed the actual ZapfDingbats failure: `State.Show` previously rejected a glyph with a valid AFM advance whenever the compact 5x7 raster font lacked a bitmap for that glyph. ZapfDingbats `a1` has a valid 974-unit AFM advance but no such raster bitmap.
+- The graphics state now records these glyphs as non-painting text operations while preserving their original encoded byte and exact AFM advance. Vector backends can therefore retain PDF font identity and glyph encoding; SVG still applies its Unicode-decodability checks.
+- Removed the same raster-only rejection from `ashow`, `widthshow`, and `xshow/yshow/xyshow` preflight paths so their behavior matches `show`.
+- Added a graphics regression for all four text-show paths and a VM regression for `findfont/scalefont/setfont/show` with ZapfDingbats.
+- Corrected the unknown-font render fixture to construct a custom PostScript font dictionary rather than calling `findfont` on an unregistered name.
+- Exact-revision tests have not been executed in this environment.
+- **Status: FIX AND REGRESSIONS COMMITTED / VALIDATION PENDING.**
