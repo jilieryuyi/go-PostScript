@@ -1,3 +1,13 @@
+## Increment 4802 — validate PDF reference extents before graph scanning (2026-12-27)
+
+- [x] Preflight every reference-scan extent before slicing object bytes or indexing per-object reference ranges.
+- [x] Require in-range object numbers, offsets within the reference-scan boundary, exact agreement with the xref offset table, and strict physical ordering.
+- [x] Preserve the distinct standalone-fragment contract: the first object may validly begin at byte offset zero.
+- [x] Add malformed-reference-index regressions for negative/out-of-bound offsets, unsorted extents, xref mismatches, and invalid object numbers, plus a valid zero-based reachable-reference graph.
+- [ ] Run focused reference-extent tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing on the preceding revision; this new change has not yet been executed locally.
+- **Rationale:** The reference validator uses object numbers as indexes into reference-range arrays and offsets as byte-slice boundaries. Its precomputed extent input therefore needs the same defensive validation as the written-object validator, but must continue to allow offset zero for standalone fragments.
+
 ## Increment 4801 — validate precomputed PDF object extents before slicing (2026-12-27)
 
 - [x] Validate every supplied extent's object number, positive in-buffer offset, and correspondence with the xref offset table before slicing PDF bytes.
