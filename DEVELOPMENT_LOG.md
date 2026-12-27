@@ -19257,3 +19257,14 @@ The initial inventory note overstated the object package production-file count. 
 - Kept full sample conversion for first-use soft masks and opaque images; the existing exact PDF object/resource validator still receives complete RGB and alpha payloads.
 - Added regression coverage for premultiplied RGB normalization, RGB-only conversion, invalid input, and pre-canceled contexts.
 - Exact-revision focused and full Go test execution is pending; no test pass is claimed for this increment.
+
+
+## Validation confirmation — Increment 5101
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after Increment 5101 was synchronized. The RGB-only conversion path and its regression tests are therefore marked complete based on this owner-reported full-suite run.
+
+## Increment 5102 — benchmark raster PDF soft-mask reuse
+
+- Added `BenchmarkBuildRasterPagesPDFSoftMaskReuse` with shared-soft-mask and distinct-soft-mask sub-benchmarks over eight 256×256 pages.
+- The benchmark reports allocations and processed pixel throughput, enabling reproducible comparisons of the memory/performance impact of alpha resource reuse.
+- Benchmark execution and full-suite validation for this exact documentation/benchmark revision remain pending; no benchmark numbers are claimed.
