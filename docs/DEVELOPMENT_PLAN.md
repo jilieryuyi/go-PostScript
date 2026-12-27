@@ -4,7 +4,7 @@
 - [x] Correct the four PDF whitespace rune literals in inline-image hexadecimal-string validation to Go's single-character escapes: `'\\t'`, `'\\n'`, `'\\f'`, and `'\\r'`.
 - [x] Preserve the intended PDF whitespace validation and the Increment 4926 `EI` boundary behavior.
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: SOURCE PATCHED / REMOTE REVIEW PENDING / VALIDATION PENDING.**
+- **Status: SOURCE PATCHED / SOURCE REVIEWED / VALIDATION PENDING.**
 - **Rationale:** The previous source-writing operation double-escaped the backslashes in rune literals, making each literal contain two characters and preventing the render package from compiling. This increment fixes the syntax defect directly.
 
 ## Increment 4926 — tighten inline-image EI token boundaries
