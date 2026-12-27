@@ -755,35 +755,59 @@ func isPDFContentDelimiter(value byte) bool {
 // common unfiltered DeviceGray/RGB/CMYK inline-image forms. Unknown or
 // filtered dictionaries deliberately fall back to the EI boundary heuristic.
 func pdfInlineImageUnfilteredLength(values map[string]string) (int, bool) {
-	if _, filtered := values["F"]; filtered { return 0, false }
-	if _, filtered := values["Filter"]; filtered { return 0, false }
+	if _, filtered := values["F"]; filtered {
+		return 0, false
+	}
+	if _, filtered := values["Filter"]; filtered {
+		return 0, false
+	}
 	readPositive := func(short, long string) (int, bool) {
 		value, ok := values[short]
-		if !ok { value, ok = values[long] }
-		if !ok || value == "" { return 0, false }
+		if !ok {
+			value, ok = values[long]
+		}
+		if !ok || value == "" {
+			return 0, false
+		}
 		parsed, err := strconv.Atoi(value)
 		return parsed, err == nil && parsed > 0
 	}
 	width, okWidth := readPositive("W", "Width")
 	height, okHeight := readPositive("H", "Height")
 	bpc, okBPC := readPositive("BPC", "BitsPerComponent")
-	if !okWidth || !okHeight || !okBPC { return 0, false }
-	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 { return 0, false }
+	if !okWidth || !okHeight || !okBPC {
+		return 0, false
+	}
+	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 {
+		return 0, false
+	}
 	colorSpace := values["CS"]
-	if colorSpace == "" { colorSpace = values["ColorSpace"] }
+	if colorSpace == "" {
+		colorSpace = values["ColorSpace"]
+	}
 	components := 0
 	switch colorSpace {
-	case "/G", "/DeviceGray": components = 1
-	case "/RGB", "/DeviceRGB": components = 3
-	case "/CMYK", "/DeviceCMYK": components = 4
-	default: return 0, false
+	case "/G", "/DeviceGray":
+		components = 1
+	case "/RGB", "/DeviceRGB":
+		components = 3
+	case "/CMYK", "/DeviceCMYK":
+		components = 4
+	default:
+		return 0, false
 	}
 	maxInt := int(^uint(0) >> 1)
-	if width > maxInt/components || width*components > maxInt/bpc { return 0, false }
+	if width > maxInt/components || width*components > maxInt/bpc {
+		return 0, false
+	}
 	rowBits := width * components * bpc
-	if rowBits > maxInt-7 { return 0, false }
+	if rowBits > maxInt-7 {
+		return 0, false
+	}
 	rowBytes := (rowBits + 7) / 8
-	if height > 0 && rowBytes > maxInt/height { return 0, false }
+	if height > 0 && rowBytes > maxInt/height {
+		return 0, false
+	}
 	return rowBytes * height, true
 }
 
