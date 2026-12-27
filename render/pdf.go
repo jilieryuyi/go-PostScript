@@ -174,7 +174,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			content: content, fonts: fonts, images: images,
 			width: pageBounds.Width(), height: pageBounds.Height(),
 		}
-		if err := imageSamples.sharePageContext(options.Context, &page); err != nil { return info, err }
+		if err := imageSamples.sharePageContext(options.Context, &page); err != nil { return err }
 		pagesByIndex[pageIndex] = page
 		return nil
 	}
