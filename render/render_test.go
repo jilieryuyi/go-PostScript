@@ -28311,6 +28311,24 @@ func TestValidatePDFImageResourcesContextCancelsDuringLargeResourceScan(t *testi
 	}
 }
 
+func TestSortedPDFFontNamesContextCancelsDuringLargeScan(t *testing.T) {
+	fonts := make(map[string]pdfFontResource, 128)
+	for index := 0; index < 128; index++ {
+		fonts[fmt.Sprintf("F%03d", index)] = pdfFontResource{}
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	names, err := sortedPDFFontNamesContext(ctx, fonts)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("sortedPDFFontNamesContext error = %v, want context.Canceled", err)
+	}
+	if names != nil {
+		t.Fatalf("canceled font-name scan returned %d names, want nil", len(names))
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context checked %d times, want cancellation during font-map traversal", ctx.checks)
+	}
+}
+
 func TestAppendPDFAlphaReferencesContextCancelsDuringLargeScan(t *testing.T) {
 	tokens := make([]string, 512)
 	for index := range tokens {
