@@ -1,3 +1,12 @@
+## Increment 5029 — preserve opaque PDF composite operands
+
+- [x] Remove strict dictionary key/value semantic checks from the content-token skip path; this path must suppress all tokens inside composite operands, not reinterpret arbitrary embedded bytes as executable PDF syntax.
+- [x] Retain structural validation for balanced nested arrays/dictionaries, literal-string boundaries, hexadecimal strings, escaped names, and invalid delimiters.
+- [x] Remove regressions that incorrectly required content-token filtering to enforce dictionary semantic validity.
+- [x] Preserve valid indirect-reference composite coverage; indirect references are naturally skipped as opaque operand content.
+- [ ] Run gofmt, focused PDF content-token tests (including `TestPDFContentTokensIgnoreNonExecutableText`), `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / LOCAL VALIDATION PENDING.** User reported a single failing test on `06feecd`; this revision restores permissive composite scanning to address that regression.
+
 ## Increment 5028 — recognize PDF indirect references as single dictionary values
 
 - [x] Parse object-number, generation-number, and `R` sequences as one dictionary value instead of three independent tokens.
