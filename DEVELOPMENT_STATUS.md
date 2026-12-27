@@ -1,3 +1,10 @@
+## Increment 5059
+
+- Font ToUnicode payload digest generation now uses `pdfResourceDigestContext`, hashing in 32 KiB chunks and observing cancellation before, during, and after the scan.
+- Font resource indexing returns a contextual cancellation error if digest generation is interrupted.
+- Added coverage for mid-digest cancellation and equivalence to `sha256.Sum256` on completed input.
+- **Validation:** user reported full-suite success on parent HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`, verifying Increment 5058. Increment 5059 has not been executed in a Go environment.
+
 ## Increment 5058
 
 - Cross-page shared-font lookup now compares ToUnicode payloads through the 32 KiB Context-aware comparator.
