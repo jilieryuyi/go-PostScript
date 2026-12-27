@@ -1,3 +1,12 @@
+## Increment 5013 — compact the cross-page PDF font sharing index
+
+- [x] Replace retained full `pdfFontReference` index entries (including the 256-element Encoding array) with a compact entry containing only font object number, ToUnicode object number, and the CMap payload used for collision-safe equality checks.
+- [x] Reconstruct each page-local font reference from that page's font resource when a shared font is found; preserve its local resource name and encoding data.
+- [x] Keep digest buckets collision-safe by comparing exact ToUnicode payload bytes.
+- [x] Preserve shared font object identity and independent page-local resource references.
+- [ ] Run gofmt, focused cross-page font and ToUnicode sharing/isolation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: COMPACT FONT INDEX COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5012 before this change.
+
 ## Increment 5012 — preallocate PDF font serialization keys exactly
 
 - [x] Calculate the decimal length-prefix width without allocating temporary strings.
