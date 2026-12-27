@@ -29810,6 +29810,32 @@ func TestPDFStrokeParametersPreserveSubMicroPrecision(t *testing.T) {
 // TestBuildVectorPagesPDFKeepsDigestCollisionsSeparate verifies that the
 // cross-page image and soft-mask digest indexes compare full payloads even
 // after multiple distinct resources occupy the same digest collision bucket.
+func TestPDFResourcePayloadComparisonsObserveContextCancellation(t *testing.T) {
+	samples := bytes.Repeat([]byte{0x5a}, 2*pdfResourceCompareChunkSize)
+	image := pdfImageResource{
+		Width: len(samples) / 3,
+		Height: 1,
+		RGB: samples,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	if equal, err := pdfImageResourcesEqualContext(ctx, image, image); !errors.Is(err, context.Canceled) || equal {
+		t.Fatalf("pdfImageResourcesEqualContext() = (%t, %v), want (false, context.Canceled)", equal, err)
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("image comparison checked context %d times, want 1", ctx.checks)
+	}
+
+	mask := pdfSoftMaskReference{width: 2, height: 1, alpha: samples}
+	ctx = &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	if equal, err := pdfSoftMaskResourcesEqualContext(ctx, mask, 2, 1, samples); !errors.Is(err, context.Canceled) || equal {
+		t.Fatalf("pdfSoftMaskResourcesEqualContext() = (%t, %v), want (false, context.Canceled)", equal, err)
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("soft-mask comparison checked context %d times, want 1", ctx.checks)
+	}
+}
+
 func TestPDFSoftMaskCollisionLookupObservesContextCancellation(t *testing.T) {
 	candidates := make([]pdfSoftMaskReference, 65)
 	for index := range candidates {
