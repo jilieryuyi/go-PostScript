@@ -1,11 +1,21 @@
+## Increment 4993 — make PDF soft-mask digest collision scans cancellation-aware
+
+- [x] Extract the cross-page soft-mask digest collision lookup into a context-aware helper.
+- [x] Check cancellation periodically while scanning collision candidates, matching the bounded cancellation behavior of image and font collision lookups.
+- [x] Add a deterministic regression with 65 distinct collision candidates and a cancellation context that stops the scan at its first periodic check.
+- [x] Preserve full alpha-byte equality checks; digest buckets remain lookup accelerators, not proof of resource identity.
+- [ ] Run gofmt, focused PDF collision tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4992, before this increment.
+
 ## Increment 4992 — verify PDF output-budget boundary and sticky failures
 
 - [x] Add focused coverage for both `pdfOutputBuffer.Write` and `WriteString` at the exact output-byte limit.
 - [x] Verify the first byte beyond the limit is rejected with `ErrOutputTooLarge`.
 - [x] Verify the output buffer retains its accepted prefix, exposes a sticky error, and rejects subsequent writes without mutating the buffer.
 - [x] Keep the test in the existing render test file.
-- [ ] Run gofmt, focused PDF budget tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passed on the preceding revision (Increment 4991); this new regression has not yet been executed.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4992.
+- [ ] Run gofmt, focused PDF budget tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
 
 ## Increment 4991 — abort PDF zlib finalization on cancellation or sample errors
 
