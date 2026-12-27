@@ -33283,3 +33283,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Add suffixed supplementary-scalar coverage and malformed/unpaired-surrogate rejection checks for both APIs.
 - [ ] Run gofmt, focused glyph-name tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: PRODUCTION FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The user reported `GlyphNameUnicode("uniD83DDE00")` failing on starting HEAD `b4a5794eef74a2423a67274cf2d8764b57aef82d`; this revision addresses the demonstrated scalar/sequence API inconsistency.
+
+
+## Increment 4951 — verify decomposed Latin base advances across Core 14 faces
+
+- [x] Extend the precomposed-base-plus-combining-mark regression from Helvetica to all 12 Courier, Helvetica, and Times Core 14 faces.
+- [x] Cover both uppercase A acute and lowercase e acute, comparing each decomposed `uniXXXX0301` glyph's width with its explicitly encoded precomposed Adobe glyph.
+- [x] Keep the test in the existing graphics state test file; no per-feature test file was added.
+- [ ] Run the focused Core 14 metric regression and `go test ./... -json -timeout=300s` on this exact commit; run `go vet ./...`.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass preceded this new test. The connected GitHub editing interface cannot execute Go commands, so no new test pass is claimed.
+- **Rationale:** Increment 4950 repaired the decomposed metric lookup for a precomposed Latin base, but its direct regression exercised only Helvetica and uppercase A acute. The same Core 14 metric contract must hold for each built-in Courier/Helvetica/Times face and for lowercase accented bases.
