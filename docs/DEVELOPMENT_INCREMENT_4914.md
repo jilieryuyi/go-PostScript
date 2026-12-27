@@ -6,9 +6,8 @@
 - Added table-driven regression cases for trailing boolean, number, literal string, array, and nested-dictionary operands after the expected font `/Type /Font` value.
 
 ## Validation
-- The user reported `go test ./... -json -timeout=300s` passed on the parent revision before these changes (2026-12-27).
-- The new code and regression cases have not been executed in this GitHub editing environment.
-- Required follow-up on this exact revision: `gofmt`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
+- The user reported `go test ./... -json -timeout=300s` passed on HEAD `d9f5058f5dd748ae4b7719abad3c3c1cf2f81c70` (2026-12-27), which includes the Increment 4914 code and regression cases.
+- `gofmt`, the focused `TestValidatePDFResourceObjectTypes`, and `go vet ./...` remain unverified in this GitHub editing environment.
 
 ## Next
 - Continue auditing PDF resource dictionary value parsing for malformed trailing operands and token-boundary ambiguities.
