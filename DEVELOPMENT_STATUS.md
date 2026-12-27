@@ -1,3 +1,12 @@
+## Increment 4983
+
+- Added `Options.MaxOutputBytes` and `ErrOutputTooLarge`; zero remains unlimited, while negative values fail option validation.
+- Applied a shared output-byte budget to PNG/JPEG/SVG/PDF single-page writers and cumulative output from multi-page PNG/JPEG/SVG byte-slice and callback APIs. PDF checks its complete serialized length before writing; PDF's current in-memory serializer means this is not yet a strict peak-memory cap.
+- Added CLI `-max-output-bytes`, propagated through the shared render options, and added regressions for all four formats, multi-page accumulation, negative limits, and ensuring the CLI does not install a rejected output.
+- Writer-based APIs can leave a partial prefix in the caller's writer if the budget is exceeded; the CLI uses staged outputs and does not install a rejected file.
+- Updated README and development records.
+- **Validation:** user reports the full suite passed before this increment. This exact revision has not been run through gofmt, focused tests, full `go test ./... -json -timeout=300s`, or `go vet ./...` in the GitHub editing environment.
+
 ## Increment 4982
 
 - Added `Options.MaxPages` and `ErrTooManyPages`; a positive limit caps selected pages captured/delivered by multi-page raster, SVG, and PDF APIs. Zero remains unlimited; negative values are rejected as invalid options.
