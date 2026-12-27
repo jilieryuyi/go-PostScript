@@ -1,3 +1,13 @@
+## Increment 4943 — prioritize rendered glyph fidelity over extraction-only checks
+
+- [ ] Add an end-to-end PS/EPS corpus fixture that renders a base glyph followed by a zero-advance combining mark and a subsequent glyph through PNG, SVG, and PDF.
+- [ ] Validate SVG and PDF by rasterizing their outputs with an independent renderer when available; compare the combining-mark placement and following-glyph origin against the raster backend, allowing documented font-renderer tolerances.
+- [ ] Keep text extraction assertions separate from visual assertions: correct ToUnicode/text order is not evidence that the mark is visibly positioned correctly.
+- [ ] Cover the same sequence under `show`, `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow`, ensuring explicit displacements remain applied after a zero-advance glyph.
+- [ ] Run focused render/graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the exact revision.
+- **Status: TODO.** The current 4940–4942 work establishes source-byte order, zero-advance positioning, and truthful SVG/PDF text extraction, but does not yet prove independent visual equivalence of the vector outputs for combining marks.
+- **Rationale:** Avoid treating syntactically valid SVG/PDF or correct Unicode extraction as proof of visual fidelity. This closes a concrete gap in the conversion engine's most important vector-output quality criterion.
+
 ## Increment 4942 — correct combining-glyph fixture byte mapping
 
 - [x] Diagnose the reported SVG regression: byte 66 was mapped to U+0301, so `(ABC)` correctly decoded as `A`, combining mark, `C`; the test incorrectly expected `B`.
