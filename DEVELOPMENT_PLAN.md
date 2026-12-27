@@ -5194,7 +5194,7 @@
 - [ ] Resolve the repository-wide gofmt check reported by the earlier CI run; no formatter-only bulk rewrite has been applied yet.
 - **Status: REPORTED ASSERTION MISMATCHES CORRECTED / GO TEST AND FORMATTING VALIDATION PENDING.**
 
-## Increment 5161 — isolate the remaining PDF sub-micro text-matrix regression
+## Increment 5163 — isolate the remaining PDF sub-micro text-matrix regression
 
 - [x] Re-read the current `main` revision of the PDF text serializer and its focused precision regression rather than changing matrix signs from expectation alone.
 - [x] Confirm the focused regression constructs a direct `graphics.TextOperation` with sub-micro matrix coefficients and sub-micro glyph origins; the expected PDF `Tm` values include all six components.
