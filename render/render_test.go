@@ -30339,3 +30339,48 @@ dup 76 /nsubseteq put dup 77 /nsupseteq put pop
 	}
 }
 
+
+
+func TestRenderAdditionalOrderRelationGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 130 30
+/Helvetica findfont dup /Encoding get
+dup 65 /nless put dup 66 /ngtr put dup 67 /lessmuch put dup 68 /greatermuch put
+dup 69 /precedes put dup 70 /succeeds put dup 71 /preccurlyeq put dup 72 /succcurlyeq put
+dup 73 /precsim put dup 74 /succsim put dup 75 /nprec put dup 76 /nsucc put pop
+12 scalefont setfont
+5 15 moveto (ABCDEFGHIJKL) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with order-relation glyph names: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, expected := range []string{
+		">≮</text>", ">≯</text>", ">≪</text>", ">≫</text>",
+		">≺</text>", ">≻</text>", ">≼</text>", ">≽</text>",
+		">≾</text>", ">≿</text>", ">⊀</text>", ">⊁</text>",
+	} {
+		if !strings.Contains(svg, expected) {
+			t.Errorf("SVG output is missing order-relation glyph %q", expected)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with order-relation glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /nless /ngtr /lessmuch /greatermuch /precedes /succeeds /preccurlyeq /succcurlyeq /precsim /succsim /nprec /nsucc ]",
+		"<41> <226E>", "<42> <226F>", "<43> <226A>", "<44> <226B>",
+		"<45> <227A>", "<46> <227B>", "<47> <227C>", "<48> <227D>",
+		"<49> <227E>", "<4A> <227F>", "<4B> <2280>", "<4C> <2281>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing order-relation mapping %q", expected)
+		}
+	}
+}
