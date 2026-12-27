@@ -1058,5 +1058,14 @@
 - [x] Add a multi-page PDF regression with different RGB image payloads but identical dimensions and alpha samples.
 - [x] Verify the color image XObjects remain distinct while both reference the same canonical DeviceGray soft-mask object.
 - [x] Decode the emitted soft-mask stream and verify the shared alpha payload is preserved exactly.
-- [ ] Run the focused PDF soft-mask regression and `go test ./... -json -timeout=300s` on the exact revision containing this assertion.
-- **Status: SOFT-MASK REUSE REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `faade2f60ed328cc23e9f3fddc78068fb40aeb4d`, before this new resource-graph test.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `dcdab42dded3c5664bce84436e961d88a9b769d5`, which contains the identical-mask cross-image resource-graph regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5093 — isolate PDF soft masks by dimensions across pages
+
+- [x] Add a two-page PDF regression using identical alpha bytes with different image shapes (1×2 and 2×1).
+- [x] Verify each page's color image references a distinct soft-mask object and that each mask dictionary preserves its own width and height.
+- [x] Verify both serialized DeviceGray streams retain the exact alpha bytes and that the PDF contains two color images plus two masks.
+- [ ] Run the focused PDF soft-mask dimension regression and `go test ./... -json -timeout=300s` on the exact revision containing this assertion.
+- **Status: CROSS-PAGE MASK DIMENSION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The owner-reported full-suite pass covers parent HEAD `dcdab42dded3c5664bce84436e961d88a9b769d5`, before this dimension-isolation test.
