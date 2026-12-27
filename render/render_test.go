@@ -32443,3 +32443,36 @@ func TestRenderEPSCharPathCombiningMarksReachRasterAndVectorPaintBackends(t *tes
 		})
 	}
 }
+
+func TestPDFVectorImageSamplesReadSubimageRGBAWithNonZeroOrigin(t *testing.T) {
+	source := image.NewRGBA(image.Rect(0, 0, 3, 1))
+	source.SetRGBA(0, 0, color.RGBA{R: 64, A: 128})
+	source.SetRGBA(1, 0, color.RGBA{G: 255, A: 255})
+	source.SetRGBA(2, 0, color.RGBA{B: 32, A: 64})
+	pixels := source.SubImage(image.Rect(1, 0, 3, 1)).(*image.RGBA)
+
+	operation := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 2, D: 1},
+	}
+	_, _, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{sequence: 1, image: &operation}},
+		2, 1, 2, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode vector image subimage: %v", err)
+	}
+	if len(images) != 1 {
+		t.Fatalf("encoded image resources = %d, want 1", len(images))
+	}
+	image := images[0]
+	if image.Width != 2 || image.Height != 1 {
+		t.Fatalf("encoded image dimensions = %dx%d, want 2x1", image.Width, image.Height)
+	}
+	if got, want := image.RGB, []byte{0, 255, 0, 0, 0, 128}; !bytes.Equal(got, want) {
+		t.Fatalf("encoded RGB samples = %v, want %v", got, want)
+	}
+	if got, want := image.Alpha, []byte{255, 64}; !bytes.Equal(got, want) {
+		t.Fatalf("encoded alpha samples = %v, want %v", got, want)
+	}
+}
