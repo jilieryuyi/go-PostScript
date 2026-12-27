@@ -7062,3 +7062,27 @@ func TestStandardFontMetricsTreatAllUnicodeMarkCategoriesAsZeroAdvance(t *testin
 		t.Fatalf("StringWidth(base + Mn + Mc + Me) = %+v, %v; want base advance %+v", got, err, base)
 	}
 }
+
+
+func TestStandardFontMetricsPreserveBaseAdvanceForDecomposedGlyphName(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	encoding['X'] = "uni00410301"
+	font = font.WithEncoding(encoding)
+
+	sequence, ok := GlyphNameUnicodeSequenceForFont(font.Name, "uni00410301")
+	if !ok || string(sequence) != "A\u0301" {
+		t.Fatalf("decomposed glyph mapping = %U, %v; want A + U+0301", sequence, ok)
+	}
+	base, err := font.StringWidth([]byte("A"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := font.StringWidth([]byte{'X'})
+	if err != nil || got != base {
+		t.Fatalf("StringWidth(decomposed A + acute) = %+v, %v; want base advance %+v", got, err, base)
+	}
+}
