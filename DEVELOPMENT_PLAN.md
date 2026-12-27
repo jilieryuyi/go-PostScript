@@ -1,3 +1,11 @@
+## Increment 4807 — correct PDF resource dictionary parsing and isolate fixtures (2026-12-27)
+
+- [x] Re-wrap the resource dictionary fragment returned by `extractPDFDictionary` before top-level resource category counting and parsing.
+- [x] Keep the general resource-object type fixture focused on Font object typing without claiming a ToUnicode allocation it does not need to test.
+- [x] Keep ToUnicode payload identity coverage in the soft-mask diagnostics fixture, with a matching `/Font` page resource entry and expected `cmap` payload.
+- [ ] Re-run the two reported resource validation tests and the full Go suite on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported font-resource count failure exposed a parsing boundary issue; this revision also separates the generic object-type fixture from the dedicated CMap payload regression.
+
 ## Increment 4806 — repair PDF resource-validation fixtures (2026-12-27)
 
 - [x] Supply the allocated `cmap` payload on the font reference in the valid resource-object fixture, matching object 9's actual stream bytes.
