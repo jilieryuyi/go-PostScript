@@ -33359,3 +33359,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `gofmt -w graphics/font.go graphics/state.go graphics/state_test.go`, focused graphics tests, `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not expose a local Go runtime; no test or formatting pass is claimed.
 - **Scope:** compact raster presentation for decomposed Latin base-plus-mark glyph names. It does not change glyph-name decoding, vector serialization, AFM metrics, or claim full font fidelity.
+
+## Increment 4958 — combining-mark raster resolver coverage
+
+- [x] Add table-driven coverage for grave, acute, circumflex, tilde, macron, breve, dot above, diaeresis, ring, double acute, caron, cedilla, and ogonek combining marks.
+- [x] Verify each supported decomposed `uniXXXXYYYY` glyph name resolves to its ASCII base bitmap and exact seven-row mark mask.
+- [x] Verify unsupported marks return an explicit unsupported result rather than a fabricated bitmap.
+- [ ] Run gofmt, the focused graphics tests, the full Go suite, and go vet on this revision.
+- **Status: TEST EXPANSION COMMITTED / VALIDATION PENDING.** The GitHub editing connection does not provide Go execution.
