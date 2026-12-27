@@ -18634,3 +18634,11 @@ The initial inventory note overstated the object package production-file count. 
 - Asserted invalid and empty destinations are omitted and source codes are emitted in ascending order.
 - The user reported `go test ./... -json -timeout=300s` passes on the pre-4914 revision; this does not validate the new test.
 - gofmt, focused tests, full tests, and go vet remain pending because the connected GitHub editing environment cannot execute Go tooling.
+
+## 2026-12-27 — Increment 4915: cross-format Unicode glyph sequence regression
+
+- Added a PostScript fixture mapping two one-byte font codes to `uniD83DDE00` and `f_f_i`.
+- Asserted SVG emits the emoji and the `ffi` text sequence.
+- Asserted PDF retains the custom glyph names and serializes UTF-16BE ToUnicode mappings for both values.
+- The user reports the full suite passed on the pre-4915 revision; the new integration test remains unexecuted here.
+- gofmt, focused test, full test suite, and go vet remain pending due to unavailable Go tooling in the connected editing environment.
