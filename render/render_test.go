@@ -18388,6 +18388,16 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("wrong soft-mask stream-length diagnostic = %v; want stream validation context", err)
 	}
 
+	// PDF dictionary names may use #xx escapes. The validator must decode a
+	// valid escaped /ToUnicode key before checking the font-to-CMap reference.
+	escapedToUnicodeKey := bytes.Replace(output.Bytes(), []byte("/ToUnicode 9 0 R"), []byte("/T#6FUnicode 9 0 R"), 1)
+	if bytes.Equal(escapedToUnicodeKey, output.Bytes()) {
+		t.Fatal("escaped ToUnicode key fixture did not alter the font dictionary")
+	}
+	if err := validateFixture(escapedToUnicodeKey); err != nil {
+		t.Fatalf("font dictionary with valid escaped /ToUnicode key was rejected: %v", err)
+	}
+
 	wrongCMapPayload := bytes.Replace(output.Bytes(), []byte("stream\ncmap\nendstream"), []byte("stream\nxxxx\nendstream"), 1)
 	if bytes.Equal(wrongCMapPayload, output.Bytes()) {
 		t.Fatal("same-length ToUnicode payload mutation did not alter the fixture")
