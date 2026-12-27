@@ -1,11 +1,20 @@
+## Increment 4994 — verify canonical cross-page PDF font sharing
+
+- [x] Add a positive regression proving byte-identical font resources on separate pages share the same indirect font object.
+- [x] Verify the shared font retains its ToUnicode stream and that page-local resource names remain independent.
+- [x] Keep the existing negative regression proving distinct CMap payloads do not share font or ToUnicode objects.
+- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4993, before this increment.
+
 ## Increment 4993 — make PDF soft-mask digest collision scans cancellation-aware
 
 - [x] Extract the cross-page soft-mask digest collision lookup into a context-aware helper.
 - [x] Check cancellation periodically while scanning collision candidates, matching the bounded cancellation behavior of image and font collision lookups.
 - [x] Add a deterministic regression with 65 distinct collision candidates and a cancellation context that stops the scan at its first periodic check.
 - [x] Preserve full alpha-byte equality checks; digest buckets remain lookup accelerators, not proof of resource identity.
-- [ ] Run gofmt, focused PDF collision tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to Increment 4992, before this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4993.
+- [ ] Run gofmt, focused PDF collision tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
 
 ## Increment 4992 — verify PDF output-budget boundary and sticky failures
 
