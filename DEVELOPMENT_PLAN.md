@@ -33336,6 +33336,7 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Exercise `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` for each mark.
 - [x] Preserve assertions for SVG Unicode extraction and each glyph's independently computed text origin.
 - [x] Reuse `render/render_test.go`; no production code or new test files.
-- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates Increment 4954, before this expansion.
+- [x] The user reports `go test ./... -json -timeout=300s` passed after this increment was committed.
+- [ ] Run gofmt, the focused regression, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; GOFMT AND VET PENDING.**
 - **Rationale:** Increment 4954 checks two additional marks through ordinary `show`, while spacing-operator coverage previously exercised acute only. This closes the cross-product gap without changing renderer behavior.
