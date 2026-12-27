@@ -6957,10 +6957,14 @@ func pdfDifferencesWithExplicitSpace(encoding [256]string, explicitSpace bool) s
 // callers may retain code 0x20 /space explicitly as a font-specific round-trip
 // contract; ordinary fonts omit the same base-encoding entry.
 func pdfDifferenceIsRedundant(code int, name string, explicitSpace bool) bool {
-	if !(explicitSpace && code == 0x20 && name == "space") && name == standardEncodingNameAt(code) {
+	// StandardEncoding's code 0x20 is always /space. The graphics encoding
+	// lookup intentionally omits control/space slots in some contexts, so
+	// do not let an empty lookup result turn this canonical entry into an
+	// unnecessary Differences override for ordinary fonts.
+	if code == 0x20 && name == "space" && !explicitSpace {
 		return true
 	}
-	return false
+	return !(explicitSpace && code == 0x20 && name == "space") && name == standardEncodingNameAt(code)
 }
 
 func standardEncodingNameAt(code int) string {
