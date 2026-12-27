@@ -6376,3 +6376,68 @@ func TestExtendedRomanLigatureAdvancesRemainFontSpecific(t *testing.T) {
 		})
 	}
 }
+
+
+// TestShowRasterizesDotlessI verifies that StandardEncoding's dotless-i glyph
+// paints a dedicated stem without the dot while retaining the lowercase-i
+// fallback advance and the original glyph-name/Unicode mapping.
+func TestShowRasterizesDotlessI(t *testing.T) {
+	if got := rasterSpecialGlyphMask("dotlessi"); got != ([7]byte{0, 0, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}) {
+		t.Fatalf("dotless-i mask = %07b; want a dotted-i-free stem", got)
+	}
+	if got, ok := rasterGlyphCode("dotlessi"); !ok || got != 'i' {
+		t.Fatalf("rasterGlyphCode(dotlessi) = %q, %v; want 'i', true", got, ok)
+	}
+	if got, ok := GlyphNameUnicodeSequence("dotlessi"); !ok || string(got) != "\u0131" {
+		t.Fatalf("dotlessi Unicode mapping = %q, %v; want U+0131", string(got), ok)
+	}
+
+	render := func(t *testing.T, glyphName string) ([]byte, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(40, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoding := font.Encoding
+		encoding['X'] = glyphName
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(2, 26); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.Show([]byte{'X'}); err != nil {
+			t.Fatalf("Show(%q): %v", glyphName, err)
+		}
+		position, err := state.TextPosition()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return append([]byte(nil), surface.RGBA().Pix...), position
+	}
+
+	dotless, position := render(t, "dotlessi")
+	dotted, _ := render(t, "i")
+	question, _ := render(t, "question")
+	if bytes.Equal(dotless, dotted) {
+		t.Fatal("dotless-i raster is identical to dotted lowercase i")
+	}
+	if bytes.Equal(dotless, question) {
+		t.Fatal("dotless-i raster unexpectedly uses the question-mark fallback")
+	}
+	wantX := 2 + glyphNameAdvance("Helvetica", "i")*0.02
+	if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-26) > 1e-9 {
+		t.Fatalf("text position after dotless-i = %+v; want (%.3f,26)", position, wantX)
+	}
+	if got, want := glyphNameAdvance("Helvetica", "dotlessi"), glyphNameAdvance("Helvetica", "i"); got != want {
+		t.Fatalf("dotless-i fallback advance = %v; want lowercase-i advance %v", got, want)
+	}
+}

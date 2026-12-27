@@ -238,6 +238,9 @@ func rasterLigatureMask(glyphName string) [7]byte {
 // visual form is poorly represented by a single ASCII fallback character.
 func rasterSpecialGlyphMask(glyphName string) [7]byte {
 	switch glyphName {
+	case "dotlessi":
+		// Preserve the stem and shoulder of lowercase i while omitting its dot.
+		return [7]byte{0, 0, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}
 	case "bullet":
 		return [7]byte{0, 0, 0, 0b01110, 0b01110, 0, 0}
 	case "ellipsis":
@@ -416,6 +419,8 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '^', true
 	case "hungarumlaut":
 		return '"', true
+	case "dotlessi":
+		return 'i', true
 	case "AE", "OE":
 		return 'A', true
 	case "ae", "oe":

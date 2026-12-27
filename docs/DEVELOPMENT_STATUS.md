@@ -1,3 +1,19 @@
+## Increment 4944 — full-suite validation recorded (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after synchronizing the local checkout to current `main`.
+- [x] Treat this as user-reported local validation; no hosted CI result is used as an acceptance signal.
+- **Status: USER-REPORTED FULL TEST SUITE PASS.**
+
+## Increment 4945 — rasterize the StandardEncoding dotless-i glyph (2026-12-27)
+
+- [x] Add a dedicated five-by-seven dotless-i mask that preserves the lowercase stem and shoulder without painting the dot.
+- [x] Route the `dotlessi` glyph name to the lowercase-i metric code while preserving its original glyph-name and U+0131 Unicode mapping.
+- [x] Add end-to-end `Show` coverage for actual raster pixels, distinction from dotted i and the generic question-mark fallback, and stable text advance.
+- [x] Update PNG/JPEG capability documentation to include dotless-i.
+- [ ] Run `gofmt`, focused `TestShowRasterizesDotlessI`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports that the full suite passed on the parent revision; this new glyph implementation has not yet been executed in a Go environment.
+- **Rationale:** StandardEncoding already maps code 245 to `dotlessi` and the glyph-name Unicode layer maps it to U+0131, but the compact raster backend previously painted the generic `?` placeholder. A dedicated mask closes this visible raster gap without changing SVG/PDF text extraction or glyph advance policy.
+
 ## Increment 4944 — reconcile reported SVG regression with the current main revision (2026-12-27)
 
 - [x] Compare the user-reported failing source line and assertion with the same test function on current `main`.
