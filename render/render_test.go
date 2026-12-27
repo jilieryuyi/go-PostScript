@@ -14108,10 +14108,42 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerImageResources(t *testing.T) {
 		}
 	}
 
+	byteSliceData := func(data []byte) *byte {
+		if len(data) == 0 {
+			return nil
+		}
+		return &data[0]
+	}
+	type sliceHeaderSnapshot struct {
+		data *byte
+		cap  int
+	}
+	contentHeaders := make([]sliceHeaderSnapshot, len(pages))
+	imageHeaders := make([][3]sliceHeaderSnapshot, len(pages))
+	for pageIndex := range pages {
+		contentHeaders[pageIndex] = sliceHeaderSnapshot{data: byteSliceData(pages[pageIndex].content), cap: cap(pages[pageIndex].content)}
+		image := pages[pageIndex].images[0]
+		for sampleIndex, samples := range [][]byte{image.RGB, image.Gray, image.Alpha} {
+			imageHeaders[pageIndex][sampleIndex] = sliceHeaderSnapshot{data: byteSliceData(samples), cap: cap(samples)}
+		}
+	}
+
 	assertUnchanged := func(stage string) {
 		t.Helper()
 		if !reflect.DeepEqual(pages, before) {
 			t.Fatalf("caller-owned PDF page/image resources changed after %s:\n got: %#v\nwant: %#v", stage, pages, before)
+		}
+		for pageIndex := range pages {
+			if got := (sliceHeaderSnapshot{data: byteSliceData(pages[pageIndex].content), cap: cap(pages[pageIndex].content)}); got != contentHeaders[pageIndex] {
+				t.Fatalf("page %d content slice header changed after %s: got %#v, want %#v", pageIndex+1, stage, got, contentHeaders[pageIndex])
+			}
+			image := pages[pageIndex].images[0]
+			for sampleIndex, samples := range [][]byte{image.RGB, image.Gray, image.Alpha} {
+				got := sliceHeaderSnapshot{data: byteSliceData(samples), cap: cap(samples)}
+				if got != imageHeaders[pageIndex][sampleIndex] {
+					t.Fatalf("page %d image sample slice %d header changed after %s: got %#v, want %#v", pageIndex+1, sampleIndex, stage, got, imageHeaders[pageIndex][sampleIndex])
+				}
+			}
 		}
 	}
 
