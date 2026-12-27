@@ -18151,3 +18151,11 @@ The initial inventory note overstated the object package production-file count. 
 - Explicit selections still enumerate the original ordered ranges; all-pages selections still sort map keys into document order.
 - This removes potentially disproportionate upfront allocation for sparse high-page selections without changing selected output ordering.
 - Validation pending: the user's latest full-suite pass applies to the preceding revision; this GitHub-only session cannot execute Go tests or `go vet`.
+
+
+## 2026-12-27 — Increment 4814: PDF reference scanner lexical-boundary regressions
+
+- Extended the existing `TestValidatePDFObjectReferences` table in `render/render_test.go` with four fixtures: comment-separated valid operands, escaped nested literal strings, hex strings, and array delimiters.
+- The positive fixture preserves PDF's rule that comments are whitespace; the negative fixtures ensure opaque string/container syntax cannot create a synthetic object-graph reference.
+- No production behavior changed. No new test file was added.
+- Validation pending: gofmt, focused PDF reference test, `go test ./... -json -timeout=300s`, and `go vet ./...`. The GitHub editing environment cannot execute these Go commands.
