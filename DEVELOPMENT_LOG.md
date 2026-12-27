@@ -18388,3 +18388,5 @@ The initial inventory note overstated the object package production-file count. 
 - Tightened the brace-delimited continuation path so a following slash must introduce a non-empty, validly escaped PDF name; dictionary close and end-of-fragment remain valid terminal boundaries.
 - Added negative regressions for bare slash keys after both opening and closing braces.
 - The new source and tests are committed, but this exact revision still needs focused and full Go test execution, gofmt, and vet. No pass is claimed for Increment 4844.
+
+- Follow-up test-fixture audit: the two new variable-length mutations use the existing object-aware mutation helper, which adjusts subsequent xref offsets. This ensures the rejection assertions exercise the empty-key boundary rather than stale fixture offsets.
