@@ -7020,3 +7020,45 @@ func TestShowPreservesUnknownEncodedGlyphForVectorBackends(t *testing.T) {
 		t.Fatalf("unknown glyph unexpectedly painted raster pixels: %+v", got)
 	}
 }
+
+
+func TestStandardFontMetricsTreatAllUnicodeMarkCategoriesAsZeroAdvance(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	tests := []struct {
+		code byte
+		name string
+		rune rune
+	}{
+		{code: 'X', name: "uni0301", rune: '\u0301'}, // Mn: nonspacing mark
+		{code: 'Y', name: "uni0903", rune: '\u0903'}, // Mc: spacing combining mark
+		{code: 'Z', name: "uni20DD", rune: '\u20DD'}, // Me: enclosing mark
+	}
+	for _, test := range tests {
+		encoding[test.code] = test.name
+	}
+	font = font.WithEncoding(encoding)
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			sequence, ok := GlyphNameUnicodeSequenceForFont(font.Name, test.name)
+			if !ok || len(sequence) != 1 || sequence[0] != test.rune {
+				t.Fatalf("%s Unicode mapping = %U, %v; want %U", test.name, sequence, ok, test.rune)
+			}
+			if got, err := font.StringWidth([]byte{test.code}); err != nil || got != (Point{}) {
+				t.Fatalf("StringWidth(%s) = %+v, %v; want zero advance", test.name, got, err)
+			}
+		})
+	}
+
+	base, err := font.StringWidth([]byte("A"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := font.StringWidth([]byte{'A', 'X', 'Y', 'Z'}); err != nil || got != base {
+		t.Fatalf("StringWidth(base + Mn + Mc + Me) = %+v, %v; want base advance %+v", got, err, base)
+	}
+}
