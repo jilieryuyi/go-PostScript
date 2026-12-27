@@ -11717,6 +11717,17 @@ func TestPDFContentTokensUseDeclaredLengthForUnfilteredInlineImage(t *testing.T)
 	}
 }
 
+func TestPDFContentTokensRejectTruncatedUnfilteredInlineImage(t *testing.T) {
+	content := "BI /W 4 /H 1 /BPC 8 /CS /G ID\nA EI Q"
+	got, err := pdfContentTokensContext(context.Background(), []byte(content))
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("truncated inline image exposed tokens: %#v", got)
+	}
+}
+
 func TestPDFInlineImageUnfilteredLength(t *testing.T) {
 	tests := []struct {
 		name string
