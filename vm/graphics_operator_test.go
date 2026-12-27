@@ -285,12 +285,12 @@ func TestGraphicsArcToOperatorPreservesUserSpaceGeometryUnderRotatedNonUniformCT
 	}
 	wantUser := [4]float64{8, 0, 10, 2}
 	for i, want := range wantUser {
-		value, ok := context.OperandStack.Peek(3-i)
-		if !ok {
-			t.Fatalf("missing tangent coordinate %d", i)
+		value, peekErr := context.OperandStack.Peek(3-i)
+		if peekErr != nil {
+			t.Fatalf("missing tangent coordinate %d: %v", i, peekErr)
 		}
-		got, ok := numeric(value)
-		if !ok || math.Abs(got-want) > 1e-8 {
+		got, isNumeric := numeric(value)
+		if !isNumeric || math.Abs(got-want) > 1e-8 {
 			t.Errorf("user-space tangent coordinate %d=%v; want %v", i, value.Value, want)
 		}
 	}
