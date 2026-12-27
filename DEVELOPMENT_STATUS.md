@@ -1,3 +1,11 @@
+## Increment 5129 — ordered event snapshot isolation (2026-12-28)
+
+- Extended the cross-backend ordered-event regression to mutate all three operation accessor copies and the previously merged event stream.
+- Verified a fresh merge remains image → text → vector with original sequence values 0, 1, 2, proving consumers cannot corrupt future ordering through returned snapshots.
+- Existing SVG serialization assertions continue to verify actual output element order.
+- **Validation:** user reports the preceding full suite passed. This increment's focused test, full suite, `gofmt`, and `go vet` have not been run against this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5128 — mixed operation sequence and reset lifecycle (2026-12-28)
 
 - Added a mixed vector/text/image recording regression with interleaved sequence values 0–3.
