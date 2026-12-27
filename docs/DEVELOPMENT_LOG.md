@@ -10886,3 +10886,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added tests for ZapfDingbats `a1` in `show`, `ashow`, `widthshow`, and `xshow`, checking exact 974-unit advance, source-byte preservation, and no raster painting. Added a VM test for the complete font dictionary round-trip.
 - Also corrected the unknown-font render fixture to use a valid custom PostScript font dictionary, ensuring it reaches the unsupported-metrics branch rather than failing early at `findfont`.
 - Full and focused tests for this exact revision remain pending.
+
+- Follow-up compile-oriented cleanup: AShow and WidthShow retain only the glyph-existence check in preflight, and ShowWithDisplacements no longer performs a redundant raster-glyph lookup. This keeps all text-show variants aligned with Show's vector-only glyph event policy.
