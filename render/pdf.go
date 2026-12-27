@@ -6015,6 +6015,22 @@ func pdfFormatTextNumber(value float64) string {
 	}
 	return formatted
 }
+// pdfFormatTextOriginNumber retains six decimal places for ordinary glyph
+// origins when that representation is faithful. Accumulated glyph advances
+// should remain deterministic, while meaningful sub-micro values must not
+// be rounded away.
+func pdfFormatTextOriginNumber(value float64) string {
+	fixed := fmt.Sprintf("%.6f", value)
+	if math.Abs(value) < 1e10 {
+		if rounded, err := strconv.ParseFloat(fixed, 64); err == nil {
+			tolerance := math.Min(math.Abs(value)*1e-9, 1e-8)
+			if math.Abs(rounded-value) <= tolerance {
+				return fixed
+			}
+		}
+	}
+	return pdfFormatPreciseNumber(value)
+}
 
 func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight) || pixelWidth <= 0 || pixelHeight <= 0 ||
@@ -6238,7 +6254,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				resourceName,
 				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
 				pdfFormatTextNumber(-pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
-				pdfFormatPreciseNumber(operation.Origin.X), pdfFormatPreciseNumber(operation.Origin.Y),
+				pdfFormatTextOriginNumber(operation.Origin.X), pdfFormatTextOriginNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
 			continue
