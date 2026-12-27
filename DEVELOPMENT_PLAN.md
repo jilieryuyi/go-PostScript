@@ -32794,3 +32794,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused multi-page soft-mask tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: INTEGRATION REGRESSION ADDED / VALIDATION PENDING.** GitHub file editing cannot execute Go tooling; neither the previous Increment 4901 regression nor this increment has a fresh local test result recorded here.
 - **Rationale:** Existing coverage independently checked that different alpha payloads produce distinct soft-mask streams and that page-local images remain separate. It did not directly prove that each page's image object points to the matching decoded alpha payload. The new assertion verifies the serialized reference graph end to end.
+
+
+## Increment 4903 — exhaustively verify PDF alpha sample-plane isolation
+
+- [x] Add a table-sized regression that feeds all 256 possible 8-bit alpha values through the cross-page PDF image sample canonicalizer.
+- [x] Verify that identical RGB sample planes are shared across every page while each distinct alpha payload retains an independent backing buffer.
+- [x] Verify every alpha byte remains unchanged and the canonical RGB/Gray/alpha plane counts are exactly 1/0/256.
+- [ ] Run gofmt, the focused alpha-plane sharing tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The user reported that the full Go test suite passed before this increment. That result does not include this newly added test, and the connected GitHub editing environment cannot execute Go tooling.
+- **Rationale:** Existing multi-page tests cover representative alpha values and cross-page soft-mask references. This increment closes the 8-bit boundary gap by validating the full alpha domain, including fully transparent, near-transparent, midpoint, near-opaque, and fully opaque samples, while confirming RGB sharing remains independent of alpha identity.
