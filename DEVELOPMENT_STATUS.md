@@ -5535,7 +5535,7 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Fixed the failing scalar glyph-name regression: `u1234` is now a positive U+1234 case, and `u` is a positive single-character glyph-name case.
 - The invalid-name list now uses `u123` as the undersized malformed example while retaining surrogate, out-of-range, and invalid-hex cases.
-- This change corrects the test oracle rather than narrowing valid glyph-name support. Focused and full-suite validation of this revision remains pending.
+- This change corrects the test oracle rather than narrowing valid glyph-name support. The user subsequently confirmed the full `go test ./... -json -timeout=300s` suite passed on HEAD `b5273b2c0c6c9f788d8ffe2fdb4abbee76accd2f`.
 
 
 ## Increment 4922 — cross-check scalar and sequence glyph APIs
