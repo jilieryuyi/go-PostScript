@@ -5529,3 +5529,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed glyph-name suffix parsing shared by the single-scalar and sequence APIs. A dot suffix is accepted only on the complete name, not before a later underscore; empty suffixes are rejected.
 - Added regressions for malformed `f.alt_i`, `A.swash_B`, `f._i`, and `A.`, and positive controls for `f_i.alt` and `A_B.swash`.
 - The user-reported full-suite pass corresponds to starting HEAD `2ddc655254fd2ca9bb85ea401de8d069ff6dd542`; tests for this increment remain unexecuted.
+
+
+## Increment 4921 — correct Unicode glyph-name test expectations
+
+- Fixed the failing scalar glyph-name regression: `u1234` is now a positive U+1234 case, and `u` is a positive single-character glyph-name case.
+- The invalid-name list now uses `u123` as the undersized malformed example while retaining surrogate, out-of-range, and invalid-hex cases.
+- This change corrects the test oracle rather than narrowing valid glyph-name support. Focused and full-suite validation of this revision remains pending.
