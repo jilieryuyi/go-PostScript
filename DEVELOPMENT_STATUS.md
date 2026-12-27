@@ -1,3 +1,14 @@
+## Increment 4936 — unknown glyphs across text-spacing operators
+
+- Added a table-driven EPS integration test for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` using a custom glyph name without a Unicode mapping.
+- The test checks PDF source-byte/Encoding preservation and prohibits fabricated ToUnicode data; SVG must return contextual `ErrUnsupportedGlyph` for each operator.
+- **Validation pending on this exact revision.** The user reported `go test ./... -json -timeout=300s` passed on the parent revision before this test was added.
+
+## Increment 4935 — unknown encoded glyph preservation
+
+- Added a graphics-state regression for a custom unknown glyph name; `State.Show` retains its source byte and Encoding without inventing an advance or painting a guessed bitmap.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on parent main revision `99ba94406be627cb9944cc7339937a3ac4dc8bcb`. This is a user-reported result, not independently executed in the GitHub editing environment.
+
 ## Increment 4935 — unknown encoded glyph preservation
 
 - Added a graphics-state regression proving PostScript `show` retains a custom unknown glyph name and source Encoding without painting a guessed bitmap or inventing an advance.
