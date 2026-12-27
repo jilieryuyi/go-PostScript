@@ -1556,11 +1556,28 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					index += 2
 				} else {
 					index++
-					for index < len(parent) && parent[index] != '>' {
+					closed := false
+					for index < len(parent) {
+						value := parent[index]
+						if value == '>' {
+							index++
+							closed = true
+							break
+						}
+						if value == '<' {
+							return nil, ErrInvalidOptions
+						}
+						if (value < '0' || value > '9') &&
+							(value < 'A' || value > 'F') &&
+							(value < 'a' || value > 'f') &&
+							value != 0 && value != '\\t' && value != '\\n' &&
+							value != '\\f' && value != '\\r' && value != ' ' {
+							return nil, ErrInvalidOptions
+						}
 						index++
 					}
-					if index < len(parent) {
-						index++
+					if !closed {
+						return nil, ErrInvalidOptions
 					}
 				}
 			case '[':
