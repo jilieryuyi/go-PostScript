@@ -11886,3 +11886,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Changed the unknown-font backend regression to use an actually unsupported font resource name.
 - Exact-revision test execution remains pending.
 - **Status: IMPLEMENTATION COMMITTED / VALIDATION PENDING.**
+
+## Validation note — parent revision (2026-12-27)
+
+- User-reported result for the parent revision: `go test ./... -json -timeout=300s` — all tests passed.
+- Increment 4964 was committed after that result and has not yet been executed in a Go environment.
+- **Status: PARENT REVISION PASS REPORTED / CURRENT REVISION PENDING.**
