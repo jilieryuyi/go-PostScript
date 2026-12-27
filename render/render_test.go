@@ -34622,8 +34622,8 @@ dup /Interpolate true put image
 `
 	for _, transform := range transforms {
 		t.Run(transform.name, func(t *testing.T) {
-			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 40 40\\n" +
-				transform.concat + "\\n" + imageProgram + "%%EOF\\n")
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 40\n" +
+				transform.concat + "\n" + imageProgram + "%%EOF\n")
 			options := Options{Width: 40, Height: 40}
 
 			var pngOutput bytes.Buffer
