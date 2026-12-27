@@ -1,3 +1,13 @@
+## Increment 4902 — bound PDF reference-graph traversal memory
+
+- [x] Mark PDF objects reachable when they are enqueued rather than when dequeued.
+- [x] Avoid queuing the same object repeatedly when many references target a shared resource or form a cycle.
+- [x] Keep cancellation checks during graph traversal and preserve rejection of unreachable objects.
+- [x] Extend the existing PDF object-reference test with thousands of duplicate references in a cyclic graph.
+- [ ] Run gofmt, focused PDF reference-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go test or formatting pass is claimed because this GitHub editing session cannot execute the Go toolchain.
+- **Rationale:** The previous depth-first traversal marked nodes only after popping them. Repeated references could therefore enqueue the same object many times, making the temporary traversal stack scale with reference count rather than unique object count. Mark-on-enqueue bounds pending entries to at most the number of indirect objects.
+
 ## Increment 4901 — honor cancellation throughout PDF object-extent sorting
 
 - [x] Check the caller context before sorting, including empty and small object tables that perform fewer than 256 comparisons.
