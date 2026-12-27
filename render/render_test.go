@@ -13679,7 +13679,7 @@ func TestBuildVectorPagesPDFDoesNotReuseIdenticalSamplesAcrossDimensions(t *test
 		{name: "wide", body: wideBody, dimensions: "/Width 2 /Height 1"},
 	} {
 		if !strings.Contains(check.body, check.dimensions) {
-			t.Errorf("%s image object does not preserve dimensions %s: %s", check.name, check.dimensions, check.body)
+			t.Error(check.name + " image object does not preserve dimensions " + check.dimensions + ": " + check.body)
 		}
 	}
 	gray := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
