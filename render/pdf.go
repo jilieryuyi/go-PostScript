@@ -1535,20 +1535,34 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				}
 			case '(':
 				stringDepth := 1
+				stringClosed := false
 				index++
 				for index < len(parent) && stringDepth > 0 {
 					switch parent[index] {
 					case '\\':
-						index += 2
+						if index+1 >= len(parent) {
+							return nil, ErrInvalidOptions
+						}
+						if parent[index+1] == '\r' && index+2 < len(parent) && parent[index+2] == '\n' {
+							index += 3
+						} else {
+							index += 2
+						}
 					case '(':
 						stringDepth++
 						index++
 					case ')':
 						stringDepth--
 						index++
+						if stringDepth == 0 {
+							stringClosed = true
+						}
 					default:
 						index++
 					}
+				}
+				if !stringClosed {
+					return nil, ErrInvalidOptions
 				}
 			case '<':
 				if index+1 < len(parent) && parent[index+1] == '<' {
