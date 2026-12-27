@@ -1,3 +1,11 @@
+## Increment 5035 — expose the inline-image scanner's underlying regression error
+
+- [x] Preserve the exact failing inline-image name/ID regression case.
+- [x] Change the regression to call `pdfContentTokensContext` directly and report its underlying error instead of losing the cause through the legacy error-discarding wrapper.
+- [ ] Use the newly exposed error from the next focused test run to correct the precise scanner state transition; do not claim the behavior is fixed until the regression and full suite pass.
+- [ ] Run focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the resulting revision.
+- **Status: DIAGNOSTIC REGRESSION COMMITTED / FUNCTIONAL FIX NOT YET VERIFIED.** The reported failure remains unresolved; the GitHub editing environment cannot execute Go tests.
+
 ## Increment 5034 — preserve operator-like values in inline-image dictionaries
 
 - [x] Reproduce the reported failure in `TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator`: the inline-image dictionary contains bare `EI` and `Do` values that must remain opaque until the real `ID` data separator.
