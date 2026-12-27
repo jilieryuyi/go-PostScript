@@ -1,3 +1,11 @@
+## Increment 5018 — reject malformed PDF page-tree Count tokens
+
+- [x] Require page-tree `/Count` to contain at least one decimal digit and end at a PDF token delimiter (or the dictionary-body boundary); reject numeric prefixes followed by adjacent names/keywords.
+- [x] Preserve non-negative integer parsing and exact equality with the number of serialized page resources.
+- [x] Add malformed-value regressions for adjacent keyword text, decimal syntax, signed integers, and a name value, alongside the existing incorrect-count and duplicate-key checks.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: VALIDATOR HARDENING AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passed on the preceding HEAD; that result does not validate this increment.
+
 ## Increment 5017 — make CMap entry discovery independent of line-ending spelling
 
 - [x] Remove the newline suffix from the test's `beginbfchar` search token. The test still independently checks the expected 100/100/56 block headers and validates all 256 source codes exactly once.
