@@ -1,3 +1,10 @@
+## Increment 5133 — makefont and current transformation composition (2026-12-28)
+
+- Added a PostScript integration regression applying `concat` after `makefont`, then recording text through `show`.
+- Asserted all four linear coefficients of the recorded glyph matrix equal CTM × FontMatrix and that translation remains represented by the separately tracked text origin.
+- **Validation:** this exact revision has not been executed in the current environment; focused/full Go tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5132 — makefont to setfont/show integration (2026-12-28)
 
 - Added a full interpreter regression executing `findfont → makefont → setfont → moveto → show`.
