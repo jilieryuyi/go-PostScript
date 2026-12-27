@@ -30033,3 +30033,68 @@ pop
 	}
 }
 
+
+func TestRenderExtendedGreekGlyphNamesAgreeAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 240 50
+/Helvetica findfont dup /Encoding get
+dup 65 /Epsilon put
+dup 66 /Zeta put
+dup 67 /Eta put
+dup 68 /Iota put
+dup 69 /Kappa put
+dup 70 /Mu put
+dup 71 /Nu put
+dup 72 /Rho put
+dup 73 /Tau put
+dup 74 /Chi put
+dup 75 /mugreek put
+dup 76 /sigma1 put
+dup 77 /theta1 put
+dup 78 /Upsilon1 put
+dup 79 /phi1 put
+dup 80 /omega1 put
+pop
+12 scalefont setfont
+5 25 moveto (ABCDEFGHIJKLMNOP) show
+%%EOF
+`)
+
+	cases := []struct {
+		code string
+		text string
+	}{
+		{"41", "Ε"}, {"42", "Ζ"}, {"43", "Η"}, {"44", "Ι"},
+		{"45", "Κ"}, {"46", "Μ"}, {"47", "Ν"}, {"48", "Ρ"},
+		{"49", "Τ"}, {"4A", "Χ"}, {"4B", "μ"}, {"4C", "ς"},
+		{"4D", "ϑ"}, {"4E", "ϒ"}, {"4F", "ϕ"}, {"50", "ϖ"},
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with extended Greek glyph names: %v", err)
+	}
+	for _, tc := range cases {
+		if !strings.Contains(svgOutput.String(), ">"+tc.text+"</text>") {
+			t.Errorf("SVG output is missing Unicode text %q", tc.text)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with extended Greek glyph names: %v", err)
+	}
+	pdf := pdfOutput.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /Epsilon /Zeta /Eta /Iota /Kappa /Mu /Nu /Rho /Tau /Chi /mugreek /sigma1 /theta1 /Upsilon1 /phi1 /omega1 ]",
+		"<41> <0395>", "<42> <0396>", "<43> <0397>", "<44> <0399>",
+		"<45> <039A>", "<46> <039C>", "<47> <039D>", "<48> <03A1>",
+		"<49> <03A4>", "<4A> <03A7>", "<4B> <03BC>", "<4C> <03C2>",
+		"<4D> <03D1>", "<4E> <03D2>", "<4F> <03D5>", "<50> <03D6>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing extended Greek mapping %q", expected)
+		}
+	}
+}
+
