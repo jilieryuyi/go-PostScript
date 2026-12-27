@@ -11923,3 +11923,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - **Status: FIX AND REGRESSIONS COMMITTED / VALIDATION PENDING.**
 
 - Follow-up refinement removed the raster-bitmap gate from AShow, WidthShow, and ShowWithDisplacements preflight. These operators now rely on AFM metric validation and delegate glyph event recording to Show, preserving the same no-fabricated-bitmap behavior.
+
+## Increment 4968 — ZapfDingbats vector-only glyph rendering
+
+- Further investigation found the previous Increment 4967 change still allowed ZapfDingbats `a1` to be classified as raster-supported: the generic Unicode-sequence fallback in `rasterGlyphCode` returned a question-mark bitmap. `Show` consequently called `drawTextRun`, which is not a faithful ZapfDingbats renderer and could still reject the glyph.
+- `Show` now treats the ZapfDingbats face as vector-only, preserving each original encoded byte, glyph identity, and AFM advance without invoking the compact Latin raster painter.
+- The unknown-font integration test in current main uses a custom font dictionary and contains no `findfont` operation. A failure log still reporting `operator findfont` therefore corresponds to a test execution that did not use this current test source/revision; verify the checkout is updated before interpreting that result.
+- Exact-revision tests have not been run here.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
