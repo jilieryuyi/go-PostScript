@@ -6871,3 +6871,35 @@ func TestShowOperatorsRejectUnknownFontMetricsAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+// TestSymbolAndZapfDingbatsShowAdvanceWithTheirOwnAFMMetrics checks text
+// cursor movement against the face-specific Adobe AFM widths.
+func TestSymbolAndZapfDingbatsShowAdvanceWithTheirOwnAFMMetrics(t *testing.T) {
+	tests := []struct {
+		name string
+		code byte
+		want float64
+	}{
+		{name: "Symbol", code: 65, want: 1 + 7.22},
+		{name: "ZapfDingbats", code: 33, want: 1 + 9.74},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont(test.name, Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(1, 5); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{test.code}); err != nil { t.Fatal(err) }
+			position, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			if math.Abs(position.X-test.want) > 1e-9 || position.Y != 5 {
+				t.Fatalf("%s text position = %+v; want (%.2f,5)", test.name, position, test.want)
+			}
+		})
+	}
+}
