@@ -362,6 +362,37 @@ func TestRunEnforcesConfiguredMaxPagesAcrossOutputBackends(t *testing.T) {
 	}
 }
 
+func TestRunEnforcesMaxOutputBytesAcrossBackends(t *testing.T) {
+	dir := t.TempDir()
+	input := filepath.Join(dir, "input.eps")
+	if err := os.WriteFile(input, []byte(cliEPSFixture), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			output := filepath.Join(dir, "limited."+format)
+			var stdout, stderr bytes.Buffer
+			err := run([]string{"-o", output, "-format", format, "-max-output-bytes", "1", input},
+				strings.NewReader(""), &stdout, &stderr)
+			if err == nil || !strings.Contains(strings.ToLower(err.Error()), "output exceeds") {
+				t.Fatalf("run() error = %v, want output-size error; stderr = %q", err, stderr.String())
+			}
+			if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+				t.Fatalf("output exists after output-size rejection: %v", statErr)
+			}
+		})
+	}
+}
+
+func TestRunRejectsNegativeMaxOutputBytes(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	err := run([]string{"-o", "unused.png", "-max-output-bytes", "-1", "-"},
+		strings.NewReader(""), &stdout, &stderr)
+	if err == nil || !strings.Contains(err.Error(), "cannot be negative") {
+		t.Fatalf("run() error = %v, want negative output-size error", err)
+	}
+}
+
 func TestRunRejectsNegativeMaxPages(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	err := run([]string{"-o", "unused.png", "-max-pages", "-1", "-"},
