@@ -8243,3 +8243,80 @@ func TestGraphicsStateNestedRestoreRestoresClipAndFontEncoding(t *testing.T) {
 	}
 }
 
+func TestGraphicsStateSaveRestoreSnapshotsMutableDashAndFontData(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inputDash := []float64{4, 2, 1}
+	if err := state.SetDash(inputDash, 1.5); err != nil {
+		t.Fatal(err)
+	}
+	inputDash[0] = 99
+	inputDash[1] = 99
+	if got, phase := state.Dash(); !reflect.DeepEqual(got, []float64{4, 2, 1}) || phase != 1.5 {
+		t.Fatalf("SetDash retained caller-owned slice: %v phase %v", got, phase)
+	}
+
+	var encoding [256]string
+	encoding['A'] = "Alpha"
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	font = font.WithEncoding(encoding)
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	encoding['A'] = "Beta"
+	font.Encoding['A'] = "Gamma"
+	if got, ok := state.CurrentFont(); !ok || got.Encoding['A'] != "Alpha" {
+		t.Fatalf("SetFont retained caller-owned encoding: selected=%v encoding=%q", ok, got.Encoding['A'])
+	}
+
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	returnedDash, _ := state.Dash()
+	returnedDash[0] = 77
+	returnedFont, _ := state.CurrentFont()
+	returnedFont.Encoding['A'] = "Delta"
+
+	if err := state.SetDash([]float64{8, 3}, 2); err != nil {
+		t.Fatal(err)
+	}
+	changedFont, err := NewFont("Courier", Matrix{A: 0.002, D: 0.002})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(changedFont); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Restore(); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, phase := state.Dash(); !reflect.DeepEqual(got, []float64{4, 2, 1}) || phase != 1.5 {
+		t.Fatalf("restored dash = %v phase %v; want original detached snapshot", got, phase)
+	}
+	if got, ok := state.CurrentFont(); !ok || got.Name != "Helvetica" || got.Encoding['A'] != "Alpha" {
+		t.Fatalf("restored font = %+v selected=%v; want Helvetica with Alpha encoding", got, ok)
+	}
+
+	restoredDash, _ := state.Dash()
+	restoredDash[0] = 123
+	restoredFont, _ := state.CurrentFont()
+	restoredFont.Encoding['A'] = "Mutated"
+	if got, phase := state.Dash(); !reflect.DeepEqual(got, []float64{4, 2, 1}) || phase != 1.5 {
+		t.Fatalf("mutating post-restore dash snapshot changed state: %v phase %v", got, phase)
+	}
+	if got, ok := state.CurrentFont(); !ok || got.Encoding['A'] != "Alpha" {
+		t.Fatalf("mutating post-restore font snapshot changed state: %+v selected=%v", got, ok)
+	}
+}
+
