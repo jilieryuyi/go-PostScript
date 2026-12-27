@@ -7318,7 +7318,25 @@ func TestRasterStandaloneCombiningMarksOverlayPreviousGlyphWithoutAdvance(t *tes
 }
 
 func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
-	render := func(t *testing.T, includeMark bool) ([]byte, Point) {
+	marks := []struct {
+		name string
+		glyph string
+	}{
+		{name: "grave", glyph: "uni0300"},
+		{name: "acute", glyph: "uni0301"},
+		{name: "circumflex", glyph: "uni0302"},
+		{name: "tilde", glyph: "uni0303"},
+		{name: "macron", glyph: "uni0304"},
+		{name: "breve", glyph: "uni0306"},
+		{name: "dot", glyph: "uni0307"},
+		{name: "diaeresis", glyph: "uni0308"},
+		{name: "ring", glyph: "uni030A"},
+		{name: "double-acute", glyph: "uni030B"},
+		{name: "caron", glyph: "uni030C"},
+		{name: "cedilla", glyph: "uni0327"},
+		{name: "ogonek", glyph: "uni0328"},
+	}
+	render := func(t *testing.T, includeMark bool, glyphName string) ([]byte, Point) {
 		t.Helper()
 		surface, err := raster.NewSurface(64, 40)
 		if err != nil {
@@ -7333,7 +7351,7 @@ func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
 			t.Fatal(err)
 		}
 		encoding := font.Encoding
-		encoding['X'] = "uni0301"
+		encoding['X'] = glyphName
 		if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
 			t.Fatal(err)
 		}
@@ -7353,12 +7371,16 @@ func TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph(t *testing.T) {
 		}
 		return append([]byte(nil), surface.RGBA().Pix...), position
 	}
-	controlPixels, controlPosition := render(t, false)
-	pixels, position := render(t, true)
-	if bytes.Equal(pixels, controlPixels) {
-		t.Fatal("leading acute produced no visible raster ink")
-	}
-	if math.Abs(position.X-controlPosition.X) > 1e-9 || math.Abs(position.Y-controlPosition.Y) > 1e-9 {
-		t.Fatalf("leading combining mark changed text position: got %+v, want %+v", position, controlPosition)
+	controlPixels, controlPosition := render(t, false, "")
+	for _, mark := range marks {
+		t.Run(mark.name, func(t *testing.T) {
+			pixels, position := render(t, true, mark.glyph)
+			if bytes.Equal(pixels, controlPixels) {
+				t.Fatalf("leading %s produced no visible raster ink", mark.name)
+			}
+			if math.Abs(position.X-controlPosition.X) > 1e-9 || math.Abs(position.Y-controlPosition.Y) > 1e-9 {
+				t.Fatalf("leading %s changed text position: got %+v, want %+v", mark.name, position, controlPosition)
+			}
+		})
 	}
 }
