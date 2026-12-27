@@ -18238,3 +18238,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - The user subsequently reported that `go test ./... -json -timeout=300s` passed with Increment 4823 present on main.
 - Focused test execution, gofmt, and go vet were not independently performed in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4825: validate balanced PDF containers
+
+- Added a per-object delimiter stack to indirect-reference scanning. Arrays and dictionaries must close in matching LIFO order; unmatched closing delimiters and unclosed containers now fail validation.
+- Added four malformed-object regressions covering unterminated arrays, stray array closers, unterminated nested dictionaries, and stray dictionary closers.
+- User reported the complete Go test suite passed on the starting HEAD (Increment 4824). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
