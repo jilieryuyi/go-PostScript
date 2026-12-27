@@ -11323,6 +11323,17 @@ func TestPDFContentTokensRejectMalformedInlineImageStrings(t *testing.T) {
 	}
 }
 
+func TestPDFContentTokensRejectTruncatedInlineImagePayload(t *testing.T) {
+	content := []byte("BI /W 1 /H 1 ID\npayload without an EI marker")
+	got, err := pdfContentTokensContext(context.Background(), content)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("truncated inline image exposed tokens: %#v", got)
+	}
+}
+
 func TestPDFContentTokensUnterminatedInlineImageFailsClosed(t *testing.T) {
 	content := "BI /W 1 /H 1 ID\n/Hidden Do /Im1 Do"
 	if got := pdfContentTokens([]byte(content)); len(got) != 0 {
