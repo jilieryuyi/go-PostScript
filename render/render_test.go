@@ -30891,11 +30891,11 @@ func TestRenderSVGZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.
 	}
 
 	sources := map[string][]byte{
-		"with-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 80 30\\n" +
-			"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop\\n" +
-			"12 scalefont setfont 5 15 moveto (ACB) show\\n%%EOF\\n"),
-		"without-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 80 30\\n" +
-			"/Helvetica findfont 12 scalefont setfont\\n5 15 moveto (AB) show\\n%%EOF\\n"),
+		"with-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 80 30\n" +
+			"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop\n" +
+			"12 scalefont setfont 5 15 moveto (ACB) show\n%%EOF\n"),
+		"without-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 80 30\n" +
+			"/Helvetica findfont 12 scalefont setfont\n5 15 moveto (AB) show\n%%EOF\n"),
 	}
 
 	rasterize := func(name string, source []byte) image.Image {
@@ -30912,7 +30912,7 @@ func TestRenderSVGZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.
 		pngPath := filepath.Join(directory, name+".png")
 		command := exec.Command(rsvgConvert, "--output", pngPath, svgPath)
 		if output, err := command.CombinedOutput(); err != nil {
-			t.Fatalf("rsvg-convert %s: %v\\n%s", name, err, output)
+			t.Fatalf("rsvg-convert %s: %v\n%s", name, err, output)
 		}
 		file, err := os.Open(pngPath)
 		if err != nil {
