@@ -1,3 +1,17 @@
+## Increment 4792 — add callback-based streaming PNG/JPEG page conversion (2026-12-27)
+
+- [x] Add `RenderPNGPageSelectionEach` and `RenderJPEGPageSelectionEach` APIs that encode one selected page and deliver it immediately through a callback in document order.
+- [x] Add `RenderPNGPagesEach` and `RenderJPEGPagesEach` convenience APIs for all-page conversion.
+- [x] Keep only the current page's encoded byte slice in the renderer; avoid the all-pages encoded-result map used by the collecting APIs.
+- [x] Stop rendering when the callback returns an error or cancels the supplied context; check cancellation between encoding and callback delivery.
+- [x] Document callback byte-slice lifetime and advise callers to copy only when retaining output.
+- [x] Add a focused table-driven cancellation regression for PNG and JPEG page callbacks, checking format signatures and that only page zero is delivered.
+- [ ] Run `gofmt -w render/selection.go render/context_cancel_test.go`.
+- [ ] Run focused streaming-page tests and `go test ./... -json -timeout=300s` on this exact HEAD.
+- [ ] Run `go vet ./...`.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / VALIDATION PENDING.** User reports the full test suite passed before this increment; that result is not claimed as validation of the new streaming APIs.
+- **Rationale:** Existing `RenderPNGPages` and `RenderJPEGPages` return `[][]byte` and intentionally retain every encoded page. The new callback APIs provide a bounded-memory alternative for callers that write or upload each page immediately, without changing the existing collecting API contract.
+
 ## Increment 4791 — stop multi-page interpretation when cancellation occurs between pages (2026-12-27)
 
 - [x] Add a deterministic two-page PostScript fixture with distinct page paint operations.
