@@ -28102,10 +28102,8 @@ func TestWriteSVGPNGDataURIPropagatesFinalBase64FlushErrors(t *testing.T) {
 
 	wantErr := errors.New("injected SVG PNG final base64 flush failure")
 	const prefix = `href="data:image/png;base64,`
-	writer := &svgPNGFailAfterWriter{
-		remaining: len(prefix) + base64.StdEncoding.EncodedLen(encodedPNG.Len()) - finalBase64Bytes,
-		err:       wantErr,
-	}
+	wantOutputBytes := len(prefix) + base64.StdEncoding.EncodedLen(encodedPNG.Len()) - finalBase64Bytes
+	writer := &svgPNGFailAfterWriter{remaining: wantOutputBytes, err: wantErr}
 	err := writeSVGPNGDataURI(writer, pixels)
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("writeSVGPNGDataURI() error = %v; want final base64 flush error", err)
@@ -28113,8 +28111,9 @@ func TestWriteSVGPNGDataURIPropagatesFinalBase64FlushErrors(t *testing.T) {
 	if !strings.HasPrefix(writer.output.String(), prefix) {
 		t.Fatalf("partial SVG PNG output does not contain data URI prefix: %q", writer.output.String())
 	}
-	if writer.output.Len() != writer.remaining+len(prefix) {
-		t.Fatalf("partial SVG PNG output length = %d; want %d", writer.output.Len(), writer.remaining+len(prefix))
+	if writer.output.Len() != wantOutputBytes || writer.remaining != 0 {
+		t.Fatalf("partial SVG PNG output length/remaining = %d/%d; want %d/0",
+			writer.output.Len(), writer.remaining, wantOutputBytes)
 	}
 	if strings.HasSuffix(writer.output.String(), `"`) {
 		t.Fatal("failed final base64 flush unexpectedly appended the closing quote")
