@@ -604,3 +604,5 @@ Unicode text extraction now includes the Adobe `Omicron` and `omicron` glyph nam
 Greek glyph-name Unicode extraction now covers the remaining common uppercase Greek letters and Adobe Greek variant names, with end-to-end SVG/PDF text regressions.
 
 Glyph-name Unicode extraction additionally covers common mathematical operators and set-relation symbols, with SVG/PDF end-to-end regressions.
+
+Glyph-name decoding also covers logical operators, quantifiers, and directional arrow symbols, with cross-format SVG/PDF regression coverage.
