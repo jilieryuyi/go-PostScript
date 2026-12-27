@@ -174,7 +174,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 			content: content, fonts: fonts, images: images,
 			width: pageBounds.Width(), height: pageBounds.Height(),
 		}
-		imageSamples.sharePage(&page)
+		if err := imageSamples.sharePageContext(options.Context, &page); err != nil { return info, err }
 		pagesByIndex[pageIndex] = page
 		return nil
 	}
@@ -214,7 +214,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 				content: content, fonts: fonts, images: images,
 				width: pageBounds.Width(), height: pageBounds.Height(),
 			}
-			imageSamples.sharePage(&page)
+			if err := imageSamples.sharePageContext(options.Context, &page); err != nil { return info, err }
 			pagesByIndex[finalIndex] = page
 		}
 	}
