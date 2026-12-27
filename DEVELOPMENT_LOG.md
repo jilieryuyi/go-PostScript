@@ -18232,3 +18232,9 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the shared indirect-reference scanner's hexadecimal-string branch to accept only hexadecimal digits and PDF whitespace, reject nested opening angle brackets, and require a closing delimiter.
 - Added malformed-object regressions for a non-hex digit and a nested hex-string opener. These cases live in an ordinary indirect object and exercise the global reference scan rather than the page-resource dictionary extractor.
 - The user reported `go test ./... -json -timeout=300s` passed on the starting HEAD. Validation of this increment remains pending; no local Go test or formatting result is claimed.
+
+
+## Increment 4823 validation update
+
+- The user subsequently reported that `go test ./... -json -timeout=300s` passed with Increment 4823 present on main.
+- Focused test execution, gofmt, and go vet were not independently performed in the GitHub editing environment.
