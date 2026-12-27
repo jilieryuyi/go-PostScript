@@ -1,3 +1,10 @@
+## Increment 4981 — verify CLI pixel budgets across all output formats
+
+- [x] Expand the CLI pixel-budget integration regression from PNG-only to PNG, JPEG, SVG, and PDF.
+- [x] For every backend, assert an undersized 20×20 output budget returns a pixel-limit error and creates no output file.
+- [ ] Run focused CLI tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: CROSS-BACKEND REGRESSION COMMITTED / EXECUTION PENDING.** No Go toolchain is available through the GitHub editing connector.
+
 ## Increment 4980 — expose raster pixel budgets in the CLI
 
 - [x] Add `-max-pixels` and pass the configured positive limit through to the shared render options for PNG, JPEG, SVG, and PDF execution.
