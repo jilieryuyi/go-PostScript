@@ -8475,3 +8475,90 @@ func TestRecordedOperationsRetainClipGeometryAfterLiveStateMutation(t *testing.T
 	assertOriginal("image", state.ImageOperations()[0].ClipPaths)
 }
 
+func TestMixedPaintOperationSequenceSurvivesResetAndAccessorReads(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Courier", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+
+	paintVector := func(y float64) {
+		t.Helper()
+		if err := state.MoveTo(1, y); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.LineTo(6, y); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.Stroke(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	paintVector(1) // sequence 0
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	} // sequence 1
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x80}); err != nil {
+		t.Fatal(err)
+	} // sequence 2
+	paintVector(3) // sequence 3
+
+	assertSequence := func(phase string, wantPaint, wantText, wantImage []uint64) {
+		t.Helper()
+		paints, texts, images := state.Operations(), state.TextOperations(), state.ImageOperations()
+		gotPaint := make([]uint64, len(paints))
+		for i := range paints {
+			gotPaint[i] = paints[i].Sequence
+		}
+		gotText := make([]uint64, len(texts))
+		for i := range texts {
+			gotText[i] = texts[i].Sequence
+		}
+		gotImage := make([]uint64, len(images))
+		for i := range images {
+			gotImage[i] = images[i].Sequence
+		}
+		if !reflect.DeepEqual(gotPaint, wantPaint) || !reflect.DeepEqual(gotText, wantText) || !reflect.DeepEqual(gotImage, wantImage) {
+			t.Fatalf("%s operation sequences = vector %v, text %v, image %v; want %v, %v, %v",
+				phase, gotPaint, gotText, gotImage, wantPaint, wantText, wantImage)
+		}
+	}
+	assertSequence("before reset", []uint64{0, 3}, []uint64{1}, []uint64{2})
+
+	// Reading each accessor repeatedly must not consume or renumber operations.
+	_ = state.ImageOperations()
+	_ = state.Operations()
+	_ = state.TextOperations()
+	assertSequence("after accessor reads", []uint64{0, 3}, []uint64{1}, []uint64{2})
+
+	state.ResetPaintOperations()
+	if len(state.Operations()) != 0 || len(state.TextOperations()) != 0 || len(state.ImageOperations()) != 0 {
+		t.Fatal("reset did not clear every operation collection")
+	}
+
+	paintVector(4) // sequence 4; reset must not rewind the global counter
+	if err := state.MoveTo(1, 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("B")); err != nil {
+		t.Fatal(err)
+	} // sequence 5
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0x40}); err != nil {
+		t.Fatal(err)
+	} // sequence 6
+	assertSequence("after reset", []uint64{4}, []uint64{5}, []uint64{6})
+}
+
