@@ -19287,4 +19287,10 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 5105 — cover RGB-only alpha conversion boundaries
 
 - Added a non-zero-origin RGBA fixture covering alpha values 0, 1, 2, 3, 127, 128, 129, 254, and 255. The expected RGB plane is generated with Go's `color.NRGBAModel.Convert`, exercising zero-alpha handling, low-alpha unpremultiplication, values around the half-alpha boundary, near-opaque conversion, and fully opaque samples.
-- The user reported the full `go test ./... -json -timeout=300s` suite passing after Increment 5104. The new boundary regression has not yet been run on its exact revision.
+- The user reported the full `go test ./... -json -timeout=300s` suite passing after Increment 5104. The user subsequently reported the full `go test ./... -json -timeout=300s` suite passing, which covers the boundary regression.
+
+
+## Increment 5106 — report serialized PDF size in soft-mask benchmark
+
+- Extended `BenchmarkBuildRasterPagesPDFSoftMaskReuse` to report the final serialized document size as `PDF-B/op` for both shared-alpha and distinct-alpha cases. Existing `ReportAllocs` and `SetBytes` remain, so a benchmark run will report allocation cost, input throughput, and actual PDF output size together.
+- Benchmark measurements and full-suite validation on this exact revision remain pending; no performance numbers are inferred or fabricated.
