@@ -1,10 +1,17 @@
+## Increment 5046 — exhaustively verify PDF alpha conversion parity
+
+- [x] Add an exhaustive regression over all 256 channel values and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
+- [x] Cover zero-alpha, opaque, valid premultiplied, and out-of-range channel/alpha combinations in one deterministic 65,536-case test.
+- [ ] Run the focused exhaustive test and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: EXHAUSTIVE REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding implementation revision was reported by the user to pass the full test suite; this newly added test has not yet been run.
+
 ## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
 
 - [x] Recheck current `main`: the shared PDF helper uses the Go NRGBA 16-bit truncation formula in all raster and vector encoding paths.
 - [x] Compare the current helper against `color.NRGBAModel.Convert` with a standalone Go check for the exact failing sample families; outputs agree with the checked-in expectations, while the reported outputs match the superseded nearest-rounding implementation.
 - [x] Extend the table-driven helper regression to compare each result directly with `color.NRGBAModel.Convert`, not only a duplicated numeric expectation.
-- [ ] Confirm the user's test workspace is at or beyond commit `daea2beb621822ddc70c81c2f1976b869e03a6cf`, then run the focused and full test suites.
-- **Status: REGRESSION GUARD COMMITTED / REPORTED FAILURE REQUIRES REVISION-SYNC VERIFICATION.** The repository cannot be cloned in this execution environment and GitHub Actions has no run attached to the current main commit; no repository test pass is claimed.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after synchronizing the corrected PDF alpha conversion to the test workspace.
+- **Status: REGRESSION FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5044 — restore Go NRGBA-compatible PDF sample quantization
 
