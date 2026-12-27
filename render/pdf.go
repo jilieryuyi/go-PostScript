@@ -283,12 +283,11 @@ type pdfFontResourceShareKey struct {
 type pdfSharedFontIndexEntry struct {
 	object          int
 	toUnicodeObject int
-	toUnicode       []byte
 }
 
 type pdfToUnicodeReference struct {
-	object  int
-	payload []byte
+	object     int
+	fontObject int
 }
 
 type pdfSoftMaskReference struct {
@@ -4375,7 +4374,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				}
 				// Keep digest bucketing collision-safe: equal hashes are only a
 				// lookup accelerator, never proof that CMap payloads are equal.
-				equal, compareErr := pdfResourceBytesEqualContext(ctx, candidate.toUnicode, font.ToUnicode)
+				equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.object].ToUnicode, font.ToUnicode)
 				if compareErr != nil {
 					return nil, fmt.Errorf("render: compare shared PDF font ToUnicode maps: %w", compareErr)
 				}
@@ -4409,7 +4408,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							return nil, err
 						}
 					}
-					equal, compareErr := pdfResourceBytesEqualContext(ctx, candidate.payload, font.ToUnicode)
+					equal, compareErr := pdfResourceBytesEqualContext(ctx, fontObjects[candidate.fontObject].ToUnicode, font.ToUnicode)
 					if compareErr != nil {
 						return nil, fmt.Errorf("render: compare shared PDF ToUnicode CMaps: %w", compareErr)
 					}
@@ -4423,7 +4422,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 					font.ToUnicodeObjectNumber = nextObject
 					nextObject++
 					sharedToUnicode[digest] = append(sharedToUnicode[digest], pdfToUnicodeReference{
-						object: font.ToUnicodeObjectNumber, payload: font.ToUnicode,
+						object: font.ToUnicodeObjectNumber, fontObject: fontObject,
 					})
 				}
 			}
@@ -4437,7 +4436,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				serializationKey: key, toUnicodeDigest: digest, toUnicode: font.ToUnicode,
 			}
 			sharedFonts[shareKey] = append(sharedFonts[shareKey], pdfSharedFontIndexEntry{
-				object: fontRef.object, toUnicodeObject: fontRef.toUnicodeObject, toUnicode: font.ToUnicode,
+				object: fontRef.object, toUnicodeObject: fontRef.toUnicodeObject,
 			})
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
