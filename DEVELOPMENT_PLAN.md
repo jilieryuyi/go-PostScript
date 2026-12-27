@@ -6,12 +6,20 @@
 - **Status: VERIFIED (owner-reported full-suite run).**
 
 
+## Increment 5106 — report serialized PDF size in soft-mask benchmark
+
+- [x] Extend the shared-versus-distinct SoftMask benchmark with a `PDF-B/op` metric for the serialized document size.
+- [x] Preserve allocation reporting and raw input-pixel throughput so the benchmark exposes output size, memory cost, and processed data rate together.
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record both cases.
+- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK ENHANCED / MEASUREMENTS AND EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5105 — cover RGB-only alpha conversion boundaries
 
 - [x] Add a compact table-like pixel fixture covering alpha values 0, 1, 2, 3, 127, 128, 129, 254, and 255.
 - [x] Compare the complete RGB-only output against Go's `color.NRGBAModel.Convert` for a non-zero-origin image.
-- [ ] Run the focused boundary regression and full `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: TEST IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression was added.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5103 — correct RGB-only unpremultiplication fixture
 
