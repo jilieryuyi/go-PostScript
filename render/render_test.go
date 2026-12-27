@@ -29704,3 +29704,45 @@ func TestRenderUnicodeGlyphSequencesAgreeAcrossSVGAndPDF(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPDFToUnicodeCMapSequencesCoversEntireByteCodeSpace(t *testing.T) {
+	forward := make(map[byte][]rune, 256)
+	reverse := make(map[byte][]rune, 256)
+	for code := 0; code < 256; code++ {
+		value := []rune{rune(0x100 + code)}
+		if code == 0x80 {
+			value = []rune{0x1F642}
+		}
+		forward[byte(code)] = value
+	}
+	for code := 255; code >= 0; code-- {
+		reverse[byte(code)] = append([]rune(nil), forward[byte(code)]...)
+	}
+
+	got := string(pdfToUnicodeCMapSequences(forward))
+	if reverseGot := string(pdfToUnicodeCMapSequences(reverse)); got != reverseGot {
+		t.Fatal("CMap output depends on Go map insertion order")
+	}
+	for _, expected := range []string{
+		"100 beginbfchar\n",
+		"56 beginbfchar\n",
+		"<00> <0100>\n",
+		"<80> <D83DDE42>\n",
+		"<FF> <01FF>\n",
+	} {
+		if !strings.Contains(got, expected) {
+			t.Errorf("CMap is missing expected full-byte-range entry %q", expected)
+		}
+	}
+	if count := strings.Count(got, "beginbfchar\n"); count != 3 {
+		t.Fatalf("beginbfchar sections = %d, want 3 for 256 byte codes", count)
+	}
+	if count := strings.Count(got, "> <"); count != 257 {
+		t.Fatalf("source/destination pairs = %d, want 257 including one codespace pair and 256 mappings", count)
+	}
+	if strings.Index(got, "<00> <0100>\n") > strings.Index(got, "<01> <0101>\n") ||
+		strings.Index(got, "<FE> <01FE>\n") > strings.Index(got, "<FF> <01FF>\n") {
+		t.Fatal("CMap byte codes are not emitted in ascending order at range boundaries")
+	}
+}
