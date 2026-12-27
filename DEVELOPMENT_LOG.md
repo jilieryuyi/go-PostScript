@@ -18772,3 +18772,10 @@ The initial inventory note overstated the object package production-file count. 
 - Both cases exercise a real PostScript Helvetica Encoding override and assert SVG text plus PDF Differences/ToUnicode output.
 - This is test-only coverage in the existing integration test file; no production code changed.
 - The user subsequently reported `go test ./... -json -timeout=300s` passed with both uppercase and lowercase cases present. This is user-reported full-suite validation; `go vet ./...` remains unreported.
+
+## 2026-12-27 — Increment 4954: additional zero-advance combining marks
+
+- Added `TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF` for `uni0308` (diaeresis) and `uni0327` (cedilla).
+- Each case verifies SVG Unicode text and origins for A/mark/B, and PDF Encoding Differences, ToUnicode mapping, and text matrices.
+- Test-only change in the existing render integration file; no production code changed.
+- Validation of this exact commit is pending. The user-reported full-suite pass was received before this addition.
