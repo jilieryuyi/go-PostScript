@@ -10542,8 +10542,8 @@ func TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters(t *testing.T) {
 	}{
 		{
 			name:    "nested dictionary and array",
-			content: "[ << /Items [1 2] /Label (text ] >> >> ] /Im1 Do",
-			wantEnd: len("[ << /Items [1 2] /Label (text ] >> >> ]"),
+			content: "[ << /Items [1 2] /Label (text ]) >> ] /Im1 Do",
+			wantEnd: len("[ << /Items [1 2] /Label (text ]) >> ]"),
 		},
 		{
 			name:    "array closer inside dictionary",
