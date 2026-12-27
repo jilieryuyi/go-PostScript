@@ -902,8 +902,8 @@
 - [x] Exercise PNG, JPEG, SVG, and PDF through their public conversion entry points in one focused regression.
 - [x] Decode PNG/JPEG output and assert that a sample at the enlarged source-pixel boundary contains both red and blue contributions, checking actual raster interpolation rather than encoded-file existence alone.
 - [x] Assert SVG image-rendering intent and PDF image XObject `/Interpolate true` metadata for the same source document.
-- [ ] Run `gofmt -w render/render_test.go`, the focused regression, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: CROSS-BACKEND REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing session can commit source but cannot execute Go commands; no test pass is claimed for this increment.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** This records the reported run, not an independently reproduced result in the GitHub editing session.
 - **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
 
 
@@ -921,8 +921,8 @@
 - [x] Add an EPS integration regression for a DeviceGray ImageType 1 image backed by a PostScript string, with interpolation enabled and a non-unit scale plus translation.
 - [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
 - [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
-- [ ] Run `gofmt -w render/render_test.go`, the focused image interpolation tests, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: REGRESSION TESTS COMMITTED / VALIDATION PENDING.** The available GitHub editing interface does not execute Go commands; no formatting or test pass is claimed for this increment.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
 - **Scope:** Covers grayscale string-backed raster interpolation and the default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
 
 
@@ -939,6 +939,23 @@
 - [x] Add a two-page PostScript integration document that paints identical DeviceGray ImageType 1 samples on each page with different explicit Interpolate flags.
 - [x] Render through the public PDF conversion API and assert both pages remain in the page tree.
 - [x] Assert that both image XObjects are retained and exactly one carries the /Interpolate true entry, guarding against cross-page resource deduplication that discards interpolation semantics.
-- [ ] Run `gofmt -w render/render_test.go`, the focused interpolation regressions, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: MULTI-PAGE REGRESSION COMMITTED / VALIDATION PENDING.** No local Go execution is available through the current GitHub editing interface; no test pass is claimed.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after this regression landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
 - **Scope:** Covers page-local PDF image resources when otherwise identical image samples have different interpolation flags. Rotated/sheared placement and independent-renderer comparison remain outstanding.
+
+## Increment 5083 — rotated EPS raster image placement
+
+- [x] Add a 2×2 RGB EPS image with four distinct source samples and render it through the public PNG conversion API.
+- [x] Render the same image with and without a 90-degree PostScript graphics-state rotation and compare decoded raster samples.
+- [x] Assert that rotation preserves the complete source color histogram while changing pixel placement, detecting clipped samples, unexpected resampling, or ignored CTM rotation.
+- [ ] Run `gofmt -w render/render_test.go`, the focused rotated-image regression, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** The owner-reported full-suite pass applies to the preceding interpolation regressions, not this newly added rotated-image test.
+- **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
+
+## Next priority — Increment 5084: shear and non-square rotated image placement
+
+- Add a non-square RGB image fixture and verify 90-degree rotation swaps the expected page extents without clipping.
+- Add a shear-transform fixture and check decoded raster coverage and stable source-sample preservation.
+- Extend vector-backend checks to SVG transform/image placement and PDF image transformation matrices.
+- Run focused and full Go tests on the exact revision.
+- **Status: TODO.**
