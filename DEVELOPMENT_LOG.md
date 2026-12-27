@@ -18181,3 +18181,10 @@ The initial inventory note overstated the object package production-file count. 
 - The test mutation produced /Custom << /Resources << /Font << /Decoy 99 0 R >> >> /Resources ...; the two closing dictionary tokens closed /Font and the nested /Resources, but not /Custom.
 - Added the missing third >> before the actual page-level /Resources dictionary. This restores the intended valid structure and continues testing that a nested decoy cannot shadow a top-level resource dictionary.
 - Production code was intentionally left unchanged because its top-level key count was correct for the malformed fixture. Validation pending; no test pass is claimed.
+
+
+## 2026-12-27 — Increment 4818: reject stray PDF dictionary closers
+
+- Hardened `extractPDFDictionary` so a lone `>` is an invalid delimiter instead of being skipped. The valid dictionary terminator remains the paired `>>` token, with nested dictionary depth handled as before.
+- Added a `TestValidatePDFResourceObjectTypes` regression that inserts a stray single `>` inside the page's `/Resources` dictionary and requires validation to fail.
+- No Go commands were executed in the GitHub editing environment; focused and full-suite validation remain pending.
