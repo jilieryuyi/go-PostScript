@@ -1,3 +1,12 @@
+## Increment 4930 — validate inline-image ID separators
+
+- [x] Record the user's full-suite pass report for parent revision `9ef84dd50e31da2bbd14854d2b4918eb08d31e45` (2026-12-27); this is a baseline only.
+- [x] Reject a top-level inline-image `ID` operator when its mandatory following PDF whitespace separator is absent, including EOF and delimiter-adjacent cases.
+- [x] Add table-driven regressions for missing-at-EOF, slash-delimiter, and composite-delimiter separators; assert malformed input returns `ErrInvalidOptions` and exposes no tokens.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.**
+- **Rationale:** PDF inline-image `ID` requires a whitespace separator before image bytes. Previously, a token-like `ID` followed by EOF or a delimiter could be silently treated as an opaque successful skip. The parser now reports malformed syntax explicitly.
+
 ## Increment 4929 — reject truncated inline-image payloads
 
 - [x] Record the user's full-suite pass report for parent revision `5b27951959d48010f1bf2c8a43e86d57bd92a69b` (2026-12-27); this is a baseline only.
