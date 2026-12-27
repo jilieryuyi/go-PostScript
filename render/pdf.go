@@ -1472,7 +1472,48 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
 			(end == len(body) || isPDFDelimiter(body[end]))
 	}
+	// isPDFLiteralStringPosition rejects candidate names embedded in PDF
+	// literal strings before the general syntax-position scan. Keeping this
+	// check explicit prevents string payload text from being mistaken for
+	// structural dictionary tokens when a candidate occurs after nested
+	// parentheses or escaped delimiters.
+	isPDFLiteralStringPosition := func(body []byte, target int) bool {
+		if target < 0 || target >= len(body) {
+			return false
+		}
+		depth := 0
+		for index := 0; index <= target; index++ {
+			if depth > 0 {
+				switch body[index] {
+				case '\\\\':
+					if index+1 <= target {
+						index++
+						if body[index] == '\\r' && index+1 <= target && body[index+1] == '\\n' {
+							index++
+						}
+					}
+				case '(':
+					depth++
+				case ')':
+					depth--
+				}
+				continue
+			}
+			switch body[index] {
+			case '%':
+				for index+1 <= target && index+1 < len(body) && body[index+1] != '\\n' && body[index+1] != '\\r' {
+					index++
+				}
+			case '(':
+				depth = 1
+			}
+		}
+		return depth > 0
+	}
 	isPDFSyntaxPosition := func(body []byte, target int) bool {
+		if isPDFLiteralStringPosition(body, target) {
+			return false
+		}
 		if target < 0 || target >= len(body) {
 			return false
 		}
