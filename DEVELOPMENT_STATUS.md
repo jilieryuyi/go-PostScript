@@ -1,3 +1,11 @@
+## Increment 5115 — PostScript currentcmykcolor
+
+- Added normalized RGB-to-CMYK extraction from the current fill color, with a canonical `(0,0,0,1)` result for black.
+- Registered `currentcmykcolor`; it pushes four real operands in cyan/magenta/yellow/black order.
+- Added graphics and interpreter source tests for primary colors, white, black, gray, and stack order/depth.
+- **Validation:** this increment's tests have not yet been run; the latest owner-reported full-suite pass predates this code.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5114 — PostScript currentrgbcolor and currentgray
 
 - Added current-fill RGB extraction and weighted gray conversion using the PostScript 0.3/0.59/0.11 coefficients.
