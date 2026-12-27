@@ -5683,3 +5683,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Checks Unicode text order and the expected per-glyph origins under character and per-character spacing.
 - Test-only change; production behavior unchanged.
 - **Validation update:** The user reports the full `go test ./... -json -timeout=300s` suite passed after this increment was committed. `go vet ./...` and gofmt remain pending.
+
+## Increment 4956 — raster combining-mark visibility
+
+- Added pixel-level raster backend coverage for three Unicode combining marks.
+- Confirms the output surface remains the same size and the combining glyph changes rendered RGBA pixels relative to the unmarked control.
+- Test-only change; production behavior unchanged.
+- **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment.
