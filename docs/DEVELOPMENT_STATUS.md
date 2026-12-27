@@ -1,3 +1,12 @@
+## Increment 4954 — Omicron Adobe glyph-name Unicode mapping (2026-12-27)
+
+- [x] Add the missing Adobe glyph-name mapping `Omicron` → U+039F GREEK CAPITAL LETTER OMICRON.
+- [x] Add the missing Adobe glyph-name mapping `omicron` → U+03BF GREEK SMALL LETTER OMICRON.
+- [x] Extend graphics glyph-name Unicode regression cases for both mappings.
+- [x] Add an end-to-end PostScript regression verifying SVG text and PDF Encoding Differences/ToUnicode CMap preserve both Omicron characters.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent main revision passes `go test ./... -json -timeout=300s`; this increment has not yet been executed in a Go environment.
+- **Compatibility note:** Existing `Delta` → U+2206 and `Omega` → U+2126 mappings remain unchanged; this increment does not reinterpret established symbol glyph names.
 ## Increment 4953 — uppercase Greek SVG/PDF Unicode integration regressions (2026-12-27)
 
 - [x] Add an end-to-end PS fixture that assigns the 11 built-in uppercase Greek glyph names to a custom font encoding and emits one text run.
