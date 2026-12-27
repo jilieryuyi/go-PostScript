@@ -13577,3 +13577,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Rationale:** The existing single-glyph checks establish the intentional AFM-only behavior for representative Zapf glyphs. This test extends the invariant to the entire built-in encoding, catching accidental fallback painting, lost glyph identity, or accumulated advance drift.
 - **Rasterization decision:** Do not fabricate Dingbats from generic Unicode question-mark bitmaps or add hand-drawn approximations as if they were the source font. The compact 5x7 backend currently lacks the ZapfDingbats outlines; faithful raster support needs an actual glyph-outline source and a bounded rasterization integration. Keep vector/PDF text and AFM metrics intact until that path is implemented.
 - **Next priority:** Investigate a real, license-compatible outline source for the built-in ZapfDingbats face and the smallest deterministic integration that can rasterize its glyphs without introducing platform-dependent system-font lookup. If no suitable source is available in-repository, continue with another independently verifiable conversion-fidelity issue rather than faking glyph artwork.
+
+
+## Increment 4972 — align ZapfDingbats Differences assertions with PDF base encoding (2026-12-28)
+
+- [x] Reproduce the reported failure against the current source: code `0x20` maps to `space`, which is already the glyph name at that code in `StandardEncoding`.
+- [x] Correct the complete-encoding PDF regression so it requires a `/Differences` glyph name only when the ZapfDingbats name differs from the declared `/BaseEncoding /StandardEncoding`.
+- [x] Continue checking the ToUnicode mapping for every defined ZapfDingbats code, including code `0x20`; the omission applies only to redundant Differences entries.
+- [ ] Run `gofmt`, the focused vector round-trip regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST EXPECTATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The reported failure was an incorrect test assumption, not evidence that PDF serialization lost the `space` glyph: `pdfDifferences` intentionally omits entries equal to StandardEncoding.
+- **Next priority:** After this regression passes, continue with the license-compatible real-outline investigation for ZapfDingbats rasterization; preserve AFM advances and vector font identity, and do not substitute generic placeholder glyphs.
