@@ -1,3 +1,11 @@
+## Increment 5005 — remove duplicate PDF reference-validation test declaration
+
+- [x] Confirm the package had two declarations of `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`, causing a compile-time redeclaration error.
+- [x] Keep the more comprehensive test in `render/render_test.go`, which also asserts the expected `ErrInvalidOptions` result and exercises mismatched object-number/index cases.
+- [x] Remove only the duplicate declaration from `render/pdf_selection_test_helpers_test.go`; retain the adjacent extent helper tests and shared test helpers.
+- [ ] Run gofmt, the focused PDF object-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DUPLICATE TEST DECLARATION REMOVED / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
 ## Increment 5004 — validate xref integrity for shared CMap objects
 
 - [x] Extend the cross-font identical-ToUnicode integration test to parse the emitted classic xref table.
