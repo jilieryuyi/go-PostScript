@@ -32693,3 +32693,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF image validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub file editing does not provide a Go runtime; formatting and test execution are not claimed.
 - **Rationale:** PDF resource preparation already observes cancellation between pages, but a page containing a very large image-resource list could spend time validating dimensions, names, and sample lengths without checking the caller context.
+
+## Increment 4893 — correct mixed-clip grestore pixel expectation
+
+- [x] Trace the failing raster assertion against the EPS paint sequence: the temporary red fill is followed by a blue fill after `grestore`.
+- [x] Correct the overlapping sample at (5,5) to expect the final blue paint, while retaining the outside-temporary-clip, even-odd-hole, and exterior samples.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSGRestoreRestoresMixedClipRulesAcrossBackends -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST EXPECTATION FIX COMMITTED / VALIDATION PENDING.** The assertion follows the source paint order; Go tooling has not been executed in this environment.
+- **Rationale:** The original expected red at (5,5), but that pixel is painted red inside the saved clip and then repainted blue by the subsequent full-page fill constrained by the restored outer even-odd clip. The final composited pixel must therefore be blue.
