@@ -327,6 +327,42 @@ func rasterSpecialGlyphMask(glyphName string) [7]byte {
 		return [7]byte{0, 0, 0b11111, 0b01010, 0b01010, 0b01010, 0b01001}
 	case "sigma":
 		return [7]byte{0, 0, 0b11111, 0b10000, 0b01110, 0b00001, 0b11110}
+	case "gamma":
+		return [7]byte{0b00111, 0b01000, 0b01000, 0b01110, 0b01000, 0b01000, 0b00111}
+	case "delta":
+		return [7]byte{0b00001, 0b00010, 0b00100, 0b01010, 0b10001, 0b11111, 0b00000}
+	case "epsilon":
+		return [7]byte{0b01110, 0b10000, 0b11110, 0b10000, 0b10000, 0b01110, 0b00000}
+	case "zeta":
+		return [7]byte{0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111}
+	case "eta":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b11111, 0b10001, 0b10001, 0b10001}
+	case "theta":
+		return [7]byte{0b01110, 0b10001, 0b10101, 0b11111, 0b10101, 0b10001, 0b01110}
+	case "iota":
+		return [7]byte{0b00100, 0b00000, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}
+	case "kappa":
+		return [7]byte{0b10001, 0b10010, 0b10100, 0b11000, 0b10100, 0b10010, 0b10001}
+	case "lambda":
+		return [7]byte{0b00010, 0b00100, 0b00100, 0b01010, 0b01010, 0b10001, 0b10001}
+	case "nu":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b01010, 0b00100, 0b00100}
+	case "xi":
+		return [7]byte{0b01110, 0b00001, 0b01110, 0b00001, 0b01110, 0b10000, 0b01111}
+	case "rho":
+		return [7]byte{0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000}
+	case "tau":
+		return [7]byte{0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100}
+	case "upsilon":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100}
+	case "phi":
+		return [7]byte{0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100}
+	case "chi":
+		return [7]byte{0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b01010, 0b10001}
+	case "psi":
+		return [7]byte{0b10101, 0b10101, 0b10101, 0b01110, 0b00100, 0b00100, 0b00100}
+	case "omega":
+		return [7]byte{0b10001, 0b10001, 0b10001, 0b10101, 0b10101, 0b11111, 0b00000}
 	case "periodcentered":
 		return [7]byte{0, 0, 0b00100, 0, 0, 0, 0}
 	case "guilsinglleft":
