@@ -1,3 +1,10 @@
+## Increment 5120 — gsave/grestore fill and stroke restoration (2026-12-28)
+
+- Extended the existing end-to-end EPS regression so the temporary blue paint is exercised as both a fill and a stroke, followed by red fill and stroke after `grestore`.
+- Added independent checks for all four paint cases in PNG raster samples, SVG `fill`/`stroke` attributes, and PDF `rg`/`RG` operators.
+- **Validation:** source and test were committed; Go execution, `gofmt`, and `go vet` have not been run in this GitHub editing session.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5119 — gsave/grestore fill-color restoration across backends
 
 - Added an end-to-end EPS regression for temporary color changes inside a saved graphics state, checking PNG pixels plus SVG/PDF colors after restoration.
