@@ -12129,7 +12129,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}
 	mutateFontDictionary := func(replacement string) ([]byte, []int) {
 		t.Helper()
-		original := []byte("<< /Type /Font /Subtype")
+		original := []byte("<< /Encoding /StandardEncoding /Type /Font /Subtype")
 		mutationIndex := bytes.Index(output.Bytes(), original)
 		if mutationIndex < 0 {
 			t.Fatal("font dictionary mutation target not found")
@@ -12147,11 +12147,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated, updatedOffsets
 	}
-	fontTypeInLiteralString, fontTypeInLiteralStringOffsets := mutateFontDictionary("<< /Note (/Type /Font) /Type /Pages /Subtype")
+	fontTypeInLiteralString, fontTypeInLiteralStringOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (/Type /Font) /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, fontTypeInLiteralStringOffsets, resources, len(fontTypeInLiteralString)); err == nil {
 		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
 	}
-	fontTypeInComment, fontTypeInCommentOffsets := mutateFontDictionary("<< /Note % /Type /Font\n /Type /Pages /Subtype")
+	fontTypeInComment, fontTypeInCommentOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note % /Type /Font\n /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInComment, fontTypeInCommentOffsets, resources, len(fontTypeInComment)); err == nil {
 		t.Fatal("font type text inside a comment was accepted as a dictionary token")
 	}
