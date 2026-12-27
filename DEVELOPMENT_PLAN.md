@@ -5133,7 +5133,7 @@
 ## Increment 5156 — align SVG text-matrix regression expectations with canonical serialization
 
 - [x] Reconcile plain xshow/yshow/xyshow, ashow, widthshow, and reflected FontMatrix text assertions with the current SVG text-number formatter.
-- [x] Expect compact fractional basis coefficients, preserve the explicit negative-zero representation, and account for the SVG text basis's negative D coefficient under the page Y-axis convention.
+- [x] Expect compact fractional basis coefficients and explicit negative zero; account for SVG's page Y-axis conversion together with determinant-aware orientation, which can make D positive for reflected device-space text matrices.
 - [x] Keep glyph-origin assertions and all production rendering code unchanged.
 - [ ] Run focused array-show, ashow, widthshow, and reflected-FontMatrix regressions, then `go test ./... -json -timeout=300s`, on the exact revision.
 - **Status: SVG TEXT ASSERTION FORMATTING/ORIENTATION EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.**
