@@ -18941,3 +18941,9 @@ The initial inventory note overstated the object package production-file count. 
 - Reused the same contour builder for base glyphs and combining marks, while keeping above-em and below-em mark regions separate and preserving affine/italic/bold transforms.
 - Added a regression asserting that the A glyph's traced segment count exactly equals its exposed cell-edge count and is strictly smaller than four edges per ink cell.
 - Exact-revision gofmt, focused/full Go tests, and vet remain pending; the user reported the preceding revision's full test suite passed.
+
+
+## 2026-12-28 — Increment 4971 follow-up: byte-typed mask probes
+
+- Made bit-mask operands explicitly byte-typed in the new contour occupancy helper and its edge-count regression to avoid Go's untyped-shift defaulting to int in mixed-width bitwise expressions.
+- Exact-revision tests remain pending.

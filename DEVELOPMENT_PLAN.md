@@ -1,3 +1,7 @@
+## Increment 4971 follow-up — explicit byte masks
+
+- [x] Make the contour occupancy and exposed-edge test masks explicitly byte-typed, avoiding mixed-width bitwise expressions.
+
 ## Increment 4971 — trace glyph-mask exterior contours for charpath
 
 - [x] Replace one-closed-rectangle-per-ink-cell output with traced mask boundary loops.

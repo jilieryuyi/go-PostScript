@@ -838,7 +838,7 @@ type glyphGridEdge struct { from, to glyphGridPoint }
 func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoint {
 	ink := func(row, column int) bool {
 		return row >= rowStart && row < rowEnd && row >= 0 && row < 7 &&
-			column >= 0 && column < 5 && mask[row]&(1<<uint(4-column)) != 0
+			column >= 0 && column < 5 && mask[row]&(byte(1<<uint(4-column))) != 0
 	}
 	edges := make([]glyphGridEdge, 0, 4*35)
 	add := func(a, b glyphGridPoint) { edges = append(edges, glyphGridEdge{from:a, to:b}) }

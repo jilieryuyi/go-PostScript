@@ -1,3 +1,7 @@
+## Increment 4971 follow-up
+
+- Explicitly typed 5-bit mask probes as byte values in both contour tracing and its edge-count regression.
+
 ## Increment 4971 — charpath exterior contour tracing
 
 - CharPath now traces closed boundary loops around connected 5×7 ink regions instead of emitting one closed rectangle for every ink cell.
