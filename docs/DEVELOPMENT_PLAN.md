@@ -12918,3 +12918,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; no Go runtime is available through the repository editing action.
 - **Rationale:** PDF name escapes must contain exactly two hexadecimal digits. Malformed names must not be accepted as resource dictionary keys or bypass required image metadata checks.
+## Increment 4916 — validate escaped PDF font names (2026-12-27)
+
+- [x] Extend the existing PDF resource validation regression group for Type1 fonts.
+- [x] Verify a `/BaseFont` name containing an invalid hexadecimal `#xx` escape is rejected.
+- [x] Keep the mutation length-preserving so the fixture's object offsets remain valid and the test isolates name decoding.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; this repository editing environment does not execute Go commands.
+- **Rationale:** Font dictionary names pass through the same PDF name-decoding rules as resource keys. Malformed escapes must be rejected consistently for `/BaseFont`, not only for image and page-tree keys.
