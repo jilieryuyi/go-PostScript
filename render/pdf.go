@@ -416,8 +416,22 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 	// The integer must be a complete dictionary value. Reaching the stream
 	// keyword boundary without a following key or ">>" means the dictionary
 	// was never closed and must not be accepted as a valid /Length entry.
-	if next >= limit || (data[next] != '/' &&
-		!(next+1 < limit && data[next] == '>' && data[next+1] == '>')) {
+	if next >= limit {
+		return 0, next, ErrInvalidOptions
+	}
+	if data[next] == '/' {
+		keyStart := next + 1
+		keyEnd := keyStart
+		for keyEnd < limit && !isPDFTokenDelimiter(data[keyEnd]) {
+			keyEnd++
+		}
+		if keyEnd == keyStart {
+			return 0, keyEnd, ErrInvalidOptions
+		}
+		if _, valid := decodePDFName(data[keyStart:keyEnd]); !valid {
+			return 0, keyEnd, ErrInvalidOptions
+		}
+	} else if !(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
 		return 0, next, ErrInvalidOptions
 	}
 	return value, end, nil
