@@ -11978,11 +11978,19 @@ func TestValidatePDFCrossReferenceContextCancelsDuringLargeOffsetScan(t *testing
 
 
 func TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes(t *testing.T) {
-	output := []byte("1 0 obj\\n<< /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Kids [3 0 R] >>\\nendobj\\n3 0 obj\\n<< /Parent 2 0 R >>\\nendobj\\n")
-	offsets := []int{0, 0, 34, 69}
+	output := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
+	offsets := []int{
+		0,
+		bytes.Index(output, []byte("1 0 obj")),
+		bytes.Index(output, []byte("2 0 obj")),
+		bytes.Index(output, []byte("3 0 obj")),
+	}
 	valid, err := pdfObjectReferenceExtentsContext(context.Background(), offsets, len(output))
 	if err != nil {
 		t.Fatalf("build valid reference extents: %v", err)
+	}
+	if err := validatePDFObjectReferencesWithExtents(output, offsets, len(output), valid); err != nil {
+		t.Fatalf("valid precomputed reference extents were rejected: %v", err)
 	}
 	tests := []struct {
 		name   string
