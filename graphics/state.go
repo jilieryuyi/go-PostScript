@@ -840,39 +840,71 @@ func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoi
 		return row >= rowStart && row < rowEnd && row >= 0 && row < 7 &&
 			column >= 0 && column < 5 && mask[row]&(byte(1<<uint(4-column))) != 0
 	}
+
 	edges := make([]glyphGridEdge, 0, 4*35)
-	add := func(a, b glyphGridPoint) { edges = append(edges, glyphGridEdge{from:a, to:b}) }
-	for row:=rowStart; row<rowEnd; row++ {
-		for column:=0; column<5; column++ {
-			if !ink(row,column) { continue }
-			y:=6-row
-			if !ink(row+1,column) { add(glyphGridPoint{column,y},glyphGridPoint{column+1,y}) }
-			if !ink(row,column+1) { add(glyphGridPoint{column+1,y},glyphGridPoint{column+1,y+1}) }
-			if !ink(row-1,column) { add(glyphGridPoint{column+1,y+1},glyphGridPoint{column,y+1}) }
-			if !ink(row,column-1) { add(glyphGridPoint{column,y+1},glyphGridPoint{column,y}) }
+	add := func(from, to glyphGridPoint) {
+		edges = append(edges, glyphGridEdge{from: from, to: to})
+	}
+	for row := rowStart; row < rowEnd; row++ {
+		for column := 0; column < 5; column++ {
+			if !ink(row, column) {
+				continue
+			}
+			y := 6 - row
+			if !ink(row+1, column) {
+				add(glyphGridPoint{column, y}, glyphGridPoint{column + 1, y})
+			}
+			if !ink(row, column+1) {
+				add(glyphGridPoint{column + 1, y}, glyphGridPoint{column + 1, y + 1})
+			}
+			if !ink(row-1, column) {
+				add(glyphGridPoint{column + 1, y + 1}, glyphGridPoint{column, y + 1})
+			}
+			if !ink(row, column-1) {
+				add(glyphGridPoint{column, y + 1}, glyphGridPoint{column, y})
+			}
 		}
 	}
-	outgoing:=make(map[glyphGridPoint][]int,len(edges))
-	for index,edge:=range edges { outgoing[edge.from]=append(outgoing[edge.from],index) }
-	used:=make([]bool,len(edges))
-	direction:=func(edge glyphGridEdge) int {
-		dx,dy:=edge.to.x-edge.from.x,edge.to.y-edge.from.y
-		switch { case dx>0:return 0; case dy>0:return 1; case dx<0:return 2; default:return 3 }
+
+	outgoing := make(map[glyphGridPoint][]int, len(edges))
+	for index, edge := range edges {
+		outgoing[edge.from] = append(outgoing[edge.from], index)
 	}
-	loops:=make([][]glyphGridPoint,0,4)
-	for first:=range edges {
-		if used[first] { continue }
-		edge:=edges[first]
-		loop:=[]glyphGridPoint{edge.from}
-		current:=first
-		for steps:=0; steps<=len(edges); steps++ {
-			if used[current] { break }
-			used[current]=true
-			edge=edges[current]
-			loop=append(loop,edge.to)
-			candidates:=outgoing[edge.to]
-			best,bestRank:=-1,5
-			incoming:=direction(edge)
+	used := make([]bool, len(edges))
+	direction := func(edge glyphGridEdge) int {
+		dx, dy := edge.to.x-edge.from.x, edge.to.y-edge.from.y
+		switch {
+		case dx > 0:
+			return 0
+		case dy > 0:
+			return 1
+		case dx < 0:
+			return 2
+		default:
+			return 3
+		}
+	}
+
+	loops := make([][]glyphGridPoint, 0, 4)
+	for first := range edges {
+		if used[first] {
+			continue
+		}
+		edge := edges[first]
+		loop := []glyphGridPoint{edge.from}
+		current := first
+		for steps := 0; steps <= len(edges); steps++ {
+			if used[current] {
+				break
+			}
+			used[current] = true
+			edge = edges[current]
+			loop = append(loop, edge.to)
+
+			candidates := outgoing[edge.to]
+			best, bestRank := -1, 5
+			incoming := direction(edge)
+
 			// At a diagonal-only contact, the turn that preserves each
 			// component depends on which pair of opposite cells is occupied.
 			// Prefer right at a NW/SE contact and left at a SW/NE contact.
@@ -885,21 +917,39 @@ func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoi
 			} else if southWestNorthEast {
 				preferredTurn = 1
 			}
-			for _,candidate:=range candidates {
-				// Distinct contours may share a diagonal vertex. Close only when
-				// traversal selects the exact first directed edge, not just its
-				// starting coordinate.
-				if used[candidate] && candidate != first { continue }
-				turn:=(direction(edges[candidate])-incoming+4)%4
-				rank:=2
-				switch turn { case preferredTurn:rank=0; case 0:rank=1; case 2:rank=3 }
-				if rank<bestRank { best,bestRank=candidate,rank }
+
+			for _, candidate := range candidates {
+				// Distinct contours may share a diagonal vertex. Close only
+				// when traversal selects the exact first directed edge, not
+				// just its starting coordinate.
+				if used[candidate] && candidate != first {
+					continue
+				}
+				turn := (direction(edges[candidate]) - incoming + 4) % 4
+				rank := 2
+				switch turn {
+				case preferredTurn:
+					rank = 0
+				case 0:
+					rank = 1
+				case 2:
+					rank = 3
+				}
+				if rank < bestRank {
+					best, bestRank = candidate, rank
+				}
 			}
-			if best<0 { break }
-			if best==first { break }
-			current=best
+			if best < 0 {
+				break
+			}
+			if best == first {
+				break
+			}
+			current = best
 		}
-		if len(loop)>=4 && loop[len(loop)-1]==loop[0] { loops=append(loops,loop) }
+		if len(loop) >= 4 && loop[len(loop)-1] == loop[0] {
+			loops = append(loops, loop)
+		}
 	}
 	return loops
 }
