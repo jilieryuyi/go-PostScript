@@ -3994,3 +3994,58 @@ func TestMakeFontDoesNotMutateOriginalFontDictionary(t *testing.T) {
 		}
 	}
 }
+
+
+func TestMakeFontSelectedBySetFontRendersShowWithTransformedMatrix(t *testing.T) {
+	surface, err := raster.NewSurface(96, 48)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 32, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+
+	// Exercise the full findfont → makefont → setfont → moveto → show path.
+	source := "/Helvetica findfont [2 0.5 -0.25 3 4 6] makefont setfont 8 24 moveto (Hi) show"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute transformed-font show program: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("transformed-font show left %d operands; want 0", got)
+	}
+	font, selected := state.CurrentFont()
+	if !selected || font.Name != "Helvetica" {
+		t.Fatalf("selected font = %+v, %v; want transformed Helvetica", font, selected)
+	}
+	want := graphics.Matrix{A: 0.002, B: 0.0005, C: -0.00025, D: 0.003}
+	for name, pair := range map[string][2]float64{
+		"A": {font.Matrix.A, want.A}, "B": {font.Matrix.B, want.B},
+		"C": {font.Matrix.C, want.C}, "D": {font.Matrix.D, want.D},
+	} {
+		if math.Abs(pair[0]-pair[1]) > 1e-15 {
+			t.Errorf("selected FontMatrix.%s = %.12g; want %.12g", name, pair[0], pair[1])
+		}
+	}
+	operations := state.TextOperations()
+	if len(operations) != 1 {
+		t.Fatalf("text operations = %d; want exactly one show operation", len(operations))
+	}
+	operation := operations[0]
+	if operation.FontName != "Helvetica" || operation.Text != "Hi" {
+		t.Fatalf("show operation = %+v; want Helvetica text Hi", operation)
+	}
+	for name, pair := range map[string][2]float64{
+		"A": {operation.Matrix.A, want.A}, "B": {operation.Matrix.B, want.B},
+		"C": {operation.Matrix.C, want.C}, "D": {operation.Matrix.D, want.D},
+	} {
+		if math.Abs(pair[0]-pair[1]) > 1e-15 {
+			t.Errorf("recorded show matrix.%s = %.12g; want %.12g", name, pair[0], pair[1])
+		}
+	}
+}
