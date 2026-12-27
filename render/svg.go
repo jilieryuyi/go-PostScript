@@ -1242,7 +1242,9 @@ func svgTextFromEncoding(operation graphics.TextOperation) (string, bool) {
 		}
 	}
 	var output strings.Builder
-	for _, code := range []byte(operation.Text) {
+	output.Grow(len(operation.Text))
+	for index := 0; index < len(operation.Text); index++ {
+		code := operation.Text[index]
 		name := encoding[int(code)]
 		if name == "" {
 			return "", false
