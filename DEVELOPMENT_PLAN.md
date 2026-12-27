@@ -804,8 +804,9 @@
 - [x] Allocate private page records and private image-resource arrays before object-number assignment or early slice release.
 - [x] Keep image payload byte slices shared read-only to avoid copying large raster buffers.
 - [x] Preserve early release of private page image/content references after their data is consumed.
-- [ ] Re-run the two reported regressions and the full Go test suite on this exact revision.
-- **Status: DEFENSIVE INPUT-ISOLATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`, including the existing output-budget and caller-input non-mutation regressions.
+- [ ] Run `go vet ./...`, benchmark, and race-detector checks when a Go execution environment is available; these are not claimed as completed.
+- **Status: IMPLEMENTATION COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS.**
 
 
 ## Increment 5070 validation — 2026-12-28
