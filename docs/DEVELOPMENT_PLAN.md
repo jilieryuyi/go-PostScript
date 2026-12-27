@@ -1,3 +1,14 @@
+## Increment 4934 — improve raster fallback for common typographic punctuation (2026-12-27)
+
+- [x] Map StandardEncoding en/em dashes and minus to a readable hyphen bitmap in the compact raster backend.
+- [x] Map typographic single/double quotation marks to readable ASCII quote glyphs.
+- [x] Map bullet and ellipsis to simple readable raster approximations while preserving original glyph names for SVG/PDF text output.
+- [x] Add table-driven coverage for every new glyph-name fallback in the existing graphics state test file.
+- [x] Update README PNG/JPEG capability descriptions to disclose the approximations rather than implying native glyph fidelity.
+- [ ] Run focused graphics text tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user reports the parent revision's full test suite passes; no Go test execution is claimed for these new changes.
+- **Rationale:** Common StandardEncoding punctuation previously resolved to the generic question-mark raster placeholder despite having valid glyph names and metrics. ASCII approximations improve legibility for raster output without changing text advances, source glyph names, or vector backend semantics.
+
 ## Increment 4933 — reject unmatched right parenthesis in inline-image dictionaries (2026-12-27)
 
 - [x] Reject an unmatched top-level closing parenthesis (`)`) while scanning an inline-image dictionary, rather than silently skipping it.
