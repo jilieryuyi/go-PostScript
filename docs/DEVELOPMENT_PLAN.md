@@ -1,3 +1,12 @@
+## Increment 4906 — reject PDF dictionary-name matches inside literal strings
+
+- [x] Add an explicit literal-string lexical-position guard before accepting candidate PDF dictionary names.
+- [x] Handle nested literal-string parentheses, escaped characters, escaped CRLF line continuations, and comments while determining whether a candidate lies inside a string.
+- [x] Reuse the guard in the existing PDF syntax-position validation so string payload text cannot satisfy structural /Type checks.
+- [ ] Run the focused PDF resource validation regression and the full Go test suite on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported a regression where /Type /Font text inside a literal string was accepted. The existing regression case is retained; execution is still required to confirm the fix.
+- **Rationale:** PDF literal strings are opaque values. Name-like text inside them must never be interpreted as dictionary keys or values, even when it resembles a complete /Type /Font pair.
+
 ## Increment 4905 — validate PDF font Encoding dictionaries against page resources
 
 - [x] Retain the canonical 256-entry font encoding and its custom-encoding flag in each page-local font reference.
