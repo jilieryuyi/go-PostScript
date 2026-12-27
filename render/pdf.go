@@ -4342,7 +4342,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				}
 				// Keep digest bucketing collision-safe: equal hashes are only a
 				// lookup accelerator, never proof that CMap payloads are equal.
-				if bytes.Equal(candidate.toUnicode, font.ToUnicode) {
+				equal, compareErr := pdfResourceBytesEqualContext(ctx, candidate.toUnicode, font.ToUnicode)
+				if compareErr != nil {
+					return nil, fmt.Errorf("render: compare shared PDF font ToUnicode maps: %w", compareErr)
+				}
+				if equal {
 					existing = candidate
 					shared = true
 					break
@@ -4372,7 +4376,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 							return nil, err
 						}
 					}
-					if bytes.Equal(candidate.payload, font.ToUnicode) {
+					equal, compareErr := pdfResourceBytesEqualContext(ctx, candidate.payload, font.ToUnicode)
+					if compareErr != nil {
+						return nil, fmt.Errorf("render: compare shared PDF ToUnicode CMaps: %w", compareErr)
+					}
+					if equal {
 						font.ToUnicodeObjectNumber = candidate.object
 						sharedCMap = true
 						break
