@@ -1,3 +1,12 @@
+## Increment 4983 — cumulative encoded output budget (2026-12-28)
+
+- Introduced `Options.MaxOutputBytes` and the sentinel `ErrOutputTooLarge`. The budget is per render call and includes every selected page's encoded payload; zero is unlimited and negative values are invalid.
+- PNG/JPEG writer APIs use a budgeted writer that refuses a chunk before forwarding it if the write would exceed the remaining budget. It preserves short-write reporting. SVG writer output uses the same mechanism.
+- Multi-page PNG/JPEG collection and callback APIs and SVG collection/callback delivery maintain one cumulative counter across pages. PDF checks its complete serialized length before writing through a budgeted, context-aware writer.
+- Exposed the limit as CLI `-max-output-bytes`; staged CLI outputs are not installed after a limit error. Added tests covering four formats, multi-page totals, invalid negative values, and CLI behavior.
+- **Known boundary:** PDF's current serializer constructs the complete PDF byte slice before the output-size check. This limit guarantees output size but does not yet cap PDF serializer peak memory; a future streaming PDF object writer is needed for that.
+- **Validation pending:** user reports the full suite passed on the preceding main revision. This increment still requires gofmt, focused tests, full `go test ./... -json -timeout=300s`, and go vet on its exact HEAD.
+
 ## Increment 4982 — multi-page resource ceiling (2026-12-28)
 
 - Added a caller-configurable `Options.MaxPages` and stable `ErrTooManyPages` error. Zero is unlimited for compatibility; negative limits fail option validation.
