@@ -5757,7 +5757,27 @@ func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	// Append decimal length prefixes directly to one byte buffer. Using
 	// strconv.Itoa for every glyph name creates hundreds of short-lived
 	// strings for each nonstandard encoding vector.
-	key := make([]byte, 0, len(font.BaseFont)+2*len(font.Encoding))
+	decimalLength := func(value int) int {
+		digits := 1
+		for value >= 10 {
+			value /= 10
+			digits++
+		}
+		return digits
+	}
+	fieldLength := func(value string) int {
+		return decimalLength(len(value)) + 1 + len(value)
+	}
+	// Size the buffer exactly before appending. A custom vector can contain
+	// 256 fields, so a small guessed capacity would otherwise grow repeatedly.
+	capacity := fieldLength(font.BaseFont) + 1
+	customEncoding := font.EncodingSet && !graphics.IsStandardEncoding(font.Encoding)
+	if customEncoding {
+		for _, glyphName := range font.Encoding {
+			capacity += fieldLength(glyphName)
+		}
+	}
+	key := make([]byte, 0, capacity)
 	appendField := func(value string) {
 		key = strconv.AppendInt(key, int64(len(value)), 10)
 		key = append(key, ':')
@@ -5767,7 +5787,7 @@ func pdfFontResourceSerializationKey(font pdfFontResource) string {
 	// An omitted Encoding uses StandardEncoding. An explicitly supplied
 	// StandardEncoding vector has identical glyph semantics and can share the
 	// same font object; only nonstandard vectors need distinct cache keys.
-	if !font.EncodingSet || graphics.IsStandardEncoding(font.Encoding) {
+	if !customEncoding {
 		key = append(key, 0)
 		return string(key)
 	}
