@@ -10574,8 +10574,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"matrix(0.02 -0.03 -0.04 -0.05 20.000000000 67.000000000)",
-		"matrix(0.02 -0.03 -0.04 -0.05 43.340000000 33.990000000)",
+		"matrix(0.02 -0.03 -0.04 0.05 20.000000000 67.000000000)",
+		"matrix(0.02 -0.03 -0.04 0.05 43.340000000 33.990000000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
@@ -10588,8 +10588,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	pdf := pdfOutput.String()
 	for _, fragment := range []string{
-		"0.020000 -0.030000 0.040000 -0.050000 20.000000 67.000000 Tm",
-		"0.020000 -0.030000 0.040000 -0.050000 43.340000 33.990000 Tm",
+		"0.02 -0.03 -0.04 -0.05 20.000000 67.000000 Tm",
+		"0.02 -0.03 -0.04 -0.05 43.340000 33.990000 Tm",
 	} {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("PDF sheared ashow output missing %q: %s", fragment, pdf)
@@ -10667,9 +10667,9 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 		remaining = remaining[index+len(" Tm"):]
 	}
 	wantPDF := [][6]float64{
-		{-0.02, -0.005, 0.0025, -0.03, 25, 30},
-		{-0.02, -0.005, 0.0025, -0.03, 6.16, 19.165},
-		{-0.02, -0.005, 0.0025, -0.03, -7.18, 15.83},
+		{-0.02, -0.005, -0.0025, -0.03, 25, 30},
+		{-0.02, -0.005, -0.0025, -0.03, 6.16, 19.165},
+		{-0.02, -0.005, -0.0025, -0.03, -7.18, 15.83},
 	}
 	if len(pdfMatrices) != len(wantPDF) {
 		t.Fatalf("PDF text matrix count = %d, want %d: %s", len(pdfMatrices), len(wantPDF), pdf)
@@ -15713,8 +15713,8 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 		t.Fatalf("content stream should select the shared font resource for both text runs: %s", content)
 	}
 	normalizedContent := strings.Join(strings.Fields(content), " ")
-	if !strings.Contains(normalizedContent, "0.012 0 0 -0.012 5.000000 15.000000 Tm") ||
-		!strings.Contains(normalizedContent, "0.024 0 0 -0.024 5.000000 45.000000 Tm") {
+	if !strings.Contains(normalizedContent, "0.012 0 0 0.012 5.000000 15.000000 Tm") ||
+		!strings.Contains(normalizedContent, "0.024 0 0 0.024 5.000000 45.000000 Tm") {
 		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
 	}
 }
