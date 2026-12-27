@@ -11971,6 +11971,41 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		})
 	}
 
+	unsupportedImageRenderingOverrides := []struct {
+		name string
+		entry string
+	}{
+		{name: "Interpolate", entry: "/Interpolate true"},
+		{name: "Intent", entry: "/Intent /RelativeColorimetric"},
+		{name: "Alternates", entry: "/Alternates []"},
+		{name: "OPI", entry: "/OPI << /1.3 << >> >>"},
+	}
+	for _, test := range unsupportedImageRenderingOverrides {
+		t.Run("unsupported image rendering "+test.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(7, "/SMask 8 0 R", "/SMask 8 0 R "+test.entry)
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); err == nil {
+				t.Fatalf("image object with unsupported /%s rendering override was accepted", test.name)
+			}
+		})
+	}
+
+	unsupportedSoftMaskRenderingOverrides := []struct {
+		name string
+		entry string
+	}{
+		{name: "Interpolate", entry: "/Interpolate true"},
+		{name: "Intent", entry: "/Intent /RelativeColorimetric"},
+		{name: "Matte", entry: "/Matte [1 1 1]"},
+	}
+	for _, test := range unsupportedSoftMaskRenderingOverrides {
+		t.Run("unsupported soft-mask rendering "+test.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(8, "/Filter /FlateDecode", "/Filter /FlateDecode "+test.entry)
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); err == nil {
+				t.Fatalf("soft-mask object with unsupported /%s rendering override was accepted", test.name)
+			}
+		})
+	}
+
 	duplicateSoftMaskType, duplicateSoftMaskTypeOffsets := mutateObject(8, "/Type /XObject", "/Type /XObject /Type /Font")
 	if err := validatePDFResourceObjectTypes(duplicateSoftMaskType, duplicateSoftMaskTypeOffsets, resources, len(duplicateSoftMaskType)); err == nil {
 		t.Fatal("soft-mask image object with duplicate /Type keys was accepted")
