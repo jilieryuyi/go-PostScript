@@ -423,6 +423,11 @@ func pdfSoftMaskResourcesEqual(left pdfSoftMaskReference, width, height int, alp
 // each candidate through the canonical object table, avoiding retained image
 // payload slice headers in digest buckets and collision chains.
 func findPDFImageResourceObjectContext(ctx context.Context, candidates []int, objects map[int]pdfImageResource, image pdfImageResource) (int, bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return 0, false, err
+		}
+	}
 	for index, object := range candidates {
 		if index > 0 && index&63 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -447,6 +452,11 @@ func findPDFImageResourceObjectContext(ctx context.Context, candidates []int, ob
 // findPDFSoftMaskResourceObjectContext stores only canonical image object
 // numbers in the mask index; the alpha payload remains owned by imageObjects.
 func findPDFSoftMaskResourceObjectContext(ctx context.Context, candidates []int, objects map[int]pdfImageResource, width, height int, alpha []byte) (int, bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return 0, false, err
+		}
+	}
 	for index, imageObject := range candidates {
 		if index > 0 && index&63 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -471,6 +481,11 @@ func findPDFSoftMaskResourceObjectContext(ctx context.Context, candidates []int,
 }
 
 func findPDFSoftMaskResourceContext(ctx context.Context, candidates []pdfSoftMaskReference, width, height int, alpha []byte) (int, bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return 0, false, err
+		}
+	}
 	for index, candidate := range candidates {
 		if index > 0 && index&63 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
