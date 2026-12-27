@@ -5993,6 +5993,21 @@ func pdfFormatMatrixNumber(value float64) string {
 	return pdfFormatPreciseNumber(value)
 }
 
+// pdfTextBasisOrientation mirrors the device-space orientation check used
+// by the SVG text serializer. Scaling keeps finite matrix values from
+// overflowing while calculating the determinant sign.
+func pdfTextBasisOrientation(matrix graphics.Matrix) float64 {
+	scale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)), math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
+	if scale == 0 || math.IsInf(scale, 0) || math.IsNaN(scale) {
+		return 1
+	}
+	determinant := (matrix.A/scale)*(matrix.D/scale) - (matrix.B/scale)*(matrix.C/scale)
+	if determinant < 0 {
+		return -1
+	}
+	return 1
+}
+
 func pdfFormatTextNumber(value float64) string {
 	formatted := pdfFormatPreciseNumber(value)
 	if strings.Contains(formatted, ".") {
@@ -6222,7 +6237,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			fmt.Fprintf(&content, "/%s 1000 Tf\n%s %s %s %s %s %s Tm\n<%s> Tj\nET\n",
 				resourceName,
 				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
-				pdfFormatTextNumber(-operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
+				pdfFormatTextNumber(-pdfTextBasisOrientation(operation.Matrix)*operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
 				pdfFormatTextNumber(operation.Origin.X), pdfFormatTextNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
