@@ -1,3 +1,10 @@
+## Increment 4848 — PDF payload cancellation precedence
+
+- `pdfBytesEqualContext` now checks cancellation before the length-mismatch fast return. This preserves `context.Canceled` / `context.DeadlineExceeded` instead of masking cancellation as a resource identity mismatch.
+- Retained the context-free `bytes.Equal` fast path and chunked context-aware comparisons.
+- Added a regression for an already-cancelled context with unequal payload lengths.
+- **Validation pending:** gofmt, focused tests, full suite, and vet remain to be run on this exact revision.
+
 ## Increment 4847 — cancellable PDF resource allocation
 
 - Added a context-aware object-allocation validator while retaining the existing context-free wrapper.
