@@ -1,3 +1,9 @@
+## 2026-12-27 — Increment 4886: fix arcto regression test compile error
+
+- The user reported a package compile failure in `TestGraphicsArcToOperatorPreservesUserSpaceGeometryUnderRotatedNonUniformCTM`: the test treated the second return from `OperandStack.Peek` as a boolean, although it is an error.
+- Updated the test to check `peekErr != nil` and use a separate `isNumeric` result for the numeric conversion assertion.
+- The fix is committed; focused and full tests on this exact revision are still pending.
+
 ## 2026-12-27 — Increment 4884 validation report
 
 - User reports `go test ./... -json -timeout=300s` passed on the revision containing context-aware SVG path serialization and selected-page context propagation.
