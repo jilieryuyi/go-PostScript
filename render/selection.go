@@ -203,3 +203,84 @@ func RenderJPEGPageSelection(data []byte, quality int, background color.Color, o
 func RenderSVGPageSelection(data []byte, options Options, selection string) ([][]byte, document.Info, error) {
 	return renderSVGPagesSelected(data,options,selection)
 }
+
+
+// renderEncodedPageSelectionEach encodes one selected page at a time and
+// invokes deliver before the interpreter advances to the next page. The
+// encoded byte slice is owned by the callback invocation; callers that retain
+// it should copy it. Returning from the callback releases the renderer's
+// reference, bounding transient encoded output memory to one page.
+func renderEncodedPageSelectionEach(data []byte, options Options, selection pageSelection, encode func(*raster.Surface) ([]byte, error), deliver func(int, []byte) error) (document.Info, error) {
+	if deliver == nil {
+		return document.Info{}, fmt.Errorf("render: nil page delivery callback")
+	}
+	return renderPagesSelectedWithCallback(data, options, selection, func(pageIndex int, surface *raster.Surface) error {
+		encoded, err := encode(surface)
+		if err != nil {
+			return fmt.Errorf("render: encode page %d: %w", pageIndex+1, err)
+		}
+		if err := renderContextError(options); err != nil {
+			return err
+		}
+		if err := deliver(pageIndex, encoded); err != nil {
+			return fmt.Errorf("render: deliver page %d: %w", pageIndex+1, err)
+		}
+		return nil
+	})
+}
+
+// RenderPNGPageSelectionEach renders selected pages and delivers each encoded
+// PNG to deliver immediately, in document order. The callback receives a
+// zero-based page index and a page-local PNG byte slice. The renderer does not
+// retain encoded results after the callback returns; copy the bytes if they
+// must outlive the callback. Returning an error stops document execution.
+func RenderPNGPageSelectionEach(data []byte, options Options, spec string, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	selection, err := parsePageSelection(spec)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return renderEncodedPageSelectionEach(data, options, selection, func(surface *raster.Surface) ([]byte, error) {
+		var output bytes.Buffer
+		if err := surface.EncodePNG(&output); err != nil {
+			return nil, err
+		}
+		return output.Bytes(), nil
+	}, deliver)
+}
+
+// RenderPNGPagesEach is the streaming-callback equivalent of RenderPNGPages.
+// Pages are delivered in document order, one encoded PNG at a time.
+func RenderPNGPagesEach(data []byte, options Options, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	return RenderPNGPageSelectionEach(data, options, "", deliver)
+}
+
+// RenderJPEGPageSelectionEach renders selected pages and delivers each
+// encoded JPEG immediately, in document order. A nil background selects
+// opaque white. The callback receives a zero-based page index and a page-local
+// byte slice; copy it if it must outlive the callback. Returning an error stops
+// document execution.
+func RenderJPEGPageSelectionEach(data []byte, quality int, background color.Color, options Options, spec string, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	if quality < 1 || quality > 100 {
+		return document.Info{}, raster.ErrInvalidJPEGQuality
+	}
+	if background == nil {
+		background = color.White
+	}
+	selection, err := parsePageSelection(spec)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return renderEncodedPageSelectionEach(data, options, selection, func(surface *raster.Surface) ([]byte, error) {
+		var output bytes.Buffer
+		if err := surface.EncodeJPEG(&output, quality, background); err != nil {
+			return nil, err
+		}
+		return output.Bytes(), nil
+	}, deliver)
+}
+
+// RenderJPEGPagesEach is the streaming-callback equivalent of RenderJPEGPages.
+// Pages are delivered in document order, one encoded JPEG at a time.
+func RenderJPEGPagesEach(data []byte, quality int, background color.Color, options Options, deliver func(pageIndex int, encoded []byte) error) (document.Info, error) {
+	return RenderJPEGPageSelectionEach(data, quality, background, options, "", deliver)
+}
