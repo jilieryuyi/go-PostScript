@@ -33496,17 +33496,6 @@ dup /Interpolate true put image
 `)
 	options := Options{Width: 44, Height: 8}
 
-	debugSurface, _, debugState, debugErr := renderWithState(source, options)
-	if debugErr != nil {
-		t.Fatalf("renderWithState interpolated grayscale diagnostic: %v", debugErr)
-	}
-	debugImages := debugState.ImageOperations()
-	if len(debugImages) > 0 {
-		t.Logf("grayscale diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v target=%+v", debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds(), color.RGBAModel.Convert(debugSurface.RGBA().At(21, 4)))
-	} else {
-		t.Logf("grayscale diagnostic: CTM=%+v; no image operation recorded", debugState.CTM())
-	}
-
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
 		t.Fatalf("RenderPNG interpolated string-backed grayscale image: %v", err)
@@ -33614,17 +33603,6 @@ dup /Interpolate true put image
 `)
 	options := Options{Width: 40, Height: 4}
 
-	debugSurface, _, debugState, debugErr := renderWithState(source, options)
-	if debugErr != nil {
-		t.Fatalf("renderWithState interpolated RGB diagnostic: %v", debugErr)
-	}
-	debugImages := debugState.ImageOperations()
-	if len(debugImages) > 0 {
-		t.Logf("RGB diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v target=%+v", debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds(), color.RGBAModel.Convert(debugSurface.RGBA().At(19, 2)))
-	} else {
-		t.Logf("RGB diagnostic: CTM=%+v; no image operation recorded", debugState.CTM())
-	}
-
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
 		t.Fatalf("RenderPNG interpolated procedure-backed RGB image: %v", err)
@@ -33669,6 +33647,93 @@ dup /Interpolate true put image
 }
 
 
+
+// TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage verifies that
+// rotating a non-square EPS image swaps its device-space extents without
+// dropping the source image operation or clipping its raster coverage.
+func TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage(t *testing.T) {
+	imageProgram := `8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffff000000ff00ffffff> put image
+`
+	cases := []struct {
+		name string
+		source []byte
+		wantWide bool
+	}{
+		{name: "unrotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 3 2
+` + imageProgram + `%%EOF
+`), wantWide: true},
+		{name: "rotated", source: []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: -2 0 0 3
+90 rotate
+` + imageProgram + `%%EOF
+`)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, state, err := renderWithState(tc.source, Options{Width: 12, Height: 12})
+			if err != nil {
+				t.Fatalf("renderWithState: %v", err)
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations = %d, want 1", len(operations))
+			}
+			matrix := operations[0].Matrix
+			corners := []graphics.Point{
+				matrix.Transform(graphics.Point{}),
+				matrix.Transform(graphics.Point{X: 3}),
+				matrix.Transform(graphics.Point{Y: 2}),
+				matrix.Transform(graphics.Point{X: 3, Y: 2}),
+			}
+			minX, maxX := corners[0].X, corners[0].X
+			minY, maxY := corners[0].Y, corners[0].Y
+			for _, point := range corners[1:] {
+				minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
+				minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
+			}
+			wide := maxX-minX > maxY-minY
+			if wide != tc.wantWide {
+				t.Fatalf("device image extents = %.2fx%.2f, want wide=%v", maxX-minX, maxY-minY, tc.wantWide)
+			}
+			if got := operations[0].Pixels.Bounds().Size(); got.X != 3 || got.Y != 2 {
+				t.Fatalf("source raster bounds = %v, want 3x2", got)
+			}
+		})
+	}
+}
+
+// TestRenderShearedEPSImagePreservesRasterCoverage verifies that a sheared
+// image retains its source samples and that its image-to-device matrix includes
+// the expected off-diagonal component.
+func TestRenderShearedEPSImagePreservesRasterCoverage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 3 2
+[1 0 0.5 1 0 0] concat
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffffffff00> put image
+%%EOF
+`)
+	_, _, state, err := renderWithState(source, Options{Width: 12, Height: 8})
+	if err != nil {
+		t.Fatalf("renderWithState sheared EPS image: %v", err)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d, want 1", len(operations))
+	}
+	matrix := operations[0].Matrix
+	if math.Abs(matrix.C) < 0.1 {
+		t.Fatalf("image-to-device matrix = %+v, want a nonzero shear component", matrix)
+	}
+	if got := operations[0].Pixels.Bounds().Size(); got.X != 2 || got.Y != 2 {
+		t.Fatalf("source raster bounds = %v, want 2x2", got)
+	}
+}
+
 // TestRenderRotatedEPSImagePreservesRasterSamples verifies that a 90-degree
 // graphics-state rotation changes image placement without losing or blending
 // the source RGB samples. The rotated and unrotated pages have matching
@@ -33697,16 +33762,6 @@ dup /ColorSpace /DeviceRGB put dup /DataSource <ff000000ff000000ffffffff> put im
 		decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
 		if err != nil {
 			t.Fatalf("decode %s image PNG: %v", name, err)
-		}
-		_, _, debugState, debugErr := renderWithState(source, Options{Width: 2, Height: 2})
-		if debugErr != nil {
-			t.Fatalf("renderWithState(%s image diagnostic): %v", name, debugErr)
-		}
-		debugImages := debugState.ImageOperations()
-		if len(debugImages) > 0 {
-			t.Logf("%s rotation diagnostic: CTM=%+v imageToDevice=%+v imageBounds=%v", name, debugState.CTM(), debugImages[0].Matrix, debugImages[0].Pixels.Bounds())
-		} else {
-			t.Logf("%s rotation diagnostic: CTM=%+v; no image operation recorded", name, debugState.CTM())
 		}
 		result := image.NewNRGBA(decoded.Bounds())
 		for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
