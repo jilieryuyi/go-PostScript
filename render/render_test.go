@@ -4768,10 +4768,10 @@ func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
 func TestPDFCompressedStreamDoesNotFlushAfterCancellation(t *testing.T) {
 	for _, test := range []struct {
 		name string
-		sampleError bool
+		returnCancellation bool
 	}{
-		{name: "sample callback error"},
-		{name: "context canceled before compressor close", sampleError: true},
+		{name: "sample callback returns cancellation", returnCancellation: true},
+		{name: "context canceled before compressor close"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())
@@ -4784,7 +4784,7 @@ func TestPDFCompressedStreamDoesNotFlushAfterCancellation(t *testing.T) {
 				ctx, &output, offsets, 1, "<< /Length ", " >>", func(io.Writer) error {
 					prefixLength = output.Len()
 					cancel()
-					if test.sampleError {
+					if test.returnCancellation {
 						return ctx.Err()
 					}
 					return nil
