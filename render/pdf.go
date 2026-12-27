@@ -2192,6 +2192,10 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 	return validatePDFObjectReferencesWithExtents(output, offsets, xrefOffset, objects)
 }
 
+func isPDFHexDigit(value byte) bool {
+	return value >= '0' && value <= '9' || value >= 'A' && value <= 'F' || value >= 'a' && value <= 'f'
+}
+
 func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
 		return ErrInvalidOptions
@@ -2277,6 +2281,13 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 				tokenCount = 0
 				index++
 				for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
+					if body[index] == '#' {
+						if index+2 >= len(body) || !isPDFHexDigit(body[index+1]) || !isPDFHexDigit(body[index+2]) {
+							return fmt.Errorf("object %d contains an invalid hexadecimal escape in a name: %w", number, ErrInvalidOptions)
+						}
+						index += 3
+						continue
+					}
 					index++
 				}
 				continue
