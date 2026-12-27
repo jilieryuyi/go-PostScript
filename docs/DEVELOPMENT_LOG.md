@@ -1,3 +1,12 @@
+## Increment 4955 — expanded Adobe Greek glyph-name Unicode coverage (2026-12-27)
+
+- [x] Complete the missing uppercase Greek mappings: Epsilon, Zeta, Eta, Iota, Kappa, Mu, Nu, Rho, Tau, and Chi.
+- [x] Add Greek-specific aliases/variants: `mugreek`, `sigma1`, `theta1`, `Upsilon1`, `phi1`, and `omega1`.
+- [x] Preserve existing compatibility mappings for `mu` (micro sign), `Delta` (increment symbol), and `Omega` (ohm sign).
+- [x] Extend graphics glyph-name unit coverage and add a 16-glyph PostScript end-to-end SVG/PDF Unicode regression, including PDF Encoding Differences and ToUnicode entries.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent main revision passes the full Go test suite; this increment has not been executed in a Go environment.
+- **Compatibility note:** Existing mappings are intentionally retained where legacy PostScript/Symbol semantics differ from modern Greek letter names.
 ## Increment 4954 — Omicron Adobe glyph-name Unicode mapping (2026-12-27)
 
 - [x] Add the missing Adobe glyph-name mapping `Omicron` → U+039F GREEK CAPITAL LETTER OMICRON.
