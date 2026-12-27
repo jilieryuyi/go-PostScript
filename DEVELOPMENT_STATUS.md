@@ -5501,3 +5501,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run gofmt, the focused validator test, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the pre-4915 revision; it does not validate this increment. Go tooling is unavailable in the connected GitHub editing environment.
 - **Rationale:** PDF font extraction metadata must remain a one-to-one, encoding-derived relation between the legacy first-scalar map and the full Unicode sequence map. This matrix makes malformed and partially populated states explicit.
+
+
+## Increment 4917 — full PDF ToUnicode byte-code-space regression
+
+- Added one concentrated regression covering all 256 one-byte source codes, exact 100/100/56 CMap chunking, supplementary-plane UTF-16BE output, boundary ordering, and deterministic output across different map insertion orders.
+- Starting revision: 46cf6b451d3d0012c3e8e10da18b80d02fe58a24. The user reported go test ./... -json -timeout=300s passed on that starting revision.
+- Validation of the newly committed regression is pending; no post-change test or vet pass is claimed.
