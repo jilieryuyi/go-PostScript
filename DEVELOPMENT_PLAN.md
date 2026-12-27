@@ -818,8 +818,9 @@
 
 ## Next priority — Increment 5071: strengthen PDF caller-input immutability coverage
 
-- [ ] Inspect the existing caller-resource regression and ensure it verifies all page records, image metadata, and RGB/gray/alpha payload bytes remain unchanged after repeated serialization.
-- [ ] Add only missing assertions to the existing PDF rendering test file; avoid a new test file unless the existing organization requires it.
-- [ ] Verify deterministic output across repeated builds with and without output budgets.
-- [ ] Run focused PDF regressions and the full Go test suite on the resulting revision.
-- **Status: TODO.**
+- [x] Strengthen the existing caller-resource regression with a deep snapshot of page records, content bytes, image metadata, and RGB/gray/alpha sample bytes.
+- [x] Cover RGB+alpha and grayscale+alpha resources without adding a separate test file.
+- [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization.
+- [x] Assert repeated unbounded output and exact-budget output are byte-for-byte identical.
+- [ ] Run focused PDF regressions and `go test ./... -json -timeout=300s` on this exact revision; no Go execution environment is available in this workflow.
+- **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
