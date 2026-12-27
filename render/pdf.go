@@ -2412,8 +2412,14 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				}
 				declared, _, lengthErr := parsePDFDirectLength(cmap, lengthIndex, streamStart)
 				payloadEnd := streamStart + declared
-				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) ||
-					!bytes.Equal(cmap[streamStart:payloadEnd], font.toUnicode) {
+				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) {
+					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
+				}
+				cmapMatches, compareErr := pdfBytesEqualContext(ctx, cmap[streamStart:payloadEnd], font.toUnicode)
+				if compareErr != nil {
+					return compareErr
+				}
+				if !cmapMatches {
 					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
 			} else if toUnicodeKeys != 0 {
@@ -2467,15 +2473,29 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			decodedSamples, decodeErr := decodeFlateStream(body, len(sourceSamples))
 			if decodeErr != nil {
+				if ctx != nil {
+					if contextErr := ctx.Err(); contextErr != nil {
+						return contextErr
+					}
+				}
 				return fmt.Errorf("image object %d decoded samples: %v: %w", image.ObjectNumber, decodeErr, ErrInvalidOptions)
 			}
-			if !bytes.Equal(decodedSamples, sourceSamples) {
+			samplesMatch, compareErr := pdfBytesEqualContext(ctx, decodedSamples, sourceSamples)
+			if compareErr != nil {
+				return compareErr
+			}
+			if !samplesMatch {
 				mismatch := 0
 				limit := len(decodedSamples)
 				if len(sourceSamples) < limit {
 					limit = len(sourceSamples)
 				}
 				for mismatch < limit && decodedSamples[mismatch] == sourceSamples[mismatch] {
+					if mismatch&32767 == 0 && ctx != nil {
+						if contextErr := ctx.Err(); contextErr != nil {
+							return contextErr
+						}
+					}
 					mismatch++
 				}
 				var decodedByte, expectedByte any = "<end>", "<end>"
@@ -2518,7 +2538,20 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
 				}
 				decodedMask, maskDecodeErr := decodeFlateStream(mask, len(image.Alpha))
-				if maskDecodeErr != nil || !bytes.Equal(decodedMask, image.Alpha) {
+				if maskDecodeErr != nil {
+					if ctx != nil {
+						if contextErr := ctx.Err(); contextErr != nil {
+							return contextErr
+						}
+					}
+					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
+				}
+				maskMatches, compareErr := pdfBytesEqualContext(ctx, decodedMask, image.Alpha)
+				if compareErr != nil {
+					return compareErr
+				}
+				if !maskMatches {
 					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
