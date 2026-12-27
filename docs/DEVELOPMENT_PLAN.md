@@ -12909,3 +12909,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; the new regressions have not yet been executed in a Go environment.
 - **Rationale:** PDF dictionary keys are names, not raw byte strings, and only keys at the dictionary's own nesting level count toward duplicate-key validation. These cases guard array nesting and `#xx` name decoding.
+## Increment 4915 — reject malformed escaped PDF dictionary names (2026-12-27)
+
+- [x] Extend the existing PDF resource validation regression group.
+- [x] Verify a dictionary key containing a non-hexadecimal `#xx` escape is rejected.
+- [x] Verify a truncated PDF name escape is rejected rather than treated as a valid resource key.
+- [x] Exercise both malformed names through image XObject resource validation.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSIONS COMMITTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; no Go runtime is available through the repository editing action.
+- **Rationale:** PDF name escapes must contain exactly two hexadecimal digits. Malformed names must not be accepted as resource dictionary keys or bypass required image metadata checks.
