@@ -5302,3 +5302,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed three undefined `ctx` references in the legacy `buildPDFWithFontResourcesErr` serializer. That function has no context parameter, so its structural validation calls now pass nil to the context-aware validators, preserving the legacy non-cancellable contract. The context-bearing vector-page builder continues to pass its caller context.
 - Static source inspection confirms the legacy function has no remaining `ctx` identifier references.
 - Exact-revision gofmt, focused tests, `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending; no test pass is claimed.
+## Increment 4881 — restore arcto start angle
+
+- [x] Derive `startAngle` from the first tangent radius vector using `math.Atan2`.
+- [x] Preserve signed minor-sweep calculation and existing arcto regression coverage.
+- [ ] Run focused arcto tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The reported undefined identifier is addressed in source; no local Go execution is available through the GitHub file-editing connection.
+
