@@ -1,10 +1,17 @@
+## Increment 5054 — classify invalid PDF context-writer counts as short writes
+
+- [x] Wrap invalid negative and oversized destination byte counts with `io.ErrShortWrite` while retaining diagnostic context.
+- [x] Add explicit `errors.Is` assertions for invalid counts and a short write with a nil underlying error.
+- [ ] Run focused PDF context-writer tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: PDF WRITER ERROR-CLASSIFICATION CHANGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`; that result validates Increment 5053, not these new changes.
+
 ## Increment 5053 — validate SVG context writer byte counts
 
 - [x] Validate byte counts returned by the underlying `io.Writer` and `io.StringWriter` in `svgContextWriter`.
 - [x] Convert negative or oversized counts and short writes without an explicit error into `io.ErrShortWrite`.
 - [x] Add table-driven coverage for byte writes and string writes, including invalid and short counts.
-- [ ] Run focused SVG writer tests and `go test ./... -json -timeout=300s` on this exact commit.
-- **Status: WRITER CONTRACT HARDENING COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on parent HEAD `0f8f120d1b196a5f75c3e47cbac5e0a9abd8f335`; this does not validate Increment 5053.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`.
+- **Status: SVG CONTEXT WRITER CONTRACT HARDENING VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5052 — stop SVG PNG output when cancellation follows final base64 flush
 
