@@ -1,3 +1,11 @@
+## Increment 5153 — correct PDF C-axis mapping and makefont orientation fixtures
+
+- [x] Serialize PDF C directly from the composed PostScript glyph matrix; PDF page y-axis conversion does not require negating this coefficient in the text matrix.
+- [x] Correct PDF/SVG orientation unit-test fixtures to use actual CTM × FontMatrix coefficients (`A=0.00275, B=0.0015, C=-0.001875, D=0.0059375`), whose determinant is positive.
+- [x] Keep reflected/sheared CTM orientation-reversing cases separate; their B/D basis correction remains determinant-aware.
+- [ ] Run reflected/sheared array-show and makefont regressions plus full Go tests on this exact revision.
+- **Status: SOURCE AND REGRESSION FIXES COMMITTED; RUNTIME VALIDATION PENDING.**
+
 ## Increment 5152 — restore SVG orientation-aware affine text basis
 
 - [x] Apply the composed CTM × FontMatrix orientation correction to SVG B/D coefficients together, while retaining the independent C-axis basis conversion.
