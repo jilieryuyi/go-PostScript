@@ -6270,3 +6270,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5d9186abf04c022afd4e13681b1f2433f2f38b5b`, validating the Increment 5077 planning/documentation commit.
 - Re-audit of `operatorImageDictionary` found that the ImageType 1 dictionary path reads the required image dimensions, bit depth, matrix, color space and data source plus optional `Decode`, but does not consume the optional `Interpolate` boolean.
 - Increment 5078 is scoped to preserving this source image-rendering intent through the graphics operation model and PDF output, with explicit backend behavior and malformed-input coverage. This is a production conversion fidelity gap, not another PDF validator-only regression.
+
+
+## 2026-12-28 — Increment 5078 implementation: PostScript image interpolation
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `212f811e952c63cd5e7b90ecc8f963d46b2051f1`, validating Increment 5077's audit/planning baseline.
+- Added `ImageOperation.Interpolate` and graphics APIs that preserve the optional ImageType 1 flag; the raster painter now uses bilinear sampling when true and retains nearest-neighbor behavior when false.
+- The VM parses optional `/Interpolate` as a boolean, rejects malformed values with `typecheck`, and carries the flag across procedure-backed `DataSource` continuations.
+- SVG image elements carry `image-rendering="optimizeQuality"` when requested. PDF image XObjects carry `/Interpolate true`; the default false is omitted.
+- PDF image resource equality and naming account for interpolation so identical sample payloads with different rendering intent are not collapsed into one shared resource.
+- Added graphics, VM, SVG/PDF end-to-end, default-value, and PDF resource-deduplication regressions.
+- Production/test commits: `5d754fdc73974534effeb98c36be6f311fa60cce`, `3ffec7d709917eea10104f041e27dbaab4a8206d`, `a2cdece116c66e330d808ad3f85aa8c3c7d6719c`, `191eb9e2114e85791d56a99ae8b23ee30eca8c7b`, `780ab82edf68017b16a3edda485cd0d76fb0a0cd`, `5aeb594bf26d3cf710ddd81b307f6a2f76c5c901`, `af2105aaba41d7c6e52bbcf24b2d35f2a6b0029f`, `99f74ff09f4fed554257a0ed85e8226be35bbbce`, and `40d5769682aa4bfaa3174212dc253b8630be662b`.
+- Exact-revision Go test execution is pending; this environment cannot clone the repository because GitHub DNS/network access is unavailable.
