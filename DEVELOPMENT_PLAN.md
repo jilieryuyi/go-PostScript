@@ -32369,3 +32369,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused TestPDFContentTokensIgnoreArrayOperands and TestSkipPDFContentArrayRequiresBalancedCompositeDelimiters, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** No Go test or formatting result is claimed for this revision.
 - **Rationale:** The previous skipper tracked array depth only. A mismatched closing delimiter inside a nested composite could prematurely terminate an outer array and expose trailing resource-like tokens to the PDF resource validators. Ordered delimiter matching keeps malformed composite operands from leaking tokens into executable-content scanning.
+
+
+## Increment 4848 — share ordered composite scanning for PDF dictionaries
+
+- [x] Generalize the ordered PDF content composite skipper to handle both array and dictionary roots.
+- [x] Route content-stream dictionary operands through the shared scanner instead of the previous dictionary-depth-only loop.
+- [x] Add regressions for valid dictionaries containing nested arrays, valid delimiters within nested values, mismatched cross-nesting, and unterminated dictionaries; verify trailing resource-looking tokens are suppressed for malformed operands.
+- [ ] Run gofmt, focused PDF content-token tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go execution is available through the GitHub editing connection; no test or formatting pass is claimed.
+- **Rationale:** Increment 4847 hardened array operands, but dictionary operands still used an independent depth counter. A mismatched array closer inside a dictionary could therefore end dictionary skipping early and expose trailing resource-like tokens. Both composite types now share ordered delimiter validation.
