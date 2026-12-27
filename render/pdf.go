@@ -988,15 +988,16 @@ func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error)
 	if ctx == nil {
 		return bytes.Equal(left, right), nil
 	}
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
 	if len(left) != len(right) {
 		return false, nil
 	}
 	const chunkSize = 32 * 1024
 	for offset := 0; offset < len(left); offset += chunkSize {
-		if ctx != nil {
-			if err := ctx.Err(); err != nil {
-				return false, err
-			}
+		if err := ctx.Err(); err != nil {
+			return false, err
 		}
 		end := offset + chunkSize
 		if end > len(left) {
@@ -1006,10 +1007,8 @@ func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error)
 			return false, nil
 		}
 	}
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return false, err
-		}
+	if err := ctx.Err(); err != nil {
+		return false, err
 	}
 	return true, nil
 }
