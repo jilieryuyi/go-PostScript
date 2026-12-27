@@ -211,3 +211,65 @@ func TestSVGContextWriterPreservesStringWriterAndCancellation(t *testing.T) {
 		t.Fatalf("underlying StringWriter calls = %d; want 1", output.writes)
 	}
 }
+
+
+func TestStreamingRasterPageCallbacksStopAfterCancellation(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 8 8
+%%EndComments
+%%Page: first 1
+1 0 0 setrgbcolor 0 0 4 4 rectfill
+showpage
+%%Page: second 2
+0 0 1 setrgbcolor 4 4 8 8 rectfill
+showpage
+%%EOF
+`)
+	tests := []struct {
+		name   string
+		prefix []byte
+		run    func(context.Context, func(int, []byte) error) error
+	}{
+		{
+			name:   "PNG",
+			prefix: []byte{137, 80, 78, 71, 13, 10, 26, 10},
+			run: func(ctx context.Context, deliver func(int, []byte) error) error {
+				_, err := RenderPNGPagesEach(source, Options{Context: ctx}, deliver)
+				return err
+			},
+		},
+		{
+			name:   "JPEG",
+			prefix: []byte{0xff, 0xd8, 0xff},
+			run: func(ctx context.Context, deliver func(int, []byte) error) error {
+				_, err := RenderJPEGPagesEach(source, 85, nil, Options{Context: ctx}, deliver)
+				return err
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			delivered := 0
+			err := test.run(ctx, func(pageIndex int, encoded []byte) error {
+				delivered++
+				if pageIndex != 0 {
+					t.Fatalf("first delivered page index = %d; want 0", pageIndex)
+				}
+				if !bytes.HasPrefix(encoded, test.prefix) {
+					t.Fatalf("encoded page does not have %s signature", test.name)
+				}
+				cancel()
+				return nil
+			})
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("render error = %v; want context.Canceled", err)
+			}
+			if delivered != 1 {
+				t.Fatalf("delivered page count = %d; want 1 after cancellation", delivered)
+			}
+		})
+	}
+}
