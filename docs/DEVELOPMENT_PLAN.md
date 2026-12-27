@@ -2,7 +2,7 @@
 
 - [x] Mark PDF objects reachable when they are enqueued rather than when dequeued.
 - [x] Avoid queuing the same object repeatedly when many references target a shared resource or form a cycle.
-- [x] Keep cancellation checks during graph traversal and preserve rejection of unreachable objects.
+- [x] Check cancellation both while visiting graph nodes and while scanning high-fan-out reference lists; preserve rejection of unreachable objects.
 - [x] Extend the existing PDF object-reference test with thousands of duplicate references in a cyclic graph.
 - [ ] Run gofmt, focused PDF reference-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** No Go test or formatting pass is claimed because this GitHub editing session cannot execute the Go toolchain.
