@@ -11703,6 +11703,45 @@ func TestPDFContentTokensIgnoreIDInsideInlineImageCompositeValues(t *testing.T) 
 
 
 
+func TestPDFContentTokensUseDeclaredLengthForUnfilteredInlineImage(t *testing.T) {
+	// The four sample bytes contain a whitespace-delimited "EI". It is data,
+	// not the end marker; the real marker follows the declared sample length.
+	content := "q BI /W 4 /H 1 /BPC 8 /CS /G ID\nA EI B EI Q"
+	want := []string{"q", "Q"}
+	got, err := pdfContentTokensContext(context.Background(), []byte(content))
+	if err != nil {
+		t.Fatalf("pdfContentTokensContext() error = %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("pdfContentTokensContext() = %#v, want %#v", got, want)
+	}
+}
+
+func TestPDFInlineImageUnfilteredLength(t *testing.T) {
+	tests := []struct {
+		name string
+		values map[string]string
+		want int
+		wantOK bool
+	}{
+		{name: "gray packed rows", values: map[string]string{"W":"9", "H":"2", "BPC":"1", "CS":"/G"}, want: 4, wantOK: true},
+		{name: "rgb long keys", values: map[string]string{"Width":"2", "Height":"3", "BitsPerComponent":"8", "ColorSpace":"/DeviceRGB"}, want: 18, wantOK: true},
+		{name: "cmyk sixteen bit", values: map[string]string{"W":"1", "H":"2", "BPC":"16", "CS":"/CMYK"}, want: 8, wantOK: true},
+		{name: "filtered fallback", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/G", "F":"/Fl"}, wantOK: false},
+		{name: "unknown colorspace", values: map[string]string{"W":"1", "H":"1", "BPC":"8", "CS":"/Indexed"}, wantOK: false},
+		{name: "missing dimensions", values: map[string]string{"W":"1", "BPC":"8", "CS":"/G"}, wantOK: false},
+		{name: "unsupported depth", values: map[string]string{"W":"1", "H":"1", "BPC":"3", "CS":"/G"}, wantOK: false},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, ok := pdfInlineImageUnfilteredLength(test.values)
+			if got != test.want || ok != test.wantOK {
+				t.Fatalf("pdfInlineImageUnfilteredLength() = (%d, %v), want (%d, %v)", got, ok, test.want, test.wantOK)
+			}
+		})
+	}
+}
+
 func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
 	content := "BI /ID /I#44 /Foo EI /Hidden Do /W 1 /H 1 ID\nraw EI Q"
 	want := []string{"Q"}
