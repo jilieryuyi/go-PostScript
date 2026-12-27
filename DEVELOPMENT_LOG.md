@@ -18756,3 +18756,11 @@ The initial inventory note overstated the object package production-file count. 
 - Each face checks uppercase A acute and lowercase e acute: a decomposed `uniXXXX0301` glyph must retain the same nominal advance as its explicit precomposed Adobe glyph (`Aacute` / `eacute`).
 - Reused `graphics/state_test.go`; no test-file proliferation and no production behavior change.
 - Validation is pending on this exact commit. The user's prior full-suite pass predates this added regression; the GitHub editing connector cannot run `gofmt`, `go test`, or `go vet`.
+
+ 
+## 2026-12-27 — Increment 4952: vector-backend regression for precomposed-base combining glyphs
+
+- Added `TestRenderPrecomposedLatinBaseCombiningGlyphSequenceAcrossSVGAndPDF` to the existing render integration tests.
+- The EPS/PS input encodes Helvetica glyph `uni00C10301` and exercises both SVG and PDF conversion.
+- SVG is checked for the ordered U+00C1 U+0301 text sequence; PDF is checked for its glyph-name Difference and UTF-16BE ToUnicode mapping.
+- Validation of this exact commit remains pending. The reported full-suite pass applies to the prior revision, not this newly added test.
