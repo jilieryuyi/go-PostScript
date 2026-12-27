@@ -373,3 +373,25 @@ func TestGlyphNameUnicodeSequenceSupportsConsecutiveUTF16SurrogatePairs(t *testi
 		}
 	}
 }
+
+
+func TestGlyphNameUnicodeAdditionalOrderRelations(t *testing.T) {
+	cases := map[string]rune{
+		"nless": '\u226e', "ngtr": '\u226f',
+		"lessmuch": '\u226a', "greatermuch": '\u226b',
+		"precedes": '\u227a', "succeeds": '\u227b',
+		"preccurlyeq": '\u227c', "succcurlyeq": '\u227d',
+		"precsim": '\u227e', "succsim": '\u227f',
+		"nprec": '\u2280', "nsucc": '\u2281',
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != want {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, want)
+		}
+		sequence, sequenceOK := GlyphNameUnicodeSequence(name)
+		if !sequenceOK || len(sequence) != 1 || sequence[0] != want {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %U, %v; want [%U]", name, sequence, sequenceOK, want)
+		}
+	}
+}
