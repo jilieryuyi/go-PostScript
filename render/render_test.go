@@ -12887,7 +12887,6 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		name string
 		entry string
 	}{
-		{name: "Interpolate", entry: "/Interpolate true"},
 		{name: "Intent", entry: "/Intent /RelativeColorimetric"},
 		{name: "Alternates", entry: "/Alternates []"},
 		{name: "OPI", entry: "/OPI << /1.3 << >> >>"},
@@ -33409,5 +33408,48 @@ func TestPatchPDFStreamLength(t *testing.T) {
 	}
 	if err := patchPDFStreamLength(buffer, 0, -1); err == nil {
 		t.Fatal("expected negative length to fail")
+	}
+}
+
+
+func TestImageInterpolationIntentSurvivesSVGAndPDFConversion(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 1
+9 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put
+dup /Interpolate true put image
+%%EOF
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG interpolated image: %v", err)
+	}
+	if !strings.Contains(svg.String(), `image-rendering="optimizeQuality"`) {
+		t.Fatalf("SVG did not preserve image interpolation intent: %s", svg.String())
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF interpolated image: %v", err)
+	}
+	if !bytes.Contains(pdf.Bytes(), []byte("/Interpolate true")) {
+		t.Fatalf("PDF image XObject did not preserve /Interpolate true")
+	}
+}
+
+func TestPDFImageInterpolationDefaultsToFalse(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 1
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <80> put image
+%%EOF
+`)
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF default image: %v", err)
+	}
+	if bytes.Contains(pdf.Bytes(), []byte("/Interpolate")) {
+		t.Fatalf("PDF emitted /Interpolate despite PostScript default false")
 	}
 }
