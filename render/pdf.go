@@ -300,6 +300,36 @@ type pdfSoftMaskReference struct {
 
 const pdfResourceCompareChunkSize = 32 * 1024
 
+func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return [32]byte{}, err
+		}
+	}
+	hasher := sha256.New()
+	for offset := 0; offset < len(payload); {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return [32]byte{}, err
+			}
+		}
+		end := offset + pdfResourceCompareChunkSize
+		if end > len(payload) {
+			end = len(payload)
+		}
+		_, _ = hasher.Write(payload[offset:end])
+		offset = end
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return [32]byte{}, err
+		}
+	}
+	var digest [32]byte
+	copy(digest[:], hasher.Sum(nil))
+	return digest, nil
+}
+
 func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool, error) {
 	if len(left) != len(right) {
 		return false, nil
@@ -4330,7 +4360,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				font.EncodingSet = false
 			}
 			key := pdfFontResourceSerializationKey(font)
-			digest := sha256.Sum256(font.ToUnicode)
+			digest, digestErr := pdfResourceDigestContext(ctx, font.ToUnicode)
+			if digestErr != nil {
+				return nil, fmt.Errorf("render: digest PDF font ToUnicode map: %w", digestErr)
+			}
 			shareKey := pdfFontResourceShareKey{serializationKey: key, toUnicodeDigest: digest}
 			var existing pdfSharedFontIndexEntry
 			shared := false
