@@ -5428,3 +5428,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [ ] Run gofmt, focused reader API tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing connection cannot execute Go tooling; no test or formatting pass is claimed.
 - **Rationale:** The existing conversion entry points required callers to provide the entire PS/EPS source as a byte slice. Reader wrappers make the same conversion pipeline usable with streamed inputs while allowing callers to enforce a source-size ceiling without duplicating the interpreter or backend logic.
+
+
+## Increment 4910 — observe cancellation when a Reader unblocks
+
+- [x] Re-check `Options.Context` immediately after every underlying `Read` returns, before accepting returned bytes or treating EOF as successful completion.
+- [x] Add a deterministic regression whose final read cancels the context while returning the complete payload together with EOF; assert cancellation wins and no input is returned.
+- [ ] Run gofmt, focused reader cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** The connected GitHub editing tools cannot execute Go tooling; no local test pass is claimed.
+- **Rationale:** The previous loop checked cancellation before calling `Read`, but a Reader that unblocked after cancellation and returned bytes with EOF could bypass the next loop iteration and be reported as a successful read. This could allow a canceled conversion to continue into PostScript interpretation.
