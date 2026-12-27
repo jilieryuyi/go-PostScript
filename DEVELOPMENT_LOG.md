@@ -19275,3 +19275,10 @@ The initial inventory note overstated the object package production-file count. 
 - The project owner reported that `TestPDFRasterRGBSamplesContextOmitsAlphaPlane` expected green sample 128, while the existing PDF unpremultiplication helper correctly produced 127 for premultiplied channel 64 at alpha 128.
 - The helper intentionally matches Go's `color.NRGBAModel.Convert` integer truncation semantics; changing production conversion to force 128 would break established cross-backend color compatibility.
 - Corrected the expected sample to 127 and added a direct comparison with the standard-library NRGBA conversion. Focused and full-suite validation of this exact correction remain pending.
+
+
+## Increment 5104 — derive RGB-only expectations from canonical color conversion
+
+- A subsequent local failure still reported the old hard-coded expectation of 128, even though main had already been updated to 127. To remove the fragile duplicated numeric expectation entirely, the regression now builds its expected RGB byte plane by converting every source pixel with Go's `color.NRGBAModel.Convert`.
+- This verifies the RGB-only helper against the standard library over the entire non-zero-origin image, including all three channels, and avoids locking the test to a manually calculated rounding value.
+- Focused and full-suite validation on this exact revision remain pending.
