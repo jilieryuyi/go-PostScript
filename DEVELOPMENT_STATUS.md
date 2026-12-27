@@ -10,8 +10,8 @@
 
 - Added `TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate` to ensure byte-identical RGB and alpha planes with dimensions 2×1 and 1×2 are not canonicalized to the same backing arrays.
 - The test also checks that both payloads remain unchanged and that the geometry-specific indexes retain two entries per plane.
-- **Validation:** user reports `go test ./... -json -timeout=300s` passing before this regression was added; the new test and exact revision have not yet been run.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Validation:** user reports `go test ./... -json -timeout=300s` passing after this regression was committed to main.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5110 — raster PDF benchmark resource-reuse assertions
 
