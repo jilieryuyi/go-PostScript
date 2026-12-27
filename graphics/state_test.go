@@ -6903,3 +6903,53 @@ func TestSymbolAndZapfDingbatsShowAdvanceWithTheirOwnAFMMetrics(t *testing.T) {
 		})
 	}
 }
+
+
+func TestZapfDingbatsAFMOnlyGlyphsRemainVectorTextWithoutRasterBitmap(t *testing.T) {
+	tests := []struct {
+		name string
+		apply func(*State) error
+		extraAdvance float64
+	}{
+		{name: "show", apply: func(s *State) error { return s.Show([]byte("!")) }},
+		{name: "ashow", apply: func(s *State) error { return s.AShow([]byte("!"), 1, 0) }, extraAdvance: 1},
+		{name: "widthshow", apply: func(s *State) error { return s.WidthShow([]byte("!"), 2, 0, '!') }, extraAdvance: 2},
+		{name: "xshow", apply: func(s *State) error { return s.ShowWithDisplacements([]byte("!"), []Point{{X: 3}}) }, extraAdvance: 3},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(40, 24)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("ZapfDingbats", Matrix{A: 0.01, D: 0.01})
+			if err != nil { t.Fatal(err) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 12); err != nil { t.Fatal(err) }
+
+			if err := test.apply(state); err != nil {
+				t.Fatalf("AFM-only Zapf glyph failed: %v", err)
+			}
+			position, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			wantX := 2 + 9.74 + test.extraAdvance
+			if math.Abs(position.X-wantX) > 1e-9 || math.Abs(position.Y-12) > 1e-9 {
+				t.Fatalf("text position = %+v; want (%.2f,12)", position, wantX)
+			}
+			operations := state.TextOperations()
+			if len(operations) != 1 || operations[0].Text != "!" || operations[0].FontName != "ZapfDingbats" {
+				t.Fatalf("vector text operations = %+v; want one ZapfDingbats byte run", operations)
+			}
+			if glyph, ok := operations[0].Encoding['!']; !ok || glyph != "a1" {
+				t.Fatalf("recorded ZapfDingbats Encoding[!] = %q, %v; want a1", glyph, ok)
+			}
+			for y := 0; y < surface.RGBA().Bounds().Dy(); y++ {
+				for x := 0; x < surface.RGBA().Bounds().Dx(); x++ {
+					if pixel := surface.RGBA().RGBAAt(x, y); pixel.A != 0 {
+						t.Fatalf("AFM-only glyph unexpectedly painted raster pixel (%d,%d): %+v", x, y, pixel)
+					}
+				}
+			}
+		})
+	}
+}
