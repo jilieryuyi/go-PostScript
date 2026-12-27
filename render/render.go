@@ -924,6 +924,9 @@ func (w *outputBudgetWriter) Write(p []byte) (int, error) {
 	}
 	n, err := w.writer.Write(p)
 	w.written += int64(n)
+	if n != len(p) && err == nil {
+		err = io.ErrShortWrite
+	}
 	return n, err
 }
 
