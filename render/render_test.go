@@ -11366,14 +11366,14 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(arrayBoundarySeparator, []byte("2 0 obj")),
 		bytes.Index(arrayBoundarySeparator, []byte("3 0 obj")),
 	}
-	unterminatedLiteralString := []byte("1 0 obj\\n<< /Note (unterminated /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	unterminatedLiteralString := []byte("1 0 obj\n<< /Note (unterminated /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	unterminatedLiteralOffsets := []int{
 		0,
 		bytes.Index(unterminatedLiteralString, []byte("1 0 obj")),
 		bytes.Index(unterminatedLiteralString, []byte("2 0 obj")),
 		bytes.Index(unterminatedLiteralString, []byte("3 0 obj")),
 	}
-	unterminatedHexString := []byte("1 0 obj\\n<< /Note <302052 /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Next 3 0 R >>\\nendobj\\n3 0 obj\\n<<>>\\nendobj\\n")
+	unterminatedHexString := []byte("1 0 obj\n<< /Note <302052 /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	unterminatedHexOffsets := []int{
 		0,
 		bytes.Index(unterminatedHexString, []byte("1 0 obj")),
