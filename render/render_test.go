@@ -10988,6 +10988,52 @@ func TestPDFContentTokensIgnoreNonExecutableText(t *testing.T) {
 	}
 }
 
+func TestPDFContentTokensRejectMalformedStringBoundaries(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		want    []string
+		wantErr bool
+	}{
+		{
+			name:    "valid CRLF literal-string continuation",
+			content: "(continued \\" + "\r\n/Hidden Do) /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{
+			name:    "valid odd-nibble hexadecimal string",
+			content: "<ABC> /Im1 Do",
+			want:    []string{"/Im1", "Do"},
+		},
+		{name: "dangling literal escape", content: "(dangling \\", wantErr: true},
+		{name: "unterminated literal string", content: "(unterminated /Im1 Do", wantErr: true},
+		{name: "unmatched literal closer", content: ") /Im1 Do", wantErr: true},
+		{name: "invalid hexadecimal digit", content: "<30G2> /Im1 Do", wantErr: true},
+		{name: "nested hexadecimal opener", content: "<30<32> /Im1 Do", wantErr: true},
+		{name: "unterminated hexadecimal string", content: "<3020 /Im1 Do", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := pdfContentTokensContext(context.Background(), []byte(test.content))
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("pdfContentTokensContext() error = %v, want ErrInvalidOptions", err)
+				}
+				if len(got) != 0 {
+					t.Fatalf("malformed content exposed executable tokens: %#v", got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("pdfContentTokensContext() returned error: %v", err)
+			}
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("pdfContentTokensContext() = %#v, want %#v", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPDFContentTokensIgnoreArrayOperands(t *testing.T) {
 	content := []byte(`[ /Ghost Do /Ghost 12 Tf /GS999 gs [ /Nested Do ] << /Property (literal ] /Hidden Do (nested) \) text) /Hex <5D> >> % ] /Comment Do
 ] /Im1 Do /F1 12 Tf /GS128 gs`)
