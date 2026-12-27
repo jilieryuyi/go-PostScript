@@ -3,6 +3,7 @@ package graphics
 import (
 	"errors"
 	"fmt"
+	"unicode"
 )
 
 // ErrUnsupportedFontMetrics indicates that a font's advance metrics are not
@@ -847,6 +848,21 @@ var core14StandardEncodingMetricAdvances = map[string]map[string]uint16{
 // when the metric is explicitly represented; other supported glyphs use the
 // printable-ASCII metric lookup and its documented Unicode placeholder.
 func glyphNameAdvance(fontName, glyphName string) float64 {
+	// Standalone Unicode combining marks have no nominal advance. Do this
+	// before the printable-ASCII fallback: otherwise an unmapped mark such
+	// as uni0301 inherits the '?' width and shifts every following glyph.
+	if sequence, ok := GlyphNameUnicodeSequenceForFont(fontName, glyphName); ok && len(sequence) > 0 {
+		combiningOnly := true
+		for _, scalar := range sequence {
+			if !unicode.Is(unicode.M, scalar) {
+				combiningOnly = false
+				break
+			}
+		}
+		if combiningOnly {
+			return 0
+		}
+	}
 	if fontName == "Symbol" {
 		return float64(symbolAFMWidths[glyphName])
 	}
