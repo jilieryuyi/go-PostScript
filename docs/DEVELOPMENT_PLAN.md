@@ -13,8 +13,9 @@
 - [x] Preserve the existing writer-specific brace-delimiter handling while requiring a valid following key/close after the brace.
 - [x] Add table-driven regressions for trailing boolean, number, literal string, array, and nested-dictionary operands after a valid font `/Type /Font` value.
 - [x] Record the user's full-suite pass report on the parent revision before this increment: `go test ./... -json -timeout=300s` passed (2026-12-27).
-- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED / NEW REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the reported full-suite pass predates this code change.
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on HEAD `d9f5058f5dd748ae4b7719abad3c3c1cf2f81c70` (2026-12-27), which includes the Increment 4914 code and regressions.
+- [ ] Run `gofmt`, the focused `TestValidatePDFResourceObjectTypes`, and `go vet ./...` on a local Go workspace.
+- **Status: FULL SUITE USER-REPORTED PASS; FORMATTING / FOCUSED / VET VALIDATION PENDING.**
 - **Rationale:** The validator previously treated any delimiter after a matching scalar value as sufficient termination. This could silently accept malformed dictionaries such as `/Type /Font true`, despite the extra operand not being a valid next dictionary entry.
 
 ## Increment 4912 — expand PDF literal-string dictionary-token regressions
