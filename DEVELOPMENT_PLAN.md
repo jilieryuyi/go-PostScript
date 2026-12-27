@@ -32632,3 +32632,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, `go test ./render -run TestRenderEPSInitClipRestoresDeviceRegionAcrossBackends -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing connection does not provide a local Go runtime; no test pass is claimed.
 
+
+
+## Increment 4889 — nested rectangular clipping across backends
+
+- [x] Add an EPS integration fixture with two sequential `rectclip` operations whose intersection is smaller than either input region.
+- [x] Verify PNG paints only inside the intersection and leaves points in either excluded region transparent.
+- [x] Verify SVG emits and chains both clip regions.
+- [x] Verify PDF preserves both clipping operators in its content stream.
+- [ ] Run gofmt, `go test ./render -run TestRenderEPSNestedRectClipIntersectsAcrossBackends -count=1`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.** No Go runtime is available in the GitHub editing connection; no test pass is claimed.
+
