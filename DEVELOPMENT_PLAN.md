@@ -1,3 +1,12 @@
+## Increment 5100 — reuse canonical raster PDF validation payloads
+
+- [x] Store one validation sample payload per unique raster image object instead of materializing duplicate RGB/alpha arrays for every page reference.
+- [x] Reuse alpha sample backing arrays across distinct image objects that share a soft-mask object.
+- [x] Use page-local image references plus the validator's canonical object-payload map, preserving per-page resource names and strict decoded-stream comparisons.
+- [x] Add regression coverage for distinct RGB images sharing one exact alpha soft mask.
+- [ ] Run focused raster PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5099 compile correction
 
 - The project owner reported a package compile failure: the raster PDF serializer still sized its written-object tracking maps from removed identifiers `resourceObjects` and `sharedSoftMasks`.
@@ -17,8 +26,8 @@
 - [x] Replace single-value soft-mask digest lookup with candidate-index buckets and compare exact alpha samples before sharing a mask object.
 - [x] Keep comparisons Context-aware, checking cancellation during row and wide-row scans.
 - [x] Add regression coverage for exact raster equality, RGB mismatch, alpha-only mismatch, dimensions, and pre-canceled contexts.
-- [ ] Re-run focused raster PDF resource tests and `go test ./... -json -timeout=300s` after fixing stale object-map capacity references that caused package compilation to fail.
-- **Status: IMPLEMENTED / COMPILATION FIX COMMITTED; VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the compile correction was synchronized to the test workspace.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5098 — collision-safe PDF image digest buckets
 
