@@ -25647,6 +25647,38 @@ func TestOrderedPaintEventsPreserveImageTextAndVectorOrder(t *testing.T) {
 		t.Fatalf("SVG paint order changed: image=%d text=%d path=%d", imageIndex, textIndex, pathIndex)
 	}
 
+	// Accessor results and a previously merged event stream are detached
+	// snapshots. Mutating their sequence fields must not reorder future merges.
+	paints := state.Operations()
+	texts := state.TextOperations()
+	images := state.ImageOperations()
+	paints[0].Sequence = ^uint64(0)
+	texts[0].Sequence = 0
+	images[0].Sequence = 2
+	events[0].sequence = 99
+	events[1].sequence = 98
+	events[2].sequence = 97
+	events[0].image.Sequence = 96
+	events[1].text.Sequence = 95
+	events[2].paint.Sequence = 94
+
+	reordered := orderedPaintEvents(state)
+	wantTypes := []string{"image", "text", "vector"}
+	for index, event := range reordered {
+		if event.sequence != uint64(index) {
+			t.Fatalf("fresh merged event %d sequence = %d; want %d", index, event.sequence, index)
+		}
+		gotType := "vector"
+		if event.text != nil {
+			gotType = "text"
+		} else if event.image != nil {
+			gotType = "image"
+		}
+		if gotType != wantTypes[index] {
+			t.Fatalf("fresh merged event %d type = %s; want %s", index, gotType, wantTypes[index])
+		}
+	}
+
 	if got := orderedPaintEvents(nil); got != nil {
 		t.Fatalf("orderedPaintEvents(nil) = %#v; want nil", got)
 	}
