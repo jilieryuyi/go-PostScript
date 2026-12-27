@@ -3874,15 +3874,15 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
-			return [32]byte{}, false, err
-		}
+				return [32]byte{}, false, err
+			}
 		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			if ctx != nil && column > 0 && column%4096 == 0 {
 				if err := ctx.Err(); err != nil {
-			return [32]byte{}, false, err
-		}
+					return [32]byte{}, false, err
+				}
 			}
 			offset := rowOffset + column*4
 			red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
@@ -3904,8 +3904,8 @@ func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *imag
 				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
 					if ctx != nil && (previousRow-bounds.Min.Y)%32 == 0 {
 						if err := ctx.Err(); err != nil {
-			return [32]byte{}, false, err
-		}
+							return [32]byte{}, false, err
+						}
 					}
 					_, _ = alphaHash.Write(alphaRow)
 				}
@@ -4078,8 +4078,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	for _, event := range events {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
-			return nil, nil, nil, err
-		}
+				return nil, nil, nil, err
+			}
 		}
 		if event.image != nil {
 			operation := *event.image
@@ -4119,14 +4119,14 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 					if ctx != nil {
 						if err := ctx.Err(); err != nil {
-			return nil, nil, nil, err
-		}
+							return nil, nil, nil, err
+						}
 					}
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
 						if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
 							if err := ctx.Err(); err != nil {
-			return nil, nil, nil, err
-		}
+								return nil, nil, nil, err
+							}
 						}
 						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
 						if colorSpace == graphics.ImageColorSpaceGray {
