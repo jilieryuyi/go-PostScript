@@ -1,3 +1,9 @@
+## Regression follow-up — repair ToUnicode length test fixture (2026-12-27)
+
+- Fixed `TestValidatePDFResourceObjectTypes` setup so the fixture font dictionary references CMap object 9 and its `pdfFontReference` includes matching ToUnicode object number, payload, digest, and serialization identity.
+- The existing `/Length 4` to `/Length 3` mutation now exercises validation of the referenced ToUnicode stream instead of mutating an unreferenced orphan object.
+- **Validation pending:** no local Go runtime is available in this editing session; the reported failure is addressed at the fixture wiring level but has not yet been executed here.
+
 ## Increment 4811 — validate PDF resource values at their own dictionary scope (2026-12-27)
 
 - Extended `pdfDictionaryEntryMatches` use to image/soft-mask dimensions, color space, bit depth, filters, SMask references, ToUnicode references, and ExtGState alpha values.
