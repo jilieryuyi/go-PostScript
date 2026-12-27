@@ -1,3 +1,11 @@
+## Increment 4849 — cancellable PDF stream sample validation
+
+- ToUnicode CMap payload verification and decoded image/soft-mask sample comparisons now use the bounded, context-aware byte comparator.
+- Interrupted image and soft-mask Flate decoding now returns the caller's context error rather than disguising cancellation as malformed PDF data.
+- Large image sample mismatch diagnostics periodically check cancellation while locating the first differing byte.
+- Added a regression for cancellation before a late payload mismatch.
+- **Validation pending:** gofmt, focused tests, full test suite, and vet have not been run on this revision.
+
 ## Increment 4848 — PDF payload cancellation precedence
 
 - `pdfBytesEqualContext` now checks cancellation before the length-mismatch fast return. This preserves `context.Canceled` / `context.DeadlineExceeded` instead of masking cancellation as a resource identity mismatch.
