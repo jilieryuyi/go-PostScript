@@ -238,6 +238,10 @@ func rasterLigatureMask(glyphName string) [7]byte {
 // visual form is poorly represented by a single ASCII fallback character.
 func rasterSpecialGlyphMask(glyphName string) [7]byte {
 	switch glyphName {
+	case "dotlessi":
+		return [7]byte{0, 0, 0b01100, 0b00100, 0b00100, 0b00100, 0b01110}
+	case "Euro":
+		return [7]byte{0b01110, 0b10000, 0b11110, 0b11111, 0b11110, 0b10000, 0b01110}
 	case "copyright":
 		return [7]byte{0b01110, 0b10001, 0b10111, 0b10100, 0b10111, 0b10001, 0b01110}
 	case "registered":
@@ -342,6 +346,10 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	// faithfully, but these common glyphs have useful ASCII approximations.
 	// Their original names remain intact for SVG/PDF vector and text output.
 	switch glyphName {
+	case "dotlessi":
+		return byte(105), true
+	case "Euro":
+		return byte(69), true
 	case "endash", "emdash", "minus":
 		return '-', true
 	case "quoteleft", "quoteright", "quotesinglbase":

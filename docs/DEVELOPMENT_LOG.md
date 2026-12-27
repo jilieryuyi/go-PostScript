@@ -1,3 +1,13 @@
+## Increment 4948 — restore dotless-i and Euro raster dispatch (2026-12-27)
+
+- [x] Record the user's two reported regressions: `TestShowRasterizesDotlessI` and `TestShowRasterizesEuroSymbol` both observed zero-valued special masks.
+- [x] Restore the dedicated seven-row masks for `dotlessi` and `Euro`.
+- [x] Restore explicit raster base-code routing to `i` and `E`, respectively, so metrics and drawing do not fall through to generic Unicode placeholders.
+- [x] Preserve U+0131 and U+20AC glyph-name Unicode mappings and existing Core 14 advance behavior.
+- [ ] Run the two focused regression tests and full `go test ./... -json -timeout=300s`.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failures are user-provided. The correction is committed but cannot be executed in this environment.
+- **Root cause:** the special-mask switch and raster-code switch did not contain the dotless-i and Euro entries even though the regression tests and Unicode mapping already expected those glyphs to be rasterized explicitly.
+
 ## Increment 4947 — rasterize legal-mark symbols and record current validation (2026-12-27)
 
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` baseline `296c76ce2346fdc38b88142e32d72f886cbae14c`.
