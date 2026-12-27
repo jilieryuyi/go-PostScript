@@ -1206,6 +1206,24 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return -1
 	}
+	findPDFDictionaryValueStart := func(body []byte, key string) (int, bool) {
+		keyIndex := findPDFDictionaryKey(body, key)
+		if keyIndex < 0 || keyIndex >= len(body) || body[keyIndex] != '/' {
+			return 0, false
+		}
+		nameEnd := keyIndex + 1
+		for nameEnd < len(body) && !isPDFDelimiter(body[nameEnd]) {
+			nameEnd++
+		}
+		if nameEnd == keyIndex+1 {
+			return 0, false
+		}
+		if _, valid := decodePDFName(body[keyIndex+1 : nameEnd]); !valid {
+			return 0, false
+		}
+		valueStart := skipPDFTrivia(body, nameEnd, len(body))
+		return valueStart, valueStart < len(body)
+	}
 	// pdfDictionaryEntryMatches verifies a value against the unique top-level
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
@@ -1437,18 +1455,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	// The page tree is authoritative: its /Kids array must enumerate every
 	// declared page exactly once and in the same order as the page resources.
-	kidsIndex := findPDFDictionaryKey(pageTree, "Kids")
-	if kidsIndex < 0 {
+	kidsStart, kidsFound := findPDFDictionaryValueStart(pageTree, "Kids")
+	if !kidsFound {
 		return ErrInvalidOptions
-	}
-	kidsStart := kidsIndex + 1
-	for kidsStart < len(pageTree) && !isPDFDelimiter(pageTree[kidsStart]) {
-		kidsStart++
-	}
-	for kidsStart < len(pageTree) && isPDFDelimiter(pageTree[kidsStart]) &&
-		(pageTree[kidsStart] == ' ' || pageTree[kidsStart] == '\t' ||
-			pageTree[kidsStart] == '\r' || pageTree[kidsStart] == '\n') {
-		kidsStart++
 	}
 	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
 		return fmt.Errorf("page-tree /Kids is not an array: %w", ErrInvalidOptions)
@@ -1468,13 +1477,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		seenPageObjects[objectNumber] = struct{}{}
 	}
-	countIndex := findPDFDictionaryKey(pageTree, "Count")
-	if countIndex < 0 {
+	countStart, countFound := findPDFDictionaryValueStart(pageTree, "Count")
+	if !countFound {
 		return ErrInvalidOptions
-	}
-	countStart := countIndex + 1
-	for countStart < len(pageTree) && !isPDFDelimiter(pageTree[countStart]) {
-		countStart++
 	}
 	for countStart < len(pageTree) && (pageTree[countStart] == ' ' || pageTree[countStart] == '\t' ||
 		pageTree[countStart] == '\r' || pageTree[countStart] == '\n') {
@@ -1514,16 +1519,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
-		keyIndex := findPDFDictionaryKey(parent, key)
-		if keyIndex < 0 {
+		index, valueFound := findPDFDictionaryValueStart(parent, key)
+		if !valueFound {
 			return nil, ErrInvalidOptions
-		}
-		index := keyIndex + 1
-		for index < len(parent) && !isPDFDelimiter(parent[index]) {
-			index++
-		}
-		for index < len(parent) && (parent[index] == ' ' || parent[index] == '\t' || parent[index] == '\r' || parent[index] == '\n') {
-			index++
 		}
 		if index+2 > len(parent) || !bytes.Equal(parent[index:index+2], []byte("<<")) {
 			return nil, ErrInvalidOptions
@@ -1651,13 +1649,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		// Locate the category key at the resource dictionary's top level.
 		// Decode #xx escapes just as the shared dictionary-key scanner does.
-		keyIndex := findPDFDictionaryKey(pageBody, strings.TrimPrefix(category, "/"))
-		if keyIndex < 0 {
+		index, valueFound := findPDFDictionaryValueStart(pageBody, strings.TrimPrefix(category, "/"))
+		if !valueFound {
 			return nil, fmt.Errorf("resource category %s: category key is not in PDF syntax position", category)
-		}
-		index := keyIndex + 1
-		for index < len(pageBody) && !isPDFDelimiter(pageBody[index]) {
-			index++
 		}
 		// PDF permits all six whitespace bytes and comments between a
 		// dictionary key and its value. Do not use strings.Fields here:
