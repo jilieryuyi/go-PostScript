@@ -2,8 +2,16 @@
 
 - [x] Remove the hard-coded disputed green-channel expectation from the RGB-only sample regression.
 - [x] Derive every expected RGB triplet directly from `color.NRGBAModel.Convert`, covering the full non-zero-origin image rectangle.
-- [ ] Run `go test ./render -run '^TestPDFRasterRGBSamplesContextOmitsAlphaPlane$' -count=1` and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: TEST FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression change.
+- **Status: VERIFIED (owner-reported full-suite run).**
+
+
+## Increment 5105 — cover RGB-only alpha conversion boundaries
+
+- [x] Add a compact table-like pixel fixture covering alpha values 0, 1, 2, 3, 127, 128, 129, 254, and 255.
+- [x] Compare the complete RGB-only output against Go's `color.NRGBAModel.Convert` for a non-zero-origin image.
+- [ ] Run the focused boundary regression and full `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TEST IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
 
 ## Increment 5103 — correct RGB-only unpremultiplication fixture
 
