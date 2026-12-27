@@ -30879,3 +30879,69 @@ func TestRenderPDFZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.
 		t.Fatal("Poppler rendered no visible difference for the Unicode-mapped zero-advance combining glyph")
 	}
 }
+
+
+// TestRenderSVGZeroAdvanceCombiningGlyphHasIndependentRenderedInk uses
+// librsvg as an independent SVG renderer. The control omits only the combining
+// glyph; the following B retains the same source origin in both SVG documents.
+func TestRenderSVGZeroAdvanceCombiningGlyphHasIndependentRenderedInk(t *testing.T) {
+	rsvgConvert, err := exec.LookPath("rsvg-convert")
+	if err != nil {
+		t.Skip("rsvg-convert is not installed; install librsvg for independent SVG visual validation")
+	}
+
+	sources := map[string][]byte{
+		"with-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 80 30\\n" +
+			"/Helvetica findfont dup /Encoding get dup 67 /uni0301 put pop\\n" +
+			"12 scalefont setfont 5 15 moveto (ACB) show\\n%%EOF\\n"),
+		"without-combining-mark": []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 80 30\\n" +
+			"/Helvetica findfont 12 scalefont setfont\\n5 15 moveto (AB) show\\n%%EOF\\n"),
+	}
+
+	rasterize := func(name string, source []byte) image.Image {
+		t.Helper()
+		var svg bytes.Buffer
+		if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+			t.Fatalf("RenderSVG %s: %v", name, err)
+		}
+		directory := t.TempDir()
+		svgPath := filepath.Join(directory, name+".svg")
+		if err := os.WriteFile(svgPath, svg.Bytes(), 0600); err != nil {
+			t.Fatalf("write %s SVG: %v", name, err)
+		}
+		pngPath := filepath.Join(directory, name+".png")
+		command := exec.Command(rsvgConvert, "--output", pngPath, svgPath)
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("rsvg-convert %s: %v\\n%s", name, err, output)
+		}
+		file, err := os.Open(pngPath)
+		if err != nil {
+			t.Fatalf("open %s raster: %v", name, err)
+		}
+		defer file.Close()
+		decoded, err := png.Decode(file)
+		if err != nil {
+			t.Fatalf("decode %s raster: %v", name, err)
+		}
+		return decoded
+	}
+
+	withMark := rasterize("with-combining-mark", sources["with-combining-mark"])
+	withoutMark := rasterize("without-combining-mark", sources["without-combining-mark"])
+	if withMark.Bounds() != withoutMark.Bounds() {
+		t.Fatalf("independent SVG raster bounds differ: with mark %v, without mark %v",
+			withMark.Bounds(), withoutMark.Bounds())
+	}
+
+	differentPixels := 0
+	for y := withMark.Bounds().Min.Y; y < withMark.Bounds().Max.Y; y++ {
+		for x := withMark.Bounds().Min.X; x < withMark.Bounds().Max.X; x++ {
+			if color.NRGBAModel.Convert(withMark.At(x, y)) != color.NRGBAModel.Convert(withoutMark.At(x, y)) {
+				differentPixels++
+			}
+		}
+	}
+	if differentPixels == 0 {
+		t.Fatal("librsvg rendered no visible difference for the Unicode-mapped zero-advance combining glyph")
+	}
+}
