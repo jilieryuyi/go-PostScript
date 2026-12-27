@@ -3846,7 +3846,7 @@ func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
 
 func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool) {
 	digest, hasAlpha, _ := pdfImagePixelsDigestWithColorSpaceContext(nil, pixels, colorSpace)
-	return digest, hasAlpha, nil
+	return digest, hasAlpha
 }
 
 func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
@@ -4100,6 +4100,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				}
 				offset, alphaOffset := 0, 0
 				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+					if ctx != nil {
+						if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+					}
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
 						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
 						if colorSpace == graphics.ImageColorSpaceGray {
