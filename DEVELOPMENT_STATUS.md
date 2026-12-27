@@ -11,8 +11,8 @@
 - Added current-fill RGB extraction and weighted gray conversion using the PostScript 0.3/0.59/0.11 coefficients.
 - Registered `currentrgbcolor` (three real operands, red/green/blue order) and `currentgray` (one real operand).
 - Added graphics and VM source tests covering primary colors, quantized gray, result order, and stack depth.
-- **Validation:** the owner-reported full-suite pass preceded this increment; exact-revision validation is pending.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on main after this increment was committed.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5113 — PostScript currenthsbcolor support
 
