@@ -1,3 +1,11 @@
+## Increment 5127 — paint-time clip snapshot isolation
+
+- [x] Record vector, text, and image operations while a nested clip geometry snapshot is active.
+- [x] Mutate the live clip rule, flattened points, cubic Bézier control points, and segment endpoint after all operations are recorded.
+- [x] Verify all three operation accessors retain the exact paint-time clip geometry.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5126 — deep-copy isolation for nested clip geometry
 
 - [x] Exercise clip snapshots containing both flattened `Points` and native `Segments`.
