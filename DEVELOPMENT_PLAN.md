@@ -33393,3 +33393,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Confirm the original EPS-level acute/diaeresis/cedilla failures are fixed with the render package regression and full suite.
 - [ ] Run gofmt and go vet on the updated revision.
 - **Status: ANCHOR FIX COMMITTED / VALIDATION PENDING.**
+
+## Increment 4962 — standalone mark seven-row sampling
+
+- [x] Trace the remaining diaeresis failure to the standalone overlay's six-row sampling convention, which is intended only for composed base glyphs with a compressed body.
+- [x] Sample standalone mark masks over all seven rows so one-row top accents (diaeresis/macron/dot) occupy the actual top bitmap row; retain the existing six-row convention for composed glyph rendering.
+- [ ] Re-run graphics and render regression tests for acute, diaeresis, and cedilla, followed by `go test ./... -json -timeout=300s`.
+- [ ] Run gofmt and go vet on the exact revision.
+- **Status: SAMPLING FIX COMMITTED / VALIDATION PENDING.**
