@@ -28116,6 +28116,56 @@ func TestWriteSVGPNGDataURIStreamsTransparentImage(t *testing.T) {
 	}
 }
 
+
+func TestWriteSVGPNGDataURIStreamsEveryAlphaValue(t *testing.T) {
+	bounds := image.Rect(-2, 7, 254, 8)
+	pixels := image.NewNRGBA(bounds)
+	for alpha := 0; alpha <= 255; alpha++ {
+		x := bounds.Min.X + alpha
+		value := color.NRGBA{
+			R: uint8(alpha * 37),
+			G: uint8(alpha * 73),
+			B: uint8(alpha * 151),
+			A: uint8(alpha),
+		}
+		if alpha == 0 {
+			// Keep fully transparent source RGB canonical so the test checks
+			// alpha preservation without depending on hidden-color policy.
+			value.R, value.G, value.B = 0, 0, 0
+		}
+		pixels.SetNRGBA(x, bounds.Min.Y, value)
+	}
+
+	var output strings.Builder
+	if err := writeSVGPNGDataURI(&output, pixels); err != nil {
+		t.Fatalf("writeSVGPNGDataURI() error = %v", err)
+	}
+	const prefix = `href="data:image/png;base64,`
+	value := output.String()
+	if !strings.HasPrefix(value, prefix) || !strings.HasSuffix(value, `"`) {
+		t.Fatalf("invalid SVG PNG data URI framing: %q", value)
+	}
+	payload := strings.TrimSuffix(strings.TrimPrefix(value, prefix), `"`)
+	encoded, err := base64.StdEncoding.DecodeString(payload)
+	if err != nil {
+		t.Fatalf("decode base64 PNG payload: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(encoded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	if decoded.Bounds().Dx() != 256 || decoded.Bounds().Dy() != 1 {
+		t.Fatalf("decoded PNG bounds = %v; want 256x1", decoded.Bounds())
+	}
+	for alpha := 0; alpha <= 255; alpha++ {
+		got := color.NRGBAModel.Convert(decoded.At(alpha, 0)).(color.NRGBA)
+		want := pixels.NRGBAAt(bounds.Min.X+alpha, bounds.Min.Y)
+		if got != want {
+			t.Errorf("decoded alpha sample %d = %#v; want %#v", alpha, got, want)
+		}
+	}
+}
+
 var svgPathDataBenchmarkSink string
 
 func TestSVGImageClipPathContextStopsDuringLargeGeometryCopy(t *testing.T) {
