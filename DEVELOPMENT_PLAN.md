@@ -1,3 +1,10 @@
+## Increment 4998 — make Differences assertions independent of leading .notdef runs
+
+- [x] Correct the cross-page encoding regression to search for the specific `66 /A` and `66 /B` entries anywhere inside the serialized Differences array, rather than requiring the array to begin at code 66.
+- [x] Keep the distinct-font-object assertions so the test still detects unsafe cross-page font sharing.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST ASSERTION CORRECTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** No production serializer code was changed.
+
 ## Increment 4997 — correct encoding-difference regression fixture
 
 - [x] Correct the cross-page encoding-isolation test fixture to start from a complete StandardEncoding vector before overriding a nonstandard code.
