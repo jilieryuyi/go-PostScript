@@ -1873,6 +1873,21 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					return fmt.Errorf("font object %d ToUnicode object %d has %d /Length keys (want 1), stream marker present=%t, stream validation error=%v: %w",
 						font.object, font.toUnicodeObject, lengthKeys, streamPresent, streamErr, ErrInvalidOptions)
 				}
+				// A valid /Length and endstream boundary do not prove that the
+				// referenced CMap is the one allocated for this font. Compare
+				// the exact uncompressed stream payload with the expected bytes
+				// captured during serialization to reject same-length tampering
+				// and accidental cross-font CMap substitutions.
+				streamStart, found := findPDFStreamStart(cmap)
+				if !found {
+					return fmt.Errorf("font object %d ToUnicode object %d has no stream payload: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
+				}
+				declared, _, lengthErr := parsePDFDirectLength(cmap, findPDFLengthIndex(cmap), streamStart)
+				payloadEnd := streamStart + declared
+				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) ||
+					!bytes.Equal(cmap[streamStart:payloadEnd], font.toUnicode) {
+					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
+				}
 			} else if toUnicodeKeys != 0 {
 				return fmt.Errorf("font object %d has %d unexpected top-level /ToUnicode keys: %w", font.object, toUnicodeKeys, ErrInvalidOptions)
 			}
