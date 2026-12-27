@@ -6564,3 +6564,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - This applies the Y-axis basis conversion to both the input and output sides of the affine linear transform. It preserves the already-composed CTM × FontMatrix while expressing the glyph transform in SVG's downward-positive text coordinate system.
 - The existing `TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF` assertion expects the corrected matrix prefix `matrix(0.00275 0.0015 0.001875 -0.0059375 `; the production serializer now emits that component order/sign pattern.
 - Code committed directly to `main` as `9fe03feb1e8b54ee94fb148bfbe52381a959222e`. This environment did not execute Go tests; focused and full-suite validation remain pending. No test pass is claimed.
+
+
+## 2026-12-28 — Follow-up: restore SVG text matrix signs
+
+- The prior change in `render/svg.go` incorrectly negated matrix components B and D. User-reported regressions in both `TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF` and `TestRenderShearedMakeFontTextKeepsAffineMatrixAcrossBackends` exposed the mistake.
+- Restored the SVG glyph-space serialization to `[A, B, -C, -D]`. SVG text's local glyph coordinate convention requires flipping the input Y basis (the C/D column), not negating B and then restoring D. This retains the expected CTM × FontMatrix affine transform for scaled, sheared, and rotated text.
+- Existing focused tests assert both the combined CTM/FontMatrix case and scaled/sheared case. No local Go test execution is available in this environment; validation must be confirmed by running `go test ./... -json -timeout=300s` on the updated `main`.
+- Fix committed as `1691d563ab885a33a998cb4d74ecd80c962e4b55`.
