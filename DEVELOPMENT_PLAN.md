@@ -1,6 +1,6 @@
 ## Increment 4830 — fix value offsets after escaped PDF dictionary keys
 
-- [x] Fix `/Kids` value positioning to scan to the actual end of the encoded name token instead of assuming the decoded key's byte length.
+- [x] Fix `/Kids` and `/Count` value positioning to scan to the actual end of each encoded name token instead of assuming the decoded key's byte length.
 - [x] Fix nested dictionary extraction to advance past the complete encoded key token.
 - [x] Make resource-category lookup use the shared decoded, syntax-aware dictionary-key scanner, covering escaped `/Resources` and `/Font` names.
 - [x] Record the user-reported regression: `TestValidatePDFResourceObjectTypes` rejected the escaped `/Kids` key because parsing began inside the name token.
