@@ -6587,3 +6587,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The latest user run still failed the CTM × FontMatrix and sheared-font SVG assertions. Inspection showed the previous follow-up had restored `[A, B, -C, -D]`, but the PostScript text operation stores the glyph-space Y input basis with negative B/D values. The correct SVG conversion for this model is `[A, -B, -C, D]`: negate B and C, retain D. This yields the expected SVG matrices while keeping PDF's independently serialized convention unchanged.
 - Kept the dedicated `svgFormatTextFloat` formatter on all six text matrix/origin components so concise fractional values match the cross-backend assertions while meaningful sub-nanounit offsets remain lossless.
 - Production fix: `1decab5fd13aa0715f20c1659810d4a3aa731771`. Exact-revision Go tests remain unexecuted in this environment; user validation is still required.
+
+
+## 2026-12-28 — Separate SVG text matrix and origin formatting
+
+- The latest regression run isolated two formatting/convention issues in the same serializer. The text linear matrix must use `[A, B, -C, -D]` to match the renderer's stored affine matrix and the SVG/PDF cross-backend assertions. The previous `[A, -B, -C, D]` conversion inverted the wrong components.
+- Compact decimal formatting is needed only for the four linear matrix components (for example `0.00275` and `-0.0059375`). Text origins must retain the established fixed-nine-decimal representation (for example `14.004000000`, `25.000000000`), which is asserted by zero-advance Unicode glyph spacing tests. Updated the call site accordingly: `svgFormatTextFloat` for A/B/-C/-D and `svgFormatFloat` for origin X/Y.
+- This also keeps the lossless sub-nanounit formatter behavior for matrix components while avoiding unintended formatting changes to text positions.
+- Production fix committed as `fac511ee5587266cf02073923a5a6c35650e9767`. Tests have not been run in this environment; full-suite validation on this exact revision remains pending.
