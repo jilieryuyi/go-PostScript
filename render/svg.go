@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(svgTextBasisOrientation(operation.Matrix)*operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-svgTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -830,6 +830,21 @@ func svgFormatFloat(value float64) string {
 // components. The underlying formatter preserves meaningful sub-nanounit
 // values, so trimming only removes zeros introduced by fixed precision.
 
+// svgTextBasisOrientation keeps the PostScript glyph-space orientation
+// when the composed CTM × FontMatrix reverses handedness. SVG's y-down
+// basis conversion maps C and D independently; B and D share the
+// orientation correction so affine shears remain intact.
+func svgTextBasisOrientation(matrix graphics.Matrix) float64 {
+	scale := math.Max(math.Max(math.Abs(matrix.A), math.Abs(matrix.B)), math.Max(math.Abs(matrix.C), math.Abs(matrix.D)))
+	if scale == 0 || math.IsInf(scale, 0) || math.IsNaN(scale) {
+		return 1
+	}
+	determinant := (matrix.A/scale)*(matrix.D/scale) - (matrix.B/scale)*(matrix.C/scale)
+	if determinant < 0 {
+		return -1
+	}
+	return 1
+}
 func svgFormatTextFloat(value float64) string {
 	// Preserve the sign of exact zero, but use compact decimals for nonzero
 	// matrix coefficients whenever nine places faithfully represent them.
