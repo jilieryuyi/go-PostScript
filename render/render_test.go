@@ -4894,6 +4894,7 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 			b.ReportAllocs()
 			b.SetBytes(int64(pageCount * width * height * 4))
 			b.ResetTimer()
+			pdfBytes := 0
 			for iteration := 0; iteration < b.N; iteration++ {
 				pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
 				if err != nil {
@@ -4902,7 +4903,9 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 				if len(pdf) == 0 {
 					b.Fatal("raster PDF builder returned an empty document")
 				}
+				pdfBytes = len(pdf)
 			}
+			b.ReportMetric(float64(pdfBytes), "PDF-B/op")
 		})
 	}
 }
