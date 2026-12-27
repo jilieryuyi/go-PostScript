@@ -33306,3 +33306,14 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; VET PENDING.**
 - **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user reported that the previous full test suite passed; that result predates this test. The GitHub editing connection cannot execute Go commands.
 - **Rationale:** The preceding graphics-level regression validates AFM width only. This increment verifies that the same multi-scalar glyph survives PostScript encoding, SVG text generation, and PDF text extraction metadata.
+
+ 
+## Increment 4953 — cover lowercase decomposed Latin glyphs in vector output
+
+- [x] Extend the existing PS-to-SVG/PDF integration regression with lowercase `uni00E90301` (U+00E9 + U+0301), alongside uppercase `uni00C10301`.
+- [x] Assert SVG preserves the ordered Unicode sequence for both uppercase and lowercase cases.
+- [x] Assert PDF preserves each original Encoding Difference and complete UTF-16BE ToUnicode destination.
+- [x] Keep both cases in the existing `render/render_test.go` integration test.
+- [ ] Run gofmt, the focused regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates the preceding uppercase-only revision (Increment 4952), not this expanded test.
+- **Rationale:** Core 14 metric coverage already exercises uppercase and lowercase precomposed Latin bases. The vector conversion chain must preserve both forms, rather than relying on uppercase-only evidence.
