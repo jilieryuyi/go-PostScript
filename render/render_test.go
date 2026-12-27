@@ -10669,7 +10669,7 @@ func TestPDFContentTokensIgnoreIDInsideInlineImageCompositeValues(t *testing.T) 
 
 
 func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
-	content := "BI /ID /Foo EI /Hidden Do /W 1 /H 1 ID\\nraw EI Q"
+	content := "BI /ID /Foo EI /Hidden Do /W 1 /H 1 ID\nraw EI Q"
 	want := []string{"Q"}
 	got := pdfContentTokens([]byte(content))
 	if len(got) != len(want) {
