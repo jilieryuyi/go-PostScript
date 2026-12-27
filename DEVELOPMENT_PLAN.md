@@ -5250,8 +5250,8 @@
 - [x] Verify SVG retains `image-rendering="optimizeQuality"` while its embedded PNG still preserves each unassociated RGB and alpha sample exactly.
 - [x] Verify the PDF image resource and serialized image dictionary retain interpolation intent and the `/SMask` soft-mask reference.
 - [x] Verify serialized PDF RGB and soft-mask streams continue to match the source samples under the reflected/sheared image transform.
-- [x] Record the project owner's report that `go test ./... -json -timeout=300s` passed on the revision containing the partial-alpha interpolation regression.
-- **Status: OWNER-REPORTED FULL-SUITE PASS; PARTIAL-ALPHA AFFINE INTERPOLATION REGRESSION CLOSED.**
+- [ ] Re-run the focused partial-alpha affine regression and full suite after fixing the single-page PDF image serializer; the reported run exposed a missing `/Interpolate true` entry in this serialization path.
+- **Status: REGRESSION FOUND AFTER OWNER-REPORTED PASS; SINGLE-PAGE PDF IMAGE SERIALIZATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`.
 
 ## Increment 5169 — isolate multi-page alpha image resources by interpolation intent
@@ -5264,3 +5264,13 @@
 - **Status: MULTI-PAGE INTERPOLATION / SOFT-MASK RESOURCE REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
 - **Validation boundary:** The owner-reported full-suite pass applies to the prior partial-alpha affine interpolation revision, not this new resource-key regression.
+
+## Increment 5170 — serialize interpolation for single-page alpha PDF images
+
+- [x] Preserve `pdfImageResource.Interpolate` in the single-page `buildPDFWithFontResourcesErr` image dictionary writer.
+- [x] Keep the existing `/SMask` reference and append `/Interpolate true` as a sibling image-dictionary key only when enabled.
+- [ ] Run `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends` and the full suite on the exact resulting `main` revision.
+- **Status: SINGLE-PAGE PDF ALPHA IMAGE INTERPOLATION SERIALIZATION FIX COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, single-page image XObject serialization in `buildPDFWithFontResourcesErr`.
+- **Regression:** `render/render_test.go`, `TestReflectedShearedPartialAlphaImageSamplesMatchAcrossVectorBackends`.
+- **Validation boundary:** The user's reported failing run on the previous `main` revision demonstrated that the partial-alpha interpolation serialization assertion was not passing; no test result is claimed for this fix.
