@@ -879,15 +879,34 @@ func validatePDFImageReferences(content []byte, images []pdfImageResource) error
 func validatePDFImageReferencesContext(ctx context.Context, content []byte, images []pdfImageResource) error {
 	tokens, err := pdfContentTokensContext(ctx, content)
 	if err != nil { return err }
-	return validatePDFImageReferenceTokens(tokens, images)
+	return validatePDFImageReferenceTokensContext(ctx, tokens, images)
 }
 
 func validatePDFImageReferenceTokens(tokens []string, images []pdfImageResource) error {
+	return validatePDFImageReferenceTokensContext(nil, tokens, images)
+}
+
+func validatePDFImageReferenceTokensContext(ctx context.Context, tokens []string, images []pdfImageResource) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	imageNames := make(map[string]struct{}, len(images))
-	for _, image := range images {
+	for index, image := range images {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		imageNames[image.Name] = struct{}{}
 	}
 	for index, token := range tokens {
+		if index > 0 && index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if token != "Do" {
 			continue
 		}
@@ -945,15 +964,36 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 func validatePDFFontReferencesContext(ctx context.Context, content []byte, fonts map[string]pdfFontResource) error {
 	tokens, err := pdfContentTokensContext(ctx, content)
 	if err != nil { return err }
-	return validatePDFFontReferenceTokens(tokens, fonts)
+	return validatePDFFontReferenceTokensContext(ctx, tokens, fonts)
 }
 
 func validatePDFFontReferenceTokens(tokens []string, fonts map[string]pdfFontResource) error {
+	return validatePDFFontReferenceTokensContext(nil, tokens, fonts)
+}
+
+func validatePDFFontReferenceTokensContext(ctx context.Context, tokens []string, fonts map[string]pdfFontResource) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	fontNames := make(map[string]struct{}, len(fonts))
+	index := 0
 	for name := range fonts {
+		if index > 0 && index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		fontNames[name] = struct{}{}
+		index++
 	}
 	for index, token := range tokens {
+		if index > 0 && index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if token != "Tf" {
 			continue
 		}
@@ -980,11 +1020,25 @@ func validatePDFAlphaReferences(content []byte) error {
 func validatePDFAlphaReferencesContext(ctx context.Context, content []byte) error {
 	tokens, err := pdfContentTokensContext(ctx, content)
 	if err != nil { return err }
-	return validatePDFAlphaReferenceTokens(tokens)
+	return validatePDFAlphaReferenceTokensContext(ctx, tokens)
 }
 
 func validatePDFAlphaReferenceTokens(tokens []string) error {
+	return validatePDFAlphaReferenceTokensContext(nil, tokens)
+}
+
+func validatePDFAlphaReferenceTokensContext(ctx context.Context, tokens []string) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	for index, token := range tokens {
+		if index > 0 && index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
 		if token != "gs" {
 			continue
 		}
