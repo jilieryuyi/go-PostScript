@@ -1,12 +1,22 @@
+## Increment 4861 — share SVG page transform construction across output modes
+
+- [x] Identify duplicated page viewport, scale, translation, and transform construction in the buffered and streaming SVG page writers.
+- [x] Extract a single validated `svgPageTransform` helper so both output modes use exactly the same HiRes geometry and numeric serialization policy.
+- [x] Extend the fractional HiRes page-scale regression to compare complete buffered and streaming SVG output byte-for-byte.
+- [ ] Run the focused SVG page tests and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Run `gofmt` and `go vet ./...`.
+- **Status: SHARED TRANSFORM REFACTOR AND PARITY REGRESSION COMMITTED / VALIDATION PENDING.** The user's full-suite pass applies to the immediately preceding Increment 4860 revision, not this refactor.
+- **Rationale:** The prior HiRes defect persisted because the two output modes independently constructed the same page transform. Sharing the calculation removes a future divergence point and makes the buffered/streaming parity contract executable.
+
 ## Increment 4860 — make HiRes page-scale formatting explicit
 
 - [x] Trace the two remaining HiRes failures to the page-level SVG transform construction in both buffered and streaming page writers.
 - [x] Add a dedicated page-scale formatter: ordinary fractional scales are always emitted with nine decimal places, while meaningful sub-precision offsets near integral scales continue through the precision-preserving formatter.
 - [x] Route both page transform construction paths through the dedicated formatter.
 - [x] Add a direct regression that exercises `renderSVGDocumentForPageAtScale` with the exact fractional HiRes scale ratio and checks the serialized SVG transform.
-- [ ] Re-run `TestRenderSVGPreservesFractionalHiResBoundingBox`, `TestRenderVectorPagesUseDocumentHiResFallbackAndPageOverride`, and the new page-scale serialization regression on this exact main revision.
-- [ ] Re-run the complete Go test suite, `gofmt`, and `go vet ./...`.
-- **Status: EXPLICIT PAGE-SCALE FIX AND REGRESSION COMMITTED / VALIDATION PENDING.** No passing test result is claimed for this revision.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the Increment 4860 revision, covering the preceding HiRes page-scale failures and new regression.
+- [ ] Run `gofmt` and `go vet ./...` on an executable checkout.
+- **Status: FULL TEST SUITE PASS (USER-REPORTED); FORMAT/VET NOT VERIFIED.** The reported pass applies to Increment 4860 before the subsequent refactor.
 - **Rationale:** The repeated integration failures show that relying on the shared general-purpose formatter has not reliably restored the expected page-scale representation in the tested path. A dedicated formatter makes the page-scale contract explicit at both SVG page writer call sites and keeps the tiny-offset policy separate.
 
 ## Increment 4859 — restore stable fractional SVG decimals while preserving tiny offsets
