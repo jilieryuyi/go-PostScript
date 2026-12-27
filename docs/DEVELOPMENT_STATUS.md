@@ -11557,3 +11557,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - PDF object-reference scanning now rejects unterminated literal and hexadecimal strings instead of silently treating the remainder of an object as opaque string data.
 - Added two malformed-object regressions to the existing `TestValidatePDFObjectReferences` table.
 - Validation pending; no Go commands were executed in this GitHub editing session.
+
+
+## Increment 4816 — compile blocker in PDF resource validation
+
+- Removed the unused local `findPDFToken` closure at the reported location in `validatePDFResourceObjectTypes`. It had no call sites; active token/dictionary validation helpers remain unchanged.
+- The reported compiler error is addressed in source. Go compilation and tests have not been run from the GitHub editing environment; local validation remains pending.
