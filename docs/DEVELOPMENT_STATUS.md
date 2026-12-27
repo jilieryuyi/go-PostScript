@@ -1,3 +1,13 @@
+## Increment 4942 — validate ordered UTF-16 glyph runs in SVG text extraction (2026-12-27)
+
+- [x] Trace the failing end-to-end case to the SVG renderer's intentional per-source-glyph text runs.
+- [x] Correct the regression to parse SVG XML and compare logical text content in document order rather than requiring Unicode characters to be adjacent in serialized markup.
+- [x] Assert both source glyph boundaries and both two-scalar Unicode sequences independently, then assert their concatenated extracted text.
+- [x] Keep the PDF Encoding Differences and ToUnicode assertions unchanged.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: TEST CORRECTION IMPLEMENTED / VALIDATION PENDING.** This connection cannot execute Go commands; no passing test result is claimed.
+- **Rationale:** SVG emits each source glyph in a separate `<text>` element so its PostScript advance and source-glyph boundary remain stable under browser font substitution. The prior assertion searched the raw XML string for the concatenated Unicode sequence and incorrectly treated markup between valid text runs as lost or reordered text.
+
 ## Increment 4871 — cancellation-aware PDF structural validation
 
 - [x] Add context-aware object-extent validation while preserving the existing context-free entry points.

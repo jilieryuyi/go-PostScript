@@ -29798,12 +29798,24 @@ dup 66 /uniD83DDE00D800DC00 put pop
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
 		t.Fatalf("RenderSVG with consecutive UTF-16 glyph pairs: %v", err)
 	}
-	const expectedText = "\U00010000\U0001F600\U0001F600\U00010000"
-	if !strings.Contains(svg.String(), expectedText) {
-		t.Fatalf("SVG text does not preserve both consecutive surrogate pairs in order: %s", svg.String())
+	const expectedText = "\\U00010000\\U0001F600\\U0001F600\\U00010000"
+	var svgDocument struct {
+		Group struct {
+			Text []string `xml:"text"`
+		} `xml:"g"`
 	}
-	if err := xml.Unmarshal(svg.Bytes(), new(struct{})); err != nil {
+	if err := xml.Unmarshal(svg.Bytes(), &svgDocument); err != nil {
 		t.Fatalf("SVG with supplementary glyph sequence is not well-formed XML: %v", err)
+	}
+	if len(svgDocument.Group.Text) != 2 {
+		t.Fatalf("SVG text runs = %d; want one run per source glyph: %s", len(svgDocument.Group.Text), svg.String())
+	}
+	if svgDocument.Group.Text[0] != "\\U00010000\\U0001F600" ||
+		svgDocument.Group.Text[1] != "\\U0001F600\\U00010000" {
+		t.Fatalf("SVG text runs do not preserve each glyph's consecutive surrogate pairs in order: %#v", svgDocument.Group.Text)
+	}
+	if got := strings.Join(svgDocument.Group.Text, ""); got != expectedText {
+		t.Fatalf("SVG extracted text = %q; want %q", got, expectedText)
 	}
 
 	var pdf bytes.Buffer
