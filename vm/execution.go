@@ -284,6 +284,7 @@ type executionMarker struct {
 	imageBytes  int
 	imageOperandDepth int
 	imageDecode []float64
+	imageInterpolate bool
 	imageMask   bool
 	imageMaskPolarity bool
 	imageMaskColor [4]uint8
