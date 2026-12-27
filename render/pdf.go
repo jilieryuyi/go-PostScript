@@ -633,7 +633,12 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 }
 
 func skipPDFContentComposite(content []byte, start int) int {
-	index, _ := skipPDFContentCompositeContext(nil, content, start)
+	index, err := skipPDFContentCompositeContext(nil, content, start)
+	if err != nil {
+		// Preserve the legacy helper contract: malformed composites consume
+		// the remainder so callers cannot resume tokenization inside them.
+		return len(content)
+	}
 	return index
 }
 
