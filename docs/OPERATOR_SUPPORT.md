@@ -763,3 +763,12 @@ The preceding user-reported full-suite pass applies to Increment 3938, before th
 - This is intentionally `PARTIAL`: token lifetime is modeled, but VM heap and dictionary rollback are not implemented. It is sufficient for rendering prologs that use save/restore as allocation guards and do not depend on rollback side effects; it is not a claim of full PLRM save semantics.
 - Added VM regression tests for type, nested token invalidation, invalid operands, underflow, and stack overflow.
 - Validation: code prepared against main head `fdee616a34dfce707eecb7bc17f71b682061cc67`; this GitHub editing session cannot execute Go tests or gofmt. Run `gofmt -w object/object.go vm/vm.go vm/operator.go vm/coverage_operators_test.go`, then `go test ./vm -run '^TestVMSaveRestoreOperators$' -count=1` and the reported Dore-tree regression before full `go test ./... -json -timeout=300s`.
+
+
+## Increment 4966 — `awidthshow`
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+|---|---|---|---|---|---|
+| `awidthshow` | 1 | Text / Font | implemented | Accepts `wx wy charcode ax ay string`; applies `(ax, ay)` after every byte, including the final byte, and additionally applies `(wx, wy)` after each selected byte. Both vectors are transformed by CTM; glyphs are serialized as independent positioned text operations. The VM validates operand types/range and consumes the six operands only after successful graphics execution. | Run focused graphics/VM and full tests on exact HEAD; audit all PLRM error/encoding semantics and broader font support before marking tested/conformant. |
+
+This implementation is bounded to the engine's existing single-byte font encoding and supported Core 14 metrics; it is not full text shaping or arbitrary-font conformance.
