@@ -391,7 +391,7 @@ func TestGlyphNameUnicodeAdditionalOrderRelations(t *testing.T) {
 		}
 		sequence, sequenceOK := GlyphNameUnicodeSequence(name)
 		if !sequenceOK || len(sequence) != 1 || sequence[0] != want {
-			t.Errorf("GlyphNameUnicodeSequence(%q) = %U, %v; want [%U]", name, sequence, sequenceOK, want)
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want [%U]", name, string(sequence), sequenceOK, want)
 		}
 	}
 }
