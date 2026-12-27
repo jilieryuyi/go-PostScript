@@ -166,7 +166,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 		// Convert the page's paint graph immediately. This lets the interpreter
 		// discard image/text/path operation snapshots at showpage instead of
 		// retaining every page's source event graph until the document ends.
-		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScaleContext(options.Context,
 			orderedPaintEvents(state), 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
 		)
 		if contentErr != nil { return contentErr }
@@ -206,7 +206,7 @@ func RenderPDFPageSelection(data []byte, writer io.Writer, options Options, sele
 				pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 				return info, ErrMissingPageBounds
 			}
-			content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+			content, fonts, images, contentErr := pdfContentOrderedWithImagesForPageAtScaleContext(options.Context,
 				finalEvents, 1/scaleX, 1/scaleY, surfaceBounds, pageBounds,
 			)
 			if contentErr != nil { return info, contentErr }
