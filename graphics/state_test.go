@@ -7095,13 +7095,14 @@ func TestStandardFontMetricsPreservePrecomposedLatinBaseAdvanceForDecomposedGlyp
 	}
 	encoding := font.Encoding
 	encoding['X'] = "uni00C10301"
+	encoding['Y'] = "Aacute"
 	font = font.WithEncoding(encoding)
 
 	sequence, ok := GlyphNameUnicodeSequenceForFont(font.Name, "uni00C10301")
 	if !ok || string(sequence) != "\u00C1\u0301" {
 		t.Fatalf("decomposed glyph mapping = %U, %v; want U+00C1 + U+0301", sequence, ok)
 	}
-	base, err := font.StringWidth([]byte("Á"))
+	base, err := font.StringWidth([]byte{'Y'})
 	if err != nil {
 		t.Fatal(err)
 	}
