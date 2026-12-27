@@ -1,3 +1,9 @@
+## Increment 4935 — unknown encoded glyph preservation
+
+- Added a graphics-state regression proving PostScript `show` retains a custom unknown glyph name and source Encoding without painting a guessed bitmap or inventing an advance.
+- This isolates the VM/graphics contract beneath the existing SVG/PDF integration test.
+- **Validation pending on this exact revision:** gofmt, focused graphics and render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` have not been executed in this GitHub editing session.
+
 ## Increment 4926 — mixed supplementary/combining glyph sequence
 
 - Added an EPS integration test covering a glyph decoded as U+10000 followed by U+0301, followed by a separate ampersand glyph.
