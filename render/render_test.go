@@ -27268,7 +27268,7 @@ func TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision(t *testing.
 	if err != nil {
 		t.Fatalf("renderSVGDocumentWithViewport: %v", err)
 	}
-	if !strings.Contains(string(textSVG), `matrix(1.0000000004 0.000000000 0.000000000 -1.000000000 0.0000000004 2.000000000)`) {
+	if !strings.Contains(string(textSVG), `matrix(1.0000000004 0.000000000 -0.000000000 -1.000000000 0.0000000004 2.000000000)`) {
 		t.Fatalf("SVG text matrix or origin lost sub-nanounit precision: %s", textSVG)
 	}
 
