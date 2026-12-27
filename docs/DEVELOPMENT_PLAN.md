@@ -13169,3 +13169,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
 - **Rationale:** A compressed stream can faithfully reproduce a malformed sample buffer while its declared width and height imply a different pixel geometry. Validate the source sample shape before comparing stream bytes so malformed internal image resources cannot pass PDF resource validation.
+
+
+## Increment 4923 — record latest PDF validation and resume conversion-fidelity work (2026-12-27)
+
+- [x] Record the user-reported full-suite result: `go test ./... -json -timeout=300s` passes on the current `main` after the PDF image sample-geometry validation work.
+- [x] Keep the validation attribution explicit: this is a user-reported local result, not a GitHub Actions/CI result and not a claim that this editing connection executed Go.
+- [ ] Next: inspect the remaining PDF content-token and inline-image boundary cases, then prioritize a user-visible PS/EPS conversion-fidelity gap rather than expanding PDF structural checks without a concrete compatibility need.
+- **Status: VALIDATION RECORDED / NEXT IMPLEMENTATION TASK OPEN.**
