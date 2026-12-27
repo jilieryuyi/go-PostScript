@@ -274,3 +274,33 @@ func TestGlyphNameUnicodeSequenceRejectsSuffixBeforeCompositeSeparator(t *testin
 		}
 	}
 }
+
+func TestGlyphNameUnicodeSequenceSupportsConsecutiveUTF16SurrogatePairs(t *testing.T) {
+	cases := map[string]string{
+		"uniD800DC00D800DC01": "\U00010000\U00010001",
+		"uniD800DC00D83DDE00": "\U00010000\U0001F600",
+		"uniD83DDE00D800DC00": "\U0001F600\U00010000",
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicodeSequence(name)
+		if !ok || string(got) != want {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
+		}
+		if scalar, scalarOK := GlyphNameUnicode(name); scalarOK {
+			t.Errorf("GlyphNameUnicode(%q) = %U, unexpectedly accepted multiple Unicode scalars", name, scalar)
+		}
+	}
+	for _, name := range []string{
+		"uniD800DC00DC01",
+		"uniD800D800DC00",
+		"uniDC00D800DC00",
+		"uniD800DC00D800",
+	} {
+		if got, ok := GlyphNameUnicodeSequence(name); ok {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, unexpectedly accepted malformed UTF-16", name, string(got))
+		}
+		if scalar, ok := GlyphNameUnicode(name); ok {
+			t.Errorf("GlyphNameUnicode(%q) = %U, unexpectedly accepted malformed UTF-16", name, scalar)
+		}
+	}
+}
