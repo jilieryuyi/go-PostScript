@@ -10,8 +10,9 @@
 
 - [x] Extend the PDF resource-dictionary regression matrix with escaped opening/closing parentheses and escaped backslashes inside literal strings.
 - [x] Cover PDF literal-string line continuation using escaped LF, CR, and CRLF sequences.
-- [ ] Run the focused resource-validation regression, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TESTS COMMITTED / VALIDATION PENDING.** The user reported a full-suite pass on the preceding HEAD (Increment 4822); this new test matrix has not been executed in the GitHub editing environment.
+- [x] User reported `go test ./... -json -timeout=300s` passed on this increment's starting HEAD.
+- [ ] Run the focused resource-validation regression, `gofmt`, and `go vet ./...` on the exact revision.
+- **Status: FULL SUITE USER-REPORTED PASS / ADDITIONAL VALIDATION PENDING.** The user subsequently confirmed the full suite passed with the escaped-string regression matrix present; focused validation, formatting, and vet have not been independently run here.
 - **Rationale:** The dictionary scanner must skip valid literal-string contents without treating escaped delimiters or line continuations as structural dictionary syntax.
 
 ## Increment 4822 — validate literal-string termination
