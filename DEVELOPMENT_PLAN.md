@@ -1,3 +1,11 @@
+## Increment 5001 — lock down PDF font sharing-key invariants
+
+- [x] Add direct unit coverage that omitted Encoding and explicit StandardEncoding produce the same serialization key.
+- [x] Verify the Encoding array is ignored when EncodingSet is false, because it is not serialized.
+- [x] Verify a nonstandard Encoding vector and a different BaseFont each produce distinct serialization keys.
+- [ ] Run gofmt, focused font-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5000 — canonicalize equivalent StandardEncoding font resources
 
 - [x] Treat an omitted Encoding and an explicitly supplied complete StandardEncoding vector as semantically equivalent in the cross-page font-sharing key.
