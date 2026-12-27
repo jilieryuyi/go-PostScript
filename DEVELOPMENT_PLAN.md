@@ -6,13 +6,2379 @@
 - **Status: VERIFIED (owner-reported full-suite run).**
 
 
+## Increment 5110 — assert expected raster benchmark resource reuse
+
+- [x] Encode the expected image and SoftMask XObject counts for identical-image, shared-mask, and distinct-mask benchmark scenarios.
+- [x] Fail the benchmark if serialized resource counts differ from the scenario's expected reuse behavior, so the reported metrics also validate the benchmark fixture.
+- [ ] Run the focused benchmark with `-benchmem` and record measurements.
+- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK ASSERTIONS ADDED / EXACT-REVISION VALIDATION AND MEASUREMENTS PENDING.**
+
 ## Increment 5109 — report raster PDF resource counts in benchmark
 
 - [x] Extend each soft-mask reuse benchmark case to report serialized image XObject count as `Image-XObjects/op`.
 - [x] Report serialized DeviceGray soft-mask XObject count as `SoftMask-XObjects/op`, alongside PDF bytes, allocations, and input throughput.
-- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measured resource counts and performance.
-- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: BENCHMARK METRICS ADDED / EXACT-REVISION VALIDATION AND MEASUREMENTS PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the benchmark metrics change.
+- [ ] Run `go test ./render -run '^
+
+## Increment 5108 — keep raster resources dimension-specific
+
+- [x] Add a regression with identical RGB/alpha sample byte sequences represented as 2×1 and 1×2 images.
+- [x] Require separate RGB image XObjects and separate DeviceGray SoftMask XObjects so equal flattened bytes cannot erase raster geometry.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this dimension-specific regression.
+- **Status: VERIFIED (owner-reported full-suite run).**
+
+## Increment 5107 — benchmark full image and SoftMask reuse
+
+- [x] Add an identical-image-and-mask case to measure complete image XObject plus SoftMask reuse.
+- [x] Keep separate distinct-image/shared-mask and distinct-image/distinct-mask cases to isolate the resource-sharing dimensions.
+- [x] Retain allocation, input-throughput, and serialized-PDF-size metrics for all three cases.
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record results.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this benchmark change.
+- [ ] Run the focused benchmark with `-benchmem` and record measurements.
+- **Status: TESTED (owner-reported full suite); benchmark measurements pending.**
+
+## Increment 5106 — report serialized PDF size in soft-mask benchmark
+
+- [x] Extend the shared-versus-distinct SoftMask benchmark with a `PDF-B/op` metric for the serialized document size.
+- [x] Preserve allocation reporting and raw input-pixel throughput so the benchmark exposes output size, memory cost, and processed data rate together.
+- [ ] Run `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record both cases.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the benchmark metric change.
+- [ ] Run the benchmark with `-benchmem` and record measurements.
+- **Status: COMPILED/TESTED (owner-reported full suite); benchmark measurements pending.**
+
+## Increment 5105 — cover RGB-only alpha conversion boundaries
+
+- [x] Add a compact table-like pixel fixture covering alpha values 0, 1, 2, 3, 127, 128, 129, 254, and 255.
+- [x] Compare the complete RGB-only output against Go's `color.NRGBAModel.Convert` for a non-zero-origin image.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression was added.
+- **Status: VERIFIED (owner-reported full-suite run).**
+
+## Increment 5103 — correct RGB-only unpremultiplication fixture
+
+- [x] Reconcile the RGB-only test's expected bytes with the established PDF unpremultiplication algorithm and Go's `color.NRGBAModel.Convert` behavior.
+- [x] Add a direct standard-library conversion assertion so the test protects compatibility rather than assuming round-to-nearest arithmetic.
+- Superseded by Increment 5104, which derives the complete expected RGB plane directly from Go's standard color conversion and passed the owner's full-suite run.
+- **Status: SUPERSEDED.**
+
+## Increment 5102 — benchmark raster PDF soft-mask reuse
+
+- [x] Add a focused benchmark comparing distinct RGB pages that share one alpha plane with pages that require distinct soft masks.
+- [x] Report allocations and processed pixel throughput so future serializer changes can be compared on identical page dimensions.
+- [ ] Run benchmark with `go test ./render -run '^$' -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measurements.
+- [ ] Run full `go test ./... -json -timeout=300s` after this benchmark change.
+- **Status: IMPLEMENTED / BENCHMARK AND EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5101 — avoid transient duplicate alpha-plane allocations in raster PDF reuse
+
+- [x] Add a Context-aware RGB-only sample conversion path for canonical raster PDF image payloads.
+- [x] When a distinct RGB image reuses an existing soft-mask object, reuse the canonical alpha slice and convert only its RGB samples; do not allocate and discard another full alpha plane.
+- [x] Preserve the existing full RGB/alpha conversion path for first-use masks and opaque images.
+- [x] Add focused tests for premultiplied RGB normalization, omission of the alpha plane, invalid input, and pre-canceled contexts.
+- [x] Owner reports `go test ./... -json -timeout=300s` passes after this increment's changes.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5100 — reuse canonical raster PDF validation payloads
+
+- [x] Store one validation sample payload per unique raster image object instead of materializing duplicate RGB/alpha arrays for every page reference.
+- [x] Reuse alpha sample backing arrays across distinct image objects that share a soft-mask object.
+- [x] Use page-local image references plus the validator's canonical object-payload map, preserving per-page resource names and strict decoded-stream comparisons.
+- [x] Add regression coverage for distinct RGB images sharing one exact alpha soft mask.
+- [ ] Run focused raster PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5099 compile correction
+
+- The project owner reported a package compile failure: the raster PDF serializer still sized its written-object tracking maps from removed identifiers `resourceObjects` and `sharedSoftMasks`.
+- Updated those capacity hints to use the live candidate-bucket maps `resourceIndexesByDigest` and `sharedSoftMaskIndexes`. This changes allocation hints only; object ownership and serialization behavior are unchanged.
+- The corrected source is committed, but compilation and full-suite validation on that revision remain pending.
+
+## Increment 5098 validation correction
+
+- A subsequent owner-reported full-suite run identified a failure in `TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples/exact_RGB_samples_and_alpha`.
+- The fixture wrote straight RGB values into an `image.RGBA` pixel with alpha 128, but the comparison intentionally checks PDF's normalized, unpremultiplied serialized samples. Corrected the fixture's canonical RGB bytes to `79, 99, 119` for the stored premultiplied channels `40, 50, 60`.
+- The comparison implementation remains strict; the fixture correction is pending exact-revision test validation.
+
+## Increment 5099 — collision-safe raster PDF image and soft-mask sharing
+
+- [x] Replace single-value raster image digest lookup with candidate-index buckets.
+- [x] Verify normalized RGB and alpha samples against each candidate before sharing an image object.
+- [x] Replace single-value soft-mask digest lookup with candidate-index buckets and compare exact alpha samples before sharing a mask object.
+- [x] Keep comparisons Context-aware, checking cancellation during row and wide-row scans.
+- [x] Add regression coverage for exact raster equality, RGB mismatch, alpha-only mismatch, dimensions, and pre-canceled contexts.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the compile correction was synchronized to the test workspace.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5098 — collision-safe PDF image digest buckets
+
+- [x] Change the per-page image digest index from one name per digest to candidate buckets, preserving distinct resources when digest keys collide.
+- [x] Resolve every candidate against canonical serialized samples, dimensions, color space, alpha presence/bytes, and interpolation semantics before reusing its resource name.
+- [x] Keep exact candidate comparisons cancellation-aware and bounded to scanline/chunk checkpoints.
+- [x] Add regression coverage for same-sized sample mismatches, interpolation mismatch, alpha-plane mismatch, exact reuse, and pre-canceled comparison.
+- [ ] Re-run focused image-resource matching tests and the full suite after correcting the premultiplied-alpha fixture; a later run reported the fixture's expected RGB samples were incorrect.
+- **Status: IMPLEMENTED / REVALIDATION PENDING.**
+
+## Increment 5097 — validate interpolation semantics for shared PDF image objects
+
+- [x] Extend canonical image-object allocation validation to compare the PDF `/Interpolate` semantic flag, not only dimensions, color space, sample bytes, and soft-mask reference.
+- [x] Add a regression where two pages reuse one image object number and identical samples but disagree on interpolation; the allocation graph must be rejected.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5096 — honor cancellation at PDF resource-index lookup entry points
+
+- [x] Preflight Context cancellation before traversing image-object, soft-mask-object, and soft-mask-reference candidate indexes.
+- [x] Add regression coverage for pre-canceled contexts with dimension-mismatched candidates, which bypass byte-comparison cancellation checks.
+- [x] Cover empty candidate lists so canceled lookups do not silently report an ordinary cache miss.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5095 — harden canonical PDF soft-mask index lookup
+
+- [x] Add table-driven coverage for soft-mask index candidates with mismatched dimensions and mismatched alpha samples; neither may be accepted as an exact resource match.
+- [x] Verify lookup continues across nonmatching collision candidates and returns the canonical mask object only for an exact dimensions-plus-alpha match.
+- [x] Reject a canonical image-table entry that has no allocated soft-mask object, and reject missing image-object numbers.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression was added to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5060 — reduce retained references in PDF font sharing indexes
+
+- [x] Remove redundant ToUnicode byte-slice fields from shared-font index entries; compare via the canonical serialized font object.
+- [x] Store the canonical font-object number in ToUnicode dedup entries instead of a second payload slice header; resolve bytes through `fontObjects` for collision-safe comparisons.
+- [x] Preserve exact payload comparison and digest-collision behavior while reducing per-entry metadata.
+- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: COMPACT FONT INDEX REFERENCES COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5059 — make PDF font ToUnicode digest generation cancellable
+
+- [x] Replace the uninterruptible `sha256.Sum256` of font ToUnicode payloads with a 32 KiB chunked Context-aware digest.
+- [x] Check cancellation before, during, and after digest generation.
+- [x] Propagate digest cancellation with operation-specific error context before font resource indexing.
+- [x] Add regression coverage for cancellation during a multi-chunk digest and digest equivalence with SHA-256.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `1b8ba0c64ab4a4bf0238b936249bf5de1e0dc902`.
+- **Status: CANCELLABLE FONT DIGEST GENERATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5058 — make PDF font and ToUnicode deduplication cancellable
+
+- [x] Reuse the 32 KiB Context-aware payload comparator for shared-font ToUnicode equality checks.
+- [x] Reuse it for standalone ToUnicode CMap object deduplication.
+- [x] Propagate cancellation with operation-specific error context.
+- [x] Reuse Increment 5057's large-payload cancellation regression coverage for the shared comparator.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`.
+- **Status: CANCELLABLE FONT/CMap DEDUPLICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5057 — bound cancellation latency during PDF resource equality checks
+
+- [x] Compare image sample and alpha payloads in 32 KiB chunks with Context checks.
+- [x] Apply cancellable comparisons to canonical image lookup, image digest-collision lookup, and SoftMask reuse/collision lookup.
+- [x] Preserve context-free equality wrappers for existing callers/tests.
+- [x] Add regression coverage proving large image and SoftMask comparisons stop on cancellation.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`.
+- **Status: CANCELLABLE IMAGE AND SOFT-MASK COMPARISONS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5056 — detect cancellation triggered by the final zlib flush
+
+- [x] Recheck the context after `compressor.Close()` in both compressed PDF stream helpers, before patching `/Length` or writing stream/object terminators.
+- [x] Add checksum-aware destination tests that cancel immediately after accepting the final zlib Adler-32 checksum.
+- [x] Cover both the byte-slice helper and callback/streaming helper.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`.
+- **Status: POST-CLOSE CANCELLATION GUARD VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5055 — observe cancellation during PDF compressed output
+
+- [x] Wrap the compressed stream destination in `pdfContextWriter`, not only the sample input, so zlib output and close-time flushes observe cancellation.
+- [x] Add a deterministic 2 MiB sample test whose destination cancels after the first compressed-output write.
+- [x] Assert cancellation stops further compressed writes and prevents `endstream` / `endobj` finalization.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `330378541cd838661964dc1e1e424b30ab8ad3a1`.
+- **Status: PDF COMPRESSED-OUTPUT CANCELLATION FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5054 — classify invalid PDF context-writer counts as short writes
+
+- [x] Wrap invalid negative and oversized destination byte counts with `io.ErrShortWrite` while retaining diagnostic context.
+- [x] Add explicit `errors.Is` assertions for invalid counts and a short write with a nil underlying error.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e`.
+- **Status: PDF WRITER SHORT-WRITE CLASSIFICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5053 — validate SVG context writer byte counts
+
+- [x] Validate byte counts returned by the underlying `io.Writer` and `io.StringWriter` in `svgContextWriter`.
+- [x] Convert negative or oversized counts and short writes without an explicit error into `io.ErrShortWrite`.
+- [x] Add table-driven coverage for byte writes and string writes, including invalid and short counts.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`.
+- **Status: SVG CONTEXT WRITER CONTRACT HARDENING VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5052 — stop SVG PNG output when cancellation follows final base64 flush
+
+- [x] Build a PNG fixture that leaves the final base64 quantum buffered until encoder close.
+- [x] Cancel the context from the destination immediately after it accepts the complete base64 payload, including the final flushed quantum.
+- [x] Assert the post-flush context check returns `context.Canceled` and prevents the SVG data-URI closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLATION REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported a full-suite pass on parent HEAD `8888eaed750d24ecf31d8f7a41c7e0c1bff3f3c5`; that result does not validate this new test.
+
+## Increment 5051 — cover short writes during the final SVG PNG base64 flush
+
+- [x] Reuse a one-pixel PNG fixture whose byte length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Allow the SVG data-URI prefix and all complete base64 quanta, then make the destination return a short write with no explicit error for the final quantum.
+- [x] Assert `io.ErrShortWrite`, exact accepted-prefix length, and omission of the closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The immediately preceding HEAD `5d60107ff2df99ff343bc73aeb88d1f232ce7a63` had a user-reported full-suite pass; that result does not validate this new test.
+
+## Increment 5050 — preserve errors from the final SVG PNG base64 flush
+
+- [x] Construct a PNG fixture whose encoded length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Inject a destination failure only when the base64 encoder flushes that final quantum, after the PNG encoder itself has completed.
+- [x] Assert the original writer error is returned, only the accepted data-URI prefix is retained, and the closing quote is not emitted.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the exact parent revision `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`.
+- **Status: SVG FINAL BASE64-FLUSH ERROR REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE ON `5d60107`.**
+
+## Increment 5049 — reject short writes inside SVG embedded-PNG streams
+
+- [x] Add a writer that accepts the SVG data-URI prefix and only a bounded portion of the subsequent base64 payload, then reports a short write with no explicit error.
+- [x] Verify the streaming PNG/base64 path surfaces `io.ErrShortWrite`, retains exactly the accepted bytes, and does not append a closing quote to the incomplete data URI.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG short-write regression was committed.
+- **Status: SVG MIDSTREAM SHORT-WRITE REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5048 — preserve SVG embedded-PNG destination errors
+
+- [x] Add a writer that accepts a bounded prefix of the PNG data-URI stream and then returns a sentinel destination error.
+- [x] Verify the streaming base64/PNG encoder propagates the original writer error, retains only accepted bytes, and does not emit the closing SVG quote after failure.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG destination-error regression was committed.
+- **Status: SVG MIDSTREAM ERROR-PROPAGATION REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5047 — verify every alpha sample in SVG embedded PNG resources
+
+- [x] Add a lossless round-trip regression for the SVG PNG data-URI writer using a non-zero-origin NRGBA image.
+- [x] Exercise every 8-bit alpha value from 0 through 255 with independently varying RGB samples, then decode the embedded PNG and compare every pixel.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the all-alpha SVG PNG round-trip regression was committed.
+- **Status: SVG ALPHA ROUND-TRIP REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5046 — exhaustively verify PDF alpha conversion parity
+
+- [x] Add an exhaustive regression over all 256 values of each RGB channel and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
+- [x] Use independent odd-multiplier permutations for green and blue so RGB channels vary independently across all 65,536 alpha/channel combinations; include zero-alpha, opaque, premultiplied, and out-of-range samples.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the exhaustive independent-channel regression was committed.
+- **Status: EXHAUSTIVE INDEPENDENT-CHANNEL REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
+
+- [x] Recheck current `main`: the shared PDF helper uses the Go NRGBA 16-bit truncation formula in all raster and vector encoding paths.
+- [x] Compare the current helper against `color.NRGBAModel.Convert` with a standalone Go check for the exact failing sample families; outputs agree with the checked-in expectations, while the reported outputs match the superseded nearest-rounding implementation.
+- [x] Extend the table-driven helper regression to compare each result directly with `color.NRGBAModel.Convert`, not only a duplicated numeric expectation.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after synchronizing the corrected PDF alpha conversion to the test workspace.
+- **Status: REGRESSION FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5044 — restore Go NRGBA-compatible PDF sample quantization
+
+- [x] Trace the 9 reported regressions to the nearest-rounding change in the shared PDF RGBA unpremultiplication helper.
+- [x] Restore the prior 16-bit intermediate/truncation formula matching `color.NRGBAModel.Convert`, preserving consistent quantization across raster PDF and vector PDF image paths.
+- [x] Update only the newly introduced helper and subimage expectations to the standard-library conversion result; retain existing tests as the compatibility baseline.
+- [ ] Run focused PDF raster/vector alpha tests and the complete `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: REGRESSION FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub file-editing interface.
+
+## Increment 5043 — isolate PDF vector-image half-alpha sample fixture
+
+- [x] Trace the persistent 127 result past the integer unpremultiplication helper: the helper's direct 32/64 test passes, while the end-to-end image fixture was creating its premultiplied pixels through image setters.
+- [x] Make the non-zero-origin subimage regression initialize the exact backing RGBA bytes consumed by the PDF encoder, explicitly assert the subimage's blue byte is 32, and assert 32/64 unpremultiplies to 128 before exercising PDF resource generation.
+- [ ] Run the focused test and full Go suite on this exact revision; inspect the new raw-byte assertion first if the end-to-end result still differs.
+- **Status: SUPERSEDED BY INCREMENT 5044.** The initial nearest-rounding hypothesis was incorrect; the Go standard-library NRGBA quantization is the compatibility contract.
+
+## Increment 5042 — round PDF vector-image unpremultiplication to nearest 8-bit sample
+
+- [x] Fix the direct RGBA-buffer conversion so exact half-way channel values round to nearest instead of being biased down by truncating a 16-bit intermediate.
+- [x] Keep the zero-alpha and opaque fast paths, stride-aware subimage access, and bounded row-wise encoding unchanged.
+- [x] Add table-driven coverage for zero alpha, opaque pixels, half-way rounding, fractional rounding, and small alpha values; retain the end-to-end non-zero-origin subimage regression.
+- [ ] Run gofmt, focused PDF vector-image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED BY INCREMENT 5044.** Nearest rounding broke existing NRGBA-compatible raster/vector output tests and was reverted.
+
+## Increment 5041 — reuse raster PDF image and soft-mask digests
+
+- [x] Expose the alpha-plane digest produced during the existing row-wise image fingerprint pass through an internal combined-digest helper.
+- [x] Reuse that digest when assigning raster PDF soft-mask resources, removing a second full alpha-plane scan for each new translucent image.
+- [x] Preserve the existing image digest API as a compatibility wrapper and keep lazy alpha allocation for opaque images.
+- [x] Extend the serialized-sample digest test to verify the combined helper's alpha digest exactly matches SHA-256 of the emitted alpha samples.
+- [ ] Run gofmt, focused PDF image digest and raster soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SCAN-REUSE OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5040 — read validated RGBA pixels directly in vector PDF image encoding
+
+- [x] Replace per-pixel `image.RGBA.At` plus color-model interface conversion with direct stride-aware reads from the validated premultiplied RGBA pixel buffer.
+- [x] Reuse the PDF encoder's exact integer unpremultiplication routine, preserving RGB/gray sample values and alpha bytes.
+- [x] Preserve cancellation checks within wide scanlines and support subimages with non-zero bounds through `PixOffset`.
+- [x] Add a regression test for a non-zero-origin RGBA subimage containing opaque and translucent pixels.
+- [ ] Run gofmt, focused vector-image PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5039 — reuse one tokenization pass in the single-page PDF serializer
+
+- [x] Reuse one immutable PDF content-token slice for image, font, and ExtGState reference validation in the single-page serializer.
+- [x] Preserve the same fail-closed resource-reference checks while removing repeated full content-stream scans and temporary token allocations.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the inline-image fixture correction on the preceding main revision.
+- [ ] Run gofmt, focused PDF serializer/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5038 — support indexed and image-mask inline sample lengths
+
+- [x] Apply the PDF default 8-bit component depth when ordinary inline images omit `BPC`.
+- [x] Recognize Indexed (`/I` and `/Indexed`) samples as single-component palette indices.
+- [x] Recognize image masks (`/IM true` and `/ImageMask true`) as one-bit single-component samples with the mask-specific default.
+- [x] Reject contradictory image-mask dictionaries that also declare a color space or non-one-bit sample depth.
+- [x] Reject explicitly invalid bit-depth values rather than silently applying defaults.
+- [x] Add tokenization and sample-length regression cases, including a false `EI` sequence inside default-depth Indexed image data.
+- [x] Correct the legacy arbitrary-payload scanner fixture to omit dimensions and color-space declarations, so it intentionally exercises the unknown-length `EI` fallback instead of entering the exact-sample-length path.
+- [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5037 — use exact sample lengths for unfiltered inline images
+
+- [x] Derive packed row/sample lengths for unfiltered DeviceGray, DeviceRGB, and DeviceCMYK inline images when dimensions and bit depth are explicit.
+- [x] Honor per-row byte padding for 1-, 2-, and 4-bit samples and guard arithmetic against integer overflow.
+- [x] Prefer the exact declared sample boundary over heuristic `EI` scanning, preventing marker-like bytes inside supported unfiltered sample data from truncating the image.
+- [x] Preserve the existing heuristic for filtered images and unsupported color spaces.
+- [x] Add regression coverage for a false `EI` sequence inside unfiltered samples and helper cases for packed rows, aliases, unsupported depths, and filters.
+- [x] User reported `go test ./... -json -timeout=300s` passing after this increment was committed.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5036 — reject operator-like inline-image dictionary keys
+
+- [x] Extend malformed inline-image dictionary regression coverage with bare `EI` and `Do` in key positions.
+- [x] Keep the positive regression proving the same spellings are accepted as opaque values.
+- [x] User reported `go test ./... -json -timeout=300s` passing with these negative cases included.
+- **Status: REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5035 — close out the inline-image tokenization regression
+
+- [x] Preserve the exact inline-image name/ID regression case.
+- [x] Accept operator-like `EI` and `Do` only as opaque dictionary values, without exposing dictionary contents as executable content tokens.
+- [x] Retain fail-closed validation for arbitrary bare values and malformed dictionary structure.
+- [x] User reported `go test ./... -json -timeout=300s` passing on the fixed implementation.
+- **Status: FUNCTIONAL FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5034 — preserve operator-like values in inline-image dictionaries
+
+- [x] Reproduce the reported failure in `TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator`: the inline-image dictionary contains bare `EI` and `Do` values that must remain opaque until the real `ID` data separator.
+- [x] Accept the operator-like `EI` and `Do` spellings only in dictionary value positions; continue rejecting arbitrary bare values such as `bogus` and bare tokens in key positions.
+- [x] Preserve the existing escaped-name handling so `/I#44` decodes to the name `ID` without starting image data.
+- [x] Keep the existing regression test and malformed-dictionary cases as coverage for both acceptance and fail-closed behavior.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** GitHub source was updated directly on `main`; this environment did not execute the Go test suite.
+
+## Increment 5033 — cover valid inline-image scalar values
+
+- [x] Add a positive regression covering numeric, boolean, and null inline-image dictionary values together.
+- [x] Verify the inline-image dictionary and binary payload remain fully suppressed from executable content tokens.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `f722c27` revision.
+
+## Increment 5032 — validate inline-image scalar values
+
+- [x] Accept PDF numeric scalar values and the PDF keywords `true`, `false`, and `null` in inline-image value positions.
+- [x] Reject arbitrary bare words as inline-image dictionary values instead of treating malformed tokens as valid objects.
+- [x] Add a regression for an invalid bare scalar while preserving the existing name, string, and composite-value handling.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
+
+## Increment 5031 — validate inline-image dictionary key/value pairs
+
+- [x] Track whether the inline-image dictionary scanner expects a key or a value.
+- [x] Require top-level dictionary keys to be PDF names; reject bare tokens in key positions.
+- [x] Reject an inline-image `ID` operator when the preceding dictionary key has no value.
+- [x] Count name, literal-string, hexadecimal-string, array, and nested-dictionary objects as complete values in the correct position.
+- [x] Add regressions for a dangling key before `ID` and a bare token used as a key.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
+
+## Increment 5030 — validate escaped names in inline-image dictionaries
+
+- [x] Decode and validate every PDF name scanned in an inline-image dictionary before continuing to the ID operator.
+- [x] Reject malformed hexadecimal name escapes rather than silently accepting an invalid inline-image dictionary.
+- [x] Preserve valid escaped names, including names whose decoded spelling is `ID`, without mistaking them for the ID operator.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `a543c31`.
+
+## Increment 5029 — preserve opaque PDF composite operands
+
+- [x] Remove strict dictionary key/value semantic checks from the content-token skip path; this path must suppress all tokens inside composite operands, not reinterpret arbitrary embedded bytes as executable PDF syntax.
+- [x] Retain structural validation for balanced nested arrays/dictionaries, literal-string boundaries, hexadecimal strings, escaped names, and invalid delimiters.
+- [x] Remove regressions that incorrectly required content-token filtering to enforce dictionary semantic validity.
+- [x] Preserve valid indirect-reference composite coverage; indirect references are naturally skipped as opaque operand content.
+- [ ] Run gofmt, focused PDF content-token tests (including `TestPDFContentTokensIgnoreNonExecutableText`), `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on the subsequent diagnostic-test revision `313be02`.
+
+## Increment 5028 — recognize PDF indirect references as single dictionary values (superseded)
+
+- [x] Parse object-number, generation-number, and `R` sequences as one dictionary value instead of three independent tokens.
+- [x] Permit PDF whitespace and comments between indirect-reference components.
+- [x] Preserve cancellation checks while scanning reference separators and tokens.
+- [x] Add valid-reference regressions, including comment-separated syntax, and reject an incomplete reference.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Composite operands are now skipped opaquely, so dictionary-specific indirect-reference token grouping is unnecessary in this scanner.
+
+## Increment 5027 — validate PDF composite dictionary key-value structure (superseded)
+
+- [x] Track nested dictionary frames and require dictionary keys to be PDF name objects.
+- [x] Reject dictionary keys without corresponding values, including trailing keys immediately before `>>`.
+- [x] Account for name, literal-string, hexadecimal-string, array, nested-dictionary, and bare-token values while maintaining nested frame state.
+- [x] Add regressions for missing values, non-name keys, dangling subsequent keys, and empty names.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Strict dictionary key/value validation was removed from the opaque content-token skip path because it rejected established non-executable-text input.
+
+## Increment 5026 — reject malformed tokens inside PDF composite operands
+
+- [x] Reject unmatched literal-string closing parentheses and PostScript procedure delimiters inside nested PDF arrays and dictionaries.
+- [x] Validate hexadecimal escapes in PDF name objects encountered inside composite operands using the shared name decoder.
+- [x] Add regressions for unmatched `)`, `{`, `}`, and malformed `#` escapes in both array and dictionary composites.
+- [x] Preserve balanced nested arrays, dictionaries, literal strings, and hexadecimal strings.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `aeb8416` revision; the Increment 5026 changes require a fresh run.
+
+## Increment 5025 — validate PDF name objects used as stream dictionary values
+
+- [x] When a dictionary key following `/Length` has a name object as its value, require a non-empty PDF name and validate hexadecimal escapes with `decodePDFName`.
+- [x] Add same-length regressions for an empty name and an invalid hexadecimal escape in that value position.
+- [x] Preserve valid following dictionary values and the prior closing-delimiter / missing-value regressions.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `46ac81e` revision; the new Increment 5025 changes require a fresh local run.
+
+## Increment 5024 — reject closing delimiters as PDF stream dictionary values
+
+- [x] Reject unmatched PDF closing delimiters (`>`, `]`, `)`, and `}`) when they appear where a value for a dictionary key following `/Length` is required.
+- [x] Preserve valid following dictionary values and the existing missing-value / malformed-name checks.
+- [x] Add same-length regressions for each invalid delimiter in the existing PDF resource validation test.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands; the latest user-reported full-suite pass predates this increment.
+
+## Increment 5023 — require values for keys following PDF stream lengths
+
+- [x] Reject a stream dictionary where the next syntactically valid key after `/Length` has no value before the dictionary close.
+- [x] Add a same-length regression while retaining valid-next-key and malformed-name coverage.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: INCOMPLETE-DICTIONARY VALIDATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5022 — reject malformed escaped keys after PDF stream lengths
+
+- [x] Add a same-length mutation regression for an invalid hexadecimal escape in a dictionary key immediately following `/Length`.
+- [x] Keep the empty-key regression and the parser's decoded-name validation in place.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `e41a1ecff8187e76c6a25b0fdf5d2faa8587cad5`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE MALFORMED-NAME REVISION; VET PENDING.**
+
+## Increment 5021 — validate the next key after a PDF stream length
+
+- [x] When `/Length` is followed by another dictionary entry, require a non-empty, correctly escaped PDF name instead of accepting a bare slash.
+- [x] Add a same-length malformed stream-dictionary regression with an empty key after `/Length`.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `c69f04bd23ed98c8de69d89949f4f9915b5eaf62`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE NONEMPTY-KEY REVISION; VET PENDING.**
+
+## Increment 5020 — reject unterminated PDF stream dictionaries
+
+- [x] Require a parsed direct `/Length` value to be followed, after legal PDF trivia, by another dictionary key or the enclosing `>>`; reaching the stream keyword boundary is not a valid dictionary termination.
+- [x] Add a same-length mutation regression that removes the stream dictionary close while preserving the declared payload and stream marker.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9ea5d177b363429e0c48eca656b1a29823d22394`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE STREAM-DICTIONARY TERMINATION REVISION; VET PENDING.**
+
+## Increment 5019 — require a structurally terminated page-tree Count value
+
+- [x] Validate `/Count` using the shared PDF token-delimiter and trivia rules.
+- [x] After the integer, skip legal whitespace/comments and require the next dictionary item or the enclosing `>>` terminator; reject stray delimiters and unterminated page-tree dictionaries.
+- [x] Add regressions for legal comments after the count, unexpected closing delimiters, and a missing dictionary terminator.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `727f6dd3aa72d962554507993eb025e2e0e52549`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-TREE COUNT TERMINATION REVISION; VET PENDING.**
+
+## Increment 5018 — reject malformed PDF page-tree Count tokens
+
+- [x] Require page-tree `/Count` to contain at least one decimal digit and end at a PDF token delimiter (or the dictionary-body boundary); reject numeric prefixes followed by adjacent names/keywords.
+- [x] Preserve non-negative integer parsing and exact equality with the number of serialized page resources.
+- [x] Add malformed-value regressions for adjacent keyword text, decimal syntax, signed integers, and a name value, alongside the existing incorrect-count and duplicate-key checks.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9942da3d7df683eba04794bf464a7c25df8fa98e`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-COUNT TOKEN VALIDATION REVISION; VET PENDING.**
+
+## Increment 5017 — make CMap entry discovery independent of line-ending spelling
+
+- [x] Remove the newline suffix from the test's `beginbfchar` search token. The test still independently checks the expected 100/100/56 block headers and validates all 256 source codes exactly once.
+- [x] Keep the production CMap serializer unchanged: its block header and entry formatting already emit the expected structure.
+- [ ] Re-run the focused full-byte-domain test and complete repository suite on this exact commit.
+- **Status: TEST LOCATOR HARDENED / EXACT-REVISION VALIDATION PENDING.** The reported failure was in test-side section discovery; Go execution is not available through the repository connector.
+
+## Increment 5016 — fix CMap assertion and canonical StandardEncoding sharing
+
+- [x] Fix the full-byte-domain regression's entry-section search to look for an actual newline after `beginbfchar`, matching the CMap serializer output rather than a literal backslash-plus-`n`.
+- [x] Canonicalize explicit StandardEncoding to the PDF default representation (`/Encoding /StandardEncoding`) before font sharing keys and canonical font objects are created.
+- [x] Strengthen the cross-page sharing regression to require the canonical StandardEncoding representation, so shared object metadata and serialized dictionary cannot diverge.
+- [ ] Run `TestPDFToUnicodeCMapSequencesCoversFullByteDomain`, `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related PDF font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: BOTH REPORTED FAILURE CAUSES PATCHED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub repository editing connection; the user's next local test run remains necessary.
+
+## Increment 5015 — preserve canonical encoding metadata for shared PDF fonts
+
+- [x] Fix shared-font page references to carry encoding metadata from the one canonical serialized font object, while keeping each page's resource name local.
+- [x] Add a regression assertion that the equivalent explicit/default StandardEncoding case shares one font object with a valid serialized font dictionary.
+- [ ] Run the reported focused test `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION ASSERTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's reported failure is directly addressed; this environment has not executed Go tests.
+
+## Increment 5014 — cover the complete PDF ToUnicode source-byte domain
+
+- [x] Add one grouped renderer regression that exercises all 256 possible one-byte source codes with BMP, supplementary-plane, and multi-scalar Unicode sequences.
+- [x] Verify deterministic output when equivalent maps are populated in opposite insertion orders.
+- [x] Verify exact 100/100/56 bfchar chunking and that every source byte is serialized exactly once.
+- [ ] Run gofmt, the focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding revision's full-suite pass was user-reported; this new test has not been executed in this environment.
+
+## Increment 5013 — compact the cross-page PDF font sharing index
+
+- [x] Replace retained full `pdfFontReference` index entries (including the 256-element Encoding array) with a compact entry containing only font object number, ToUnicode object number, and the CMap payload used for collision-safe equality checks.
+- [x] Reconstruct each page-local font reference from that page's font resource when a shared font is found; preserve its local resource name and encoding data.
+- [x] Keep digest buckets collision-safe by comparing exact ToUnicode payload bytes.
+- [x] Preserve shared font object identity and independent page-local resource references.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision at HEAD `19ca6357a491fee50a2f21ad5b2dfc602e96f7fb`.
+- [ ] Run gofmt, focused cross-page font and ToUnicode sharing/isolation tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet were not independently executed here.
+## Increment 5012 — preallocate PDF font serialization keys exactly
+
+- [x] Calculate the decimal length-prefix width without allocating temporary strings.
+- [x] Precompute the complete key size for the BaseFont and, only when semantically custom, all 256 Encoding entries.
+- [x] Allocate the byte buffer once at the exact serialized size, then retain direct `strconv.AppendInt` writes and the immutable string map key.
+- [x] Preserve default/explicit StandardEncoding equivalence and custom encoding vector identity.
+- [ ] Run gofmt, focused font serialization-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: EXACT-CAPACITY FONT KEY SERIALIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5011 before this change.
+
+## Increment 5011 — reduce transient allocations in PDF font sharing keys
+
+- [x] Replace per-field `strconv.Itoa` plus `strings.Builder.WriteString` calls with direct `strconv.AppendInt` length-prefix writes into one byte buffer.
+- [x] Preserve the length-delimited key format, BaseFont identity, omitted/explicit StandardEncoding equivalence, and full 256-name distinction for custom encoding vectors.
+- [x] Keep the trailing conversion to an immutable string so map keys remain stable after construction.
+- [ ] Run gofmt, focused multi-page font-sharing and encoding-isolation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FONT RESOURCE KEY ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5010 before this change.
+
+## Increment 5010 — eliminate sorting and heap allocation in PDF ToUnicode code ordering
+
+- [x] Replace the temporary `[]int` collection plus `sort.Ints` with an ascending scan of the complete 256-value PostScript source-byte domain.
+- [x] Cache valid source-code membership in a fixed-size stack array so Unicode sequence validation is performed once per mapping.
+- [x] Preserve sparse mappings, deterministic ascending source-code order, supplementary UTF-16 surrogate-pair encoding, combining sequences, invalid-scalar filtering, and 100-entry CMap blocks.
+- [x] Keep the exact-capacity builder from Increment 5009 and make bounded block accounting explicit for the final partial block.
+- [ ] Run gofmt, focused `TestPDFToUnicodeCMap*` tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DETERMINISTIC BYTE-DOMAIN SCAN COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5009 before this change.
+
+## Increment 5009 — streamline PDF ToUnicode CMap serialization
+
+- [x] Precompute the exact serialized CMap capacity from the valid mapping set and reserve it once before writing.
+- [x] Replace per-scalar `fmt.Fprintf` formatting and temporary `utf16.Encode` slices with direct uppercase hexadecimal emission.
+- [x] Preserve UTF-16BE encoding for BMP and supplementary-plane scalars, multi-scalar glyph sequences, ascending source-code order, invalid-scalar filtering, and 100-entry `beginbfchar` chunking.
+- [x] Retain the existing focused regression coverage for supplementary runes, combining sequences, invalid Unicode, deterministic ordering, and chunk boundaries.
+- [ ] Run gofmt, focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PDF CMAP ALLOCATION/FORMATTING OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5008 before this change.
+
+## Increment 5008 — remove redundant byte copy from SVG text decoding
+
+- [x] Update `svgTextFromEncoding` to index PostScript character codes directly from the immutable source string, matching the allocation-free iteration already applied to `svgTextRunsContext`.
+- [x] Pre-grow the Unicode output builder by the source byte length as a lower-bound capacity hint; multi-scalar glyph mappings may still grow it as needed.
+- [x] Preserve StandardEncoding fallback, custom encoding lookup, multi-scalar Unicode expansion, supplementary-plane runes, and undefined-glyph failure behavior.
+- [ ] Run gofmt, focused SVG text mapping/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SECOND SVG TEXT ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user's passing full-suite result applies to the preceding revision only.
+
+## Increment 5007 — reduce SVG text-run allocation overhead
+
+- [x] Iterate PostScript text bytes directly from the immutable source string instead of allocating a duplicate `[]byte` slice.
+- [x] Preallocate the SVG glyph-run slice to the maximum possible run count (one per source byte); preserve per-byte glyph-name lookup, multi-scalar glyph grouping, advance calculations, and cancellation checks.
+- [x] Keep the production change confined to SVG text-run construction; no font mapping or output semantics changed.
+- [ ] Run gofmt, focused SVG text-run/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / VALIDATION PENDING.** The user reported the full test suite passed before this increment; that result is a baseline, not verification of this new commit.
+
+## Increment 5006 — fix PDF output-limit test compilation
+
+- [x] Convert `fullLength / 2` explicitly to `int64` when initializing `pdfOutputBuffer.limit`; keep the production field type and production implementation unchanged.
+- [x] Recheck the duplicate test declaration against current `main`: the helper file no longer declares `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`; the sole remaining declaration is in `render/render_test.go`.
+- [ ] Run gofmt, focused PDF output-limit/reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TYPE MISMATCH FIX COMMITTED / DUPLICATE DECLARATION ABSENT FROM CURRENT MAIN / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
+## Increment 5005 — remove duplicate PDF reference-validation test declaration
+
+- [x] Confirm the package had two declarations of `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`, causing a compile-time redeclaration error.
+- [x] Keep the more comprehensive test in `render/render_test.go`, which also asserts the expected `ErrInvalidOptions` result and exercises mismatched object-number/index cases.
+- [x] Remove only the duplicate declaration from `render/pdf_selection_test_helpers_test.go`; retain the adjacent extent helper tests and shared test helpers.
+- [ ] Run gofmt, the focused PDF object-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DUPLICATE TEST DECLARATION REMOVED / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
+## Increment 5004 — validate xref integrity for shared CMap objects
+
+- [x] Extend the cross-font identical-ToUnicode integration test to parse the emitted classic xref table.
+- [x] Assert every serialized object has a live generation-zero xref entry.
+- [x] Run the PDF cross-reference, written/reachable-object, and indirect-reference validators against the shared-CMap output.
+- [x] Keep the positive shared-CMap and negative distinct-CMap cases together as complementary resource-identity coverage.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: XREF/REFERENCE REGRESSION AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5003 — protect distinct ToUnicode stream identities
+
+- [x] Add a cross-page regression with different BaseFont resources and different ToUnicode payloads.
+- [x] Assert each font points to a distinct indirect CMap object and each exact stream payload is serialized once.
+- [x] Retain the complementary identical-payload test proving safe sharing across distinct font dictionaries.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5002 — deduplicate independent PDF ToUnicode streams
+
+- [x] Separate ToUnicode stream identity from font-dictionary identity during multi-page PDF resource allocation.
+- [x] Reuse a ToUnicode object across different BaseFont/Encoding dictionaries only when SHA-256 buckets and exact payload comparison both match.
+- [x] Keep font dictionaries distinct when BaseFont or Encoding differs; preserve collision-safe CMap equality and context cancellation checks.
+- [x] Ensure each shared ToUnicode indirect object is serialized exactly once.
+- [x] Add a multi-page integration regression: distinct Helvetica/Courier font objects reference one byte-identical CMap stream.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5001 — lock down PDF font sharing-key invariants
+
+- [x] Add direct unit coverage that omitted Encoding and explicit StandardEncoding produce the same serialization key.
+- [x] Verify the Encoding array is ignored when EncodingSet is false, because it is not serialized.
+- [x] Verify a nonstandard Encoding vector and a different BaseFont each produce distinct serialization keys.
+- [ ] Run gofmt, focused font-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5000 — canonicalize equivalent StandardEncoding font resources
+
+- [x] Treat an omitted Encoding and an explicitly supplied complete StandardEncoding vector as semantically equivalent in the cross-page font-sharing key.
+- [x] Preserve distinct keys for every nonstandard Encoding vector and keep BaseFont and ToUnicode identity in the sharing decision.
+- [x] Add a multi-page PDF regression proving equivalent explicit/default StandardEncoding resources share one font object and one ToUnicode stream.
+- [ ] Run gofmt, focused PDF font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the previous full test suite passed; this new increment has not been executed in a Go environment.
+
+## Increment 4999 — use a genuinely nonstandard second-page font encoding
+
+- [x] Fix the cross-page font-isolation fixture: code 66 is `B` in StandardEncoding, so expecting `/B` in `Differences` was invalid and correctly serialized as an empty array.
+- [x] Change the second page's code-66 glyph to `/C`, ensuring both `/A` and `/C` are actual deviations from StandardEncoding.
+- [x] Retain assertions for distinct indirect font objects and each page's own serialized Differences entry.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** Production PDF serialization is unchanged; no local Go execution environment is available through the GitHub editing connection.
+
+## Increment 4998 — make Differences assertions independent of leading .notdef runs
+
+- [x] Correct the cross-page encoding regression to search for the specific `66 /A` and `66 /B` entries anywhere inside the serialized Differences array, rather than requiring the array to begin at code 66.
+- [x] Keep the distinct-font-object assertions so the test still detects unsafe cross-page font sharing.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST ASSERTION CORRECTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** No production serializer code was changed.
+
+## Increment 4997 — correct encoding-difference regression fixture
+
+- [x] Correct the cross-page encoding-isolation test fixture to start from a complete StandardEncoding vector before overriding a nonstandard code.
+- [x] Assert the emitted Differences entries at code 66, where the two fixture glyph names intentionally differ from the base encoding.
+- [x] Preserve the assertion that the two page resources resolve to distinct font objects.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The reported failure was caused by an invalid test fixture that treated zero-value encoding slots as intentional glyph mappings; production PDF serialization was not changed in this increment.
+
+## Increment 4996 — cover PDF font sharing with absent ToUnicode streams
+
+- [x] Add a three-page integration regression: two identical fonts without ToUnicode must share one font object, while an otherwise identical font with a CMap must remain separate.
+- [x] Verify unmapped fonts do not acquire a dangling or zero-valued ToUnicode reference.
+- [x] Verify the mapped font points to a distinct, nonzero CMap object containing the expected payload.
+- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The subsequent user-reported failure was in the Increment 4995 encoding-vector assertion; Increment 4996 has not been independently validated.
+
+## Increment 4995 — isolate cross-page fonts with distinct encoding vectors
+
+- [x] Add an integration regression with the same BaseFont and byte-identical ToUnicode CMap but different page-local Encoding Differences vectors.
+- [x] Verify the pages receive distinct indirect font objects rather than sharing a font with the wrong glyph encoding.
+- [x] Verify each serialized font dictionary retains its own expected Differences entry.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4995.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4994 — verify canonical cross-page PDF font sharing
+
+- [x] Add a positive regression proving byte-identical font resources on separate pages share the same indirect font object.
+- [x] Verify the shared font retains its ToUnicode stream and that page-local resource names remain independent.
+- [x] Keep the existing negative regression proving distinct CMap payloads do not share font or ToUnicode objects.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4994.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4993 — make PDF soft-mask digest collision scans cancellation-aware
+
+- [x] Extract the cross-page soft-mask digest collision lookup into a context-aware helper.
+- [x] Check cancellation periodically while scanning collision candidates, matching the bounded cancellation behavior of image and font collision lookups.
+- [x] Add a deterministic regression with 65 distinct collision candidates and a cancellation context that stops the scan at its first periodic check.
+- [x] Preserve full alpha-byte equality checks; digest buckets remain lookup accelerators, not proof of resource identity.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4993.
+- [ ] Run gofmt, focused PDF collision tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4992 — verify PDF output-budget boundary and sticky failures
+
+- [x] Add focused coverage for both `pdfOutputBuffer.Write` and `WriteString` at the exact output-byte limit.
+- [x] Verify the first byte beyond the limit is rejected with `ErrOutputTooLarge`.
+- [x] Verify the output buffer retains its accepted prefix, exposes a sticky error, and rejects subsequent writes without mutating the buffer.
+- [x] Keep the test in the existing render test file.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4992.
+- [ ] Run gofmt, focused PDF budget tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4991 — abort PDF zlib finalization on cancellation or sample errors
+
+- [x] Stop calling `zlib.Writer.Close` after the sample callback has failed; finalizing a failed stream could flush buffered compressed bytes after cancellation or an output error.
+- [x] Route compressed bytes through the context-aware PDF writer so cancellation is checked during zlib finalization as well as sample delivery.
+- [x] Add regressions for cancellation returned by the sample callback and cancellation immediately before successful callback return / compressor close.
+- [x] Assert that neither failure path appends compressed bytes after the PDF stream dictionary prefix.
+- [ ] Run gofmt, focused PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision, before Increment 4991.
+
+## Increment 4990 — stop SVG partial writes promptly on context cancellation
+
+- [x] Add focused regressions for both `io.Writer` and `io.StringWriter` paths where the underlying writer accepts partial progress and cancels the render context.
+- [x] Verify the renderer preserves the accepted prefix, returns the partial byte count with `context.Canceled`, and does not issue another underlying write.
+- [x] Verify cancellation remains sticky for subsequent writes through the SVG output writer.
+- [x] Keep the coverage in the existing render test file.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt, focused SVG tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4989 — exercise partial io.StringWriter writes under SVG output budgets
+
+- [x] Extend the existing SVG writer regression to cover a writer that implements both `io.Writer` and `io.StringWriter` but accepts only a short prefix per string write.
+- [x] Verify the SVG serializer retries partial string progress and produces byte-for-byte identical output at the exact `MaxOutputBytes` ceiling.
+- [x] Keep the regression in the existing render test file rather than creating a one-purpose test file.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXECUTION PENDING.** GitHub editing tools do not provide a Go execution environment in this session; no test pass is claimed.
+
+## Increment 4988 — remove the SVG context-writer interface hop
+
+- [x] Fold context cancellation checks into `svgOutputBudgetWriter` for both byte and string writes.
+- [x] Pass the budget/context writer directly to SVG serialization so `io.StringWriter` capability is not dependent on forwarding through an intermediate wrapper.
+- [x] Preserve output-budget preflight, byte accounting, partial-progress semantics, and sticky errors.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4987 — preserve io.StringWriter through SVG output budgeting
+
+- [x] Implement `WriteString` on `svgOutputBudgetWriter`, forwarding to the underlying `io.StringWriter` when available.
+- [x] Apply the same pre-write byte-budget check, accepted-byte accounting, invalid-count validation, and sticky-error behavior as `Write`.
+- [x] Return partial string-write progress unchanged so `svgOutputWriter` remains the sole retry owner.
+- [x] Reuse `TestRenderSVGStreamsAndPropagatesWriterErrors` coverage for `io.StringWriter` dispatch and complete output.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4986 — delegate SVG short-write retries to the SVG writer
+
+- [x] Change the SVG budget wrapper to preflight the requested chunk, account only bytes actually accepted, and return the underlying `(n, err)` unchanged.
+- [x] Leave positive partial-write retries to `svgOutputWriter`, which already owns SVG serialization's retry and zero-progress detection.
+- [x] Preserve sticky propagation of underlying errors and invalid writer counts; retain pre-write output-budget enforcement.
+- [x] Reuse the partial-writer regression in `TestRenderSVGStreamsAndPropagatesWriterErrors`.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FOLLOW-UP FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4985 — preserve SVG partial-writer behavior under output budgets
+
+- [x] Reproduce and fix the regression where `outputBudgetWriter` returned `io.ErrShortWrite` before SVG's existing retry layer could complete partial writes.
+- [x] Add an SVG-specific budget writer that accounts for every accepted byte, retries valid partial progress, rejects zero-progress/invalid counts, and enforces the ceiling before forwarding an oversized chunk.
+- [x] Add exact-budget parity and one-byte-under-budget tests using a writer that accepts only a small prefix on each call.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4984 — enforce PDF output budgets during serialization
+
+- [x] Replace the PDF vector serializer's unbounded final `bytes.Buffer` with a budget-aware buffer that rejects each write before it grows past `Options.MaxOutputBytes`.
+- [x] Route PDF object, uncompressed stream, and zlib-compressed stream writes through the same checked writer contract; propagate write errors immediately and preserve object offsets, stream lengths, xref validation, and deterministic bytes.
+- [x] Keep the zero-limit behavior unlimited and retain the public `ErrOutputTooLarge` contract.
+- [x] Add exact-budget byte-for-byte parity and one-byte-under-budget regression coverage.
+- [x] Update documentation to distinguish the bounded final PDF buffer from page/vector resources prepared before serialization.
+- [ ] Run gofmt, focused PDF/output-budget tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TEST, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported test success applies to the preceding revision only.
+
+## Increment 4983 — cap cumulative encoded output bytes
+
+- [x] Add `render.Options.MaxOutputBytes` and `render.ErrOutputTooLarge`; reject negative limits during option validation.
+- [x] Enforce cumulative byte budgets for single-page PNG/JPEG/SVG/PDF writer APIs, multi-page PNG/JPEG/SVG collection APIs, and callback-based PNG/JPEG/SVG page delivery.
+- [x] Check the complete serialized PDF size before writing it; preserve the existing context-aware output writer and short-write behavior.
+- [x] Expose `-max-output-bytes` in the CLI and reject negative values during preflight.
+- [x] Add regressions for all four backends, cumulative multi-page output, negative values, and CLI no-install behavior after limit rejection.
+- [x] Document the API, CLI, partial-writer behavior, and the current PDF serialization memory limitation.
+- [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported full-suite success applies to the preceding revision only.
+
+## Increment 4982 — cap cumulative multi-page output
+
+- [x] Add `render.Options.MaxPages` and the `render.ErrTooManyPages` sentinel; reject negative values during render-option preflight.
+- [x] Enforce the selected-page ceiling before capturing raster snapshots, serializing SVG page payloads, or retaining PDF page records, including the final undelivered page.
+- [x] Expose the same resource guard through CLI `-max-pages`; zero remains unlimited for backwards compatibility.
+- [x] Add render and CLI regressions for PNG/JPEG/SVG/PDF pathways, exact-limit success, over-limit rejection, no premature PDF/output file creation, and negative values.
+- [x] Document API and CLI behavior.
+- [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on the previous main revision; that result does not validate this increment.
+
+## Increment 5005 — harden shared ToUnicode object-table regressions
+
+- [x] Assert the shared CMap indirect object has exactly one physical object definition in the serialized PDF.
+- [x] Assert its xref offset equals the physical object-header offset.
+- [x] Corrupt only the shared CMap xref entry while retaining the shared font references, and verify cross-reference validation rejects the damaged table.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5006 — validate precomputed PDF reference extents
+
+- [x] User-reported full-suite result: `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+
+- [x] Add direct regression coverage for malformed precomputed reference extents: out-of-range object numbers, object-number/offset mismatches, negative offsets, xref-boundary offsets, duplicate offsets, and unsorted physical extents.
+- [x] Require every malformed extent index to fail closed with `ErrInvalidOptions` before reference scanning can use it as an object slice boundary or per-object index.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+- [ ] gofmt, focused tests, and `go vet ./...` were not separately reported.
+- **Status: FULL TEST SUITE USER-REPORTED PASS / OTHER CHECKS UNCONFIRMED.**
+
+## Increment 5007 — verify compressed PDF output-limit error propagation
+
+- [x] Add regression coverage for output-budget exhaustion while writing the object header, compressed stream payload, and endstream terminator.
+- [x] Ensure a callback that deliberately ignores a sample-writer error cannot cause a truncated PDF stream to be reported as successful; the sticky downstream error must remain observable.
+- [ ] Run gofmt, focused compressed-stream writer tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5061 — harden cancellable PDF font digest edge cases
+
+- [x] Make the 32 KiB digest chunk-end calculation use the remaining payload length, avoiding addition overflow at the end of very large slices.
+- [x] Add regressions for empty payload hashing with nil and active contexts, and for cancellation before hashing an empty payload.
+- [ ] Run gofmt, focused PDF resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** PDF font ToUnicode resource digest robustness; digest bytes and resource-sharing semantics are unchanged.
+
+## Increment 5062 — make PDF resource comparison chunk boundaries overflow-safe
+
+- [x] Centralize 32 KiB resource chunk-end calculation in `pdfResourceCompareChunkEnd`, using remaining length before addition.
+- [x] Apply the safe boundary calculation to cancellable PDF font-digest and resource-payload comparisons.
+- [x] Change the PDF byte-comparison loop to advance by the computed end offset rather than incrementing the offset by a fixed chunk size.
+- [x] Add arithmetic boundary tests covering empty, short, exact, multiple-chunk, and near-`MaxInt` ranges without allocating huge buffers.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5060 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`, which includes Increment 5060's compact PDF font-index references.
+- Increment 5060 is therefore verified by the user-reported full suite; no separate benchmark or memory profile was reported.
+
+## Increment 5061 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
+- The full-suite result covers the overflow-safe digest edge handling and its regression tests.
+
+ 
+## Increment 5062 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on HEAD `54f7357a86c702be2961fb7363ce29ce4e2d279b`.
+- That revision contains the shared overflow-safe chunk-boundary helper and allocation-free MaxInt boundary regression tests.
+- This is a user-reported full-suite result; `go vet` and separate focused-test output were not reported.
+
+## Increment 5063 — use shared overflow-safe chunk boundaries in legacy PDF byte comparison
+
+- [x] Remove the remaining pre-check `offset + chunkSize` calculation in `pdfBytesEqualContext`; use the shared helper so no potentially overflowing addition is evaluated for the final chunk.
+- [x] Preserve existing early cancellation, per-chunk cancellation, byte equality, and final cancellation semantics.
+- [ ] Run focused PDF comparison tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5064 — compact cross-page PDF ToUnicode payload references
+
+- [x] Replace the per-page font-reference ToUnicode byte-slice header with a pointer to one canonical payload holder per serialized ToUnicode object.
+- [x] Intern shared CMap payload holders by serialization-local object number and compare exact bytes before reusing an existing holder.
+- [x] Keep the SHA-256 digest as a bucket/check value and preserve byte-for-byte collision verification in object-allocation validation.
+- [x] Add regression coverage for canonical pointer reuse and rejection of conflicting bytes for the same object number; update allocation/resource-validation fixtures.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5063 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
+- The report covers the shared overflow-safe PDF chunk-boundary calculation in the legacy byte comparator.
+- No separate `go vet` result was reported; this validation predates Increment 5064.
+
+ 
+## Increment 5065 — unify serialized-font and ToUnicode payload ownership
+
+- [x] Store the canonical ToUnicode payload holder directly in `pdfSerializedFont`, avoiding a second byte-slice header alongside the payload index.
+- [x] Reuse the holder for font-sharing and CMap-sharing collision checks, and serialize stream bytes through the holder.
+- [x] Preserve nil/empty ToUnicode behavior for fonts without a CMap stream.
+- [x] Preserve the serialization-local object-number index and exact-byte collision checks.
+- [x] Add a regression test that serialized font objects share the canonical holder.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5066 — compact PDF image and soft-mask indexes
+
+- [x] Store canonical image object numbers in digest buckets and collision chains instead of repeated full image-resource structs.
+- [x] Store canonical image object numbers in soft-mask buckets and resolve alpha payloads through the canonical image-object table.
+- [x] Preserve context-aware exact-byte collision checks and fail explicitly on stale index references.
+- [x] Add regression tests for image and soft-mask object-number collision lookup.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5067 — release PDF source buffers during serialization
+
+- [x] Drop each page's image-resource slice immediately after canonical object references are recorded.
+- [x] Release each page's content bytes after they have been copied into the PDF output buffer.
+- [x] Release the canonical image-object table and page resource table after resource-object validation, before xref emission.
+- [x] Preserve image/font/soft-mask serialization and post-write validation ordering.
+- [ ] Run focused PDF rendering tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5068 — allocation-free PDF stream length patching
+
+- [x] Replace per-stream `strings.Repeat` placeholder allocation with a fixed-width literal.
+- [x] Patch compressed stream lengths using stack-backed `strconv.AppendInt` and in-place zero padding, avoiding per-stream formatted-string allocations.
+- [x] Apply the same helper to writer-based and byte-slice compressed PDF streams.
+- [x] Add regression coverage for zero, small, and large lengths plus invalid offsets/values and adjacent-byte preservation.
+- [ ] Run focused stream writer tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5069 — preserve caller-owned PDF page records
+
+- [x] Fix the source-buffer release optimization so it operates on a shallow copy of page records rather than the caller's slice backing array.
+- [x] Preserve caller-owned `images` and `content` slice headers while retaining early release inside the private working copy.
+- [x] Reuse the existing exact-output-budget and caller-image-resource regression tests as coverage for repeatable builds and non-mutation.
+- [ ] Re-run the focused regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5070 — isolate PDF serialization working records
+
+- [x] Rename the input parameter to make caller-owned page records distinct from serializer working records.
+- [x] Allocate private page records and private image-resource arrays before object-number assignment or early slice release.
+- [x] Keep image payload byte slices shared read-only to avoid copying large raster buffers.
+- [x] Preserve early release of private page image/content references after their data is consumed.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`, including the existing output-budget and caller-input non-mutation regressions.
+- [ ] Run `go vet ./...`, benchmark, and race-detector checks when a Go execution environment is available; these are not claimed as completed.
+- **Status: IMPLEMENTATION COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS.**
+
+
+## Increment 5070 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on current `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`.
+- This validates the PDF serializer's private page-record and per-page image-resource copies together with the existing output-budget and caller-input non-mutation regressions.
+- No separate `go vet`, benchmark, or race-detector result was reported; those checks remain unclaimed.
+- **Status: FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+## Next priority — Increment 5071: strengthen PDF caller-input immutability coverage
+
+- [x] Strengthen the existing caller-resource regression with a deep snapshot of page records, content bytes, image metadata, and RGB/gray/alpha sample bytes.
+- [x] Cover RGB+alpha and grayscale+alpha resources without adding a separate test file.
+- [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization; separately verify content/sample slice backing pointers and capacities remain unchanged.
+- [x] Assert repeated unbounded output and exact-budget output are byte-for-byte identical.
+- [x] User reported `go test ./... -json -timeout=300s` passed on `main` HEAD `8277aee4b8e7f8dffec692f9df8673b70664729a` after Increment 5071 was committed.
+- [ ] Run focused PDF regressions on the exact test commit; this workflow has no Go execution environment.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL SUITE USER-REPORTED PASS ON PRE-5072 HEAD.**
+
+## Next priority — Increment 5072: strengthen PDF font-resource input isolation
+
+- [x] Extend the existing caller-font regression to include a populated 256-entry encoding vector, ToUnicode bytes, scalar Unicode mappings, and multi-rune mappings.
+- [x] Deep-snapshot caller-owned font maps, page records, CMap bytes, and sequence backing storage.
+- [x] Verify immutability and deterministic output across repeated, exact-budget, and concurrent serializations.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5e96ca9b0f13c8432aeecf152bf501e03402f3d9`, validating Increment 5072.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5073: shared caller-owned ToUnicode payload isolation
+
+- [x] Extend the existing font immutability regression with two distinct font dictionaries that intentionally reference the same caller-owned ToUnicode byte slice.
+- [x] Verify shared CMap deduplication does not mutate either font record or the shared byte backing array.
+- [x] Retain repeated, exact-budget, and 12-worker concurrent serialization determinism checks.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `be17806e4b70697c3a9f3ad44506015772d01a62`.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5074: reject cross-kind PDF indirect-object aliases
+
+- [x] Extend `TestValidatePDFObjectAllocations` with font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha object-number collisions.
+- [x] Keep the fixtures minimal and verify the ownership validator rejects each alias rather than accepting an object number reused across incompatible PDF object types.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `3715c468f71e8b5dad5a89b887524aa9d9dd09a9`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5075: reject duplicate PDF font dictionary metadata
+
+- [x] Extend `TestValidatePDFResourceObjectTypes` to reject duplicate `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode` keys, including duplicates whose values are identical.
+- [x] Reuse the object-scoped fixture mutator so all following object offsets are adjusted and validation reaches the intended font dictionary.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `c5e497aa191a68007b5c08093fd1e40516b343ba`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5076: reject ambiguous PDF font Type1 dictionary metadata
+
+- [x] Extend duplicate-key regression coverage to the top-level `/Type` key in addition to `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`.
+- [x] Keep duplicate values identical to demonstrate rejection is based on dictionary ambiguity, not merely conflicting values.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `a85ed8553e68a02fc452d385db293746bf0dfe5a`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5077: resume conversion fidelity work
+
+- Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `212f811e952c63cd5e7b90ecc8f963d46b2051f1`, validating the conversion-fidelity audit and planning baseline.
+- [x] Re-audit the ImageType 1 dictionary path and identify the missing optional `Interpolate` handling as a concrete conversion-fidelity gap.
+- **Status: AUDIT COMPLETE / FOLLOW-UP PRODUCTION WORK TRACKED IN INCREMENT 5078.**
+
+
+## Next priority — Increment 5078: preserve PostScript image interpolation intent
+
+- [x] Carry optional `Interpolate` through graphics image snapshots and deferred VM image-source continuations; omitted values default to false and non-boolean values fail with a PostScript typecheck.
+- [x] Apply bilinear sampling to the raster image paint path when interpolation is true; preserve nearest-neighbor sampling otherwise.
+- [x] Preserve true interpolation in SVG with `image-rendering="optimizeQuality"` and in PDF image XObjects with `/Interpolate true`.
+- [x] Include interpolation semantics in PDF image-resource equality and per-page resource naming so otherwise identical images with different interpolation settings are not incorrectly deduplicated.
+- [x] Add graphics sampling/snapshot tests, VM string/procedure/malformed dictionary tests, SVG/PDF end-to-end tests, default-false coverage, and PDF resource deduplication coverage.
+- [ ] Run focused and full Go tests on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION GO TEST EXECUTION PENDING.**
+
+
+## Next priority — Increment 5079: validate image interpolation across real documents
+
+- Validate the new ImageType 1 `Interpolate` handling against a small PS/EPS corpus with both string and procedure data sources, grayscale and RGB content, and non-unit affine transforms.
+- Compare raster sampling with the SVG/PDF output intent; document renderer-specific interpolation differences rather than assuming pixel-identical backend behavior.
+- Check resource deduplication and multi-page page-local resource retention when identical image samples have different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: NEXT CORPUS/FIDELITY VALIDATION TASK.**
+
+
+## Increment 5080 — procedure-backed RGB interpolation cross-backend regression
+
+- [x] Add an EPS integration regression using an ImageType 1 DeviceRGB image whose DataSource is a procedure, with `/Interpolate true` and a non-unit affine ImageMatrix that enlarges two contrasting source samples.
+- [x] Exercise PNG, JPEG, SVG, and PDF through their public conversion entry points in one focused regression.
+- [x] Decode PNG/JPEG output and assert that a sample at the enlarged source-pixel boundary contains both red and blue contributions, checking actual raster interpolation rather than encoded-file existence alone.
+- [x] Assert SVG image-rendering intent and PDF image XObject `/Interpolate true` metadata for the same source document.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation on parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`).** This records the reported run, not an independently reproduced result in the GitHub editing session.
+- **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
+
+
+## Remaining scope — Increment 5081: validate interpolation on a varied image corpus
+
+- Exercise grayscale and RGB ImageType 1 images from both string and procedure sources, with interpolation enabled and disabled, across translation, scale, rotation, and shear transforms.
+- Where a mature renderer is available in the development environment, compare raster output against an independent reference with documented tolerances; otherwise retain deterministic behavioral assertions and explicitly record the oracle limitation.
+- Confirm SVG/PDF interpolation intent and multi-page resource identity remain consistent for repeated image data with different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: PARTIAL.** Grayscale/string-source behavior and default interpolation have regression coverage; rotation/shear variants and independent reference comparison remain open.
+
+
+## Increment 5081 — grayscale string-source interpolation and default behavior
+
+- [x] Add an EPS integration regression for a DeviceGray ImageType 1 image backed by a PostScript string, with interpolation enabled and a non-unit scale plus translation.
+- [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
+- [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
+- [x] Re-run the focused grayscale string-source, default-nearest-neighbor, and procedure-backed RGB interpolation regressions after correcting the PostScript ImageMatrix fixtures; the project owner reports the full `go test ./... -json -timeout=300s` suite passes on the latest diagnostic revision.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The final fixture setup uses page-space CTM scale/translation plus the standard ImageMatrix `[1 0 0 -1 0 1]`; GitHub Actions status is tracked separately.
+- **Scope:** Covers grayscale string-backed raster interpolation and default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
+
+
+## Increment 5082 — multi-page PDF interpolation resource isolation
+
+- [x] Add a two-page PostScript integration document that paints identical DeviceGray ImageType 1 samples on each page with different explicit Interpolate flags.
+- [x] Render through the public PDF conversion API and assert both pages remain in the page tree.
+- [x] Assert that both image XObjects are retained and exactly one carries the /Interpolate true entry, guarding against cross-page resource deduplication that discards interpolation semantics.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after this regression landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
+- **Scope:** Covers page-local PDF image resources when otherwise identical image samples have different interpolation flags. Rotated/sheared placement and independent-renderer comparison remain outstanding.
+
+## Increment 5083 — rotated EPS raster image placement
+
+- [x] Add a 2×2 RGB EPS image with four distinct source samples and render it through the public PNG conversion API.
+- [x] Render the same image with and without a 90-degree PostScript graphics-state rotation and compare decoded raster samples.
+- [x] Assert that rotation preserves the complete source color histogram while changing pixel placement, detecting clipped samples, unexpected resampling, or ignored CTM rotation.
+- [x] Run the focused rotated-image regression and full `go test ./... -json -timeout=300s`; the project owner reports the suite passes on the latest diagnostic revision.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The test uses the canonical unit-image matrix `[1 0 0 -1 0 2]` with the page CTM established by the render setup.
+- **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
+
+## Increment 5084 — shear and non-square rotated image placement
+
+- [x] Add a non-square RGB image fixture and verify 90-degree rotation swaps the image axes.
+- [x] Add a shear-transform fixture and verify a non-empty raster footprint and source-sample buffer retention.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passes after these raster-backend regression tests landed.
+- **Status: OWNER-REPORTED RASTER VALIDATION PASSED.** SVG/PDF serialization coverage is tracked separately in Increment 5085.
+
+### Increment 5083 follow-up — use canonical CTM-based raster fixtures
+
+- [x] Grayscale EPS fixture now uses `2 2 translate 20 4 scale` with the conventional `[1 0 0 -1 0 1]` ImageMatrix.
+- [x] Procedure-backed RGB EPS fixture now uses `20 4 scale` with the same conventional ImageMatrix.
+- [x] Default-nearest-neighbor grayscale fixture now uses CTM scaling instead of embedding the enlargement in ImageMatrix.
+- [x] The project owner reports the focused interpolation/rotation regressions and full `go test ./... -json -timeout=300s` suite pass after this canonical fixture rework.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The previous direct-coefficient correction still produced transparent samples, so the final fixtures use the standard ImageMatrix convention from the existing Level 2 EPS image tests and place scaling in the graphics CTM.
+
+### Increment 5083 follow-up — remove temporary raster transform diagnostics
+
+- [x] Use temporary diagnostics to inspect the post-execution CTM and captured image-to-device transforms while resolving the fixture regressions.
+- [x] Remove temporary diagnostic logging after the owner reported the interpolation and rotation regressions passing.
+- [x] Retain the canonical CTM-based PostScript fixtures and their pixel-level assertions.
+- **Status: CLEANED UP / OWNER-REPORTED FULL-SUITE PASS.** No production transform change was necessary for these fixture regressions.
+
+## Increment 5084 — non-square rotation and shear placement
+
+- [x] Add a 3×2 RGB EPS image fixture and verify a 90-degree rotation swaps the image axes in the captured image-to-device matrix.
+- [x] Verify both rotated and unrotated cases retain a non-empty raster footprint and the original 3×2 source sample buffer.
+- [x] Add an affine shear fixture and assert that the captured image-to-device matrix preserves its off-diagonal shear component.
+- [x] Remove temporary transform diagnostic logs from the interpolation and simple-rotation regressions now that the owner reports the full suite passing.
+- [ ] Run `gofmt -w render/render_test.go`, the focused Increment 5084 regressions, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TESTS COMMITTED / VALIDATION PENDING.** The new assertions check transform orientation and source coverage without assuming a particular resampling color histogram for non-axis-aligned output.
+
+## Increment 5085 — SVG/PDF affine image transform serialization
+
+- [x] Add a rotated non-square EPS image fixture and parse the emitted SVG `<image>` transform to verify both image axes are rotated.
+- [x] Add a sheared EPS image fixture and verify the SVG image matrix retains a nonzero off-diagonal coefficient.
+- [x] Parse PDF content operators and inspect the six coefficients immediately before the image XObject invocation, verifying rotation and shear survive serialization.
+- [x] Correct the PDF operand offset in the regression parser so it reads the image matrix rather than the preceding page transform operator.
+- [ ] Run focused vector-backend tests and `go test ./... -json -timeout=300s` on the exact revision.
+- **Status: SERIALIZATION REGRESSIONS COMMITTED / VALIDATION PENDING.** No production serializer change was made; this increment establishes regression coverage of the existing transform serialization path.
+
+## Increment 5085 follow-up — fix test compilation
+
+- [x] Close the unrotated case's anonymous struct literal in `TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage`; the missing brace caused the reported `missing ',' before newline in composite literal` parser error.
+- [ ] Re-run the focused render tests and `go test ./... -json -timeout=300s` on the corrected commit.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The syntax error is corrected in source; no test pass is claimed until CI or a fresh owner run confirms it.
+
+## Increment 5085 follow-up — rewrite malformed fixture declaration
+
+- [x] Replace the multiline raw-string concatenation in the rotated/non-square EPS test's `cases` slice with ordinary escaped PostScript strings. This removes the ambiguous/malformed composite-literal boundary that persisted after the first syntax-only correction.
+- [ ] Re-run `go test ./... -json -timeout=300s` and confirm the render package compiles.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 5086 — compare non-square affine image geometry across SVG and PDF
+
+- [x] Add a public-API EPS fixture containing a 3×2 RGB image under a combined shear/translation CTM.
+- [x] Parse the emitted SVG image matrix and compare its page-coordinate equivalent with the PDF image XObject placement matrix.
+- [x] Verify PDF scales the image's independent X and Y basis vectors by the source width and height respectively; the non-square fixture detects accidental uniform-dimension scaling.
+- [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing after the non-square affine geometry and orientation regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The reported run covers parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`; it is not an independently reproduced run in this GitHub editing session.
+
+
+## Increment 5087 — validate affine image orientation across SVG and PDF
+
+- [x] Add table-driven EPS fixtures for a quarter-turn rotation, horizontal reflection, positive-determinant rotated shear, and negative-determinant shear.
+- [x] Parse SVG image elements structurally and verify the source remains a 3×2 image with finite affine matrix values.
+- [x] Verify each transform's orientation using the SVG image-matrix determinant.
+- [x] Compare the complete PDF image placement matrix against SVG converted from downward-positive page coordinates to PDF's upward-positive coordinates, scaling the X/Y basis independently by 3 and 2.
+- [x] Verify the PDF determinant reflects both the page-axis inversion and the 3×2 source-pixel basis.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5088 — affine ImageType 1 interpolation fidelity
+
+- [x] Add public EPS integration fixtures for a quarter-turn rotation and a shear, each using a 2×2 DeviceGray ImageType 1 image with /Interpolate true.
+- [x] Decode PNG output and require both opaque coverage and actual intermediate gray samples, proving interpolation still runs after non-axis-aligned CTM transforms.
+- [x] Parse SVG image geometry and verify the interpolation rendering hint and non-axis-aligned image matrix survive serialization.
+- [x] Inspect PDF image XObject metadata and placement matrix to verify /Interpolate true and rotation/shear survive serialization.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5089 — verify affine interpolation in JPEG output
+
+- [x] Extend the rotated/sheared 2×2 DeviceGray EPS integration test to exercise JPEG in addition to PNG, SVG, and PDF.
+- [x] Decode JPEG output and require intermediate neutral-gray pixels, ensuring affine interpolation is observable after lossy encoding rather than only checking successful serialization.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `25b81ed542efd02168c3791afc5ebd557e1e5a10`, which contains this JPEG assertion.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5090 — composite JPEG over translucent background colors
+
+- [x] Normalize a caller-supplied JPEG background to an opaque color before compositing; preserve its straight RGB channels even when its Color alpha is below 255.
+- [x] Add raster regression coverage for fully transparent, partially transparent, and fully opaque foreground pixels over a translucent background color.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `e156e825855cdcb3f3fdb6567ed5a10ee99ef0a2`, which contains this background-compositing fix and regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5091 — compare alpha preservation and JPEG flattening
+
+- [x] Add a shared raster fixture with fully transparent, half-transparent, and opaque source pixels.
+- [x] Verify PNG round-trips alpha and premultiplied storage correctly, including zero RGB for fully transparent pixels.
+- [x] Verify JPEG output is fully opaque and composites each alpha level over the default white backdrop within a lossy-encoding tolerance.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `faade2f60ed328cc23e9f3fddc78068fb40aeb4d`, which contains these PNG/JPEG alpha assertions.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5092 — share identical PDF soft masks across distinct images
+
+- [x] Add a multi-page PDF regression with different RGB image payloads but identical dimensions and alpha samples.
+- [x] Verify the color image XObjects remain distinct while both reference the same canonical DeviceGray soft-mask object.
+- [x] Decode the emitted soft-mask stream and verify the shared alpha payload is preserved exactly.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `dcdab42dded3c5664bce84436e961d88a9b769d5`, which contains the identical-mask cross-image resource-graph regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5093 — isolate PDF soft masks by dimensions across pages
+
+- [x] Add a two-page PDF regression using identical alpha bytes with different image shapes (1×2 and 2×1).
+- [x] Verify each page's color image references a distinct soft-mask object and that each mask dictionary preserves its own width and height.
+- [x] Verify both serialized DeviceGray streams retain the exact alpha bytes and that the PDF contains two color images plus two masks.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `1e5d2b44229f0ae67e75c921d12e7149f9f78bbf`, which contains the cross-page dimension-isolation regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5094 — verify canonical PDF soft-mask object lifecycle
+
+- [x] Add a three-page PDF regression with two distinct RGB images sharing one identical alpha plane and a third image carrying a different alpha plane.
+- [x] Verify all three RGB images remain distinct, the first two reference one canonical mask, and the third references a separate mask.
+- [x] Verify both mask objects are DeviceGray, only two mask XObjects are serialized, and each compressed alpha stream retains its exact samples.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`, which includes this three-page lifecycle regression.
+- **Status: COMPLETED (owner-reported exact-HEAD full-suite validation).**
+ -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measurements.
+- [ ] Run full `go test ./... -json -timeout=300s` after this correction.
+- **Status: FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5101 — avoid transient duplicate alpha-plane allocations in raster PDF reuse
+
+- [x] Add a Context-aware RGB-only sample conversion path for canonical raster PDF image payloads.
+- [x] When a distinct RGB image reuses an existing soft-mask object, reuse the canonical alpha slice and convert only its RGB samples; do not allocate and discard another full alpha plane.
+- [x] Preserve the existing full RGB/alpha conversion path for first-use masks and opaque images.
+- [x] Add focused tests for premultiplied RGB normalization, omission of the alpha plane, invalid input, and pre-canceled contexts.
+- [x] Owner reports `go test ./... -json -timeout=300s` passes after this increment's changes.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5100 — reuse canonical raster PDF validation payloads
+
+- [x] Store one validation sample payload per unique raster image object instead of materializing duplicate RGB/alpha arrays for every page reference.
+- [x] Reuse alpha sample backing arrays across distinct image objects that share a soft-mask object.
+- [x] Use page-local image references plus the validator's canonical object-payload map, preserving per-page resource names and strict decoded-stream comparisons.
+- [x] Add regression coverage for distinct RGB images sharing one exact alpha soft mask.
+- [ ] Run focused raster PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5099 compile correction
+
+- The project owner reported a package compile failure: the raster PDF serializer still sized its written-object tracking maps from removed identifiers `resourceObjects` and `sharedSoftMasks`.
+- Updated those capacity hints to use the live candidate-bucket maps `resourceIndexesByDigest` and `sharedSoftMaskIndexes`. This changes allocation hints only; object ownership and serialization behavior are unchanged.
+- The corrected source is committed, but compilation and full-suite validation on that revision remain pending.
+
+## Increment 5098 validation correction
+
+- A subsequent owner-reported full-suite run identified a failure in `TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples/exact_RGB_samples_and_alpha`.
+- The fixture wrote straight RGB values into an `image.RGBA` pixel with alpha 128, but the comparison intentionally checks PDF's normalized, unpremultiplied serialized samples. Corrected the fixture's canonical RGB bytes to `79, 99, 119` for the stored premultiplied channels `40, 50, 60`.
+- The comparison implementation remains strict; the fixture correction is pending exact-revision test validation.
+
+## Increment 5099 — collision-safe raster PDF image and soft-mask sharing
+
+- [x] Replace single-value raster image digest lookup with candidate-index buckets.
+- [x] Verify normalized RGB and alpha samples against each candidate before sharing an image object.
+- [x] Replace single-value soft-mask digest lookup with candidate-index buckets and compare exact alpha samples before sharing a mask object.
+- [x] Keep comparisons Context-aware, checking cancellation during row and wide-row scans.
+- [x] Add regression coverage for exact raster equality, RGB mismatch, alpha-only mismatch, dimensions, and pre-canceled contexts.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after the compile correction was synchronized to the test workspace.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5098 — collision-safe PDF image digest buckets
+
+- [x] Change the per-page image digest index from one name per digest to candidate buckets, preserving distinct resources when digest keys collide.
+- [x] Resolve every candidate against canonical serialized samples, dimensions, color space, alpha presence/bytes, and interpolation semantics before reusing its resource name.
+- [x] Keep exact candidate comparisons cancellation-aware and bounded to scanline/chunk checkpoints.
+- [x] Add regression coverage for same-sized sample mismatches, interpolation mismatch, alpha-plane mismatch, exact reuse, and pre-canceled comparison.
+- [ ] Re-run focused image-resource matching tests and the full suite after correcting the premultiplied-alpha fixture; a later run reported the fixture's expected RGB samples were incorrect.
+- **Status: IMPLEMENTED / REVALIDATION PENDING.**
+
+## Increment 5097 — validate interpolation semantics for shared PDF image objects
+
+- [x] Extend canonical image-object allocation validation to compare the PDF `/Interpolate` semantic flag, not only dimensions, color space, sample bytes, and soft-mask reference.
+- [x] Add a regression where two pages reuse one image object number and identical samples but disagree on interpolation; the allocation graph must be rejected.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5096 — honor cancellation at PDF resource-index lookup entry points
+
+- [x] Preflight Context cancellation before traversing image-object, soft-mask-object, and soft-mask-reference candidate indexes.
+- [x] Add regression coverage for pre-canceled contexts with dimension-mismatched candidates, which bypass byte-comparison cancellation checks.
+- [x] Cover empty candidate lists so canceled lookups do not silently report an ordinary cache miss.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after these changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5095 — harden canonical PDF soft-mask index lookup
+
+- [x] Add table-driven coverage for soft-mask index candidates with mismatched dimensions and mismatched alpha samples; neither may be accepted as an exact resource match.
+- [x] Verify lookup continues across nonmatching collision candidates and returns the canonical mask object only for an exact dimensions-plus-alpha match.
+- [x] Reject a canonical image-table entry that has no allocated soft-mask object, and reject missing image-object numbers.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing after this regression was added to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+## Increment 5060 — reduce retained references in PDF font sharing indexes
+
+- [x] Remove redundant ToUnicode byte-slice fields from shared-font index entries; compare via the canonical serialized font object.
+- [x] Store the canonical font-object number in ToUnicode dedup entries instead of a second payload slice header; resolve bytes through `fontObjects` for collision-safe comparisons.
+- [x] Preserve exact payload comparison and digest-collision behavior while reducing per-entry metadata.
+- [ ] Run focused PDF font/resource tests and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: COMPACT FONT INDEX REFERENCES COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5059 — make PDF font ToUnicode digest generation cancellable
+
+- [x] Replace the uninterruptible `sha256.Sum256` of font ToUnicode payloads with a 32 KiB chunked Context-aware digest.
+- [x] Check cancellation before, during, and after digest generation.
+- [x] Propagate digest cancellation with operation-specific error context before font resource indexing.
+- [x] Add regression coverage for cancellation during a multi-chunk digest and digest equivalence with SHA-256.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `1b8ba0c64ab4a4bf0238b936249bf5de1e0dc902`.
+- **Status: CANCELLABLE FONT DIGEST GENERATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5058 — make PDF font and ToUnicode deduplication cancellable
+
+- [x] Reuse the 32 KiB Context-aware payload comparator for shared-font ToUnicode equality checks.
+- [x] Reuse it for standalone ToUnicode CMap object deduplication.
+- [x] Propagate cancellation with operation-specific error context.
+- [x] Reuse Increment 5057's large-payload cancellation regression coverage for the shared comparator.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb`.
+- **Status: CANCELLABLE FONT/CMap DEDUPLICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5057 — bound cancellation latency during PDF resource equality checks
+
+- [x] Compare image sample and alpha payloads in 32 KiB chunks with Context checks.
+- [x] Apply cancellable comparisons to canonical image lookup, image digest-collision lookup, and SoftMask reuse/collision lookup.
+- [x] Preserve context-free equality wrappers for existing callers/tests.
+- [x] Add regression coverage proving large image and SoftMask comparisons stop on cancellation.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `f27ba0e8c234eff714508824cc3796eaf3ea7738`.
+- **Status: CANCELLABLE IMAGE AND SOFT-MASK COMPARISONS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5056 — detect cancellation triggered by the final zlib flush
+
+- [x] Recheck the context after `compressor.Close()` in both compressed PDF stream helpers, before patching `/Length` or writing stream/object terminators.
+- [x] Add checksum-aware destination tests that cancel immediately after accepting the final zlib Adler-32 checksum.
+- [x] Cover both the byte-slice helper and callback/streaming helper.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `519533494b4bc699357eab85f5ff9d10d73192f1`.
+- **Status: POST-CLOSE CANCELLATION GUARD VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5055 — observe cancellation during PDF compressed output
+
+- [x] Wrap the compressed stream destination in `pdfContextWriter`, not only the sample input, so zlib output and close-time flushes observe cancellation.
+- [x] Add a deterministic 2 MiB sample test whose destination cancels after the first compressed-output write.
+- [x] Assert cancellation stops further compressed writes and prevents `endstream` / `endobj` finalization.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `330378541cd838661964dc1e1e424b30ab8ad3a1`.
+- **Status: PDF COMPRESSED-OUTPUT CANCELLATION FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5054 — classify invalid PDF context-writer counts as short writes
+
+- [x] Wrap invalid negative and oversized destination byte counts with `io.ErrShortWrite` while retaining diagnostic context.
+- [x] Add explicit `errors.Is` assertions for invalid counts and a short write with a nil underlying error.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ae306a7712058629eeae46c0fa68e7de62fac69e`.
+- **Status: PDF WRITER SHORT-WRITE CLASSIFICATION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5053 — validate SVG context writer byte counts
+
+- [x] Validate byte counts returned by the underlying `io.Writer` and `io.StringWriter` in `svgContextWriter`.
+- [x] Convert negative or oversized counts and short writes without an explicit error into `io.ErrShortWrite`.
+- [x] Add table-driven coverage for byte writes and string writes, including invalid and short counts.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact HEAD `ffba7ead93d557793bc8cb9873123a6f5f42a54f`.
+- **Status: SVG CONTEXT WRITER CONTRACT HARDENING VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5052 — stop SVG PNG output when cancellation follows final base64 flush
+
+- [x] Build a PNG fixture that leaves the final base64 quantum buffered until encoder close.
+- [x] Cancel the context from the destination immediately after it accepts the complete base64 payload, including the final flushed quantum.
+- [x] Assert the post-flush context check returns `context.Canceled` and prevents the SVG data-URI closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: CANCELLATION REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported a full-suite pass on parent HEAD `8888eaed750d24ecf31d8f7a41c7e0c1bff3f3c5`; that result does not validate this new test.
+
+## Increment 5051 — cover short writes during the final SVG PNG base64 flush
+
+- [x] Reuse a one-pixel PNG fixture whose byte length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Allow the SVG data-URI prefix and all complete base64 quanta, then make the destination return a short write with no explicit error for the final quantum.
+- [x] Assert `io.ErrShortWrite`, exact accepted-prefix length, and omission of the closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The immediately preceding HEAD `5d60107ff2df99ff343bc73aeb88d1f232ce7a63` had a user-reported full-suite pass; that result does not validate this new test.
+
+## Increment 5050 — preserve errors from the final SVG PNG base64 flush
+
+- [x] Construct a PNG fixture whose encoded length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Inject a destination failure only when the base64 encoder flushes that final quantum, after the PNG encoder itself has completed.
+- [x] Assert the original writer error is returned, only the accepted data-URI prefix is retained, and the closing quote is not emitted.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the exact parent revision `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`.
+- **Status: SVG FINAL BASE64-FLUSH ERROR REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE ON `5d60107`.**
+
+## Increment 5049 — reject short writes inside SVG embedded-PNG streams
+
+- [x] Add a writer that accepts the SVG data-URI prefix and only a bounded portion of the subsequent base64 payload, then reports a short write with no explicit error.
+- [x] Verify the streaming PNG/base64 path surfaces `io.ErrShortWrite`, retains exactly the accepted bytes, and does not append a closing quote to the incomplete data URI.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG short-write regression was committed.
+- **Status: SVG MIDSTREAM SHORT-WRITE REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5048 — preserve SVG embedded-PNG destination errors
+
+- [x] Add a writer that accepts a bounded prefix of the PNG data-URI stream and then returns a sentinel destination error.
+- [x] Verify the streaming base64/PNG encoder propagates the original writer error, retains only accepted bytes, and does not emit the closing SVG quote after failure.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the midstream SVG PNG destination-error regression was committed.
+- **Status: SVG MIDSTREAM ERROR-PROPAGATION REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5047 — verify every alpha sample in SVG embedded PNG resources
+
+- [x] Add a lossless round-trip regression for the SVG PNG data-URI writer using a non-zero-origin NRGBA image.
+- [x] Exercise every 8-bit alpha value from 0 through 255 with independently varying RGB samples, then decode the embedded PNG and compare every pixel.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the all-alpha SVG PNG round-trip regression was committed.
+- **Status: SVG ALPHA ROUND-TRIP REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5046 — exhaustively verify PDF alpha conversion parity
+
+- [x] Add an exhaustive regression over all 256 values of each RGB channel and all 256 alpha values, comparing the shared PDF unpremultiplication helper directly with `color.NRGBAModel.Convert`.
+- [x] Use independent odd-multiplier permutations for green and blue so RGB channels vary independently across all 65,536 alpha/channel combinations; include zero-alpha, opaque, premultiplied, and out-of-range samples.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the exhaustive independent-channel regression was committed.
+- **Status: EXHAUSTIVE INDEPENDENT-CHANNEL REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5045 — guard PDF alpha conversion against stale rounding semantics
+
+- [x] Recheck current `main`: the shared PDF helper uses the Go NRGBA 16-bit truncation formula in all raster and vector encoding paths.
+- [x] Compare the current helper against `color.NRGBAModel.Convert` with a standalone Go check for the exact failing sample families; outputs agree with the checked-in expectations, while the reported outputs match the superseded nearest-rounding implementation.
+- [x] Extend the table-driven helper regression to compare each result directly with `color.NRGBAModel.Convert`, not only a duplicated numeric expectation.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after synchronizing the corrected PDF alpha conversion to the test workspace.
+- **Status: REGRESSION FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5044 — restore Go NRGBA-compatible PDF sample quantization
+
+- [x] Trace the 9 reported regressions to the nearest-rounding change in the shared PDF RGBA unpremultiplication helper.
+- [x] Restore the prior 16-bit intermediate/truncation formula matching `color.NRGBAModel.Convert`, preserving consistent quantization across raster PDF and vector PDF image paths.
+- [x] Update only the newly introduced helper and subimage expectations to the standard-library conversion result; retain existing tests as the compatibility baseline.
+- [ ] Run focused PDF raster/vector alpha tests and the complete `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: REGRESSION FIX IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub file-editing interface.
+
+## Increment 5043 — isolate PDF vector-image half-alpha sample fixture
+
+- [x] Trace the persistent 127 result past the integer unpremultiplication helper: the helper's direct 32/64 test passes, while the end-to-end image fixture was creating its premultiplied pixels through image setters.
+- [x] Make the non-zero-origin subimage regression initialize the exact backing RGBA bytes consumed by the PDF encoder, explicitly assert the subimage's blue byte is 32, and assert 32/64 unpremultiplies to 128 before exercising PDF resource generation.
+- [ ] Run the focused test and full Go suite on this exact revision; inspect the new raw-byte assertion first if the end-to-end result still differs.
+- **Status: SUPERSEDED BY INCREMENT 5044.** The initial nearest-rounding hypothesis was incorrect; the Go standard-library NRGBA quantization is the compatibility contract.
+
+## Increment 5042 — round PDF vector-image unpremultiplication to nearest 8-bit sample
+
+- [x] Fix the direct RGBA-buffer conversion so exact half-way channel values round to nearest instead of being biased down by truncating a 16-bit intermediate.
+- [x] Keep the zero-alpha and opaque fast paths, stride-aware subimage access, and bounded row-wise encoding unchanged.
+- [x] Add table-driven coverage for zero alpha, opaque pixels, half-way rounding, fractional rounding, and small alpha values; retain the end-to-end non-zero-origin subimage regression.
+- [ ] Run gofmt, focused PDF vector-image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED BY INCREMENT 5044.** Nearest rounding broke existing NRGBA-compatible raster/vector output tests and was reverted.
+
+## Increment 5041 — reuse raster PDF image and soft-mask digests
+
+- [x] Expose the alpha-plane digest produced during the existing row-wise image fingerprint pass through an internal combined-digest helper.
+- [x] Reuse that digest when assigning raster PDF soft-mask resources, removing a second full alpha-plane scan for each new translucent image.
+- [x] Preserve the existing image digest API as a compatibility wrapper and keep lazy alpha allocation for opaque images.
+- [x] Extend the serialized-sample digest test to verify the combined helper's alpha digest exactly matches SHA-256 of the emitted alpha samples.
+- [ ] Run gofmt, focused PDF image digest and raster soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SCAN-REUSE OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5040 — read validated RGBA pixels directly in vector PDF image encoding
+
+- [x] Replace per-pixel `image.RGBA.At` plus color-model interface conversion with direct stride-aware reads from the validated premultiplied RGBA pixel buffer.
+- [x] Reuse the PDF encoder's exact integer unpremultiplication routine, preserving RGB/gray sample values and alpha bytes.
+- [x] Preserve cancellation checks within wide scanlines and support subimages with non-zero bounds through `PixOffset`.
+- [x] Add a regression test for a non-zero-origin RGBA subimage containing opaque and translucent pixels.
+- [ ] Run gofmt, focused vector-image PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: OPTIMIZATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5039 — reuse one tokenization pass in the single-page PDF serializer
+
+- [x] Reuse one immutable PDF content-token slice for image, font, and ExtGState reference validation in the single-page serializer.
+- [x] Preserve the same fail-closed resource-reference checks while removing repeated full content-stream scans and temporary token allocations.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the inline-image fixture correction on the preceding main revision.
+- [ ] Run gofmt, focused PDF serializer/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5038 — support indexed and image-mask inline sample lengths
+
+- [x] Apply the PDF default 8-bit component depth when ordinary inline images omit `BPC`.
+- [x] Recognize Indexed (`/I` and `/Indexed`) samples as single-component palette indices.
+- [x] Recognize image masks (`/IM true` and `/ImageMask true`) as one-bit single-component samples with the mask-specific default.
+- [x] Reject contradictory image-mask dictionaries that also declare a color space or non-one-bit sample depth.
+- [x] Reject explicitly invalid bit-depth values rather than silently applying defaults.
+- [x] Add tokenization and sample-length regression cases, including a false `EI` sequence inside default-depth Indexed image data.
+- [x] Correct the legacy arbitrary-payload scanner fixture to omit dimensions and color-space declarations, so it intentionally exercises the unknown-length `EI` fallback instead of entering the exact-sample-length path.
+- [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5037 — use exact sample lengths for unfiltered inline images
+
+- [x] Derive packed row/sample lengths for unfiltered DeviceGray, DeviceRGB, and DeviceCMYK inline images when dimensions and bit depth are explicit.
+- [x] Honor per-row byte padding for 1-, 2-, and 4-bit samples and guard arithmetic against integer overflow.
+- [x] Prefer the exact declared sample boundary over heuristic `EI` scanning, preventing marker-like bytes inside supported unfiltered sample data from truncating the image.
+- [x] Preserve the existing heuristic for filtered images and unsupported color spaces.
+- [x] Add regression coverage for a false `EI` sequence inside unfiltered samples and helper cases for packed rows, aliases, unsupported depths, and filters.
+- [x] User reported `go test ./... -json -timeout=300s` passing after this increment was committed.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5036 — reject operator-like inline-image dictionary keys
+
+- [x] Extend malformed inline-image dictionary regression coverage with bare `EI` and `Do` in key positions.
+- [x] Keep the positive regression proving the same spellings are accepted as opaque values.
+- [x] User reported `go test ./... -json -timeout=300s` passing with these negative cases included.
+- **Status: REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5035 — close out the inline-image tokenization regression
+
+- [x] Preserve the exact inline-image name/ID regression case.
+- [x] Accept operator-like `EI` and `Do` only as opaque dictionary values, without exposing dictionary contents as executable content tokens.
+- [x] Retain fail-closed validation for arbitrary bare values and malformed dictionary structure.
+- [x] User reported `go test ./... -json -timeout=300s` passing on the fixed implementation.
+- **Status: FUNCTIONAL FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
+
+## Increment 5034 — preserve operator-like values in inline-image dictionaries
+
+- [x] Reproduce the reported failure in `TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator`: the inline-image dictionary contains bare `EI` and `Do` values that must remain opaque until the real `ID` data separator.
+- [x] Accept the operator-like `EI` and `Do` spellings only in dictionary value positions; continue rejecting arbitrary bare values such as `bogus` and bare tokens in key positions.
+- [x] Preserve the existing escaped-name handling so `/I#44` decodes to the name `ID` without starting image data.
+- [x] Keep the existing regression test and malformed-dictionary cases as coverage for both acceptance and fail-closed behavior.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** GitHub source was updated directly on `main`; this environment did not execute the Go test suite.
+
+## Increment 5033 — cover valid inline-image scalar values
+
+- [x] Add a positive regression covering numeric, boolean, and null inline-image dictionary values together.
+- [x] Verify the inline-image dictionary and binary payload remain fully suppressed from executable content tokens.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `f722c27` revision.
+
+## Increment 5032 — validate inline-image scalar values
+
+- [x] Accept PDF numeric scalar values and the PDF keywords `true`, `false`, and `null` in inline-image value positions.
+- [x] Reject arbitrary bare words as inline-image dictionary values instead of treating malformed tokens as valid objects.
+- [x] Add a regression for an invalid bare scalar while preserving the existing name, string, and composite-value handling.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
+
+## Increment 5031 — validate inline-image dictionary key/value pairs
+
+- [x] Track whether the inline-image dictionary scanner expects a key or a value.
+- [x] Require top-level dictionary keys to be PDF names; reject bare tokens in key positions.
+- [x] Reject an inline-image `ID` operator when the preceding dictionary key has no value.
+- [x] Count name, literal-string, hexadecimal-string, array, and nested-dictionary objects as complete values in the correct position.
+- [x] Add regressions for a dangling key before `ID` and a bare token used as a key.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
+
+## Increment 5030 — validate escaped names in inline-image dictionaries
+
+- [x] Decode and validate every PDF name scanned in an inline-image dictionary before continuing to the ID operator.
+- [x] Reject malformed hexadecimal name escapes rather than silently accepting an invalid inline-image dictionary.
+- [x] Preserve valid escaped names, including names whose decoded spelling is `ID`, without mistaking them for the ID operator.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `a543c31`.
+
+## Increment 5029 — preserve opaque PDF composite operands
+
+- [x] Remove strict dictionary key/value semantic checks from the content-token skip path; this path must suppress all tokens inside composite operands, not reinterpret arbitrary embedded bytes as executable PDF syntax.
+- [x] Retain structural validation for balanced nested arrays/dictionaries, literal-string boundaries, hexadecimal strings, escaped names, and invalid delimiters.
+- [x] Remove regressions that incorrectly required content-token filtering to enforce dictionary semantic validity.
+- [x] Preserve valid indirect-reference composite coverage; indirect references are naturally skipped as opaque operand content.
+- [ ] Run gofmt, focused PDF content-token tests (including `TestPDFContentTokensIgnoreNonExecutableText`), `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on the subsequent diagnostic-test revision `313be02`.
+
+## Increment 5028 — recognize PDF indirect references as single dictionary values (superseded)
+
+- [x] Parse object-number, generation-number, and `R` sequences as one dictionary value instead of three independent tokens.
+- [x] Permit PDF whitespace and comments between indirect-reference components.
+- [x] Preserve cancellation checks while scanning reference separators and tokens.
+- [x] Add valid-reference regressions, including comment-separated syntax, and reject an incomplete reference.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Composite operands are now skipped opaquely, so dictionary-specific indirect-reference token grouping is unnecessary in this scanner.
+
+## Increment 5027 — validate PDF composite dictionary key-value structure (superseded)
+
+- [x] Track nested dictionary frames and require dictionary keys to be PDF name objects.
+- [x] Reject dictionary keys without corresponding values, including trailing keys immediately before `>>`.
+- [x] Account for name, literal-string, hexadecimal-string, array, nested-dictionary, and bare-token values while maintaining nested frame state.
+- [x] Add regressions for missing values, non-name keys, dangling subsequent keys, and empty names.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SUPERSEDED IN INCREMENT 5029.** Strict dictionary key/value validation was removed from the opaque content-token skip path because it rejected established non-executable-text input.
+
+## Increment 5026 — reject malformed tokens inside PDF composite operands
+
+- [x] Reject unmatched literal-string closing parentheses and PostScript procedure delimiters inside nested PDF arrays and dictionaries.
+- [x] Validate hexadecimal escapes in PDF name objects encountered inside composite operands using the shared name decoder.
+- [x] Add regressions for unmatched `)`, `{`, `}`, and malformed `#` escapes in both array and dictionary composites.
+- [x] Preserve balanced nested arrays, dictionaries, literal strings, and hexadecimal strings.
+- [ ] Run gofmt, focused PDF content-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `aeb8416` revision; the Increment 5026 changes require a fresh run.
+
+## Increment 5025 — validate PDF name objects used as stream dictionary values
+
+- [x] When a dictionary key following `/Length` has a name object as its value, require a non-empty PDF name and validate hexadecimal escapes with `decodePDFName`.
+- [x] Add same-length regressions for an empty name and an invalid hexadecimal escape in that value position.
+- [x] Preserve valid following dictionary values and the prior closing-delimiter / missing-value regressions.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** User reported the full suite passing on the preceding `46ac81e` revision; the new Increment 5025 changes require a fresh local run.
+
+## Increment 5024 — reject closing delimiters as PDF stream dictionary values
+
+- [x] Reject unmatched PDF closing delimiters (`>`, `]`, `)`, and `}`) when they appear where a value for a dictionary key following `/Length` is required.
+- [x] Preserve valid following dictionary values and the existing missing-value / malformed-name checks.
+- [x] Add same-length regressions for each invalid delimiter in the existing PDF resource validation test.
+- [ ] Run gofmt, focused PDF resource-validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.** The GitHub editing connection cannot execute Go commands; the latest user-reported full-suite pass predates this increment.
+
+## Increment 5023 — require values for keys following PDF stream lengths
+
+- [x] Reject a stream dictionary where the next syntactically valid key after `/Length` has no value before the dictionary close.
+- [x] Add a same-length regression while retaining valid-next-key and malformed-name coverage.
+- [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: INCOMPLETE-DICTIONARY VALIDATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5022 — reject malformed escaped keys after PDF stream lengths
+
+- [x] Add a same-length mutation regression for an invalid hexadecimal escape in a dictionary key immediately following `/Length`.
+- [x] Keep the empty-key regression and the parser's decoded-name validation in place.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `e41a1ecff8187e76c6a25b0fdf5d2faa8587cad5`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE MALFORMED-NAME REVISION; VET PENDING.**
+
+## Increment 5021 — validate the next key after a PDF stream length
+
+- [x] When `/Length` is followed by another dictionary entry, require a non-empty, correctly escaped PDF name instead of accepting a bare slash.
+- [x] Add a same-length malformed stream-dictionary regression with an empty key after `/Length`.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `c69f04bd23ed98c8de69d89949f4f9915b5eaf62`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE NONEMPTY-KEY REVISION; VET PENDING.**
+
+## Increment 5020 — reject unterminated PDF stream dictionaries
+
+- [x] Require a parsed direct `/Length` value to be followed, after legal PDF trivia, by another dictionary key or the enclosing `>>`; reaching the stream keyword boundary is not a valid dictionary termination.
+- [x] Add a same-length mutation regression that removes the stream dictionary close while preserving the declared payload and stream marker.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9ea5d177b363429e0c48eca656b1a29823d22394`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE STREAM-DICTIONARY TERMINATION REVISION; VET PENDING.**
+
+## Increment 5019 — require a structurally terminated page-tree Count value
+
+- [x] Validate `/Count` using the shared PDF token-delimiter and trivia rules.
+- [x] After the integer, skip legal whitespace/comments and require the next dictionary item or the enclosing `>>` terminator; reject stray delimiters and unterminated page-tree dictionaries.
+- [x] Add regressions for legal comments after the count, unexpected closing delimiters, and a missing dictionary terminator.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `727f6dd3aa72d962554507993eb025e2e0e52549`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-TREE COUNT TERMINATION REVISION; VET PENDING.**
+
+## Increment 5018 — reject malformed PDF page-tree Count tokens
+
+- [x] Require page-tree `/Count` to contain at least one decimal digit and end at a PDF token delimiter (or the dictionary-body boundary); reject numeric prefixes followed by adjacent names/keywords.
+- [x] Preserve non-negative integer parsing and exact equality with the number of serialized page resources.
+- [x] Add malformed-value regressions for adjacent keyword text, decimal syntax, signed integers, and a name value, alongside the existing incorrect-count and duplicate-key checks.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `9942da3d7df683eba04794bf464a7c25df8fa98e`.
+- [ ] Run `go vet ./...` on the same revision.
+- **Status: IMPLEMENTED / FULL TEST SUITE REPORTED PASSING ON THE PAGE-COUNT TOKEN VALIDATION REVISION; VET PENDING.**
+
+## Increment 5017 — make CMap entry discovery independent of line-ending spelling
+
+- [x] Remove the newline suffix from the test's `beginbfchar` search token. The test still independently checks the expected 100/100/56 block headers and validates all 256 source codes exactly once.
+- [x] Keep the production CMap serializer unchanged: its block header and entry formatting already emit the expected structure.
+- [ ] Re-run the focused full-byte-domain test and complete repository suite on this exact commit.
+- **Status: TEST LOCATOR HARDENED / EXACT-REVISION VALIDATION PENDING.** The reported failure was in test-side section discovery; Go execution is not available through the repository connector.
+
+## Increment 5016 — fix CMap assertion and canonical StandardEncoding sharing
+
+- [x] Fix the full-byte-domain regression's entry-section search to look for an actual newline after `beginbfchar`, matching the CMap serializer output rather than a literal backslash-plus-`n`.
+- [x] Canonicalize explicit StandardEncoding to the PDF default representation (`/Encoding /StandardEncoding`) before font sharing keys and canonical font objects are created.
+- [x] Strengthen the cross-page sharing regression to require the canonical StandardEncoding representation, so shared object metadata and serialized dictionary cannot diverge.
+- [ ] Run `TestPDFToUnicodeCMapSequencesCoversFullByteDomain`, `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related PDF font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: BOTH REPORTED FAILURE CAUSES PATCHED / EXACT-REVISION VALIDATION PENDING.** No Go test execution is available through the GitHub repository editing connection; the user's next local test run remains necessary.
+
+## Increment 5015 — preserve canonical encoding metadata for shared PDF fonts
+
+- [x] Fix shared-font page references to carry encoding metadata from the one canonical serialized font object, while keeping each page's resource name local.
+- [x] Add a regression assertion that the equivalent explicit/default StandardEncoding case shares one font object with a valid serialized font dictionary.
+- [ ] Run the reported focused test `TestBuildVectorPagesPDFSharesExplicitAndDefaultStandardEncoding`, related cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION ASSERTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's reported failure is directly addressed; this environment has not executed Go tests.
+
+## Increment 5014 — cover the complete PDF ToUnicode source-byte domain
+
+- [x] Add one grouped renderer regression that exercises all 256 possible one-byte source codes with BMP, supplementary-plane, and multi-scalar Unicode sequences.
+- [x] Verify deterministic output when equivalent maps are populated in opposite insertion orders.
+- [x] Verify exact 100/100/56 bfchar chunking and that every source byte is serialized exactly once.
+- [ ] Run gofmt, the focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding revision's full-suite pass was user-reported; this new test has not been executed in this environment.
+
+## Increment 5013 — compact the cross-page PDF font sharing index
+
+- [x] Replace retained full `pdfFontReference` index entries (including the 256-element Encoding array) with a compact entry containing only font object number, ToUnicode object number, and the CMap payload used for collision-safe equality checks.
+- [x] Reconstruct each page-local font reference from that page's font resource when a shared font is found; preserve its local resource name and encoding data.
+- [x] Keep digest buckets collision-safe by comparing exact ToUnicode payload bytes.
+- [x] Preserve shared font object identity and independent page-local resource references.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision at HEAD `19ca6357a491fee50a2f21ad5b2dfc602e96f7fb`.
+- [ ] Run gofmt, focused cross-page font and ToUnicode sharing/isolation tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet were not independently executed here.
+## Increment 5012 — preallocate PDF font serialization keys exactly
+
+- [x] Calculate the decimal length-prefix width without allocating temporary strings.
+- [x] Precompute the complete key size for the BaseFont and, only when semantically custom, all 256 Encoding entries.
+- [x] Allocate the byte buffer once at the exact serialized size, then retain direct `strconv.AppendInt` writes and the immutable string map key.
+- [x] Preserve default/explicit StandardEncoding equivalence and custom encoding vector identity.
+- [ ] Run gofmt, focused font serialization-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: EXACT-CAPACITY FONT KEY SERIALIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5011 before this change.
+
+## Increment 5011 — reduce transient allocations in PDF font sharing keys
+
+- [x] Replace per-field `strconv.Itoa` plus `strings.Builder.WriteString` calls with direct `strconv.AppendInt` length-prefix writes into one byte buffer.
+- [x] Preserve the length-delimited key format, BaseFont identity, omitted/explicit StandardEncoding equivalence, and full 256-name distinction for custom encoding vectors.
+- [x] Keep the trailing conversion to an immutable string so map keys remain stable after construction.
+- [ ] Run gofmt, focused multi-page font-sharing and encoding-isolation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FONT RESOURCE KEY ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5010 before this change.
+
+## Increment 5010 — eliminate sorting and heap allocation in PDF ToUnicode code ordering
+
+- [x] Replace the temporary `[]int` collection plus `sort.Ints` with an ascending scan of the complete 256-value PostScript source-byte domain.
+- [x] Cache valid source-code membership in a fixed-size stack array so Unicode sequence validation is performed once per mapping.
+- [x] Preserve sparse mappings, deterministic ascending source-code order, supplementary UTF-16 surrogate-pair encoding, combining sequences, invalid-scalar filtering, and 100-entry CMap blocks.
+- [x] Keep the exact-capacity builder from Increment 5009 and make bounded block accounting explicit for the final partial block.
+- [ ] Run gofmt, focused `TestPDFToUnicodeCMap*` tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DETERMINISTIC BYTE-DOMAIN SCAN COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5009 before this change.
+
+## Increment 5009 — streamline PDF ToUnicode CMap serialization
+
+- [x] Precompute the exact serialized CMap capacity from the valid mapping set and reserve it once before writing.
+- [x] Replace per-scalar `fmt.Fprintf` formatting and temporary `utf16.Encode` slices with direct uppercase hexadecimal emission.
+- [x] Preserve UTF-16BE encoding for BMP and supplementary-plane scalars, multi-scalar glyph sequences, ascending source-code order, invalid-scalar filtering, and 100-entry `beginbfchar` chunking.
+- [x] Retain the existing focused regression coverage for supplementary runes, combining sequences, invalid Unicode, deterministic ordering, and chunk boundaries.
+- [ ] Run gofmt, focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PDF CMAP ALLOCATION/FORMATTING OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5008 before this change.
+
+## Increment 5008 — remove redundant byte copy from SVG text decoding
+
+- [x] Update `svgTextFromEncoding` to index PostScript character codes directly from the immutable source string, matching the allocation-free iteration already applied to `svgTextRunsContext`.
+- [x] Pre-grow the Unicode output builder by the source byte length as a lower-bound capacity hint; multi-scalar glyph mappings may still grow it as needed.
+- [x] Preserve StandardEncoding fallback, custom encoding lookup, multi-scalar Unicode expansion, supplementary-plane runes, and undefined-glyph failure behavior.
+- [ ] Run gofmt, focused SVG text mapping/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SECOND SVG TEXT ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user's passing full-suite result applies to the preceding revision only.
+
+## Increment 5007 — reduce SVG text-run allocation overhead
+
+- [x] Iterate PostScript text bytes directly from the immutable source string instead of allocating a duplicate `[]byte` slice.
+- [x] Preallocate the SVG glyph-run slice to the maximum possible run count (one per source byte); preserve per-byte glyph-name lookup, multi-scalar glyph grouping, advance calculations, and cancellation checks.
+- [x] Keep the production change confined to SVG text-run construction; no font mapping or output semantics changed.
+- [ ] Run gofmt, focused SVG text-run/ligature tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PERFORMANCE CHANGE COMMITTED / VALIDATION PENDING.** The user reported the full test suite passed before this increment; that result is a baseline, not verification of this new commit.
+
+## Increment 5006 — fix PDF output-limit test compilation
+
+- [x] Convert `fullLength / 2` explicitly to `int64` when initializing `pdfOutputBuffer.limit`; keep the production field type and production implementation unchanged.
+- [x] Recheck the duplicate test declaration against current `main`: the helper file no longer declares `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`; the sole remaining declaration is in `render/render_test.go`.
+- [ ] Run gofmt, focused PDF output-limit/reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TYPE MISMATCH FIX COMMITTED / DUPLICATE DECLARATION ABSENT FROM CURRENT MAIN / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
+## Increment 5005 — remove duplicate PDF reference-validation test declaration
+
+- [x] Confirm the package had two declarations of `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`, causing a compile-time redeclaration error.
+- [x] Keep the more comprehensive test in `render/render_test.go`, which also asserts the expected `ErrInvalidOptions` result and exercises mismatched object-number/index cases.
+- [x] Remove only the duplicate declaration from `render/pdf_selection_test_helpers_test.go`; retain the adjacent extent helper tests and shared test helpers.
+- [ ] Run gofmt, the focused PDF object-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DUPLICATE TEST DECLARATION REMOVED / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
+## Increment 5004 — validate xref integrity for shared CMap objects
+
+- [x] Extend the cross-font identical-ToUnicode integration test to parse the emitted classic xref table.
+- [x] Assert every serialized object has a live generation-zero xref entry.
+- [x] Run the PDF cross-reference, written/reachable-object, and indirect-reference validators against the shared-CMap output.
+- [x] Keep the positive shared-CMap and negative distinct-CMap cases together as complementary resource-identity coverage.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: XREF/REFERENCE REGRESSION AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5003 — protect distinct ToUnicode stream identities
+
+- [x] Add a cross-page regression with different BaseFont resources and different ToUnicode payloads.
+- [x] Assert each font points to a distinct indirect CMap object and each exact stream payload is serialized once.
+- [x] Retain the complementary identical-payload test proving safe sharing across distinct font dictionaries.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5002 — deduplicate independent PDF ToUnicode streams
+
+- [x] Separate ToUnicode stream identity from font-dictionary identity during multi-page PDF resource allocation.
+- [x] Reuse a ToUnicode object across different BaseFont/Encoding dictionaries only when SHA-256 buckets and exact payload comparison both match.
+- [x] Keep font dictionaries distinct when BaseFont or Encoding differs; preserve collision-safe CMap equality and context cancellation checks.
+- [x] Ensure each shared ToUnicode indirect object is serialized exactly once.
+- [x] Add a multi-page integration regression: distinct Helvetica/Courier font objects reference one byte-identical CMap stream.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5001 — lock down PDF font sharing-key invariants
+
+- [x] Add direct unit coverage that omitted Encoding and explicit StandardEncoding produce the same serialization key.
+- [x] Verify the Encoding array is ignored when EncodingSet is false, because it is not serialized.
+- [x] Verify a nonstandard Encoding vector and a different BaseFont each produce distinct serialization keys.
+- [ ] Run gofmt, focused font-key and cross-page font-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5000 — canonicalize equivalent StandardEncoding font resources
+
+- [x] Treat an omitted Encoding and an explicitly supplied complete StandardEncoding vector as semantically equivalent in the cross-page font-sharing key.
+- [x] Preserve distinct keys for every nonstandard Encoding vector and keep BaseFont and ToUnicode identity in the sharing decision.
+- [x] Add a multi-page PDF regression proving equivalent explicit/default StandardEncoding resources share one font object and one ToUnicode stream.
+- [ ] Run gofmt, focused PDF font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the previous full test suite passed; this new increment has not been executed in a Go environment.
+
+## Increment 4999 — use a genuinely nonstandard second-page font encoding
+
+- [x] Fix the cross-page font-isolation fixture: code 66 is `B` in StandardEncoding, so expecting `/B` in `Differences` was invalid and correctly serialized as an empty array.
+- [x] Change the second page's code-66 glyph to `/C`, ensuring both `/A` and `/C` are actual deviations from StandardEncoding.
+- [x] Retain assertions for distinct indirect font objects and each page's own serialized Differences entry.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** Production PDF serialization is unchanged; no local Go execution environment is available through the GitHub editing connection.
+
+## Increment 4998 — make Differences assertions independent of leading .notdef runs
+
+- [x] Correct the cross-page encoding regression to search for the specific `66 /A` and `66 /B` entries anywhere inside the serialized Differences array, rather than requiring the array to begin at code 66.
+- [x] Keep the distinct-font-object assertions so the test still detects unsafe cross-page font sharing.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST ASSERTION CORRECTION COMMITTED / EXACT-REVISION VALIDATION PENDING.** No production serializer code was changed.
+
+## Increment 4997 — correct encoding-difference regression fixture
+
+- [x] Correct the cross-page encoding-isolation test fixture to start from a complete StandardEncoding vector before overriding a nonstandard code.
+- [x] Assert the emitted Differences entries at code 66, where the two fixture glyph names intentionally differ from the base encoding.
+- [x] Preserve the assertion that the two page resources resolve to distinct font objects.
+- [ ] Run gofmt, the focused font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The reported failure was caused by an invalid test fixture that treated zero-value encoding slots as intentional glyph mappings; production PDF serialization was not changed in this increment.
+
+## Increment 4996 — cover PDF font sharing with absent ToUnicode streams
+
+- [x] Add a three-page integration regression: two identical fonts without ToUnicode must share one font object, while an otherwise identical font with a CMap must remain separate.
+- [x] Verify unmapped fonts do not acquire a dangling or zero-valued ToUnicode reference.
+- [x] Verify the mapped font points to a distinct, nonzero CMap object containing the expected payload.
+- [ ] Run gofmt, focused cross-page font tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / VALIDATION PENDING.** The subsequent user-reported failure was in the Increment 4995 encoding-vector assertion; Increment 4996 has not been independently validated.
+
+## Increment 4995 — isolate cross-page fonts with distinct encoding vectors
+
+- [x] Add an integration regression with the same BaseFont and byte-identical ToUnicode CMap but different page-local Encoding Differences vectors.
+- [x] Verify the pages receive distinct indirect font objects rather than sharing a font with the wrong glyph encoding.
+- [x] Verify each serialized font dictionary retains its own expected Differences entry.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4995.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4994 — verify canonical cross-page PDF font sharing
+
+- [x] Add a positive regression proving byte-identical font resources on separate pages share the same indirect font object.
+- [x] Verify the shared font retains its ToUnicode stream and that page-local resource names remain independent.
+- [x] Keep the existing negative regression proving distinct CMap payloads do not share font or ToUnicode objects.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4994.
+- [ ] Run gofmt, focused cross-page font tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4993 — make PDF soft-mask digest collision scans cancellation-aware
+
+- [x] Extract the cross-page soft-mask digest collision lookup into a context-aware helper.
+- [x] Check cancellation periodically while scanning collision candidates, matching the bounded cancellation behavior of image and font collision lookups.
+- [x] Add a deterministic regression with 65 distinct collision candidates and a cancellation context that stops the scan at its first periodic check.
+- [x] Preserve full alpha-byte equality checks; digest buckets remain lookup accelerators, not proof of resource identity.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4993.
+- [ ] Run gofmt, focused PDF collision tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4992 — verify PDF output-budget boundary and sticky failures
+
+- [x] Add focused coverage for both `pdfOutputBuffer.Write` and `WriteString` at the exact output-byte limit.
+- [x] Verify the first byte beyond the limit is rejected with `ErrOutputTooLarge`.
+- [x] Verify the output buffer retains its accepted prefix, exposes a sticky error, and rejects subsequent writes without mutating the buffer.
+- [x] Keep the test in the existing render test file.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing Increment 4992.
+- [ ] Run gofmt, focused PDF budget tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4991 — abort PDF zlib finalization on cancellation or sample errors
+
+- [x] Stop calling `zlib.Writer.Close` after the sample callback has failed; finalizing a failed stream could flush buffered compressed bytes after cancellation or an output error.
+- [x] Route compressed bytes through the context-aware PDF writer so cancellation is checked during zlib finalization as well as sample delivery.
+- [x] Add regressions for cancellation returned by the sample callback and cancellation immediately before successful callback return / compressor close.
+- [x] Assert that neither failure path appends compressed bytes after the PDF stream dictionary prefix.
+- [ ] Run gofmt, focused PDF tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's full-suite pass applies to the preceding revision, before Increment 4991.
+
+## Increment 4990 — stop SVG partial writes promptly on context cancellation
+
+- [x] Add focused regressions for both `io.Writer` and `io.StringWriter` paths where the underlying writer accepts partial progress and cancels the render context.
+- [x] Verify the renderer preserves the accepted prefix, returns the partial byte count with `context.Canceled`, and does not issue another underlying write.
+- [x] Verify cancellation remains sticky for subsequent writes through the SVG output writer.
+- [x] Keep the coverage in the existing render test file.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision containing this increment.
+- [ ] Run gofmt, focused SVG tests, and `go vet ./...` on the exact revision.
+- **Status: REGRESSION TEST COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet remain unverified here.
+
+## Increment 4989 — exercise partial io.StringWriter writes under SVG output budgets
+
+- [x] Extend the existing SVG writer regression to cover a writer that implements both `io.Writer` and `io.StringWriter` but accepts only a short prefix per string write.
+- [x] Verify the SVG serializer retries partial string progress and produces byte-for-byte identical output at the exact `MaxOutputBytes` ceiling.
+- [x] Keep the regression in the existing render test file rather than creating a one-purpose test file.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXECUTION PENDING.** GitHub editing tools do not provide a Go execution environment in this session; no test pass is claimed.
+
+## Increment 4988 — remove the SVG context-writer interface hop
+
+- [x] Fold context cancellation checks into `svgOutputBudgetWriter` for both byte and string writes.
+- [x] Pass the budget/context writer directly to SVG serialization so `io.StringWriter` capability is not dependent on forwarding through an intermediate wrapper.
+- [x] Preserve output-budget preflight, byte accounting, partial-progress semantics, and sticky errors.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4987 — preserve io.StringWriter through SVG output budgeting
+
+- [x] Implement `WriteString` on `svgOutputBudgetWriter`, forwarding to the underlying `io.StringWriter` when available.
+- [x] Apply the same pre-write byte-budget check, accepted-byte accounting, invalid-count validation, and sticky-error behavior as `Write`.
+- [x] Return partial string-write progress unchanged so `svgOutputWriter` remains the sole retry owner.
+- [x] Reuse `TestRenderSVGStreamsAndPropagatesWriterErrors` coverage for `io.StringWriter` dispatch and complete output.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4986 — delegate SVG short-write retries to the SVG writer
+
+- [x] Change the SVG budget wrapper to preflight the requested chunk, account only bytes actually accepted, and return the underlying `(n, err)` unchanged.
+- [x] Leave positive partial-write retries to `svgOutputWriter`, which already owns SVG serialization's retry and zero-progress detection.
+- [x] Preserve sticky propagation of underlying errors and invalid writer counts; retain pre-write output-budget enforcement.
+- [x] Reuse the partial-writer regression in `TestRenderSVGStreamsAndPropagatesWriterErrors`.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FOLLOW-UP FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4985 — preserve SVG partial-writer behavior under output budgets
+
+- [x] Reproduce and fix the regression where `outputBudgetWriter` returned `io.ErrShortWrite` before SVG's existing retry layer could complete partial writes.
+- [x] Add an SVG-specific budget writer that accounts for every accepted byte, retries valid partial progress, rejects zero-progress/invalid counts, and enforces the ceiling before forwarding an oversized chunk.
+- [x] Add exact-budget parity and one-byte-under-budget tests using a writer that accepts only a small prefix on each call.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 4984 — enforce PDF output budgets during serialization
+
+- [x] Replace the PDF vector serializer's unbounded final `bytes.Buffer` with a budget-aware buffer that rejects each write before it grows past `Options.MaxOutputBytes`.
+- [x] Route PDF object, uncompressed stream, and zlib-compressed stream writes through the same checked writer contract; propagate write errors immediately and preserve object offsets, stream lengths, xref validation, and deterministic bytes.
+- [x] Keep the zero-limit behavior unlimited and retain the public `ErrOutputTooLarge` contract.
+- [x] Add exact-budget byte-for-byte parity and one-byte-under-budget regression coverage.
+- [x] Update documentation to distinguish the bounded final PDF buffer from page/vector resources prepared before serialization.
+- [ ] Run gofmt, focused PDF/output-budget tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TEST, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported test success applies to the preceding revision only.
+
+## Increment 4983 — cap cumulative encoded output bytes
+
+- [x] Add `render.Options.MaxOutputBytes` and `render.ErrOutputTooLarge`; reject negative limits during option validation.
+- [x] Enforce cumulative byte budgets for single-page PNG/JPEG/SVG/PDF writer APIs, multi-page PNG/JPEG/SVG collection APIs, and callback-based PNG/JPEG/SVG page delivery.
+- [x] Check the complete serialized PDF size before writing it; preserve the existing context-aware output writer and short-write behavior.
+- [x] Expose `-max-output-bytes` in the CLI and reject negative values during preflight.
+- [x] Add regressions for all four backends, cumulative multi-page output, negative values, and CLI no-install behavior after limit rejection.
+- [x] Document the API, CLI, partial-writer behavior, and the current PDF serialization memory limitation.
+- [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User-reported full-suite success applies to the preceding revision only.
+
+## Increment 4982 — cap cumulative multi-page output
+
+- [x] Add `render.Options.MaxPages` and the `render.ErrTooManyPages` sentinel; reject negative values during render-option preflight.
+- [x] Enforce the selected-page ceiling before capturing raster snapshots, serializing SVG page payloads, or retaining PDF page records, including the final undelivered page.
+- [x] Expose the same resource guard through CLI `-max-pages`; zero remains unlimited for backwards compatibility.
+- [x] Add render and CLI regressions for PNG/JPEG/SVG/PDF pathways, exact-limit success, over-limit rejection, no premature PDF/output file creation, and negative values.
+- [x] Document API and CLI behavior.
+- [ ] Run `gofmt`, focused render/CLI tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION, REGRESSION TESTS, AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passed on the previous main revision; that result does not validate this increment.
+
+## Increment 5005 — harden shared ToUnicode object-table regressions
+
+- [x] Assert the shared CMap indirect object has exactly one physical object definition in the serialized PDF.
+- [x] Assert its xref offset equals the physical object-header offset.
+- [x] Corrupt only the shared CMap xref entry while retaining the shared font references, and verify cross-reference validation rejects the damaged table.
+- [ ] Run gofmt, focused PDF resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5006 — validate precomputed PDF reference extents
+
+- [x] User-reported full-suite result: `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+
+- [x] Add direct regression coverage for malformed precomputed reference extents: out-of-range object numbers, object-number/offset mismatches, negative offsets, xref-boundary offsets, duplicate offsets, and unsorted physical extents.
+- [x] Require every malformed extent index to fail closed with `ErrInvalidOptions` before reference scanning can use it as an object slice boundary or per-object index.
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+- [ ] gofmt, focused tests, and `go vet ./...` were not separately reported.
+- **Status: FULL TEST SUITE USER-REPORTED PASS / OTHER CHECKS UNCONFIRMED.**
+
+## Increment 5007 — verify compressed PDF output-limit error propagation
+
+- [x] Add regression coverage for output-budget exhaustion while writing the object header, compressed stream payload, and endstream terminator.
+- [x] Ensure a callback that deliberately ignores a sample-writer error cannot cause a truncated PDF stream to be reported as successful; the sticky downstream error must remain observable.
+- [ ] Run gofmt, focused compressed-stream writer tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5061 — harden cancellable PDF font digest edge cases
+
+- [x] Make the 32 KiB digest chunk-end calculation use the remaining payload length, avoiding addition overflow at the end of very large slices.
+- [x] Add regressions for empty payload hashing with nil and active contexts, and for cancellation before hashing an empty payload.
+- [ ] Run gofmt, focused PDF resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** PDF font ToUnicode resource digest robustness; digest bytes and resource-sharing semantics are unchanged.
+
+## Increment 5062 — make PDF resource comparison chunk boundaries overflow-safe
+
+- [x] Centralize 32 KiB resource chunk-end calculation in `pdfResourceCompareChunkEnd`, using remaining length before addition.
+- [x] Apply the safe boundary calculation to cancellable PDF font-digest and resource-payload comparisons.
+- [x] Change the PDF byte-comparison loop to advance by the computed end offset rather than incrementing the offset by a fixed chunk size.
+- [x] Add arithmetic boundary tests covering empty, short, exact, multiple-chunk, and near-`MaxInt` ranges without allocating huge buffers.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5060 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`, which includes Increment 5060's compact PDF font-index references.
+- Increment 5060 is therefore verified by the user-reported full suite; no separate benchmark or memory profile was reported.
+
+## Increment 5061 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
+- The full-suite result covers the overflow-safe digest edge handling and its regression tests.
+
+ 
+## Increment 5062 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on HEAD `54f7357a86c702be2961fb7363ce29ce4e2d279b`.
+- That revision contains the shared overflow-safe chunk-boundary helper and allocation-free MaxInt boundary regression tests.
+- This is a user-reported full-suite result; `go vet` and separate focused-test output were not reported.
+
+## Increment 5063 — use shared overflow-safe chunk boundaries in legacy PDF byte comparison
+
+- [x] Remove the remaining pre-check `offset + chunkSize` calculation in `pdfBytesEqualContext`; use the shared helper so no potentially overflowing addition is evaluated for the final chunk.
+- [x] Preserve existing early cancellation, per-chunk cancellation, byte equality, and final cancellation semantics.
+- [ ] Run focused PDF comparison tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5064 — compact cross-page PDF ToUnicode payload references
+
+- [x] Replace the per-page font-reference ToUnicode byte-slice header with a pointer to one canonical payload holder per serialized ToUnicode object.
+- [x] Intern shared CMap payload holders by serialization-local object number and compare exact bytes before reusing an existing holder.
+- [x] Keep the SHA-256 digest as a bucket/check value and preserve byte-for-byte collision verification in object-allocation validation.
+- [x] Add regression coverage for canonical pointer reuse and rejection of conflicting bytes for the same object number; update allocation/resource-validation fixtures.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+ 
+## Increment 5063 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on exact HEAD `dd9593017e76ddca6bd4ae23226d05f1a18bff7c`.
+- The report covers the shared overflow-safe PDF chunk-boundary calculation in the legacy byte comparator.
+- No separate `go vet` result was reported; this validation predates Increment 5064.
+
+ 
+## Increment 5065 — unify serialized-font and ToUnicode payload ownership
+
+- [x] Store the canonical ToUnicode payload holder directly in `pdfSerializedFont`, avoiding a second byte-slice header alongside the payload index.
+- [x] Reuse the holder for font-sharing and CMap-sharing collision checks, and serialize stream bytes through the holder.
+- [x] Preserve nil/empty ToUnicode behavior for fonts without a CMap stream.
+- [x] Preserve the serialization-local object-number index and exact-byte collision checks.
+- [x] Add a regression test that serialized font objects share the canonical holder.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5066 — compact PDF image and soft-mask indexes
+
+- [x] Store canonical image object numbers in digest buckets and collision chains instead of repeated full image-resource structs.
+- [x] Store canonical image object numbers in soft-mask buckets and resolve alpha payloads through the canonical image-object table.
+- [x] Preserve context-aware exact-byte collision checks and fail explicitly on stale index references.
+- [x] Add regression tests for image and soft-mask object-number collision lookup.
+- [ ] Run focused PDF resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5067 — release PDF source buffers during serialization
+
+- [x] Drop each page's image-resource slice immediately after canonical object references are recorded.
+- [x] Release each page's content bytes after they have been copied into the PDF output buffer.
+- [x] Release the canonical image-object table and page resource table after resource-object validation, before xref emission.
+- [x] Preserve image/font/soft-mask serialization and post-write validation ordering.
+- [ ] Run focused PDF rendering tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5068 — allocation-free PDF stream length patching
+
+- [x] Replace per-stream `strings.Repeat` placeholder allocation with a fixed-width literal.
+- [x] Patch compressed stream lengths using stack-backed `strconv.AppendInt` and in-place zero padding, avoiding per-stream formatted-string allocations.
+- [x] Apply the same helper to writer-based and byte-slice compressed PDF streams.
+- [x] Add regression coverage for zero, small, and large lengths plus invalid offsets/values and adjacent-byte preservation.
+- [ ] Run focused stream writer tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5069 — preserve caller-owned PDF page records
+
+- [x] Fix the source-buffer release optimization so it operates on a shallow copy of page records rather than the caller's slice backing array.
+- [x] Preserve caller-owned `images` and `content` slice headers while retaining early release inside the private working copy.
+- [x] Reuse the existing exact-output-budget and caller-image-resource regression tests as coverage for repeatable builds and non-mutation.
+- [ ] Re-run the focused regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5070 — isolate PDF serialization working records
+
+- [x] Rename the input parameter to make caller-owned page records distinct from serializer working records.
+- [x] Allocate private page records and private image-resource arrays before object-number assignment or early slice release.
+- [x] Keep image payload byte slices shared read-only to avoid copying large raster buffers.
+- [x] Preserve early release of private page image/content references after their data is consumed.
+- [x] User reported `go test ./... -json -timeout=300s` passed on exact `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`, including the existing output-budget and caller-input non-mutation regressions.
+- [ ] Run `go vet ./...`, benchmark, and race-detector checks when a Go execution environment is available; these are not claimed as completed.
+- **Status: IMPLEMENTATION COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS.**
+
+
+## Increment 5070 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on current `main` HEAD `392b1b3102f8db79abb2ce9b0b9e727eb36f1ac6`.
+- This validates the PDF serializer's private page-record and per-page image-resource copies together with the existing output-budget and caller-input non-mutation regressions.
+- No separate `go vet`, benchmark, or race-detector result was reported; those checks remain unclaimed.
+- **Status: FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+## Next priority — Increment 5071: strengthen PDF caller-input immutability coverage
+
+- [x] Strengthen the existing caller-resource regression with a deep snapshot of page records, content bytes, image metadata, and RGB/gray/alpha sample bytes.
+- [x] Cover RGB+alpha and grayscale+alpha resources without adding a separate test file.
+- [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization; separately verify content/sample slice backing pointers and capacities remain unchanged.
+- [x] Assert repeated unbounded output and exact-budget output are byte-for-byte identical.
+- [x] User reported `go test ./... -json -timeout=300s` passed on `main` HEAD `8277aee4b8e7f8dffec692f9df8673b70664729a` after Increment 5071 was committed.
+- [ ] Run focused PDF regressions on the exact test commit; this workflow has no Go execution environment.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL SUITE USER-REPORTED PASS ON PRE-5072 HEAD.**
+
+## Next priority — Increment 5072: strengthen PDF font-resource input isolation
+
+- [x] Extend the existing caller-font regression to include a populated 256-entry encoding vector, ToUnicode bytes, scalar Unicode mappings, and multi-rune mappings.
+- [x] Deep-snapshot caller-owned font maps, page records, CMap bytes, and sequence backing storage.
+- [x] Verify immutability and deterministic output across repeated, exact-budget, and concurrent serializations.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5e96ca9b0f13c8432aeecf152bf501e03402f3d9`, validating Increment 5072.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5073: shared caller-owned ToUnicode payload isolation
+
+- [x] Extend the existing font immutability regression with two distinct font dictionaries that intentionally reference the same caller-owned ToUnicode byte slice.
+- [x] Verify shared CMap deduplication does not mutate either font record or the shared byte backing array.
+- [x] Retain repeated, exact-budget, and 12-worker concurrent serialization determinism checks.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `be17806e4b70697c3a9f3ad44506015772d01a62`.
+- **Status: TEST COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5074: reject cross-kind PDF indirect-object aliases
+
+- [x] Extend `TestValidatePDFObjectAllocations` with font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha object-number collisions.
+- [x] Keep the fixtures minimal and verify the ownership validator rejects each alias rather than accepting an object number reused across incompatible PDF object types.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `3715c468f71e8b5dad5a89b887524aa9d9dd09a9`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5075: reject duplicate PDF font dictionary metadata
+
+- [x] Extend `TestValidatePDFResourceObjectTypes` to reject duplicate `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode` keys, including duplicates whose values are identical.
+- [x] Reuse the object-scoped fixture mutator so all following object offsets are adjusted and validation reaches the intended font dictionary.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `c5e497aa191a68007b5c08093fd1e40516b343ba`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5076: reject ambiguous PDF font Type1 dictionary metadata
+
+- [x] Extend duplicate-key regression coverage to the top-level `/Type` key in addition to `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode`.
+- [x] Keep duplicate values identical to demonstrate rejection is based on dictionary ambiguity, not merely conflicting values.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `a85ed8553e68a02fc452d385db293746bf0dfe5a`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5077: resume conversion fidelity work
+
+- Stop adding adjacent PDF dictionary-key regression cases unless a concrete acceptance gap or defect is found.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `212f811e952c63cd5e7b90ecc8f963d46b2051f1`, validating the conversion-fidelity audit and planning baseline.
+- [x] Re-audit the ImageType 1 dictionary path and identify the missing optional `Interpolate` handling as a concrete conversion-fidelity gap.
+- **Status: AUDIT COMPLETE / FOLLOW-UP PRODUCTION WORK TRACKED IN INCREMENT 5078.**
+
+
+## Next priority — Increment 5078: preserve PostScript image interpolation intent
+
+- [x] Carry optional `Interpolate` through graphics image snapshots and deferred VM image-source continuations; omitted values default to false and non-boolean values fail with a PostScript typecheck.
+- [x] Apply bilinear sampling to the raster image paint path when interpolation is true; preserve nearest-neighbor sampling otherwise.
+- [x] Preserve true interpolation in SVG with `image-rendering="optimizeQuality"` and in PDF image XObjects with `/Interpolate true`.
+- [x] Include interpolation semantics in PDF image-resource equality and per-page resource naming so otherwise identical images with different interpolation settings are not incorrectly deduplicated.
+- [x] Add graphics sampling/snapshot tests, VM string/procedure/malformed dictionary tests, SVG/PDF end-to-end tests, default-false coverage, and PDF resource deduplication coverage.
+- [ ] Run focused and full Go tests on the exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED / EXACT-REVISION GO TEST EXECUTION PENDING.**
+
+
+## Next priority — Increment 5079: validate image interpolation across real documents
+
+- Validate the new ImageType 1 `Interpolate` handling against a small PS/EPS corpus with both string and procedure data sources, grayscale and RGB content, and non-unit affine transforms.
+- Compare raster sampling with the SVG/PDF output intent; document renderer-specific interpolation differences rather than assuming pixel-identical backend behavior.
+- Check resource deduplication and multi-page page-local resource retention when identical image samples have different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: NEXT CORPUS/FIDELITY VALIDATION TASK.**
+
+
+## Increment 5080 — procedure-backed RGB interpolation cross-backend regression
+
+- [x] Add an EPS integration regression using an ImageType 1 DeviceRGB image whose DataSource is a procedure, with `/Interpolate true` and a non-unit affine ImageMatrix that enlarges two contrasting source samples.
+- [x] Exercise PNG, JPEG, SVG, and PDF through their public conversion entry points in one focused regression.
+- [x] Decode PNG/JPEG output and assert that a sample at the enlarged source-pixel boundary contains both red and blue contributions, checking actual raster interpolation rather than encoded-file existence alone.
+- [x] Assert SVG image-rendering intent and PDF image XObject `/Interpolate true` metadata for the same source document.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after these regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation on parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`).** This records the reported run, not an independently reproduced result in the GitHub editing session.
+- **Scope:** Regression coverage for procedure-backed RGB ImageType 1 interpolation under affine enlargement. It does not claim independent Ghostscript golden-image equivalence or complete real-world image fidelity.
+
+
+## Remaining scope — Increment 5081: validate interpolation on a varied image corpus
+
+- Exercise grayscale and RGB ImageType 1 images from both string and procedure sources, with interpolation enabled and disabled, across translation, scale, rotation, and shear transforms.
+- Where a mature renderer is available in the development environment, compare raster output against an independent reference with documented tolerances; otherwise retain deterministic behavioral assertions and explicitly record the oracle limitation.
+- Confirm SVG/PDF interpolation intent and multi-page resource identity remain consistent for repeated image data with different interpolation flags.
+- Run focused and full Go tests on the exact revision.
+- **Status: PARTIAL.** Grayscale/string-source behavior and default interpolation have regression coverage; rotation/shear variants and independent reference comparison remain open.
+
+
+## Increment 5081 — grayscale string-source interpolation and default behavior
+
+- [x] Add an EPS integration regression for a DeviceGray ImageType 1 image backed by a PostScript string, with interpolation enabled and a non-unit scale plus translation.
+- [x] Decode PNG and JPEG output and inspect an interior sample for a neutral mid-gray blend, validating raster interpolation with a grayscale source rather than only RGB.
+- [x] Add a separate default-Interpolate-false regression that checks an enlarged grayscale edge remains an unsmoothed source sample.
+- [x] Re-run the focused grayscale string-source, default-nearest-neighbor, and procedure-backed RGB interpolation regressions after correcting the PostScript ImageMatrix fixtures; the project owner reports the full `go test ./... -json -timeout=300s` suite passes on the latest diagnostic revision.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The final fixture setup uses page-space CTM scale/translation plus the standard ImageMatrix `[1 0 0 -1 0 1]`; GitHub Actions status is tracked separately.
+- **Scope:** Covers grayscale string-backed raster interpolation and default nearest-neighbor behavior. Rotation/shear oracle comparison and multi-page cross-backend corpus validation remain open.
+
+
+## Increment 5082 — multi-page PDF interpolation resource isolation
+
+- [x] Add a two-page PostScript integration document that paints identical DeviceGray ImageType 1 samples on each page with different explicit Interpolate flags.
+- [x] Render through the public PDF conversion API and assert both pages remain in the page tree.
+- [x] Assert that both image XObjects are retained and exactly one carries the /Interpolate true entry, guarding against cross-page resource deduplication that discards interpolation semantics.
+- [x] Full suite `go test ./... -json -timeout=300s` reported passing by the project owner after this regression landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The GitHub editing session did not independently rerun Go tests.
+- **Scope:** Covers page-local PDF image resources when otherwise identical image samples have different interpolation flags. Rotated/sheared placement and independent-renderer comparison remain outstanding.
+
+## Increment 5083 — rotated EPS raster image placement
+
+- [x] Add a 2×2 RGB EPS image with four distinct source samples and render it through the public PNG conversion API.
+- [x] Render the same image with and without a 90-degree PostScript graphics-state rotation and compare decoded raster samples.
+- [x] Assert that rotation preserves the complete source color histogram while changing pixel placement, detecting clipped samples, unexpected resampling, or ignored CTM rotation.
+- [x] Run the focused rotated-image regression and full `go test ./... -json -timeout=300s`; the project owner reports the suite passes on the latest diagnostic revision.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The test uses the canonical unit-image matrix `[1 0 0 -1 0 2]` with the page CTM established by the render setup.
+- **Scope:** Tests CTM rotation of a simple EPS raster image. Shear, non-square rotation, SVG/PDF transform fidelity, and independent reference-renderer comparison remain open.
+
+## Increment 5084 — shear and non-square rotated image placement
+
+- [x] Add a non-square RGB image fixture and verify 90-degree rotation swaps the image axes.
+- [x] Add a shear-transform fixture and verify a non-empty raster footprint and source-sample buffer retention.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passes after these raster-backend regression tests landed.
+- **Status: OWNER-REPORTED RASTER VALIDATION PASSED.** SVG/PDF serialization coverage is tracked separately in Increment 5085.
+
+### Increment 5083 follow-up — use canonical CTM-based raster fixtures
+
+- [x] Grayscale EPS fixture now uses `2 2 translate 20 4 scale` with the conventional `[1 0 0 -1 0 1]` ImageMatrix.
+- [x] Procedure-backed RGB EPS fixture now uses `20 4 scale` with the same conventional ImageMatrix.
+- [x] Default-nearest-neighbor grayscale fixture now uses CTM scaling instead of embedding the enlargement in ImageMatrix.
+- [x] The project owner reports the focused interpolation/rotation regressions and full `go test ./... -json -timeout=300s` suite pass after this canonical fixture rework.
+- **Status: OWNER-REPORTED VALIDATION PASSED.** The previous direct-coefficient correction still produced transparent samples, so the final fixtures use the standard ImageMatrix convention from the existing Level 2 EPS image tests and place scaling in the graphics CTM.
+
+### Increment 5083 follow-up — remove temporary raster transform diagnostics
+
+- [x] Use temporary diagnostics to inspect the post-execution CTM and captured image-to-device transforms while resolving the fixture regressions.
+- [x] Remove temporary diagnostic logging after the owner reported the interpolation and rotation regressions passing.
+- [x] Retain the canonical CTM-based PostScript fixtures and their pixel-level assertions.
+- **Status: CLEANED UP / OWNER-REPORTED FULL-SUITE PASS.** No production transform change was necessary for these fixture regressions.
+
+## Increment 5084 — non-square rotation and shear placement
+
+- [x] Add a 3×2 RGB EPS image fixture and verify a 90-degree rotation swaps the image axes in the captured image-to-device matrix.
+- [x] Verify both rotated and unrotated cases retain a non-empty raster footprint and the original 3×2 source sample buffer.
+- [x] Add an affine shear fixture and assert that the captured image-to-device matrix preserves its off-diagonal shear component.
+- [x] Remove temporary transform diagnostic logs from the interpolation and simple-rotation regressions now that the owner reports the full suite passing.
+- [ ] Run `gofmt -w render/render_test.go`, the focused Increment 5084 regressions, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: TESTS COMMITTED / VALIDATION PENDING.** The new assertions check transform orientation and source coverage without assuming a particular resampling color histogram for non-axis-aligned output.
+
+## Increment 5085 — SVG/PDF affine image transform serialization
+
+- [x] Add a rotated non-square EPS image fixture and parse the emitted SVG `<image>` transform to verify both image axes are rotated.
+- [x] Add a sheared EPS image fixture and verify the SVG image matrix retains a nonzero off-diagonal coefficient.
+- [x] Parse PDF content operators and inspect the six coefficients immediately before the image XObject invocation, verifying rotation and shear survive serialization.
+- [x] Correct the PDF operand offset in the regression parser so it reads the image matrix rather than the preceding page transform operator.
+- [ ] Run focused vector-backend tests and `go test ./... -json -timeout=300s` on the exact revision.
+- **Status: SERIALIZATION REGRESSIONS COMMITTED / VALIDATION PENDING.** No production serializer change was made; this increment establishes regression coverage of the existing transform serialization path.
+
+## Increment 5085 follow-up — fix test compilation
+
+- [x] Close the unrotated case's anonymous struct literal in `TestRenderNonSquareRotatedEPSImagePreservesRasterCoverage`; the missing brace caused the reported `missing ',' before newline in composite literal` parser error.
+- [ ] Re-run the focused render tests and `go test ./... -json -timeout=300s` on the corrected commit.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The syntax error is corrected in source; no test pass is claimed until CI or a fresh owner run confirms it.
+
+## Increment 5085 follow-up — rewrite malformed fixture declaration
+
+- [x] Replace the multiline raw-string concatenation in the rotated/non-square EPS test's `cases` slice with ordinary escaped PostScript strings. This removes the ambiguous/malformed composite-literal boundary that persisted after the first syntax-only correction.
+- [ ] Re-run `go test ./... -json -timeout=300s` and confirm the render package compiles.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 5086 — compare non-square affine image geometry across SVG and PDF
+
+- [x] Add a public-API EPS fixture containing a 3×2 RGB image under a combined shear/translation CTM.
+- [x] Parse the emitted SVG image matrix and compare its page-coordinate equivalent with the PDF image XObject placement matrix.
+- [x] Verify PDF scales the image's independent X and Y basis vectors by the source width and height respectively; the non-square fixture detects accidental uniform-dimension scaling.
+- [x] Decode the SVG embedded PNG and PDF RGB image stream and compare every source sample.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing after the non-square affine geometry and orientation regressions landed.
+- **Status: COMPLETED (owner-reported full-suite validation).** The reported run covers parent HEAD `30ebb6c61167d064a870fc9a90dc4b14b535ac85`; it is not an independently reproduced run in this GitHub editing session.
+
+
+## Increment 5087 — validate affine image orientation across SVG and PDF
+
+- [x] Add table-driven EPS fixtures for a quarter-turn rotation, horizontal reflection, positive-determinant rotated shear, and negative-determinant shear.
+- [x] Parse SVG image elements structurally and verify the source remains a 3×2 image with finite affine matrix values.
+- [x] Verify each transform's orientation using the SVG image-matrix determinant.
+- [x] Compare the complete PDF image placement matrix against SVG converted from downward-positive page coordinates to PDF's upward-positive coordinates, scaling the X/Y basis independently by 3 and 2.
+- [x] Verify the PDF determinant reflects both the page-axis inversion and the 3×2 source-pixel basis.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5088 — affine ImageType 1 interpolation fidelity
+
+- [x] Add public EPS integration fixtures for a quarter-turn rotation and a shear, each using a 2×2 DeviceGray ImageType 1 image with /Interpolate true.
+- [x] Decode PNG output and require both opaque coverage and actual intermediate gray samples, proving interpolation still runs after non-axis-aligned CTM transforms.
+- [x] Parse SVG image geometry and verify the interpolation rendering hint and non-axis-aligned image matrix survive serialization.
+- [x] Inspect PDF image XObject metadata and placement matrix to verify /Interpolate true and rotation/shear survive serialization.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5089 — verify affine interpolation in JPEG output
+
+- [x] Extend the rotated/sheared 2×2 DeviceGray EPS integration test to exercise JPEG in addition to PNG, SVG, and PDF.
+- [x] Decode JPEG output and require intermediate neutral-gray pixels, ensuring affine interpolation is observable after lossy encoding rather than only checking successful serialization.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `25b81ed542efd02168c3791afc5ebd557e1e5a10`, which contains this JPEG assertion.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5090 — composite JPEG over translucent background colors
+
+- [x] Normalize a caller-supplied JPEG background to an opaque color before compositing; preserve its straight RGB channels even when its Color alpha is below 255.
+- [x] Add raster regression coverage for fully transparent, partially transparent, and fully opaque foreground pixels over a translucent background color.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `e156e825855cdcb3f3fdb6567ed5a10ee99ef0a2`, which contains this background-compositing fix and regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5091 — compare alpha preservation and JPEG flattening
+
+- [x] Add a shared raster fixture with fully transparent, half-transparent, and opaque source pixels.
+- [x] Verify PNG round-trips alpha and premultiplied storage correctly, including zero RGB for fully transparent pixels.
+- [x] Verify JPEG output is fully opaque and composites each alpha level over the default white backdrop within a lossy-encoding tolerance.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `faade2f60ed328cc23e9f3fddc78068fb40aeb4d`, which contains these PNG/JPEG alpha assertions.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5092 — share identical PDF soft masks across distinct images
+
+- [x] Add a multi-page PDF regression with different RGB image payloads but identical dimensions and alpha samples.
+- [x] Verify the color image XObjects remain distinct while both reference the same canonical DeviceGray soft-mask object.
+- [x] Decode the emitted soft-mask stream and verify the shared alpha payload is preserved exactly.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `dcdab42dded3c5664bce84436e961d88a9b769d5`, which contains the identical-mask cross-image resource-graph regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5093 — isolate PDF soft masks by dimensions across pages
+
+- [x] Add a two-page PDF regression using identical alpha bytes with different image shapes (1×2 and 2×1).
+- [x] Verify each page's color image references a distinct soft-mask object and that each mask dictionary preserves its own width and height.
+- [x] Verify both serialized DeviceGray streams retain the exact alpha bytes and that the PDF contains two color images plus two masks.
+- [x] The project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `1e5d2b44229f0ae67e75c921d12e7149f9f78bbf`, which contains the cross-page dimension-isolation regression.
+- **Status: COMPLETED (owner-reported full-suite validation).**
+
+
+## Increment 5094 — verify canonical PDF soft-mask object lifecycle
+
+- [x] Add a three-page PDF regression with two distinct RGB images sharing one identical alpha plane and a third image carrying a different alpha plane.
+- [x] Verify all three RGB images remain distinct, the first two reference one canonical mask, and the third references a separate mask.
+- [x] Verify both mask objects are DeviceGray, only two mask XObjects are serialized, and each compressed alpha stream retains its exact samples.
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `269e0a956ac286f2453eb9f2504fba936424cd5b`, which includes this three-page lifecycle regression.
+- **Status: COMPLETED (owner-reported exact-HEAD full-suite validation).**
+ -bench BenchmarkBuildRasterPagesPDFSoftMaskReuse -benchmem` and record measured resource counts and performance.
+- **Status: TESTED (owner-reported full suite); benchmark measurements pending.**
 
 ## Increment 5108 — keep raster resources dimension-specific
 
