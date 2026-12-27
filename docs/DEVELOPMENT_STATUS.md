@@ -11892,3 +11892,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - User-reported result for the parent revision: `go test ./... -json -timeout=300s` — all tests passed.
 - Increment 4964 was committed after that result and has not yet been executed in a Go environment.
 - **Status: PARENT REVISION PASS REPORTED / CURRENT REVISION PENDING.**
+
+- Current limitation: ZapfDingbats byte encodings and AFM advances are supported, but its `a1`-style glyph names are not yet comprehensively mapped to Unicode. PDF should preserve glyph identity; SVG must continue to reject text it cannot decode rather than inventing characters.
+- Next task: add authoritative ZapfDingbats Unicode mappings and cross-backend extraction tests.
