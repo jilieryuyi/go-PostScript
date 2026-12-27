@@ -1,3 +1,10 @@
+## Increment 5003
+
+- Added a cross-page regression proving different ToUnicode payloads remain in separate indirect stream objects even when referenced by distinct BaseFont dictionaries.
+- The test verifies both stream bodies retain their own payload and each marker is serialized exactly once.
+- This complements Increment 5002's positive case: byte-identical CMaps are shared across otherwise distinct font dictionaries.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding revision. This increment's gofmt, focused tests, full suite, and go vet remain pending.
+
 ## Increment 5002
 
 - Decoupled PDF ToUnicode stream reuse from Type1 font dictionary reuse. Different BaseFont/Encoding dictionaries can now reference the same CMap stream when the payloads are byte-identical.
