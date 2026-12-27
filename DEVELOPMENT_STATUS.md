@@ -1,3 +1,9 @@
+## Increment 5119 — gsave/grestore fill-color restoration across backends
+
+- Added an end-to-end EPS regression for temporary color changes inside a saved graphics state, checking PNG pixels plus SVG/PDF colors after restoration.
+- **Validation:** not yet run on this revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5118 — cross-backend CMYK fill and stroke independence
 
 - Added an end-to-end EPS regression that checks separate fill and stroke colors in PNG pixels, SVG attributes, and PDF color operators.
