@@ -27752,3 +27752,17 @@ func TestPDFBytesEqualContextCancelsDuringLargeEqualPayload(t *testing.T) {
 		t.Fatalf("context checked %d times, want cancellation during payload comparison", ctx.checks)
 	}
 }
+
+func TestPDFBytesEqualContextPrioritizesCancellationBeforeLengthMismatch(t *testing.T) {
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+	equal, err := pdfBytesEqualContext(ctx, []byte("short"), []byte("a longer payload"))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfBytesEqualContext error = %v, want context.Canceled", err)
+	}
+	if equal {
+		t.Fatal("pdfBytesEqualContext reported unequal-length payloads as equal")
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("context checked %d times, want the initial cancellation check", ctx.checks)
+	}
+}
