@@ -18305,3 +18305,10 @@ The initial inventory note overstated the object package production-file count. 
 - Explicitly excluded `/stream` name tokens from stream-keyword recognition.
 - Added regressions for a valid `/stream` dictionary-name decoy followed by the actual stream, and for rejecting the invalid `streaming` prefix token.
 - Validation remains pending: the GitHub editing connection does not expose a local Go runtime. No gofmt, focused test, full-suite, or go vet result is claimed.
+
+
+## 2026-12-27 — Increment 4834: fix unused PDF resource parser variable
+
+- User-reported full-suite build failure identified an unused local `key` in `validatePDFResourceObjectTypes`' `parseResourceDictionary` closure (`render/pdf.go:1626`).
+- Removed the obsolete declaration; resource category lookup already uses `findPDFDictionaryValueStart`, so the variable had no remaining purpose.
+- Committed the source correction. A fresh `go test ./... -json -timeout=300s` run is still required; no successful compilation or test result is claimed without executing it.
