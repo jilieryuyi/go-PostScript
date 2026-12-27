@@ -926,6 +926,10 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		if !expectValue {
 			return index, fmt.Errorf("non-name key in inline-image dictionary: %w", ErrInvalidOptions)
 		}
+		value := string(content[tokenStart:index])
+		if !validPDFNumberToken(value) && value != "true" && value != "false" && value != "null" {
+			return index, fmt.Errorf("invalid bare value in inline-image dictionary: %w", ErrInvalidOptions)
+		}
 		expectValue = false
 	}
 	return len(content), fmt.Errorf("inline-image dictionary ended before its ID operator: %w", ErrInvalidOptions)
