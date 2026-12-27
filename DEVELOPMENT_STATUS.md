@@ -1,3 +1,9 @@
+## Increment 5006
+
+- Added direct malformed-index regression coverage for `validatePDFObjectReferencesWithExtents`: invalid object numbers, mismatched object-number/offset pairs, negative and xref-boundary offsets, duplicate offsets, and unsorted physical extents.
+- Each malformed precomputed extent set must be rejected with `ErrInvalidOptions`, protecting the reference scanner's slice-boundary and object-index assumptions.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding revision. This increment's gofmt, focused tests, full suite, and go vet remain pending.
+
 ## Increment 5005
 
 - Strengthened the shared-ToUnicode integration regression with physical object-table assertions: the shared stream must have exactly one serialized object header, and the xref entry must point to that exact header.
