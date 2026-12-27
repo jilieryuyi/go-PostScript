@@ -1,9 +1,17 @@
+## Increment 5098
+
+- Reworked the page-local PDF image digest index to retain candidate indexes instead of a single resource name per digest. Digest collisions no longer imply image equality.
+- Added exact pixel-to-canonical-resource comparison before reusing a candidate. The comparison verifies dimensions, color space, interpolation, sample bytes, and alpha presence/values, and checks Context cancellation during scans.
+- Added regression tests for exact matches, sample mismatches, interpolation mismatches, alpha mismatches, and cancellation.
+- **Validation:** pending exact-revision focused and full Go test runs.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+
 ## Increment 5097
 
 - Hardened canonical PDF image-object allocation validation: resources sharing an image object number must now agree on the `Interpolate` flag as well as image samples, dimensions, color space, and soft-mask reference.
 - Added a regression proving identical pixel bytes cannot make one object number valid when pages disagree on interpolation semantics.
-- **Validation:** pending exact-revision focused and full Go test runs.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing after the changes were committed to main.
+- **Status: COMPLETED (owner-reported full-suite validation).**
 
 ## Increment 5096
 
