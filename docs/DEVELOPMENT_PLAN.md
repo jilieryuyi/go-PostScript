@@ -13532,3 +13532,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 
 - Follow-up refinement: the same raster-only rejection was removed from AShow, WidthShow, and ShowWithDisplacements preflight; their metric/position validation remains atomic. Exact-revision test execution is still pending.
+
+## Increment 4968 — prevent ZapfDingbats raster fallback (2026-12-27)
+
+- [x] Trace the remaining ZapfDingbats failure beyond AFM validation into the raster glyph fallback.
+- [x] Keep ZapfDingbats text runs vector-only so glyph names such as `a1` are not painted as the generic question-mark bitmap.
+- [x] Preserve the AFM-derived advance and encoded source byte for PDF font/glyph identity.
+- [ ] Re-run focused render/graphics/VM tests and the full suite on the exact main revision.
+- **Status: ROOT CAUSE FIXED / VALIDATION PENDING.**
