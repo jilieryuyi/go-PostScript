@@ -6556,3 +6556,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added graphics, VM, SVG/PDF end-to-end, default-value, and PDF resource-deduplication regressions.
 - Production/test commits: `5d754fdc73974534effeb98c36be6f311fa60cce`, `3ffec7d709917eea10104f041e27dbaab4a8206d`, `a2cdece116c66e330d808ad3f85aa8c3c7d6719c`, `191eb9e2114e85791d56a99ae8b23ee30eca8c7b`, `780ab82edf68017b16a3edda485cd0d76fb0a0cd`, `5aeb594bf26d3cf710ddd81b307f6a2f76c5c901`, `af2105aaba41d7c6e52bbcf24b2d35f2a6b0029f`, `99f74ff09f4fed554257a0ed85e8226be35bbbce`, and `40d5769682aa4bfaa3174212dc253b8630be662b`.
 - Exact-revision Go test execution is pending; this environment cannot clone the repository because GitHub DNS/network access is unavailable.
+
+
+## 2026-12-28 — SVG text matrix Y-axis conversion correction
+
+- Fixed SVG text transform serialization in `render/svg.go`: the PostScript-to-SVG glyph-space conversion now serializes matrix components as `[A, -B, -C, D]`, rather than `[A, B, -C, -D]`.
+- This applies the Y-axis basis conversion to both the input and output sides of the affine linear transform. It preserves the already-composed CTM × FontMatrix while expressing the glyph transform in SVG's downward-positive text coordinate system.
+- The existing `TestRenderMakeFontCTMTextMatrixAgreesAcrossSVGAndPDF` assertion expects the corrected matrix prefix `matrix(0.00275 0.0015 0.001875 -0.0059375 `; the production serializer now emits that component order/sign pattern.
+- Code committed directly to `main` as `9fe03feb1e8b54ee94fb148bfbe52381a959222e`. This environment did not execute Go tests; focused and full-suite validation remain pending. No test pass is claimed.
