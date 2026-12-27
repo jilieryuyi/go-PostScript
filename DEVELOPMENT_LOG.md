@@ -19186,3 +19186,15 @@ The initial inventory note overstated the object package production-file count. 
 - Added cancellation preflight checks to image-object, soft-mask-object, and soft-mask-reference lookup helpers.
 - Added tests proving pre-canceled contexts are returned even when dimensions mismatch or candidate indexes are empty, cases that otherwise avoid the chunked byte-comparison cancellation checks.
 - Validation on the exact new revision is pending; this GitHub editing connection did not execute Go tests.
+
+
+## Increment 5096 validation
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after the PDF resource-index cancellation preflight and regression tests were committed to main.
+- Increment 5096 is recorded as completed based on this owner-reported full-suite result.
+
+## Increment 5097 — shared image interpolation allocation invariant
+
+- PDF object-allocation validation now rejects reuse of one image object number when page resources disagree on the `/Interpolate` semantic flag, even if their dimensions, color space, sample bytes, and mask references otherwise match.
+- Added a regression case to `TestValidatePDFObjectAllocations` for this inconsistent shared-object graph.
+- Exact-revision Go test validation is pending; no local Go execution is available through the GitHub editing connection.
