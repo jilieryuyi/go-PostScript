@@ -10685,9 +10685,9 @@ func TestPDFContentTokensDoNotTreatInlineImageNameIDAsOperator(t *testing.T) {
 
 func TestPDFContentTokensMalformedInlineImageDictionaryFailsClosed(t *testing.T) {
 	for _, content := range []string{
-		"BI /W 1 ] /H 1 ID\\n/Hidden Do EI Q",
-		"BI /W 1 > /H 1 ID\\n/Hidden Do EI Q",
-		"BI /W 1 } /H 1 ID\\n/Hidden Do EI Q",
+		"BI /W 1 ] /H 1 ID\n/Hidden Do EI Q",
+		"BI /W 1 > /H 1 ID\n/Hidden Do EI Q",
+		"BI /W 1 } /H 1 ID\n/Hidden Do EI Q",
 	} {
 		if got := pdfContentTokens([]byte(content)); len(got) != 0 {
 			t.Errorf("malformed inline-image dictionary %q exposed tokens: %#v", content, got)
