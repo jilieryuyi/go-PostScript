@@ -1312,6 +1312,17 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	} else {
 		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string or procedure")
 	}
+	interpolate := false
+	interpolateObject, hasInterpolate, err := get("Interpolate")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if hasInterpolate {
+		if interpolateObject.Kind != psobject.BooleanKind {
+			return postScriptLanguageError(ErrTypeCheck, "image dictionary /Interpolate must be a boolean")
+		}
+		value, valid := interpolateObject.Value.(bool)
+		if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /Interpolate is malformed") }
+		interpolate = value
+	}
 	var decode []float64
 	decodeObject, hasDecode, err := get("Decode")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
@@ -1344,7 +1355,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
 			imageOperandDepth: context.OperandStack.Len() - 1,
-			imageDecode: append([]float64(nil), decode...),
+			imageDecode: append([]float64(nil), decode...), imageInterpolate: interpolate,
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
 			return err
@@ -1354,9 +1365,9 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	var drawErr error
 	if channels == 1 {
-		drawErr = state.DrawImageWithDecode(int(width), int(height), int(bits), matrix, data, decode)
+		drawErr = state.DrawImageWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
 	} else {
-		drawErr = state.DrawColorImageBitsWithDecode(int(width), int(height), int(bits), matrix, data, decode)
+		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
 	}
 	if drawErr != nil {
 		switch {
@@ -1457,14 +1468,10 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if marker.imageMask {
 		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
 		drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
-	} else if marker.imageDecode != nil && marker.imageChannels == 3 {
-		drawErr = state.DrawColorImageBitsWithDecode(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode)
-	} else if marker.imageDecode != nil {
-		drawErr = state.DrawImageWithDecode(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode)
 	} else if marker.imageChannels == 3 {
-		drawErr = state.DrawColorImageBits(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
+		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
 	} else {
-		drawErr = state.DrawImage(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
+		drawErr = state.DrawImageWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
 	}
 	if drawErr != nil {
 		switch {
