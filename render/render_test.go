@@ -10872,6 +10872,61 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestPDFStructuralValidatorsObserveContextCancellation(t *testing.T) {
+	t.Run("written object validation", func(t *testing.T) {
+		output := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+		offsets := []int{0, 9, 29, 49}
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+		err := validatePDFWrittenObjectsContext(ctx, output, offsets)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("written-object validation error = %v; want context.Canceled", err)
+		}
+		if ctx.checks != 3 {
+			t.Fatalf("context checked %d times; want cancellation during object validation", ctx.checks)
+		}
+	})
+	t.Run("reference token scan", func(t *testing.T) {
+		var output bytes.Buffer
+		offsets := []int{0, 0, 0, 0}
+		offsets[1] = output.Len()
+		output.WriteString("1 0 obj\n<< /Noise (")
+		output.Write(bytes.Repeat([]byte("x"), 8192))
+		output.WriteString(") /Pages 2 0 R >>\nendobj\n")
+		offsets[2] = output.Len()
+		output.WriteString("2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n")
+		offsets[3] = output.Len()
+		output.WriteString("3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
+		err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, output.Len())
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("reference validation error = %v; want context.Canceled during token scan", err)
+		}
+		if ctx.checks != 4 {
+			t.Fatalf("context checked %d times; want cancellation within a large object body", ctx.checks)
+		}
+	})
+	t.Run("xref table validation", func(t *testing.T) {
+		offsets := make([]int, 301)
+		var output bytes.Buffer
+		xrefOffset := 128
+		output.Write(make([]byte, xrefOffset))
+		fmt.Fprintf(&output, "xref\\n0 %d\\n0000000000 65535 f \\n", len(offsets))
+		for number := 1; number < len(offsets); number++ {
+			offsets[number] = number
+			fmt.Fprintf(&output, "%010d 00000 n \\n", offsets[number])
+		}
+		fmt.Fprintf(&output, "trailer\\n<< /Size %d /Root 1 0 R >>\\nstartxref\\n%d\\n%%%%EOF\\n", len(offsets), xrefOffset)
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+		err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("xref validation error = %v; want context.Canceled during entry scan", err)
+		}
+		if ctx.checks != 2 {
+			t.Fatalf("context checked %d times; want cancellation at xref entry 256", ctx.checks)
+		}
+	})
+}
+
 func TestValidatePDFCrossReference(t *testing.T) {
 	offsets := []int{0, 9, 29, 49}
 	var valid bytes.Buffer
