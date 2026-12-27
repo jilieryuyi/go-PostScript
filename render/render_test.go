@@ -28367,7 +28367,7 @@ func TestSortPDFObjectExtentsContextOrdersOffsetsInPlace(t *testing.T) {
 		offsets []int
 		want    []int
 	}{
-		{name: "empty", offsets: nil, want: nil},
+		{name: "empty", offsets: nil, want: []int{}},
 		{name: "single", offsets: []int{9}, want: []int{9}},
 		{name: "already sorted", offsets: []int{1, 2, 3, 4, 5}, want: []int{1, 2, 3, 4, 5}},
 		{name: "reverse sorted", offsets: []int{5, 4, 3, 2, 1}, want: []int{1, 2, 3, 4, 5}},
