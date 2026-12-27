@@ -12214,7 +12214,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("stream dictionary with /Length but no closing delimiter error = %v; want ErrInvalidOptions", err)
 	}
 
-	missingStreamDictionaryKey := mutateSameLength("7 >>\\nstream", "7 / \\nstream")
+	missingStreamDictionaryKey := mutateSameLength("7 >>\nstream", "7 / \nstream")
 	if err := validatePDFResourceObjectTypes(missingStreamDictionaryKey, objectOffsets, resources, len(missingStreamDictionaryKey)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("stream dictionary with an empty key after /Length error = %v; want ErrInvalidOptions", err)
 	}
