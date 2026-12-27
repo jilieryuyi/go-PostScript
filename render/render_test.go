@@ -18153,6 +18153,7 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	}
 	alphaAlias := alpha
 	alphaAlias.Name = "ImAlphaB"
+	alphaAlias.Interpolate = true
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		{content: []byte("/ImRGB Do\n"), images: []pdfImageResource{rgb}},
 		{content: []byte("/ImGray Do\n"), images: []pdfImageResource{gray}},
@@ -18162,11 +18163,14 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	if err != nil {
 		t.Fatalf("build multi-page PDF with RGB, Gray, and alpha images: %v", err)
 	}
-	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
-		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 5 {
+		t.Fatalf("image and soft-mask object definitions = %d; want four image XObjects and one shared soft mask", got)
 	}
-	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
-		t.Fatalf("soft-mask references = %d; want one shared alpha-bearing image", got)
+	if got := strings.Count(string(pdf), "/SMask "); got != 2 {
+		t.Fatalf("soft-mask references = %d; want both interpolation variants to reference the shared alpha mask", got)
+	}
+	if got := strings.Count(string(pdf), "/Interpolate true"); got != 1 {
+		t.Fatalf("interpolated image dictionary count = %d; want only the second alpha-bearing image", got)
 	}
 	if !bytes.Contains(pdf, []byte("/Count 4")) {
 		t.Fatal("PDF page tree does not retain all four image pages")
@@ -18189,8 +18193,42 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 		}
 		return fields[0]
 	}
-	if first, second := resourceObject("ImAlphaA"), resourceObject("ImAlphaB"); first != second {
-		t.Fatalf("identical alpha-bearing image objects = %s and %s; want shared object", first, second)
+	firstImage, secondImage := resourceObject("ImAlphaA"), resourceObject("ImAlphaB")
+	if firstImage == secondImage {
+		t.Fatalf("alpha-bearing image objects = %s and %s; want separate objects for different interpolation flags", firstImage, secondImage)
+	}
+	imageDictionary := func(objectNumber string) string {
+		t.Helper()
+		marker := objectNumber + " 0 obj"
+		index := strings.Index(string(pdf), marker)
+		if index < 0 {
+			t.Fatalf("missing image object %s", marker)
+		}
+		remaining := string(pdf[index+len(marker):])
+		end := strings.Index(remaining, "endobj")
+		if end < 0 {
+			t.Fatalf("unterminated image object %s", marker)
+		}
+		return remaining[:end]
+	}
+	softMaskReference := func(dictionary string) string {
+		t.Helper()
+		index := strings.Index(dictionary, "/SMask ")
+		if index < 0 {
+			t.Fatalf("image dictionary has no soft-mask reference: %s", dictionary)
+		}
+		fields := strings.Fields(dictionary[index+len("/SMask "):])
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid soft-mask reference: %q", fields)
+		}
+		return fields[0]
+	}
+	firstDictionary, secondDictionary := imageDictionary(firstImage), imageDictionary(secondImage)
+	if strings.Contains(firstDictionary, "/Interpolate true") || !strings.Contains(secondDictionary, "/Interpolate true") {
+		t.Fatalf("image interpolation dictionaries = %q and %q; want false/default then true", firstDictionary, secondDictionary)
+	}
+	if firstMask, secondMask := softMaskReference(firstDictionary), softMaskReference(secondDictionary); firstMask != secondMask {
+		t.Fatalf("identical alpha samples use soft-mask objects %s and %s; want shared mask", firstMask, secondMask)
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
 	if len(rgbStreams) != 2 ||
