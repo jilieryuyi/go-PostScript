@@ -492,7 +492,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 	case content[start] == '<' && start+1 < len(content) && content[start+1] == '<':
 		root = '<'
 	default:
-		return start
+		return start, nil
 	}
 
 	stack := []byte{root}
@@ -501,20 +501,32 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 		index++
 	}
 	for index < len(content) {
-		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+		if index&4095 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return index, err
+			}
+		}
 		switch content[index] {
 		case 0, '\t', '\n', '\f', '\r', ' ':
 			index++
 		case '%':
 			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return index, err
+					}
+				}
 				index++
 			}
 		case '(':
 			stringDepth := 1
 			index++
 			for index < len(content) && stringDepth > 0 {
-				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return index, err
+					}
+				}
 				if content[index] == '\\' {
 					index += 2
 					continue
@@ -533,7 +545,11 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			} else {
 				index++
 				for index < len(content) && content[index] != '>' {
-					if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
+					if index&4095 == 0 && ctx != nil {
+						if err := ctx.Err(); err != nil {
+							return index, err
+						}
+					}
 					index++
 				}
 				if index < len(content) {
@@ -558,18 +574,18 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			index++
 		case ']':
 			if len(stack) == 0 || stack[len(stack)-1] != '[' {
-				return len(content)
+				return len(content), nil
 			}
 			stack = stack[:len(stack)-1]
 			index++
 			if len(stack) == 0 {
-				return index
+				return index, nil
 			}
 		default:
 			index++
 		}
 	}
-	return len(content)
+	return len(content), nil
 }
 
 func skipPDFContentComposite(content []byte, start int) int {
@@ -719,8 +735,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 
 func pdfContentTokens(content []byte) []string {
 	tokens, _ := pdfContentTokensContext(nil, content)
-	if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
-	return tokens, nil
+	return tokens
 }
 
 func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, error) {
