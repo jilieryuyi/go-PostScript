@@ -18976,3 +18976,10 @@ The initial inventory note overstated the object package production-file count. 
 - Restored the all-glyph edge-count oracle's correct horizontal probes: left adjacency checks bit `5-column` (left boundary at column 0), and right adjacency checks bit `3-column` (right boundary at column 4). The prior follow-up had swapped the boundary conditions without swapping the corresponding bit indices.
 - Strengthened the diagonal-contact fixture to require both independent loops and all eight exposed cell edges.
 - No claim is made that the full 59 reported failures are resolved until exact-revision tests are run. Focused/full tests, gofmt, and vet remain pending in this environment.
+
+
+## 2026-12-28 — Increment 4974: handle mirrored diagonal junctions
+
+- Refined contour successor selection: a NW/SE-only diagonal contact requires a right turn to keep each pixel component separate, while SW/NE requires a left turn. A fixed left-turn preference was not topologically symmetric.
+- Added the mirrored two-cell diagonal fixture and applied the eight-edge/two-loop assertions to both orientations.
+- Validation remains pending; no test-pass claim is made.
