@@ -774,28 +774,49 @@ func pdfInlineImageUnfilteredLength(values map[string]string) (int, bool) {
 	}
 	width, okWidth := readPositive("W", "Width")
 	height, okHeight := readPositive("H", "Height")
-	bpc, okBPC := readPositive("BPC", "BitsPerComponent")
-	if !okWidth || !okHeight || !okBPC {
+	if !okWidth || !okHeight {
 		return 0, false
 	}
-	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 {
-		return 0, false
-	}
+
 	colorSpace := values["CS"]
 	if colorSpace == "" {
 		colorSpace = values["ColorSpace"]
 	}
-	components := 0
-	switch colorSpace {
-	case "/G", "/DeviceGray":
-		components = 1
-	case "/RGB", "/DeviceRGB":
-		components = 3
-	case "/CMYK", "/DeviceCMYK":
-		components = 4
-	default:
+	imageMask := values["IM"] == "true" || values["ImageMask"] == "true"
+	bpc, okBPC := readPositive("BPC", "BitsPerComponent")
+	if !okBPC {
+		if imageMask {
+			bpc = 1
+		} else {
+			// BitsPerComponent defaults to 8 for ordinary image XObjects
+			// and inline images when it is not explicitly supplied.
+			bpc = 8
+		}
+	}
+	if bpc != 1 && bpc != 2 && bpc != 4 && bpc != 8 && bpc != 16 {
 		return 0, false
 	}
+
+	components := 0
+	if imageMask {
+		if colorSpace != "" || bpc != 1 {
+			return 0, false
+		}
+		components = 1
+	} else {
+		switch colorSpace {
+		case "/G", "/DeviceGray", "/I", "/Indexed":
+			// Indexed samples are palette indices, not base-color components.
+			components = 1
+		case "/RGB", "/DeviceRGB":
+			components = 3
+		case "/CMYK", "/DeviceCMYK":
+			components = 4
+		default:
+			return 0, false
+		}
+	}
+
 	maxInt := int(^uint(0) >> 1)
 	if width > maxInt/components || width*components > maxInt/bpc {
 		return 0, false
@@ -805,7 +826,7 @@ func pdfInlineImageUnfilteredLength(values map[string]string) (int, bool) {
 		return 0, false
 	}
 	rowBytes := (rowBits + 7) / 8
-	if height > 0 && rowBytes > maxInt/height {
+	if rowBytes > maxInt/height {
 		return 0, false
 	}
 	return rowBytes * height, true
