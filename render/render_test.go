@@ -2,8 +2,8 @@ package render
 
 import (
 	"bytes"
-	"context"
 	"compress/zlib"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/xml"
@@ -27205,7 +27205,7 @@ func TestWriteCompressedPDFStreamObjectContextPreservesLargePayload(t *testing.T
 
 type cancelOnPDFContextCheck struct {
 	context.Context
-	checks  int
+	checks   int
 	cancelAt int
 }
 
