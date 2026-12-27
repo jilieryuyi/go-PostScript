@@ -3281,7 +3281,19 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				for index < len(body) && depth > 0 {
 				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 					if body[index] == '\\' {
-						index += 2
+						// A backslash quotes the following byte. PDF also
+						// permits a backslash followed by an end-of-line
+						// marker as a line continuation; consume CRLF as one
+						// marker so the LF cannot be mistaken for a separate
+						// token boundary by later scanner changes.
+						if index+1 >= len(body) {
+							return fmt.Errorf("object %d contains a dangling literal-string escape: %w", number, ErrInvalidOptions)
+						}
+						if body[index+1] == '\r' && index+2 < len(body) && body[index+2] == '\n' {
+							index += 3
+						} else {
+							index += 2
+						}
 						continue
 					}
 					if body[index] == '(' {
