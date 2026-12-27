@@ -7,7 +7,6 @@ import (
 	"image/color"
 	"math"
 	"reflect"
-	"strings"
 	"sort"
 	"testing"
 
@@ -7671,21 +7670,25 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 		name string
 		mask [7]byte
 		wantAreas []int
+		wantEdges int
 	}{
 		{
 			name: "counterclockwise exterior and clockwise hole",
 			mask: [7]byte{0, 0, 14, 10, 14, 0, 0},
 			wantAreas: []int{18, -2},
+			wantEdges: 16,
 		},
 		{
 			name: "diagonally touching cells remain separate (northwest-southeast)",
 			mask: [7]byte{0, 8, 4, 0, 0, 0, 0},
 			wantAreas: []int{2, 2},
+			wantEdges: 8,
 		},
 		{
 			name: "diagonally touching cells remain separate (southwest-northeast)",
-			mask: [7]byte{0, 4, 16, 0, 0, 0, 0},
+			mask: [7]byte{0, 4, 8, 0, 0, 0, 0},
 			wantAreas: []int{2, 2},
+			wantEdges: 8,
 		},
 	}
 	for _, tc := range tests {
@@ -7694,10 +7697,12 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 			if len(loops) != len(tc.wantAreas) {
 				t.Fatalf("got %d boundary loops, want %d: %#v", len(loops), len(tc.wantAreas), loops)
 			}
-			if strings.HasPrefix(tc.name, "diagonally touching cells remain separate") {
-				edges := 0
-				for _, loop := range loops { edges += len(loop)-1 }
-				if edges != 8 { t.Fatalf("diagonal-contact boundary edges = %d, want 8", edges) }
+			edges := 0
+			for _, loop := range loops {
+				edges += len(loop) - 1
+			}
+			if edges != tc.wantEdges {
+				t.Fatalf("boundary edges = %d, want %d", edges, tc.wantEdges)
 			}
 			areas := make([]int, 0, len(loops))
 			for _, loop := range loops {
