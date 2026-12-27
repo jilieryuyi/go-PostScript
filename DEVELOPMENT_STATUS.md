@@ -1,3 +1,11 @@
+## Increment 5112 — PostScript sethsbcolor support
+
+- Added `graphics.State.SetHSBColor`, validating all three normalized components and converting HSB sectors to RGB before updating the current paint color.
+- Registered `sethsbcolor` in the standard graphics operator set. The operator validates operand types and the [0,1] component range before graphics-state lookup, and consumes operands only after successful color application.
+- Added graphics-state and interpreter source tests for primary/secondary colors, grayscale, black, hue wraparound, invalid inputs, range-check precedence, and operand-stack behavior.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passing on the parent revision before this feature was added. The new code and tests have not been run in a Go environment in this session.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5111 — PDF sample-plane geometry regression
 
 - Added `TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate` to ensure byte-identical RGB and alpha planes with dimensions 2×1 and 1×2 are not canonicalized to the same backing arrays.
