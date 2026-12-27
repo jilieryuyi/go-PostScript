@@ -1,10 +1,18 @@
+## Increment 4880 — compare escaped PDF names without temporary allocations (2026-12-27)
+
+- [x] Add `pdfNameEquals` to compare decoded PDF name bytes directly against a string without allocating a decoded slice.
+- [x] Use the allocation-free comparison when filtering candidate dictionary keys, before syntax-position and top-level key scans.
+- [x] Add regression coverage for plain names, escaped bytes, lowercase hex, mismatches, and malformed escapes.
+- [ ] Run focused PDF name/dictionary tests and the full `go test ./... -json -timeout=300s` suite on this revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / VALIDATION PENDING.** The optimization removes a temporary decoded byte slice and string conversion from each candidate name comparison; no benchmark claim is made.
+
 ## Increment 4879 — cache validated PDF object bodies during resource checks (2026-12-27)
 
 - [x] Add a validation-local cache keyed by indirect object number to the PDF resource validator's object-body accessor.
 - [x] Cache only bodies after object header and trailing `endobj` validation succeeds; subsequent references reuse the immutable slice.
 - [x] Preserve fail-closed behavior for invalid object numbers, extents, headers, and terminators.
-- [ ] Run PDF resource-validation tests, including shared-font/shared-resource cases, and the full `go test ./... -json -timeout=300s` suite on this revision.
-- **Status: REUSE OPTIMIZATION COMMITTED / VALIDATION PENDING.** Shared resources referenced by multiple pages no longer require repeated object-header and terminator checks. The current environment cannot execute Go tests.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the revision containing this optimization.
+- **Status: USER-REPORTED FULL TEST SUITE PASS.** Repeated references to shared objects reuse the validated body slice.
 
 ## Increment 4878 — avoid per-object PDF header formatting allocations (2026-12-27)
 
