@@ -5327,3 +5327,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - [x] Assert line and arc endpoints are mapped to device coordinates by the active CTM.
 - [ ] Run gofmt, focused arcto tests, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: TEST ADDED / VALIDATION PENDING.**
+
+
+## Increment 4883 — validation update
+
+- [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision containing the rotated/non-uniform-CTM `arcto` regression.
+- **Status: USER-REPORTED FULL-SUITE PASS.** This GitHub editing session did not independently execute the command.
