@@ -12487,3 +12487,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add malformed resource-array regressions.
 - [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4820 — bind array scopes to their containing dictionaries
+
+- [x] Track the dictionary depth at which each array opens during /Resources extraction.
+- [x] Reject closing a nested dictionary while an array opened inside that dictionary remains unclosed, without rejecting arrays legitimately owned by an enclosing dictionary.
+- [x] Add a nested-dictionary / nested-array regression.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and full `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
