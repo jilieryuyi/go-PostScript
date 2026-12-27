@@ -1,3 +1,14 @@
+## Increment 4849 — preserve cancellation during PDF stream sample validation
+
+- [x] Compare ToUnicode CMap payloads with the chunked context-aware byte comparator.
+- [x] Compare decoded image and soft-mask samples with cancellation-aware chunked comparisons.
+- [x] Preserve caller cancellation/deadline errors when Flate decoding is interrupted instead of wrapping them as generic invalid-PDF errors.
+- [x] Check cancellation during the diagnostic first-mismatch scan for large image sample payloads.
+- [x] Add a regression where a large payload has a late mismatch but cancellation must win at an earlier chunk boundary.
+- [ ] Run gofmt, focused cancellation/Flate/resource validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; this increment has not yet been executed or formatted.
+- **Rationale:** Resource-object validation already used a context-aware Flate reader, but subsequent whole-buffer equality checks could still delay cancellation. Decode cancellation was also translated into generic invalid-resource errors, obscuring the caller's cancellation signal.
+
 ## Increment 4848 — preserve cancellation precedence in PDF payload comparisons
 
 - [x] Check the supplied context before comparing payload lengths, so an already-cancelled operation cannot be misreported as a resource mismatch.
