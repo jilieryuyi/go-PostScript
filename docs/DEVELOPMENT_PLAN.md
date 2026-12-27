@@ -1,3 +1,10 @@
+## Increment 4876 — make PDF extent sort assertion representation-independent (2026-12-27)
+
+- [x] Replace `reflect.DeepEqual` in the extent-sort table test with explicit length and element comparisons.
+- [x] Ensure empty input is accepted based on zero elements, regardless of nil versus non-nil empty-slice representation.
+- [ ] Re-run the empty subtest and the complete `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: ASSERTION SIMPLIFIED / VALIDATION PENDING.** The supplied repeat failure shows the previous expectation-only change did not resolve the assertion in the user's tested revision; this fix removes slice representation from the test contract entirely. Go execution is unavailable in this environment.
+
 ## Increment 4875 — correct empty PDF extent sort test expectation (2026-12-27)
 
 - [x] Fix the empty-input table case to expect a non-nil zero-length result, matching the test's `make([]int, len(objects))` projection.
