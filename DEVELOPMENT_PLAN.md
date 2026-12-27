@@ -1,3 +1,11 @@
+## Increment 5095 — harden canonical PDF soft-mask index lookup
+
+- [x] Add table-driven coverage for soft-mask index candidates with mismatched dimensions and mismatched alpha samples; neither may be accepted as an exact resource match.
+- [x] Verify lookup continues across nonmatching collision candidates and returns the canonical mask object only for an exact dimensions-plus-alpha match.
+- [x] Reject a canonical image-table entry that has no allocated soft-mask object, and reject missing image-object numbers.
+- [ ] Run the focused soft-mask index regressions and `go test ./... -json -timeout=300s` on the exact revision containing this test.
+- **Status: TEST ADDED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5060 — reduce retained references in PDF font sharing indexes
 
 - [x] Remove redundant ToUnicode byte-slice fields from shared-font index entries; compare via the canonical serialized font object.
