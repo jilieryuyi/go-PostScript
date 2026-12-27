@@ -3963,3 +3963,34 @@ func TestMakeFontResultRemainsExtensible(t *testing.T) {
 		t.Fatal("standard registry does not contain makefont")
 	}
 }
+
+
+func TestMakeFontDoesNotMutateOriginalFontDictionary(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	// Keep the original dictionary on the stack while makefont returns its
+	// transformed copy, then read both FontMatrix values independently.
+	source := "/Helvetica findfont dup [2 0.5 -0.25 3 4 6] makefont /FontMatrix get 0 get exch /FontMatrix get 0 get"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute makefont immutability program: %v", err) }
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("makefont immutability program left %d operands; want transformed and original matrix values", got)
+	}
+	original, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	transformed, err := context.OperandStack.Peek(1)
+	if err != nil { t.Fatal(err) }
+	for name, value := range map[string]struct{ got, want float64 }{
+		"original": {original.Value.(float64), 0.001},
+		"transformed": {transformed.Value.(float64), 0.002},
+	} {
+		if value.got != value.want {
+			t.Errorf("%s FontMatrix.A = %g; want %g", name, value.got, value.want)
+		}
+	}
+}
