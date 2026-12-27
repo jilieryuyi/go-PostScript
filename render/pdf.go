@@ -1066,23 +1066,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return false
 	}
-	containsPDFTokens := func(body, expected []byte) bool {
-		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
-			index := bytes.Index(body[searchFrom:], expected)
-			if index < 0 {
-				return false
-			}
-			index += searchFrom
-			end := index + len(expected)
-			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
-			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
-			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, index) {
-				return true
-			}
-			searchFrom = index + 1
-		}
-		return false
-	}
 	countPDFDictionaryKeys := func(body []byte, key string) int {
 		count := 0
 		depth, arrayDepth := 0, 0
