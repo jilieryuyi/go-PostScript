@@ -36063,8 +36063,14 @@ func TestZapfDingbatsCompleteEncodingRoundTripsThroughVectorBackends(t *testing.
 		if !strings.Contains(pdfText, expected) {
 			t.Errorf("PDF ToUnicode map is missing code 0x%02X glyph %q mapping %s", glyph.code, glyph.name, expected)
 		}
-		if !strings.Contains(pdfText, "/"+glyph.name) {
-			t.Errorf("PDF font Differences is missing glyph name %q for code 0x%02X", glyph.name, glyph.code)
+		standardName, standardDefined := graphics.StandardEncodingGlyphName(glyph.code)
+		// PDF /Differences is relative to /BaseEncoding /StandardEncoding:
+		// a Zapf glyph whose name already matches the base encoding must not
+		// be repeated in the Differences array.
+		if !standardDefined || standardName != glyph.name {
+			if !strings.Contains(pdfText, "/"+glyph.name) {
+				t.Errorf("PDF font Differences is missing non-base glyph name %q for code 0x%02X (StandardEncoding=%q)", glyph.name, glyph.code, standardName)
+			}
 		}
 	}
 }
