@@ -1,3 +1,8 @@
+## Latest compile correction
+
+- The project owner reported `undefined: resourceObjects` and `undefined: sharedSoftMasks` in `buildRasterPagesPDFContext`. The serializer's tracking-map capacity expressions still referenced names removed during the digest-bucket refactor.
+- Replaced those stale capacity expressions with `len(resourceIndexesByDigest)` and `len(sharedSoftMaskIndexes)`. This is an allocation-capacity-only correction; exact-revision tests are pending.
+
 ## Current validation correction
 
 - Increment 5098's direct image matching fixture was corrected: semi-transparent `image.RGBA` stores premultiplied channels, while expected PDF RGB samples must use the same unpremultiplication as serialization. The exact-match fixture now expects canonical samples `79, 99, 119` for its stored channels `40, 50, 60` at alpha 128.
