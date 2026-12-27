@@ -19312,4 +19312,10 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 5109 — report raster PDF resource counts in benchmark
 
 - Extended each BenchmarkBuildRasterPagesPDFSoftMaskReuse case to report actual serialized image and DeviceGray soft-mask XObject counts (Image-XObjects/op and SoftMask-XObjects/op). This makes resource reuse directly observable alongside serialized PDF size, allocation cost, and input throughput.
-- Focused benchmark measurements and full-suite validation on this exact revision remain pending; no performance or resource-count values are fabricated.
+- The user subsequently reported `go test ./... -json -timeout=300s` passing after the benchmark metrics change. Focused benchmark measurements remain pending; no performance measurements are fabricated.
+
+
+## Increment 5110 — assert expected raster benchmark resource reuse
+
+- Added per-scenario expected XObject counts to BenchmarkBuildRasterPagesPDFSoftMaskReuse: identical image+mask reuse expects 2 total image objects and 1 mask; distinct images with shared mask expects 3 total image objects and 1 mask; distinct images with distinct masks expects 16 total image objects and 8 masks. Each benchmark iteration now fails if serialized counts differ, ensuring the emitted resource metrics are checked against the intended fixture semantics.
+- Exact-revision full-suite validation and benchmark measurements remain pending; no Go tests or benchmark runs were executed in this environment.
