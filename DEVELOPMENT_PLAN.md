@@ -32568,3 +32568,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] Retain the signed sweep calculation introduced for correct minor-arc selection.
 - [ ] Execute focused arcto regressions, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` against the committed revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** Compile error source is fixed; execution has not been performed in this environment.
+
+
+## Increment 4882 — acute and obtuse arcto regression coverage
+
+- [x] Add acute-angle tangent-point expectations and verify two cubic segments for the 135-degree arc sweep.
+- [x] Add obtuse-angle tangent-point expectations and verify one cubic segment for the 45-degree arc sweep.
+- [x] Preserve all existing arcto edge-case coverage in the same VM test file.
+- [ ] Run gofmt, focused arcto tests, full Go test suite, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The new test expectations are based on the tangent-distance geometry; execution is still required.
