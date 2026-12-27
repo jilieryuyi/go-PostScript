@@ -11,8 +11,9 @@
 - [x] Encode the expected image and SoftMask XObject counts for identical-image, shared-mask, and distinct-mask benchmark scenarios.
 - [x] Fail the benchmark if serialized resource counts differ from the scenario's expected reuse behavior, so the reported metrics also validate the benchmark fixture.
 - [ ] Run the focused benchmark with `-benchmem` and record measurements.
-- [ ] Run `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: BENCHMARK ASSERTIONS ADDED / EXACT-REVISION VALIDATION AND MEASUREMENTS PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on main HEAD `5cfe1c6372290bd1c92c32b7803efb6413cc0f6f`.
+- [ ] Run the focused benchmark with `-benchmem` and record measured resource counts and performance.
+- **Status: BENCHMARK ASSERTIONS AND FULL-SUITE VALIDATION VERIFIED BY OWNER REPORT; BENCHMARK MEASUREMENTS PENDING.**
 
 ## Increment 5109 — report raster PDF resource counts in benchmark
 
