@@ -216,8 +216,9 @@
 
 - [x] Add direct regression coverage for malformed precomputed reference extents: out-of-range object numbers, object-number/offset mismatches, negative offsets, xref-boundary offsets, duplicate offsets, and unsorted physical extents.
 - [x] Require every malformed extent index to fail closed with `ErrInvalidOptions` before reference scanning can use it as an object slice boundary or per-object index.
-- [ ] Run gofmt, focused PDF reference-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on HEAD `0a7948b12d2a7542b0ac447ac2b7c029d1e2e7e2`.
+- [ ] gofmt, focused tests, and `go vet ./...` were not separately reported.
+- **Status: FULL TEST SUITE USER-REPORTED PASS / OTHER CHECKS UNCONFIRMED.**
 
 ## Increment 5007 — verify compressed PDF output-limit error propagation
 
