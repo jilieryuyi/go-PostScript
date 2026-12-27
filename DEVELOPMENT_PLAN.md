@@ -1,11 +1,22 @@
+## Increment 4846 — ignore PDF array operands during content-stream reference scans
+
+- [x] Add a composite-array skipper that respects nested arrays, literal strings with escapes, hex strings, dictionaries, and comments.
+- [x] Prevent image, font, and ExtGState-looking tokens inside arrays from being interpreted as executable operators.
+- [x] Add a regression covering nested arrays, a nested dictionary, escaped/nested literal strings, hex strings, and comments, followed by real resource operations.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the preceding Increment 4845 revision.
+- [ ] Run gofmt, focused array/token/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's pass applies to Increment 4845, not these latest changes.
+- **Rationale:** The previous tokenizer discarded array delimiters but continued scanning array operands as though they were executable operators. This could mistake names and operator-like words inside arrays for actual resource references and reject otherwise valid content streams.
+
 ## Increment 4845 — decode escaped names in PDF content-stream resource references
 
 - [x] Decode PDF #xx name escapes in content-stream tokens before image, font, and ExtGState resource lookup.
 - [x] Preserve malformed name spellings so resource validation rejects them instead of silently normalizing invalid syntax.
 - [x] Add regressions for escaped image, font, and alpha resource names plus a malformed image-name escape.
 - [x] User confirmed `go test ./... -json -timeout=300s` passed on the preceding Increment 4844 revision.
-- [ ] Run gofmt, focused content-token/resource-reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The user's pass applies to the previous HEAD, not this increment.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the Increment 4845 revision.
+- [ ] Run gofmt, focused content-token/resource-reference tests, and `go vet ./...` on the Increment 4845 revision.
+- **Status: FULL SUITE USER-REPORTED PASS / FORMATTING, FOCUSED TEST, AND VET NOT INDEPENDENTLY VERIFIED.**
 - **Rationale:** PDF name escapes are decoded bytes, not literal #xx characters. The object-dictionary parser already decodes escaped names, but the content-stream resource scanner compared raw spellings, incorrectly rejecting equivalent references such as `/Im#31 Do` when the declared resource is `Im1`.
 
 ## Increment 4844 — reject empty PDF dictionary keys after brace delimiters
