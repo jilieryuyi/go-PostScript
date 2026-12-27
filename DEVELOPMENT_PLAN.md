@@ -820,7 +820,7 @@
 
 - [x] Strengthen the existing caller-resource regression with a deep snapshot of page records, content bytes, image metadata, and RGB/gray/alpha sample bytes.
 - [x] Cover RGB+alpha and grayscale+alpha resources without adding a separate test file.
-- [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization.
+- [x] Assert caller input remains deeply equal to its snapshot after two unbounded serializations and an exact-output-budget serialization; separately verify content/sample slice backing pointers and capacities remain unchanged.
 - [x] Assert repeated unbounded output and exact-budget output are byte-for-byte identical.
 - [ ] Run focused PDF regressions and `go test ./... -json -timeout=300s` on this exact revision; no Go execution environment is available in this workflow.
 - **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
