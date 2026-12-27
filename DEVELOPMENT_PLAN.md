@@ -1,3 +1,13 @@
+## Increment 4830 — fix value offsets after escaped PDF dictionary keys
+
+- [x] Fix `/Kids` value positioning to scan to the actual end of the encoded name token instead of assuming the decoded key's byte length.
+- [x] Fix nested dictionary extraction to advance past the complete encoded key token.
+- [x] Make resource-category lookup use the shared decoded, syntax-aware dictionary-key scanner, covering escaped `/Resources` and `/Font` names.
+- [x] Record the user-reported regression: `TestValidatePDFResourceObjectTypes` rejected the escaped `/Kids` key because parsing began inside the name token.
+- [ ] Run focused PDF resource validation tests, full Go tests, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: FIX IMPLEMENTED / VALIDATION PENDING.** The reported failure applies to the starting HEAD; this fix has not been independently executed.
+- **Rationale:** Dictionary lookup correctly decoded `#xx` for comparison but several consumers still advanced by the unescaped key length. Encoded names are longer in the source stream, so value offsets must be derived from the token boundary, not the decoded spelling.
+
 ## Increment 4829 — verify escaped names in page resource dictionaries
 
 - [x] Add an integration regression for escaped top-level `/Resources` and nested `/Font` keys.
