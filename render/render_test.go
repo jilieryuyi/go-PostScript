@@ -4188,6 +4188,22 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func TestPDFRasterPixelSamplesContextStopsDuringAlphaBackfill(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(pixels.Pix); offset += 4 {
+		pixels.Pix[offset] = 255
+	}
+	pixels.Pix[(8191*4)+3] = 127
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 4}
+	_, _, err := pdfRasterPixelSamplesContext(ctx, pixels)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF raster sample conversion error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 4 {
+		t.Fatalf("context checked %d times; want cancellation during alpha backfill", ctx.checks)
+	}
+}
+
 func TestPDFRasterPixelSamplesContextStopsWithinWideScanline(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 8193, 1))
 	for offset := 3; offset < len(pixels.Pix); offset += 4 {
