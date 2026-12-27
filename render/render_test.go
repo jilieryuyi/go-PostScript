@@ -29852,6 +29852,52 @@ dup 66 /uniD83DDE00D800DC00 put pop
 	}
 }
 
+// TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF verifies a Unicode-mapped
+// combining glyph with no Core 14 AFM width remains extractable without
+// acquiring a fabricated advance or being rejected as an unknown glyph.
+func TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 80 30
+/Helvetica findfont dup /Encoding get dup 65 /uni0301 put pop
+12 scalefont setfont 5 15 moveto (A) show
+%%EOF
+`)
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG Unicode-mapped zero-advance glyph: %v", err)
+	}
+	var svgDocument struct {
+		Group struct {
+			Text []string `xml:"text"`
+		} `xml:"g"`
+	}
+	if err := xml.Unmarshal(svg.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("SVG with zero-advance glyph is not well-formed XML: %v", err)
+	}
+	if len(svgDocument.Group.Text) != 1 || svgDocument.Group.Text[0] != "\u0301" {
+		t.Fatalf("SVG text runs = %#v; want one combining acute accent", svgDocument.Group.Text)
+	}
+
+	var pdf bytes.Buffer
+	info, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF Unicode-mapped zero-advance glyph: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	for _, expected := range []string{
+		"/Differences [ 65 /uni0301 ]",
+		"<41> Tj",
+		"<41> <0301>",
+	} {
+		if !strings.Contains(pdf.String(), expected) {
+			t.Errorf("PDF output is missing %q: %s", expected, pdf.String())
+		}
+	}
+}
+
 func TestRenderMixedSupplementaryCombiningGlyphSequenceAcrossSVGAndPDF(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 120 40
