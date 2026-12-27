@@ -5,7 +5,7 @@
 - [x] Check cancellation both while visiting graph nodes and while scanning high-fan-out reference lists; preserve rejection of unreachable objects.
 - [x] Extend the existing PDF object-reference test with thousands of duplicate references in a cyclic graph.
 - [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision after these changes; focused tests, gofmt, and go vet were not separately reported.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** No Go test or formatting pass is claimed because this GitHub editing session cannot execute the Go toolchain.
+- **Status: IMPLEMENTED / FULL TEST SUITE USER-REPORTED PASS.** The user reports the complete Go test suite passes; no separate gofmt or go vet result is claimed.
 - **Rationale:** The previous depth-first traversal marked nodes only after popping them. Repeated references could therefore enqueue the same object many times, making the temporary traversal stack scale with reference count rather than unique object count. Mark-on-enqueue bounds pending entries to at most the number of indirect objects.
 
 ## Increment 4901 — honor cancellation throughout PDF object-extent sorting
@@ -15,7 +15,7 @@
 - [x] Preserve periodic checks during heap comparisons for large object tables.
 - [x] Add regressions for pre-canceled empty input, cancellation detected after a small sort, and cancellation during heap comparisons.
 - [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision after these changes; focused tests, gofmt, and go vet were not separately reported.
-- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go tooling; no formatting, test, or vet pass is claimed.
+- **Status: IMPLEMENTED / FULL TEST SUITE USER-REPORTED PASS.** The user reports the complete Go test suite passes; no separate gofmt or go vet result is claimed.
 - **Rationale:** The heap-sort helper checked cancellation only every 256 comparisons. When called directly with an empty or small slice, it could return success for an already-canceled context or miss cancellation occurring during the sort. The caller had surrounding checks, but the helper's own context contract was incomplete.
 
 ## Increment 4880 — compare escaped PDF names without temporary allocations (2026-12-27)
