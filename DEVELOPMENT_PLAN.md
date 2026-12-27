@@ -796,3 +796,13 @@
 - [x] Reuse the existing exact-output-budget and caller-image-resource regression tests as coverage for repeatable builds and non-mutation.
 - [ ] Re-run the focused regressions and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+
+## Increment 5070 — isolate PDF serialization working records
+
+- [x] Rename the input parameter to make caller-owned page records distinct from serializer working records.
+- [x] Allocate private page records and private image-resource arrays before object-number assignment or early slice release.
+- [x] Keep image payload byte slices shared read-only to avoid copying large raster buffers.
+- [x] Preserve early release of private page image/content references after their data is consumed.
+- [ ] Re-run the two reported regressions and the full Go test suite on this exact revision.
+- **Status: DEFENSIVE INPUT-ISOLATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.**

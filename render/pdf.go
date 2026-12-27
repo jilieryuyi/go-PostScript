@@ -4397,20 +4397,23 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	return buildVectorPagesPDFWithOutputLimitContext(ctx, pages, width, height, 0)
 }
 
-func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfVectorPage, width, height float64, maxOutputBytes int64) ([]byte, error) {
+func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages []pdfVectorPage, width, height float64, maxOutputBytes int64) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
 	}
-	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 || maxOutputBytes < 0 {
+	if len(inputPages) == 0 || !finite(width, height) || width <= 0 || height <= 0 || maxOutputBytes < 0 {
 		return nil, ErrInvalidOptions
 	}
-	// Resource discovery and serialization release page-local source slices as
-	// soon as their data has been copied into the canonical object tables or
-	// output buffer. Work on a shallow copy of the page records so those
-	// lifetime optimizations never mutate caller-owned slice headers.
-	pages = append([]pdfVectorPage(nil), pages...)
+	// Use private page records and private image-resource arrays. The serializer
+	// assigns object numbers to image records and clears consumed slice headers;
+	// neither operation may alter caller-owned page or image records.
+	pages := make([]pdfVectorPage, len(inputPages))
+	copy(pages, inputPages)
+	for pageIndex := range pages {
+		pages[pageIndex].images = append([]pdfImageResource(nil), inputPages[pageIndex].images...)
+	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
 	fontObjects := make(map[int]pdfSerializedFont)

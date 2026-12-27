@@ -6195,3 +6195,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fix: shallow-copy the page-record slice immediately after input validation. The renderer can still clear its private page-record headers after consuming buffers, while preserving caller-owned page records and underlying payloads.
 - Existing regressions `TestBuildVectorPagesPDFEnforcesOutputBudgetDuringSerialization` and `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources` cover the reported failures.
 - Exact-revision validation for Increment 5069 remains pending.
+
+
+## 2026-12-28 — Increment 5070: stronger PDF input isolation
+
+- The user again reported the exact-budget output mismatch and caller image-resource slice becoming empty on baseline `ace3c629b9b5dc36d1b61ec1c97b6188ab521549`, despite the shallow page-record copy introduced in Increment 5069.
+- Strengthened the boundary: the function now accepts `inputPages`, creates a separate private page-record slice, and independently copies each page's `images` resource array before any object-number assignment or early release. Large RGB/gray/alpha payload byte slices remain shared and read-only.
+- This makes both header clearing and image-record updates structurally unable to affect caller-owned page/image records.
+- Exact-revision validation for Increment 5070 remains pending.
