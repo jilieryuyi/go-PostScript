@@ -28342,6 +28342,38 @@ func TestPDFObjectExtentsContextCancelsDuringLargeOffsetScan(t *testing.T) {
 	}
 }
 
+func TestSortPDFObjectExtentsContextOrdersOffsetsInPlace(t *testing.T) {
+	tests := []struct {
+		name    string
+		offsets []int
+		want    []int
+	}{
+		{name: "empty", offsets: nil, want: nil},
+		{name: "single", offsets: []int{9}, want: []int{9}},
+		{name: "already sorted", offsets: []int{1, 2, 3, 4, 5}, want: []int{1, 2, 3, 4, 5}},
+		{name: "reverse sorted", offsets: []int{5, 4, 3, 2, 1}, want: []int{1, 2, 3, 4, 5}},
+		{name: "mixed with duplicates", offsets: []int{7, 2, 9, 2, 1, 7, 4}, want: []int{1, 2, 2, 4, 7, 7, 9}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			objects := make([]pdfObjectExtent, len(test.offsets))
+			for index, offset := range test.offsets {
+				objects[index] = pdfObjectExtent{number: index + 1, offset: offset}
+			}
+			if err := sortPDFObjectExtentsContext(context.Background(), objects); err != nil {
+				t.Fatalf("sortPDFObjectExtentsContext error = %v", err)
+			}
+			got := make([]int, len(objects))
+			for index, object := range objects {
+				got[index] = object.offset
+			}
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("sorted offsets = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPDFObjectExtentsContextStopsSortingPromptlyOnCancellation(t *testing.T) {
 	const objectCount = 1024
 	offsets := make([]int, objectCount+1)
