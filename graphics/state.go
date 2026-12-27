@@ -1155,14 +1155,11 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 		minGlyphY, maxGlyphY = 1000, 1000+markHeight
 	}
 	corners := [4]Point{
-		origin,
+		{X: origin.X + matrix.C*minGlyphY, Y: origin.Y + matrix.D*minGlyphY},
 		{X: origin.X + matrix.A*anchorAdvance + matrix.C*minGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*minGlyphY},
 		{X: origin.X + matrix.C*maxGlyphY, Y: origin.Y + matrix.D*maxGlyphY},
 		{X: origin.X + matrix.A*anchorAdvance + matrix.C*maxGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*maxGlyphY},
 	}
-	// Include the opposite horizontal edge at minGlyphY; the first corner
-	// is the glyph origin and is not necessarily on the expanded mark box.
-	corners[0] = Point{X: origin.X + matrix.C*minGlyphY, Y: origin.Y + matrix.D*minGlyphY}
 	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
 	for _, point := range corners[1:] {
 		if !finite(point.X, point.Y) {
@@ -1171,10 +1168,6 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
 		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
 	}
-	// The second corner must be the other horizontal edge at minGlyphY.
-	minEdge := Point{X: origin.X + matrix.A*anchorAdvance + matrix.C*minGlyphY, Y: origin.Y + matrix.B*anchorAdvance + matrix.D*minGlyphY}
-	minX, maxX = math.Min(minX, minEdge.X), math.Max(maxX, minEdge.X)
-	minY, maxY = math.Min(minY, minEdge.Y), math.Max(maxY, minEdge.Y)
 
 	bounds := s.surface.RGBA().Bounds()
 	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
@@ -1233,7 +1226,7 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 				return ErrInvalidNumber
 			}
 			pixelX, pixelY := int(math.Floor(deviceX)), int(math.Floor(deviceY))
-			if image.Bounds().In(image.Pt(pixelX, pixelY)) && s.clipContains(float64(pixelX)+0.5, float64(pixelY)+0.5) {
+			if pixelX >= image.Bounds().Min.X && pixelX < image.Bounds().Max.X && pixelY >= image.Bounds().Min.Y && pixelY < image.Bounds().Max.Y && s.clipContains(float64(pixelX)+0.5, float64(pixelY)+0.5) {
 				image.SetRGBA(pixelX, pixelY, paint)
 			}
 		}
