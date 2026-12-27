@@ -15407,11 +15407,16 @@ func TestPDFToUnicodeCMapSequencesCoversFullByteDomain(t *testing.T) {
 	}
 
 	const hexDigits = "0123456789ABCDEF"
+	entriesStart := strings.Index(cmap, "beginbfchar\\n")
+	if entriesStart < 0 {
+		t.Fatal("full-byte-domain CMap has no bfchar entries")
+	}
+	entries := cmap[entriesStart:]
 	for code := 0; code < 256; code++ {
 		source := string([]byte{
 			'<', hexDigits[code>>4], hexDigits[code&0x0F], '>', ' ', '<',
 		})
-		if count := strings.Count(cmap, source); count != 1 {
+		if count := strings.Count(entries, source); count != 1 {
 			t.Errorf("source code %02X occurs %d times; want exactly once", code, count)
 		}
 	}
