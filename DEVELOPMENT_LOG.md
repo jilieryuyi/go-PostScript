@@ -18266,3 +18266,10 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced raw `/Key` substring searches with syntax-aware name-token scanning, preserving top-level filtering and avoiding false matches inside nested values, strings, and comments.
 - Added a page-tree regression with escaped `Type`, `Pages`, `Kids`, and `Count` names.
 - User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4827). This increment's tests, formatting, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4829: escaped page resource keys
+
+- Added an integration regression that encodes `/Resources` and nested `/Font` as valid PDF `#xx`-escaped names, then runs the complete page/resource object-type validator.
+- This extends escaped-name coverage beyond catalog and page-tree dictionaries into the page resource extraction path.
+- User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4828). The new regression, formatting, and vet have not been independently run in the GitHub editing environment.
