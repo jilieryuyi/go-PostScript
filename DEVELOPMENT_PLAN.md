@@ -5119,3 +5119,12 @@
 - [x] Update only the three PDF expected strings to use the serializer's canonical compact coefficient representation while retaining the six-decimal glyph-origin assertions.
 - [ ] Run the focused reflected/sheared array-show regression and `go test ./... -json -timeout=300s` on the exact revision.
 - **Status: ASSERTION-FORMAT MISMATCH CORRECTED / GO TEST VALIDATION PENDING.** No production matrix or glyph-origin calculation was changed.
+
+
+## Increment 5155 — correct PDF affine C-axis expectations across vector backends
+
+- [x] Reconcile the reflected/sheared array-show, composed makefont, and sheared makefont PDF assertions with the emitted affine matrices and the SVG equivalents.
+- [x] Correct the three array-show C coefficients and both makefont C-coefficient expectations; PDF's page-level Y inversion is already applied by the enclosing page transform, so the text matrix C coefficient must not be independently negated.
+- [x] Keep production serialization and glyph-origin calculations unchanged; this increment changes regression expectations only.
+- [ ] Run the focused cross-backend matrix tests and `go test ./... -json -timeout=300s` on the exact revision.
+- **Status: TEST EXPECTATIONS CORRECTED / GO TEST VALIDATION PENDING.**
