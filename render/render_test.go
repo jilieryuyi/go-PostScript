@@ -11159,6 +11159,7 @@ func TestPDFContentTokensRequireBalancedDictionaryComposites(t *testing.T) {
 
 func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
 	tests := []struct { name, content string }{
+		{name: "dangling literal escape in dictionary", content: "<< /Label (dangling " + string([]byte{92})},
 		{name: "unterminated literal string in dictionary", content: "<< /Label (unterminated >> /Im1 Do"},
 		{name: "invalid hex digit in dictionary", content: "<< /Label <30G2> >> /Im1 Do"},
 		{name: "nested hex opener in dictionary", content: "<< /Label <30<32> >> /Im1 Do"},
