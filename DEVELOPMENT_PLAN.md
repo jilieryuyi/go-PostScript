@@ -1,3 +1,11 @@
+## Increment 5138 — scaled and sheared makefont text parity
+
+- [x] Add a composite affine case combining non-uniform scaling, shear, and translation after `makefont`.
+- [x] Assert the composed glyph matrix in SVG and PDF, including their distinct Y-axis serialization conventions.
+- [x] Decode PNG and JPEG output, require visible glyph ink, and compare measured raster bounds within JPEG compression tolerance.
+- [ ] Run focused renderer tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5137 — correct PostScript concat operands in font regressions
 
 - [x] Fix the VM CTM/show regression to pass the six matrix values as one PostScript array to `concat`.
