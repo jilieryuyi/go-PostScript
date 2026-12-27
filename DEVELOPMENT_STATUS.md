@@ -1,3 +1,10 @@
+## Increment 5131 — makefont source-font immutability (2026-12-28)
+
+- Added a PostScript-level regression that retains the original font dictionary while creating a transformed copy, then reads both FontMatrix values.
+- The test asserts the transformed matrix changes while the original dictionary's FontMatrix remains at its original scale.
+- **Validation:** not executed in this environment; the exact-revision focused/full Go tests, gofmt, and go vet remain pending.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5130 — PostScript makefont operator (2026-12-28)
 
 - Added the standard `makefont` registration and VM implementation. It computes matrix × FontMatrix across all six affine components, validates the result, and returns a copied extensible font dictionary.
