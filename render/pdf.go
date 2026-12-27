@@ -2844,8 +2844,14 @@ func writeCompressedPDFRasterImageObjectContext(ctx context.Context, output *byt
 	row := make([]byte, bounds.Dx()*3)
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
 			for x := 0; x < bounds.Dx(); x++ {
+				if ctx != nil && x > 0 && x%4096 == 0 {
+					if err := ctx.Err(); err != nil { return err }
+				}
 				offset := rowOffset + x*4
 				red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
 				row[x*3], row[x*3+1], row[x*3+2] = red, green, blue
@@ -2870,8 +2876,14 @@ func writeCompressedPDFRasterAlphaObjectContext(ctx context.Context, output *byt
 	row := make([]byte, bounds.Dx())
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
 			for x := 0; x < bounds.Dx(); x++ {
+				if ctx != nil && x > 0 && x%4096 == 0 {
+					if err := ctx.Err(); err != nil { return err }
+				}
 				row[x] = pixels.Pix[rowOffset+x*4+3]
 			}
 			if _, err := writer.Write(row); err != nil {
