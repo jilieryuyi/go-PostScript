@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4805: enforce font Encoding/ToUnicode agreement
+
+- Added `validatePDFFontUnicodeMappings` to verify each emitted extraction mapping against the Unicode sequence resolved from the glyph name at the same Encoding byte.
+- The guard also checks that the legacy first-scalar map matches the first scalar of every full sequence and rejects unknown glyph names or orphaned entries.
+- Added tests covering valid multi-scalar `f_f_i` and `uni00660069` mappings, sequence mismatches, scalar-map mismatches, and mappings attached to unknown glyph names.
+- User confirmed the full Go test suite passed on the preceding revision. This increment remains pending focused and full test execution on its HEAD.
+
 ## 2026-12-27 — Increment 4804: verify allocated ToUnicode payload identity
 
 - Strengthened PDF resource validation to compare each referenced ToUnicode stream's exact uncompressed payload with the CMap bytes allocated to that font during serialization.
