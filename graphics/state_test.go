@@ -7086,3 +7086,27 @@ func TestStandardFontMetricsPreserveBaseAdvanceForDecomposedGlyphName(t *testing
 		t.Fatalf("StringWidth(decomposed A + acute) = %+v, %v; want base advance %+v", got, err, base)
 	}
 }
+
+
+func TestStandardFontMetricsPreservePrecomposedLatinBaseAdvanceForDecomposedGlyphName(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	encoding['X'] = "uni00C10301"
+	font = font.WithEncoding(encoding)
+
+	sequence, ok := GlyphNameUnicodeSequenceForFont(font.Name, "uni00C10301")
+	if !ok || string(sequence) != "\u00C1\u0301" {
+		t.Fatalf("decomposed glyph mapping = %U, %v; want U+00C1 + U+0301", sequence, ok)
+	}
+	base, err := font.StringWidth([]byte("Á"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := font.StringWidth([]byte{'X'})
+	if err != nil || got != base {
+		t.Fatalf("StringWidth(decomposed Á + acute) = %+v, %v; want precomposed base advance %+v", got, err, base)
+	}
+}
