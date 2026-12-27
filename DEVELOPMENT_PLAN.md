@@ -1,3 +1,12 @@
+## Increment 5101 — avoid transient duplicate alpha-plane allocations in raster PDF reuse
+
+- [x] Add a Context-aware RGB-only sample conversion path for canonical raster PDF image payloads.
+- [x] When a distinct RGB image reuses an existing soft-mask object, reuse the canonical alpha slice and convert only its RGB samples; do not allocate and discard another full alpha plane.
+- [x] Preserve the existing full RGB/alpha conversion path for first-use masks and opaque images.
+- [x] Add focused tests for premultiplied RGB normalization, omission of the alpha plane, invalid input, and pre-canceled contexts.
+- [ ] Run focused PDF raster resource tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5100 — reuse canonical raster PDF validation payloads
 
 - [x] Store one validation sample payload per unique raster image object instead of materializing duplicate RGB/alpha arrays for every page reference.
