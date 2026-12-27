@@ -1,3 +1,14 @@
+## Increment 4828 — decode escaped PDF dictionary names
+
+- [x] Decode `#xx` escapes when comparing PDF dictionary keys.
+- [x] Locate top-level dictionary keys by parsed name tokens instead of raw `/Key` byte matches.
+- [x] Decode escaped name values in structural dictionary-entry checks and escaped `/Length` keys.
+- [x] Add a page-tree regression covering escaped `Type`, `Pages`, `Kids`, and `Count` names.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4827).
+- [ ] Run focused PDF resource validation tests, full Go tests, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / ADDITIONAL VALIDATION PENDING.** The starting revision's full-suite pass is user-reported; this increment has not been independently executed.
+- **Rationale:** PDF name escapes represent decoded bytes, so structural names such as `/Type` and `/Kids` may legally be written using `#xx`. Raw substring searches incorrectly reject those equivalent names.
+
 ## Increment 4827 — cover escaped delimiters in PDF names
 
 - [x] Add a valid name containing encoded slash, percent, brackets, parentheses, and braces.
