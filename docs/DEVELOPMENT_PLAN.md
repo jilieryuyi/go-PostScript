@@ -1,3 +1,12 @@
+## Increment 4911 — align PDF font dictionary mutation with fixture ordering
+
+- [x] Match the mutation helper's search token to the actual font object, whose /Encoding entry precedes /Type /Font.
+- [x] Preserve /Encoding /StandardEncoding in both literal-string and comment mutations so each case changes only the intended dictionary structure.
+- [x] Verify the committed helper and both mutation call sites against the latest source.
+- [ ] Run gofmt, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, and go test ./... -json -timeout=300s.
+- **Status: TEST FIX COMMITTED / EXECUTION PENDING.** The current GitHub-only environment cannot execute Go tests.
+- **Rationale:** The previous helper searched for a dictionary prefix that did not exist in the fixture. The real object begins with /Encoding /StandardEncoding, so the failure occurred before either regression assertion could exercise PDF parsing.
+
 ## Increment 4910 — preserve xref offsets in PDF dictionary mutation regressions
 
 - [x] Update the literal-string and comment mutation cases to adjust every later indirect-object offset after the inserted bytes.
