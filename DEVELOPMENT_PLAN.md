@@ -1,9 +1,16 @@
+## Increment 5048 — preserve SVG embedded-PNG destination errors
+
+- [x] Add a writer that accepts a bounded prefix of the PNG data-URI stream and then returns a sentinel destination error.
+- [x] Verify the streaming base64/PNG encoder propagates the original writer error, retains only accepted bytes, and does not emit the closing SVG quote after failure.
+- [ ] Run the focused midstream writer-error test and full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: SVG MIDSTREAM ERROR-PROPAGATION REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5047 — verify every alpha sample in SVG embedded PNG resources
 
 - [x] Add a lossless round-trip regression for the SVG PNG data-URI writer using a non-zero-origin NRGBA image.
 - [x] Exercise every 8-bit alpha value from 0 through 255 with independently varying RGB samples, then decode the embedded PNG and compare every pixel.
-- [ ] Run the focused SVG alpha round-trip test and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: SVG ALPHA ROUND-TRIP REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the all-alpha SVG PNG round-trip regression was committed.
+- **Status: SVG ALPHA ROUND-TRIP REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5046 — exhaustively verify PDF alpha conversion parity
 
