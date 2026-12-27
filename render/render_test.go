@@ -34503,6 +34503,28 @@ dup /ColorSpace /DeviceGray put dup /DataSource <00ff> put image
 	if middle.R != 0 && middle.R != 255 {
 		t.Fatalf("non-interpolated midpoint = %+v; want an unsmoothed source sample", middle)
 	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{Width: 40, Height: 4}); err != nil {
+		t.Fatalf("RenderJPEG default-nearest-neighbor image: %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode default-nearest-neighbor JPEG: %v", err)
+	}
+	for _, sample := range []struct {
+		x        int
+		min, max uint8
+		name     string
+	}{
+		{x: 10, min: 0, max: 40, name: "black source cell"},
+		{x: 30, min: 215, max: 255, name: "white source cell"},
+	} {
+		got := color.RGBAModel.Convert(decodedJPEG.At(sample.x, 2)).(color.RGBA)
+		if got.R < sample.min || got.R > sample.max || got.G < sample.min || got.G > sample.max || got.B < sample.min || got.B > sample.max {
+			t.Errorf("JPEG %s center = %+v; want all channels in [%d,%d]", sample.name, got, sample.min, sample.max)
+		}
+	}
 }
 
 // TestRenderPDFKeepsMultiPageImagesWithDifferentInterpolationSeparate verifies
