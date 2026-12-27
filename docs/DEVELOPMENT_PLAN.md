@@ -1,3 +1,12 @@
+## Increment 4926 — tighten inline-image EI token boundaries
+
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report for parent revision `a194ea07f7f0e2953917eefaacf9fa58ea18a000` (2026-12-27); this is a baseline only.
+- [x] Require a candidate inline-image `EI` operator to be preceded by PDF whitespace and followed by PDF whitespace or end-of-stream; do not accept an adjacent delimiter (for example `EI/Name`) as a valid operator boundary.
+- [x] Add a regression where binary payload contains a false `EI/Hidden` sequence before the actual terminator; ensure hidden payload bytes are not tokenized and following content remains visible.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image terminator tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user-reported full-suite pass applies only to the parent revision.
+- **Rationale:** The previous boundary helper accepted any PDF delimiter after `EI`. Inline-image data is arbitrary binary, so delimiter-adjacent byte sequences could be mistaken for the end marker and expose subsequent payload bytes as content-stream operators. The terminator is an operator token and requires whitespace separation (or end-of-stream).
+
 ## Increment 4925 — validate inline-image dictionary strings
 
 - [x] Record the user's `go test ./... -json -timeout=300s` pass report for parent revision `60895173fa3cf731c6d717abb890e9ce13bd07bc` (2026-12-27); this is a baseline only.
