@@ -34617,7 +34617,7 @@ func TestRenderInterpolatedProcedureRGBImagesAcrossAffineTransforms(t *testing.T
 	}
 	const imageProgram = `8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
-dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff00000000ff00000000> } put
+dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff000000ff000000> } put
 dup /Interpolate true put image
 `
 	for _, transform := range transforms {
