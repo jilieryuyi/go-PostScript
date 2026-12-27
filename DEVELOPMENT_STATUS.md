@@ -1,3 +1,10 @@
+## Increment 4812 — resolve PDF dictionary fields at top-level scope
+
+- Added findPDFDictionaryKey to locate the unique top-level occurrence of a dictionary key using lexical-position checks and the existing nesting-aware key counter.
+- Replaced unscoped token lookup for page-tree /Kids, page-tree /Count, and page /Resources extraction.
+- Added regressions proving earlier nested decoy keys cannot shadow the real top-level values.
+- **Validation pending:** gofmt, focused tests, full suite, and vet have not been executed in this GitHub-only editing session.
+
 ## Build fix — remove unused PDF helper (2026-12-27)
 
 - Removed the obsolete `containsPDFTokens` closure reported as a compile error. No call sites remained after the PDF dictionary-scope validation refactor.
