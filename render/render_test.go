@@ -11246,6 +11246,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badImageDimensions, objectOffsets, resources, len(badImageDimensions)); err == nil {
 		t.Fatal("image dimensions that differ from the declared resource were accepted")
 	}
+
+	imageDimensionDecoy, imageDimensionDecoyOffsets := mutateObject(
+		7,
+		"/Width 1 /Height 1",
+		"/Metadata << /Width 1 /Height 1 >> /Width 2 /Height 1",
+	)
+	if err := validatePDFResourceObjectTypes(imageDimensionDecoy, imageDimensionDecoyOffsets, resources, len(imageDimensionDecoy)); err == nil {
+		t.Fatal("nested image dimensions were accepted instead of the incorrect top-level dimensions")
+	}
 	badImageColorSpace := bytes.Replace(output.Bytes(), []byte("/ColorSpace /DeviceRGB /BitsPerComponent 8"), []byte("/ColorSpace /DeviceGray /BitsPerComponent 8"), 1)
 	if err := validatePDFResourceObjectTypes(badImageColorSpace, objectOffsets, resources, len(badImageColorSpace)); err == nil {
 		t.Fatal("image color space that differs from the declared resource was accepted")
