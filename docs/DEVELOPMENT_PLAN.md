@@ -12970,3 +12970,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full test suite; Go execution is unavailable in this repository editing environment.
 - **Rationale:** Validating decoded samples alone does not guarantee identical viewer output when optional PDF image entries enable interpolation, color-intent overrides, alternate images, OPI substitution, or soft-mask matte compensation. These entries are not emitted by the canonical serializer and are rejected to keep the validated payload aligned with rendered semantics.
+
+## Increment 4922 — validate PDF image sample geometry (2026-12-27)
+
+- [x] Require positive image dimensions and guard width×height arithmetic against integer overflow.
+- [x] Require RGB/gray sample buffers to contain exactly width×height×component-count bytes.
+- [x] Require non-empty alpha buffers to contain exactly one sample per pixel.
+- [x] Add regressions for zero/negative dimensions and RGB, gray, and alpha sample-count mismatches.
+- [ ] Run gofmt, focused TestValidatePDFResourceObjectTypes, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the parent revision passes the full suite; Go execution is unavailable in this repository editing environment.
+- **Rationale:** A compressed stream can faithfully reproduce a malformed sample buffer while its declared width and height imply a different pixel geometry. Validate the source sample shape before comparing stream bytes so malformed internal image resources cannot pass PDF resource validation.
