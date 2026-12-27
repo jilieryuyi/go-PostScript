@@ -1,3 +1,13 @@
+## Increment 4907 — enforce top-level PDF dictionary-key positions
+
+- [x] Add a dedicated structural scanner that recognizes only keys at the current dictionary's top level.
+- [x] Track nested dictionaries and arrays independently from literal strings, hexadecimal strings, and comments.
+- [x] Require candidate resource keys to occur while the dictionary parser is expecting a key, preventing name-like text in literal-string values from being considered structural fields.
+- [x] Retain the existing syntax-position guard and top-level key-count check as independent validation layers.
+- [ ] Run `gofmt`, the focused `TestValidatePDFResourceObjectTypes`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported literal-string regression is covered by the existing test; execution is not available through the current GitHub-only workspace.
+- **Rationale:** A candidate token must be both lexically outside strings/comments/streams and structurally positioned as a key in the target dictionary. Text matching alone is insufficient.
+
 ## Increment 4906 — reject PDF dictionary-name matches inside literal strings
 
 - [x] Add an explicit literal-string lexical-position guard before accepting candidate PDF dictionary names.
