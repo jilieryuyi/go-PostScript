@@ -1,3 +1,11 @@
+## Increment 5132 — makefont to setfont/show integration
+
+- [x] Execute a complete PostScript font pipeline: `findfont → makefont → setfont → moveto → show`.
+- [x] Verify the selected font retains all four linear affine coefficients (scale, shear, and rotation-capable components).
+- [x] Verify the recorded text operation uses the transformed matrix and preserves the expected font name and text.
+- [ ] Run focused VM font tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5131 — makefont source-font immutability
 
 - [x] Keep the original font dictionary on the operand stack while producing a transformed font with `makefont`.
