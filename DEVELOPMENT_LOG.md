@@ -18397,3 +18397,10 @@ The initial inventory note overstated the object package production-file count. 
 - Updated PDF content tokenization to decode valid #xx escapes in name objects before image, font, and ExtGState resource validation. Malformed spellings are retained unchanged so the existing validators fail closed.
 - Added regression coverage for escaped image, font, and alpha resource names, malformed escapes, and token normalization.
 - The Increment 4845 source and tests are committed; this exact revision still needs gofmt, focused tests, the full suite, and go vet. No test pass is claimed.
+
+## 2026-12-27 — Increment 4846: skip PDF content array operands
+
+- User confirmed the full Go test suite passed on the preceding Increment 4845 HEAD.
+- Added a bounded array skipper for content-stream scanning. It skips nested arrays and safely traverses strings, hex strings, dictionaries, and comments without exposing their contents as executable operators.
+- Added regression coverage proving image, font, and ExtGState-like operands inside an array do not become resource references, while operations after the array remain visible.
+- The Increment 4846 implementation and tests are committed; this exact revision still needs gofmt, focused tests, the full suite, and go vet. No pass is claimed.
