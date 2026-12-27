@@ -1,3 +1,12 @@
+## Increment 5125 — mutable graphics-state snapshot isolation
+
+- [x] Verify SetDash detaches caller-owned dash-pattern slices.
+- [x] Verify Dash returns a detached copy that cannot mutate live state or a saved snapshot.
+- [x] Verify SetFont detaches caller-owned font/encoding values and CurrentFont returns an isolated value.
+- [x] Verify Save/Restore preserves original dash data and custom font encoding after intervening mutations.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5124 — nested clipping and font-encoding restoration
 
 - [x] Save a base font, then establish a distinct outer font with a custom encoding and clipping region.
