@@ -13521,3 +13521,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add VM coverage for the complete `ZapfDingbats findfont/scalefont/setfont/show` path and its AFM advance.
 - [ ] Run focused and full Go tests on the exact revision; investigate any remaining ZapfDingbats failure before marking complete.
 - **Status: REGRESSION FIXTURE CORRECTED / SYMBOLIC FONT ROUND-TRIP UNDER INVESTIGATION / VALIDATION PENDING.**
+
+## Increment 4967 — allow AFM-only glyphs through vector text recording (2026-12-27)
+
+- [x] Separate AFM advance availability from compact raster bitmap availability in `graphics.State.Show`.
+- [x] Preserve known-metric glyph bytes, advances, and text operations when the raster bitmap repertoire lacks the glyph; do not paint a fabricated placeholder.
+- [x] Align `ashow`, `widthshow`, and `xshow/yshow/xyshow` preflight with the same vector-preserving policy.
+- [x] Add graphics and VM regressions for ZapfDingbats `a1` across font dictionary scaling and all text-show variants.
+- [ ] Execute focused and full Go tests on the exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
