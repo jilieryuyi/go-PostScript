@@ -2750,7 +2750,7 @@ func TestGlyphShowUsesGlyphNameWithoutChangingFontEncoding(t *testing.T) {
 	if len(operations) != 1 || operations[0].Text != string([]byte{0}) {
 		t.Fatalf("glyphshow operations = %+v; want one source byte mapped through its private encoding", operations)
 	}
-	if got, ok := operations[0].Encoding[0]; !ok || got != "A" {
+	if got := operations[0].Encoding[0]; got != "A" {
 		t.Fatalf("glyphshow recorded glyph mapping %q, %v; want A, true", got, ok)
 	}
 	baseline, baselineSurface := newState(t)
