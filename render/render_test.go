@@ -35276,9 +35276,9 @@ newpath 3 5 moveto 16 5 lineto 16 1 lineto stroke
 	actualStroke := lastStrokePath(actualSVG.String())
 	referenceStroke := lastStrokePath(referenceSVG.String())
 	if actualStroke != referenceStroke {
-		t.Fatalf("SVG stroke after grestore differs from base-state reference:
+		t.Fatalf(`SVG stroke after grestore differs from base-state reference:
 actual: %s
-reference: %s",
+reference: %s`,
 			actualStroke, referenceStroke)
 	}
 	for _, fragment := range []string{
