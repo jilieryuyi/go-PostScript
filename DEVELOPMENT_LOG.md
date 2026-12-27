@@ -18273,3 +18273,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added an integration regression that encodes `/Resources` and nested `/Font` as valid PDF `#xx`-escaped names, then runs the complete page/resource object-type validator.
 - This extends escaped-name coverage beyond catalog and page-tree dictionaries into the page resource extraction path.
 - User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4828). The new regression, formatting, and vet have not been independently run in the GitHub editing environment.
+
+
+## 2026-12-27 — Increment 4830: fix offsets after escaped PDF keys
+
+- Investigated the reported `TestValidatePDFResourceObjectTypes` failure. The shared lookup decoded `/K#69ds` correctly, but the `/Kids` parser advanced by `len("/Kids")`; this landed inside the encoded name token rather than at the value.
+- Updated `/Kids` and nested dictionary extraction to scan to the encoded name token's actual delimiter.
+- Updated resource-category lookup to use the shared syntax-aware decoded-name scanner, so escaped `/Resources` and `/Font` keys are handled consistently.
+- The user-reported failing test applies to starting HEAD `16ae2e5a1495376b147285e619d1bfd99f8776ec`. This fix, formatting, focused tests, full tests, and vet have not been independently run in the GitHub editing environment.
