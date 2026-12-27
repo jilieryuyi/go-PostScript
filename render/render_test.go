@@ -4188,6 +4188,25 @@ func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][
 	return decoded
 }
 
+func TestBuildRasterPagesPDFContextStopsDuringWideImageDigest(t *testing.T) {
+	surface, err := raster.NewSurface(8193, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface.Fill(color.RGBA{R: 40, G: 80, B: 120, A: 255})
+	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 6}
+	pdf, err := buildRasterPagesPDFContext(ctx, []*raster.Surface{surface}, 612, 792)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("build raster PDF error = %v; want context.Canceled", err)
+	}
+	if pdf != nil {
+		t.Fatalf("canceled raster PDF build returned %d output bytes", len(pdf))
+	}
+	if ctx.checks != 6 {
+		t.Fatalf("context checked %d times; want cancellation during the wide image digest", ctx.checks)
+	}
+}
+
 func TestBuildRasterPagesPDFContentStreamLengthMatchesPayload(t *testing.T) {
 	surface, err := raster.NewSurface(2, 1)
 	if err != nil {
