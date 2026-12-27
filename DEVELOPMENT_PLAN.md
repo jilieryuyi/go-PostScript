@@ -32865,3 +32865,18 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused PDF image-sharing tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full test suite passed immediately before this increment; that result does not include these new changes. The connected GitHub editing tools cannot execute Go commands.
 - **Rationale:** PDF sample-plane canonicalization occurred during page delivery before the context-aware PDF object builder. A large RGB, Gray, or Alpha plane could therefore spend substantial time in SHA-256 hashing or equality verification without observing cancellation, despite cancellation-aware validation and serialization downstream.
+
+
+## Increment 4907 validation update
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after Increment 4907 was committed.
+- **Validation scope:** This is a user-reported full-suite result for the then-current `main`; it is not a claim that `go vet` or gofmt was run.
+
+## Increment 4908 — cover cancellation during PDF sample digest-collision comparison
+
+- [x] Add a deterministic collision-bucket regression that reaches the context-aware byte-comparison path after digest calculation.
+- [x] Assert cancellation propagates unchanged, no canonical sample is returned, and the collision bucket is not mutated after cancellation.
+- [x] Make chunk-end calculation use remaining-length comparisons, avoiding theoretical signed-integer overflow in `offset + chunkSize` near maximum slice lengths.
+- [ ] Run gofmt, the focused sample-sharing cancellation/collision tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass occurred before these Increment 4908 changes. The connected GitHub editing tools cannot execute Go tooling.
+- **Rationale:** Increment 4907 tested cancellation during large sample hashing but did not directly exercise cancellation inside collision-candidate byte comparison. The new test seeds a digest bucket with a deliberately conflicting sample payload to deterministically reach that path without depending on finding a real SHA-256 collision.
