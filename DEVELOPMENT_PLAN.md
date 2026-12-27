@@ -1,3 +1,12 @@
+## Increment 5137 — correct PostScript concat operands in font regressions
+
+- [x] Fix the VM CTM/show regression to pass the six matrix values as one PostScript array to `concat`.
+- [x] Fix SVG/PDF transformed-font and PNG/JPEG rotated-font regressions using valid array operands.
+- [x] Fix the reflected-font raster regression to use valid array operands for both normal and mirrored CTMs.
+- [x] Scan the touched VM/render test files for remaining bare six-number `concat` operands; none remain.
+- [ ] Run focused VM/render tests, `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: INPUT FIXES COMMITTED; EXECUTION VALIDATION PENDING.**
+
 ## Increment 5136 — negative-determinant raster text transforms
 
 - [x] Render identical `makefont` text under normal and horizontally reflected CTMs through PNG.
