@@ -6641,3 +6641,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The user-reported makefont/CTM regression still exposes a separate D-axis sign discrepancy in interpreter-generated text operations. It remains open; no test expectations were weakened and no speculative global sign change was made.
 - Production commit: `6833cc66213ee6f654d26ec96be86dc471706ada`.
 - Exact-revision Go tests, gofmt, and go vet remain unexecuted in this GitHub-only editing environment.
+
+
+## 2026-12-28 — Restore SVG text Y-basis inversion
+
+- Restored SVG text matrix serialization to `[A, -B, -C, -D]`. The previous direct-B serialization contradicted the existing glyph-space conversion contract and caused the reported makefont/CTM basis failures.
+- Signed-zero normalization and sub-nanounit formatting remain in place.
+- The reflected/sheared array-show PDF failure is tracked separately. Its observed coefficients need backend initial-CTM tracing before changing PDF signs; no speculative PDF serializer change was made.
+- Production commit: `fce71850b74cb7b53d92a0448f85085005df5338`.
+- Go tests, gofmt, and go vet have not been run in this GitHub-only editing environment.
