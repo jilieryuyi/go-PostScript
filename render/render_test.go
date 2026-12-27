@@ -11466,6 +11466,20 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		bytes.Index(unterminatedHexString, []byte("2 0 obj")),
 		bytes.Index(unterminatedHexString, []byte("3 0 obj")),
 	}
+	malformedHexString := []byte("1 0 obj\n<< /Note <30G2> /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	malformedHexOffsets := []int{
+		0,
+		bytes.Index(malformedHexString, []byte("1 0 obj")),
+		bytes.Index(malformedHexString, []byte("2 0 obj")),
+		bytes.Index(malformedHexString, []byte("3 0 obj")),
+	}
+	nestedHexOpener := []byte("1 0 obj\n<< /Note <30<32> /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	nestedHexOffsets := []int{
+		0,
+		bytes.Index(nestedHexOpener, []byte("1 0 obj")),
+		bytes.Index(nestedHexOpener, []byte("2 0 obj")),
+		bytes.Index(nestedHexOpener, []byte("3 0 obj")),
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -11489,6 +11503,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "array boundaries cannot synthesize references", output: arrayBoundarySeparator, offsets: arrayBoundaryOffsets},
 		{name: "unterminated literal string is rejected", output: unterminatedLiteralString, offsets: unterminatedLiteralOffsets, wantErr: true},
 		{name: "unterminated hexadecimal string is rejected", output: unterminatedHexString, offsets: unterminatedHexOffsets, wantErr: true},
+		{name: "non-hexadecimal data in hex string is rejected", output: malformedHexString, offsets: malformedHexOffsets, wantErr: true},
+		{name: "nested hex-string opener is rejected", output: nestedHexOpener, offsets: nestedHexOffsets, wantErr: true},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
 	}
 	for _, test := range tests {
