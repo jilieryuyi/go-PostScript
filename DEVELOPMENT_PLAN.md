@@ -1,3 +1,12 @@
+## Increment 5151 — preserve PDF makefont orientation and SVG integral precision
+
+- [x] Restore determinant-aware PDF glyph-basis handling for B/D only: orientation-reversing composed CTM × FontMatrix reverses both coefficients together, while C retains its independent PDF basis conversion.
+- [x] Normalize determinant inputs before sign evaluation to avoid overflow from large finite affine coefficients; degenerate matrices use the neutral orientation.
+- [x] Keep exact integral SVG text-matrix coefficients in fixed-nine-decimal form while retaining compact fractional coefficients and lossless sub-nanounit fallback.
+- [x] Add focused table-driven coverage for preserving, reversing, and degenerate PDF text basis orientation; retain end-to-end makefont, reflected/sheared, and sub-nanounit SVG regressions.
+- [ ] Run focused render tests and full `go test ./...` on this revision; GitHub file-edit integration does not provide a Go runtime.
+- **Status: SOURCE AND REGRESSION TESTS COMMITTED; RUNTIME VALIDATION PENDING.**
+
 ## Increment 5150 — remove determinant-based text basis inference for array-show and makefont
 
 - [x] PDF text matrix uses its fixed backend basis `[A, B, -C, D]`; do not infer the C-axis sign from the determinant of the composed text matrix. A reflected device CTM combined with a font matrix can have a positive composed determinant, so determinant sign is not a valid proxy for the PostScript-to-PDF basis conversion.
