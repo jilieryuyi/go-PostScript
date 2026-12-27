@@ -11917,7 +11917,6 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 				t.Fatalf("soft-mask object with duplicate /%s keys was accepted", test.name)
 			}
 		})
-		}
 	}
 	duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets := mutateObject(7, "/SMask 8 0 R", "/SMask 8 0 R /SMask 8 0 R")
 	if err := validatePDFResourceObjectTypes(duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets, resources, len(duplicateSoftMaskReference)); err == nil {
