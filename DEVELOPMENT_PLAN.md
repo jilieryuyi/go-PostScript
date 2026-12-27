@@ -32282,3 +32282,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run focused `TestValidatePDFResourceObjectTypes` and full `go test ./... -json -timeout=300s` on this revision.
 - **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.**
 - **Rationale:** The prior whitespace-state correction did not resolve the reported case. The value matcher now retries escaped key candidates with an explicit trivia-aware value scan while requiring the candidate to increase the top-level decoded-key count by exactly one.
+
+
+## Increment 4839 — correct malformed escaped PDF Font test name
+
+- [x] Correct the regression fixture from `/F#6Font` (which decodes to `/FFont`) to `/F#6Fnt` (which decodes to `/Font`).
+- [x] Remove the unnecessary fallback matching scan added while investigating the malformed fixture; retain the normal decoded-name matcher and the Increment 4837 whitespace handling.
+- [x] Verify the committed fixture text and matcher source on `main`.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes` and `go test ./... -json -timeout=300s` on this revision.
+- **Status: TEST FIX AND MATCHER CLEANUP COMMITTED / VALIDATION PENDING.**
+- **Rationale:** PDF `#xx` name escapes represent one hexadecimal byte. The old `/F#6Font` spelling decoded to `FFont`, so the validator correctly rejected it. `/F#6Fnt` decodes to `Font` and exercises the intended escaped-name-plus-trivia behavior.
