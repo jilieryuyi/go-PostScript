@@ -1,3 +1,10 @@
+## Increment 4939 — zero-advance Unicode glyphs (2026-12-27)
+
+- Reviewed the `State.Show` unknown-glyph path and identified that the `glyphNameAdvance <= 0` classification conflated unknown glyphs with valid Unicode-mapped zero-advance glyphs.
+- Split the handling: unmapped glyphs with no AFM advance remain undecodable zero-advance vector events; Unicode-mapped zero-advance glyphs are retained as valid vector text events and bypass raster painting.
+- Added `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF` with a custom Helvetica Encoding entry `/uni0301`. It requires SVG to emit U+0301 and PDF to preserve the source byte and `<41> <0301>` ToUnicode mapping.
+- **Validation pending:** the reported full-suite pass applies to the parent revision before Increment 4939. No Go commands have been run through the GitHub editing connector.
+
 ## Increment 4938 — mixed-run ToUnicode failure triage (2026-12-27)
 
 - Reviewed the PDF emitted by the reported `xshow`, `yshow`, and `xyshow` failures. It contains `<41> <0041>` and `<43> <0043>` mappings for known glyphs and no mapping for unknown byte `0x42`; this is the intended output.
