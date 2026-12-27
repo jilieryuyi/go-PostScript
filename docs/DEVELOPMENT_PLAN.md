@@ -12455,3 +12455,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add both malformed-input regressions to the existing PDF reference validation table.
 - [ ] Run gofmt, focused PDF reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 4816 — remove unused PDF token-scanner closure (2026-12-27)
+
+- [x] Remove the unreferenced local `findPDFToken` closure from `validatePDFResourceObjectTypes`, resolving the reported Go compile error without changing active validation behavior.
+- [ ] Run `gofmt`, focused render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` in a Go-enabled environment.
+- **Status: COMPILE BLOCKER FIXED IN SOURCE / LOCAL VALIDATION PENDING.**
