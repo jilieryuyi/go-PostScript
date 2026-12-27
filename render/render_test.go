@@ -28511,3 +28511,30 @@ func TestValidatePDFImageResourcesContextChecksCancellationBeforeEmptyScan(t *te
 		t.Fatalf("validatePDFImageResourcesContext error = %v, want context.Canceled", err)
 	}
 }
+
+
+func TestPDFNameEquals(t *testing.T) {
+	tests := []struct {
+		name     string
+		raw      string
+		expected string
+		want     bool
+	}{
+		{name: "plain name", raw: "Font", expected: "Font", want: true},
+		{name: "escaped space", raw: "Font#20Name", expected: "Font Name", want: true},
+		{name: "escaped delimiter byte", raw: "A#2FB", expected: "A/B", want: true},
+		{name: "lowercase hex", raw: "A#2fB", expected: "A/B", want: true},
+		{name: "different decoded name", raw: "Font#20Name", expected: "Font#20Name"},
+		{name: "truncated escape", raw: "Font#2", expected: "Font#2"},
+		{name: "non-hex escape", raw: "Font#GG", expected: "Font"},
+		{name: "empty expected", raw: "Font", expected: ""},
+		{name: "empty name", raw: "", expected: "", want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := pdfNameEquals([]byte(tt.raw), tt.expected); got != tt.want {
+				t.Fatalf("pdfNameEquals(%q, %q) = %t, want %t", tt.raw, tt.expected, got, tt.want)
+			}
+		})
+	}
+}
