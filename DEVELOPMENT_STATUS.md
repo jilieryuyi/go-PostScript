@@ -1,3 +1,9 @@
+## Increment 5001
+
+- Added direct regression coverage for the PDF font serialization-key contract: omitted Encoding equals explicit StandardEncoding; unmarked Encoding array contents are ignored; nonstandard vectors and different BaseFont names remain distinct.
+- This complements the multi-page integration test from Increment 5000, which verifies actual shared indirect objects and ToUnicode streams.
+- **Validation:** exact-revision gofmt, focused tests, full suite, and go vet remain pending; no test pass is claimed for this increment.
+
 ## Increment 5000
 
 - Canonicalized the PDF cross-page font-sharing key so an omitted Encoding (PDF's StandardEncoding default) and an explicitly supplied full StandardEncoding vector are treated as equivalent.
