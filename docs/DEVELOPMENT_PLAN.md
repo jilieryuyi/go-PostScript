@@ -1,3 +1,13 @@
+## Increment 4919 — honor PDF delimiter grammar for braces
+
+- [x] Remove curly braces from the PDF delimiter set; PDF delimiters are parentheses, angle brackets, square brackets, slash, and percent.
+- [x] Stop treating curly braces as synthetic container boundaries in the indirect-reference scanner.
+- [x] Add malformed-reference regressions for braces embedded in either operand position, ensuring they remain part of regular tokens and cannot split a malformed operand into an apparently harmless sequence.
+- [x] Record the user's `go test ./... -json -timeout=300s` pass report on parent HEAD `81e6a369121200b974b18695c535094ceae0777c` (2026-12-27).
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / REGRESSION EXECUTION PENDING.** The GitHub editing environment cannot execute Go commands; the user's reported full-suite pass predates this increment.
+- **Rationale:** Curly braces are not PDF lexical delimiters. Treating them as separators could reset the scanner's three-token reference window and let malformed reference-like sequences pass validation. They must remain ordinary regular-token bytes.
+
 ## Increment 4918 — cover PDF reference integer parser boundaries
 
 - [x] Add direct table-driven tests for the PDF indirect-reference integer parser.
