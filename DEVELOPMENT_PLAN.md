@@ -12,8 +12,9 @@
 
 - [x] Close a validation gap in the special brace-boundary path: a following slash must begin a complete, non-empty, decodable PDF name key.
 - [x] Add opening- and closing-brace regressions proving a bare slash cannot terminate a valid font type value.
-- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: FIX AND REGRESSIONS COMMITTED / VALIDATION PENDING.** User's full-suite pass applies to the preceding Increment 4843 revision, not these latest changes.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the Increment 4844 revision.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, and `go vet ./...` on this exact revision.
+- **Status: FULL SUITE USER-REPORTED PASS / FORMATTING, FOCUSED TEST, AND VET NOT INDEPENDENTLY VERIFIED.**
 - **Rationale:** Increment 4843's brace-specific continuation accepted any following slash without checking that it introduced a real key. This bypassed the non-empty-name protection used by the ordinary dictionary boundary path.
 
 ## Increment 4843 — validate adjacent brace-delimited PDF names
