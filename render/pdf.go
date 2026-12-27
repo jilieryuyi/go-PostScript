@@ -3328,6 +3328,9 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				}
 				continue
 			}
+			if value == ')' {
+				return fmt.Errorf("object %d contains an unmatched literal-string closer: %w", number, ErrInvalidOptions)
+			}
 			if value == '>' {
 				tokenCount = 0
 				if index+1 >= len(body) || body[index+1] != '>' || len(delimiters) == 0 || delimiters[len(delimiters)-1] != '<' {
