@@ -5744,3 +5744,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The reported full-suite pass closes the outstanding full-suite validation item for the standalone combining-mark raster placement work (Increments 4960–4963).
 - Focused test commands, `gofmt`, and `go vet ./...` have not been separately reported for this exact revision and remain unverified.
 - Next development should move beyond the combining-mark regression and prioritize practical PS/EPS conversion fidelity.
+
+
+## 2026-12-28 — Increment 4964: leading combining-mark raster anchor
+
+- Added a raster fallback for supported standalone combining marks at the start of a `show` string: when no preceding advancing glyph exists, the mark anchors to the first following glyph with a positive AFM advance.
+- The mark retains zero advance and its original encoded text event; the fallback does not invent a base glyph or alter final text position.
+- Added `TestRasterLeadingCombiningMarkAnchorsToFollowingGlyph` to require visible acute ink and unchanged final text position compared with plain `AB`.
+- The user-reported full-suite pass applies to parent revision `73d0813d5d91d0d12ce4896949142419bf628ac7`, before this implementation and test. Increment 4964 has not yet been executed; gofmt, focused tests, full suite, and vet remain pending.
