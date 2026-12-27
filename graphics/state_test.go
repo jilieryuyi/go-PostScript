@@ -6940,8 +6940,8 @@ func TestZapfDingbatsAFMOnlyGlyphsRemainVectorTextWithoutRasterBitmap(t *testing
 			if len(operations) != 1 || operations[0].Text != "!" || operations[0].FontName != "ZapfDingbats" {
 				t.Fatalf("vector text operations = %+v; want one ZapfDingbats byte run", operations)
 			}
-			if glyph, ok := operations[0].Encoding['!']; !ok || glyph != "a1" {
-				t.Fatalf("recorded ZapfDingbats Encoding[!] = %q, %v; want a1", glyph, ok)
+			if glyph := operations[0].Encoding['!']; glyph != "a1" {
+				t.Fatalf("recorded ZapfDingbats Encoding[!] = %q; want a1", glyph)
 			}
 			for y := 0; y < surface.RGBA().Bounds().Dy(); y++ {
 				for x := 0; x < surface.RGBA().Bounds().Dx(); x++ {
