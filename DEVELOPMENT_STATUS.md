@@ -5715,3 +5715,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Fixed the raster omission for standalone zero-advance combining glyphs. Supported marks are now painted over the preceding glyph cell; their advance remains zero and the original glyph-name text event is preserved for vector backends.
 - Added pixel-difference and text-position regressions for acute, diaeresis, and cedilla.
 - **Status: COMMITTED / VALIDATION PENDING.** The reported failing cases motivated this fix; no passing result is claimed until the exact revision is tested.
+
+## Increment 4961 — combining-mark anchor correction
+
+- Updated `State.Show` to capture the exact device-space origin of the last advancing glyph and pass it to standalone mark painting. This removes dependence on reconstructing an anchor from the later text cursor and a transformed AFM width.
+- The change preserves zero advance and original vector text events. The previous EPS integration failures remain the acceptance criteria; validation of this follow-up commit is pending.
