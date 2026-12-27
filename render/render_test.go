@@ -11065,6 +11065,28 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page resource dictionary with a dangling literal-string escape was accepted")
 	}
 
+	validResourceLiterals := []struct {
+		name  string
+		value string
+	}{
+		{name: "escaped parentheses", value: `/Custom (escaped \\( and \\) delimiters)`},
+		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
+		{name: "escaped LF continuation", value: "/Custom (line\\\ncontinued)"},
+		{name: "escaped CR continuation", value: "/Custom (line\\\rcontinued)"},
+		{name: "escaped CRLF continuation", value: "/Custom (line\\\r\\ncontinued)"},
+	}
+	for _, test := range validResourceLiterals {
+		t.Run("valid literal string "+test.name, func(t *testing.T) {
+			validLiteral, validLiteralOffsets := mutatePageObject(
+				"/Font << /F1 5 0 R >>",
+				"/Font << /F1 5 0 R >> "+test.value,
+			)
+			if err := validatePDFResourceObjectTypes(validLiteral, validLiteralOffsets, resources, len(validLiteral)); err != nil {
+				t.Fatalf("valid literal string was rejected: %v", err)
+			}
+		})
+	}
+
 	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
 	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
 		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
