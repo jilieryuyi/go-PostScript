@@ -1,3 +1,10 @@
+## Increment 4941 — spacing operators around zero-advance glyphs
+
+- [x] Add SVG integration coverage for `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a Unicode-mapped zero-advance combining glyph between ordinary glyphs.
+- [x] Assert source-order text extraction and exact per-glyph origins, including the fact that explicit operator displacement still applies after a zero-advance glyph.
+- [ ] Run the focused spacing regression, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.**
+
 ## Increment 4940 — verify combining glyph sequence positioning
 
 - [x] Extend the zero-advance Unicode regression to a three-glyph sequence: ordinary `A`, zero-advance U+0301, ordinary `B`.
