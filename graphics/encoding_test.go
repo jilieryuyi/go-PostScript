@@ -417,7 +417,7 @@ func TestZapfDingbatsGlyphNamesDecodeToUnicode(t *testing.T) {
 		if !ok || got != expected {
 			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, expected)
 		}
-		sequence, sequenceOK := GlyphNameUnicodeSequence(name)
+		sequence, sequenceOK := GlyphNameUnicodeSequenceForFont("ZapfDingbats", name)
 		if !sequenceOK || len(sequence) != 1 || sequence[0] != expected {
 			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want [%U]", name, string(sequence), sequenceOK, expected)
 		}
@@ -434,8 +434,23 @@ func TestZapfDingbatsGlyphNamesDecodeToUnicode(t *testing.T) {
 		if !ok {
 			continue
 		}
-		if _, mapped := GlyphNameUnicodeSequence(name); !mapped {
+		if _, mapped := GlyphNameUnicodeSequenceForFont("ZapfDingbats", name); !mapped {
 			t.Errorf("ZapfDingbats code 0x%02X glyph %q has no Unicode mapping", code, name)
 		}
 	}
+	if _, ok := GlyphNameUnicode("a1"); ok {
+		t.Fatal("generic glyph-name resolver unexpectedly applied the ZapfDingbats-only a1 mapping")
+	}
+	if _, ok := GlyphNameUnicodeSequence("a1"); ok {
+		t.Fatal("generic glyph-name sequence resolver unexpectedly applied the ZapfDingbats-only a1 mapping")
+	}
+	for _, fontName := range []string{"Helvetica", "Times-Roman", "CustomFont"} {
+		if _, ok := GlyphNameUnicodeSequenceForFont(fontName, "a1"); ok {
+			t.Errorf("%s unexpectedly resolved ZapfDingbats-only glyph a1", fontName)
+		}
+	}
+	if got, ok := GlyphNameUnicodeSequenceForFont("ZapfDingbats", "a1"); !ok || string(got) != "✁" {
+		t.Errorf("ZapfDingbats a1 = %q, %v; want U+2701", string(got), ok)
+	}
+
 }
