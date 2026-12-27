@@ -1,3 +1,11 @@
+## Increment 5002
+
+- Decoupled PDF ToUnicode stream reuse from Type1 font dictionary reuse. Different BaseFont/Encoding dictionaries can now reference the same CMap stream when the payloads are byte-identical.
+- CMap digests are only lookup buckets; exact byte comparison remains mandatory, and cancellation is checked while scanning collision candidates.
+- Added a multi-page regression proving distinct Helvetica and Courier font objects point to one serialized ToUnicode stream.
+- Added a dedicated written-object bit so a shared CMap object is emitted only once.
+- **Validation:** exact-revision gofmt, focused tests, full suite, and go vet remain pending; no pass is claimed for this increment.
+
 ## Increment 5001
 
 - Added direct regression coverage for the PDF font serialization-key contract: omitted Encoding equals explicit StandardEncoding; unmarked Encoding array contents are ignored; nonstandard vectors and different BaseFont names remain distinct.
