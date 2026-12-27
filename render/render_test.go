@@ -14074,6 +14074,7 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerImageResources(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
 			content: []byte("/ImA Do\n"),
+			width: 12, height: 8,
 			images: []pdfImageResource{{
 				Name: "ImA", Width: 1, Height: 1, RGB: []byte{12, 34, 56},
 				Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
@@ -14082,16 +14083,62 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerImageResources(t *testing.T) {
 		},
 		{
 			content: []byte("/ImB Do\n"),
+			width: 16, height: 9,
 			images: []pdfImageResource{{
-				Name: "ImB", Width: 1, Height: 1, RGB: []byte{65, 43, 21},
-				Alpha: []byte{192}, ColorSpace: graphics.ImageColorSpaceRGB,
+				Name: "ImB", Width: 2, Height: 1, Gray: []byte{65, 43},
+				Alpha: []byte{192, 224}, ColorSpace: graphics.ImageColorSpaceGray,
 				ObjectNumber: 779, SoftMaskObjectNumber: 780,
 			}},
 		},
 	}
-	if _, err := buildVectorPagesPDF(pages, 100, 100); err != nil {
-		t.Fatalf("buildVectorPagesPDF: %v", err)
+
+	// Snapshot every caller-owned page/image field, including the backing
+	// bytes of each sample slice. The serializer may share those payloads
+	// read-only, but it must not rewrite them or their slice headers.
+	before := append([]pdfVectorPage(nil), pages...)
+	for pageIndex := range before {
+		before[pageIndex].content = append([]byte(nil), pages[pageIndex].content...)
+		before[pageIndex].images = append([]pdfImageResource(nil), pages[pageIndex].images...)
+		for imageIndex := range before[pageIndex].images {
+			image := &before[pageIndex].images[imageIndex]
+			source := pages[pageIndex].images[imageIndex]
+			image.RGB = append([]byte(nil), source.RGB...)
+			image.Gray = append([]byte(nil), source.Gray...)
+			image.Alpha = append([]byte(nil), source.Alpha...)
+		}
 	}
+
+	assertUnchanged := func(stage string) {
+		t.Helper()
+		if !reflect.DeepEqual(pages, before) {
+			t.Fatalf("caller-owned PDF page/image resources changed after %s:\n got: %#v\nwant: %#v", stage, pages, before)
+		}
+	}
+
+	first, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("first buildVectorPagesPDF: %v", err)
+	}
+	assertUnchanged("first unbounded serialization")
+
+	second, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("second buildVectorPagesPDF: %v", err)
+	}
+	if !bytes.Equal(second, first) {
+		t.Fatal("repeated PDF serialization produced different bytes")
+	}
+	assertUnchanged("second unbounded serialization")
+
+	exact, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 100, 100, int64(len(first)))
+	if err != nil {
+		t.Fatalf("build PDF at exact output budget: %v", err)
+	}
+	if !bytes.Equal(exact, first) {
+		t.Fatal("PDF output changed when exact byte budget was configured")
+	}
+	assertUnchanged("exact-budget serialization")
+
 	want := [][2]int{{777, 778}, {779, 780}}
 	for pageIndex := range pages {
 		image := pages[pageIndex].images[0]
