@@ -11770,6 +11770,20 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		}
 		return mutated, updatedOffsets
 	}
+
+	// An opaque source image must serialize without a soft-mask reference.
+	opaqueResources := append([]pdfVectorPageResources(nil), resources...)
+	opaqueResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
+	opaqueResources[0].images[0].Alpha = nil
+	opaqueResources[0].images[0].SoftMaskObjectNumber = 0
+	withoutSoftMask, withoutSoftMaskOffsets := mutateObject(7, " /SMask 8 0 R", "")
+	if err := validatePDFResourceObjectTypes(withoutSoftMask, withoutSoftMaskOffsets, opaqueResources, len(withoutSoftMask)); err != nil {
+		t.Fatalf("opaque image without a soft-mask reference was rejected: %v", err)
+	}
+	if err := validatePDFResourceObjectTypes(output.Bytes(), objectOffsets, opaqueResources, output.Len()); err == nil {
+		t.Fatal("opaque image with an unexpected /SMask reference was accepted")
+	}
+
 	trailingRGB := append(append([]byte(nil), rgbSamples...), 0x00)
 	trailingRGBStream, trailingRGBOffsets := mutateObject(
 		7,
