@@ -5703,3 +5703,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Expanded table-driven graphics tests to cover 13 supported combining marks and unsupported-mark behavior.
 - Tests assert the decomposed glyph name retains its ASCII base bitmap and receives the exact combining mask.
 - **Status: TEST COMMITTED / EXECUTION PENDING.** No test pass is claimed for this revision.
+
+## Increment 4959 — decomposed-mark raster integration tests
+
+- Added real raster-surface tests for all 13 supported combining marks.
+- Each test requires visible pixel changes relative to plain `A` and identical final text positioning, proving the mark is painted without changing glyph advance.
+- **Status: TEST COMMITTED / EXECUTION PENDING.** No local Go test result is available for this revision.
