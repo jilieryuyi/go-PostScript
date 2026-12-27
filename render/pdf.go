@@ -5281,6 +5281,67 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	return buildRasterPagesPDFContext(nil, surfaces, pageWidth, pageHeight)
 }
 
+func pdfRasterPixelsEqualContext(ctx context.Context, left, right *image.RGBA) (bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return false, err }
+	}
+	if !validPDFRGBAPixelBuffer(left) || !validPDFRGBAPixelBuffer(right) {
+		return false, ErrInvalidOptions
+	}
+	leftBounds, rightBounds := left.Bounds(), right.Bounds()
+	if leftBounds.Dx() != rightBounds.Dx() || leftBounds.Dy() != rightBounds.Dy() {
+		return false, nil
+	}
+	for row := 0; row < leftBounds.Dy(); row++ {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return false, err }
+		}
+		leftOffset := left.PixOffset(leftBounds.Min.X, leftBounds.Min.Y+row)
+		rightOffset := right.PixOffset(rightBounds.Min.X, rightBounds.Min.Y+row)
+		for column := 0; column < leftBounds.Dx(); column++ {
+			if ctx != nil && column > 0 && column%4096 == 0 {
+				if err := ctx.Err(); err != nil { return false, err }
+			}
+			lo, ro := leftOffset+column*4, rightOffset+column*4
+			lr, lg, lb := pdfUnpremultiplyRGBA(left.Pix[lo], left.Pix[lo+1], left.Pix[lo+2], left.Pix[lo+3])
+			rr, rg, rb := pdfUnpremultiplyRGBA(right.Pix[ro], right.Pix[ro+1], right.Pix[ro+2], right.Pix[ro+3])
+			if lr != rr || lg != rg || lb != rb || left.Pix[lo+3] != right.Pix[ro+3] {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
+}
+
+func pdfRasterAlphaEqualContext(ctx context.Context, left, right *image.RGBA) (bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return false, err }
+	}
+	if !validPDFRGBAPixelBuffer(left) || !validPDFRGBAPixelBuffer(right) {
+		return false, ErrInvalidOptions
+	}
+	leftBounds, rightBounds := left.Bounds(), right.Bounds()
+	if leftBounds.Dx() != rightBounds.Dx() || leftBounds.Dy() != rightBounds.Dy() {
+		return false, nil
+	}
+	for row := 0; row < leftBounds.Dy(); row++ {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return false, err }
+		}
+		leftOffset := left.PixOffset(leftBounds.Min.X, leftBounds.Min.Y+row)
+		rightOffset := right.PixOffset(rightBounds.Min.X, rightBounds.Min.Y+row)
+		for column := 0; column < leftBounds.Dx(); column++ {
+			if ctx != nil && column > 0 && column%4096 == 0 {
+				if err := ctx.Err(); err != nil { return false, err }
+			}
+			if left.Pix[leftOffset+column*4+3] != right.Pix[rightOffset+column*4+3] {
+				return false, nil
+			}
+		}
+	}
+	return true, nil
+}
+
 func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -5301,8 +5362,8 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// share one image/soft-mask pair across pages.
 	pages := make([]pdfRasterPage, len(surfaces))
 	nextObject := 3
-	resourceObjects := make(map[[32]byte]pdfRasterPage, len(surfaces))
-	sharedSoftMasks := make(map[[32]byte]int, len(surfaces))
+	resourceIndexesByDigest := make(map[[32]byte][]int, len(surfaces))
+	sharedSoftMaskIndexes := make(map[[32]byte][]int, len(surfaces))
 	for i, surface := range surfaces {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -5333,10 +5394,24 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 			return nil, fmt.Errorf("render: inspect PDF raster page %d digest: %w", i+1, digestErr)
 		}
 		pages[i].imageDigest = digest
-		if resource, ok := resourceObjects[digest]; ok {
-			pages[i].imageObject = resource.imageObject
-			pages[i].maskObject = resource.maskObject
-			pages[i].maskDigest = resource.maskDigest
+		imageReused := false
+		for _, candidateIndex := range resourceIndexesByDigest[digest] {
+			if candidateIndex < 0 || candidateIndex >= i {
+				return nil, ErrInvalidOptions
+			}
+			equal, compareErr := pdfRasterPixelsEqualContext(ctx, surfaces[candidateIndex].RGBA(), surface.RGBA())
+			if compareErr != nil {
+				return nil, fmt.Errorf("render: compare PDF raster page %d image candidate: %w", i+1, compareErr)
+			}
+			if equal {
+				pages[i].imageObject = pages[candidateIndex].imageObject
+				pages[i].maskObject = pages[candidateIndex].maskObject
+				pages[i].maskDigest = pages[candidateIndex].maskDigest
+				imageReused = true
+				break
+			}
+		}
+		if imageReused {
 			continue
 		}
 		pages[i].imageObject = nextObject
@@ -5344,15 +5419,28 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		if hasTransparency {
 			pages[i].maskDigest = alphaDigest
 			maskKey := pdfImageResourceDigestParts(pages[i].width, pages[i].height, true, sha256.Sum256(nil), alphaDigest)
-			if maskObject, exists := sharedSoftMasks[maskKey]; exists {
-				pages[i].maskObject = maskObject
-			} else {
+			maskReused := false
+			for _, candidateIndex := range sharedSoftMaskIndexes[maskKey] {
+				if candidateIndex < 0 || candidateIndex >= i {
+					return nil, ErrInvalidOptions
+				}
+				equal, compareErr := pdfRasterAlphaEqualContext(ctx, surfaces[candidateIndex].RGBA(), surface.RGBA())
+				if compareErr != nil {
+					return nil, fmt.Errorf("render: compare PDF raster page %d soft-mask candidate: %w", i+1, compareErr)
+				}
+				if equal {
+					pages[i].maskObject = pages[candidateIndex].maskObject
+					maskReused = true
+					break
+				}
+			}
+			if !maskReused {
 				pages[i].maskObject = nextObject
 				nextObject++
-				sharedSoftMasks[maskKey] = pages[i].maskObject
+				sharedSoftMaskIndexes[maskKey] = append(sharedSoftMaskIndexes[maskKey], i)
 			}
 		}
-		resourceObjects[digest] = pages[i]
+		resourceIndexesByDigest[digest] = append(resourceIndexesByDigest[digest], i)
 	}
 	objectCount := nextObject - 1
 	if err := validatePDFRasterPageStructureContext(ctx, pages, objectCount); err != nil {
