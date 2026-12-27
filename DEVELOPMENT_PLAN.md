@@ -1,11 +1,20 @@
+## Increment 5115 — implement currentcmykcolor
+
+- [x] Convert the current fill RGB value to normalized CMYK components, including a canonical all-black representation.
+- [x] Register `currentcmykcolor` and push cyan, magenta, yellow, and black in PostScript order.
+- [x] Add graphics-state tests for primary colors, white, black, gray, and nil state.
+- [x] Add interpreter source tests for primary colors, black, and operand-stack shape.
+- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5114 — implement current RGB and gray color queries
 
 - [x] Expose normalized RGB and PostScript weighted-gray views of the current fill color.
 - [x] Register `currentrgbcolor` and `currentgray` with correct operand-stack results.
 - [x] Add graphics-state tests for primary colors, quantized gray, and nil state.
 - [x] Add interpreter source tests for RGB, weighted gray coefficients, and stack depth/order.
-- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5113 — implement PostScript currenthsbcolor
 
@@ -13,8 +22,8 @@
 - [x] Register `currenthsbcolor` and push hue, saturation, and brightness in PostScript operand order.
 - [x] Add graphics-level conversion coverage for primary/secondary colors, grayscale, black, and nil state.
 - [x] Add interpreter source tests verifying returned components and operand-stack depth.
-- [ ] Run focused graphics/VM tests and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.**
+- [x] Project owner reports `go test ./... -json -timeout=300s` passing on the revision containing this increment.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5112 — implement PostScript HSB color selection
 
