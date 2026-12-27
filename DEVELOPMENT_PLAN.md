@@ -32917,3 +32917,11 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, focused reader page-selection tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the prior revision, not this increment. The connected GitHub editing tools cannot execute Go tooling.
 - **Rationale:** The project already had DSC-aware page selection and page-boundary callback encoding for byte-slice inputs, but the Reader API exposed only all-page convenience methods. This increment closes that API gap without duplicating selection or rendering logic.
+
+
+## Increment 4912 — remove unused Reader import
+
+- [x] Fix the reported package compilation failure by removing the unused `context` import from `render/reader.go`; cancellation checks use the existing `Options.Context` field and require no direct package reference.
+- [x] Confirm the updated file no longer contains an unused import declaration.
+- [ ] Re-run `go test ./... -json -timeout=300s` on commit `881aeb2e` and inspect any subsequent compiler/test failures.
+- **Status: COMPILE FIX COMMITTED / VALIDATION PENDING.** The user-provided failure was a compile-time unused-import error. No passing test result is claimed for the fixed revision.
