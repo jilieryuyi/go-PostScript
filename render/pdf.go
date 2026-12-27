@@ -6217,8 +6217,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			content.WriteString("BT\n")
 			fmt.Fprintf(&content, "/%s 1000 Tf\n%s %s %s %s %s %s Tm\n<%s> Tj\nET\n",
 				resourceName,
-				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(operation.Matrix.B),
-				pdfFormatTextNumber(operation.Matrix.C), pdfFormatTextNumber(operation.Matrix.D),
+				pdfFormatTextNumber(operation.Matrix.A), pdfFormatTextNumber(-operation.Matrix.B),
+				pdfFormatTextNumber(operation.Matrix.C), pdfFormatTextNumber(-operation.Matrix.D),
 				pdfFormatTextNumber(operation.Origin.X), pdfFormatTextNumber(operation.Origin.Y),
 				hex.EncodeToString([]byte(operation.Text)))
 			content.WriteString("Q\n")
