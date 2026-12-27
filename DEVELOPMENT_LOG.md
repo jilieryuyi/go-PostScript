@@ -18831,3 +18831,9 @@ The initial inventory note overstated the object package production-file count. 
 - The follow-up failure showed that the standalone overlay must not reuse the composed-glyph six-row mapping. Composed glyphs compress their base body to reserve accent space, while a standalone combining mark is itself the entire seven-row bitmap.
 - Changed the standalone overlay to map font-space Y directly to all seven mask rows. This makes single-row top accents address row zero directly and preserves the bottom rows for cedilla/ogonek. The regular composed glyph renderer was not changed.
 - Formatting, focused graphics/render regressions, full test suite, and vet remain pending; no successful run is asserted.
+
+## 2026-12-28 — Increment 4963: standalone mark geometry
+
+- Revisited the repeated acute/diaeresis raster failures after the seven-row sampling change. The previous implementation placed marks inside the base glyph's 0..1000 em box, where accent pixels could coincide with the base glyph (notably the top strokes of uppercase letters). A single-row diaeresis could also be thinner than one device pixel and disappear during pixel-center sampling.
+- Updated standalone mark geometry: top accents occupy 1000..1300 font units, bottom accents occupy -300..0, and masks containing both regions expand in both directions. Added a cell-center paint pass to preserve thin mark components at small sizes. Text advances and vector text events remain unchanged.
+- Focused regression tests, full suite, gofmt, vet, and CI are pending; no passing result is claimed.
