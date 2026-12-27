@@ -1663,17 +1663,25 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	}
 	findPDFDictionaryKey := func(body []byte, key string) int {
 		for candidate := 0; candidate < len(body); candidate++ {
-			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) ||
-				!isPDFSyntaxPosition(body, candidate) {
+			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
 				continue
 			}
+			// Most PDF names are unrelated to the key being searched for.
+			// Decode and compare the cheap name token before running the
+			// syntax-position and top-level dictionary scans, both of which
+			// walk the body prefix and are comparatively expensive.
 			end := candidate + 1
 			for end < len(body) && !isPDFDelimiter(body[end]) {
 				end++
 			}
 			decoded, valid := decodePDFName(body[candidate+1:end])
-			if valid && string(decoded) == key &&
-				countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
+			if !valid || string(decoded) != key {
+				continue
+			}
+			if !isPDFSyntaxPosition(body, candidate) {
+				continue
+			}
+			if countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
 				return candidate
 			}
 		}
