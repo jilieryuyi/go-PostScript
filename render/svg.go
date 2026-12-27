@@ -68,7 +68,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	scaleX := float64(surfaceWidth) / pageBounds.Width()
 	scaleY := float64(surfaceHeight) / pageBounds.Height()
 	if err := writeSVGDocumentForPageAtScale(
-		svgContextWriter{ctx: options.Context, writer: writer}, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
+		svgContextWriter{ctx: options.Context, writer: &outputBudgetWriter{writer: writer, limit: outputLimit(options)}}, orderedPaintEvents(state), scaleX, scaleY, float64(surfaceHeight),
 		viewportWidth, viewportHeight, pageBounds, pageBounds,
 	); err != nil {
 		return info, fmt.Errorf("render: write SVG: %w", err)
@@ -171,6 +171,7 @@ func renderSVGPageSelectionEach(data []byte, options Options, selection pageSele
 	requestedScale := [2]float64{scaleX, scaleY}
 	deliveredPages := 0
 	deliveredSelected := 0
+	var outputBytes int64
 	deliverPage := func(pageIndex int, events []paintEvent) error {
 		if !selection.contains(pageIndex) {
 			return nil
@@ -193,6 +194,7 @@ func renderSVGPageSelectionEach(data []byte, options Options, selection pageSele
 		if err != nil {
 			return err
 		}
+		if err := checkOutputBudget(options, &outputBytes, len(encoded)); err != nil { return err }
 		if err := renderContextError(options); err != nil {
 			return err
 		}
