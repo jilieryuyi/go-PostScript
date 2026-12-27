@@ -2352,6 +2352,55 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnMalformedIntegerPayload(t *
 	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow malformed integer left %d operands; want 4", context.OperandStack.Len()) }
 }
 
+func TestGraphicsAWidthShowOperatorCombinesCharacterSpacing(t *testing.T) {
+	surface, err := raster.NewSurface(80, 48)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 1 65 3 4 (ABA) awidthshow"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("awidthshow left %d operands; want 0", context.OperandStack.Len()) }
+	operations := state.TextOperations()
+	want := []graphics.Point{{X: 10, Y: 20}, {X: 21.67, Y: 25}, {X: 31.34, Y: 29}}
+	if len(operations) != len(want) { t.Fatalf("awidthshow operations = %+v; want %d glyphs", operations, len(want)) }
+	for i := range want {
+		if math.Abs(operations[i].Origin.X-want[i].X) > 1e-9 || math.Abs(operations[i].Origin.Y-want[i].Y) > 1e-9 {
+			t.Errorf("glyph %d origin = %+v; want %+v", i, operations[i].Origin, want[i])
+		}
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-43.01) > 1e-9 || math.Abs(position.Y-34) > 1e-9 {
+		t.Fatalf("awidthshow final position = %+v; want (43.01,34)", position)
+	}
+}
+
+func TestGraphicsAWidthShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(65)},
+		{Kind: object.StringKind, Value: object.StringFromText("bad-ax")},
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	err = NewStandardOperatorRegistry().Execute("awidthshow", context)
+	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("awidthshow type error = %v; want ErrTypeCheck", err) }
+	if context.OperandStack.Len() != 6 { t.Fatalf("awidthshow type error left %d operands; want 6", context.OperandStack.Len()) }
+}
+
 func TestGraphicsSelectFontOperatorFromSource(t *testing.T) {
 	surface, err := raster.NewSurface(64, 32)
 	if err != nil { t.Fatal(err) }
