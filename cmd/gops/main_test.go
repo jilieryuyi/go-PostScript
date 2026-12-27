@@ -308,20 +308,28 @@ func TestRunSelectsOriginalPageNumbersAcrossOutputBackends(t *testing.T) {
 	}
 }
 
-func TestRunEnforcesConfiguredMaxPixels(t *testing.T) {
+func TestRunEnforcesConfiguredMaxPixelsAcrossOutputBackends(t *testing.T) {
 	dir := t.TempDir()
 	input := filepath.Join(dir, "input.eps")
 	if err := os.WriteFile(input, []byte(cliEPSFixture), 0600); err != nil {
 		t.Fatal(err)
 	}
-	output := filepath.Join(dir, "output.png")
-	var stdout, stderr bytes.Buffer
-	err := run([]string{"-o", output, "-width", "20", "-height", "20", "-max-pixels", "100", input}, strings.NewReader(""), &stdout, &stderr)
-	if err == nil || !strings.Contains(err.Error(), "pixel") {
-		t.Fatalf("run() error = %v, want raster pixel-limit error", err)
-	}
-	if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
-		t.Fatalf("output exists after pixel-limit rejection: %v", statErr)
+
+	for _, format := range []string{"png", "jpg", "svg", "pdf"} {
+		t.Run(format, func(t *testing.T) {
+			output := filepath.Join(dir, "output."+format)
+			var stdout, stderr bytes.Buffer
+			err := run([]string{
+				"-o", output, "-format", format,
+				"-width", "20", "-height", "20", "-max-pixels", "100", input,
+			}, strings.NewReader(""), &stdout, &stderr)
+			if err == nil || !strings.Contains(strings.ToLower(err.Error()), "pixel") {
+				t.Fatalf("run() error = %v, want raster pixel-limit error; stderr = %q", err, stderr.String())
+			}
+			if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+				t.Fatalf("output exists after pixel-limit rejection: %v", statErr)
+			}
+		})
 	}
 }
 
