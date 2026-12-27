@@ -33453,3 +33453,29 @@ dup /ColorSpace /DeviceGray put dup /DataSource <80> put image
 		t.Fatalf("PDF emitted /Interpolate despite PostScript default false")
 	}
 }
+
+
+func TestPDFDoesNotDeduplicateImagesWithDifferentInterpolation(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 1
+9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <80> put
+dup /Interpolate false put image
+9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /DataSource <80> put
+dup /Interpolate true put image
+%%EOF
+`)
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF images with different interpolation: %v", err)
+	}
+	if got := bytes.Count(pdf.Bytes(), []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want 2 distinct interpolation resources", got)
+	}
+	if got := bytes.Count(pdf.Bytes(), []byte("/Interpolate true")); got != 1 {
+		t.Fatalf("PDF /Interpolate true count = %d; want 1", got)
+	}
+}
