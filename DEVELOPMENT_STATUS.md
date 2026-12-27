@@ -5690,3 +5690,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Confirms the output surface remains the same size and the combining glyph changes rendered RGBA pixels relative to the unmarked control.
 - Test-only change; production behavior unchanged.
 - **Status: COMMITTED / VALIDATION PENDING.** The latest user-reported full-suite pass predates this increment.
+
+## Increment 4957 — decomposed Unicode glyph raster presentation
+
+- Added a raster presentation resolver for decomposed glyph names such as `uni00410301`.
+- Supported combining marks are painted over the base bitmap instead of rendering the generic `?` placeholder; original glyph names and advances remain unchanged for SVG/PDF and text positioning.
+- Added a regression requiring the decomposed A+acute bitmap to differ from plain A and from the question-mark fallback, while preserving A's advance.
+- **Status: IMPLEMENTATION COMMITTED / VALIDATION PENDING.** Exact-revision gofmt, focused tests, full suite, and vet have not been run in this GitHub-only editing session.
