@@ -11859,3 +11859,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Add an EPS-to-SVG/PDF regression verifying visible Unicode text, PDF Encoding Differences, and exact UTF-16BE ToUnicode destinations for all twelve glyphs.
 - [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this increment.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user-reported full-suite pass applies to the parent revision; the Increment 4961 changes have not been executed in a Go environment.
+
+
+## Increment 4962 — validation and next font-resource compatibility task (2026-12-27)
+
+- The user reports `go test ./... -json -timeout=300s` passed on current `main` HEAD `86333275cc8c07c6e20e4e1e0a2325c9437f39a8`. This covers the parent revision including Increment 4961.
+- No claim is made that this GitHub editing session ran the Go test command or that CI was used.
+- Existing SVG text tests already exercise per-glyph AFM advances, ligature boundaries, ashow/widthshow positioning, transformed font matrices, and PDF ToUnicode multi-scalar/page-local mappings.
+- Next priority is the behavior of unknown font resources and unavailable metrics across raster, SVG, and PDF, with no fabricated widths or Unicode mappings.
+- **Status: VALIDATION RECORDED / IMPLEMENTATION OPEN.**
