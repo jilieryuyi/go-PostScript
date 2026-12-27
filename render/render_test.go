@@ -11274,6 +11274,46 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestSortPDFObjectExtentsContextObservesCancellation(t *testing.T) {
+	t.Run("already canceled empty input", func(t *testing.T) {
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 1}
+		err := sortPDFObjectExtentsContext(ctx, nil)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("sortPDFObjectExtentsContext() error = %v; want context.Canceled", err)
+		}
+		if ctx.checks != 1 {
+			t.Fatalf("context checked %d times; want one initial check", ctx.checks)
+		}
+	})
+
+	t.Run("canceled during small sort completion", func(t *testing.T) {
+		objects := []pdfObjectExtent{{offset: 3}, {offset: 1}, {offset: 2}}
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+		err := sortPDFObjectExtentsContext(ctx, objects)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("sortPDFObjectExtentsContext() error = %v; want context.Canceled", err)
+		}
+		if ctx.checks != 2 {
+			t.Fatalf("context checked %d times; want final cancellation check", ctx.checks)
+		}
+	})
+
+	t.Run("canceled during heap comparisons", func(t *testing.T) {
+		objects := make([]pdfObjectExtent, 1024)
+		for index := range objects {
+			objects[index].offset = len(objects) - index
+		}
+		ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+		err := sortPDFObjectExtentsContext(ctx, objects)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("sortPDFObjectExtentsContext() error = %v; want context.Canceled", err)
+		}
+		if ctx.checks != 2 {
+			t.Fatalf("context checked %d times; want cancellation during heap comparisons", ctx.checks)
+		}
+	})
+}
+
 func TestPDFStructuralValidatorsObserveContextCancellation(t *testing.T) {
 	t.Run("written object validation", func(t *testing.T) {
 		output := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
