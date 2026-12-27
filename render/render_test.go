@@ -19641,6 +19641,97 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 }
 
 
+// TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages verifies
+// that mask deduplication is independent of the associated color image payload.
+func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages(t *testing.T) {
+	makePage := func(imageName string, rgb []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + imageName + " Do\n"),
+			images: []pdfImageResource{{
+				Name: imageName, Width: 1, Height: 1,
+				RGB: append([]byte(nil), rgb...), Alpha: []byte{128},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("Im1", []byte{240, 20, 30}),
+		makePage("Im2", []byte{10, 220, 40}),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with distinct RGB images and identical alpha: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no image resource %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image resource %s: %v", pageObject, name, err)
+		}
+		return number
+	}
+	softMaskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil || number <= 0 {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return number
+	}
+
+	image1, image2 := imageReference(3, "Im1"), imageReference(5, "Im2")
+	if image1 == image2 {
+		t.Fatalf("different RGB payloads unexpectedly share image object %d", image1)
+	}
+	if body := objectBody(image1); !strings.Contains(body, "/ColorSpace /DeviceRGB") {
+		t.Fatalf("first image object is not DeviceRGB: %s", body)
+	}
+	if body := objectBody(image2); !strings.Contains(body, "/ColorSpace /DeviceRGB") {
+		t.Fatalf("second image object is not DeviceRGB: %s", body)
+	}
+	mask1, mask2 := softMaskReference(image1), softMaskReference(image2)
+	if mask1 != mask2 {
+		t.Fatalf("identical alpha payloads use soft-mask objects %d and %d; want one shared mask", mask1, mask2)
+	}
+	maskBody := objectBody(mask1)
+	if !strings.Contains(maskBody, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft-mask object %d is not DeviceGray: %s", mask1, maskBody)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
+		t.Fatalf("image XObject definitions = %d; want two RGB images and one shared soft mask", got)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 1 || !bytes.Equal(alphaStreams[0], []byte{128}) {
+		t.Fatalf("shared soft-mask streams = %v; want one [128] stream", alphaStreams)
+	}
+}
+
+
 // TestRenderMultiPageBackendsIncludePageBoundsOutsideDocumentBox verifies
 // that page-local DSC boxes outside the document BoundingBox are not clipped
 // before raster, SVG, or PDF page serialization.
