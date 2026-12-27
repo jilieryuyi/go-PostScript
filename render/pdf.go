@@ -763,11 +763,11 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			// one dictionary value, not three adjacent values.
 			if dictionaryValue {
 				if _, err := strconv.ParseInt(string(content[tokenStart:index]), 10, 64); err == nil {
-					skipSeparators := func(position int) int {
+					skipSeparators := func(position int) (int, error) {
 						for position < len(content) {
 							if position&4095 == 0 && ctx != nil {
 								if err := ctx.Err(); err != nil {
-									return position
+									return position, err
 								}
 							}
 							if isPDFContentWhiteSpace(content[position]) {
@@ -778,7 +778,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 								for position < len(content) && content[position] != '\n' && content[position] != '\r' {
 									if position&4095 == 0 && ctx != nil {
 										if err := ctx.Err(); err != nil {
-											return position
+											return position, err
 										}
 									}
 									position++
@@ -787,9 +787,12 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 							}
 							break
 						}
-						return position
+						return position, nil
 					}
-					next := skipSeparators(index)
+					next, err := skipSeparators(index)
+					if err != nil {
+						return index, err
+					}
 					generationStart := next
 					for next < len(content) && !isPDFContentWhiteSpace(content[next]) && !isPDFContentDelimiter(content[next]) {
 						if next&4095 == 0 && ctx != nil {
@@ -801,7 +804,10 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 					}
 					if generationStart < next {
 						if _, err := strconv.ParseInt(string(content[generationStart:next]), 10, 64); err == nil {
-							reference := skipSeparators(next)
+							reference, err := skipSeparators(next)
+							if err != nil {
+								return index, err
+							}
 							if reference < len(content) && content[reference] == 'R' &&
 								(reference+1 == len(content) || isPDFContentWhiteSpace(content[reference+1]) || isPDFContentDelimiter(content[reference+1])) {
 								index = reference + 1
