@@ -159,6 +159,62 @@ func TestEncodeJPEGTreatsTranslucentBackgroundAsOpaque(t *testing.T) {
 	}
 }
 
+
+func TestPNGPreservesAlphaWhileJPEGFlattensOverWhite(t *testing.T) {
+	surface, err := NewSurface(24, 8)
+	if err != nil {
+		t.Fatalf("NewSurface: %v", err)
+	}
+	foreground := color.NRGBA{R: 40, G: 120, B: 220}
+	alphas := []uint8{0, 128, 255}
+	for block, alpha := range alphas {
+		foreground.A = alpha
+		for y := 0; y < 8; y++ {
+			for x := block * 8; x < (block+1)*8; x++ {
+				surface.RGBA().Set(x, y, foreground)
+			}
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if err := surface.EncodePNG(&pngOutput); err != nil {
+		t.Fatalf("EncodePNG: %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	for block, alpha := range alphas {
+		got := color.NRGBAModel.Convert(decodedPNG.At(block*8+4, 4)).(color.NRGBA)
+		want := color.NRGBA{R: foreground.R, G: foreground.G, B: foreground.B, A: alpha}
+		if got != want {
+			t.Errorf("PNG alpha sample for alpha %d = %+v; want %+v", alpha, got, want)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if err := surface.EncodeJPEG(&jpegOutput, 100, nil); err != nil {
+		t.Fatalf("EncodeJPEG: %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	for block, alpha := range alphas {
+		blend := func(source uint8) uint8 {
+			return uint8((int(source)*int(alpha) + 255*(255-int(alpha)) + 127) / 255)
+		}
+		want := color.RGBA{R: blend(foreground.R), G: blend(foreground.G), B: blend(foreground.B), A: 255}
+		got := color.RGBAModel.Convert(decodedJPEG.At(block*8+4, 4)).(color.RGBA)
+		if got.A != 255 || absChannel(int(got.R)-int(want.R)) > 10 ||
+			absChannel(int(got.G)-int(want.G)) > 10 ||
+			absChannel(int(got.B)-int(want.B)) > 10 {
+			t.Errorf("JPEG alpha sample for alpha %d = %+v; want white composite %+v (tolerance 10)",
+				alpha, got, want)
+		}
+	}
+}
+
 func TestSurfaceEncodingRejectsInvalidPixelStorage(t *testing.T) {
 	tests := []struct {
 		name   string
