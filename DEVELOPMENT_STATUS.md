@@ -6650,3 +6650,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The reflected/sheared array-show PDF failure is tracked separately. Its observed coefficients need backend initial-CTM tracing before changing PDF signs; no speculative PDF serializer change was made.
 - Production commit: `fce71850b74cb7b53d92a0448f85085005df5338`.
 - Go tests, gofmt, and go vet have not been run in this GitHub-only editing environment.
+
+
+## 2026-12-28 — Preserve SVG text basis signs and signed zero
+
+- Corrected the SVG text matrix mapping to `[A, B, -C, -D]`. The previous `-B` mapping contradicted the current makefont/CTM and sheared-font regression assertions.
+- Changed exact-zero formatting to preserve IEEE-754 sign. SVG text transforms intentionally retain `-0.000000000` where a reflected basis component requires it; positive zero remains positive.
+- Nonzero sub-nanounit values continue through the lossless formatter.
+- Production commit: `3c3826177a457a009424733555663f927c01b881`.
+- Full Go tests, gofmt, and go vet remain unexecuted in this GitHub-only editing environment.
