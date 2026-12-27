@@ -999,6 +999,19 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			value == '[' || value == ']' || value == '{' || value == '}' ||
 			value == '/' || value == '%'
 	}
+	// isPDFStreamKeywordAt keeps stream-token boundary rules identical for
+	// syntax-position checks and stream-data location. A slash starts a PDF
+	// name, so /stream must never be interpreted as the stream keyword.
+	isPDFStreamKeywordAt := func(body []byte, index int) bool {
+		streamToken := []byte("stream")
+		if index < 0 || index+len(streamToken) > len(body) {
+			return false
+		}
+		end := index + len(streamToken)
+		return bytes.Equal(body[index:end], streamToken) &&
+			(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
+			(end == len(body) || isPDFDelimiter(body[end]))
+	}
 	isPDFSyntaxPosition := func(body []byte, target int) bool {
 		if target < 0 || target >= len(body) {
 			return false
@@ -1039,9 +1052,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					}
 				}
 			default:
-				if index+6 <= len(body) && bytes.Equal(body[index:index+6], []byte("stream")) &&
-					(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
-					(index+6 == len(body) || isPDFDelimiter(body[index+6])) {
+				if isPDFStreamKeywordAt(body, index) {
 					streamEnd := index + 6
 					if streamEnd < len(body) && body[streamEnd] == '\r' {
 						streamEnd++
@@ -1272,12 +1283,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			candidate += searchFrom
 			end := candidate + len(streamToken)
-			leftBoundary := candidate == 0 || isPDFDelimiter(body[candidate-1])
-			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
-			// A PDF name such as /stream is not the stream keyword, even
-			// though slash is otherwise a token delimiter.
-			namePrefix := candidate > 0 && body[candidate-1] == '/'
-			if !leftBoundary || !rightBoundary || namePrefix || !isPDFSyntaxPosition(body, candidate) {
+			if !isPDFStreamKeywordAt(body, candidate) || !isPDFSyntaxPosition(body, candidate) {
 				searchFrom = candidate + 1
 				continue
 			}
