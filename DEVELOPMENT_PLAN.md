@@ -32586,3 +32586,12 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [x] User reports `go test ./... -json -timeout=300s` passes on the current `main` revision containing this regression.
 - [ ] Run gofmt, focused arcto tests, and `go vet ./...` on this exact revision.
 - **Status: USER-REPORTED FULL-SUITE PASS / FORMATTING AND VET PENDING.**
+
+
+## Increment 4884 — cancellation-aware SVG path serialization
+
+- [x] Observe context cancellation periodically while estimating and emitting native SVG path geometry.
+- [x] Carry the caller context through SVG vector paint, clip-path, and selected-page output paths.
+- [x] Add a deterministic large-path cancellation regression.
+- [ ] Run gofmt, focused SVG path/cancellation tests, full Go suite, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
