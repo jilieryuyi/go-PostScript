@@ -18166,3 +18166,10 @@ The initial inventory note overstated the object package production-file count. 
 - Hardened `validatePDFObjectReferencesWithExtents`: reaching the end of an indirect-object scan while a literal string's nesting depth is nonzero now returns `ErrInvalidOptions`; a hexadecimal string without its closing `>` is rejected similarly.
 - Added focused regression cases for both malformed forms in the existing `render/render_test.go` table. Existing valid escaped/nested literal and hex-string fixtures remain in place.
 - Validation pending: gofmt, focused PDF reference tests, full Go suite, and `go vet ./...`. The GitHub editing connection cannot execute Go commands; no test pass is claimed.
+
+
+## 2026-12-27 — Increment 4816: fix unused PDF scanner declaration
+
+- Addressed the user's reported package compile failure: `render/pdf.go` declared `findPDFToken` inside `validatePDFResourceObjectTypes` but never used it.
+- Removed only that dead closure. Kept `isPDFDelimiter`, `isPDFSyntaxPosition`, dictionary-key counting, and active resource validation logic intact.
+- No test changes were necessary for this compile-only correction. Validation pending: gofmt, focused render tests, full Go suite, and go vet; no pass is claimed.
