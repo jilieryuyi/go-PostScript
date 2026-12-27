@@ -2467,12 +2467,16 @@ func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool
 }
 
 func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
-	objects, err := pdfObjectReferenceExtents(offsets, xrefOffset)
-	if err != nil {
-		return err
-	}
-	return validatePDFObjectReferencesWithExtents(output, offsets, xrefOffset, objects)
+	return validatePDFObjectReferencesContext(nil, output, offsets, xrefOffset)
 }
+
+func validatePDFObjectReferencesContext(ctx context.Context, output []byte, offsets []int, xrefOffset int) error {
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
+	objects, err := pdfObjectReferenceExtents(offsets, xrefOffset); if err != nil { return err }
+	return validatePDFObjectReferencesWithExtentsContext(ctx, output, offsets, xrefOffset, objects)
+}
+
+
 
 func isPDFHexDigit(value byte) bool {
 	return value >= '0' && value <= '9' || value >= 'A' && value <= 'F' || value >= 'a' && value <= 'f'
@@ -2500,6 +2504,11 @@ func decodePDFName(raw []byte) ([]byte, bool) {
 }
 
 func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
+	return validatePDFObjectReferencesWithExtentsContext(nil, output, offsets, xrefOffset, objects)
+}
+
+func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
 		return ErrInvalidOptions
 	}
@@ -2508,6 +2517,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 	// contracts up front; unlike complete-PDF body validation, standalone
 	// reference fragments are allowed to begin at byte zero.
 	for index, object := range objects {
+		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		if object.number <= 0 || object.number >= len(offsets) ||
 			object.offset < 0 || object.offset >= xrefOffset ||
 			object.offset >= len(output) || offsets[object.number] != object.offset {
@@ -2532,6 +2542,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 	referenceStarts := make([]int, len(offsets))
 	referenceEnds := make([]int, len(offsets))
 	for index, object := range objects {
+		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		start := object.offset
 		end := xrefOffset
 		if index+1 < len(objects) {
@@ -2546,6 +2557,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 		number := object.number
 		referenceStarts[number] = len(references)
 		body := output[start:end]
+		nextContextCheck := 4096
 		// Keep token spans as slices into the PDF buffer. Converting every
 		// token to string copied names and keywords that are never parsed as
 		// numbers, creating avoidable allocations while scanning each object.
@@ -2553,6 +2565,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 		tokenCount := 0
 		var delimiters []byte
 		for index := 0; index < len(body); {
+			if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 			value := body[index]
 			if isWhiteSpace(value) {
 				index++
@@ -2710,6 +2723,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 	pending := make([]int, 1, len(objects))
 	pending[0] = 1
 	for len(pending) > 0 {
+		if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 		object := pending[len(pending)-1]
 		pending = pending[:len(pending)-1]
 		if reachable[object] {
@@ -2726,14 +2740,23 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 	return nil
 }
 func validatePDFWrittenObjects(output []byte, offsets []int) error {
-	objects, err := pdfObjectExtents(offsets, len(output))
-	if err != nil {
-		return err
-	}
-	return validatePDFWrittenObjectsWithExtents(output, offsets, objects)
+	return validatePDFWrittenObjectsContext(nil, output, offsets)
 }
 
+func validatePDFWrittenObjectsContext(ctx context.Context, output []byte, offsets []int) error {
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
+	objects, err := pdfObjectExtents(offsets, len(output)); if err != nil { return err }
+	return validatePDFWrittenObjectsWithExtentsContext(ctx, output, offsets, objects)
+}
+
+
+
 func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects []pdfObjectExtent) error {
+	return validatePDFWrittenObjectsWithExtentsContext(nil, output, offsets, objects)
+}
+
+func validatePDFWrittenObjectsWithExtentsContext(ctx context.Context, output []byte, offsets []int, objects []pdfObjectExtent) error {
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 	if len(offsets) < 4 || len(output) == 0 || len(objects) != len(offsets)-1 {
 		return fmt.Errorf("invalid object table size (offsets=%d output=%d): %w", len(offsets), len(output), ErrInvalidOptions)
 	}
@@ -2742,6 +2765,7 @@ func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects 
 	// that contract before using offsets as slice boundaries, so malformed
 	// precomputed extents fail closed instead of causing a panic.
 	for index, object := range objects {
+		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		if object.number <= 0 || object.number >= len(offsets) ||
 			object.offset <= 0 || object.offset >= len(output) ||
 			offsets[object.number] != object.offset {
@@ -2753,6 +2777,7 @@ func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects 
 	}
 	terminator := []byte("\nendobj\n")
 	for index, object := range objects {
+		if ctx != nil && index&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		end := len(output)
 		if index+1 < len(objects) {
 			end = objects[index+1].offset
@@ -2786,6 +2811,11 @@ func validatePDFWrittenObjectsWithExtents(output []byte, offsets []int, objects 
 	return nil
 }
 func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) error {
+	return validatePDFCrossReferenceContext(nil, output, offsets, xrefOffset)
+}
+
+func validatePDFCrossReferenceContext(ctx context.Context, output []byte, offsets []int, xrefOffset int) error {
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 	if len(offsets) < 4 || xrefOffset < 0 || xrefOffset >= len(output) {
 		return ErrInvalidOptions
 	}
@@ -2810,6 +2840,7 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 		return ErrInvalidOptions
 	}
 	for number := 1; number < len(offsets); number++ {
+		if ctx != nil && number&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		offset := offsets[number]
 		if offset < 0 || int64(offset) > 9999999999 {
 			return ErrInvalidOptions
@@ -3369,10 +3400,10 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	if err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
-	if err := validatePDFWrittenObjectsWithExtents(output.Bytes(), offsets, objectExtents); err != nil {
+	if err := validatePDFWrittenObjectsWithExtentsContext(ctx, output.Bytes(), offsets, objectExtents); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
-	if err := validatePDFObjectReferencesWithExtents(output.Bytes(), offsets, xrefOffset, objectExtents); err != nil {
+	if err := validatePDFObjectReferencesWithExtentsContext(ctx, output.Bytes(), offsets, xrefOffset, objectExtents); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
 	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, resources, xrefOffset, imageObjects); err != nil {
@@ -3383,7 +3414,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
-	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF cross-reference table: %w", err)
 	}
 	return output.Bytes(), nil
@@ -3818,11 +3849,11 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 			}
 		}
 	}
-	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+	if err := validatePDFWrittenObjectsContext(ctx, output.Bytes(), offsets); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
 	xrefOffset := output.Len()
-	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
 	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, pdfPageResources, xrefOffset); err != nil {
@@ -3833,7 +3864,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
-	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF cross-reference table: %w", err)
 	}
 	return output.Bytes(), nil
@@ -5009,11 +5040,11 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	}
 	pageResources.images = images
 	validationResources := []pdfVectorPageResources{pageResources}
-	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+	if err := validatePDFWrittenObjectsContext(ctx, output.Bytes(), offsets); err != nil {
 		return nil, err
 	}
 	xrefOffset := output.Len()
-	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, err
 	}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, validationResources, xrefOffset); err != nil {
@@ -5022,7 +5053,7 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
-	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFCrossReferenceContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, err
 	}
 	return output.Bytes(), nil
