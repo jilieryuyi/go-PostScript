@@ -1213,6 +1213,31 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 			}
 		}
 	}
+	// Also paint the center of each set bitmap cell. At small point sizes a
+	// one-row mark can be thinner than one device pixel, so center sampling
+	// alone may miss it entirely.
+	for row, bits := range markMask {
+		for column := 0; column < 5; column++ {
+			if bits&(1<<uint(4-column)) == 0 {
+				continue
+			}
+			glyphX := (float64(column) + 0.5) / 5 * anchorAdvance
+			normalizedY := (6 - float64(row) + 0.5) / 7
+			glyphY := -markHeight + normalizedY*markHeight
+			if row <= 4 {
+				glyphY += 1000 + markHeight
+			}
+			deviceX := origin.X + matrix.A*glyphX + matrix.C*glyphY
+			deviceY := origin.Y + matrix.B*glyphX + matrix.D*glyphY
+			if !finite(deviceX, deviceY) {
+				return ErrInvalidNumber
+			}
+			pixelX, pixelY := int(math.Floor(deviceX)), int(math.Floor(deviceY))
+			if image.Bounds().In(image.Pt(pixelX, pixelY)) && s.clipContains(float64(pixelX)+0.5, float64(pixelY)+0.5) {
+				image.SetRGBA(pixelX, pixelY, paint)
+			}
+		}
+	}
 	return nil
 }
 
