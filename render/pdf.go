@@ -3845,8 +3845,16 @@ func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
 }
 
 func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool) {
+	digest, hasAlpha, _ := pdfImagePixelsDigestWithColorSpaceContext(nil, pixels, colorSpace)
+	return digest, hasAlpha, nil
+}
+
+func pdfImagePixelsDigestWithColorSpaceContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+	}
 	if !validPDFRGBAPixelBuffer(pixels) {
-		return [32]byte{}, false
+		return [32]byte{}, false, ErrInvalidOptions
 	}
 	bounds := pixels.Bounds()
 	rgbHash := sha256.New()
@@ -3862,6 +3870,9 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 	var alphaRow []byte
 	hasAlpha := false
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+		}
 		rowOffset := pixels.PixOffset(bounds.Min.X, y)
 		for column := 0; column < bounds.Dx(); column++ {
 			offset := rowOffset + column*4
@@ -3882,6 +3893,9 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 					alphaRow[index] = 255
 				}
 				for previousRow := bounds.Min.Y; previousRow < y; previousRow++ {
+					if ctx != nil && (previousRow-bounds.Min.Y)%32 == 0 {
+						if err := ctx.Err(); err != nil { return [32]byte{}, false, err }
+					}
 					_, _ = alphaHash.Write(alphaRow)
 				}
 			}
@@ -4017,6 +4031,13 @@ func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHe
 }
 
 func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scaleY float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
+	return pdfContentOrderedWithImagesForPageAtScaleContext(nil, events, scaleX, scaleY, deviceBounds, pageBounds)
+}
+
+func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, events []paintEvent, scaleX, scaleY float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+	}
 	if !finite(scaleX, scaleY, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 		scaleX <= 0 || scaleY <= 0 {
@@ -4042,6 +4063,9 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 	fontNames := make(map[string]string)
 	imageNamesByDigest := make(map[[32]byte]string)
 	for _, event := range events {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return nil, nil, nil, err }
+		}
 		if event.image != nil {
 			operation := *event.image
 			if !validPDFRGBAPixelBuffer(operation.Pixels) ||
@@ -4060,7 +4084,8 @@ func pdfContentOrderedWithImagesForPageAtScale(events []paintEvent, scaleX, scal
 			if colorSpace != graphics.ImageColorSpaceGray {
 				colorSpace = graphics.ImageColorSpaceRGB
 			}
-			digest, hasTransparency := pdfImagePixelsDigestWithColorSpace(operation.Pixels, colorSpace)
+			digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, operation.Pixels, colorSpace)
+			if digestErr != nil { return nil, nil, nil, digestErr }
 			name := imageNamesByDigest[digest]
 			if name == "" {
 				var rgb, gray []byte
