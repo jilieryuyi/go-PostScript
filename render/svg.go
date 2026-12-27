@@ -425,7 +425,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 			}
 			clipID := ""
 			for clipIndex, clip := range operation.ClipPaths {
-				clipData, err := svgPathData(clip.Path)
+				clipData, err := svgPathDataContext(svgWriterContext(output), clip.Path)
 				if err != nil {
 					return err
 				}
@@ -493,6 +493,11 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 // coordinate convention. The SVG path element is flipped back into device space
 // by the transform applied at the call site.
 func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, error) {
+	return svgImageClipPathDataContext(nil, subpaths, height)
+}
+
+func svgImageClipPathDataContext(ctx context.Context, subpaths []graphics.Subpath, height float64) (string, error) {
+    if ctx != nil { if err := ctx.Err(); err != nil { return "", err } }
     if !finite(height) || height <= 0 {
         return "", ErrInvalidOptions
     }
@@ -510,7 +515,7 @@ func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, 
             flipped[i].Segments[j].End.Y = height - flipped[i].Segments[j].End.Y
         }
     }
-    return svgPathData(flipped)
+    return svgPathDataContext(ctx, flipped)
 }
 
 
@@ -534,7 +539,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 	var err error
 	fillPathData := ""
 	if operation.Fill {
-		fillPathData, err = svgPathData(operation.Path)
+		fillPathData, err = svgPathDataContext(svgWriterContext(output), operation.Path)
 		if err != nil { return err }
 	}
 	strokePath := operation.Path
@@ -566,7 +571,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 	}
 	strokePathData := ""
 	if operation.Stroke {
-		strokePathData, err = svgPathData(strokePath)
+		strokePathData, err = svgPathDataContext(svgWriterContext(output), strokePath)
 		if err != nil { return err }
 	}
 	if fillPathData == "" && strokePathData == "" { return nil }
@@ -574,7 +579,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 	emitClips := func(clips []graphics.ClipRegion, suffix string) (string, error) {
 		clipID := ""
 		for clipIndex, clip := range clips {
-			clipData, clipErr := svgPathData(clip.Path)
+			clipData, clipErr := svgPathDataContext(svgWriterContext(output), clip.Path)
 			if clipErr != nil { return "", clipErr }
 			rule, ruleErr := svgClipRule(clip.Rule)
 			if ruleErr != nil { return "", ruleErr }
@@ -718,6 +723,25 @@ func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
 }
 
 func svgPathData(subpaths []graphics.Subpath) (string, error) {
+	return svgPathDataContext(nil, subpaths)
+}
+
+// svgPathDataContext serializes native SVG path commands while periodically
+// observing cancellation during both capacity estimation and coordinate output.
+func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (string, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+	}
+	iterations := 0
+	checkContext := func() error {
+		iterations++
+		if ctx != nil && iterations%256 == 0 {
+			return ctx.Err()
+		}
+		return nil
+	}
 	// Most paths are substantially smaller than the final SVG document. A
 	// bounded estimate avoids repeated growth for ordinary paths without
 	// reserving unbounded memory for unusually large inputs.
@@ -732,6 +756,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 		return true
 	}
 	for _, subpath := range subpaths {
+		if err := checkContext(); err != nil { return "", err }
 		if len(subpath.Points) == 0 {
 			continue
 		}
@@ -743,6 +768,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 		}
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
+				if err := checkContext(); err != nil { return "", err }
 				estimate := 32
 				if segment.Command == graphics.PathSegmentCubic {
 					estimate = 112
@@ -769,6 +795,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 	}
 	path := make([]byte, 0, initialCapacity)
 	for _, subpath := range subpaths {
+		if err := checkContext(); err != nil { return "", err }
 		if len(subpath.Points) == 0 {
 			continue
 		}
@@ -785,6 +812,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 		path = appendSVGPathFloat(path, subpath.Points[0].Y)
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
+				if err := checkContext(); err != nil { return "", err }
 				switch segment.Command {
 				case graphics.PathSegmentLine:
 					if !finite(segment.End.X, segment.End.Y) {
@@ -813,6 +841,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 			}
 		} else {
 			for _, point := range subpath.Points[1:] {
+				if err := checkContext(); err != nil { return "", err }
 				if !finite(point.X, point.Y) {
 					return "", ErrInvalidOptions
 				}
@@ -823,6 +852,7 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 			path = append(path, " Z"...)
 		}
 	}
+	if ctx != nil { if err := ctx.Err(); err != nil { return "", err } }
 	return string(path), nil
 }
 
@@ -836,6 +866,17 @@ func svgPaintColor(value color.RGBA) (string, float64) {
 func svgColor(value color.RGBA) string {
 	color, _ := svgPaintColor(value)
 	return color
+}
+
+func svgWriterContext(writer io.Writer) context.Context {
+	switch value := writer.(type) {
+	case svgContextWriter:
+		return value.ctx
+	case *svgOutputWriter:
+		return svgWriterContext(value.writer)
+	default:
+		return nil
+	}
 }
 
 type svgOutputWriter struct {
