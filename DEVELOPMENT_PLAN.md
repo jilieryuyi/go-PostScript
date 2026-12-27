@@ -1,3 +1,11 @@
+## Increment 5042 — round PDF vector-image unpremultiplication to nearest 8-bit sample
+
+- [x] Fix the direct RGBA-buffer conversion so exact half-way channel values round to nearest instead of being biased down by truncating a 16-bit intermediate.
+- [x] Keep the zero-alpha and opaque fast paths, stride-aware subimage access, and bounded row-wise encoding unchanged.
+- [x] Add table-driven coverage for zero alpha, opaque pixels, half-way rounding, fractional rounding, and small alpha values; retain the end-to-end non-zero-origin subimage regression.
+- [ ] Run gofmt, focused PDF vector-image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** GitHub source editing does not execute Go tests; validation must be confirmed against this exact main revision.
+
 ## Increment 5041 — reuse raster PDF image and soft-mask digests
 
 - [x] Expose the alpha-plane digest produced during the existing row-wise image fingerprint pass through an internal combined-digest helper.
