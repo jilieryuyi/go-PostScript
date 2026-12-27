@@ -10841,3 +10841,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - This validates the parent revision including Increment 4961; it is explicitly attributed to the user's local run.
 - Reviewed existing SVG text positioning and PDF ToUnicode regression coverage to avoid duplicating tests for ligatures, spacing operators, transformed text matrices, and multi-scalar extraction.
 - Selected missing font-resource/metrics behavior as the next compatibility task. No implementation or test result for that next task is claimed in this increment.
+
+## 2026-12-27 — Increment 4963: unknown font metrics are explicit and atomic
+
+- Added regression coverage proving unsupported font metrics fail atomically for `show`, `ashow`, and `widthshow`: no text cursor movement, no partial text operation, and no raster pixel changes.
+- Added EPS integration tests for SVG and PDF that require the explicit `graphics.ErrUnsupportedFontMetrics` diagnostic and prohibit partial output when Symbol metrics are unavailable.
+- This increment intentionally preserves the current safe failure policy rather than guessing font widths, substituting a different font, or claiming source-font embedding.
+- gofmt and Go tests for this exact increment remain pending.
