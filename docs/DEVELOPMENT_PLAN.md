@@ -13563,3 +13563,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: COMPLETE-REPERTOIRE REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The reported full-suite pass applies to the parent revision; this GitHub editing environment has no local Go runtime, so the new test has not been executed here.
 - **Rationale:** Earlier tests sampled representative Dingbats and checked that every built-in encoding entry had a Unicode mapping, but did not send the entire encoded repertoire through both vector backends. This regression checks the end-to-end contract for every defined code and guards against future mapping or serialization gaps.
 - **Next priority:** After the full repertoire test is run, address raster-backend Dingbats rendering as a documented conversion-fidelity gap; do not silently paint unknown Dingbats as question marks. Evaluate a real glyph-rasterization path rather than expanding arbitrary hand-written placeholder masks.
+
+
+## Increment 4971 — cover the complete ZapfDingbats raster/vector boundary (2026-12-28)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the parent `main` revision.
+- [x] Add a graphics-state regression that enumerates every defined code in the built-in ZapfDingbats encoding.
+- [x] Verify every enumerated glyph retains its font-specific Unicode mapping and original source byte in an individual vector text operation.
+- [x] Verify the final text position matches the complete run's AFM-derived `StringWidth` result.
+- [x] Verify the compact raster backend does not substitute a generic question-mark bitmap for any Dingbats glyph.
+- [ ] Run `gofmt`, the focused graphics regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: COMPLETE-REPERTOIRE RASTER/VECTOR CONTRACT REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.** The user's passing test report predates this change; this GitHub editing environment does not provide a local Go runtime.
+- **Rationale:** The existing single-glyph checks establish the intentional AFM-only behavior for representative Zapf glyphs. This test extends the invariant to the entire built-in encoding, catching accidental fallback painting, lost glyph identity, or accumulated advance drift.
+- **Rasterization decision:** Do not fabricate Dingbats from generic Unicode question-mark bitmaps or add hand-drawn approximations as if they were the source font. The compact 5x7 backend currently lacks the ZapfDingbats outlines; faithful raster support needs an actual glyph-outline source and a bounded rasterization integration. Keep vector/PDF text and AFM metrics intact until that path is implemented.
+- **Next priority:** Investigate a real, license-compatible outline source for the built-in ZapfDingbats face and the smallest deterministic integration that can rasterize its glyphs without introducing platform-dependent system-font lookup. If no suitable source is available in-repository, continue with another independently verifiable conversion-fidelity issue rather than faking glyph artwork.
