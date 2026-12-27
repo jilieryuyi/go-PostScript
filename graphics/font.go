@@ -231,6 +231,21 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
 		return glyphName[0], true
 	}
+	// The compact raster backend cannot reproduce typographic punctuation
+	// faithfully, but these common glyphs have useful ASCII approximations.
+	// Their original names remain intact for SVG/PDF vector and text output.
+	switch glyphName {
+	case "endash", "emdash", "minus":
+		return '-', true
+	case "quoteleft", "quoteright", "quotesinglbase":
+		return '\'', true
+	case "quotedblleft", "quotedblright", "quotedblbase":
+		return '"', true
+	case "bullet":
+		return '*', true
+	case "ellipsis":
+		return '.', true
+	}
 	// Accented Latin glyphs use their base-letter bitmap; drawTextRun adds a
 	// compact accent mark so they do not collapse to the generic '?' glyph.
 	if code, ok := latinAccentMetricCodes[glyphName]; ok && rasterAccentMask(glyphName) != ([7]byte{}) {
