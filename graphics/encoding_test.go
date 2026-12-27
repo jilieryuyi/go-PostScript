@@ -231,3 +231,21 @@ func TestGlyphNameUnicodeSequenceSupportsFullScalarNames(t *testing.T) {
 		}
 	}
 }
+
+
+func TestGlyphNameUnicodeSequenceRejectsSuffixBeforeCompositeSeparator(t *testing.T) {
+	for _, name := range []string{"f.alt_i", "A.swash_B", "f._i", "A."} {
+		if got, ok := GlyphNameUnicodeSequence(name); ok {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, unexpectedly accepted malformed suffix placement", name, string(got))
+		}
+	}
+	for name, want := range map[string]string{
+		"f_i.alt": "fi",
+		"A_B.swash": "AB",
+	} {
+		got, ok := GlyphNameUnicodeSequence(name)
+		if !ok || string(got) != want {
+			t.Errorf("GlyphNameUnicodeSequence(%q) = %q, %v; want %q", name, string(got), ok, want)
+		}
+	}
+}
