@@ -512,6 +512,9 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 		return start, nil
 	}
 
+	invalid := func(message string, index int) (int, error) {
+		return index, fmt.Errorf("%s: %w", message, ErrInvalidOptions)
+	}
 	stack := []byte{root}
 	index := start + 1
 	if root == '<' {
@@ -545,7 +548,14 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 					}
 				}
 				if content[index] == '\\' {
-					index += 2
+					if index+1 >= len(content) {
+						return invalid("dangling literal-string escape in composite", index)
+					}
+					if content[index+1] == '\r' && index+2 < len(content) && content[index+2] == '\n' {
+						index += 3
+					} else {
+						index += 2
+					}
 					continue
 				}
 				if content[index] == '(' {
@@ -555,43 +565,60 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 				}
 				index++
 			}
+			if stringDepth != 0 {
+				return invalid("unterminated literal string in composite", index)
+			}
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
 				stack = append(stack, '<')
 				index += 2
-			} else {
-				index++
-				for index < len(content) && content[index] != '>' {
-					if index&4095 == 0 && ctx != nil {
-						if err := ctx.Err(); err != nil {
-							return index, err
-						}
+				continue
+			}
+			index++
+			closed := false
+			for index < len(content) {
+				if index&4095 == 0 && ctx != nil {
+					if err := ctx.Err(); err != nil {
+						return index, err
 					}
-					index++
 				}
-				if index < len(content) {
+				value := content[index]
+				if value == '>' {
 					index++
+					closed = true
+					break
 				}
+				if value == '<' ||
+					(value < '0' || value > '9') &&
+						(value < 'A' || value > 'F') &&
+						(value < 'a' || value > 'f') &&
+						value != 0 && value != '\t' && value != '\n' &&
+						value != '\f' && value != '\r' && value != ' ' {
+					return invalid("invalid hexadecimal string in composite", index)
+				}
+				index++
+			}
+			if !closed {
+				return invalid("unterminated hexadecimal string in composite", index)
 			}
 		case '>':
-			if index+1 < len(content) && content[index+1] == '>' {
-				if len(stack) == 0 || stack[len(stack)-1] != '<' {
-					return len(content), nil
-				}
-				stack = stack[:len(stack)-1]
-				index += 2
-				if len(stack) == 0 {
-					return index, nil
-				}
-			} else {
-				index++
+			if index+1 >= len(content) || content[index+1] != '>' {
+				return invalid("unmatched dictionary closer in composite", index)
+			}
+			if len(stack) == 0 || stack[len(stack)-1] != '<' {
+				return invalid("mismatched dictionary closer in composite", index)
+			}
+			stack = stack[:len(stack)-1]
+			index += 2
+			if len(stack) == 0 {
+				return index, nil
 			}
 		case '[':
 			stack = append(stack, '[')
 			index++
 		case ']':
 			if len(stack) == 0 || stack[len(stack)-1] != '[' {
-				return len(content), nil
+				return invalid("mismatched array closer in composite", index)
 			}
 			stack = stack[:len(stack)-1]
 			index++
@@ -602,7 +629,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			index++
 		}
 	}
-	return len(content), nil
+	return invalid("unterminated composite operand", index)
 }
 
 func skipPDFContentComposite(content []byte, start int) int {
