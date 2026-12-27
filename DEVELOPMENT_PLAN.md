@@ -32683,3 +32683,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run `gofmt -w render/render_test.go`, the focused PDF Flate/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go tooling; no test, formatting, or vet pass is claimed.
 - **Rationale:** Increment 4849 changed Flate cancellation propagation. This test exercises cancellation after the zlib stream has been opened and inflation has started, rather than only testing an already-cancelled context or cancellation during later payload comparison.
+
+## Increment 4851 — cancellation-aware PDF image resource validation
+
+- [x] Add a context-aware PDF image resource validator while preserving the existing context-free validation entry point.
+- [x] Propagate the render context through multi-page vector PDF resource preparation.
+- [x] Check cancellation periodically during large resource lists and before empty-list completion.
+- [x] Add deterministic cancellation regressions for both traversal and initial validation.
+- [ ] Run gofmt, focused PDF image validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** GitHub file editing does not provide a Go runtime; formatting and test execution are not claimed.
+- **Rationale:** PDF resource preparation already observes cancellation between pages, but a page containing a very large image-resource list could spend time validating dimensions, names, and sample lengths without checking the caller context.
