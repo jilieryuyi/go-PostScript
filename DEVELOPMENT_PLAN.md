@@ -1,3 +1,13 @@
+## Increment 4969 — vectorize zero-advance combining glyphs in charpath
+
+- [x] Extend `graphics.State.CharPath` to recognize Unicode Mark-category glyph sequences with supported compact combining masks.
+- [x] Append transformed closed cell contours outside the base em box, anchored to the preceding advancing glyph or the first following glyph for a leading mark.
+- [x] Preserve the zero-advance text-position contract and all-or-nothing path mutation on errors.
+- [x] Add graphics regressions for both trailing and leading acute marks, checking added contours, above-em placement, and unchanged final text position.
+- [ ] Run focused graphics/VM tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** Uses the existing compact 5x7 mark repertoire; it does not claim native font outline fidelity or general Unicode mark coverage.
+
 ## Increment 4951 — rasterize additional combining marks on precomposed Latin bases
 
 - [x] Add focused raster-presentation coverage for decomposed glyph names whose first scalar is already a precomposed Latin character and whose tail contains another combining mark.

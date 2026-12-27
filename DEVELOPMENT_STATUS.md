@@ -1,3 +1,10 @@
+## Increment 4969 — charpath combining-mark contours
+
+- `State.CharPath` now accepts supported standalone Unicode combining glyphs with zero AFM advance and appends compact vector-cell contours above/below the base em box.
+- Trailing marks anchor to the preceding advancing glyph; leading marks anchor to the first following advancing glyph. Mark contours do not advance the text cursor.
+- Unsupported or non-Mark zero-width glyphs still return `ErrUnsupportedGlyphOutline`; path and text state are committed only after successful processing.
+- Added table-driven coverage for trailing and leading acute marks. Exact-revision tests and vet remain pending.
+
 ## Increment 4951 — additional marks on precomposed Latin bases
 
 - Added a table-driven graphics regression for U+00C1 + U+0308 and U+00E9 + U+0327 represented by decomposed glyph names.

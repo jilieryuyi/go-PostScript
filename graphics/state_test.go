@@ -7560,3 +7560,69 @@ func TestRasterPrecomposedLatinBaseRetainsAdditionalCombiningMark(t *testing.T) 
 		})
 	}
 }
+
+
+func TestCharPathSupportsZeroAdvanceCombiningMarks(t *testing.T) {
+	render := func(t *testing.T, text string) ([]Subpath, Point) {
+		t.Helper()
+		surface, err := raster.NewSurface(96, 48)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := NewState(surface)
+		if err != nil {
+			t.Fatal(err)
+		}
+		font, err := NewFont("Helvetica", Matrix{A: 0.01, D: -0.01})
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoding := font.Encoding
+		encoding['X'] = "uni0301"
+		if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.MoveTo(8, 32); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.CharPath([]byte(text), false); err != nil {
+			t.Fatalf("CharPath(%q): %v", text, err)
+		}
+		position, err := state.TextPosition()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return state.Path(), position
+	}
+
+	controlPath, controlPosition := render(t, "AB")
+	for _, tc := range []struct {
+		name string
+		text string
+	}{
+		{name: "mark after base", text: "AXB"},
+		{name: "leading mark", text: "XAB"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path, position := render(t, tc.text)
+			if len(path) <= len(controlPath) {
+				t.Fatalf("CharPath(%q) added no combining-mark contours: got %d subpaths, control %d", tc.text, len(path), len(controlPath))
+			}
+			if math.Abs(position.X-controlPosition.X) > 1e-9 || math.Abs(position.Y-controlPosition.Y) > 1e-9 {
+				t.Fatalf("CharPath(%q) position = %+v; want plain AB position %+v", tc.text, position, controlPosition)
+			}
+			foundAboveEm := false
+			for _, subpath := range path[len(controlPath):] {
+				for _, point := range subpath.Points {
+					if point.Y < 18 {
+						foundAboveEm = true
+						break
+					}
+				}
+			}
+			if !foundAboveEm {
+				t.Fatalf("CharPath(%q) did not place acute-mark contours above the base em box", tc.text)
+			}
+		})
+	}
+}

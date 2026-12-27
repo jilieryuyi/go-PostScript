@@ -18907,3 +18907,12 @@ The initial inventory note overstated the object package production-file count. 
 - No production behavior was changed; this increment locks down the existing raster composition contract before further font-rendering changes.
 - **Validation:** not executed in this GitHub editing environment. The user's previously reported full-suite pass predates this test addition.
 
+
+
+## 2026-12-28 — Increment 4969: combining-mark support in charpath
+
+- Identified that `State.CharPath` rejected every zero-advance glyph before consulting its Unicode sequence, even though `State.Show` already supports a bounded set of standalone combining-mark masks.
+- Added vector cell contours for supported Mark-category sequences, extending the contours outside the base em box to match the existing raster mark geometry. Trailing marks use the preceding glyph's origin/advance; leading marks use the first following advancing glyph.
+- Kept mark advance at zero and retained transactional path updates: all contours are staged until the entire string succeeds.
+- Added graphics regressions for `A + U+0301 + B` and `U+0301 + A + B`, checking additional contours, above-em placement, and final text-position parity with `AB`.
+- Exact-revision gofmt, focused/full tests, and vet have not been executed in this GitHub editing session.
