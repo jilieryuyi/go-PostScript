@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4800: correct out-of-order PDF object fixture
+
+- User reported one remaining full-suite failure: the out-of-order written-object test passed offset zero to the strict complete-PDF extent helper.
+- Confirmed `pdfObjectExtents` intentionally rejects zero offsets; this is correct for complete serialized PDFs because the PDF header must precede indirect objects.
+- Corrected the fixture by adding a `%PDF-1.7` header while retaining the deliberately out-of-order physical object sequence and both validator assertions.
+- No production validation rule was relaxed.
+- Validation is pending; this GitHub-only session did not execute Go tests or `go vet`.
+
 ## 2026-12-27 — Increment 4661: affine closed-dash seam clipping
 
 - Added an EPS integration regression for a closed rectangular contour with a dash phase that leaves the seam inside an on-run, combined with an affine shear and a clip.
