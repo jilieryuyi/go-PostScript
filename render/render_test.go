@@ -29969,6 +29969,71 @@ dup 67 /uni0301 put pop
 }
 
 
+// TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF checks that
+// several canonical combining marks retain zero advance and survive vector conversion.
+func TestRenderZeroAdvanceUnicodeCombiningMarksAcrossSVGAndPDF(t *testing.T) {
+	tests := []struct {
+		name string
+		glyph string
+		unicode string
+	}{
+		{name: "diaeresis", glyph: "uni0308", unicode: "0308"},
+		{name: "cedilla", glyph: "uni0327", unicode: "0327"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 80 30\n"+
+				"/Helvetica findfont dup /Encoding get dup 67 /%s put pop\n"+
+				"12 scalefont setfont 5 15 moveto (ACB) show\n%%%%EOF\n", test.glyph))
+
+			var svg bytes.Buffer
+			if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s combining mark: %v", test.name, err)
+			}
+			var document struct {
+				Group struct {
+					Text []struct {
+						Transform string `xml:\"transform,attr\"`
+						Content string `xml:\",chardata\"`
+					} `xml:\"text\"`
+				} `xml:\"g\"`
+			}
+			if err := xml.Unmarshal(svg.Bytes(), &document); err != nil {
+				t.Fatalf("decode %s SVG: %v", test.name, err)
+			}
+			if len(document.Group.Text) != 3 {
+				t.Fatalf("SVG text operations = %d; want A, mark, B: %s", len(document.Group.Text), svg.String())
+			}
+			wantText := []string{"A", string([]rune{rune(0x0308)}), "B"}
+			for i, want := range wantText {
+				if document.Group.Text[i].Content != want {
+					t.Errorf("SVG text operation %d = %q; want %q", i, document.Group.Text[i].Content, want)
+				}
+			}
+			for i, wantOrigin := range []string{" 5.000000000 15.000000000)", " 13.004000000 15.000000000)", " 13.004000000 15.000000000)"} {
+				if !strings.Contains(document.Group.Text[i].Transform, wantOrigin) {
+					t.Errorf("SVG %s operation %d transform = %q; want origin containing %q", test.name, i, document.Group.Text[i].Transform, wantOrigin)
+				}
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s combining mark: %v", test.name, err)
+			}
+			for _, expected := range []string{
+				fmt.Sprintf("/Differences [ 67 /%s ]", test.glyph),
+				fmt.Sprintf("<43> <%s>", test.unicode),
+				"5.000000 15.000000 Tm",
+				"13.004000 15.000000 Tm",
+			} {
+				if !strings.Contains(pdf.String(), expected) {
+					t.Errorf("PDF %s output is missing %q", test.name, expected)
+				}
+			}
+		})
+	}
+}
 func TestRenderZeroAdvanceUnicodeGlyphSpacingOperators(t *testing.T) {
 	tests := []struct {
 		name string
