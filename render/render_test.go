@@ -30566,3 +30566,54 @@ func TestNonDingbatsFontDoesNotUseZapfDingbatsUnicodeNames(t *testing.T) {
 		t.Errorf("custom Helvetica base font was not preserved: %s", pdf.String())
 	}
 }
+
+// TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators verifies
+// that all supported text-spacing operators preserve custom glyph encodings.
+// PDF can retain the source byte/name without fabricating Unicode extraction;
+// SVG must reject the same glyph because it cannot emit truthful text.
+func TestRenderBackendsPreserveUnknownGlyphsAcrossSpacingOperators(t *testing.T) {
+	tests := []struct {
+		name      string
+		show      string
+	}{
+		{name: "ashow", show: "1 0 (ABC) ashow"},
+		{name: "widthshow", show: "1 0 66 (ABC) widthshow"},
+		{name: "xshow", show: "(ABC) [1 2 3] xshow"},
+		{name: "yshow", show: "(ABC) [1 2 3] yshow"},
+		{name: "xyshow", show: "(ABC) [1 0 2 0 3 0] xyshow"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 40\n" +
+				"/Helvetica findfont dup /Encoding get dup 66 /notARealGlyph put pop " +
+				"12 scalefont setfont 5 20 moveto " + test.show + "\n%%EOF\n")
+
+			var pdfOutput bytes.Buffer
+			info, err := RenderPDF(source, &pdfOutput, Options{})
+			if err != nil {
+				t.Fatalf("RenderPDF %s with unknown encoded glyph: %v", test.name, err)
+			}
+			if info.Pages != 1 {
+				t.Fatalf("PDF page count = %d; want 1", info.Pages)
+			}
+			pdf := pdfOutput.String()
+			if !strings.Contains(pdf, "/Differences [ 66 /notARealGlyph ]") {
+				t.Fatalf("PDF %s lost the custom glyph name: %s", test.name, pdf)
+			}
+			if !strings.Contains(pdf, "<42> Tj") {
+				t.Fatalf("PDF %s did not preserve source byte 0x42: %s", test.name, pdf)
+			}
+			if strings.Contains(pdf, "<42> <0000>") || strings.Contains(pdf, "<42> <0042>") || strings.Contains(pdf, "begincmap") {
+				t.Fatalf("PDF %s fabricated Unicode extraction data for unknown glyph: %s", test.name, pdf)
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); !errors.Is(err, ErrUnsupportedGlyph) {
+				t.Fatalf("RenderSVG %s error = %v; want ErrUnsupportedGlyph", test.name, err)
+			} else if !strings.Contains(err.Error(), "Helvetica") || !strings.Contains(err.Error(), "notARealGlyph") {
+				t.Fatalf("RenderSVG %s error lacks font/glyph context: %v", test.name, err)
+			}
+		})
+	}
+}
