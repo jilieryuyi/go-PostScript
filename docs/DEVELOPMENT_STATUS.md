@@ -11877,3 +11877,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - No source-font program or AFM data is bundled by this change; it deliberately does not fabricate widths or Unicode.
 - Exact-revision test execution remains pending.
 - **Status: TEST COVERAGE ADDED / VALIDATION PENDING.**
+
+## Increment 4964 — symbolic Core 14 font metrics (2026-12-27)
+
+- Added dedicated Symbol and ZapfDingbats encoding vectors and face-specific AFM glyph advances.
+- Both symbolic fonts now resolve as their actual PDF Core 14 base font names; they are not substituted with Helvetica or Times metrics.
+- Added regressions for Symbol byte 65 / Alpha (722 units) and ZapfDingbats byte 33 / a1 (974 units), including graphics text positioning.
+- Changed the unknown-font backend regression to use an actually unsupported font resource name.
+- Exact-revision test execution remains pending.
+- **Status: IMPLEMENTATION COMMITTED / VALIDATION PENDING.**
