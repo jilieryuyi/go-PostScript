@@ -13485,3 +13485,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add EPS integration regressions asserting SVG and PDF backends both return the explicit unsupported-metrics error for Symbol text rather than silently substituting a Core 14 font or inventing advances.
 - [ ] Run gofmt, focused graphics/render tests, and `go test ./... -json -timeout=300s` against this increment.
 - **Status: REGRESSION COVERAGE ADDED / VALIDATION PENDING.** The user's previous all-pass report applies to the parent revision, not these new tests.
+
+## Increment 4964 — Symbol and ZapfDingbats Core 14 metrics (2026-12-27)
+
+- [x] Add the Symbol and ZapfDingbats built-in byte encodings from their AFM character-code/name entries.
+- [x] Add face-specific AFM advance tables and include both fonts in Core14BaseFont resolution.
+- [x] Add graphics tests for byte-to-glyph-name resolution and exact AFM advances, including text-cursor movement.
+- [x] Update the unknown-font regression to use a genuinely unsupported font name rather than Symbol, which is now supported.
+- [ ] Run gofmt, focused graphics/render tests, and the full Go test suite on this increment.
+- **Status: IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED / VALIDATION PENDING.** The user's reported all-pass result applies to the parent revision.
