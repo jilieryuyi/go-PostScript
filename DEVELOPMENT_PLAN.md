@@ -1,3 +1,11 @@
+## Increment 5011 — reduce transient allocations in PDF font sharing keys
+
+- [x] Replace per-field `strconv.Itoa` plus `strings.Builder.WriteString` calls with direct `strconv.AppendInt` length-prefix writes into one byte buffer.
+- [x] Preserve the length-delimited key format, BaseFont identity, omitted/explicit StandardEncoding equivalence, and full 256-name distinction for custom encoding vectors.
+- [x] Keep the trailing conversion to an immutable string so map keys remain stable after construction.
+- [ ] Run gofmt, focused multi-page font-sharing and encoding-isolation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FONT RESOURCE KEY ALLOCATION OPTIMIZATION COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5010 before this change.
+
 ## Increment 5010 — eliminate sorting and heap allocation in PDF ToUnicode code ordering
 
 - [x] Replace the temporary `[]int` collection plus `sort.Ints` with an ascending scan of the complete 256-value PostScript source-byte domain.
