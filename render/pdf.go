@@ -4469,10 +4469,6 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 					})
 				}
 			}
-			fontObjects[fontObject] = pdfSerializedFont{
-				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
-				ToUnicode: toUnicodePayload, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
-			}
 			var toUnicodePayload *pdfToUnicodePayload
 			if font.ToUnicodeObjectNumber != 0 {
 				var payloadErr error
@@ -4480,6 +4476,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, pages []pdfV
 				if payloadErr != nil {
 					return nil, fmt.Errorf("render: index PDF ToUnicode payload: %w", payloadErr)
 				}
+			}
+			fontObjects[fontObject] = pdfSerializedFont{
+				BaseFont: font.BaseFont, Encoding: font.Encoding, EncodingSet: font.EncodingSet,
+				ToUnicode: toUnicodePayload, ToUnicodeObjectNumber: font.ToUnicodeObjectNumber,
 			}
 			fontRef := pdfFontReference{
 				name: name, baseFont: font.BaseFont, encoding: font.Encoding, encodingSet: font.EncodingSet,
