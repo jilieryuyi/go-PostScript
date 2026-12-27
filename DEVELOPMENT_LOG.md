@@ -19236,3 +19236,15 @@ The initial inventory note overstated the object package production-file count. 
 
 - The project owner reported that `render/pdf.go` failed to compile because two object-write tracking maps still used the pre-refactor identifiers `resourceObjects` and `sharedSoftMasks` as capacity hints.
 - Changed the capacity hints to the active candidate-bucket maps `resourceIndexesByDigest` and `sharedSoftMaskIndexes`. No resource sharing or object serialization logic was changed. Exact-revision validation is pending.
+
+
+## Validation confirmation — Increments 5098 and 5099
+
+- The project owner reports `go test ./... -json -timeout=300s` passing after synchronizing the test workspace with the corrected main revision. This validates the premultiplied-alpha fixture correction from 5098 and the raster PDF object-map capacity compile fix from 5099. These increments are marked complete based on the owner-reported run.
+
+## Increment 5100 — canonical raster PDF validation payloads
+
+- Replaced per-page expanded validation sample allocations with one canonical `pdfImageResource` payload per unique image object. Page-local `pdfImageReference` entries preserve their own resource names while the existing validator resolves payloads by object number.
+- Reused alpha sample backing arrays for different image objects that share one soft-mask object, reducing retained duplicate sample memory while preserving exact validation.
+- Added a regression that uses different RGB images with identical alpha and verifies two color streams share one DeviceGray soft-mask stream.
+- Implementation and regression commits are on main; exact-revision full-suite validation remains pending. No local Go test execution was performed through the GitHub editing connection.
