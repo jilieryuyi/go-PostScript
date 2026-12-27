@@ -11627,7 +11627,7 @@ func TestPDFContentTokensRejectMalformedNestedCompositeStrings(t *testing.T) {
 }
 
 func TestPDFContentTokensSkipInlineImageData(t *testing.T) {
-	content := "q BI /W 1 /H 1 /BPC 8 /CS /G /F /Fl ID\r\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
+	content := "q BI /Foo /Bar ID\r\n/Hidden Do /F0 12 Tf /GS000 gs EI Q /Im1 Do"
 	want := []string{"q", "Q", "/Im1", "Do"}
 	got, err := pdfContentTokensContext(context.Background(), []byte(content))
 	if err != nil {
