@@ -1,3 +1,9 @@
+## Increment 5056
+
+- Both `writeCompressedPDFStreamObjectContext` and `writeCompressedPDFStreamObjectFromWriterContext` now check `ctx.Err()` after zlib `Close` succeeds and before patching the stream length or emitting `endstream` / `endobj`. This closes the race where the destination cancels the context after accepting the final Adler-32 checksum write.
+- Added checksum-aware regression coverage for both the byte-slice and streaming-callback paths.
+- **Validation:** user reported `go test ./... -json -timeout=300s` passing on parent HEAD `330378541cd838661964dc1e1e424b30ab8ad3a1`, verifying Increment 5055. Increment 5056 has not been executed in a Go environment.
+
 ## Increment 5055
 
 - Wrapped the destination of `zlib.NewWriter` in `pdfContextWriter` in `writeCompressedPDFStreamObjectContext`. Previously the sample input was context-checked, but compressed bytes emitted by zlib could write directly to the PDF output without checking cancellation between output chunks or during close-time flushes.
