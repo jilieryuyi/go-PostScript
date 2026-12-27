@@ -1,3 +1,10 @@
+## Increment 5122 — nested gsave/grestore restoration (2026-12-28)
+
+- Added a three-level nested EPS graphics-state regression with distinct inner, outer, and base fill colors.
+- PNG sample pixels verify LIFO restoration; SVG and PDF outputs verify each nested paint operation is retained.
+- **Validation:** user reports the preceding full suite passed. The newly added test and full suite have not been run against this exact commit in this environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5121 — gsave/grestore stroke-style restoration (2026-12-28)
 
 - Added an end-to-end EPS regression that mutates line width, line cap, line join, miter limit, dash pattern, and dash phase inside a saved graphics state, then strokes after restoration.
