@@ -10833,3 +10833,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added Unicode mappings for twelve Adobe glyph names covering negated less/greater comparisons, much-less/much-greater, precedes/succeeds relations and their curly/similar variants, plus negated precedes/succeeds.
 - Added unit coverage for scalar and sequence decoding and an EPS integration regression asserting SVG text plus PDF Encoding Differences and UTF-16BE ToUnicode mappings.
 - Exact-revision gofmt, focused tests, full Go suite, and vet remain pending; no local Go toolchain is available through the GitHub editing connection.
+
+
+## 2026-12-27 — Increment 4962: full-suite validation recorded
+
+- Recorded the user's report that `go test ./... -json -timeout=300s` passes on `main` HEAD `86333275cc8c07c6e20e4e1e0a2325c9437f39a8`.
+- This validates the parent revision including Increment 4961; it is explicitly attributed to the user's local run.
+- Reviewed existing SVG text positioning and PDF ToUnicode regression coverage to avoid duplicating tests for ligatures, spacing operators, transformed text matrices, and multi-scalar extraction.
+- Selected missing font-resource/metrics behavior as the next compatibility task. No implementation or test result for that next task is claimed in this increment.
