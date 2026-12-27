@@ -12219,8 +12219,23 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("stream dictionary with an empty key after /Length error = %v; want ErrInvalidOptions", err)
 	}
 
-	malformedStreamDictionaryKey := mutateSameLength("7 /ABCD >>\nstream", "7 /#GCD >>\nstream")
-	if err := validatePDFResourceObjectTypes(malformedStreamDictionaryKey, objectOffsets, resources, len(malformedStreamDictionaryKey)); !errors.Is(err, ErrInvalidOptions) {
+	streamDictionaryWithNextKey := bytes.Replace(output.Bytes(), []byte("/Length 7 >>"), []byte("/Length 7 /ABCD true >>"), 1)
+	if bytes.Equal(streamDictionaryWithNextKey, output.Bytes()) {
+		t.Fatal("stream dictionary next-key fixture did not apply")
+	}
+	streamDictionaryOffsets := append([]int(nil), objectOffsets...)
+	streamDictionaryDelta := len(streamDictionaryWithNextKey) - output.Len()
+	for number := 5; number < len(streamDictionaryOffsets); number++ {
+		streamDictionaryOffsets[number] += streamDictionaryDelta
+	}
+	if err := validatePDFResourceObjectTypes(streamDictionaryWithNextKey, streamDictionaryOffsets, resources, len(streamDictionaryWithNextKey)); err != nil {
+		t.Fatalf("stream dictionary with a valid following key was rejected: %v", err)
+	}
+	malformedStreamDictionaryKey := bytes.Replace(streamDictionaryWithNextKey, []byte("/ABCD"), []byte("/#GCD"), 1)
+	if bytes.Equal(malformedStreamDictionaryKey, streamDictionaryWithNextKey) {
+		t.Fatal("malformed escaped stream dictionary key fixture did not apply")
+	}
+	if err := validatePDFResourceObjectTypes(malformedStreamDictionaryKey, streamDictionaryOffsets, resources, len(malformedStreamDictionaryKey)); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("stream dictionary with malformed escaped key after /Length error = %v; want ErrInvalidOptions", err)
 	}
 
