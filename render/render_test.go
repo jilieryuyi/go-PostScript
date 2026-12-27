@@ -5017,6 +5017,55 @@ func TestBuildRasterPagesPDFContentStreamLengthMatchesPayload(t *testing.T) {
 	}
 }
 
+func TestPDFRasterPixelAndAlphaComparisonsRequireExactSamples(t *testing.T) {
+	left := image.NewRGBA(image.Rect(2, 3, 4, 4))
+	right := image.NewRGBA(image.Rect(-1, 7, 1, 8))
+	left.SetRGBA(2, 3, color.RGBA{R: 200, G: 80, B: 40, A: 128})
+	left.SetRGBA(3, 3, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+	right.SetRGBA(-1, 7, color.RGBA{R: 200, G: 80, B: 40, A: 128})
+	right.SetRGBA(0, 7, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+
+	equal, err := pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("equal normalized raster samples = %t, error = %v; want true, nil", equal, err)
+	}
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("equal raster alpha planes = %t, error = %v; want true, nil", equal, err)
+	}
+
+	right.SetRGBA(0, 7, color.RGBA{R: 10, G: 20, B: 31, A: 255})
+	equal, err = pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || equal {
+		t.Fatalf("different raster RGB samples = %t, error = %v; want false, nil", equal, err)
+	}
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("matching alpha despite different RGB = %t, error = %v; want true, nil", equal, err)
+	}
+
+	right.SetRGBA(0, 7, color.RGBA{R: 10, G: 20, B: 30, A: 254})
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || equal {
+		t.Fatalf("different raster alpha samples = %t, error = %v; want false, nil", equal, err)
+	}
+
+	differentSize := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	equal, err = pdfRasterPixelsEqualContext(context.Background(), left, differentSize)
+	if err != nil || equal {
+		t.Fatalf("different raster dimensions = %t, error = %v; want false, nil", equal, err)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := pdfRasterPixelsEqualContext(ctx, left, right); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled raster comparison error = %v; want context.Canceled", err)
+	}
+	if _, err := pdfRasterAlphaEqualContext(ctx, left, right); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled alpha comparison error = %v; want context.Canceled", err)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	first, err := raster.NewSurface(2, 2)
 	if err != nil {
