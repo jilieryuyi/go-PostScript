@@ -18218,3 +18218,10 @@ The initial inventory note overstated the object package production-file count. 
 - Hardened the literal-string scanner in `extractPDFDictionary` to track its closing parenthesis, reject dangling trailing escapes, and handle escaped CRLF line continuation without leaving the LF byte behind.
 - Added malformed `/Resources` regressions for an unterminated literal string and a final backslash escape.
 - User reported `go test ./... -json -timeout=300s` passed after Increment 4821. No Go tests were run in the editing environment; validation for this increment remains pending.
+
+## 2026-12-27 — Increment 4823: accept valid escaped PDF literal strings
+
+- Extended the existing PDF resource-dictionary validation regression with valid literal strings containing escaped parentheses and escaped backslashes.
+- Added valid escaped LF, CR, and CRLF line-continuation cases to ensure the scanner consumes the complete escape sequence and resumes at the correct byte.
+- Tests are grouped into the existing PDF resource-object validation test; no new test file or runtime behavior change was introduced.
+- Validation is pending on this exact revision. The user reported `go test ./... -json -timeout=300s` passed on the preceding HEAD; the new regression cases have not been run locally.
