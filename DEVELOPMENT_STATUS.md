@@ -1,3 +1,10 @@
+## Increment 4925 — consecutive UTF-16 glyph pairs across vector backends
+
+- Added an EPS integration regression with two glyph names, each encoding two supplementary Unicode scalars as consecutive UTF-16 surrogate pairs.
+- SVG assertion checks the complete decoded text sequence and validates the output XML.
+- PDF assertions check the exact glyph-name Differences and both UTF-16BE ToUnicode mappings.
+- **Validation pending on this increment.** User-reported `go test ./... -json -timeout=300s` success applies to the starting HEAD `d64d0147abc881b960591a1460aae43ff5824a33`, before this new regression was added.
+
 ## Increment 4924 — consecutive UTF-16 glyph-name regression coverage
 
 - Added table-driven coverage for adjacent supplementary Unicode scalars encoded as consecutive UTF-16 surrogate pairs.
