@@ -506,7 +506,11 @@ func svgImageClipPathData(subpaths []graphics.Subpath, height float64) (string, 
 }
 
 func svgImageClipPathDataContext(ctx context.Context, subpaths []graphics.Subpath, height float64) (string, error) {
-    if ctx != nil { if err := ctx.Err(); err != nil { return "", err } }
+    if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+	}
     if !finite(height) || height <= 0 {
         return "", ErrInvalidOptions
     }
@@ -765,7 +769,9 @@ func svgPathDataContext(ctx context.Context, subpaths []graphics.Subpath) (strin
 		return true
 	}
 	for _, subpath := range subpaths {
-		if err := checkContext(); err != nil { return "", err }
+		if err := checkContext(); err != nil {
+			return "", err
+		}
 		if len(subpath.Points) == 0 {
 			continue
 		}
