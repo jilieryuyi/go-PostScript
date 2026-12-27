@@ -1,3 +1,10 @@
+## Increment 5059 — cancellation-aware font payload hashing
+
+- Replaced the full-buffer `sha256.Sum256(font.ToUnicode)` call in PDF resource collection with a chunked, Context-aware SHA-256 digest helper.
+- The digest helper checks cancellation before the scan, between 32 KiB chunks, and after the final chunk.
+- Added regression coverage for cancellation during hashing and for exact digest equivalence.
+- The user's full-suite report on parent HEAD `ab1b4bd6172421f1348eeee3df13d1f852b649cb` verifies Increment 5058 only; this increment remains untested in a Go environment.
+
 ## Increment 5058 — cancellation-aware font and CMap resource sharing
 
 - Replaced the two remaining uninterruptible ToUnicode payload equality checks in PDF font sharing and CMap stream-object deduplication with the existing chunked Context-aware comparator.
