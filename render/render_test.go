@@ -29340,6 +29340,10 @@ func TestBuildVectorPagesPDFSharesFontsWithoutToUnicodeAndSeparatesMappedFonts(t
 func TestBuildVectorPagesPDFDoesNotShareFontsWithDifferentEncodingVectors(t *testing.T) {
 	cmap := []byte("begincmap\n% identical-cmap-different-encoding\nendcmap")
 	var firstEncoding, secondEncoding [256]string
+	for code := 0; code < 256; code++ {
+		firstEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+		secondEncoding[code] = firstEncoding[code]
+	}
 	firstEncoding[65] = "A"
 	secondEncoding[65] = "B"
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
