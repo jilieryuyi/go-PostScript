@@ -1116,6 +1116,115 @@ func TestRenderAffineDashedEPSFixtureAcrossBackends(t *testing.T) {
 	}
 }
 
+func TestRenderEPSMixedClipRuleOrderAcrossBackends(t *testing.T) {
+	cases := []struct {
+		name, source, firstRule, secondRule string
+	}{
+		{
+			name: "nonzero_then_evenodd",
+			firstRule: "clip-rule=\"nonzero\"",
+			secondRule: "clip-rule=\"evenodd\"",
+			source: `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+newpath 2 2 moveto 14 2 lineto 14 14 lineto 2 14 lineto closepath
+clip
+newpath
+4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath
+6 6 moveto 10 6 lineto 10 10 lineto 6 10 lineto closepath
+eoclip
+newpath
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`,
+		},
+		{
+			name: "evenodd_then_nonzero",
+			firstRule: "clip-rule=\"evenodd\"",
+			secondRule: "clip-rule=\"nonzero\"",
+			source: `%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 16 16
+newpath
+2 2 moveto 14 2 lineto 14 14 lineto 2 14 lineto closepath
+6 6 moveto 10 6 lineto 10 10 lineto 6 10 lineto closepath
+eoclip
+newpath 4 4 moveto 12 4 lineto 12 12 lineto 4 12 lineto closepath
+clip
+newpath
+1 0 0 setrgbcolor
+0 0 16 16 rectfill
+%%EOF
+`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte(tc.source)
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			decoded, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			for _, point := range []struct {
+				point image.Point
+				want  color.RGBA
+			}{
+				{image.Pt(5, 5), color.RGBA{R: 255, A: 255}},
+				{image.Pt(8, 8), color.RGBA{}},
+				{image.Pt(3, 3), color.RGBA{}},
+			} {
+				got := color.RGBAModel.Convert(decoded.At(point.point.X, point.point.Y)).(color.RGBA)
+				if got != point.want {
+					t.Errorf("PNG pixel at %v = %+v; want %+v", point.point, got, point.want)
+				}
+			}
+
+			var svg bytes.Buffer
+			if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			svgText := svg.String()
+			firstSVGRule := strings.Index(svgText, tc.firstRule)
+			secondSVGRule := strings.Index(svgText, tc.secondRule)
+			if firstSVGRule < 0 || secondSVGRule <= firstSVGRule {
+				t.Fatalf("SVG did not preserve clipping-rule order (%s then %s): %s", tc.firstRule, tc.secondRule, svgText)
+			}
+			if strings.Count(svgText, "<clipPath id=") < 2 || !strings.Contains(svgText, "clip-path=\"url(#clip-") {
+				t.Fatalf("SVG did not chain both clipping regions: %s", svgText)
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			operators, err := pdfContentOperators(pdf.String())
+			if err != nil {
+				t.Fatalf("read PDF content operators: %v", err)
+			}
+			firstPDFRule, secondPDFRule := "W", "W*"
+			if tc.firstRule == "clip-rule=\"evenodd\"" {
+				firstPDFRule, secondPDFRule = "W*", "W"
+			}
+			firstPDFIndex, secondPDFIndex := -1, -1
+			for index, operator := range operators {
+				if operator == firstPDFRule && firstPDFIndex < 0 {
+					firstPDFIndex = index
+				}
+				if operator == secondPDFRule && secondPDFIndex < 0 {
+					secondPDFIndex = index
+				}
+			}
+			if firstPDFIndex < 0 || secondPDFIndex <= firstPDFIndex {
+				t.Fatalf("PDF did not preserve clipping-rule order (%s then %s): %v", firstPDFRule, secondPDFRule, operators)
+			}
+		})
+	}
+}
+
 func TestRenderEPSEvenOddClipHoleAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 16 16
