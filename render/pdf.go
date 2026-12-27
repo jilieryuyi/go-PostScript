@@ -507,6 +507,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			index++
 		case '%':
 			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				index++
 			}
 		case '(':
@@ -532,6 +533,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			} else {
 				index++
 				for index < len(content) && content[index] != '>' {
+					if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 					index++
 				}
 				if index < len(content) {
@@ -614,6 +616,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		}
 		if content[index] == '%' {
 			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				index++
 			}
 			continue
@@ -645,6 +648,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		if content[index] == '<' {
 			index++
 			for index < len(content) && content[index] != '>' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				index++
 			}
 			if index < len(content) {
@@ -657,6 +661,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 			// whose decoded spelling is ID cannot masquerade as the operator.
 			index++
 			for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				index++
 			}
 			continue
@@ -669,6 +674,7 @@ func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (
 		}
 		tokenStart := index
 		for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 			index++
 		}
 		if tokenStart == index {
@@ -745,6 +751,7 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 		}
 		if value == '%' {
 			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 				index++
 			}
 			continue
@@ -753,6 +760,7 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 				if content[index] == '\\' {
 					index += 2
 					continue
@@ -778,6 +786,7 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			}
 			index++
 			for index < len(content) && content[index] != '>' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 				index++
 			}
 			if index < len(content) {
@@ -3150,7 +3159,10 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 		// plus alpha resource discovery all consume the same immutable tokens;
 		// repeated scans otherwise allocate and discard several full token
 		// slices for every page.
-		contentTokens := pdfContentTokens(page.content)
+		contentTokens, tokenErr := pdfContentTokensContext(ctx, page.content)
+		if tokenErr != nil {
+			return nil, fmt.Errorf("render: tokenize PDF content on page %d: %w", pageIndex+1, tokenErr)
+		}
 		if err := validatePDFImageReferenceTokens(contentTokens, page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image reference on page %d: %w", pageIndex+1, err)
 		}
