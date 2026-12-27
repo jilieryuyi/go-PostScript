@@ -1,3 +1,13 @@
+## Increment 5147 — apply orientation only to backend-specific text basis axes
+
+- [x] SVG text serialization now keeps A/C mapping fixed and applies the normalized device-matrix determinant sign only to B and D. This preserves the existing negative glyph-space C mapping while selecting the correct Y/cross-axis orientation for ordinary versus reflected/sheared CTMs.
+- [x] PDF text serialization now applies the normalized determinant sign only to the C cross-basis coefficient; A/B/D retain their established PDF mapping. This fixes the reflected/sheared xyshow case without disturbing makefont matrix coefficients.
+- [x] Determinant sign is calculated after scaling all four linear coefficients, avoiding overflow for large finite matrices.
+- [ ] Validate ordinary scalefont, reflected/sheared CTM, makefont, and sheared makefont matrix regressions together; run focused/full tests, gofmt, and go vet.
+- **Status: AXIS-SPECIFIC ORIENTATION MAPPING COMMITTED; RUNTIME VALIDATION PENDING.**
+- SVG commit: `23e87ff87cf1de75bdc0d14956f9da1c4c59fdea`.
+- PDF commit: `d00b38c16c3d84154c16423bf0e0cb01c7818dd4`.
+
 ## Increment 5146 — stabilize vector text numeric serialization
 
 - [x] SVG text matrix coefficients now use nine fixed decimal places whenever that representation preserves the input within the established arithmetic-noise tolerance; meaningful sub-nanounit values still use lossless decimal output.
