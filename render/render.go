@@ -22,6 +22,7 @@ import (
 var (
 	ErrMissingPageBounds = errors.New("render: document has no usable page bounds")
 	ErrInvalidOptions    = errors.New("render: invalid rendering options")
+	ErrInputTooLarge     = errors.New("render: input exceeds configured maximum size")
 	// ErrUnsupportedImageOutput is retained for source compatibility; PDF image alpha is serialized with SMask resources.
 	ErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
 )
@@ -65,7 +66,7 @@ func validateRenderOptions(options Options) error {
 		return err
 	}
 	if !finite(options.DPI) || options.DPI < 0 ||
-		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
+		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 || options.MaxInputBytes < 0 ||
 		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
 		options.ExecutionStackLimit < 0 {
 		return ErrInvalidOptions
