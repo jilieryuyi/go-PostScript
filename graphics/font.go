@@ -591,6 +591,68 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 	return 0, false
 }
 
+ 
+// rasterCombiningMarkMask maps common Unicode combining marks to the compact
+// seven-row accent representation used by the raster backend. Unsupported
+// marks are left to the documented fallback rather than painted as a guess.
+func rasterCombiningMarkMask(mark rune) ([7]byte, bool) {
+	switch mark {
+	case '\u0300': return [7]byte{0b00010, 0b00100}, true // grave
+	case '\u0301': return [7]byte{0b00100, 0b00010}, true // acute
+	case '\u0302': return [7]byte{0b00100, 0b01010}, true // circumflex
+	case '\u0303': return [7]byte{0b01010, 0b10100}, true // tilde
+	case '\u0304': return [7]byte{0b01110}, true // macron
+	case '\u0306': return [7]byte{0b01010, 0b00100, 0b01110}, true // breve
+	case '\u0307': return [7]byte{0b00100}, true // dot above
+	case '\u0308': return [7]byte{0b01010}, true // diaeresis
+	case '\u030A': return [7]byte{0b00100, 0b01010, 0b01110}, true // ring
+	case '\u030B': return [7]byte{0b01010, 0b01010}, true // double acute
+	case '\u030C': return [7]byte{0b01010, 0b00100}, true // caron
+	case '\u0327': return [7]byte{0, 0, 0, 0, 0, 0b00100, 0b01000}, true // cedilla
+	case '\u0328': return [7]byte{0, 0, 0, 0, 0, 0b01000, 0b00100}, true // ogonek
+	default: return [7]byte{}, false
+	}
+}
+
+// rasterGlyphPresentation resolves decomposed Unicode glyph names to the
+// base bitmap plus supported combining-mark ink. The source glyph name and
+// AFM advance remain unchanged for vector serialization and text placement.
+func rasterGlyphPresentation(fontName, glyphName string) (byte, [7]byte, bool) {
+	code, supported := rasterGlyphCode(glyphName)
+	accent := rasterAccentMask(glyphName)
+	sequence, hasSequence := GlyphNameUnicodeSequenceForFont(fontName, glyphName)
+	if !hasSequence || len(sequence) < 2 {
+		return code, accent, supported
+	}
+	var markMask [7]byte
+	for _, mark := range sequence[1:] {
+		if !unicode.Is(unicode.Categories["M"], mark) {
+			return code, accent, supported
+		}
+		mask, ok := rasterCombiningMarkMask(mark)
+		if !ok {
+			return code, accent, supported
+		}
+		for row := range markMask {
+			markMask[row] |= mask[row]
+		}
+	}
+	base := sequence[0]
+	if base >= 32 && base <= 126 {
+		return byte(base), markMask, true
+	}
+	// A precomposed Latin scalar may itself have a Core 14 base bitmap.
+	for name, baseCode := range latinAccentMetricCodes {
+		if scalar, ok := GlyphNameUnicodeForFont(fontName, name); ok && scalar == base {
+			for row := range markMask {
+				markMask[row] |= rasterAccentMask(name)[row]
+			}
+			return baseCode, markMask, true
+		}
+	}
+	return code, accent, supported
+}
+
 // rasterAccentMask returns a seven-row bitmap for common Latin diacritics.
 // The base glyph is compressed to six rows when a mask is present, leaving
 // the top row (and, where needed, the next row) for the accent.
