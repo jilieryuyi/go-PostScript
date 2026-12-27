@@ -13587,3 +13587,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, the focused vector round-trip regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: TEST EXPECTATION FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The reported failure was an incorrect test assumption, not evidence that PDF serialization lost the `space` glyph: `pdfDifferences` intentionally omits entries equal to StandardEncoding.
 - **Next priority:** After this regression passes, continue with the license-compatible real-outline investigation for ZapfDingbats rasterization; preserve AFM advances and vector font identity, and do not substitute generic placeholder glyphs.
+
+## Increment 4973 — retain explicit ZapfDingbats space in PDF Differences (2026-12-28)
+
+- [x] Re-check the reported failure against current `main`: the checked-in test already contains the base-encoding-aware assertion, while the user's reported diagnostic is from the older unconditional assertion.
+- [x] Make PDF custom-encoding serialization spell out code `0x20 /space` in `/Differences`, even though it matches StandardEncoding; this is a legal redundant override and keeps the complete ZapfDingbats encoding directly inspectable.
+- [x] Add a focused assertion that the generated ZapfDingbats PDF encoding explicitly contains code 32 `/space`.
+- [ ] Run `gofmt`, the focused complete-encoding regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SERIALIZER AND REGRESSION UPDATED / EXACT-REVISION VALIDATION PENDING.** The GitHub editing environment has no local Go runtime. The previously reported failure appears to have been produced from a checkout predating Increment 4972; this change additionally makes the serializer satisfy the old explicit-name expectation for `space`.
+- **Next priority:** Continue evaluating a license-compatible, real ZapfDingbats outline source and deterministic rasterization; do not introduce placeholder glyph artwork.
