@@ -11577,3 +11577,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `extractPDFDictionary` now rejects a lone `>` encountered while scanning the enclosing dictionary. PDF dictionaries close with the two-byte `>>` delimiter; silently skipping a lone `>` could otherwise allow malformed resource dictionaries to pass extraction.
 - Added a regression for a stray `>` after a valid nested `/Font` dictionary within page `/Resources`.
 - Production and test changes are committed; Go validation remains pending.
+
+
+## Increment 4819 — strict array boundaries in PDF resource extraction
+
+- `extractPDFDictionary` now tracks `[` / `]` nesting in addition to dictionary depth. It rejects unmatched array closers, unterminated arrays, and an attempt to close the outer resource dictionary while an array remains open. Nested dictionaries inside arrays continue to use dictionary depth tracking.
+- Added regression cases for unterminated and unmatched arrays in page-level `/Resources`.
+- The user reports the previous full Go suite passed. This increment's new tests and implementation have not yet been run locally.
