@@ -1,3 +1,9 @@
+## Increment 4974
+
+- Boundary traversal now chooses left/right turn preference from the diagonal occupancy pattern, preserving separate loops for both NW/SE and SW/NE contacts.
+- Added the mirrored diagonal-contact regression; both orientations require two closed loops, correct signed areas, and all eight boundary edges.
+- **Validation:** focused tests, full suite, gofmt, and vet remain unexecuted in this GitHub editing environment.
+
 ## Increment 4973
 
 - Updated `glyphMaskBoundaryLoops` to distinguish a closed contour cycle by its first directed edge, allowing distinct loops to pass through a shared diagonal vertex without prematurely terminating.
