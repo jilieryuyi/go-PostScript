@@ -870,18 +870,21 @@ func glyphMaskBoundaryLoops(mask [7]byte, rowStart, rowEnd int) [][]glyphGridPoi
 			used[current]=true
 			edge=edges[current]
 			loop=append(loop,edge.to)
-			if edge.to==loop[0] { break }
 			candidates:=outgoing[edge.to]
 			best,bestRank:=-1,5
 			incoming:=direction(edge)
 			for _,candidate:=range candidates {
-				if used[candidate] { continue }
+				// Distinct contours may share a diagonal vertex. Close only when
+				// traversal selects the exact first directed edge, not just its
+				// starting coordinate.
+				if used[candidate] && candidate != first { continue }
 				turn:=(direction(edges[candidate])-incoming+4)%4
 				rank:=1
 				switch turn { case 1:rank=0; case 0:rank=1; case 3:rank=2; case 2:rank=3 }
 				if rank<bestRank { best,bestRank=candidate,rank }
 			}
 			if best<0 { break }
+			if best==first { break }
 			current=best
 		}
 		if len(loop)>=4 && loop[len(loop)-1]==loop[0] { loops=append(loops,loop) }
