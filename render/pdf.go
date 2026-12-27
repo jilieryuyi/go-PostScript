@@ -1927,10 +1927,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
-				expectedReference := []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))
-				if toUnicodeKeys != 1 || !pdfDictionaryEntryMatches(fontBody, "ToUnicode", []string{strconv.Itoa(font.toUnicodeObject), "0", "R"}) {
+				toUnicodeReferenceValid := pdfDictionaryEntryMatches(fontBody, "ToUnicode", []string{strconv.Itoa(font.toUnicodeObject), "0", "R"})
+				if toUnicodeKeys != 1 || !toUnicodeReferenceValid {
 					return fmt.Errorf("font object %d has %d top-level /ToUnicode keys (want 1), expected reference present=%t: %w",
-						font.object, toUnicodeKeys, containsPDFTokens(fontBody, expectedReference), ErrInvalidOptions)
+						font.object, toUnicodeKeys, toUnicodeReferenceValid, ErrInvalidOptions)
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
 				if err != nil {
@@ -2031,7 +2031,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
-				softMaskReference := []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))
 				softMaskReferencePresent := pdfDictionaryEntryMatches(body, "SMask", []string{strconv.Itoa(image.SoftMaskObjectNumber), "0", "R"})
 				if softMaskKeys != 1 || !softMaskReferencePresent {
 					return fmt.Errorf("image object %d has %d top-level /SMask keys (want 1), expected reference to object %d present=%t: %w",
