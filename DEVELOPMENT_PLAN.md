@@ -1,10 +1,18 @@
+## Increment 5051 — cover short writes during the final SVG PNG base64 flush
+
+- [x] Reuse a one-pixel PNG fixture whose byte length leaves a partial final base64 quantum buffered until encoder close.
+- [x] Allow the SVG data-URI prefix and all complete base64 quanta, then make the destination return a short write with no explicit error for the final quantum.
+- [x] Assert `io.ErrShortWrite`, exact accepted-prefix length, and omission of the closing quote.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on this exact commit.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The immediately preceding HEAD `5d60107ff2df99ff343bc73aeb88d1f232ce7a63` had a user-reported full-suite pass; that result does not validate this new test.
+
 ## Increment 5050 — preserve errors from the final SVG PNG base64 flush
 
 - [x] Construct a PNG fixture whose encoded length leaves a partial final base64 quantum buffered until encoder close.
 - [x] Inject a destination failure only when the base64 encoder flushes that final quantum, after the PNG encoder itself has completed.
 - [x] Assert the original writer error is returned, only the accepted data-URI prefix is retained, and the closing quote is not emitted.
-- [ ] Run the focused final-base64-flush regression and full `go test ./... -json -timeout=300s` suite on this exact revision.
-- **Status: SVG FINAL BASE64-FLUSH ERROR REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] User reported `go test ./... -json -timeout=300s` passed on the exact parent revision `5d60107ff2df99ff343bc73aeb88d1f232ce7a63`.
+- **Status: SVG FINAL BASE64-FLUSH ERROR REGRESSION VERIFIED BY USER-REPORTED FULL TEST SUITE ON `5d60107`.**
 
 ## Increment 5049 — reject short writes inside SVG embedded-PNG streams
 
