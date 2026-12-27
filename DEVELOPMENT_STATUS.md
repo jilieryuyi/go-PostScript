@@ -1,3 +1,10 @@
+## Increment 4813 — PDF reference token boundaries
+
+- Reset the indirect-reference token window across names, literal and hex strings, dictionary delimiters, and array/brace boundaries. Whitespace and comments remain legal separators.
+- Added regressions proving `9` cannot combine with `0 R` across an intervening name or literal string to invent a reference to object 9.
+- Fixture object offsets were checked against exact serialized positions.
+- **Validation pending:** the user-reported full-suite pass applies to parent HEAD `a83b774`; this code/test increment still needs gofmt, focused tests, full suite, and vet.
+
 ## Increment 4812 — resolve PDF dictionary fields at top-level scope
 
 - Added findPDFDictionaryKey to locate the unique top-level occurrence of a dictionary key using lexical-position checks and the existing nesting-aware key counter.
