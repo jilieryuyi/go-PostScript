@@ -104,8 +104,8 @@ func pdfSamplePlaneDigestContext(ctx context.Context, samples []byte) ([32]byte,
 	hasher := sha256.New()
 	for offset := 0; offset < len(samples); {
 		if err := pdfSamplePlaneContextError(ctx); err != nil { return [32]byte{}, err }
-		end := offset + pdfSamplePlaneChunkSize
-		if end > len(samples) { end = len(samples) }
+		end := len(samples)
+		if len(samples)-offset > pdfSamplePlaneChunkSize { end = offset + pdfSamplePlaneChunkSize }
 		_, _ = hasher.Write(samples[offset:end])
 		offset = end
 	}
@@ -118,8 +118,8 @@ func pdfSamplePlanesEqualContext(ctx context.Context, left, right []byte) (bool,
 	if len(left) != len(right) { return false, nil }
 	for offset := 0; offset < len(left); {
 		if err := pdfSamplePlaneContextError(ctx); err != nil { return false, err }
-		end := offset + pdfSamplePlaneChunkSize
-		if end > len(left) { end = len(left) }
+		end := len(left)
+		if len(left)-offset > pdfSamplePlaneChunkSize { end = offset + pdfSamplePlaneChunkSize }
 		if !bytes.Equal(left[offset:end], right[offset:end]) { return false, nil }
 		offset = end
 	}
