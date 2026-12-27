@@ -8185,6 +8185,7 @@ func TestGraphicsStateNestedRestoreRestoresClipAndFontEncoding(t *testing.T) {
 	if err := state.Clip(); err != nil {
 		t.Fatal(err)
 	}
+	state.NewPath()
 	if err := state.Save(); err != nil {
 		t.Fatal(err)
 	}
@@ -8200,6 +8201,7 @@ func TestGraphicsStateNestedRestoreRestoresClipAndFontEncoding(t *testing.T) {
 	if err := state.ClipEvenOdd(); err != nil {
 		t.Fatal(err)
 	}
+	state.NewPath()
 
 	if err := state.Restore(); err != nil {
 		t.Fatalf("restore inner frame: %v", err)
