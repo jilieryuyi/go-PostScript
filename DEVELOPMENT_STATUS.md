@@ -5200,3 +5200,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Updated buildVectorPagesPDFContext to use the context-aware tokenizer and return the cancellation error with page context.
 - Added a deterministic regression that cancels after tokenization begins and verifies cancellation during a large inline-image payload.
 - Validation on this exact revision remains pending: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./.... No Go test or formatting pass is claimed.
+
+
+## Increment 4872 follow-up — compatibility compile fix (2026-12-27)
+
+- Fixed three undefined `ctx` references in the legacy `buildPDFWithFontResourcesErr` serializer. That function has no context parameter, so its structural validation calls now pass nil to the context-aware validators, preserving the legacy non-cancellable contract. The context-bearing vector-page builder continues to pass its caller context.
+- Static source inspection confirms the legacy function has no remaining `ctx` identifier references.
+- Exact-revision gofmt, focused tests, `go test ./... -json -timeout=300s`, and `go vet ./...` remain pending; no test pass is claimed.
