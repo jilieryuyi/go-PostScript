@@ -33340,3 +33340,13 @@ Keep SVG image/clip regression assertions valid Go source and require the render
 - [ ] Run gofmt, the focused regression, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION COMMITTED / FULL TEST SUITE USER-VERIFIED; GOFMT AND VET PENDING.**
 - **Rationale:** Increment 4954 checks two additional marks through ordinary `show`, while spacing-operator coverage previously exercised acute only. This closes the cross-product gap without changing renderer behavior.
+
+## Increment 4956 — verify combining-mark raster ink
+
+- [x] Add `TestRenderRasterCombiningMarksProduceVisibleInk` to the existing render integration tests.
+- [x] Compare RGBA raster output for a baseline `AB` sequence with `ACB`, where C is mapped to U+0301, U+0308, or U+0327.
+- [x] Assert equal raster bounds and at least one changed pixel for each combining mark.
+- [x] Keep the change test-only and in `render/render_test.go`.
+- [ ] Run gofmt, the focused raster regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / EXECUTION PENDING.** The user-reported full-suite pass validates Increment 4955, before this raster test was added.
+- **Rationale:** SVG/PDF extraction and text-origin assertions do not establish that the raster backend paints a combining glyph. Pixel-level comparison closes that backend-specific gap.
