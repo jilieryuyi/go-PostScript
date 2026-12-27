@@ -3,6 +3,7 @@
 - [x] Record the user's `go test ./... -json -timeout=300s` pass report for the prior `main` revision `046c1f5b5c0d0e65b5a8876f95d3df4aae14c344` (2026-12-27). This is a baseline and does not validate the current increment.
 - [x] Harden `skipPDFContentCompositeContext`: reject dangling literal-string escapes, unterminated nested literal strings, invalid hexadecimal digits, nested hexadecimal openers, unterminated hexadecimal strings, mismatched closers, and unterminated array/dictionary composites.
 - [x] Preserve cancellation checks while scanning large comments, strings, hex strings, and nested composites.
+- [x] Preserve the legacy integer-only composite-skip helper contract: malformed operands consume the remainder, while context-aware callers receive the validation error.
 - [x] Add focused cases to the existing `render/render_test.go` PDF content-token tests; malformed operands must return an error wrapping `ErrInvalidOptions` and expose no executable tokens.
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused nested-composite/tokenizer tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.** The user-reported full-suite pass applies to parent revision `046c1f5`; no test result is claimed for the current changes.
