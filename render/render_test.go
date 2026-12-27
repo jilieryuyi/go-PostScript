@@ -12618,7 +12618,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 	escapedCRLFContinuation := []byte("1 0 obj\n<< /Note (continued \\\r\n2 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	escapedCRLFOffsets := []int{0, bytes.Index(escapedCRLFContinuation, []byte("1 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("2 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("3 0 obj"))}
 	danglingLiteralEscape := []byte("1 0 obj\n<< /Note (dangling \\") 
-	danglingLiteralOffsets := []int{0, bytes.Index(danglingLiteralEscape, []byte("1 0 obj"))}
+	danglingLiteralEscape = append(danglingLiteralEscape, []byte("\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")...)
+	danglingLiteralOffsets := []int{0, bytes.Index(danglingLiteralEscape, []byte("1 0 obj")), bytes.Index(danglingLiteralEscape, []byte("2 0 obj")), bytes.Index(danglingLiteralEscape, []byte("3 0 obj"))}
 	escapedLiteralSeparator := []byte("1 0 obj\n<< /Noise 9 (escaped \\(nested\\) 0 R) 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	escapedLiteralOffsets := []int{
 		0,
