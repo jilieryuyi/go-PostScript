@@ -848,5 +848,13 @@
 
 - [x] Extend `TestValidatePDFObjectAllocations` with font/alpha, font/ToUnicode, page/font, ToUnicode/image, and soft-mask/alpha object-number collisions.
 - [x] Keep the fixtures minimal and verify the ownership validator rejects each alias rather than accepting an object number reused across incompatible PDF object types.
-- [ ] Run the focused allocation validator regression and `go test ./... -json -timeout=300s` on this exact revision.
+- [x] User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `3715c468f71e8b5dad5a89b887524aa9d9dd09a9`.
+- **Status: REGRESSION COVERAGE COMMITTED / FULL GO TEST SUITE USER-REPORTED PASS ON EXACT HEAD.**
+
+
+## Next priority — Increment 5075: reject duplicate PDF font dictionary metadata
+
+- [x] Extend `TestValidatePDFResourceObjectTypes` to reject duplicate `/BaseFont`, `/Subtype`, `/Encoding`, and `/ToUnicode` keys, including duplicates whose values are identical.
+- [x] Reuse the object-scoped fixture mutator so all following object offsets are adjusted and validation reaches the intended font dictionary.
+- [ ] Run the focused PDF resource object-type regression and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION TEST EXECUTION PENDING.**
