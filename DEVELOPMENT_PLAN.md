@@ -1,3 +1,13 @@
+## Increment 4927 — Adobe ZapfDingbats Unicode glyph extraction
+
+- [x] Add the Adobe ITC Zapf Dingbats Glyph List v2.0 glyph-name-to-Unicode mappings to the shared resolver.
+- [x] Preserve the existing StandardEncoding/AGL lookup precedence and fall back to the ZapfDingbats-specific names only when no general mapping exists.
+- [x] Add graphics regressions for representative symbols and every glyph in the built-in ZapfDingbats encoding.
+- [x] Add an EPS integration regression requiring SVG text U+2701 and PDF ZapfDingbats font/ToUnicode output for source glyph `a1`.
+- [ ] Run `gofmt`, focused graphics/render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The connected GitHub editing environment does not expose a Go execution environment; no test or formatting pass is claimed.
+- **Scope:** Unicode extraction and vector text serialization. This does not embed the ZapfDingbats font, add faithful raster glyph bitmaps, or guarantee that every SVG viewer has a matching local font.
+
 ## Increment 4926 — mixed supplementary and combining glyph sequences across SVG/PDF
 
 - [x] Add an EPS integration fixture whose first encoded glyph contains a supplementary scalar followed by a combining mark, and whose next glyph is an XML-sensitive ampersand.
