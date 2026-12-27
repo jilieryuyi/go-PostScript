@@ -35068,3 +35068,58 @@ func TestRenderCMYKFillColorAgreesAcrossRasterSVGAndPDF(t *testing.T) {
 		t.Fatalf("PDF did not preserve quantized CMYK-derived fill color")
 	}
 }
+
+func TestRenderCMYKFillAndStrokeColorsAgreeAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 1 0 setcmykcolor
+1 1 8 8 rectfill
+1 1 0 0 setcmykcolor
+2 setlinewidth
+1 1 8 8 rectstroke
+%%EOF
+`)
+	options := Options{Width: 10, Height: 10}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, options); err != nil {
+		t.Fatalf("RenderPNG CMYK fill/stroke: %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode CMYK fill/stroke PNG: %v", err)
+	}
+	center := color.RGBAModel.Convert(decodedPNG.At(4, 4)).(color.RGBA)
+	if center != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("PNG fill sample = %+v, want opaque green", center)
+	}
+	border := color.RGBAModel.Convert(decodedPNG.At(1, 4)).(color.RGBA)
+	if border.B < 240 || border.R != 0 || border.G != 0 || border.A != 255 {
+		t.Fatalf("PNG stroke sample = %+v, want opaque blue", border)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, options); err != nil {
+		t.Fatalf("RenderSVG CMYK fill/stroke: %v", err)
+	}
+	svg := svgOutput.String()
+	for _, fragment := range []string{`fill="#00ff00"`, `stroke="#0000ff"`} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG missing independent CMYK-derived paint %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, options); err != nil {
+		t.Fatalf("RenderPDF CMYK fill/stroke: %v", err)
+	}
+	pdf := pdfOutput.Bytes()
+	for _, fragment := range [][]byte{
+		[]byte("0.000000 1.000000 0.000000 rg"),
+		[]byte("0.000000 0.000000 1.000000 RG"),
+	} {
+		if !bytes.Contains(pdf, fragment) {
+			t.Errorf("PDF missing independent CMYK-derived paint operator %q", fragment)
+		}
+	}
+}
