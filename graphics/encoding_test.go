@@ -217,6 +217,17 @@ func TestGlyphNameUnicodeExtendedAdobeGlyphNames(t *testing.T) {
 		"omega1": '\u03d6',
 		"Omega": '\u2126',
 		"notequal": '\u2260',
+		"lozenge": '\u25ca',
+		"therefore": '\u2234',
+		"perpendicular": '\u22a5',
+		"element": '\u2208',
+		"notelement": '\u2209',
+		"intersection": '\u2229',
+		"union": '\u222a',
+		"propersubset": '\u2282',
+		"reflexsubset": '\u2286',
+		"similar": '\u223c',
+		"congruent": '\u2245',
 		"Eacute.alt": '\u00c9',
 	}
 	for name, want := range cases {
