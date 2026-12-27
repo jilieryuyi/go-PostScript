@@ -481,9 +481,9 @@ func validatePDFImageResources(images []pdfImageResource) error {
 // including nested composites. Delimiter order is significant: malformed
 // nesting consumes the rest of the stream so resource-like text cannot escape
 // into executable-token validation.
-func skipPDFContentComposite(content []byte, start int) int {
+func skipPDFContentCompositeContext(ctx context.Context, content []byte, start int) (int, error) {
 	if start >= len(content) {
-		return start
+		return start, nil
 	}
 	var root byte
 	switch {
@@ -501,6 +501,7 @@ func skipPDFContentComposite(content []byte, start int) int {
 		index++
 	}
 	for index < len(content) {
+		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 		switch content[index] {
 		case 0, '\t', '\n', '\f', '\r', ' ':
 			index++
@@ -512,6 +513,7 @@ func skipPDFContentComposite(content []byte, start int) int {
 			stringDepth := 1
 			index++
 			for index < len(content) && stringDepth > 0 {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				if content[index] == '\\' {
 					index += 2
 					continue
@@ -539,12 +541,12 @@ func skipPDFContentComposite(content []byte, start int) int {
 		case '>':
 			if index+1 < len(content) && content[index+1] == '>' {
 				if len(stack) == 0 || stack[len(stack)-1] != '<' {
-					return len(content)
+					return len(content), nil
 				}
 				stack = stack[:len(stack)-1]
 				index += 2
 				if len(stack) == 0 {
-					return index
+					return index, nil
 				}
 			} else {
 				index++
@@ -566,6 +568,11 @@ func skipPDFContentComposite(content []byte, start int) int {
 		}
 	}
 	return len(content)
+}
+
+func skipPDFContentComposite(content []byte, start int) int {
+	index, _ := skipPDFContentCompositeContext(nil, content, start)
+	return index
 }
 
 // skipPDFContentArray is retained as the array-specific entry point used by
@@ -590,7 +597,7 @@ func isPDFContentDelimiter(value byte) bool {
 // skipPDFInlineImage consumes an inline image from the ID data separator
 // through its EI terminator. Inline image bytes are opaque and must never be
 // interpreted as content-stream operators or resource references.
-func skipPDFInlineImage(content []byte, start int) int {
+func skipPDFInlineImageContext(ctx context.Context, content []byte, start int) (int, error) {
 	isBoundary := func(index int) bool {
 		return index >= len(content) || isPDFContentWhiteSpace(content[index]) || isPDFContentDelimiter(content[index])
 	}
@@ -600,6 +607,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 	// dictionary depth zero starts the image data section.
 	index := start
 	for index < len(content) {
+		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 		if isPDFContentWhiteSpace(content[index]) {
 			index++
 			continue
@@ -614,6 +622,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return index, err } }
 				if content[index] == '\\' {
 					index += 2
 					continue
@@ -628,7 +637,9 @@ func skipPDFInlineImage(content []byte, start int) int {
 			continue
 		}
 		if content[index] == '[' || (content[index] == '<' && index+1 < len(content) && content[index+1] == '<') {
-			index = skipPDFContentComposite(content, index)
+			var err error
+			index, err = skipPDFContentCompositeContext(ctx, content, index)
+			if err != nil { return index, err }
 			continue
 		}
 		if content[index] == '<' {
@@ -654,7 +665,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			// These closers cannot appear at the top level of an inline-image
 			// dictionary. Treat malformed dictionary syntax as opaque rather
 			// than searching onward for an ID marker in attacker-controlled data.
-			return len(content)
+			return len(content), nil
 		}
 		tokenStart := index
 		for index < len(content) && !isPDFContentWhiteSpace(content[index]) && !isPDFContentDelimiter(content[index]) {
@@ -677,6 +688,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 			}
 			// The data may be empty; in that case EI begins immediately after the ID separator.
 			for candidate := index; candidate+1 < len(content); candidate++ {
+				if candidate&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return candidate, err } }
 				if content[candidate] != 'E' || content[candidate+1] != 'I' {
 					continue
 				}
@@ -686,7 +698,7 @@ func skipPDFInlineImage(content []byte, start int) int {
 				if candidate+2 < len(content) && !isBoundary(candidate+2) {
 					continue
 				}
-				return candidate + 2
+				return candidate + 2, nil
 			}
 			return len(content)
 		}
@@ -694,7 +706,18 @@ func skipPDFInlineImage(content []byte, start int) int {
 	return len(content)
 }
 
+func skipPDFInlineImage(content []byte, start int) int {
+	index, _ := skipPDFInlineImageContext(nil, content, start)
+	return index
+}
+
 func pdfContentTokens(content []byte) []string {
+	tokens, _ := pdfContentTokensContext(nil, content)
+	if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+	return tokens, nil
+}
+
+func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, error) {
 	isWhiteSpace := func(value byte) bool {
 		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 	}
@@ -708,13 +731,16 @@ func pdfContentTokens(content []byte) []string {
 	}
 	tokens := make([]string, 0, len(content)/4)
 	for index := 0; index < len(content); {
+		if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 		value := content[index]
 		if isWhiteSpace(value) || value == ']' || value == '{' || value == '}' {
 			index++
 			continue
 		}
 		if value == '[' {
-			index = skipPDFContentArray(content, index)
+			var err error
+			index, err = skipPDFContentCompositeContext(ctx, content, index)
+			if err != nil { return nil, err }
 			continue
 		}
 		if value == '%' {
@@ -745,7 +771,9 @@ func pdfContentTokens(content []byte) []string {
 				// A content-stream dictionary is one operand, just like an
 				// array. Share the ordered composite scanner so malformed
 				// cross-nesting cannot expose values as executable operators.
-				index = skipPDFContentComposite(content, index)
+				var err error
+				index, err = skipPDFContentCompositeContext(ctx, content, index)
+				if err != nil { return nil, err }
 				continue
 			}
 			index++
@@ -788,7 +816,9 @@ func pdfContentTokens(content []byte) []string {
 			} else if string(content[tokenStart:index]) == "BI" {
 				// BI begins an inline image; its dictionary and binary payload
 				// are not ordinary executable content-stream tokens.
-				index = skipPDFInlineImage(content, index)
+				var err error
+				index, err = skipPDFInlineImageContext(ctx, content, index)
+				if err != nil { return nil, err }
 			} else {
 				tokens = append(tokens, string(content[tokenStart:index]))
 			}
@@ -799,7 +829,13 @@ func pdfContentTokens(content []byte) []string {
 	return tokens
 }
 func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
-	return validatePDFImageReferenceTokens(pdfContentTokens(content), images)
+	return validatePDFImageReferencesContext(nil, content, images)
+}
+
+func validatePDFImageReferencesContext(ctx context.Context, content []byte, images []pdfImageResource) error {
+	tokens, err := pdfContentTokensContext(ctx, content)
+	if err != nil { return err }
+	return validatePDFImageReferenceTokens(tokens, images)
 }
 
 func validatePDFImageReferenceTokens(tokens []string, images []pdfImageResource) error {
@@ -859,7 +895,13 @@ func validPDFNumberToken(token string) bool {
 }
 
 func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource) error {
-	return validatePDFFontReferenceTokens(pdfContentTokens(content), fonts)
+	return validatePDFFontReferencesContext(nil, content, fonts)
+}
+
+func validatePDFFontReferencesContext(ctx context.Context, content []byte, fonts map[string]pdfFontResource) error {
+	tokens, err := pdfContentTokensContext(ctx, content)
+	if err != nil { return err }
+	return validatePDFFontReferenceTokens(tokens, fonts)
 }
 
 func validatePDFFontReferenceTokens(tokens []string, fonts map[string]pdfFontResource) error {
@@ -888,7 +930,13 @@ func validatePDFFontReferenceTokens(tokens []string, fonts map[string]pdfFontRes
 // page-local ExtGState resource. Resource names are deliberately not inferred
 // from the numeric alpha value unless the exact generated name is present.
 func validatePDFAlphaReferences(content []byte) error {
-	return validatePDFAlphaReferenceTokens(pdfContentTokens(content))
+	return validatePDFAlphaReferencesContext(nil, content)
+}
+
+func validatePDFAlphaReferencesContext(ctx context.Context, content []byte) error {
+	tokens, err := pdfContentTokensContext(ctx, content)
+	if err != nil { return err }
+	return validatePDFAlphaReferenceTokens(tokens)
 }
 
 func validatePDFAlphaReferenceTokens(tokens []string) error {
