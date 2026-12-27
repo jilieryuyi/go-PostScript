@@ -11976,6 +11976,55 @@ func TestValidatePDFCrossReferenceContextCancelsDuringLargeOffsetScan(t *testing
 	}
 }
 
+
+func TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes(t *testing.T) {
+	output := []byte("1 0 obj\\n<< /Pages 2 0 R >>\\nendobj\\n2 0 obj\\n<< /Kids [3 0 R] >>\\nendobj\\n3 0 obj\\n<< /Parent 2 0 R >>\\nendobj\\n")
+	offsets := []int{0, 0, 34, 69}
+	valid, err := pdfObjectReferenceExtentsContext(context.Background(), offsets, len(output))
+	if err != nil {
+		t.Fatalf("build valid reference extents: %v", err)
+	}
+	tests := []struct {
+		name   string
+		mutate func([]pdfObjectExtent) []pdfObjectExtent
+	}{
+		{name: "object number outside offset table", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].number = len(offsets)
+			return objects
+		}},
+		{name: "object number does not match indexed offset", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].number = 2
+			return objects
+		}},
+		{name: "negative physical offset", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0].offset = -1
+			return objects
+		}},
+		{name: "offset at or beyond xref boundary", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[2].offset = len(output)
+			return objects
+		}},
+		{name: "duplicate physical offsets", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[1].offset = objects[0].offset
+			return objects
+		}},
+		{name: "unsorted physical offsets", mutate: func(objects []pdfObjectExtent) []pdfObjectExtent {
+			objects[0], objects[1] = objects[1], objects[0]
+			return objects
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			objects := append([]pdfObjectExtent(nil), valid...)
+			objects = test.mutate(objects)
+			err := validatePDFObjectReferencesWithExtents(output, offsets, len(output), objects)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("validatePDFObjectReferencesWithExtents() error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
 func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	compressSamples := func(samples []byte) []byte {
 		t.Helper()
