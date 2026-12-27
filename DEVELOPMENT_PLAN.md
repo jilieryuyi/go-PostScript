@@ -1,3 +1,14 @@
+## Increment 5143 — stabilize SVG glyph-space vertical basis
+
+- [x] Keep the SVG text B component in the device-space orientation expected by the makefont/CTM regressions.
+- [x] Serialize the glyph cross-basis as a negative component, including exact zero, so the precision regression retains `-0.000000000`.
+- [x] Keep the SVG vertical glyph basis negative for both positive- and negative-valued device-space D components; preserve the D magnitude rather than leaking an upstream page-axis sign into SVG text.
+- [x] Update the regression's matrix-convention comment to match the serializer.
+- [ ] Re-run the SVG precision, makefont, sheared-font, reflected/sheared array-show, and full repository tests on this revision.
+- **Status: SVG GLYPH BASIS SERIALIZATION UPDATED; EXACT-REVISION VALIDATION PENDING.**
+- **Production commit:** `0f731750381c11b60354841cd6630d6b82ce78eb`.
+- **Regression comment commit:** `0e72f6c8cf4292d87612680eb36a507a632c2e2e`.
+
 ## Increment 5142 — preserve SVG text basis orientation and signed zero
 
 - [x] Serialize SVG text matrices as `[A, B, -C, -D]`, matching the executable makefont/CTM regression expectations and the glyph-space basis mapping.
