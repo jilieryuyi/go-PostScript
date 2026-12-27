@@ -11878,6 +11878,47 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(duplicateImageSubtype, duplicateImageSubtypeOffsets, resources, len(duplicateImageSubtype)); err == nil {
 		t.Fatal("image object with duplicate /Subtype keys was accepted")
 	}
+
+	duplicateImageMetadata := []struct {
+		name     string
+		oldValue string
+		newValue string
+	}{
+		{name: "Width", oldValue: "/Width 1", newValue: "/Width 1 /Width 1"},
+		{name: "Height", oldValue: "/Height 1", newValue: "/Height 1 /Height 1"},
+		{name: "ColorSpace", oldValue: "/ColorSpace /DeviceRGB", newValue: "/ColorSpace /DeviceRGB /ColorSpace /DeviceRGB"},
+		{name: "BitsPerComponent", oldValue: "/BitsPerComponent 8", newValue: "/BitsPerComponent 8 /BitsPerComponent 8"},
+		{name: "Filter", oldValue: "/Filter /FlateDecode", newValue: "/Filter /FlateDecode /Filter /FlateDecode"},
+	}
+	for _, test := range duplicateImageMetadata {
+		t.Run("duplicate image "+test.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(7, test.oldValue, test.newValue)
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); err == nil {
+				t.Fatalf("image object with duplicate /%s keys was accepted", test.name)
+			}
+		})
+	}
+
+	duplicateSoftMaskMetadata := []struct {
+		name     string
+		oldValue string
+		newValue string
+	}{
+		{name: "Width", oldValue: "/Width 1", newValue: "/Width 1 /Width 1"},
+		{name: "Height", oldValue: "/Height 1", newValue: "/Height 1 /Height 1"},
+		{name: "ColorSpace", oldValue: "/ColorSpace /DeviceGray", newValue: "/ColorSpace /DeviceGray /ColorSpace /DeviceGray"},
+		{name: "BitsPerComponent", oldValue: "/BitsPerComponent 8", newValue: "/BitsPerComponent 8 /BitsPerComponent 8"},
+		{name: "Filter", oldValue: "/Filter /FlateDecode", newValue: "/Filter /FlateDecode /Filter /FlateDecode"},
+	}
+	for _, test := range duplicateSoftMaskMetadata {
+		t.Run("duplicate soft-mask "+test.name, func(t *testing.T) {
+			mutated, offsets := mutateObject(8, test.oldValue, test.newValue)
+			if err := validatePDFResourceObjectTypes(mutated, offsets, resources, len(mutated)); err == nil {
+				t.Fatalf("soft-mask object with duplicate /%s keys was accepted", test.name)
+			}
+		})
+		}
+	}
 	duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets := mutateObject(7, "/SMask 8 0 R", "/SMask 8 0 R /SMask 8 0 R")
 	if err := validatePDFResourceObjectTypes(duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets, resources, len(duplicateSoftMaskReference)); err == nil {
 		t.Fatal("image object with duplicate /SMask keys was accepted")
