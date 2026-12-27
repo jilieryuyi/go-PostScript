@@ -1,3 +1,11 @@
+## 2026-12-27 — Increment 4801: fail closed on malformed precomputed PDF extents
+
+- Hardened `validatePDFWrittenObjectsWithExtents` with a preflight pass before any PDF slicing.
+- Each extent must reference an in-range object number, have a positive offset inside the output buffer, and exactly match that object's xref offset.
+- Physical offsets must be strictly increasing; object numbers themselves remain free to be out of numeric order.
+- Added regressions for negative, zero, and out-of-buffer offsets; unsorted extents; xref mismatches; and invalid object numbers.
+- No Go tests or vet commands were run in this GitHub-only session. Validation remains pending.
+
 ## 2026-12-27 — Increment 4800: correct out-of-order PDF object fixture
 
 - User reported one remaining full-suite failure: the out-of-order written-object test passed offset zero to the strict complete-PDF extent helper.
