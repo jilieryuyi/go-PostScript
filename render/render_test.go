@@ -32079,6 +32079,24 @@ func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 	}
 }
 
+func TestPDFTextBasisOrientationTracksComposedFontMatrix(t *testing.T) {
+	tests := []struct {
+		name string
+		matrix graphics.Matrix
+		want float64
+	}{
+		{name: "orientation preserving", matrix: graphics.Matrix{A: -0.02, B: -0.005, C: -0.0025, D: -0.03}, want: 1},
+		{name: "orientation reversing makefont", matrix: graphics.Matrix{A: 0.00275, B: -0.0015, C: 0.001875, D: -0.0059375}, want: -1},
+		{name: "degenerate matrix", matrix: graphics.Matrix{}, want: 1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := pdfTextBasisOrientation(test.matrix); got != test.want {
+				t.Fatalf("pdfTextBasisOrientation(%+v) = %v, want %v", test.matrix, got, test.want)
+			}
+		})
+	}
+}
 func TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision(t *testing.T) {
 	pageBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
 	deviceBounds := pageBounds
