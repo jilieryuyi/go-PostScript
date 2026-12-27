@@ -1,3 +1,11 @@
+## Increment 4940 — verify combining glyph sequence positioning
+
+- [x] Extend the zero-advance Unicode regression to a three-glyph sequence: ordinary `A`, zero-advance U+0301, ordinary `B`.
+- [x] Assert SVG preserves source text order and positions the combining glyph and following glyph at the same post-`A` origin.
+- [x] Assert PDF preserves all three source bytes, all three truthful ToUnicode mappings, and the expected text matrices.
+- [ ] Run focused render/graphics tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.**
+
 ## Increment 4939 — preserve zero-advance Unicode glyphs
 
 - [x] Distinguish Unicode-mapped glyphs with zero AFM advance from unmapped glyphs with unavailable metrics in `graphics.State.Show`.
