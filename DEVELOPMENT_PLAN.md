@@ -14,7 +14,7 @@
 - [x] Count name, literal-string, hexadecimal-string, array, and nested-dictionary objects as complete values in the correct position.
 - [x] Add regressions for a dangling key before `ID` and a bare token used as a key.
 - [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `a543c31` revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `f722c27`.
 
 ## Increment 5030 — validate escaped names in inline-image dictionaries
 
