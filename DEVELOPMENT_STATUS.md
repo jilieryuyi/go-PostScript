@@ -6227,3 +6227,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Increment 5072 extends the existing `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` regression. Its fixture now exercises a complete encoding vector, ToUnicode stream bytes, scalar mappings, and multi-rune mappings.
 - The test deep-snapshots caller-owned font/page structures and checks CMap/sequence backing storage across repeated, exact-budget, and concurrent serialization.
 - Increment 5072 test changes are committed, but the reported full-suite pass predates these changes. Exact-revision Go test execution remains pending; no pass is claimed for Increment 5072.
+
+
+## 2026-12-28 — Increment 5072 validation and Increment 5073 implementation
+
+- User reported `go test ./... -json -timeout=300s` passing on `main` HEAD `5e96ca9b0f13c8432aeecf152bf501e03402f3d9`, validating Increment 5072.
+- Increment 5073 extends the existing caller-font immutability regression to two distinct font dictionaries that share one caller-owned ToUnicode byte slice. The test checks both references retain the same backing address and the content remains unchanged after repeated, exact-budget, and concurrent builds.
+- The full-suite pass predates Increment 5073. Exact-revision test execution remains pending.
