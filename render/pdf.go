@@ -439,7 +439,7 @@ func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
 			return 0, valueStart, ErrInvalidOptions
 		}
 		// Closing delimiters cannot begin a PDF object value. In particular,
-			// reject a lone '>' as well as unmatched array, string, or brace closes.
+		// reject a lone '>' as well as unmatched array, string, or brace closes.
 		switch data[valueStart] {
 		case '>', ']', ')', '}':
 			return 0, valueStart, ErrInvalidOptions
