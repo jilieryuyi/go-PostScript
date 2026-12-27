@@ -1131,6 +1131,7 @@ closepath
 6 10 lineto
 closepath
 eoclip
+newpath
 1 0 0 setrgbcolor
 0 0 16 16 rectfill
 %%EOF
@@ -1150,7 +1151,7 @@ eoclip
 	}{
 		{image.Pt(4, 4), color.RGBA{R: 255, A: 255}},
 		{image.Pt(8, 8), color.RGBA{}},
-		{image.Pt(14, 14), color.RGBA{R: 255, A: 255}},
+		{image.Pt(12, 12), color.RGBA{R: 255, A: 255}},
 		{image.Pt(1, 1), color.RGBA{}},
 	} {
 		got := color.RGBAModel.Convert(decoded.At(point.point.X, point.point.Y)).(color.RGBA)
