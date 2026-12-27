@@ -1,3 +1,10 @@
+## Increment 5006 — fix PDF output-limit test compilation
+
+- [x] Convert `fullLength / 2` explicitly to `int64` when initializing `pdfOutputBuffer.limit`; keep the production field type and production implementation unchanged.
+- [x] Recheck the duplicate test declaration against current `main`: the helper file no longer declares `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`; the sole remaining declaration is in `render/render_test.go`.
+- [ ] Run gofmt, focused PDF output-limit/reference tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: TYPE MISMATCH FIX COMMITTED / DUPLICATE DECLARATION ABSENT FROM CURRENT MAIN / VALIDATION PENDING.** The GitHub editing connection does not provide a Go execution environment; no passing test result is claimed.
+
 ## Increment 5005 — remove duplicate PDF reference-validation test declaration
 
 - [x] Confirm the package had two declarations of `TestValidatePDFObjectReferencesWithExtentsRejectsMalformedIndexes`, causing a compile-time redeclaration error.
