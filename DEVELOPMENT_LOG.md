@@ -1,3 +1,15 @@
+## Increment 4941 — spacing operators around zero-advance glyphs (2026-12-27)
+
+- Added `TestRenderZeroAdvanceUnicodeGlyphSpacingOperators`, covering `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with a custom Helvetica Encoding mapping for U+0301 between ordinary `A` and `B` glyphs.
+- The SVG integration test checks all three decoded text nodes and their exact origins. In particular, the following glyph receives only the explicit operator displacement after the combining glyph; the combining glyph itself contributes no AFM advance.
+- Corrected the expected combining value to be the actual U+0301 scalar, rather than a literal backslash escape sequence.
+- **Validation pending:** user-reported full-suite success applies to Increment 4940, before this table-driven spacing regression was added.
+
+## Increment 4940 validation update (2026-12-27)
+
+- User reports `go test ./... -json -timeout=300s` passed on the revision containing the three-glyph `A` + U+0301 + `B` positioning regression.
+- This is user-reported validation; no Go commands have been executed through the GitHub editing connector.
+
 ## Increment 4940 — combining glyph sequence positioning (2026-12-27)
 
 - Expanded `TestRenderZeroAdvanceUnicodeGlyphAcrossSVGAndPDF` to encode `A`, U+0301, and `B` as three consecutive source bytes.
