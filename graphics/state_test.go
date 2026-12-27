@@ -7820,3 +7820,30 @@ func TestGlyphMaskBoundaryLoopsPreserveWindingAndDiagonalComponents(t *testing.T
 		})
 	}
 }
+
+
+func TestDrawImageInterpolationUsesBilinearSamplesAndSnapshotsHint(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	// The 2x1 source is expanded to 4x1 device pixels. Nearest-neighbor
+	// sampling would produce [0 0 255 255]; interpolation blends the middle.
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	want := []uint8{0, 64, 191, 255}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got.R != expected || got.A != 255 {
+			t.Errorf("interpolated pixel %d = %+v; want red=%d alpha=255", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || !operations[0].Interpolate {
+		t.Fatalf("image operation snapshot = %#v; want Interpolate=true", operations)
+	}
+	operations[0].Interpolate = false
+	if !state.ImageOperations()[0].Interpolate {
+		t.Fatal("mutating returned image snapshot changed stored interpolation hint")
+	}
+}
