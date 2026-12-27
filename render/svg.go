@@ -469,9 +469,9 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				io.WriteString(output, "</defs>\n")
 				clipID = id
 			}
-			textRuns, ok := svgTextRuns(operation)
-			if !ok {
-				return ErrInvalidOptions
+			textRuns, err := svgTextRuns(operation)
+			if err != nil {
+				return err
 			}
 			fontFamily, fontWeight, fontStyle := svgFontStyle(operation.FontName)
 			escapedFontValue, err := svgXMLAttribute(fontFamily)
@@ -1093,7 +1093,7 @@ type svgTextRun struct {
 // shaping cannot shift later glyphs away from their PostScript advances.
 // Multi-scalar glyph names remain a single run because they represent one
 // source glyph and share one advance.
-func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
+func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, error) {
 	font := graphics.Font{
 		Name: operation.FontName,
 		Matrix: graphics.Identity(),
@@ -1105,31 +1105,31 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 	for _, code := range []byte(operation.Text) {
 		name, ok := font.GlyphName(code)
 		if !ok {
-			return nil, false
+			return nil, fmt.Errorf("%w: font %q has no glyph name for character code 0x%02X", ErrUnsupportedGlyph, operation.FontName, code)
 		}
 		sequence, ok := graphics.GlyphNameUnicodeSequenceForFont(operation.FontName, name)
 		if !ok {
-			return nil, false
+			return nil, fmt.Errorf("%w: font %q glyph %q has no Unicode mapping", ErrUnsupportedGlyph, operation.FontName, name)
 		}
 		width, err := font.StringWidth([]byte{code})
 		if err != nil {
-			return nil, false
+			return nil, fmt.Errorf("%w: font %q glyph %q has no usable advance: %v", ErrUnsupportedGlyph, operation.FontName, name, err)
 		}
 		advance := graphics.Point{
 			X: operation.Matrix.A*width.X + operation.Matrix.C*width.Y,
 			Y: operation.Matrix.B*width.X + operation.Matrix.D*width.Y,
 		}
 		if !finite(advance.X, advance.Y) {
-			return nil, false
+			return nil, ErrInvalidOptions
 		}
 		runs = append(runs, svgTextRun{text: string(sequence), origin: position})
 		position.X += advance.X
 		position.Y += advance.Y
 		if !finite(position.X, position.Y) {
-			return nil, false
+			return nil, ErrInvalidOptions
 		}
 	}
-	return runs, true
+	return runs, nil
 }
 
 // svgTextFromEncoding converts the original PostScript character codes through
