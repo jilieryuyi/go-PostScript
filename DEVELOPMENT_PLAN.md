@@ -4,6 +4,7 @@
 - [x] Recognize Indexed (`/I` and `/Indexed`) samples as single-component palette indices.
 - [x] Recognize image masks (`/IM true` and `/ImageMask true`) as one-bit single-component samples with the mask-specific default.
 - [x] Reject contradictory image-mask dictionaries that also declare a color space or non-one-bit sample depth.
+- [x] Reject explicitly invalid bit-depth values rather than silently applying defaults.
 - [x] Add tokenization and sample-length regression cases, including a false `EI` sequence inside default-depth Indexed image data.
 - [ ] Run gofmt, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION TESTS COMMITTED / EXACT-REVISION VALIDATION PENDING.**
