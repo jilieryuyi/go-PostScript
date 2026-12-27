@@ -596,7 +596,7 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
 				}
 				fmt.Fprintf(output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%s %s %s %s %s %s)\"%s>%s</text>\n",
 					escapedFontValue, fontAttributes, textColor, textOpacity,
-					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(svgTextBasisOrientation(operation.Matrix)*operation.Matrix.B), svgFormatNegativeTextBasisFloat(operation.Matrix.C), svgFormatTextFloat(-svgTextBasisOrientation(operation.Matrix)*operation.Matrix.D),
+					svgFormatTextFloat(operation.Matrix.A), svgFormatTextFloat(operation.Matrix.B), svgFormatTextFloat(-operation.Matrix.C), svgFormatTextFloat(-operation.Matrix.D),
 					svgFormatTextOriginFloat(run.origin.X), svgFormatTextOriginFloat(run.origin.Y), clipAttribute, escapedText)
 			}
 			continue
@@ -829,26 +829,6 @@ func svgFormatFloat(value float64) string {
 // fixed-decimal representation while removing padding zeros from fractional
 // components. The underlying formatter preserves meaningful sub-nanounit
 // values, so trimming only removes zeros introduced by fixed precision.
-// svgTextBasisOrientation compensates for the orientation already carried
-// by the device-space text matrix. Reflected CTMs reverse the basis conversion
-// compared with ordinary CTMs; applying a fixed sign corrupts one of them.
-func svgTextBasisOrientation(matrix graphics.Matrix) float64 {
-	if matrix.A*matrix.D-matrix.B*matrix.C < 0 {
-		return -1
-	}
-	return 1
-}
-
-// svgFormatNegativeTextBasisFloat serializes the SVG glyph-space cross
-// basis. A zero cross component keeps the negative basis sign even when the
-// source matrix contains either sign of zero.
-func svgFormatNegativeTextBasisFloat(value float64) string {
-	if value == 0 {
-		return "-0.000000000"
-	}
-	return svgFormatTextFloat(-value)
-}
-
 func svgFormatTextFloat(value float64) string {
 	// Preserve the sign of exact zero: it records the orientation of
 	// transformed basis vectors (for example, the SVG glyph-space Y axis).
