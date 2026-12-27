@@ -18390,3 +18390,10 @@ The initial inventory note overstated the object package production-file count. 
 - The new source and tests are committed, but this exact revision still needs focused and full Go test execution, gofmt, and vet. No pass is claimed for Increment 4844.
 
 - Follow-up test-fixture audit: the two new variable-length mutations use the existing object-aware mutation helper, which adjusts subsequent xref offsets. This ensures the rejection assertions exercise the empty-key boundary rather than stale fixture offsets.
+
+## 2026-12-27 — Increment 4845: decode escaped PDF content resource names
+
+- User confirmed the full Go test suite passed on the preceding Increment 4844 HEAD.
+- Updated PDF content tokenization to decode valid #xx escapes in name objects before image, font, and ExtGState resource validation. Malformed spellings are retained unchanged so the existing validators fail closed.
+- Added regression coverage for escaped image, font, and alpha resource names, malformed escapes, and token normalization.
+- The Increment 4845 source and tests are committed; this exact revision still needs gofmt, focused tests, the full suite, and go vet. No test pass is claimed.
